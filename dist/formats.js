@@ -104,6 +104,8 @@ function relax(a,b,target,strength,repel=false) {
 export function toSmiles(doc) {
   if(!doc.atoms.length) error('Aucun atome à exporter.');
   if(doc.atoms.length>999) error('Limite SMILES de 999 atomes par structure.');
+  if(doc.atoms.some(a=>a.map)) error('Choisis MOL, RXN ou Orbital pour conserver les numéros de correspondance.');
+  if(doc.atoms.some(a=>a.radical)) error('Choisis MOL ou Orbital pour conserver les radicaux explicites.');
   if(doc.bonds.some(b=>b.stereo)) error('Choisis MOL, SDF ou Orbital pour conserver les liaisons stéréochimiques.');
   const {atoms,adj}=graph(doc), visited=new Set(),usedEdges=new Set(),branches=new Map(),rings=new Map(),roots=[];
   let number=0;
@@ -150,22 +152,23 @@ export function toMol(doc) {
   for(const a of doc.atoms) {
     const coords=[(a.x-center.x)/32,(center.y-a.y)/32,0].map(x=>x.toFixed(4));
     if(coords.some(x=>x.length>10)) error('Coordonnées hors plage V2000.');
-    lines.push(coords.map(x=>field(x,10)).join('')+' '+a.el.padEnd(3)+' 0  0  0'+field(a.h==null?0:a.h+1,3)+'  0  0  0  0  0  0  0  0');
+    lines.push(coords.map(x=>field(x,10)).join('')+' '+a.el.padEnd(3)+' 0  0  0'+field(a.h==null?0:a.h+1,3)+'  0  0  0  0  0'+field(a.map??0,3)+'  0  0');
   }
   for(const b of doc.bonds) lines.push(field(pos.get(b.a),3)+field(pos.get(b.b),3)+field(b.order===1.5?4:b.order,3)+field(stereoCodes[b.stereo||''],3)+'  0  0  0');
-  for(const [key,code] of [['charge','CHG'],['isotope','ISO']]) {
+  for(const [key,code] of [['charge','CHG'],['isotope','ISO'],['radical','RAD']]) {
     const records=doc.atoms.filter(a=>a[key]);
     for(let i=0;i<records.length;i+=8) {
       const row=records.slice(i,i+8);
-      lines.push('M  '+code+field(row.length,3)+row.map(a=>field(pos.get(a.id),4)+field(a[key],4)).join(''));
+      lines.push('M  '+code+field(row.length,3)+row.map(a=>field(pos.get(a.id),4)+field(key==='radical'?a[key]+1:a[key],4)).join(''));
     }
   }
   return lines.concat('M  END','').join('\n');
 }
 export function fromMol(text) {
   const lines=text.replace(/\r/g,'').split('\n');
-  while(lines[0]==='' && !/V2000/.test(lines[3]??'')) lines.shift();
-  if(!/V2000/.test(lines[3]??'')) error('Ce lecteur accepte les fichiers CTfile MOL V2000.');
+  while(lines[0]==='' && !/V(?:2000|3000)/.test(lines[3]??'')) lines.shift();
+  if(/V3000/.test(lines[3]??'')) return fromV3000(lines);
+  if(!/V2000/.test(lines[3]??'')) error('Ce lecteur accepte les fichiers CTfile MOL V2000 et V3000.');
   const n=Number(lines[3].slice(0,3)),m=Number(lines[3].slice(3,6));
   if(!Number.isInteger(n)||n<1||!Number.isInteger(m)||m<0||lines.length<n+m+5) error('En-tête MOL V2000 invalide.');
   const doc=blank(lines[0].trim()||'Structure importée');
@@ -176,9 +179,10 @@ export function fromMol(text) {
     const x=Number(row.slice(0,10)),y=Number(row.slice(10,20));
     if(!row.slice(0,10).trim()||!row.slice(10,20).trim()) error('Coordonnées MOL manquantes.');
     if(Number(row.slice(34,36))) error('Les écarts isotopiques MOL historiques ne sont pas pris en charge. Utilise M ISO.');
-    const charge=chargeCodes[Number(row.slice(36,39))],h=Number(row.slice(42,45));
+    const chargeCode=Number(row.slice(36,39));
+    const charge=chargeCode===4?0:chargeCodes[chargeCode],h=Number(row.slice(42,45)),map=Number(row.slice(60,63));
     if(charge===undefined||!Number.isInteger(h)||h<0||h>5) error('Charge, radical ou hydrogène V2000 non pris en charge.');
-    doc.atoms.push(atom(x*32,-y*32,el,{charge,h:h?h-1:null}));
+    doc.atoms.push(atom(x*32,-y*32,el,{charge,h:h?h-1:null,map:map||null,radical:chargeCode===4?1:0}));
   }
   for(let j=0;j<m;j++) {
     const row=lines[4+n+j],a=doc.atoms[Number(row.slice(0,3))-1],b=doc.atoms[Number(row.slice(3,6))-1];
@@ -193,14 +197,16 @@ export function fromMol(text) {
     if(/^M  END\b/.test(row)) { ended=true; break; }
     if(!row.trim()) continue;
     const vals=row.trim().split(/\s+/);
-    const key={CHG:'charge',ISO:'isotope'}[vals[1]];
+    const key={CHG:'charge',ISO:'isotope',RAD:'radical'}[vals[1]];
     if(vals[0]!=='M'||!key) error(`Enregistrement MOL non pris en charge (${vals.slice(0,2).join(' ')}).`);
     const count=Number(vals[2]);
     if(!Number.isInteger(count)||vals.length!==3+count*2) error('Enregistrement MOL incomplet.');
     for(let i=0;i<count;i++) {
       const a=doc.atoms[Number(vals[3+i*2])-1];
       if(!a) error('Indice atomique MOL invalide.');
-      a[key]=Number(vals[4+i*2]);
+      const value=Number(vals[4+i*2]);
+      if(key==='radical' && ![2,3].includes(value)) error('Multiplicité radicalaire MOL non prise en charge.');
+      a[key]=key==='radical'?value-1:value;
     }
   }
   if(!ended) error('Le fichier MOL est incomplet.');
@@ -208,6 +214,91 @@ export function fromMol(text) {
   if(doc.atoms.length>1 && doc.atoms.every(a=>a.x===doc.atoms[0].x&&a.y===doc.atoms[0].y)) layout(doc);
   return doc;
 }
+export function toV3000(doc) {
+  if(!doc.atoms.length) error('Aucun atome à exporter.');
+  const center=doc.atoms[0],ids=new Map(doc.atoms.map((a,i)=>[a.id,i+1]));
+  const lines=[doc.title.replace(/[\r\n]/g,' '),'  Orbital Studio    2D','',
+    '  0  0  0     0  0            999 V3000','M  V30 BEGIN CTAB',
+    `M  V30 COUNTS ${doc.atoms.length} ${doc.bonds.length} 0 0 ${doc.bonds.some(b=>b.stereo)?1:0}`,'M  V30 BEGIN ATOM'];
+  for(const a of doc.atoms) {
+    const attributes=[];
+    if(a.charge) attributes.push('CHG='+a.charge);
+    if(a.isotope) attributes.push('MASS='+a.isotope);
+    if(a.radical) attributes.push('RAD='+(a.radical+1));
+    if(a.h!=null) attributes.push('HCOUNT='+(a.h||-1));
+    lines.push(`M  V30 ${ids.get(a.id)} ${a.el} ${((a.x-center.x)/32).toFixed(4)} ${((center.y-a.y)/32).toFixed(4)} 0 ${a.map??0}${attributes.length?' '+attributes.join(' '):''}`);
+  }
+  lines.push('M  V30 END ATOM','M  V30 BEGIN BOND');
+  const stereo={up:1,either:2,down:3};
+  doc.bonds.forEach((b,i)=>{
+    const cfg=b.stereo?' CFG='+stereo[b.stereo]:'';
+    lines.push(`M  V30 ${i+1} ${b.order===1.5?4:b.order} ${ids.get(b.a)} ${ids.get(b.b)}${cfg}`);
+  });
+  lines.push('M  V30 END BOND','M  V30 END CTAB','M  END','');
+  return lines.join('\n');
+}
+function fromV3000(lines) {
+  const doc=blank(lines[0].trim()||'Structure importée');
+  const atomIds=new Map(),edges=[];
+  let block='',counts=null,ended=false,ctab=false,buffer='';
+  const props=(parts,allowed)=>{
+    const result={};
+    for(const entry of parts) {
+      const match=entry.match(/^([A-Z]+)=(-?\d+)$/);
+      if(!match||!allowed.includes(match[1])) error('Attribut CTfile V3000 non pris en charge.');
+      result[match[1]]=Number(match[2]);
+    }
+    return result;
+  };
+  for(const line of lines.slice(4)) {
+    if(/^M  END\b/.test(line)) { ended=true;break; }
+    if(!line.trim()) continue;
+    if(!line.startsWith('M  V30 ')) error('Ligne CTfile V3000 invalide.');
+    const content=line.slice(7).trim();
+    if(content.endsWith('-')) { buffer+=content.slice(0,-1);continue; }
+    const parts=(buffer+content).trim().split(/\s+/);buffer='';
+    if(parts[0]==='BEGIN'||parts[0]==='END') {
+      const name=parts[1];
+      if(!['CTAB','ATOM','BOND'].includes(name)) error('Bloc CTfile V3000 non pris en charge ('+name+').');
+      if(name==='CTAB') {
+        if(block) error('Blocs V3000 non équilibrés.');
+        ctab=parts[0]==='BEGIN';
+      } else {
+        if(!ctab||parts[0]==='BEGIN'&&block||parts[0]==='END'&&block!==name) error('Blocs V3000 non équilibrés.');
+        block=parts[0]==='BEGIN'?name:'';
+      }
+      continue;
+    }
+    if(parts[0]==='COUNTS') {
+      counts=parts.slice(1).map(Number);
+      if(counts.length!==5||counts.some(n=>!Number.isInteger(n)||n<0)||counts[2]||counts[3]) error('Groupes V3000 non pris en charge.');
+      continue;
+    }
+    if(!ctab||!block) error('Bloc V3000 inattendu.');
+    if(block==='ATOM') {
+      const [id,el,x,y,z,map,...extra]=parts;
+      if(!/^\d+$/.test(id)||atomIds.has(id)||!Object.hasOwn(elements,el)||map===undefined||
+        ![x,y,z,map].every(v=>Number.isFinite(Number(v)))) error('Atome V3000 non pris en charge.');
+      const attributes=props(extra,['CHG','MASS','RAD','HCOUNT']);
+      if(attributes.RAD!=null&&![2,3].includes(attributes.RAD)) error('Multiplicité radicalaire V3000 non prise en charge.');
+      const a=atom(Number(x)*32,-Number(y)*32,el,{charge:attributes.CHG??0,isotope:attributes.MASS??null,
+        radical:attributes.RAD?attributes.RAD-1:0,h:attributes.HCOUNT===-1?0:attributes.HCOUNT??null,map:Number(map)||null});
+      doc.atoms.push(a);atomIds.set(id,a);
+    } else edges.push(parts);
+  }
+  if(!ended||ctab||block||buffer||!counts||counts[0]!==doc.atoms.length||counts[1]!==edges.length) error('Document V3000 incomplet.');
+  for(const [id,type,from,to,...extra] of edges) {
+    const a=atomIds.get(from),b=atomIds.get(to),raw=Number(type);
+    const {CFG=0}=props(extra,['CFG']),stereo={0:'',1:'up',2:'either',3:'down'}[CFG];
+    if(!/^\d+$/.test(id)||!a||!b||![1,2,3,4].includes(raw)||stereo===undefined) error('Liaison V3000 non prise en charge.');
+    if(raw===4) { a.aromatic=true;b.aromatic=true; }
+    doc.bonds.push(bond(a,b,raw===4?1.5:raw,stereo));
+  }
+  validateDoc(doc);
+  if(doc.atoms.length>1&&doc.atoms.every(a=>a.x===doc.atoms[0].x&&a.y===doc.atoms[0].y)) layout(doc);
+  return doc;
+}
+
 function arrange(docs,title) {
   const result=blank(title); let x=0;
   for(const doc of docs) {
@@ -254,10 +345,67 @@ export function toRxn(doc) {
 export function importText(text,ext='') {
   if(text.length>8e6 || !text.trim()) error('Le fichier est vide ou dépasse 8 Mo.');
   if(ext==='json'||ext==='orbital'||text.trimStart().startsWith('{')) return validateDoc(JSON.parse(text));
+  if(ext==='cdxml'||/<CDXML(?:\s|>)/.test(text.slice(0,2000))) return fromCdxml(text);
   if(ext==='rxn'||text.trimStart().startsWith('$RXN')) return fromRxn(text);
   if(ext==='sdf'||/^\$\$\$\$/m.test(text)) return fromSdf(text);
   if(ext==='mol'||/V(?:2000|3000)/.test(text.split('\n')[3]??'')) return fromMol(text);
   const rows=text.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   if(rows.length===1) return fromSmiles(rows[0].split(/\s+/)[0]);
   return arrange(rows.map(row=>fromSmiles(row.split(/\s+/)[0])),'Collection SMILES');
+}
+
+const atomicNumbers={H:1,Li:3,B:5,C:6,N:7,O:8,F:9,Na:11,Mg:12,Al:13,Si:14,P:15,S:16,Cl:17,K:19,Ca:20,Fe:26,Cu:29,Zn:30,Se:34,Br:35,Pd:46,Ag:47,I:53,Pt:78};
+const chemicalSymbols=new Map(Object.entries(atomicNumbers).map(([el,n])=>[n,el]));
+const cdxmlDisplay={WedgeBegin:'up',WedgeEnd:'up',WedgedHashBegin:'down',WedgedHashEnd:'down',Wavy:'either',Solid:''};
+const xmlEscape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'})[char]);
+
+export function toCdxml(doc) {
+  if(!doc.atoms.length) error('Aucun atome à exporter.');
+  if(doc.atoms.some(a=>a.map||a.radical)) error('Choisis MOL ou Orbital pour conserver radicaux et numéros de correspondance.');
+  let count=1;
+  const fragments=[];
+  for(const part of components(doc)) {
+    const id=count++,ids=new Map(part.atoms.map(a=>[a.id,count++]));
+    const lines=part.atoms.map(a=>{
+      let extra='';
+      if(a.charge) extra+=` Charge="${a.charge}"`;
+      if(a.isotope) extra+=` Isotope="${a.isotope}"`;
+      if(a.h!=null) extra+=` NumHydrogens="${a.h}"`;
+      return `<n id="${ids.get(a.id)}" p="${(a.x*.5).toFixed(3)} ${(a.y*.5).toFixed(3)}" Element="${atomicNumbers[a.el]}"${extra}/>`;
+    });
+    const display={up:'WedgeBegin',down:'WedgedHashBegin',either:'Wavy'};
+    for(const b of part.bonds) lines.push(`<b id="${count++}" B="${ids.get(b.a)}" E="${ids.get(b.b)}" Order="${b.order}"${b.stereo?` Display="${display[b.stereo]}"`:''}/>`);
+    fragments.push(`<fragment id="${id}">\n${lines.join('\n')}\n</fragment>`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<CDXML Name="${xmlEscape(doc.title)}">\n<page>\n${fragments.join('\n')}\n</page>\n</CDXML>\n`;
+}
+
+export function fromCdxml(text) {
+  if(/<!ENTITY/i.test(text)) error('Les entités XML personnalisées ne sont pas prises en charge.');
+  const xml=new DOMParser().parseFromString(text,'application/xml');
+  if(xml.querySelector('parsererror')||xml.documentElement.localName!=='CDXML') error('Document CDXML invalide.');
+  const doc=blank(xml.documentElement.getAttribute('Name')||'Structure CDXML');
+  const ids=new Map();
+  const number=(node,name,fallback)=>node.hasAttribute(name)?Number(node.getAttribute(name)):fallback;
+  for(const n of xml.querySelectorAll('fragment > n')) {
+    if(n.querySelector('fragment')||!['Element','Unspecified'].includes(n.getAttribute('NodeType')||'Element')) {
+      error('Ce CDXML contient un nœud générique ou un groupe condensé.');
+    }
+    const el=chemicalSymbols.get(number(n,'Element',6));
+    const id=n.getAttribute('id'),position=n.getAttribute('p')?.trim().split(/\s+/).map(Number);
+    if(!id||ids.has(id)||!el||position?.length!==2||!position.every(Number.isFinite)) error('Atome CDXML non pris en charge.');
+    const a=atom(position[0]*2,position[1]*2,el,{charge:number(n,'Charge',0),isotope:number(n,'Isotope',null),
+      h:number(n,'NumHydrogens',null)});
+    ids.set(id,a);doc.atoms.push(a);
+  }
+  if(!doc.atoms.length) error('Aucun atome CDXML pris en charge.');
+  for(const b of xml.querySelectorAll('fragment > b')) {
+    let a=ids.get(b.getAttribute('B')),z=ids.get(b.getAttribute('E'));
+    const order=number(b,'Order',1),display=b.getAttribute('Display')||'Solid';
+    if(!a||!z||![1,1.5,2,3].includes(order)||!Object.hasOwn(cdxmlDisplay,display)) error('Liaison CDXML non prise en charge.');
+    if(display.endsWith('End')) [a,z]=[z,a];
+    if(order===1.5) { a.aromatic=true;z.aromatic=true; }
+    doc.bonds.push(bond(a,z,order,cdxmlDisplay[display]));
+  }
+  return validateDoc(doc);
 }

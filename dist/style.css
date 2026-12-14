@@ -114,3 +114,16 @@ body[data-compact="true"] .tool { height:31px }
 .small-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px }
 .small-actions button { background:var(--raised); border-color:var(--edge); font-size:.78rem }
 .form-error { color:#e7ab62; margin-top:9px; font-size:.84rem }
+#pairs[aria-pressed=true] { background:var(--active); }
+#options button { white-space:normal; }
+@media(max-height:900px) { .tool { height:32px } #tools { gap:2px } .tools { padding-block:8px } }
+@media(max-width:850px) { .work-actions #commands,.work-actions #pairs { font-size:0;gap:0;padding:5px } }
+@media(max-width:570px) { .doc input { width:min(27vw,140px) } .work-actions .icon { width:27px } .work-actions #fit { display:none } }
+#printPage { display:none; }
+@media print {
+  html,body { background:#fff !important; color:#111; height:auto; overflow:visible; display:block; }
+  body > :not(#printPage) { display:none !important; }
+  #printPage { display:block; }
+  #printPage svg { display:block; max-width:100%; max-height:93vh; margin:auto; }
+  @page { margin:12mm; }
+}

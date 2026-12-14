@@ -1,29 +1,31 @@
-"""Bundle the static app into an HTML file that can open with file://."""
-import json
+"""Bundle the project's named ES modules into an inline browser script."""
+import re
 from pathlib import Path
 import sys
 
 dist = Path(__file__).resolve().parents[1] / "dist"
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("Orbital-Studio.html")
-names = ["model", "formats", "render", "templates", "icons", "app"]
-sources = {name: (dist / f"{name}.js").read_text() for name in names}
-encoded = json.dumps(sources, ensure_ascii=False).replace("</", "<\\/")
-bootstrap = r"""<script type="module">
-const sources = SOURCES;
-const urls = {};
-for (const [name, source] of Object.entries(sources)) {
-  const resolved = source.replace(/(['"])\.\/([a-z]+)\.js\1/g,
-    (match, quote, dependency) => urls[dependency] ? quote + urls[dependency] + quote : match);
-  urls[name] = URL.createObjectURL(new Blob([resolved], {type:'text/javascript'}));
-}
-try {
-  await import(urls.app);
-} finally {
-  for (const url of Object.values(urls)) URL.revokeObjectURL(url);
-}
-</script>""".replace("SOURCES", encoded)
+names = ["model", "geometry", "formats", "render", "templates", "icons", "app"]
+modules = ["const modules = Object.create(null);"]
+for name in names:
+    source = (dist / f"{name}.js").read_text()
+    source = re.sub(
+        r"^import\s+\{([^}]+)\}\s+from\s+'\./([a-z]+)\.js';",
+        lambda m: f"const {{{m[1]}}} = modules.{m[2]};",
+        source,
+        flags=re.M,
+    )
+    exports = re.findall(r"^export\s+(?:const|function|class)\s+(\w+)", source, re.M)
+    source = re.sub(r"^export\s+", "", source, flags=re.M)
+    if re.search(r"^(?:import|export)\s", source, re.M):
+        raise ValueError(f"Unsupported module declaration in {name}")
+    modules.append(f"modules.{name} = (() => {{\n{source}\nreturn {{{', '.join(exports)}}};\n}})();")
+
+script = "\n".join(modules).replace("</script", "<\\/script")
+bootstrap = f'<script>\n"use strict";\n(() => {{\n{script}\n}})();\n</script>'
 html = (dist / "index.html").read_text()
 css = (dist / "style.css").read_text()
 html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}\n</style>")
-html = html.replace('<script type="module" src="app.js"></script>', bootstrap)
+html = html.replace('<script type="module" src="app.js"></script>', "")
+html = html.replace("</body>", f"{bootstrap}\n</body>")
 output.write_text(html)

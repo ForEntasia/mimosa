@@ -13,7 +13,10 @@ export const item = (type,x,y,extra={}) => ({id:uid(),type,x,y,...extra});
 export const round = (x,d=0) => Number(x.toFixed(d));
 export const orders = [1,2,3,1.5];
 export const wedges = ['','up','down','either'];
+export const shapeStyles=['rectangle','ellipse','line','bracket'];
 export const arrowStyles = ['forward','equilibrium','reverse','retro','curved','fishhook'];
+const valenceElectrons = {H:1, B:3, C:4, Si:4, N:5, P:5, O:6, S:6, Se:6, F:7, Cl:7, Br:7, I:7};
+const optionalInteger = (value,min,max) => value==null || Number.isInteger(value) && value>=min && value<=max;
 const finite = n => typeof n==='number' && Number.isFinite(n) && Math.abs(n)<1e8;
 export function validateDoc(input) {
   function assert(value) { if(!value) throw Error('Document Orbital invalide ou version non prise en charge.'); }
@@ -31,7 +34,9 @@ export function validateDoc(input) {
     assert(finite(a.x) && finite(a.y) && Object.hasOwn(elements,a.el) && Number.isInteger(a.charge) && Math.abs(a.charge)<=15);
     assert(a.h==null || (Number.isInteger(a.h) && a.h>=0 && a.h<10));
     assert(a.isotope==null || (Number.isInteger(a.isotope) && a.isotope>0 && a.isotope<=999));
-    doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null});
+    assert(optionalInteger(a.lonePairs,0,6) && optionalInteger(a.radical,0,2) && optionalInteger(a.map,1,999));
+    doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
+      lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null});
   }
   const graphIds=new Set(doc.atoms.map(a=>a.id));
   const pairs=new Set();
@@ -42,10 +47,15 @@ export function validateDoc(input) {
     doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??''});
   }
   for(const i of input.items) {
-    assert(['text','node','arrow','plus'].includes(i.type) && finite(i.x) && finite(i.y));
-    if(i.type==='arrow') assert(finite(i.x2) && finite(i.y2) && arrowStyles.includes(i.style));
+    assert(['text','node','arrow','plus','shape'].includes(i.type) && finite(i.x) && finite(i.y));
+    if(i.type==='arrow') {
+      assert(finite(i.x2) && finite(i.y2) && arrowStyles.includes(i.style));
+      assert(i.text==null || typeof i.text==='string' && i.text.length<=240);
+      assert(i.textBelow==null || typeof i.textBelow==='string' && i.textBelow.length<=240);
+    }
+    else if(i.type==='shape') assert(finite(i.x2) && finite(i.y2) && shapeStyles.includes(i.style));
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=240);
-    doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text});
+    doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow});
   }
   return doc;
 }
@@ -88,9 +98,25 @@ export function valence(a,adj) {
   if(['F','Cl','Br','I'].includes(a.el) && a.charge===-1) allowed=[0];
   const aromatic=adj.some(({b})=>b.order===1.5);
   if(aromatic && ['N','O','S','Se'].includes(a.el)) allowed=[3+(a.h??0)+Math.max(0,a.charge)];
-  const target=allowed.find(n=>n>=used+(a.h??0));
+  const occupied=used+(a.radical??0);
+  const target=allowed.find(n=>n>=occupied+(a.h??0));
   const implicit=a.h==null && !metal.has(a.el) && a.el!=='H' && !(aromatic && a.el!=='C');
-  return {h:a.h??(implicit && target!==undefined?Math.floor(target-used):0),over:target===undefined};
+  return {h:a.h??(implicit && target!==undefined?Math.floor(target-occupied):0),over:target===undefined};
+}
+export function automaticLonePairs(a,adj) {
+  const available=valenceElectrons[a.el];
+  const v=valence(a,adj);
+  if(available==null || v.over) return 0;
+  let shared=adj.reduce((sum,{b})=>sum+b.order,0)+v.h;
+  const aromaticCount=adj.filter(({b})=>b.order===1.5).length;
+  const aromaticDonor= ['O','S','Se'].includes(a.el) ||
+    a.el==='N' && (a.h>0 || a.charge<0 || adj.some(({b})=>b.order===1)&&a.charge===0);
+  if(aromaticDonor) shared-=aromaticCount*.5;
+  const free=available-a.charge-shared-(a.radical??0);
+  return Math.min(6,Math.max(0,Math.floor(free/2)));
+}
+export function displayedLonePairs(a,adj,auto=true) {
+  return a.lonePairs??(auto?automaticLonePairs(a,adj):0);
 }
 function benzeneLike(a,g) {
   function walk(id,depth,last,seen) {
@@ -159,7 +185,7 @@ export function merge(doc,source,x,y) {
   for(const b of copy.bonds) { b.id=uid(); b.a=ids.get(b.a); b.b=ids.get(b.b); }
   for(const i of copy.items) {
     i.id=uid(); i.x+=dx; i.y+=dy;
-    if(i.type==='arrow') { i.x2+=dx; i.y2+=dy; }
+    if(i.type==='arrow'||i.type==='shape') { i.x2+=dx; i.y2+=dy; }
   }
   doc.atoms.push(...copy.atoms); doc.bonds.push(...copy.bonds); doc.items.push(...copy.items);
   return new Set([...copy.atoms,...copy.bonds,...copy.items].map(x=>x.id));
@@ -167,15 +193,23 @@ export function merge(doc,source,x,y) {
 export function getBounds(doc,pad=34) {
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   function point(x,y) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
-  for(const a of doc.atoms) { point(a.x-10,a.y-12); point(a.x+(a.el==='C'&&!a.charge&&!a.isotope?10:25),a.y+12); }
+  for(const a of doc.atoms) {
+    const decorated=a.el!=='C'||a.charge||a.isotope||a.h||a.radical||a.map||a.lonePairs;
+    const distance=decorated?36:12;
+    point(a.x-distance,a.y-distance); point(a.x+distance,a.y+distance);
+  }
   for(const i of doc.items) {
     if(i.type==='arrow') {
       point(i.x,i.y); point(i.x2,i.y2);
+      const mx=(i.x+i.x2)/2,my=(i.y+i.y2)/2;
+      if(i.text) { point(mx-i.text.length*4.5,my-29); point(mx+i.text.length*4.5,my-9); }
+      if(i.textBelow) { point(mx-i.textBelow.length*4.5,my+9); point(mx+i.textBelow.length*4.5,my+29); }
       if(['curved','fishhook'].includes(i.style)) {
         const h=Math.min(Math.hypot(i.x2-i.x,i.y2-i.y)*.45,85);
         point((i.x+i.x2)/2,(i.y+i.y2)/2-h);
       }
-    } else {
+    } else if(i.type==='shape') { point(i.x,i.y);point(i.x2,i.y2); }
+    else {
       const w=i.type==='node'?Math.max(52,i.text.length*8.6+24)/2:i.type==='text'?i.text.length*8.6+3:9;
       point(i.x-(i.type==='text'?2:w),i.y-16); point(i.x+w,i.y+16);
     }

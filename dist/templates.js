@@ -41,6 +41,23 @@ export const templates=[
   ['Acétone','Cétone',()=>fromSmiles('CC(=O)C')],
   ['Glycine','Acide aminé',()=>fromSmiles('NCC(=O)O')],
   ['Aspirine','Molécule de démonstration',aspirin],
+  ['Eau','Doublets et liaisons O–H',()=>{
+    const d=blank('Eau');
+    const o=atom(0,0,'O'),h1=atom(-33,24,'H'),h2=atom(33,24,'H');
+    d.atoms.push(o,h1,h2);d.bonds.push(bond(o,h1),bond(o,h2));
+    return d;
+  }],
+  ['Ammonium','Exemple de charge positive',()=>fromSmiles('[NH4+]')],
+  ['Acétate','Exemple de charge négative',()=>fromSmiles('CC(=O)[O-]')],
+  ['Pyrrole','Hétérocycle aromatique',()=>fromSmiles('[nH]1cccc1')],
+  ['Furane','Hétérocycle aromatique',()=>fromSmiles('o1cccc1')],
+  ['Thiophène','Hétérocycle aromatique',()=>fromSmiles('s1cccc1')],
+  ['Oxirane','Époxyde',()=>fromSmiles('O1CC1')],
+  ['Aniline','Amine aromatique',()=>fromSmiles('Nc1ccccc1')],
+  ['Phénol','Arène hydroxylé',()=>fromSmiles('Oc1ccccc1')],
+  ['Alanine','Acide aminé, stéréochimie non spécifiée',()=>fromSmiles('CC(N)C(=O)O')],
+  ['Cyclopentadiène','Diène conjugué',()=>fromSmiles('C1C=CC=C1')],
+  ['Anhydride maléique','Anhydride cyclique',()=>fromSmiles('O=C1OC(=O)C=C1')],
   ['Réaction','Schéma avec flèche',reaction],
   ['Voie métabolique','Glucose, pyruvate et lactate',pathway]
 ];
