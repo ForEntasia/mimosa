@@ -2,6 +2,14 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v46 · candidate
+
+- En fenêtre étroite ou basse, les propriétés du montage défilent horizontalement pour garder les champs visibles au clavier.
+- Inspecteur commun en structure, dessin et montage. Les propriétés dépendent des objets choisis et de leur calque. Les valeurs hétérogènes restent propres à chaque objet tant que le champ correspondant ne change pas.
+- Aperçu SVG temporaire, validation à Entrée ou à la sortie du champ et abandon par Échap. Une seule entrée d’historique pour le groupe. Une cible devenue invalide empêche la validation.
+- Contrôles de couleur, charge, taille de texte, échelle et libellés selon les capacités de la sélection. Les guides et les fils de montage conservent leurs outils spécialisés.
+- Même format de sauvegarde. Test de reprise d’un fichier v45 puis export et réimport d’un projet à deux pages. [Résultats et limites](reports/v46/M46-C-recette.md).
+
 ## mimosa v45
 
 - Menus contextuels communs aux deux canevas. Clic secondaire, Maj+F10 et touche Menu. Le fond cible le document. Une cible hors du groupe propose ses propres commandes et la validation applique la sélection provisoire.

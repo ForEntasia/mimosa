@@ -73,7 +73,9 @@ function createHarness(html,initialDocument) {
   let hit=ids.get('stage'),hits=null;
   document.elementFromPoint=()=>hit;
   document.elementsFromPoint=()=>hits??[hit];
-  const context={document,TextEncoder,Blob,atob,FileReader:class {
+  let downloaded;
+  const URL={createObjectURL(blob){downloaded=blob;return 'blob:test';},revokeObjectURL(){}};
+  const context={document,TextEncoder,Blob,URL,atob,FileReader:class {
       readAsDataURL(file){this.result=file.sample;this.onload();}
     },Image:class {
       async decode(){this.naturalWidth=400;this.naturalHeight=300;}
@@ -109,7 +111,7 @@ function createHarness(html,initialDocument) {
   function save() { const project=saveProject();return project.pages.find(page=>page.id===project.active).document; }
   function findAtom(id) { return ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===id); }
   paint();
-  return {ids,pointer,key,save,saveProject,findAtom,paint,submit,menu,setHits:items=>{hits=items;}};
+  return {ids,pointer,key,save,saveProject,download:()=>downloaded,findAtom,paint,submit,menu,setHits:items=>{hits=items;}};
 }
 
 test('standalone page boots without an imported script and edits the document',()=>{
@@ -1855,4 +1857,67 @@ test('v46 · couleur commune en structure, refus, perte de focus et cible périm
     id('undo').click();ui.paint();assert.deepEqual(ui.save(),before);
     id('redo').click();ui.paint();assert.deepEqual(ui.save(),after);
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('v46 · export .orbproj, changement de page pendant un aperçu et réimport complet',async()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v46.html',import.meta.url),'utf8');
+  // Le premier chargement ajoute aux atomes les valeurs facultatives par défaut.
+  const legacy=fs.readFileSync(new URL('../mimosa-v45.html',import.meta.url),'utf8');
+  const previous=createHarness(legacy,createHarness(legacy).save());
+  previous.ids.get('save').click();
+  const ui=createHarness(html),id=name=>ui.ids.get(name);
+  const oldFile=previous.download();
+  await id('fileInput').onchange({target:{files:[{name:'v45.orbital',size:oldFile.size,text:()=>oldFile.text()}]}});
+  ui.paint();
+  const first=ui.save();
+  assert.deepEqual(first,previous.save());
+  id('addPage').click();ui.paint();
+  id('mountMode').click();
+  const canvas=id('mountStage');
+  canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+  const data=()=>ui.save().items.find(i=>i.style==='physics').mount;
+  const point=(target,clientX,shiftKey=false)=>({target,clientX,clientY:240,button:0,pointerId:1,shiftKey,preventDefault(){}});
+  for(const [x,v] of [[240,'1 kΩ'],[480,'4,7 kΩ']]) {
+    id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='resistor').click();
+    canvas.onpointerdown(point(canvas,x));
+    id('mountValue').value=v;id('mountValue').onchange();
+  }
+  id('mountSelect').click();
+  function selectBoth(){
+    const [a,b]=data().nodes;
+    const target=n=>id('mountScene').querySelectorAll('[data-mount-node]').find(el=>el.getAttribute('data-mount-node')===n.id);
+    canvas.onpointerdown(point(target(a),a.x));canvas.onpointerup(point(canvas,a.x));
+    canvas.onpointerdown(point(target(b),b.x,true));
+  }
+  function edit(key,value){
+    const input=id('mountGroupInspector').querySelectorAll('input').find(i=>i.dataset.field===key);
+    assert.ok(input,key);input.value=value;input.oninput();return input;
+  }
+  selectBoth();
+  const before=ui.saveProject();
+  const bad=edit('scale','0');
+  assert.equal(bad.getAttribute('aria-invalid'),'true');bad.onblur();
+  assert.deepEqual(ui.saveProject(),before);
+  const stale=edit('label','Ne pas appliquer');
+  id('pageTabs').children[0].click();ui.paint();
+  assert.deepEqual(ui.save(),first);
+  id('pageTabs').children[1].click();ui.paint();
+  selectBoth();stale.onblur();
+  assert.deepEqual(ui.saveProject(),before);
+  const input=edit('color','#168b62');
+  id('save').click();
+  assert.deepEqual(JSON.parse(await ui.download().text()),before);
+  input.onblur();ui.paint();
+  const expected=ui.saveProject();
+  assert.deepEqual(data().nodes.map(n=>n.paint.color),['#168b62','#168b62']);
+  id('undo').click();ui.paint();assert.deepEqual(ui.saveProject(),before);
+  id('redo').click();ui.paint();assert.deepEqual(ui.saveProject(),expected);
+  id('save').click();
+  const file=ui.download(),other=createHarness(html);
+  await other.ids.get('fileInput').onchange({target:{files:[{name:'projet.orbproj',size:file.size,text:()=>file.text()}]}});
+  other.paint();
+  assert.deepEqual(other.saveProject(),expected);
+  const nodes=other.save().items.find(i=>i.style==='physics').mount.nodes;
+  assert.deepEqual(nodes.map(n=>n.value),['1 kΩ','4,7 kΩ']);
+  assert.deepEqual(nodes.map(n=>n.paint.color),['#168b62','#168b62']);
 });
