@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v45 intégrée. M46-A en cours dans [#16](https://github.com/ForEntasia/mimosa/issues/16).** Voir le [rapport de recette](reports/v45/M45-C-recette.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**v45 intégrée. Versions candidates v46 et v47 en revue.** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 

@@ -122,7 +122,8 @@
       "v45"
     ],
     "issue": 16,
-    "branch": "ia/v46/M46-A-inspecteur"
+    "branch": "ia/v46/M46-A-inspecteur",
+    "pr": 17
   },
   {
     "id": "M46-B",
@@ -134,10 +135,13 @@
       "mounteditor"
     ],
     "task": "Prévisualiser, valider ou annuler une saisie groupée dans une seule transaction",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M46-A"
-    ]
+    ],
+    "issue": 18,
+    "pr": 19,
+    "branch": "ia/v46/M46-B-interface"
   },
   {
     "id": "M46-C",
@@ -149,10 +153,13 @@
       "mounteditor"
     ],
     "task": "Modifier deux objets, annuler, vérifier que les champs distincts non touchés sont intacts",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M46-B"
-    ]
+    ],
+    "issue": 20,
+    "pr": 21,
+    "branch": "ia/v46/M46-C-recette"
   },
   {
     "id": "M47-A",
@@ -165,10 +172,13 @@
       "scientificcatalog"
     ],
     "task": "Indexer noms français et anglais, synonymes, catégories et provenance",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "v46"
-    ]
+    ],
+    "issue": 22,
+    "pr": 23,
+    "branch": "ia/v47/M47-A-index"
   },
   {
     "id": "M47-B",
@@ -181,10 +191,13 @@
       "scientificcatalog"
     ],
     "task": "Présenter miniatures, favoris, récents et résultat vide, navigation au clavier",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M47-A"
-    ]
+    ],
+    "issue": 24,
+    "pr": 25,
+    "branch": "ia/v47/M47-B-palette"
   },
   {
     "id": "M47-C",
@@ -197,10 +210,13 @@
       "scientificcatalog"
     ],
     "task": "Hors ligne retrouver bécher avec becher et beaker, insérer la même ressource par clic et glissement",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M47-B"
-    ]
+    ],
+    "issue": 26,
+    "pr": 27,
+    "branch": "ia/v47/M47-C-recette"
   },
   {
     "id": "M48-A",
