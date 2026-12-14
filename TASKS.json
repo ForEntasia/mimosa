@@ -117,7 +117,7 @@
       "mounteditor"
     ],
     "task": "Décrire les champs communs et spécifiques, unités et valeurs mixtes",
-    "status": "in_progress",
+    "status": "integrated",
     "requires": [
       "v45"
     ],
@@ -135,7 +135,7 @@
       "mounteditor"
     ],
     "task": "Prévisualiser, valider ou annuler une saisie groupée dans une seule transaction",
-    "status": "in_progress",
+    "status": "integrated",
     "requires": [
       "M46-A"
     ],
@@ -153,7 +153,7 @@
       "mounteditor"
     ],
     "task": "Modifier deux objets, annuler, vérifier que les champs distincts non touchés sont intacts",
-    "status": "in_progress",
+    "status": "integrated",
     "requires": [
       "M46-B"
     ],
@@ -172,7 +172,7 @@
       "scientificcatalog"
     ],
     "task": "Indexer noms français et anglais, synonymes, catégories et provenance",
-    "status": "in_progress",
+    "status": "integrated",
     "requires": [
       "v46"
     ],
@@ -191,7 +191,7 @@
       "scientificcatalog"
     ],
     "task": "Présenter miniatures, favoris, récents et résultat vide, navigation au clavier",
-    "status": "in_progress",
+    "status": "integrated",
     "requires": [
       "M47-A"
     ],
@@ -210,7 +210,7 @@
       "scientificcatalog"
     ],
     "task": "Hors ligne retrouver bécher avec becher et beaker, insérer la même ressource par clic et glissement",
-    "status": "in_progress",
+    "status": "integrated",
     "requires": [
       "M47-B"
     ],

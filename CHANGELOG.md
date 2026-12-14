@@ -2,14 +2,14 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v47 · candidate
+## mimosa v47
 
 - Recherche par nom, clé, catégorie, source et alias français ou anglais dans les symboles de chimie et des huit ateliers physiques. Le filtre ignore les accents et la casse. Les mots-clés anglais sont complétés pour la verrerie, les circuits et la physique.
 - Vignettes avec provenance, favoris et huit derniers symboles utilisés par atelier. Les anciens favoris optiques et mécaniques restent lisibles. Les préférences sont séparées des fichiers de projet.
 - Navigation par flèches, placement au centre par Entrée et effacement par Échap. Le clic et le dépôt utilisent la même création de pièce. Les imports et études optiques gardent leur dialogue.
 - [Recette et limites](reports/v47/M47-C-codex.md). Les documents restent compatibles avec la v46.
 
-## mimosa v46 · candidate
+## mimosa v46
 
 - En fenêtre étroite ou basse, les propriétés du montage défilent horizontalement pour garder les champs visibles au clavier.
 - Inspecteur commun en structure, dessin et montage. Les propriétés dépendent des objets choisis et de leur calque. Les valeurs hétérogènes restent propres à chaque objet tant que le champ correspondant ne change pas.

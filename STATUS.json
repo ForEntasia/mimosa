@@ -1,17 +1,10 @@
 {
-  "baseline": 45,
-  "next": 46,
-  "state": "in_progress",
-  "active": [
-    "M46-A",
-    "M46-B",
-    "M46-C",
-    "M47-A",
-    "M47-B",
-    "M47-C"
-  ],
+  "baseline": 47,
+  "next": 48,
+  "state": "paused",
+  "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v47/M47-C-codex.md",
-  "resume": "Branche candidate v47, PR #27. La v45 est intégrée. Vérifier les PR #17, #19, #21 puis #23, #25 et #27 avant intégration autorisée."
+  "resume": "v46 et v47 intégrées dans main. Développement en pause. Prochaine étape sur autorisation du propriétaire, M48-A."
 }

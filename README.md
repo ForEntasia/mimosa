@@ -1,6 +1,6 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v47 · candidate
+# mimosa v47
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
@@ -27,7 +27,7 @@ Ouvre **Chimie → Montages** et cherche « beaker » ou « bécher ». Les cinq
 - Ajoute une étoile puis sélectionne **Favoris** dans les catégories. **Récents** conserve les huit derniers symboles distincts utilisés dans cet atelier. Ces listes sont locales au navigateur.
 - Échap efface la recherche sans changer la catégorie. Si aucun résultat ne correspond, le bouton d’effacement rétablit la liste.
 
-[Candidate précédente v46](mimosa-v46.html) · [Rapport de l’inspecteur](reports/v46/M46-C-recette.md)
+[Version précédente v46](mimosa-v46.html) · [Rapport de l’inspecteur](reports/v46/M46-C-recette.md)
 
 ### Inspecteur de sélection
 

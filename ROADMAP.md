@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v45 intégrée. Versions candidates v46 et v47 en revue.** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**v47 intégrée. Développement en pause avant la v48.** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -48,17 +48,17 @@ Préparation à partir de v44 · Périmètre `app`, `mounteditor`, `editing`
 
 Préparation à partir de v45 · Périmètre `inspection`, `app`, `mounteditor`
 
-- [ ] **M46-A** · Décrire les champs communs et spécifiques, unités et valeurs mixtes.
-- [ ] **M46-B** · Prévisualiser, valider ou annuler une saisie groupée dans une seule transaction.
-- [ ] **M46-C** · Modifier deux objets, annuler, vérifier que les champs distincts non touchés sont intacts.
+- [x] **M46-A** · Décrire les champs communs et spécifiques, unités et valeurs mixtes.
+- [x] **M46-B** · Prévisualiser, valider ou annuler une saisie groupée dans une seule transaction.
+- [x] **M46-C** · Modifier deux objets, annuler, vérifier que les champs distincts non touchés sont intacts.
 
 ### mimosa v47 — Bibliothèques et recherche
 
 Préparation à partir de v46 · Périmètre `discovery`, `mountlibrary`, `catalog`, `scientificcatalog`
 
-- [ ] **M47-A** · Indexer noms français et anglais, synonymes, catégories et provenance.
-- [ ] **M47-B** · Présenter miniatures, favoris, récents et résultat vide, navigation au clavier.
-- [ ] **M47-C** · Hors ligne retrouver bécher avec becher et beaker, insérer la même ressource par clic et glissement.
+- [x] **M47-A** · Indexer noms français et anglais, synonymes, catégories et provenance.
+- [x] **M47-B** · Présenter miniatures, favoris, récents et résultat vide, navigation au clavier.
+- [x] **M47-C** · Hors ligne retrouver bécher avec becher et beaker, insérer la même ressource par clic et glissement.
 
 ### mimosa v48 — Navigation
 
