@@ -40,12 +40,54 @@ add('diode',1,'Diode',axial(),axialBody(diodeGlyph),'D');
 add('led',1,'LED',axial(),axialBody([...diodeGlyph,line(3,-11,15,-23,10,-22),line(12,-10,24,-22,19,-21)]),'DEL');
 add('zener',1,'Diode Zener',axial(),axialBody([...diodeGlyph,line(5,-14,9,-11),line(9,11,13,14)]),'Z');
 add('photo',1,'Photodiode',axial(),axialBody([...diodeGlyph,line(11,-23,-1,-12,4,-12),line(20,-22,8,-11,13,-11)]),'D');
-add('opamp',1,'Amplificateur opérationnel',[[-36,-12,'electric'],[-36,12,'electric'],[36,0,'electric']],
-  [polygon(-18,-24,-18,24,24,0),line(-36,-12,-18,-12),line(-36,12,-18,12),line(24,0,36,0),text(-11,-12,'−'),text(-11,12,'+')],'ALI');
+const aliPins=[[-36,-12,'electric'],[-36,12,'electric'],[36,0,'electric']];
+const aliGlyph=[box(-21,-25,42,50),line(-36,-12,-21,-12),line(-36,12,-21,12),line(21,0,36,0),
+  line(-7,-17,-3,-14,-7,-11,-7,-17),text(5,-14,'∞',12),text(-14,-12,'−',11),text(-14,12,'+',11)];
+add('opamp',1,'ALI européen (DIN / EN)',aliPins,aliGlyph,'A₁');
+add('opampPower',1,'ALI européen avec alimentation',[...aliPins,[0,-36,'electric'],[0,36,'electric']],
+  [...aliGlyph,line(0,-36,0,-25),line(0,25,0,36)],'A₁');
+const mirrorAli=aliGlyph.map(g=>g.points?{...g,points:g.points.map((v,i)=>i%2?-v:v)}:{...g,y:-g.y});
+add('opampEuropeanPlus',1,'ALI européen, entrée + en haut',aliPins.map(([x,y,kind])=>[x,-y,kind]),mirrorAli,'A₁');
+add('cellSupply',0,'Pile, borne positive à droite',axial(),
+  [line(-36,0,-5,0),line(5,0,36,0),line(-5,-8,-5,8),line(5,-14,5,14),text(13,-13,'+',9)],'E');
+add('opampTriangle',1,'ALI triangulaire',[...aliPins],
+  [polygon(-18,-24,-18,24,24,0),line(-36,-12,-18,-12),line(-36,12,-18,12),line(24,0,36,0),text(-11,-12,'−'),text(-11,12,'+')],'A₁');
+add('junction',0,'Jonction électrique',[[0,0,'electric']],[ellipse(0,0,2.7)]);
+add('corner',0,'Coude de fil',[[0,0,'electric']],[]);
+add('netLabel',0,'Étiquette de réseau',[[0,0,'electric']],[line(0,0,5,-9,24,-9)],'Nœud');
+add('rail',0,'Borne d’alimentation',[[0,12,'electric']],[line(0,12,0,-2,-5,4),line(0,-2,5,4)],'+V');
+add('currentArrow',0,'Flèche de courant',[],[line(-16,0,16,0,10,-4),line(16,0,10,4)],'i');
+add('voltageArrow',0,'Flèche de tension',[],[line(-23,0,23,0,16,-5),line(23,0,16,5)],'u');
+add('scopeProbe',0,'Sonde d’oscilloscope à deux bornes',[[-36,-12,'electric'],[-36,12,'electric']],
+  [box(-20,-23,41,46),line(-36,-12,-20,-12),line(-36,12,-20,12),line(-13,6,-6,6,-6,-6,4,-6,4,6,12,6)],'CH1');
+add('hallPlate',0,'Plaque à effet Hall',branches('electric'),
+  [box(-23,-21,46,42),line(-36,0,-23,0),line(23,0,36,0),line(0,-36,0,-21),line(0,21,0,36),text(0,0,'Hall',9)]);
+add('multiplierXY',1,'Multiplieur analogique ×Y',[[-36,-12,'electric'],[-36,12,'electric'],[36,0,'electric']],
+  [box(-21,-22,42,44),line(-36,-12,-21,-12),line(-36,12,-21,12),line(21,0,36,0),
+    text(-14,-12,'X',8),text(-14,12,'Y',8),text(5,0,'×',16)]);
+add('dacBlock',1,'Convertisseur numérique-analogique',[[-36,0,'electric'],[36,0,'electric']],
+  axialBody([box(-18,-16,36,32),text(0,0,'CNA',11)]));
+add('adcBlock',1,'Convertisseur analogique-numérique',[[-36,0,'electric'],[36,0,'electric']],
+  axialBody([box(-18,-16,36,32),text(0,0,'CAN',11)]));
+add('counterIEC',1,'Compteur d’impulsions',[[-36,0,'electric'],[36,0,'electric']],
+  axialBody([box(-18,-16,36,32),text(0,0,'CTR',11)]));
+add('gainBlockElectric',1,'Bloc de gain électrique',[[-36,0,'electric'],[36,0,'electric']],
+  axialBody([box(-18,-16,36,32),text(0,0,'K',11)]));
+add('voltageControlled',1,'Source de tension commandée',axial(),[line(-36,0,-16,0),polygon(-16,0,0,-19,16,0,0,19),
+  line(16,0,36,0),text(-7,0,'+',9),text(7,0,'−',9)],'A·u');
+e('shunt','Shunt de courant',[box(-18,-7,36,14)],'Rsh');
+e('ntcResistor','Thermistance CTN à deux bornes',[box(-18,-7,36,14),line(-16,14,-10,14,10,-14),text(14,-13,'T',8)],'CTN');
+e('photoresistor','Photorésistance',[box(-16,-6,32,12),ellipse(0,0,22,17),
+  line(-15,-27,-7,-17,-12,-18),line(-7,-17,-7,-22),line(-5,-28,3,-18,-2,-19),line(3,-18,3,-23)],'LDR');
+e('schottky','Diode Schottky',[...diodeGlyph,line(5,-11,5,-8,9,-8),line(9,8,13,8,13,11)],'D');
+e('crystal','Quartz',[line(-18,0,-10,0),line(10,0,18,0),line(-10,-12,-10,12),line(10,-12,10,12),box(-5,-12,10,24)],'X');
 for(const [key,name,label] of [['and','Porte ET','&'],['or','Porte OU','≥1'],['xor','Porte OU exclusif','=1'],['nand','Porte NON-ET','&○'],['nor','Porte NON-OU','≥1○']]) {
-  add(key,1,name,[[-36,-12,'signal'],[-36,12,'signal'],[36,0,'signal']],[box(-18,-20,36,40),line(-36,-12,-18,-12),line(-36,12,-18,12),line(18,0,36,0),text(0,0,label)]);
+  add(key,1,name,[[-36,-12,'signal'],[-36,12,'signal'],[36,0,'signal']],[box(-18,-20,36,40),line(-36,-12,-18,-12),line(-36,12,-18,12),text(0,0,label.replace('○','')),
+    ...(label.includes('○')?[ellipse(21,0,3),line(24,0,36,0)]:[line(18,0,36,0)])]);
 }
-for(const [key,name,label] of [['integrator','Intégrateur','∫'],['derivator','Dérivateur','d/dt'],['gain','Amplification','K'],['filter','Filtre','H(s)'],['transfer','Bloc de transfert','G(s)'],['sum','Somme','Σ'],['not','Porte NON','1○']]) {
+add('not',1,'Porte NON',[[-36,0,'signal'],[36,0,'signal']],
+  [box(-18,-16,36,32),line(-36,0,-18,0),text(0,0,'1',12),ellipse(21,0,3),line(24,0,36,0)]);
+for(const [key,name,label] of [['integrator','Intégrateur','∫'],['derivator','Dérivateur','d/dt'],['gain','Amplification','K'],['filter','Filtre','H(s)'],['transfer','Bloc de transfert','G(s)'],['sum','Somme','Σ']]) {
   add(key,1,name,axial('signal'),axialBody([box(-18,-15,36,30),text(0,0,label)]));
 }
 for(const [key,name,arrow] of [['npn','Transistor NPN',true],['pnp','Transistor PNP',false],['mos','MOSFET',null]]) {
@@ -143,6 +185,8 @@ export function mountProfile(domain) {
 }
 export const blankMount=(domain='physics')=>domain==='chemistry'?{domain,nodes:[],links:[]}:{nodes:[],links:[]};
 const bounded=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<100000;
+const field=s=>typeof s==='string'&&s.length<=100&&!/[\x00-\x1f]/.test(s);
+export const mountLabelSides=['auto','haut','droite','bas','gauche'];
 const goodId=s=>typeof s==='string'&&/^[\w-]{1,96}$/.test(s);
 export const gridCoordinate=n=>Math.round(n/mountGrid)*mountGrid;
 export function validateMount(data) {
@@ -153,9 +197,12 @@ export function validateMount(data) {
   const known=new Map(),edges=new Set();
   const nodes=data.nodes.map(n=>{
     assert(n&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.get(n.key)?.domain===domain&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
-      typeof n.label==='string'&&n.label.length<=100&&
+      typeof n.label==='string'&&n.label.length<=100&&[n.value,n.note].every(value=>value==null||field(value))&&
+      (n.labelSide==null||mountLabelSides.includes(n.labelSide))&&
       (n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
-    const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,...(n.portType?{portType:n.portType}:{})};
+    const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
+      ...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
+      ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
   });
   const point=ref=>{
@@ -173,8 +220,11 @@ export function validateMount(data) {
         !occupied.has(portKey(a))&&!occupied.has(portKey(b)));
       occupied.add(portKey(a));occupied.add(portKey(b));
     }
+    const bends=l.bends;
+    assert(bends===undefined||!l.rigid&&p.kind==='electric'&&
+      Array.isArray(bends)&&bends.length<=48&&bends.every(v=>Array.isArray(v)&&v.length===2&&v.every(bounded)));
     edges.add(key);
-    return {id:l.id,a,b,...(l.rigid?{rigid:true}:{})};
+    return {id:l.id,a,b,...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
   });
   return {...blankMount(domain),nodes,links};
 }
@@ -314,6 +364,7 @@ export function routeMount(a,b,obstacles=[]) {
 }
 function mountExtent(n) {
   const {glyph}=mountSymbols.get(n.key);
+  if(['junction','corner'].includes(n.key)) return [4,4];
   let w=16,h=10;
   for(const shape of glyph) {
     if(shape.points) for(let i=0;i<shape.points.length;i+=2) {
@@ -329,9 +380,9 @@ export function mountBounds(data) {
   const include=(a,b)=>{x=Math.min(x,a);y=Math.min(y,b);x2=Math.max(x2,a);y2=Math.max(y2,b);};
   const labels=mountLabels(data);
   for(const n of data.nodes) {
-    const [w,h]=mountExtent(n),label=n.label.length*3.8;
+    const [w,h]=mountExtent(n),label=mountLabelText(n).length*3.8;
     include(n.x-w-10,n.y-h-14);include(n.x+w+10,n.y+h+14);
-    if(n.label) {
+    if(mountLabelText(n)) {
       const t=labels.get(n.id);
       include(t.x-(t.anchor==='middle'?label:t.anchor==='end'?label*2:0)-8,t.y-12);
       include(t.x+(t.anchor==='middle'?label:t.anchor==='start'?label*2:0)+8,t.y+12);
@@ -346,10 +397,67 @@ export function mountBounds(data) {
 }
 export function mountLinkPath(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
   const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
-  return routeMount(a,b,data.nodes.filter(n=>![a.id,b.id].includes(n.id)));
+  return link.bends?orthogonalWire(a,b,link.bends):routeMount(a,b,data.nodes.filter(n=>![a.id,b.id].includes(n.id)));
 }
+export function orthogonalWire(a,b,bends=[]) {
+  const waypoints=[[a.x,a.y],...bends,[b.x,b.y]],path=[waypoints[0]];
+  for(let i=1;i<waypoints.length;i++) {
+    const [x,y]=path.at(-1),[u,v]=waypoints[i];
+    if(x!==u&&y!==v) {
+      const vertical=i===1?a.dy!==0:i===waypoints.length-1?b.dx!==0:false;
+      path.push(vertical?[x,v]:[u,y]);
+    }
+    if(x!==u||y!==v) path.push([u,v]);
+  }
+  return path.filter((q,i,points)=>{
+    const p=points[i-1],r=points[i+1];
+    return !p||!r||!((p[0]===q[0]&&q[0]===r[0]&&(q[1]-p[1])*(r[1]-q[1])>0)||
+      (p[1]===q[1]&&q[1]===r[1]&&(q[0]-p[0])*(r[0]-q[0])>0));
+  });
+}
+
+export function nearestWirePoint(link,data,{x,y}) {
+  const path=mountLinkPath(link,data);
+  let nearest=null;
+  for(let i=1;i<path.length;i++) {
+    const [a,b]=path[i-1],[u,v]=path[i];
+    const project=(q,m,n)=>Math.max(Math.min(m,n),Math.min(Math.max(m,n),gridCoordinate(q)));
+    const px=a===u?a:project(x,a,u),py=b===v?b:project(y,b,v);
+    const distance=Math.hypot(x-px,y-py);
+    if(!nearest||distance<nearest.distance) nearest={x:px,y:py,index:i,distance,path};
+  }
+  return nearest;
+}
+
+export function splitElectricWire(data,linkId,at,makeId) {
+  const link=data.links.find(l=>l.id===linkId);
+  if(!link||link.rigid) throw Error('Choisis un fil électrique.');
+  const known=new Map(data.nodes.map(n=>[n.id,n]));
+  const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
+  if(a.kind!=='electric') throw Error('Seul un fil électrique peut recevoir une jonction.');
+  const hit=nearestWirePoint(link,data,at);
+  if(!hit) return {data,ref:link.a};
+  const {x,y,index,path}=hit;
+  if(x===a.x&&y===a.y) return {data,ref:link.a};
+  if(x===b.x&&y===b.y) return {data,ref:link.b};
+  const node={id:makeId(),key:'junction',x,y,turn:0,label:''};
+  const ref={id:node.id,port:0};
+  const first={id:makeId(),a:link.a,b:ref,bends:path.slice(1,index)};
+  const second={id:makeId(),a:ref,b:link.b,bends:path.slice(index,-1)};
+  const next=validateMount({...data,nodes:[...data.nodes,node],links:[...data.links.filter(l=>l!==link),first,second]});
+  return {data:next,ref};
+}
+
+export const mountLabelText=node=>[node.label,node.value].filter(Boolean).join('  ·  ');
 export function mountLabelPosition(node) {
   const [w,h]=mountExtent(node);
+  const preference={
+    haut:{x:node.x,y:node.y-h-13,anchor:'middle'},bas:{x:node.x,y:node.y+h+13,anchor:'middle'},
+    gauche:{x:node.x-w-10,y:node.y,anchor:'end'},droite:{x:node.x+w+10,y:node.y,anchor:'start'}
+  };
+  if(node.labelSide&&preference[node.labelSide]) return preference[node.labelSide];
+  if(node.key==='netLabel') return {x:node.x+8,y:node.y-18,anchor:'start'};
+  if(node.key==='junction') return {x:node.x+8,y:node.y-10,anchor:'start'};
   const chemistryLabels={
     chemSlopedHead:[23,-53,'start'],chemInsetThermometer:[-34,0,'end'],
     chemReceivingBend:[30,30,'start'],chemDADLiquid:[0,-43,'middle'],
@@ -373,14 +481,15 @@ export function mountLabels(data) {
   });
   const result=new Map(),placed=[];
   for(const n of data.nodes) {
-    if(!n.label) continue;
-    const preferred=mountLabelPosition(n),width=n.label.length*7.6,[w,h]=mountExtent(n);
+    const label=mountLabelText(n);
+    if(!label) continue;
+    const preferred=mountLabelPosition(n),width=label.length*7.6,[w,h]=mountExtent(n);
     const candidates=[preferred,
       {x:n.x+w+12,y:n.y,anchor:'start'},{x:n.x-w-12,y:n.y,anchor:'end'},
       {x:n.x,y:n.y+h+17,anchor:'middle'},{x:n.x,y:n.y-h-15,anchor:'middle'},
       {x:n.x+w+13,y:n.y-h-8,anchor:'start'},{x:n.x-w-13,y:n.y+h+8,anchor:'end'}];
     let best=null,collision=Infinity;
-    for(const v of candidates) {
+    for(const v of n.labelSide||n.key==='netLabel'?[preferred]:candidates) {
       const left=v.x-(v.anchor==='middle'?width/2:v.anchor==='end'?width:0);
       const rect={left,right:left+width,top:v.y-8,bottom:v.y+8};
       const volume=o=>Math.max(0,Math.min(o.right,rect.right)-Math.max(o.left,rect.left)+3)*
@@ -419,12 +528,14 @@ export const mountTemplates=[
     links:[[0,0,1,0],[1,1,2,0],[2,1,3,0]]}
 ];
 export function instantiateMount(template,makeId,domain='physics') {
-  const nodes=template.nodes.map(([key,x,y,turn,label])=>({id:makeId(),key,x,y,turn,label}));
+  const nodes=template.nodes.map(([key,x,y,turn,label,fields])=>({id:makeId(),key,x,y,turn,label,...fields}));
   let drawing={...blankMount(domain),nodes};
-  for(const [n,port,m,target,attach] of template.links) {
+  for(const [n,port,m,target,attach,bends] of template.links) {
     const a={id:nodes[n].id,port},b={id:nodes[m].id,port:target};
     const kind=mountPort(nodes[n],port).kind;
-    drawing=connectMount(drawing,a,b,makeId(),{rigid:attach??(domain==='chemistry'&&kind==='joint')});
+    const next=connectMount(drawing,a,b,makeId(),{rigid:attach??(domain==='chemistry'&&kind==='joint')});
+    if(bends&&next!==drawing) next.links.at(-1).bends=bends;
+    drawing=next;
   }
   return validateMount(drawing);
 }

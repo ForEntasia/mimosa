@@ -507,3 +507,11 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 .mount-symbols button svg { box-sizing:content-box; width:35px; height:30px; padding:2px 6px;
   background:#f7fafb; border:1px solid #e1eaef; border-radius:5px }
 .mount-template-preview { background:#fff; border-color:#dbe5ed; border-radius:8px; padding:9px }
+
+.mount-scope,.mount-properties { display:flex; flex-wrap:wrap; gap:5px 9px; align-items:center }
+.mount-scope button { flex:1 1 auto; font-size:.78rem; min-height:32px }
+.mount-properties { width:100% }
+.mount-properties input { width:clamp(72px,9vw,154px) }
+.mount-properties label[hidden],.mount-scope[hidden] { display:none }
+#mountCircuitReport { margin:2px 0; width:100%; padding:10px; white-space:pre-wrap; max-height:145px; overflow:auto;
+  border:1px solid var(--edge); border-radius:6px; background:var(--raised); color:var(--text); font:inherit }

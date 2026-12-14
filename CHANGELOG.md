@@ -2,6 +2,138 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v25
+
+Ancienne version **Orbital Studio 19.6**. Évolution depuis **mimosa v24**.
+
+Atelier électrique, calcul de circuits et modèles électriques supplémentaires.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+La vue **Physique → Électricité** rassemble 87 montages modifiables. Les symboles européens sont disponibles à la pose et dans les modèles. Pour les fils, les jonctions, les noms de réseaux et l’édition des fiches de composants, voir [Guide de l’atelier électrique](docs/Atelier-Electrique-19.6.md).
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/circuits.js`
+- `dist/electric.js`
+- `docs/Atelier-Electrique-19.6.md`
+- `exports-electricite/electricite-01.svg`
+- `exports-electricite/electricite-02.svg`
+- `exports-electricite/electricite-03.svg`
+- `exports-electricite/electricite-04.svg`
+- `exports-electricite/electricite-05.svg`
+- `exports-electricite/electricite-06.svg`
+- `exports-electricite/electricite-07.svg`
+- `exports-electricite/electricite-08.svg`
+- `exports-electricite/electricite-09.svg`
+- `exports-electricite/electricite-10.svg`
+- `exports-electricite/electricite-11.svg`
+- `exports-electricite/electricite-12.svg`
+- `exports-electricite/electricite-13.svg`
+- `exports-electricite/electricite-14.svg`
+- `exports-electricite/electricite-15.svg`
+- `exports-electricite/electricite-16.svg`
+- `exports-electricite/electricite-17.svg`
+- `exports-electricite/electricite-18.svg`
+- `exports-electricite/electricite-19.svg`
+- `exports-electricite/electricite-20.svg`
+- `exports-electricite/electricite-21.svg`
+- `exports-electricite/electricite-22.svg`
+- `exports-electricite/electricite-23.svg`
+- `exports-electricite/electricite-24.svg`
+- `exports-electricite/electricite-25.svg`
+- `exports-electricite/electricite-26.svg`
+- `exports-electricite/electricite-27.svg`
+- `exports-electricite/electricite-28.svg`
+- `exports-electricite/electricite-29.svg`
+- `exports-electricite/electricite-30.svg`
+- `exports-electricite/electricite-31.svg`
+- `exports-electricite/electricite-32.svg`
+- `exports-electricite/electricite-33.svg`
+- `exports-electricite/electricite-34.svg`
+- `exports-electricite/electricite-35.svg`
+- `exports-electricite/electricite-36.svg`
+- `exports-electricite/electricite-37.svg`
+- `exports-electricite/electricite-38.svg`
+- `exports-electricite/electricite-39.svg`
+- `exports-electricite/electricite-40.svg`
+- `exports-electricite/electricite-41.svg`
+- `exports-electricite/electricite-42.svg`
+- `exports-electricite/electricite-43.svg`
+- `exports-electricite/electricite-44.svg`
+- `exports-electricite/electricite-45.svg`
+- `exports-electricite/electricite-46.svg`
+- `exports-electricite/electricite-47.svg`
+- `exports-electricite/electricite-48.svg`
+- `exports-electricite/electricite-49.svg`
+- `exports-electricite/electricite-50.svg`
+- `exports-electricite/electricite-51.svg`
+- `exports-electricite/electricite-52.svg`
+- `exports-electricite/electricite-53.svg`
+- `exports-electricite/electricite-54.svg`
+- `exports-electricite/electricite-55.svg`
+- `exports-electricite/electricite-56.svg`
+- `exports-electricite/electricite-57.svg`
+- `exports-electricite/electricite-58.svg`
+- `exports-electricite/electricite-59.svg`
+- `exports-electricite/electricite-60.svg`
+- `exports-electricite/electricite-61.svg`
+- `exports-electricite/electricite-62.svg`
+- `exports-electricite/electricite-63.svg`
+- `exports-electricite/electricite-64.svg`
+- `exports-electricite/electricite-65.svg`
+- `exports-electricite/electricite-66.svg`
+- `exports-electricite/electricite-67.svg`
+- `exports-electricite/electricite-68.svg`
+- `exports-electricite/electricite-69.svg`
+- `exports-electricite/electricite-70.svg`
+- `exports-electricite/electricite-71.svg`
+- `exports-electricite/electricite-72.svg`
+- `exports-electricite/electricite-73.svg`
+- `exports-electricite/electricite-74.svg`
+- `exports-electricite/electricite-75.svg`
+- `exports-electricite/electricite-76.svg`
+- `exports-electricite/electricite-77.svg`
+- `exports-electricite/electricite-78.svg`
+- `exports-electricite/electricite-79.svg`
+- `exports-electricite/electricite-80.svg`
+- `exports-electricite/electricite-81.svg`
+- `exports-electricite/electricite-82.svg`
+- `exports-electricite/electricite-83.svg`
+- `exports-electricite/electricite-84.svg`
+- `exports-electricite/electricite-85.svg`
+- `exports-electricite/electricite-86.svg`
+- `exports-electricite/electricite-87.svg`
+- `exports-electricite/index.json`
+- `test/electric.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/index.html`
+- `dist/mountart.js`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `scripts/offline.py`
+- `test/mounts.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v24 et v25](https://github.com/ForEntasia/mimosa/compare/v24...v25)
+
+</details>
+
 ## mimosa v24
 
 Ancienne version **Orbital Studio 19.5**. Évolution depuis **mimosa v23**.

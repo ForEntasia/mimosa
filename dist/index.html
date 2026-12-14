@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v24</title>
+<title>mimosa v25</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v24</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v25</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -98,6 +98,10 @@
 <main id="mountsWorkspace" aria-label="Atelier de montages" hidden>
   <aside class="mount-sidebar" aria-label="Bibliothèque de symboles">
     <h2>Bibliothèque</h2>
+    <div id="mountScope" class="mount-scope" role="group" aria-label="Atelier de physique">
+      <button id="mountElectrical" aria-pressed="true">Électricité</button>
+      <button id="mountGeneral" aria-pressed="false">Toute la physique</button>
+    </div>
     <input id="mountSearch" type="search" placeholder="Rechercher un symbole" aria-label="Rechercher un symbole">
     <select id="mountFamily" aria-label="Famille de symboles"></select>
     <div id="mountSymbols" class="mount-symbols"></div>
@@ -107,6 +111,8 @@
       <div class="mount-actions">
         <button id="mountSelect" aria-pressed="true" data-icon="scan">Sélection</button>
         <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
+        <button id="mountJunction" title="Insérer une jonction (J)" hidden>Jonction</button>
+        <button id="mountCircuitCheck" aria-expanded="false" hidden>Réseaux</button>
         <button id="mountRotate" title="Rotation à 90° (R)" disabled>Tourner</button>
         <button id="mountDetach" title="Détacher les raccords emboîtés" disabled>Détacher</button>
         <button id="mountDelete" title="Supprimer l’objet sélectionné" disabled>Supprimer</button>
@@ -127,7 +133,13 @@
     <div class="mount-bottom">
       <span id="mountHint" aria-live="polite"></span>
       <label id="mountPortTypeRow" hidden>Type de borne <select id="mountPortType" aria-label="Type de borne du bloc"></select></label>
-      <label>Étiquette <input id="mountLabel" maxlength="100" placeholder="Valeur ou nom" disabled></label>
+      <div class="mount-properties">
+        <label><span id="mountLabelCaption">Nom</span><input id="mountLabel" maxlength="100" placeholder="R₁, A, uₛ…" disabled></label>
+        <label id="mountValueRow">Valeur <input id="mountValue" maxlength="100" placeholder="10 kΩ, 2,5 V…" disabled></label>
+        <label id="mountPositionRow">Légende <select id="mountLabelSide" disabled><option value="auto">Auto</option><option value="haut">En haut</option><option value="droite">À droite</option><option value="bas">En bas</option><option value="gauche">À gauche</option></select></label>
+        <label id="mountNoteRow">Note <input id="mountNote" maxlength="100" placeholder="Commentaire sur l’objet" disabled></label>
+      </div>
+      <pre id="mountCircuitReport" hidden aria-live="polite"></pre>
     </div>
   </section>
   <aside class="mount-models" aria-label="Modèles et aide">

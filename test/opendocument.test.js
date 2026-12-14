@@ -9,7 +9,7 @@ import {bondAppearance,item,validateDoc} from '../dist/model.js';
 import {parseLanePlate} from '../dist/chromatography.js';
 import {chemistryTemplates,instantiateMount,mountTemplates} from '../dist/mounts.js';
 import {mountSvgExport} from '../dist/mountview.js';
-import {explainedMountTemplates} from '../dist/mountlibrary.js';
+import {explainedMountTemplates,isElectricTemplate} from '../dist/mountlibrary.js';
 import {exportOpenDocument,importOpenDocument} from '../dist/opendocument.js';
 
 class Element {
@@ -58,6 +58,13 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
         return {name,title:template.name};
       });
       writeFileSync(join(directory,'chimie.json'),JSON.stringify(inventory));
+      const electrical=explainedMountTemplates('physics').filter(isElectricTemplate).map((template,i)=>{
+        const example=instantiateMount(template,()=>'circuit'+(++count));
+        const name='electricite-'+String(i+1).padStart(2,'0')+'.svg';
+        writeFileSync(join(directory,name),new XMLSerializer().serializeToString(mountSvgExport(example,{mono:true})));
+        return {name,title:template.name,category:template.category,purpose:template.purpose,law:template.law};
+      });
+      writeFileSync(join(directory,'electricite.json'),JSON.stringify(electrical));
     }
     writeFileSync(join(directory,'ali.svg'),new XMLSerializer().serializeToString(mountSvgExport(inverse)));
     for(const [name,title] of [['optique','Banc avec lentille'],['mecanique','Masse–ressort–amortisseur']]) {
@@ -65,6 +72,9 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
       writeFileSync(join(directory,name+'.svg'),new XMLSerializer().serializeToString(mountSvgExport(model)));
     }
     doc.items.push(item('shape',730,190,{x2:910,y2:550,style:'physics',mount:lab}));
+    const powered=instantiateMount(explainedMountTemplates('physics').find(t=>t.name==='ALI · inverseur avec rails ±15 V'),()=>'supply'+(++count));
+    doc.items.push(item('shape',10,610,{x2:740,y2:900,style:'physics',mount:powered}));
+
     const exportSvg=new XMLSerializer().serializeToString(mountSvgExport(mount));
     const svgPath=join(directory,'montage.svg');
     writeFileSync(svgPath,exportSvg);
@@ -100,6 +110,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert 'draw:opacity="80%"' in drawing and 'Référence' in drawing
     assert 'u(t)' in drawing and '<draw:polyline' in drawing
     assert 'Réfrigérant' in drawing and 'Sortie d' in drawing and 'Bouchon rodé' in drawing
+    assert '10 kΩ' in drawing and '47 kΩ' in drawing and '15 V' in drawing and '∞' in drawing
     assert 'Mécanisme &amp; schéma' in drawing and 'Réactif → produit' in drawing
     if embedded:
         assert '<draw:object xlink:href="./Object 1"' in z.read('content.xml').decode()
@@ -160,4 +171,21 @@ test('the illustrated SVG keeps chemical glass curves and the print preset remov
   assert.doesNotMatch(mono,/#e8f7f8|#b8dfe3|#cce9ed/);
   assert.match(mono,/Ballon bicol/);
   assert.deepEqual(validateDoc({...fromSmiles('C'),items:[item('shape',0,0,{x2:320,y2:160,style:'physics',mount:lab})]}).items[0].mount,lab);
+});
+
+test('monochrome electrical SVG distinguishes a named junction from an unrelated crossing',()=>{
+  const terminal=(id,key,x,y,turn=0,label='')=>({id,key,x,y,turn,label});
+  const data={nodes:[
+    terminal('left','terminalIn',0,120),terminal('right','terminalOut',240,120),
+    terminal('rise','terminalIn',120,0,1),terminal('fall','terminalOut',120,240,1),
+    terminal('junction','junction',120,120,0,'A')
+  ],links:[
+    {id:'leftWire',a:{id:'left',port:0},b:{id:'junction',port:0},bends:[]},
+    {id:'rightWire',a:{id:'junction',port:0},b:{id:'right',port:0},bends:[]},
+    {id:'crossing',a:{id:'rise',port:0},b:{id:'fall',port:0},bends:[]}
+  ]};
+  const source=new XMLSerializer().serializeToString(mountSvgExport(data,{mono:true}));
+  assert.match(source,/<ellipse[^>]+fill="#26384d"[^>]+cx="120" cy="120" rx="2.7"/);
+  assert.match(source,/points="120,36 120,116.2"/);
+  assert.match(source,/points="120,123.8 120,204"/);
 });

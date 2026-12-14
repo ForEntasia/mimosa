@@ -1,3 +1,4 @@
+import {prepCircuits,revisedCircuits} from './circuits.js';
 import {mountProfile,mountSymbols} from './mounts.js';
 
 const input=(x=96,y=192,label='uₑ')=>['terminalIn',x,y,0,label];
@@ -173,14 +174,14 @@ const passive=[
   divider('Filtre RL passe-bas, sortie sur R','inductor','resistor','H(p)=R/(R+pL) ; f_c=R/(2πL).','La résistance de la bobine réelle modifie le plateau et la constante de temps.'),
   divider('Filtre RL passe-haut, sortie sur L','resistor','inductor','H(p)=pL/(R+pL).','À basse fréquence la tension sur L tend vers zéro.'),
   divider('Diviseur capacitif idéal','capacitor','capacitor','H=C₁/(C₁+C₂), où C₁ est en série côté entrée.','Valable pour une sortie non chargée et en régime variable. Identifie séparément les deux condensateurs.'),
-  montage('Charge et décharge d’un condensateur','Circuits et filtres passifs',
-    [['battery',120,264,3,'E'],['open',240,144,0,'K'],r(384,144,'R'),cp(516,264,'C',1),output(660,144,'uC'),earth(300,392)],
+  montage('Charge d’un condensateur par fermeture de K','Circuits et filtres passifs',
+    [['cellSupply',120,264,3,'E'],['open',240,144,0,'K'],r(384,144,'R'),cp(516,264,'C',1),output(660,144,'uC'),earth(300,392)],
     [[0,1,1,0],[1,1,2,0],[2,1,3,0],[2,1,4,0],[0,0,5,0],[3,1,5,0]],
     'Fermer K relie la source au réseau RC. La tension du condensateur reste continue à la commutation.',
     'uC(t)=E+[uC(0)−E] exp(−t/RC) pendant la charge à source constante.',
     'Pour étudier la décharge, la source est remplacée par un court-circuit dans le modèle de calcul. Ouvrir K dans ce dessin isole le condensateur.'),
   montage('Courant dans un RL série','Circuits et filtres passifs',
-    [['battery',144,240,3,'E'],['open',276,120,0,'K'],r(444,120,'R'),['inductor',540,240,1,'L'],earth(324,372)],
+    [['cellSupply',144,240,3,'E'],['open',276,120,0,'K'],r(444,120,'R'),['inductor',540,240,1,'L'],earth(324,372)],
     [[0,1,1,0],[1,1,2,0],[2,1,3,0],[3,1,4,0],[0,0,4,0]],
     'La bobine s’oppose aux variations rapides de courant.',
     'Pour i(0)=0 après fermeture, i(t)=(E/R)[1−exp(−tR/L)].',
@@ -264,7 +265,7 @@ const passive=[
     'Les couples mesurés (U, I) permettent de tracer la caractéristique.',
     'Rp protège l’élément en limitant le courant. L’ampèremètre et le voltmètre ont des impédances non idéales.'),
   montage('Charge et mesure au potentiomètre','Mesures électriques',
-    [['battery',108,180,3,'E'],['pot',312,180,2,'P'],['voltmeter',540,216,1,'V'],earth(324,396)],
+    [['cellSupply',108,180,3,'E'],['pot',312,180,2,'P'],['voltmeter',540,216,1,'V'],earth(324,396)],
     [[0,1,1,1],[0,0,3,0],[1,0,3,0],[1,2,2,0],[2,1,3,0]],
     'Le curseur fournit une fraction réglable de la tension appliquée aux extrémités de la piste.',
     'À vide, u_curseur = E R_bas/(R_bas + R_haut).',
@@ -509,6 +510,11 @@ const existingNotes={
   'Cuve d’électrophorèse':['Un champ électrique entraîne la migration des espèces chargées.','Les distances sur le gel se comparent avec des marqueurs.','Les polarités et conditions dépendent de l’échantillon et du gel.'],
   'Suivi conductimétrique':['La cellule mesure une conductance liée à la composition ionique.','La conductivité se déduit de la conductance et de la constante de cellule.','La température et l’agitation peuvent influer sur le suivi.']
 };
+export function isElectricTemplate(template) {
+  return template.nodes.some(([key])=>mountSymbols.get(key).ports.some(([, ,kind])=>kind==='electric'))&&
+    template.nodes.every(([key])=>mountSymbols.get(key).family<2||['annotation','probe'].includes(key));
+}
+
 export function explainedMountTemplates(domain) {
   const base=mountProfile(domain).templates.map(template=>{
     const help=existingNotes[template.name];
@@ -516,5 +522,7 @@ export function explainedMountTemplates(domain) {
     const category=mountSymbols.get(template.nodes[0][0]).family;
     return {...template,category:mountProfile(domain).families[category],purpose:help[0],law:help[1],notes:help[2]};
   });
-  return [...base,...(domain==='chemistry'?laboratory:[...amplifiers,...passive,...experiments])];
+  if(domain==='chemistry') return [...base,...laboratory];
+  const revised=new Map(revisedCircuits.map(t=>[t.name,t]));
+  return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits);
 }

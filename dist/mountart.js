@@ -168,24 +168,33 @@ const coil=[stroke(M(-36,0),L(-18,0),C(-18,-12,-9,-12,-9,0),C(-9,-12,0,-12,0,0),
   C(0,-12,9,-12,9,0),C(9,-12,18,-12,18,0),L(36,0))];
 const clipDiode=[...leads,edge(-18,0,-10,0),edge(10,0,18,0),
   P('outline','accentFill',M(-10,-8),L(10,0),L(-10,8),Z),edge(10,-11,10,11)];
-const opamp=[
+const triangularOpamp=[
   P('outline','accentFill',M(-18,-24),L(-18,24),L(24,0),Z),
   edge(-36,-12,-18,-12),edge(-36,12,-18,12),edge(24,0,36,0),
   T(-11,-12,'−',11),T(-11,12,'+',11)
 ];
+const europeanOpamp=[
+  stroke(...round(-21,-25,42,50,0)),
+  edge(-36,-12,-21,-12),edge(-36,12,-21,12),edge(21,0,36,0),
+  stroke(M(-7,-17),L(-3,-14),L(-7,-11),Z),T(5,-14,'∞',12),
+  T(-14,-12,'−',11),T(-14,12,'+',11)
+];
 const physicalArt=new Map([
-  ['resistor',[...leads,metal(...round(-18,-6.8,36,13.6,1)),seam(M(-15,-4),L(15,-4))]],
-  ['variable',[...leads,metal(...round(-18,-6.6,36,13.2,1.1)),
+  ['resistor',[...leads,stroke(M(-18,-7),L(18,-7),L(18,7),L(-18,7),Z)]],
+  ['variable',[...leads,stroke(M(-18,-7),L(18,-7),L(18,7),L(-18,7),Z),
     P('accent',null,M(-11,14),L(12,-14),L(5,-13),M(12,-14),L(12,-7))]],
   ['capacitor',[edge(-36,0,-4,0),edge(4,0,36,0),edge(-4,-13,-4,13),edge(4,-13,4,13)]],
   ['polarcap',[edge(-36,0,-4,0),edge(4,0,36,0),edge(-4,-13,-4,13),stroke(M(6,-13),Q(1,0,6,13)),T(-12,-12,'+',9,'accent')]],
   ['inductor',coil],['battery',[edge(-36,0,-5,0),edge(5,0,36,0),edge(-5,-14,-5,14),edge(5,-8,5,8),T(-14,-13,'+',9,'accent')]],
-  ['ac',badge('∿')],['dc',badge('±')],['current',badge('→')],['ammeter',badge('A')],['voltmeter',badge('V')],
+  ['ac',badge('∿')],['dc',[...leads,E('outline','paper',0,0,18,18),stroke(M(-12,0),L(-5,0),M(5,0),L(12,0),M(8.5,-3.5),L(8.5,3.5))]],['current',[...leads,E('outline','paper',0,0,18,18),stroke(M(-10,0),L(10,0),L(4,-4),M(10,0),L(4,4))]],['ammeter',badge('A')],['voltmeter',badge('V')],
   ['ohmmeter',badge('Ω')],['motor',badge('M')],['generator',badge('G')],['wattmeter',badge('W')],
   ['bulb',[...leads,E('outline','warm',0,0,17,17),edge(-11,-11,11,11),edge(-11,11,11,-11)]],
   ['diode',clipDiode],['led',[...clipDiode,P('accent',null,M(3,-11),L(14,-22),L(9,-21),M(13,-9),L(24,-20),L(19,-19))]],
   ['photo',[...clipDiode,P('accent',null,M(12,-22),L(2,-12),L(7,-13),M(21,-21),L(11,-11),L(16,-12))]],
-  ['opamp',opamp],
+  ['opamp',europeanOpamp],
+  ['opampPower',[...europeanOpamp,edge(0,-36,0,-25),edge(0,25,0,36),T(7,-20,'+',7),T(7,19,'−',7)]],
+  ['opampTriangle',triangularOpamp],
+  ['junction',[E(null,'outline',0,0,2.7,2.7)]],
   ['scopeSignal',[metal(...round(-21,-20,42,40,4)),P('detail','screen',...round(-15,-12,29,23,2)),
     P('accent',null,M(-12,4),L(-6,4),L(-6,-6),L(2,-6),L(2,4),L(9,4),L(9,-6),L(11,-6)),
     edge(-36,-12,-21,-12),edge(-36,12,-21,12),E(null,'detail',-9,15,1.4,1.4),E(null,'detail',-3,15,1.4,1.4)]],

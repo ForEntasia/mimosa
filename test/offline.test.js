@@ -812,3 +812,50 @@ test('chemistry assembly moves as one object and the Physics template filter dis
     assert.match(fiche.querySelectorAll('p')[1].textContent,/Vsat/);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('electric workspace edits dipole fields and joins an existing wire through the canvas',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-electric-ui-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'));
+    const byId=id=>ui.ids.get(id),canvas=byId('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    const p=(target,clientX,clientY)=>({target,clientX,clientY,button:0,pointerId:1,preventDefault(){}});
+    const drawing=()=>ui.save().items.find(i=>i.style==='physics').mount;
+    const rendered=()=>byId('mountScene');
+    ui.ids.get('mountMode').click();
+    const search=byId('mountTemplateSearch');
+    search.value='inverseur avec rails';search.oninput();
+    byId('mountUseTemplate').click();
+    const r=drawing().nodes.find(n=>n.label==='R₁');
+    const target=rendered().querySelectorAll('[data-mount-node]').find(n=>n.tag==='g'&&n.getAttribute('data-mount-node')===r.id);
+    canvas.onpointerdown(p(target,470,245));canvas.onpointerup(p(target,470,245));
+    const set=(id,value)=>{const control=byId(id);control.value=value;control.onchange();};
+    set('mountLabel','Rentrée');set('mountValue','12 kΩ');set('mountNote','R de la boîte à décades');set('mountLabelSide','bas');
+    const updated=drawing().nodes.find(n=>n.id===r.id);
+    assert.deepEqual([updated.label,updated.value,updated.note,updated.labelSide],['Rentrée','12 kΩ','R de la boîte à décades','bas']);
+    assert.ok(rendered().querySelectorAll('text').some(n=>n.textContent.includes('Rentrée')&&n.textContent.includes('12 kΩ')));
+    const count=drawing().nodes.length;
+    const rLink=drawing().links.find(l=>[l.a.id,l.b.id].includes(r.id));
+    const trace=()=>rendered().querySelectorAll('[data-mount-link]').find(n=>n.getAttribute('data-mount-link')===rLink.id);
+    const points=trace().getAttribute('points').split(' ').map(str=>str.split(',').map(Number));
+    const [left,top,w,h]=canvas.getAttribute('viewBox').split(' ').map(Number),scale=Math.min(960/w,600/h);
+    const [a,b]=points;
+    const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+    const mouseX=(x-left)*scale+(960-w*scale)/2,mouseY=(y-top)*scale+(600-h*scale)/2;
+    byId('mountConnect').click();
+    canvas.onpointerdown(p(trace(),mouseX,mouseY));
+    assert.equal(drawing().nodes.length,count,'le départ en attente reste dans l’aperçu');
+    byId('mountSelect').click();
+    assert.equal(drawing().nodes.length,count,'annuler le départ préserve le fil original');
+    byId('mountJunction').click();
+    canvas.onpointerdown(p(trace(),mouseX,mouseY));
+    assert.equal(drawing().nodes.length,count+1);
+    byId('mountCircuitCheck').click();
+    assert.match(byId('mountCircuitReport').textContent,/réseaux câblés/);
+    byId('mountGeneral').click();
+    assert.ok(rendered().querySelectorAll('[data-mount-node]').length);
+    assert.equal(byId('mountCircuitCheck').hidden,true);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

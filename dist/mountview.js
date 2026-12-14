@@ -1,5 +1,5 @@
 import {schematicArt} from './mountart.js';
-import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabels,mountLabelPosition} from './mounts.js';
+import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabels,mountLabelPosition,mountLabelText} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -21,6 +21,7 @@ const styles={
 
 export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false}={}) {
   const spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
+  if(node.note) g.append(vector('title',{},node.note));
   const xy=(x,y)=>{
     const [a,b]=quarter(x,y,node.turn);
     return p(node.x+a,node.y+b);
@@ -28,7 +29,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
   const declared=schematicArt(node.key,spec);
   const theme=styles[spec.domain],ink=stroke??theme.outline;
   const color=key=>!key?'none':mono?ink:key==='outline'?ink:theme[key]??ink;
-  const tint=key=>!key?'none':mono?(key==='detail'||key==='accent'?ink:key==='liquid'?'#ddd':'none'):theme[key]??'none';
+  const tint=key=>!key?'none':mono?(key==='detail'||key==='accent'||key==='outline'?ink:key==='liquid'?'#ddd':'none'):theme[key]??'none';
   const base={stroke:ink,'stroke-width':1.65*st,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
   for(const glyph of declared??spec.glyph) {
     if(mono&&glyph.color==='highlight'||mono&&!glyph.color&&glyph.commands&&tint(glyph.fill)==='none') continue;
@@ -56,10 +57,11 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
         'font-size':glyph.size*st,'text-anchor':'middle','dominant-baseline':'central'},glyph.value));
     }
   }
-  if(label&&node.label) {
+  const caption=mountLabelText(node);
+  if(label&&caption) {
     const position=labelPosition??mountLabelPosition(node),[x,y]=p(position.x,position.y);
     g.append(vector('text',{x,y,fill:mono?ink:theme.label,'font-family':'Arial, sans-serif','font-size':12*st,'font-weight':600,
-      'text-anchor':position.anchor,'dominant-baseline':'central'},node.label));
+      'text-anchor':position.anchor,'dominant-baseline':'central'},caption));
   }
   return g;
 }
@@ -93,14 +95,46 @@ export function firstBranch(a,b) {
   return p;
 }
 
+function visibleElectricWire(path,horizontal,joined) {
+  const fragments=[];
+  let run=[path[0]];
+  for(let i=1;i<path.length;i++) {
+    const [x,a]=path[i-1],[u,b]=path[i],direction=Math.sign(b-a);
+    if(u===x&&direction) {
+      const crossings=[...new Set(horizontal.filter(h=>{
+        const interior=h.left<x-.5&&h.right>x+.5;
+        const atDot=joined.has(x+','+h.y)&&(h.left===x||h.right===x);
+        return (interior||atDot)&&(h.y-a)*direction>5&&(b-h.y)*direction>5;
+      }).map(h=>h.y))];
+      crossings.sort((m,n)=>(m-n)*direction);
+      for(const y of crossings) {
+        if((y-run.at(-1)[1])*direction<=5) continue;
+        run.push([x,y-3.8*direction]);
+        fragments.push(run);
+        run=[[x,y+3.8*direction]];
+      }
+    }
+    run.push([u,b]);
+  }
+  fragments.push(run);
+  return fragments;
+}
+
 export function paintMount(data,map={}) {
   const {p=(x,y)=>[x,y],st=1,ink='#26384d',mono=false,interactive=false,selected=null,from=null}=map;
   const root=vector('g'),ports=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
-  for(const link of data.links) {
-    if(link.rigid) continue;
-    const start=mountPort(known.get(link.a.id),link.a.port),path=mountLinkPath(link,data,known);
+  const traces=data.links.filter(link=>!link.rigid).map(link=>({
+    link,start:mountPort(known.get(link.a.id),link.a.port),path:mountLinkPath(link,data,known)
+  }));
+  const horizontal=traces.filter(trace=>trace.start.kind==='electric').flatMap(({path})=>path.slice(1).flatMap(([x,y],i)=>{
+    const [a,b]=path[i];
+    return y===b&&x!==a?[{left:Math.min(x,a),right:Math.max(x,a),y}]:[];
+  }));
+  const joined=new Set(data.nodes.filter(n=>n.key==='junction').map(n=>n.x+','+n.y));
+  for(const {link,start,path} of traces) {
     const clr=mono?ink:mountColors[start.kind];
     if(start.kind==='electric'&&path.length>1) for(const [end,points] of [[link.a,path],[link.b,[...path].reverse()]]) {
+      if(['corner','junction','netLabel'].includes(known.get(end.id).key)) continue;
       const key=end.id+':'+end.port;
       if(!junctions.has(key)) junctions.set(key,[]);
       junctions.get(key).push(points);
@@ -115,7 +149,10 @@ export function paintMount(data,map={}) {
     const style={...(rounded?{d:hoseCurve(mapped,6*st)}:{points}),fill:'none',stroke:selected===link.id?'#076dd0':clr,
       'stroke-width':(selected===link.id?3.35:rounded?2.45:1.65)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
     if(['thermal','signal','gas','vacuum','vapor','sound','field'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
-    root.append(vector(rounded?'path':'polyline',style));
+    if(start.kind==='electric') {
+      const fragments=visibleElectricWire(path,horizontal,joined);
+      for(const fragment of fragments) root.append(vector('polyline',{...style,points:fragment.map(q=>p(...q).join(',')).join(' ')}));
+    } else root.append(vector(rounded?'path':'polyline',style));
     if(interactive) root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
       'pointer-events':'stroke','data-mount-link':link.id}));
   }
@@ -144,7 +181,8 @@ export function paintMount(data,map={}) {
     const g=mountSymbolSvg(n,{stroke:selected===n.id?'#076dd0':mono?ink:null,st,p,interactive,mono,labelPosition:labels.get(n.id)});
     if(interactive) {
       const [x,y]=p(n.x,n.y);
-      const hit=vector('rect',{x:x-22*st,y:y-20*st,width:44*st,height:40*st,rx:5*st,
+      const extent=['junction','netLabel','corner'].includes(n.key)?7:22;
+      const hit=vector('rect',{x:x-extent*st,y:y-extent*.9*st,width:2*extent*st,height:1.8*extent*st,rx:5*st,
         fill:selected===n.id?'#1672ca10':'transparent',stroke:selected===n.id?'#1672ca80':'none',
         'stroke-width':st,'pointer-events':'all'});
       g.prepend(hit);
@@ -160,6 +198,16 @@ export function paintMount(data,map={}) {
       }
     }
     root.append(g);
+  }
+  if(interactive) {
+    const trace=traces.find(t=>t.link.id===selected&&t.start.kind==='electric');
+    trace?.path.slice(1,-1).forEach(([x,y],index)=>{
+      const [cx,cy]=p(x,y);
+      const handle=vector('circle',{cx,cy,r:5*st,stroke:'#076dd0','stroke-width':st,fill:'#fff',
+        'data-wire-bend':index,'data-mount-link':selected});
+      handle.append(vector('title',{},'Glisser pour déplacer ce coude'));
+      root.append(handle);
+    });
   }
   root.append(ports);
   return root;

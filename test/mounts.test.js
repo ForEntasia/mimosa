@@ -140,8 +140,9 @@ test('all explained templates produce validated assemblies, including every op a
       let d;
       assert.doesNotThrow(()=>{d=instantiateMount(t,()=>String(++id),domain);},t.name);
       if(t.category==='Amplificateurs opérationnels') {
-        assert.ok(d.nodes.some(n=>n.key==='opamp'));
-        for(const n of d.nodes.filter(n=>n.key==='opamp')) {
+        const amps=d.nodes.filter(n=>['opamp','opampPower','opampEuropeanPlus'].includes(n.key));
+        assert.ok(amps.length,t.name);
+        for(const n of amps) {
           for(const [index] of mountSymbols.get(n.key).ports.entries()) {
             assert.ok(d.links.some(l=>[l.a,l.b].some(p=>p.id===n.id&&p.port===index)),t.name+' port '+index);
           }
