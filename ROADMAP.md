@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Base v43. La v44 est suspendue.** Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**v44 en revue après reprise autorisée.** Voir le [rapport de recette](reports/v44/M44-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 

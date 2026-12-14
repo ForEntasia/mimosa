@@ -10,7 +10,9 @@
       "app"
     ],
     "task": "Inventorier chaque commande et son atelier, relever la taille du dessin avant modification",
-    "status": "paused",
+    "status": "in_review",
+    "issue": 3,
+    "pr": 4,
     "requires": [
       "v43"
     ]
@@ -26,7 +28,9 @@
       "app"
     ],
     "task": "Regrouper fichier et navigation, harmoniser thèmes, icônes et bibliothèques, rendre les panneaux repliables",
-    "status": "paused",
+    "status": "in_review",
+    "issue": 5,
+    "pr": 6,
     "requires": [
       "M44-A"
     ]
@@ -42,7 +46,9 @@
       "app"
     ],
     "task": "À 1366 × 768 les onze ateliers restent accessibles sans défilement horizontal de la page, aucune commande perdue et surface utile mesurée avant/après",
-    "status": "paused",
+    "status": "in_review",
+    "issue": 7,
+    "pr": 8,
     "requires": [
       "M44-B"
     ]

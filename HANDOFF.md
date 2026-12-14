@@ -1,12 +1,10 @@
 # Passation · 14 décembre 2026
 
-[Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+**v44 candidate à l’intégration.** La pause initiale a été levée. La base intégrée reste v43 tant que la [PR de livraison](https://github.com/ForEntasia/mimosa/pull/8) et ses dépendances ne sont pas fusionnées. Aucune fusion n’est autorisée à ce stade.
 
-**Dernière base vérifiée : mimosa v43. Développement v44 arrêté sur demande.** Aucun changement d’interface v44 intégré. Les v41 à v43 ont été développées localement puis regroupées pour ce transfert. Le journal en distingue les évolutions.
+1. Lire [AGENTS.md](AGENTS.md), [REPRISE.md](REPRISE.md), [la recette](reports/v44/M44-C-codex.md), [les tâches](TASKS.json) et [l’état](STATUS.json).
+2. Comparer les têtes et commentaires des PR [#4 · référence](https://github.com/ForEntasia/mimosa/pull/4), [#6 · interface](https://github.com/ForEntasia/mimosa/pull/6) et [#8 · recette](https://github.com/ForEntasia/mimosa/pull/8). La dernière cible la branche de #6. Récupérer la tête de #8 pour tester l’ensemble applicatif. La référence indépendante est dans #4.
+3. Rejouer les commandes du rapport, comparer les captures et vérifier sur un pavé tactile physique. Ne pas refaire les mesures de départ sauf divergence de base. Aucune autre IA n’a de lot attribué par cette passation.
+4. Après autorisation, intégrer #4 puis #6, vérifier la cible et le diff de #8 contre main avant son intégration. Synchroniser alors les statuts, la version de référence et les cases de ROADMAP.md. Ne pas commencer la v45 sans ouverture du lot correspondant.
 
-1. Lire [AGENTS.md](AGENTS.md), [CONTEXT.md](CONTEXT.md) et [ARCHITECTURE.md](ARCHITECTURE.md).
-2. Comparer [STATUS.json](STATUS.json) aux issues et PR ouvertes. Les statuts décrivent le dernier état intégré. Les branches peuvent contenir des avancées plus récentes.
-3. Vérifier [la validation initiale](reports/v43/transfert.md) et reproduire les tests sur un clone propre.
-4. À la reprise, réserver M44-A, produire la matrice avant modification et lier son rapport. M44-B reprend ensuite les composants. M44-C prépare les parcours indépendamment et valide les changements réunis.
-
-[Feuille de route](ROADMAP.md) · [Historique](CHANGELOG.md) · [Modèle de rapport](reports/MODELE.md)
+Retour arrière par [l’autonome v43](mimosa-v43.html). Les trois anciens autonomes du transfert restent intacts.

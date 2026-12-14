@@ -2,6 +2,14 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v44
+
+- Les domaines Chimie et Physique précèdent les ateliers sur une rangée commune. Le domaine, l’atelier et l’outil actifs sont signalés séparément. Les quatre actions sur les fichiers forment un groupe, suivi de l’historique.
+- Les menus s’ouvrent dans les limites de la fenêtre. Les sous-menus se développent dans le menu défilant. La sortie du focus et Échap referment le menu. Les boutons de sélection partagent les mêmes repères graphiques.
+- En montage, deux commandes indépendantes replient les symboles et les modèles. La feuille récupère la colonne libérée. Les recherches réaffichent le champ voulu, y compris depuis l’onglet Calques. En mécanique, E ou un double clic sur une pièce ordinaire réaffiche sa légende.
+- Correction du dessin invisible à 600 × 768 en électricité et en optique. Les barres ont désormais un défilement interne quand la hauteur manque. Le panneau des modèles démarre replié jusqu’à 850 px et la bibliothèque jusqu’à 480 px en l’absence de préférences. Une commande hors champ peut nécessiter un défilement ou Tab.
+- Deux préférences de poste ajoutées, sans migration des documents ni changement des dessins scientifiques ou des crédits. Le thème sombre préserve les miniatures et feuilles de montage sur fond clair. [Mesures et contrôles](reports/v44/M44-C-codex.md).
+
 ## mimosa v43
 
 - Dans chaque atelier de montage, **Système relié** ou **Maj + double-clic** étend la sélection aux pièces reliées par les raccords du dessin. Les pièces masquées et verrouillées restent exclues. **F** cadre le groupe.
