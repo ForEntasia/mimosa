@@ -3,10 +3,15 @@
   "next": 46,
   "state": "in_progress",
   "active": [
-    "M46-A"
+    "M46-A",
+    "M46-B",
+    "M46-C",
+    "M47-A",
+    "M47-B",
+    "M47-C"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v45/M45-C-recette.md",
-  "resume": "v45 intégrée dans main. Vérifier la branche ia/v46/M46-A-inspecteur et le rapport de #16 avant M46-B."
+  "lastReport": "reports/v47/M47-C-codex.md",
+  "resume": "Branche candidate v47, PR #27. La v45 est intégrée. Vérifier les PR #17, #19, #21 puis #23, #25 et #27 avant intégration autorisée."
 }

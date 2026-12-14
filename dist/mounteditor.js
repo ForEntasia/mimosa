@@ -544,6 +544,7 @@ export function initMountEditor(api) {
     if(cleanView()||!index.get(key)) return;
     const d=current(),node=makeNode(key,point,d),next=place(d,node,magnet);
     selectMany([node.id]);openInspector();commit(next);rememberSymbol(key);pick('select');canvas.focus();
+    status(mountSymbols.get(key).name+' · insertion effectuée.');
   }
   function buildPalette() {
     const groups=[];
