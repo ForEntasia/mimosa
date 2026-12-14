@@ -421,6 +421,15 @@ export function initMountEditor(api) {
   byId('mountCopySelection').onclick=()=>safely(copySelection);
   byId('mountPasteSelection').onclick=()=>safely(()=>pasteSelection());
   byId('mountArrangeSelection').onclick=()=>safely(arrangeSelection);
+  function focusLabel() {
+    if(label.disabled) return;
+    if(mechanicalMode()) {
+      if(byId('modelPanel').hidden) byId('toggleModels').click();
+      openInspector();
+      refresh();
+    }
+    label.focus();
+  }
   function openInspector() {if(mechanicalMode()) mechanicsTab='inspect';}
   byId('mountInspectTab').onclick=()=>{mechanicsTab='inspect';refresh();};
   byId('mountModelsTab').onclick=()=>{mechanicsTab='models';refresh();};
@@ -1589,7 +1598,7 @@ export function initMountEditor(api) {
     if(node?.key==='pendulum') safely(editPendulum);
     else if(node?.study) safely(()=>editStudy(node));
     else if(opticalMode()&&(opticalProperties[node?.key]||catalogProvenance(node?.key)||opticVectors[node?.key])) safely(editOptics);
-    else label.focus();
+    else focusLabel();
   };
   canvas.onpointermove=e=>safely(()=>{
     const p=coords(e),d=current();
@@ -1755,7 +1764,7 @@ export function initMountEditor(api) {
         if(!drag&&!anchor) selectMany([]);
         drag=null;pick('select');
       }:
-      e.key.toLowerCase()==='e'?()=>label.focus():e.key.toLowerCase()==='w'?()=>pick('link'):
+      e.key.toLowerCase()==='e'?focusLabel:e.key.toLowerCase()==='w'?()=>pick('link'):
       e.key.toLowerCase()==='j'&&electricMode()?chooseJunction:e.key.toLowerCase()==='f'?focusSelection:e.key.toLowerCase()==='d'?duplicate:moves[e.key]?()=>mechanicalMode()||multi.size?nudgeSelection(...moves[e.key]):alterNode(n=>({x:n.x+moves[e.key][0],y:n.y+moves[e.key][1]})):null;
     if(action) {e.preventDefault();e.stopPropagation();safely(action);}
   };

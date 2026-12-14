@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v43</title>
+<title>mimosa v44</title>
 <link rel="icon" type="image/svg+xml" href="mimosa.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -11,11 +11,12 @@
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v43</div></div>
+    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v44</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
+  <div class="workspace-navigation">
   <nav id="workspaces" class="workspace-tabs" aria-label="Domaines">
     <button id="chemistryMode" type="button" aria-pressed="true" data-icon="hex">Chimie</button>
     <button id="mountMode" type="button" aria-pressed="false" data-icon="grid">Physique</button>
@@ -35,20 +36,24 @@
     <button id="mountMagnetism" aria-pressed="false">Électromagnétisme</button>
     <button id="mountMeasurements" aria-pressed="false">Capteurs et mesures</button>
   </nav>
+  </div>
   <nav id="menus" aria-label="Menus de Structure"></nav>
   <div class="utility-bar" aria-label="Commandes générales">
-    <span class="divider"></span>
+    <div class="file-actions" role="group" aria-label="Fichier">
     <button id="new" data-icon="file" title="Nouveau document">Nouveau</button>
     <button id="open" data-icon="folder" title="Importer un document ou un SMILES">Importer</button>
     <button id="save" data-icon="save" title="Enregistrer (Ctrl+S)">Enregistrer</button>
     <button id="export" data-icon="download" title="Exporter dans un autre format">Exporter</button>
+    </div>
     <span class="divider"></span>
     <button id="undo" class="icon" data-icon="undo" aria-label="Annuler" title="Annuler (Ctrl+Z)"></button>
     <button id="redo" class="icon" data-icon="redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)"></button>
     <button id="fit" class="icon" data-icon="fit" aria-label="Cadrer" title="Cadrer le document"></button>
     <button id="commands" class="icon" data-icon="sliders" aria-label="Transformer la structure" title="Transformer la structure"></button>
     <button id="grid" class="icon" data-icon="grid" aria-label="Grille" aria-pressed="true" title="Afficher la grille"></button>
-    <button id="panel" class="icon" data-icon="panel" aria-label="Inspecteur" title="Afficher ou masquer l’inspecteur"></button>
+    <button id="toggleSymbols" aria-controls="symbolPanel" aria-expanded="true" title="Afficher ou masquer la bibliothèque de symboles" data-icon="grid" hidden>Symboles</button>
+    <button id="toggleModels" aria-controls="modelPanel" aria-expanded="true" title="Afficher ou masquer les modèles et les propriétés" data-icon="panel" hidden>Modèles</button>
+    <button id="panel" aria-controls="inspector" class="icon" data-icon="panel" aria-label="Inspecteur" title="Afficher ou masquer l’inspecteur"></button>
     <button id="settings" class="icon" data-icon="sliders" aria-label="Préférences" title="Préférences"></button>
     <button id="palette" class="icon" data-icon="scan" aria-label="Palette de commandes" title="Rechercher une commande (Ctrl+K)"></button>
   </div>
@@ -113,7 +118,7 @@
   </aside>
 </main>
 <main id="mountsWorkspace" aria-label="Atelier de montages" hidden>
-  <aside class="mount-sidebar" aria-label="Bibliothèque de symboles">
+  <aside id="symbolPanel" class="mount-sidebar" aria-label="Bibliothèque de symboles">
     <h2 id="mountLibraryHeading">Bibliothèque</h2>
     <label id="mountDrawingRow" hidden>Montage de la page
       <select id="mountDrawing" aria-label="Montage de la page"></select>
@@ -125,9 +130,9 @@
   <section class="mount-work">
     <div class="mount-toolbar" aria-label="Outils du montage">
       <div class="mount-actions">
-        <button id="mountSelect" aria-pressed="true" data-icon="scan">Sélection</button>
-        <button id="mountRectangleSelect" aria-pressed="false" data-icon="selectRectangle">Rectangle</button>
-        <button id="mountLassoSelect" aria-pressed="false" data-icon="selectLasso">Lasso</button>
+        <button id="mountSelect" aria-pressed="true" data-icon="select">Sélection</button>
+        <button id="mountRectangleSelect" aria-pressed="false" title="Sélection par rectangle" data-icon="selectRectangle">Rectangle</button>
+        <button id="mountLassoSelect" aria-pressed="false" title="Sélection au lasso libre" data-icon="selectLasso">Lasso</button>
         <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
         <select id="mountQuickLink" hidden aria-label="Type de liaison à tracer"></select>
         <button id="mountJunction" title="Insérer une jonction (J)" hidden>Jonction</button>
@@ -185,7 +190,7 @@
       <pre id="mountCircuitReport" hidden aria-live="polite"></pre>
     </div>
   </section>
-  <aside class="mount-models" aria-label="Propriétés et modèles">
+  <aside id="modelPanel" class="mount-models" aria-label="Propriétés et modèles">
     <div id="mountMechanicsTabs" class="mechanics-tabs" hidden aria-label="Panneau de mécanique">
       <button id="mountInspectTab" type="button" aria-pressed="false">Sélection</button>
       <button id="mountModelsTab" type="button" aria-pressed="true">Modèles</button>
