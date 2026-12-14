@@ -6,20 +6,22 @@ const offset=(a,d,t)=>({x:a.x+d*Math.cos(t),y:a.y+d*Math.sin(t)});
 const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const angularDistance=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
 
-export function nextBond(a,neighbors) {
-  if(!neighbors.length) return offset(a,bondLength,-Math.PI/6);
+export function bondDirections(a,neighbors,linear=false) {
+  if(!neighbors.length) return [-Math.PI/6,Math.PI/6,Math.PI/2,5*Math.PI/6,-5*Math.PI/6,-Math.PI/2];
   const occupied=neighbors.map(b=>(angle(a,b)+tau)%tau).sort((a,b)=>a-b);
   if(occupied.length===1) {
     const t=occupied[0];
-    const left=t+2*Math.PI/3,right=t-2*Math.PI/3;
-    return offset(a,bondLength,Math.cos(left)>Math.cos(right)?left:right);
+    if(linear) return [t+Math.PI];
+    return [t+2*Math.PI/3,t-2*Math.PI/3].sort((a,b)=>Math.cos(b)-Math.cos(a)||Math.sin(a)-Math.sin(b));
   }
-  let best=0,direction=0;
-  occupied.forEach((start,i)=>{
+  return occupied.map((start,i)=>{
     const end=occupied[i+1]??occupied[0]+tau;
-    if(end-start>best) { best=end-start;direction=(start+end)/2; }
-  });
-  return offset(a,bondLength,direction);
+    return {size:end-start,angle:(start+end)/2};
+  }).sort((a,b)=>b.size-a.size||Math.cos(b.angle)-Math.cos(a.angle)).map(gap=>gap.angle);
+}
+export function nextBond(a,neighbors,{linear=false,avoid=[]}={}) {
+  const points=bondDirections(a,neighbors,linear).map(t=>offset(a,bondLength,t));
+  return points.find(p=>avoid.every(z=>Math.hypot(p.x-z.x,p.y-z.y)>bondLength*.38))??points[0];
 }
 export function constrainedBond(a,p,free=false) {
   const d=Math.hypot(p.x-a.x,p.y-a.y);
@@ -95,6 +97,9 @@ export function transformObjects(doc,kind) {
   for(const p of points) {
     [p.x,p.y]=apply(p.x,p.y);
     if(['arrow','shape'].includes(p.type)) [p.x2,p.y2]=apply(p.x2,p.y2);
+  }
+  if(kind==='flipX'||kind==='flipY') for(const i of doc.items) {
+    if(i.type==='arrow'&&['curved','fishhook'].includes(i.style)) i.curve=-(i.curve??.45);
   }
   if(kind==='flipX'||kind==='flipY') for(const b of doc.bonds) {
     if(b.stereo==='up') b.stereo='down'; else if(b.stereo==='down') b.stereo='up';

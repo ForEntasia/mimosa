@@ -1,14 +1,14 @@
-# mimosa v3
+# mimosa v4
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v3.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v4.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v3.html` dans Chrome ou Firefox. Pour reprendre un document de V1 ou V2, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v4.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -16,11 +16,12 @@ Chaque page a son propre historique de dessin. **Enregistrer** télécharge un f
 
 | Outil | Utilisation |
 | --- | --- |
-| Atomes, liaisons et cycles | `A` ou élément rapide `C/N/O/S/I`, `1/2/3` pour l’ordre de liaison, `G` pour les chaînes, `R` pour les cycles. Maintenir Alt pendant le glisser pour une liaison à angle et longueur libres. |
+| Atomes, liaisons et cycles | `A` ou élément rapide `C/N/O/S/I`, `1/2/3` pour l’ordre de liaison, `G` pour les chaînes, `R` pour les cycles. Cliquer avec **C** actif sur un carbone ajoute une liaison C–C si la valence et l’espace le permettent. Avec un autre élément actif, le clic remplace l’atome en conservant ses liaisons. Maintenir Alt pendant le glisser pour une liaison à angle et longueur libres. |
+| Tableau périodique | Choisir **Tableau périodique** pour accéder aux 118 éléments. Le survol et le focus affichent la fiche. Le champ accepte un symbole, un nom en français ou en anglais, ou un numéro atomique. Un clic active l’élément pour dessiner. |
 | Groupements | `U` pour poser un fragment ou le greffer à un atome. Méthyle, éthyle, hydroxyle, méthoxy, amino, cyano, nitro et carboxyle. |
 | Représentation | Choisir Lewis, topologique ou semi-développée dans les préférences ou dans la palette. Remplacer les points par des traits, régler l’écart et le recul des doublets, afficher les charges cerclées ou en exposant. |
-| Doublets et charges | `L` pour modifier les doublets ou radicaux. Choisir **Orienter** puis faire glisser le doublet depuis ses points. `Q` pour ajouter une charge ou utiliser `+` et `−` sur un atome sélectionné. |
-| Flèches électroniques | `F`, choisir **Courbe** ou **Demi-flèche**, puis glisser d’un atome, doublet, radical ou liaison vers une autre cible. L’attache suit l’objet. Alt libère l’extrémité. Dans l’inspecteur, **Courbure et attaches** règle ou détache la flèche. |
+| Doublets et charges | `L` pour modifier les doublets ou radicaux. Choisir **Orienter** puis faire glisser le doublet depuis ses points. `Q` pour ajouter une charge ou utiliser `+` et `−` sur un atome sélectionné. Dans l’outil **Charge**, activer **O liés** pour ajouter un oxygène par liaison simple avec **Augmenter** ou retirer un oxygène terminal neutre avec **Diminuer**. Ce mode édite conjointement le graphe et la charge formelle de l’atome cliqué. |
+| Flèches électroniques | `F`, choisir **Courbe** ou **Demi-flèche**, puis glisser d’un atome, doublet, radical ou liaison vers une autre cible. L’attache suit l’objet. Alt libère l’extrémité. Sélectionner la flèche avec `V` puis glisser la poignée ronde au milieu de l’arc. **Courbure et attaches** reste accessible dans l’inspecteur. |
 | Mécanisme local | Dans la palette, **Calculer une étape de mécanisme** traduit des flèches à deux électrons prises ensemble en modifications du graphe. Les règles couvrent le doublet vers un atome, une liaison vers son extrémité et le transfert entre liaisons adjacentes. Le résultat doit conserver les atomes et la charge et passer la vérification des valences usuelles. La prévisualisation peut être insérée à côté du dessin. |
 | Mésomérie et tautomérie | Générer les formes simples de carboxylates et groupes nitro, ou transformer des aldéhydes/cétones et des énols compatibles. Le programme conserve les hydrogènes et expose les formes avant insertion. |
 | Stéréochimie | Dessiner les coins avec `W`. Afficher les descripteurs R/S et E/Z déductibles pour les environnements simples. Le calcul se limite aux priorités résolues par l’atome directement lié ou la première sphère de voisins. |
@@ -41,7 +42,13 @@ Chaque page a son propre historique de dessin. **Enregistrer** télécharge un f
 - **XYZ** lit ou exporte les coordonnées cartésiennes d’une seule géométrie. Le format n’encode pas les liaisons. Une importation XYZ seule crée des atomes et ne déduit aucun ordre de liaison.
 - **SVG**, **PNG**, impression vectorielle **PDF**, et **CSV** des propriétés ou du bilan stœchiométrique. L’impression multipage utilise les paramètres du navigateur, dont la gestion des formats par page peut varier.
 
-## Périmètre scientifique de la V3
+## Données du tableau périodique
+
+Les fiches distinguent les masses atomiques standard, les nombres de masse d’isotopes de référence et les propriétés estimées. Les éléments ajoutés au tableau sont utilisables dans le dessin et l’échange de structures. Les règles automatiques de valence, d’hydrogènes et de doublets couvrent les éléments déjà pris en charge par le moteur.
+
+[Propriétés physiques des éléments](https://en.wikipedia.org/wiki/List_of_chemical_elements) · [Noms français](https://fr.wikipedia.org/wiki/Liste_des_%C3%A9l%C3%A9ments_chimiques) · [Configurations électroniques](https://en.wikipedia.org/wiki/Electron_configurations_of_the_elements_(data_page)) · [Masses atomiques de référence CIAAW](https://ciaaw.org/abridged-atomic-weights.htm)
+
+## Périmètre scientifique de la V4
 
 Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et de mécanismes ont un domaine explicite. Une flèche électroniquement cohérente ne démontre ni mécanisme ni faisabilité expérimentale. Le rendu 3D affiche des coordonnées fournies ou des modèles idéaux. Le moteur ne calcule pas de conformères optimisés. Les repères RMN existants restent indicatifs. La nomenclature générale, les formats binaires propriétaires CDX et SK2 et une interprétation spectroscopique avancée sont hors du périmètre livré.
 
@@ -54,6 +61,6 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v3.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v4.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.

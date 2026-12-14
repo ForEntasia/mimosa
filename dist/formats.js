@@ -1,5 +1,7 @@
 import {blank,atom,bond,item,elements,atomicNumbers,components,graph,getBounds,merge,validateDoc} from './model.js';
 
+import {bondLength,nextBond} from './geometry.js';
+
 const symbols={'-':1,'=':2,'#':3,':':1.5};
 const orders={1:'',2:'=',3:'#',1.5:':'};
 const aromaticSymbol=/^[bcnops]$/;
@@ -57,35 +59,50 @@ function layout(doc) {
   let offset=0;
   for(const part of components(doc)) {
     const {atoms,adj}=graph(part);
-    const visited=new Set(),queue=[];
-    const isRing=part.atoms.length>=3&&part.atoms.every(a=>adj.get(a.id).length===2);
-    if(isRing) {
-      let a=part.atoms[0];
-      const r=28/(2*Math.sin(Math.PI/part.atoms.length));
-      for(let i=0;i<part.atoms.length;i++) {
-        const t=-Math.PI/2+i*2*Math.PI/part.atoms.length;
-        a.x=r*Math.cos(t); a.y=r*Math.sin(t); visited.add(a.id);
-        a=atoms.get(adj.get(a.id).find(e=>!visited.has(e.other))?.other);
+    const placed=new Set(),queue=[];
+    const seed=a=>{placed.add(a.id);queue.push(a);};
+    if(part.bonds.length===part.atoms.length) {
+      // Strip terminal branches to recover the single ordered cycle.
+      const degree=new Map(part.atoms.map(a=>[a.id,adj.get(a.id).length]));
+      const leaves=part.atoms.filter(a=>degree.get(a.id)===1);
+      for(const leaf of leaves) {
+        degree.set(leaf.id,0);
+        for(const {other} of adj.get(leaf.id)) {
+          if(degree.get(other)<=1) continue;
+          degree.set(other,degree.get(other)-1);
+          if(degree.get(other)===1) leaves.push(atoms.get(other));
+        }
       }
-    } else {
-      queue.push([part.atoms[0],0]); visited.add(part.atoms[0].id);
-      for(let i=0;i<queue.length;i++) {
-        const [a,t]=queue[i];
-        const next=adj.get(a.id).filter(e=>!visited.has(e.other));
-        next.forEach(({other},j)=>{
-          if(visited.has(other)) return;
-          const b=atoms.get(other);
-          const turn=t+(i===0?0:(i%2===0?-1:1)*Math.PI/3)+(j-(next.length-1)/2)*1.5;
-          b.x=a.x+28*Math.cos(turn); b.y=a.y+28*Math.sin(turn); visited.add(other); queue.push([b,turn]);
-        });
+      const cycle=part.atoms.filter(a=>degree.get(a.id)===2);
+      const n=cycle.length,r=bondLength/(2*Math.sin(Math.PI/n));
+      let a=cycle[0];
+      for(let i=0;i<n;i++) {
+        const t=-Math.PI/2+Math.PI/n+i*2*Math.PI/n;
+        a.x=r*Math.cos(t);a.y=r*Math.sin(t);seed(a);
+        a=atoms.get(adj.get(a.id).find(({other})=>degree.get(other)===2&&!placed.has(other))?.other);
       }
-      if(part.atoms.length<=240) {
-        for(let pass=0;pass<70;pass++) {
-          for(const b of part.bonds) relax(atoms.get(b.a),atoms.get(b.b),28,.17);
-          for(let i=0;i<part.atoms.length;i++) for(let j=i+1;j<part.atoms.length;j++) {
-            const a=part.atoms[i], b=part.atoms[j];
-            if(Math.abs(a.x-b.x)<23 && Math.abs(a.y-b.y)<23) relax(a,b,23,.09,true);
-          }
+    }
+    if(!queue.length) seed(part.atoms[0]);
+    for(const a of queue) {
+      const links=adj.get(a.id),linear=links.some(({b})=>b.order===3)||links.filter(({b})=>b.order===2).length===2;
+      for(const {other} of links) {
+        if(placed.has(other)) continue;
+        const z=atoms.get(other);
+        const neighbors=links.filter(link=>placed.has(link.other)).map(link=>atoms.get(link.other));
+        // Reserve three evenly spaced rays at the start of branched fragments.
+        const first=neighbors.length===0&&links.length>=3 ? -Math.PI/2 : null;
+        const p=first==null?nextBond(a,neighbors,{linear,avoid:queue}):
+          {x:a.x+bondLength*Math.cos(first),y:a.y+bondLength*Math.sin(first)};
+        z.x=p.x;z.y=p.y;seed(z);
+      }
+    }
+    if(part.bonds.length>part.atoms.length&&part.atoms.length<=240) {
+      // Reconcile extra closures in fused or bridged rings.
+      for(let pass=0;pass<70;pass++) {
+        for(const b of part.bonds) relax(atoms.get(b.a),atoms.get(b.b),bondLength,.17);
+        for(let i=0;i<part.atoms.length;i++) for(let j=i+1;j<part.atoms.length;j++) {
+          const a=part.atoms[i], b=part.atoms[j];
+          if(Math.abs(a.x-b.x)<32 && Math.abs(a.y-b.y)<32) relax(a,b,32,.09,true);
         }
       }
     }
@@ -98,7 +115,7 @@ function relax(a,b,target,strength,repel=false) {
   const dx=b.x-a.x || .001,dy=b.y-a.y, d=Math.hypot(dx,dy);
   if(repel && d>=target) return;
   const f=(d-target)*strength/d;
-  a.x+=dx*f; a.y+=dy*f; b.x-=dx*f; b.y-=dy*f;
+  a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f;
 }
 
 export function toSmiles(doc) {

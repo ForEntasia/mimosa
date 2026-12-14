@@ -154,3 +154,58 @@ body[data-compact="true"] .tool { height:31px }
   #printPage section:last-child { break-after:auto }
   #printPage section svg { max-height:100%; max-width:100% }
 }
+
+/* Atom palette and periodic reference */
+:root[data-theme="light"] {
+  --bg:#edf1f6; --panel:#f8fafc; --raised:#e8eef5; --edge:#d0dae6;
+  --text:#19293b; --muted:#4a6078; --dim:#5b7088; --accent:#17589a; --active:#ddeafa;
+}
+:root[data-paper="light"] {
+  --paper:#fff; --dots:#dbe4ed; --ink:#19293b; --canvas-control:#f9fbfe;
+  --canvas-border:#d4dfeb; --canvas-muted:#405b77;
+}
+:root[data-theme="light"] button.primary { background:#235e9c;color:#fff;border-color:#235e9c }
+:root[data-theme="light"] button.primary:hover { background:#194c81 }
+.element-bar { display:flex; align-items:center; gap:9px; padding:4px 14px; background:var(--panel); border-bottom:1px solid var(--edge); flex:none; overflow:auto }
+.element-bar > span { color:var(--muted); font-size:.8rem; font-weight:650 }
+#atomPalette { display:flex; gap:3px }
+#atomPalette button { min-width:30px; height:29px; padding:2px 6px; border-radius:4px; font-size:.83rem; border-color:var(--edge); background:var(--panel) }
+#atomPalette button:hover,#atomPalette button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--active) }
+#periodicButton { border-color:var(--edge); border-radius:4px; height:29px; font-size:.79rem; padding:2px 8px }
+#periodicButton .ico { width:14px; height:14px }
+#selectedEl { justify-content:flex-start; border-color:var(--edge) }
+.curve-handle { cursor:ns-resize }
+#stage { font-family:Arial,Helvetica,sans-serif }
+.periodic-dialog { width:min(940px,calc(100% - 24px)); max-height:94dvh }
+.periodic-scroll { overflow:auto; padding:3px }
+.periodic-grid { display:grid; grid-template-columns:repeat(18,minmax(32px,1fr)); gap:3px; min-width:630px }
+.periodic-grid button { display:grid; align-content:center; justify-items:center; gap:0; height:37px; padding:2px; border-radius:4px; line-height:1 }
+.periodic-grid button small { font-size:.61rem; font-weight:500; opacity:.82 }
+.periodic-grid button strong { font-size:.87rem }
+.periodic-grid [data-family] { background:var(--family,var(--raised)); color:#182337; border-color:#52648130 }
+.periodic-grid button:hover,.periodic-grid [aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent) }
+.periodic-grid [data-family=alkali] { --family:#f5d6e0 }
+.periodic-grid [data-family=earth] { --family:#f7dec5 }
+.periodic-grid [data-family=transition] { --family:#f4e3bf }
+.periodic-grid [data-family=other] { --family:#d6e3f3 }
+.periodic-grid [data-family=metalloid] { --family:#dbe8cc }
+.periodic-grid [data-family=nonmetal] { --family:#c8e9da }
+.periodic-grid [data-family=halogen] { --family:#c9e8ef }
+.periodic-grid [data-family=noble] { --family:#e0d9f3 }
+.periodic-grid [data-family=lanthanide] { --family:#ead8e9 }
+.periodic-grid [data-family=actinide] { --family:#e8d4cd }
+.periodic-series { color:var(--muted); font-size:.64rem; align-self:center; text-align:center; white-space:nowrap }
+.element-details { padding:8px 11px; margin-top:8px; border:1px solid var(--edge); border-radius:6px; background:var(--bg); min-height:130px }
+.element-details h3 { margin:0 0 4px; color:var(--accent) }
+.element-details dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:5px 12px; margin:0 }
+.element-details dt { font-size:.67rem; color:var(--muted) }
+.element-details dd { margin:0; font-size:.8rem; font-weight:650 }
+.periodic-note { margin:8px 0 0 }
+@media print { .element-bar { display:none !important } }
+:root[data-theme="light"] #atomPalette button:is([data-element="O"],[data-element="N"],[data-element="F"],[data-element="Cl"],[data-element="Br"],[data-element="I"],[data-element="P"],[data-element="S"]):not([aria-pressed=true]) { color:var(--atom-color) }
+#atomPalette [data-element="O"] { --atom-color:#a5293f }
+#atomPalette [data-element="N"] { --atom-color:#1d5795 }
+#atomPalette :is([data-element="F"],[data-element="Cl"]) { --atom-color:#137453 }
+#atomPalette [data-element="Br"] { --atom-color:#944b2a }
+#atomPalette [data-element="I"] { --atom-color:#7738ad }
+#atomPalette :is([data-element="P"],[data-element="S"]) { --atom-color:#8c5c15 }

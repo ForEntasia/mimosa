@@ -14,7 +14,7 @@ class Element {
     this.children=[];
     this.dataset={};
     this.style={};
-    this.classList={toggle(){}};
+    this.classList={toggle(){},add(){},remove(){}};
     this.events={};
     this.clientWidth=860;
     this.clientHeight=650;
@@ -38,6 +38,9 @@ class Element {
   addEventListener(name,fn) { this.events[name]=fn; }
   getBoundingClientRect() { return {left:0,top:0}; }
   focus() {}
+  showModal() { this.open=true; }
+  close() { this.open=false; }
+  click() { this.onclick?.(); }
   setPointerCapture() {}
   matches(selector) { return selector.startsWith('[')?Object.hasOwn(this.attributes,selector.slice(1,-1)):this.tag===selector; }
   closest(selector) { return this.matches(selector)?this:(this.parent?.closest(selector)??null); }
@@ -52,7 +55,7 @@ function createHarness(html) {
     return el;
   });
   const ids=new Map(special.filter(x=>x.attributes.id).map(x=>[x.attributes.id,x]));
-  const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+  const values=new Map([['orbital-preferences-v1',JSON.stringify({representation:'lewis'})]]),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
   const document={
     documentElement:new Element('html'),body:new Element('body'),events:{},
     getElementById:id=>ids.get(id),querySelectorAll:s=>special.filter(el=>el.matches(s)),
@@ -95,6 +98,7 @@ test('standalone page boots without an imported script and edits the document',(
     assert.doesNotMatch(html,/<script[^>]+(?:src|type="module")/);
     const ui=createHarness(html);
     const stage=ui.ids.get('stage');
+    assert.equal(ui.ids.get('atomPalette').children.length,12);
     const original=ui.save();
     assert.equal(original.atoms.length,13);
     const firstO=original.atoms.find(a=>a.el==='O');
@@ -152,6 +156,17 @@ test('standalone page boots without an imported script and edits the document',(
     assert.equal(arrow.startRef.id,newAtom.id);
     assert.equal(arrow.endRef.id,firstO.id);
 
+    ui.key('v');
+    const handle=ui.ids.get('overlay').querySelectorAll('[data-curve-id]')[0];
+    assert.equal(handle.getAttribute('data-curve-id'),arrow.id);
+    ui.pointer('pointerdown',handle,160,170);
+    ui.pointer('pointermove',stage,185,235);
+    ui.pointer('pointerup',stage,185,235);
+    assert.ok(Number.isFinite(ui.save().items.at(-1).curve));
+    assert.notEqual(ui.save().items.at(-1).curve,.45);
+    ui.ids.get('undo').onclick();ui.paint();
+    assert.equal(ui.save().items.at(-1).curve,undefined);
+
     ui.ids.get('addPage').onclick();ui.paint();
     const project=ui.saveProject();
     assert.equal(project.pages.length,2);
@@ -160,5 +175,55 @@ test('standalone page boots without an imported script and edits the document',(
     assert.equal(ui.save().items.at(-1).startRef.id,newAtom.id);
     ui.ids.get('undo').onclick();ui.paint();
     assert.equal(ui.save().items.length,0);
+
+    ui.ids.get('addPage').onclick();ui.paint();
+    ui.key('c');
+    ui.pointer('pointerdown',stage,230,260);
+    ui.pointer('pointerup',stage,230,260);
+    const carbon=ui.save().atoms[0];
+    const clickAtom=id=>{
+      const hit=ui.findAtom(id);
+      ui.pointer('pointerdown',hit,230,260);
+      ui.pointer('pointerup',hit,230,260);
+    };
+    clickAtom(carbon.id);
+    const extended=ui.save();
+    assert.equal(extended.atoms.length,2);
+    assert.equal(extended.bonds.length,1);
+    assert.equal(extended.atoms[1].el,'C');
+    assert.ok(Math.abs(Math.hypot(extended.atoms[1].x-carbon.x,extended.atoms[1].y-carbon.y)-42)<1e-8);
+    ui.key('o');clickAtom(carbon.id);
+    assert.equal(ui.save().atoms[0].el,'O');
+    assert.deepEqual(ui.save().bonds,extended.bonds);
+
+    ui.key('q');
+    const options=ui.ids.get('options');
+    options.children.find(button=>button.textContent.startsWith('O liés')).onclick();
+    clickAtom(extended.atoms[1].id);
+    assert.equal(ui.save().atoms[1].charge,1);
+    assert.equal(ui.save().atoms.at(-1).el,'O');
+    options.children.find(button=>button.textContent.includes('Diminuer')).onclick();
+    clickAtom(extended.atoms[1].id);
+    assert.equal(ui.save().atoms[1].charge,0);
+    assert.equal(ui.save().atoms.length,2);
+
+    ui.ids.get('periodicButton').onclick();
+    const grid=ui.ids.get('periodicGrid'),details=ui.ids.get('elementDetails'),search=ui.ids.get('elementSearch');
+    const elements=grid.children.filter(button=>button.dataset.element);
+    assert.equal(elements.length,118);
+    const oxygen=elements.find(button=>button.dataset.element==='O');
+    oxygen.onpointerenter();
+    assert.equal(details.children[0].textContent,'O · Oxygène');
+    assert.ok(details.children[1].children.some(row=>row.children[0].textContent==='Configuration électronique'));
+    search.value='fer';search.oninput();
+    assert.equal(elements.find(button=>button.dataset.element==='Fe').disabled,false);
+    assert.equal(oxygen.disabled,true);
+    search.value='54';search.oninput();
+    const xenon=elements.find(button=>button.dataset.element==='Xe');
+    assert.equal(xenon.disabled,false);
+    assert.equal(elements.filter(button=>!button.disabled).length,1);
+    xenon.click();
+    assert.equal(ui.ids.get('dialog').open,false);
+    assert.equal(ui.ids.get('atomPalette').children.at(-1).textContent,'Xe');
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

@@ -1,3 +1,5 @@
+import {periodicElements} from './periodic.js';
+
 export const elements = {
   C:[12.011,4], H:[1.008,1], N:[14.007,3], O:[15.999,2], F:[18.998,1], P:[30.974,3,5],
   S:[32.06,2,4,6], Cl:[35.45,1], Br:[79.904,1], I:[126.904,1], B:[10.81,3],
@@ -10,8 +12,11 @@ export const elements = {
   Au:[196.967,0,1,3], As:[74.922,3,5], Bi:[208.980,0,3,5], He:[4.003,0], Ne:[20.180,0], Ar:[39.948,0],
   Kr:[83.798,0,2], Xe:[131.293,0,2,4,6,8]
 };
-export const atomicNumbers={H:1,Li:3,B:5,C:6,N:7,O:8,F:9,Na:11,Mg:12,Al:13,Si:14,P:15,S:16,Cl:17,K:19,Ca:20,Fe:26,Cu:29,Zn:30,Se:34,Br:35,Pd:46,Ag:47,I:53,Pt:78,Be:4,Sr:38,Ba:56,Ti:22,V:23,Cr:24,Mn:25,Co:27,Ni:28,Cd:48,Hg:80,Sn:50,
-  Pb:82,Mo:42,W:74,Au:79,As:33,Bi:83,He:2,Ne:10,Ar:18,Kr:36,Xe:54};
+const modeledValences = new Set(Object.keys(elements));
+for (const entry of periodicElements) {
+  elements[entry.symbol] ??= [Number(entry.mass.replace(/[\[\]\s]/g,'')),0];
+}
+export const atomicNumbers = Object.fromEntries(periodicElements.map(({symbol,z})=>[symbol,z]));
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+Math.random().toString(36).slice(2));
 export const blank = (title='Sans titre') => ({version:1,title,atoms:[],bonds:[],items:[]});
 export const atom = (x,y,el='C',extra={}) => ({id:uid(),x,y,el,charge:0,...extra});
@@ -119,7 +124,7 @@ export function valence(a,adj) {
   const occupied=used+(a.radical??0);
   const target=allowed.find(n=>n>=occupied+(a.h??0));
   const implicit=a.h==null && !noImplicitH.has(a.el) && a.el!=='H' && !(aromatic && a.el!=='C');
-  return {h:a.h??(implicit && target!==undefined?Math.floor(target-occupied):0),over:target===undefined};
+  return {h:a.h??(implicit && target!==undefined?Math.floor(target-occupied):0),over:modeledValences.has(a.el)&&target===undefined};
 }
 export function automaticLonePairs(a,adj) {
   const available=valenceElectrons[a.el];
@@ -212,6 +217,14 @@ export function merge(doc,source,x,y) {
   doc.atoms.push(...copy.atoms); doc.bonds.push(...copy.bonds); doc.items.push(...copy.items);
   return new Set([...copy.atoms,...copy.bonds,...copy.items].map(x=>x.id));
 }
+export function arrowGeometry(i) {
+  const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy);
+  const x=(i.x+i.x2)/2,y=(i.y+i.y2)/2;
+  const nx=d?dy/d:0,ny=d?-dx/d:0,scale=Math.min(d,190);
+  const bend=scale*(i.curve??.45);
+  return {x,y,nx,ny,scale,cx:x+nx*bend,cy:y+ny*bend,mx:x+nx*bend/2,my:y+ny*bend/2};
+}
+
 export function getBounds(doc,pad=34) {
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   function point(x,y) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
@@ -227,9 +240,8 @@ export function getBounds(doc,pad=34) {
       if(i.text) { point(mx-i.text.length*4.5,my-29); point(mx+i.text.length*4.5,my-9); }
       if(i.textBelow) { point(mx-i.textBelow.length*4.5,my+9); point(mx+i.textBelow.length*4.5,my+29); }
       if(['curved','fishhook'].includes(i.style)) {
-        const h=Math.min(Math.hypot(i.x2-i.x,i.y2-i.y),190)*(i.curve??.45);
-        const d=Math.hypot(i.x2-i.x,i.y2-i.y)||1;
-        point(mx+(i.y2-i.y)/d*h,my-(i.x2-i.x)/d*h);
+        const bend=arrowGeometry(i);
+        point(bend.cx,bend.cy);
       }
     } else if(i.type==='shape') { point(i.x,i.y);point(i.x2,i.y2); }
     else {

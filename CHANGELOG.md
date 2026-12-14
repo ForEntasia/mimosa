@@ -2,6 +2,48 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v4
+
+Ancienne version **Orbital Studio 4**. Évolution depuis **mimosa v3**.
+
+Ajout du tableau périodique et amélioration du placement au clic et du remplacement d’atomes.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+| Atomes, liaisons et cycles | `A` ou élément rapide `C/N/O/S/I`, `1/2/3` pour l’ordre de liaison, `G` pour les chaînes, `R` pour les cycles. Cliquer avec **C** actif sur un carbone ajoute une liaison C–C si la valence et l’espace le permettent. Avec un autre élément actif, le clic remplace l’atome en conservant ses liaisons. Maintenir Alt pendant le glisser pour une liaison à angle et longueur libres. |
+| Tableau périodique | Choisir **Tableau périodique** pour accéder aux 118 éléments. Le survol et le focus affichent la fiche. Le champ accepte un symbole, un nom en français ou en anglais, ou un numéro atomique. Un clic active l’élément pour dessiner. |
+| Doublets et charges | `L` pour modifier les doublets ou radicaux. Choisir **Orienter** puis faire glisser le doublet depuis ses points. `Q` pour ajouter une charge ou utiliser `+` et `−` sur un atome sélectionné. Dans l’outil **Charge**, activer **O liés** pour ajouter un oxygène par liaison simple avec **Augmenter** ou retirer un oxygène terminal neutre avec **Diminuer**. Ce mode édite conjointement le graphe et la charge formelle de l’atome cliqué. |
+| Flèches électroniques | `F`, choisir **Courbe** ou **Demi-flèche**, puis glisser d’un atome, doublet, radical ou liaison vers une autre cible. L’attache suit l’objet. Alt libère l’extrémité. Sélectionner la flèche avec `V` puis glisser la poignée ronde au milieu de l’arc. **Courbure et attaches** reste accessible dans l’inspecteur. |
+Les fiches distinguent les masses atomiques standard, les nombres de masse d’isotopes de référence et les propriétés estimées. Les éléments ajoutés au tableau sont utilisables dans le dessin et l’échange de structures. Les règles automatiques de valence, d’hydrogènes et de doublets couvrent les éléments déjà pris en charge par le moteur.
+[Propriétés physiques des éléments](https://en.wikipedia.org/wiki/List_of_chemical_elements) · [Noms français](https://fr.wikipedia.org/wiki/Liste_des_%C3%A9l%C3%A9ments_chimiques) · [Configurations électroniques](https://en.wikipedia.org/wiki/Electron_configurations_of_the_elements_(data_page)) · [Masses atomiques de référence CIAAW](https://ciaaw.org/abridged-atomic-weights.htm)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/periodic.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/formats.js`
+- `dist/geometry.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/render.js`
+- `dist/style.css`
+- `dist/templates.js`
+- `package.json`
+- `scripts/offline.py`
+- `test/offline.test.js`
+
+[Comparer les sources v3 et v4](https://github.com/ForEntasia/mimosa/compare/v3...v4)
+
+</details>
+
 ## mimosa v3
 
 Ancienne version **Orbital Studio 3**. Évolution depuis **mimosa v2**.

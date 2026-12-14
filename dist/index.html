@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v3</title>
+<title>mimosa v4</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -27,6 +27,11 @@
   <div id="pageTabs" role="group" aria-label="Pages du projet"></div>
   <button id="addPage" data-icon="plus" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
   <button id="pageSettings" data-icon="file" title="Gérer les pages">Pages</button>
+</div>
+<div class="element-bar">
+  <span>Atomes</span>
+  <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
+  <button type="button" id="periodicButton" data-icon="grid" aria-haspopup="dialog">Tableau périodique</button>
 </div>
 <main id="workspace">
   <aside class="tools" aria-label="Outils de dessin">

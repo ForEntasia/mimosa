@@ -1,20 +1,23 @@
 import {atom,bond,item,ring,blank,merge} from './model.js';
 import {fromSmiles} from './formats.js';
+import {bondLength} from './geometry.js';
 
 export function aspirin() {
-  const d=ring(6,false,0,20,78,-Math.PI/6);
+  const d=ring(6,false,0,20,bondLength,0);
   d.title='Acide acétylsalicylique';
   d.bonds.forEach((b,i)=>{ b.order=i%2===0?2:1; });
-  function add(parent,x,y,el='C',order=1) {
-    const a=atom(x,y,el); d.atoms.push(a); d.bonds.push(bond(parent,a,order)); return a;
+  function add(parent,degrees,el='C',order=1) {
+    const phi=degrees*Math.PI/180,length=bondLength;
+    const a=atom(parent.x+length*Math.cos(phi),parent.y+length*Math.sin(phi),el);
+    d.atoms.push(a);d.bonds.push(bond(parent,a,order));return a;
   }
-  const carbox=add(d.atoms[0],136,-59);
-  add(carbox,136,-124,'O',2);
-  add(carbox,197,-24,'O');
-  const bridge=add(d.atoms[5],0,-137,'O');
-  const acetyl=add(bridge,-67,-174);
-  add(acetyl,-67,-240,'O',2);
-  add(acetyl,-134,-136);
+  const carbox=add(d.atoms[0],0);
+  add(carbox,-60,'O',2);
+  add(carbox,60,'O');
+  const bridge=add(d.atoms[5],-60,'O');
+  const acetyl=add(bridge,-120);
+  add(acetyl,-60,'O',2);
+  add(acetyl,180);
   return d;
 }
 function pathway() {
@@ -56,10 +59,16 @@ function reflux() {
   text(72,106,'Ballon');text(72,166,'Chauffage');
   return d;
 }
+const cycleTemplate=n=>ring(n,false,0,0,bondLength/(2*Math.sin(Math.PI/n)),-Math.PI/2+Math.PI/n);
+function benzene() {
+  const d=cycleTemplate(6);
+  d.bonds.forEach((b,index)=>{b.order=index%2===0?2:1;});
+  return d;
+}
 export const templates=[
-  ['Benzène','Cycle aromatique',()=>ring(6,true,0,0,36)],
-  ['Cyclohexane','Cycle saturé',()=>ring(6,false,0,0,36)],
-  ['Cyclopentane','Cycle saturé',()=>ring(5,false,0,0,32)],
+  ['Benzène','Cycle aromatique',benzene],
+  ['Cyclohexane','Cycle saturé',()=>cycleTemplate(6)],
+  ['Cyclopentane','Cycle saturé',()=>cycleTemplate(5)],
   ['Pyridine','Hétérocycle',()=>fromSmiles('n1ccccc1')],
   ['Acide acétique','Acide carboxylique',()=>fromSmiles('CC(=O)O')],
   ['Éthanol','Alcool',()=>fromSmiles('CCO')],
@@ -68,7 +77,9 @@ export const templates=[
   ['Aspirine','Molécule de démonstration',aspirin],
   ['Eau','Doublets et liaisons O–H',()=>{
     const d=blank('Eau');
-    const o=atom(0,0,'O'),h1=atom(-33,24,'H'),h2=atom(33,24,'H');
+    const angle=52.25*Math.PI/180;
+    const dx=bondLength*Math.sin(angle),dy=bondLength*Math.cos(angle);
+    const o=atom(0,0,'O'),h1=atom(-dx,dy,'H'),h2=atom(dx,dy,'H');
     d.atoms.push(o,h1,h2);d.bonds.push(bond(o,h1),bond(o,h2));
     return d;
   }],

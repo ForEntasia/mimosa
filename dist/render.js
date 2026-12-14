@@ -1,4 +1,4 @@
-import {valence,getBounds,displayedLonePairs} from './model.js';
+import {valence,getBounds,displayedLonePairs,arrowGeometry} from './model.js';
 import {electronPositions} from './geometry.js';
 import {anchoredGraph,anchoredItem} from './anchors.js';
 import {stereoDescriptors} from './stereo.js';
@@ -39,7 +39,7 @@ export function electronLayout(a,g,options={}) {
 function drawAtom(a,g,options) {
   const group=svg('g',{'data-id':a.id,'data-kind':'atom'});
   const label=labelInfo(a,g,options),color=options.monochrome?options.ink:(options.dark?darkPalette:palette)[a.el]??options.ink;
-  const text=(x,y,value,extra={})=>svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-weight':640,
+  const text=(x,y,value,extra={})=>svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-weight':500,
     fill:color,stroke:options.paper,'stroke-width':3,'paint-order':'stroke',...extra},value);
   if(label.visible) {
     group.append(text(a.x,a.y,label.core));
@@ -75,7 +75,7 @@ function drawAtom(a,g,options) {
 function drawBond(b,g,options) {
   const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
   const x=z.x-a.x,y=z.y-a.y,len=Math.hypot(x,y);
-  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:options.ink,stroke:options.ink,'stroke-width':2.25,'stroke-linecap':'round'});
+  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:options.ink,stroke:options.ink,'stroke-width':1.85,'stroke-linecap':'round'});
   if(!len) return group;
   const ux=x/len,uy=y/len,vx=-uy,vy=ux;
   const shorten=(node,direction)=>{
@@ -106,7 +106,7 @@ function drawBond(b,g,options) {
       return sum+Math.sign((p.x-a.x)*vx+(p.y-a.y)*vy);
     },0);
     if(direction && len>20) {
-      group.append(offset(0),offset(5*Math.sign(direction),Math.min(7,len*.12),b.order===1.5?{'stroke-dasharray':'4 4'}:{}));
+      group.append(offset(0),offset(4.5*Math.sign(direction),Math.min(7,len*.12),b.order===1.5?{'stroke-dasharray':'4 4'}:{}));
     } else group.append(offset(-2.8),offset(2.8,0,b.order===1.5?{'stroke-dasharray':'4 4'}:{}));
   } else if(b.order===3) group.append(offset(-5),offset(0),offset(5));
   else group.append(offset(0));
@@ -130,8 +130,7 @@ export function drawItem(i,options) {
     };
     const line=(shift=0)=>drawLine(i.x+vx*shift,i.y+vy*shift,i.x2+vx*shift,i.y2+vy*shift);
     if(i.style==='curved'||i.style==='fishhook') {
-      const curve=Math.min(d,190)*(i.curve??.45);
-      const cx=(i.x+i.x2)/2+uy*curve,cy=(i.y+i.y2)/2-ux*curve;
+      const {cx,cy}=arrowGeometry(i);
       const path=`M ${i.x} ${i.y} Q ${cx} ${cy} ${i.x2} ${i.y2}`;
       body.append(svg('path',{d:path}));
       const h=Math.hypot(i.x2-cx,i.y2-cy)||1;

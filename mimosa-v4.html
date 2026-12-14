@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v3</title>
+<title>mimosa v4</title>
 <style>
 :root {
   color-scheme: dark;
@@ -162,6 +162,61 @@ body[data-compact="true"] .tool { height:31px }
   #printPage section svg { max-height:100%; max-width:100% }
 }
 
+/* Atom palette and periodic reference */
+:root[data-theme="light"] {
+  --bg:#edf1f6; --panel:#f8fafc; --raised:#e8eef5; --edge:#d0dae6;
+  --text:#19293b; --muted:#4a6078; --dim:#5b7088; --accent:#17589a; --active:#ddeafa;
+}
+:root[data-paper="light"] {
+  --paper:#fff; --dots:#dbe4ed; --ink:#19293b; --canvas-control:#f9fbfe;
+  --canvas-border:#d4dfeb; --canvas-muted:#405b77;
+}
+:root[data-theme="light"] button.primary { background:#235e9c;color:#fff;border-color:#235e9c }
+:root[data-theme="light"] button.primary:hover { background:#194c81 }
+.element-bar { display:flex; align-items:center; gap:9px; padding:4px 14px; background:var(--panel); border-bottom:1px solid var(--edge); flex:none; overflow:auto }
+.element-bar > span { color:var(--muted); font-size:.8rem; font-weight:650 }
+#atomPalette { display:flex; gap:3px }
+#atomPalette button { min-width:30px; height:29px; padding:2px 6px; border-radius:4px; font-size:.83rem; border-color:var(--edge); background:var(--panel) }
+#atomPalette button:hover,#atomPalette button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--active) }
+#periodicButton { border-color:var(--edge); border-radius:4px; height:29px; font-size:.79rem; padding:2px 8px }
+#periodicButton .ico { width:14px; height:14px }
+#selectedEl { justify-content:flex-start; border-color:var(--edge) }
+.curve-handle { cursor:ns-resize }
+#stage { font-family:Arial,Helvetica,sans-serif }
+.periodic-dialog { width:min(940px,calc(100% - 24px)); max-height:94dvh }
+.periodic-scroll { overflow:auto; padding:3px }
+.periodic-grid { display:grid; grid-template-columns:repeat(18,minmax(32px,1fr)); gap:3px; min-width:630px }
+.periodic-grid button { display:grid; align-content:center; justify-items:center; gap:0; height:37px; padding:2px; border-radius:4px; line-height:1 }
+.periodic-grid button small { font-size:.61rem; font-weight:500; opacity:.82 }
+.periodic-grid button strong { font-size:.87rem }
+.periodic-grid [data-family] { background:var(--family,var(--raised)); color:#182337; border-color:#52648130 }
+.periodic-grid button:hover,.periodic-grid [aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent) }
+.periodic-grid [data-family=alkali] { --family:#f5d6e0 }
+.periodic-grid [data-family=earth] { --family:#f7dec5 }
+.periodic-grid [data-family=transition] { --family:#f4e3bf }
+.periodic-grid [data-family=other] { --family:#d6e3f3 }
+.periodic-grid [data-family=metalloid] { --family:#dbe8cc }
+.periodic-grid [data-family=nonmetal] { --family:#c8e9da }
+.periodic-grid [data-family=halogen] { --family:#c9e8ef }
+.periodic-grid [data-family=noble] { --family:#e0d9f3 }
+.periodic-grid [data-family=lanthanide] { --family:#ead8e9 }
+.periodic-grid [data-family=actinide] { --family:#e8d4cd }
+.periodic-series { color:var(--muted); font-size:.64rem; align-self:center; text-align:center; white-space:nowrap }
+.element-details { padding:8px 11px; margin-top:8px; border:1px solid var(--edge); border-radius:6px; background:var(--bg); min-height:130px }
+.element-details h3 { margin:0 0 4px; color:var(--accent) }
+.element-details dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:5px 12px; margin:0 }
+.element-details dt { font-size:.67rem; color:var(--muted) }
+.element-details dd { margin:0; font-size:.8rem; font-weight:650 }
+.periodic-note { margin:8px 0 0 }
+@media print { .element-bar { display:none !important } }
+:root[data-theme="light"] #atomPalette button:is([data-element="O"],[data-element="N"],[data-element="F"],[data-element="Cl"],[data-element="Br"],[data-element="I"],[data-element="P"],[data-element="S"]):not([aria-pressed=true]) { color:var(--atom-color) }
+#atomPalette [data-element="O"] { --atom-color:#a5293f }
+#atomPalette [data-element="N"] { --atom-color:#1d5795 }
+#atomPalette :is([data-element="F"],[data-element="Cl"]) { --atom-color:#137453 }
+#atomPalette [data-element="Br"] { --atom-color:#944b2a }
+#atomPalette [data-element="I"] { --atom-color:#7738ad }
+#atomPalette :is([data-element="P"],[data-element="S"]) { --atom-color:#8c5c15 }
+
 </style>
 
 </head>
@@ -185,6 +240,11 @@ body[data-compact="true"] .tool { height:31px }
   <div id="pageTabs" role="group" aria-label="Pages du projet"></div>
   <button id="addPage" data-icon="plus" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
   <button id="pageSettings" data-icon="file" title="Gérer les pages">Pages</button>
+</div>
+<div class="element-bar">
+  <span>Atomes</span>
+  <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
+  <button type="button" id="periodicButton" data-icon="grid" aria-haspopup="dialog">Tableau périodique</button>
 </div>
 <main id="workspace">
   <aside class="tools" aria-label="Outils de dessin">
@@ -222,7 +282,147 @@ body[data-compact="true"] .tool { height:31px }
 "use strict";
 (() => {
 const modules = Object.create(null);
+modules.periodic = (() => {
+// Physical reference data: https://en.wikipedia.org/wiki/List_of_chemical_elements
+// French names: https://fr.wikipedia.org/wiki/Liste_des_éléments_chimiques
+// Configurations: https://en.wikipedia.org/wiki/Electron_configurations_of_the_elements_(data_page)
+const elementRows = [["H","Hydrogène","Hydrogen",1,1,"s","1.0080","0.000 089 88","14.01","20.28","14.304","2.20","1 400","primordial","gas","1s¹"],
+["He","Hélium","Helium",18,1,"s","4.0026","0.000 1785","–","4.22","5.193","–","0.008","primordial","gas","1s²"],
+["Li","Lithium","Lithium",1,2,"s","6.94","0.534","453.69","1560","3.582","0.98","20","primordial","solid","[He] 2s¹"],
+["Be","Béryllium","Beryllium",2,2,"s","9.0122","1.85","1560","2742","1.825","1.57","2.8","primordial","solid","[He] 2s²"],
+["B","Bore","Boron",13,2,"p","10.81","2.34","2349","4200","1.026","2.04","10","primordial","solid","[He] 2s² 2p¹"],
+["C","Carbone","Carbon",14,2,"p","12.011","2.267",">4000","4300","0.709","2.55","200","primordial","solid","[He] 2s² 2p²"],
+["N","Azote","Nitrogen",15,2,"p","14.007","0.001 2506","63.15","77.36","1.04","3.04","19","primordial","gas","[He] 2s² 2p³"],
+["O","Oxygène","Oxygen",16,2,"p","15.999","0.001 429","54.36","90.20","0.918","3.44","461 000","primordial","gas","[He] 2s² 2p⁴"],
+["F","Fluor","Fluorine",17,2,"p","18.998","0.001 696","53.53","85.03","0.824","3.98","585","primordial","gas","[He] 2s² 2p⁵"],
+["Ne","Néon","Neon",18,2,"p","20.180","0.000 9002","24.56","27.07","1.03","–","0.005","primordial","gas","[He] 2s² 2p⁶"],
+["Na","Sodium","Sodium",1,3,"s","22.990","0.968","370.87","1156","1.228","0.93","23 600","primordial","solid","[Ne] 3s¹"],
+["Mg","Magnésium","Magnesium",2,3,"s","24.305","1.738","923","1363","1.023","1.31","23 300","primordial","solid","[Ne] 3s²"],
+["Al","Aluminium","Aluminium",13,3,"p","26.982","2.70","933.47","2792","0.897","1.61","82 300","primordial","solid","[Ne] 3s² 3p¹"],
+["Si","Silicium","Silicon",14,3,"p","28.085","2.3290","1687","3538","0.705","1.9","282 000","primordial","solid","[Ne] 3s² 3p²"],
+["P","Phosphore","Phosphorus",15,3,"p","30.974","1.823","317.30","550","0.769","2.19","1 050","primordial","solid","[Ne] 3s² 3p³"],
+["S","Soufre","Sulfur",16,3,"p","32.06","2.07","388.36","717.87","0.71","2.58","350","primordial","solid","[Ne] 3s² 3p⁴"],
+["Cl","Chlore","Chlorine",17,3,"p","35.45","0.0032","171.6","239.11","0.479","3.16","145","primordial","gas","[Ne] 3s² 3p⁵"],
+["Ar","Argon","Argon",18,3,"p","39.95","0.001 784","83.80","87.30","0.52","–","3.5","primordial","gas","[Ne] 3s² 3p⁶"],
+["K","Potassium","Potassium",1,4,"s","39.098","0.89","336.53","1032","0.757","0.82","20 900","primordial","solid","[Ar] 4s¹"],
+["Ca","Calcium","Calcium",2,4,"s","40.078","1.55","1115","1757","0.647","1.00","41 500","primordial","solid","[Ar] 4s²"],
+["Sc","Scandium","Scandium",3,4,"d","44.956","2.985","1814","3109","0.568","1.36","22","primordial","solid","[Ar] 3d¹ 4s²"],
+["Ti","Titane","Titanium",4,4,"d","47.867","4.506","1941","3560","0.523","1.54","5 650","primordial","solid","[Ar] 3d² 4s²"],
+["V","Vanadium","Vanadium",5,4,"d","50.942","6.11","2183","3680","0.489","1.63","120","primordial","solid","[Ar] 3d³ 4s²"],
+["Cr","Chrome","Chromium",6,4,"d","51.996","7.15","2180","2944","0.449","1.66","102","primordial","solid","[Ar] 3d⁵ 4s¹"],
+["Mn","Manganèse","Manganese",7,4,"d","54.938","7.21","1519","2334","0.479","1.55","950","primordial","solid","[Ar] 3d⁵ 4s²"],
+["Fe","Fer","Iron",8,4,"d","55.845","7.874","1811","3134","0.449","1.83","56 300","primordial","solid","[Ar] 3d⁶ 4s²"],
+["Co","Cobalt","Cobalt",9,4,"d","58.933","8.90","1768","3200","0.421","1.88","25","primordial","solid","[Ar] 3d⁷ 4s²"],
+["Ni","Nickel","Nickel",10,4,"d","58.693","8.908","1728","3186","0.444","1.91","84","primordial","solid","[Ar] 3d⁸ 4s²"],
+["Cu","Cuivre","Copper",11,4,"d","63.546","8.96","1 357.77","2835","0.385","1.90","60","primordial","solid","[Ar] 3d¹⁰ 4s¹"],
+["Zn","Zinc","Zinc",12,4,"d","65.38","7.14","692.88","1180","0.388","1.65","70","primordial","solid","[Ar] 3d¹⁰ 4s²"],
+["Ga","Gallium","Gallium",13,4,"p","69.723","5.91","302.9146","2673","0.371","1.81","19","primordial","solid","[Ar] 3d¹⁰ 4s² 4p¹"],
+["Ge","Germanium","Germanium",14,4,"p","72.630","5.323","1 211.40","3106","0.32","2.01","1.5","primordial","solid","[Ar] 3d¹⁰ 4s² 4p²"],
+["As","Arsenic","Arsenic",15,4,"p","74.922","5.727","1090","887","0.329","2.18","1.8","primordial","solid","[Ar] 3d¹⁰ 4s² 4p³"],
+["Se","Sélénium","Selenium",16,4,"p","78.971","4.81","453","958","0.321","2.55","0.05","primordial","solid","[Ar] 3d¹⁰ 4s² 4p⁴"],
+["Br","Brome","Bromine",17,4,"p","79.904","3.1028","265.8","332.0","0.474","2.96","2.4","primordial","liquid","[Ar] 3d¹⁰ 4s² 4p⁵"],
+["Kr","Krypton","Krypton",18,4,"p","83.798","0.003 749","115.79","119.93","0.248","3.00","1×10","primordial","gas","[Ar] 3d¹⁰ 4s² 4p⁶"],
+["Rb","Rubidium","Rubidium",1,5,"s","85.468","1.532","312.46","961","0.363","0.82","90","primordial","solid","[Kr] 5s¹"],
+["Sr","Strontium","Strontium",2,5,"s","87.62","2.64","1050","1655","0.301","0.95","370","primordial","solid","[Kr] 5s²"],
+["Y","Yttrium","Yttrium",3,5,"d","88.906","4.472","1799","3609","0.298","1.22","33","primordial","solid","[Kr] 4d¹ 5s²"],
+["Zr","Zirconium","Zirconium",4,5,"d","91.224","6.52","2128","4682","0.278","1.33","165","primordial","solid","[Kr] 4d² 5s²"],
+["Nb","Niobium","Niobium",5,5,"d","92.906","8.57","2750","5017","0.265","1.6","20","primordial","solid","[Kr] 4d⁴ 5s¹"],
+["Mo","Molybdène","Molybdenum",6,5,"d","95.95","10.28","2896","4912","0.251","2.16","1.2","primordial","solid","[Kr] 4d⁵ 5s¹"],
+["Tc","Technétium","Technetium",7,5,"d","[97]","11","2430","4538","–","1.9","~ 3×10","from decay","solid","[Kr] 4d⁵ 5s²"],
+["Ru","Ruthénium","Ruthenium",8,5,"d","101.07","12.45","2607","4423","0.238","2.2","0.001","primordial","solid","[Kr] 4d⁷ 5s¹"],
+["Rh","Rhodium","Rhodium",9,5,"d","102.91","12.41","2237","3968","0.243","2.28","0.001","primordial","solid","[Kr] 4d⁸ 5s¹"],
+["Pd","Palladium","Palladium",10,5,"d","106.42","12.023","1 828.05","3236","0.244","2.20","0.015","primordial","solid","[Kr] 4d¹⁰"],
+["Ag","Argent","Silver",11,5,"d","107.87","10.49","1 234.93","2435","0.235","1.93","0.075","primordial","solid","[Kr] 4d¹⁰ 5s¹"],
+["Cd","Cadmium","Cadmium",12,5,"d","112.41","8.65","594.22","1040","0.232","1.69","0.159","primordial","solid","[Kr] 4d¹⁰ 5s²"],
+["In","Indium","Indium",13,5,"p","114.82","7.31","429.75","2345","0.233","1.78","0.25","primordial","solid","[Kr] 4d¹⁰ 5s² 5p¹"],
+["Sn","Étain","Tin",14,5,"p","118.71","7.265","505.08","2875","0.228","1.96","2.3","primordial","solid","[Kr] 4d¹⁰ 5s² 5p²"],
+["Sb","Antimoine","Antimony",15,5,"p","121.76","6.697","903.78","1860","0.207","2.05","0.2","primordial","solid","[Kr] 4d¹⁰ 5s² 5p³"],
+["Te","Tellure","Tellurium",16,5,"p","127.60","6.24","722.66","1261","0.202","2.1","0.001","primordial","solid","[Kr] 4d¹⁰ 5s² 5p⁴"],
+["I","Iode","Iodine",17,5,"p","126.90","4.933","386.85","457.4","0.214","2.66","0.45","primordial","solid","[Kr] 4d¹⁰ 5s² 5p⁵"],
+["Xe","Xénon","Xenon",18,5,"p","131.29","0.005 894","161.4","165.03","0.158","2.60","3×10","primordial","gas","[Kr] 4d¹⁰ 5s² 5p⁶"],
+["Cs","Césium","Caesium",1,6,"s","132.91","1.93","301.59","944","0.242","0.79","3","primordial","solid","[Xe] 6s¹"],
+["Ba","Baryum","Barium",2,6,"s","137.33","3.51","1000","2170","0.204","0.89","425","primordial","solid","[Xe] 6s²"],
+["La","Lanthane","Lanthanum",null,6,"f","138.91","6.162","1193","3737","0.195","1.1","39","primordial","solid","[Xe] 5d¹ 6s²"],
+["Ce","Cérium","Cerium",null,6,"f","140.12","6.770","1068","3716","0.192","1.12","66.5","primordial","solid","[Xe] 4f¹ 5d¹ 6s²"],
+["Pr","Praséodyme","Praseodymium",null,6,"f","140.91","6.77","1208","3793","0.193","1.13","9.2","primordial","solid","[Xe] 4f³ 6s²"],
+["Nd","Néodyme","Neodymium",null,6,"f","144.24","7.01","1297","3347","0.19","1.14","41.5","primordial","solid","[Xe] 4f⁴ 6s²"],
+["Pm","Prométhium","Promethium",null,6,"f","[145]","7.26","1315","3273","–","1.13","2×10","from decay","solid","[Xe] 4f⁵ 6s²"],
+["Sm","Samarium","Samarium",null,6,"f","150.36","7.52","1345","2067","0.197","1.17","7.05","primordial","solid","[Xe] 4f⁶ 6s²"],
+["Eu","Europium","Europium",null,6,"f","151.96","5.244","1099","1802","0.182","1.2","2","primordial","solid","[Xe] 4f⁷ 6s²"],
+["Gd","Gadolinium","Gadolinium",null,6,"f","157.25","7.90","1585","3546","0.236","1.2","6.2","primordial","solid","[Xe] 4f⁷ 5d¹ 6s²"],
+["Tb","Terbium","Terbium",null,6,"f","158.93","8.23","1629","3503","0.182","1.2","1.2","primordial","solid","[Xe] 4f⁹ 6s²"],
+["Dy","Dysprosium","Dysprosium",null,6,"f","162.50","8.540","1680","2840","0.17","1.22","5.2","primordial","solid","[Xe] 4f¹⁰ 6s²"],
+["Ho","Holmium","Holmium",null,6,"f","164.93","8.79","1734","2993","0.165","1.23","1.3","primordial","solid","[Xe] 4f¹¹ 6s²"],
+["Er","Erbium","Erbium",null,6,"f","167.26","9.066","1802","3141","0.168","1.24","3.5","primordial","solid","[Xe] 4f¹² 6s²"],
+["Tm","Thulium","Thulium",null,6,"f","168.93","9.32","1818","2223","0.16","1.25","0.52","primordial","solid","[Xe] 4f¹³ 6s²"],
+["Yb","Ytterbium","Ytterbium",null,6,"f","173.05","6.90","1097","1469","0.155","1.1","3.2","primordial","solid","[Xe] 4f¹⁴ 6s²"],
+["Lu","Lutécium","Lutetium",3,6,"d","174.97","9.841","1925","3675","0.154","1.27","0.8","primordial","solid","[Xe] 4f¹⁴ 5d¹ 6s²"],
+["Hf","Hafnium","Hafnium",4,6,"d","178.49","13.31","2506","4876","0.144","1.3","3","primordial","solid","[Xe] 4f¹⁴ 5d² 6s²"],
+["Ta","Tantale","Tantalum",5,6,"d","180.95","16.69","3290","5731","0.14","1.5","2","primordial","solid","[Xe] 4f¹⁴ 5d³ 6s²"],
+["W","Tungstène","Tungsten",6,6,"d","183.84","19.25","3695","6203","0.132","2.36","1.3","primordial","solid","[Xe] 4f¹⁴ 5d⁴ 6s²"],
+["Re","Rhénium","Rhenium",7,6,"d","186.21","21.02","3459","5869","0.137","1.9","7×10","primordial","solid","[Xe] 4f¹⁴ 5d⁵ 6s²"],
+["Os","Osmium","Osmium",8,6,"d","190.23","22.59","3306","5285","0.13","2.2","0.002","primordial","solid","[Xe] 4f¹⁴ 5d⁶ 6s²"],
+["Ir","Iridium","Iridium",9,6,"d","192.22","22.56","2719","4701","0.131","2.20","0.001","primordial","solid","[Xe] 4f¹⁴ 5d⁷ 6s²"],
+["Pt","Platine","Platinum",10,6,"d","195.08","21.45","2 041.4","4098","0.133","2.28","0.005","primordial","solid","[Xe] 4f¹⁴ 5d⁹ 6s¹"],
+["Au","Or","Gold",11,6,"d","196.97","19.3","1 337.33","3129","0.129","2.54","0.004","primordial","solid","[Xe] 4f¹⁴ 5d¹⁰ 6s¹"],
+["Hg","Mercure","Mercury",12,6,"d","200.59","13.534","234.43","629.88","0.14","2.00","0.085","primordial","liquid","[Xe] 4f¹⁴ 5d¹⁰ 6s²"],
+["Tl","Thallium","Thallium",13,6,"p","204.38","11.85","577","1746","0.129","1.62","0.85","primordial","solid","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹"],
+["Pb","Plomb","Lead",14,6,"p","207.2","11.34","600.61","2022","0.129","1.87 (2+) / 2.33 (4+)","14","primordial","solid","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²"],
+["Bi","Bismuth","Bismuth",15,6,"p","208.98","9.78","544.7","1837","0.122","2.02","0.009","primordial","solid","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³"],
+["Po","Polonium","Polonium",16,6,"p","[209]","9.196","527","1235","–","2.0","2×10","from decay","solid","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴"],
+["At","Astate","Astatine",17,6,"p","[210]","(8.91–8.95)","575","610","–","2.2","3×10","from decay","unknown phase","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵"],
+["Rn","Radon","Radon",18,6,"p","[222]","0.009 73","202","211.3","0.094","2.2","4×10","from decay","gas","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶"],
+["Fr","Francium","Francium",1,7,"s","[223]","(2.48)","281","890","–",">0.79","~ 1×10","from decay","unknown phase","[Rn] 7s¹"],
+["Ra","Radium","Radium",2,7,"s","[226]","5.5","973","2010","0.094","0.9","9×10","from decay","solid","[Rn] 7s²"],
+["Ac","Actinium","Actinium",null,7,"f","[227]","10","1323","3471","0.12","1.1","5.5×10","from decay","solid","[Rn] 6d¹ 7s²"],
+["Th","Thorium","Thorium",null,7,"f","232.04","11.7","2115","5061","0.113","1.3","9.6","primordial","solid","[Rn] 6d² 7s²"],
+["Pa","Protactinium","Protactinium",null,7,"f","231.04","15.37","1841","4300","–","1.5","1.4×10","from decay","solid","[Rn] 5f² 6d¹ 7s²"],
+["U","Uranium","Uranium",null,7,"f","238.03","19.1","1 405.3","4404","0.116","1.38","2.7","primordial","solid","[Rn] 5f³ 6d¹ 7s²"],
+["Np","Neptunium","Neptunium",null,7,"f","[237]","20.45","917","4273","–","1.36","≤ 3×10","from decay","solid","[Rn] 5f⁴ 6d¹ 7s²"],
+["Pu","Plutonium","Plutonium",null,7,"f","[244]","19.85","912.5","3501","–","1.28","≤ 3×10","from decay","solid","[Rn] 5f⁶ 7s²"],
+["Am","Américium","Americium",null,7,"f","[243]","12","1449","2880","–","1.13","–","synthetic","solid","[Rn] 5f⁷ 7s²"],
+["Cm","Curium","Curium",null,7,"f","[247]","13.51","1613","3383","–","1.28","–","synthetic","solid","[Rn] 5f⁷ 6d¹ 7s²"],
+["Bk","Berkélium","Berkelium",null,7,"f","[247]","14.78","1259","2900","–","1.3","–","synthetic","solid","[Rn] 5f⁹ 7s²"],
+["Cf","Californium","Californium",null,7,"f","[251]","15.1","1173","(1743)","–","1.3","–","synthetic","solid","[Rn] 5f¹⁰ 7s²"],
+["Es","Einsteinium","Einsteinium",null,7,"f","[252]","8.84","1133","(1269)","–","1.3","–","synthetic","solid","[Rn] 5f¹¹ 7s²"],
+["Fm","Fermium","Fermium",null,7,"f","[257]","(9.7)","(1125) / (1800)","–","–","1.3","–","synthetic","unknown phase","[Rn] 5f¹² 7s²"],
+["Md","Mendélévium","Mendelevium",null,7,"f","[258]","(10.3)","(1100)","–","–","1.3","–","synthetic","unknown phase","[Rn] 5f¹³ 7s²"],
+["No","Nobélium","Nobelium",null,7,"f","[259]","(9.9)","(1100)","–","–","1.3","–","synthetic","unknown phase","[Rn] 5f¹⁴ 7s²"],
+["Lr","Lawrencium","Lawrencium",3,7,"d","[266]","(14.4)","(1900)","–","–","1.3","–","synthetic","unknown phase","[Rn] 5f¹⁴ 7s² 7p¹"],
+["Rf","Rutherfordium","Rutherfordium",4,7,"d","[267]","(17)","(2400)","(5800)","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d² 7s²"],
+["Db","Dubnium","Dubnium",5,7,"d","[268]","(21.6)","–","–","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d³ 7s²"],
+["Sg","Seaborgium","Seaborgium",6,7,"d","[267]","(23–24)","–","–","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d⁴ 7s²"],
+["Bh","Bohrium","Bohrium",7,7,"d","[270]","(26–27)","–","–","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d⁵ 7s²"],
+["Hs","Hassium","Hassium",8,7,"d","[271]","(27–29)","–","–","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d⁶ 7s²"],
+["Mt","Meitnérium","Meitnerium",9,7,"d","[278]","(27–28)","–","–","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d⁷ 7s² (prévue)"],
+["Ds","Darmstadtium","Darmstadtium",10,7,"d","[281]","(26–27)","–","–","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d⁸ 7s² (prévue)"],
+["Rg","Roentgenium","Roentgenium",11,7,"d","[282]","(22–24)","–","–","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d⁹ 7s² (prévue)"],
+["Cn","Copernicium","Copernicium",12,7,"d","[285]","(14.0)","(283±11)","(340±10)","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d¹⁰ 7s² (prévue)"],
+["Nh","Nihonium","Nihonium",13,7,"p","[286]","(16)","(700)","(1400)","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹ (prévue)"],
+["Fl","Flérovium","Flerovium",14,7,"p","[289]","(11.4±0.3)","(284±50)","–","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p² (prévue)"],
+["Mc","Moscovium","Moscovium",15,7,"p","[290]","(13.5)","(700)","(1400)","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³ (prévue)"],
+["Lv","Livermorium","Livermorium",16,7,"p","[293]","(12.9)","(700)","(1100)","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴ (prévue)"],
+["Ts","Tennesse","Tennessine",17,7,"p","[294]","(7.1–7.3)","(700)","(883)","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵ (prévue)"],
+["Og","Oganesson","Oganesson",18,7,"p","[294]","(7)","(325±15)","(450±10)","–","–","–","synthetic","unknown phase","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶ (prévue)"]];
+const detached = (z, period) => period === 6 && z >= 57 && z <= 71 || period === 7 && z >= 89 && z <= 103;
+const periodicElements = elementRows.map(([symbol,name,englishName,group,period,block,mass,density,melt,boil,heat,en,abundance,origin,phase,configuration],index) => {
+  const z = index + 1;
+  const separate = detached(z, period);
+  const family = separate ? period === 6 ? 'lanthanide' : 'actinide' :
+    group === 18 ? 'noble' : group === 17 ? 'halogen' :
+    group === 1 && z > 1 ? 'alkali' : group === 2 ? 'earth' :
+    block === 'd' ? 'transition' : [5,14,32,33,51,52].includes(z) ? 'metalloid' :
+    [1,6,7,8,15,16,34].includes(z) ? 'nonmetal' : 'other';
+  return {z,symbol,name,englishName,group:separate?null:group,period,block:separate?'f':block,mass,density,melt,boil,heat,en,abundance,origin,phase,family,configuration,
+    row:separate?period+3:period,column:separate?z-(period===6?54:86):group};
+});
+const periodicBySymbol = Object.fromEntries(periodicElements.map(entry=>[entry.symbol,entry]));
+
+return {periodicElements, periodicBySymbol};
+})();
 modules.model = (() => {
+const {periodicElements} = modules.periodic;
+
 const elements = {
   C:[12.011,4], H:[1.008,1], N:[14.007,3], O:[15.999,2], F:[18.998,1], P:[30.974,3,5],
   S:[32.06,2,4,6], Cl:[35.45,1], Br:[79.904,1], I:[126.904,1], B:[10.81,3],
@@ -235,8 +435,11 @@ const elements = {
   Au:[196.967,0,1,3], As:[74.922,3,5], Bi:[208.980,0,3,5], He:[4.003,0], Ne:[20.180,0], Ar:[39.948,0],
   Kr:[83.798,0,2], Xe:[131.293,0,2,4,6,8]
 };
-const atomicNumbers={H:1,Li:3,B:5,C:6,N:7,O:8,F:9,Na:11,Mg:12,Al:13,Si:14,P:15,S:16,Cl:17,K:19,Ca:20,Fe:26,Cu:29,Zn:30,Se:34,Br:35,Pd:46,Ag:47,I:53,Pt:78,Be:4,Sr:38,Ba:56,Ti:22,V:23,Cr:24,Mn:25,Co:27,Ni:28,Cd:48,Hg:80,Sn:50,
-  Pb:82,Mo:42,W:74,Au:79,As:33,Bi:83,He:2,Ne:10,Ar:18,Kr:36,Xe:54};
+const modeledValences = new Set(Object.keys(elements));
+for (const entry of periodicElements) {
+  elements[entry.symbol] ??= [Number(entry.mass.replace(/[\[\]\s]/g,'')),0];
+}
+const atomicNumbers = Object.fromEntries(periodicElements.map(({symbol,z})=>[symbol,z]));
 const uid = () => globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+Math.random().toString(36).slice(2));
 const blank = (title='Sans titre') => ({version:1,title,atoms:[],bonds:[],items:[]});
 const atom = (x,y,el='C',extra={}) => ({id:uid(),x,y,el,charge:0,...extra});
@@ -344,7 +547,7 @@ function valence(a,adj) {
   const occupied=used+(a.radical??0);
   const target=allowed.find(n=>n>=occupied+(a.h??0));
   const implicit=a.h==null && !noImplicitH.has(a.el) && a.el!=='H' && !(aromatic && a.el!=='C');
-  return {h:a.h??(implicit && target!==undefined?Math.floor(target-occupied):0),over:target===undefined};
+  return {h:a.h??(implicit && target!==undefined?Math.floor(target-occupied):0),over:modeledValences.has(a.el)&&target===undefined};
 }
 function automaticLonePairs(a,adj) {
   const available=valenceElectrons[a.el];
@@ -437,6 +640,14 @@ function merge(doc,source,x,y) {
   doc.atoms.push(...copy.atoms); doc.bonds.push(...copy.bonds); doc.items.push(...copy.items);
   return new Set([...copy.atoms,...copy.bonds,...copy.items].map(x=>x.id));
 }
+function arrowGeometry(i) {
+  const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy);
+  const x=(i.x+i.x2)/2,y=(i.y+i.y2)/2;
+  const nx=d?dy/d:0,ny=d?-dx/d:0,scale=Math.min(d,190);
+  const bend=scale*(i.curve??.45);
+  return {x,y,nx,ny,scale,cx:x+nx*bend,cy:y+ny*bend,mx:x+nx*bend/2,my:y+ny*bend/2};
+}
+
 function getBounds(doc,pad=34) {
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   function point(x,y) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
@@ -452,9 +663,8 @@ function getBounds(doc,pad=34) {
       if(i.text) { point(mx-i.text.length*4.5,my-29); point(mx+i.text.length*4.5,my-9); }
       if(i.textBelow) { point(mx-i.textBelow.length*4.5,my+9); point(mx+i.textBelow.length*4.5,my+29); }
       if(['curved','fishhook'].includes(i.style)) {
-        const h=Math.min(Math.hypot(i.x2-i.x,i.y2-i.y),190)*(i.curve??.45);
-        const d=Math.hypot(i.x2-i.x,i.y2-i.y)||1;
-        point(mx+(i.y2-i.y)/d*h,my-(i.x2-i.x)/d*h);
+        const bend=arrowGeometry(i);
+        point(bend.cx,bend.cy);
       }
     } else if(i.type==='shape') { point(i.x,i.y);point(i.x2,i.y2); }
     else {
@@ -475,7 +685,7 @@ function ring(n=6,aromatic=false,x=0,y=0,r=48,angle=-Math.PI/2) {
   return doc;
 }
 
-return {elements, atomicNumbers, uid, blank, atom, bond, item, round, orders, wedges, shapeStyles, arrowStyles, validateDoc, graph, components, valence, automaticLonePairs, displayedLonePairs, analyze, merge, getBounds, ring};
+return {elements, atomicNumbers, uid, blank, atom, bond, item, round, orders, wedges, shapeStyles, arrowStyles, validateDoc, graph, components, valence, automaticLonePairs, displayedLonePairs, analyze, merge, arrowGeometry, getBounds, ring};
 })();
 modules.geometry = (() => {
 const {atom,bond,components,graph,valence} = modules.model;
@@ -486,20 +696,22 @@ const offset=(a,d,t)=>({x:a.x+d*Math.cos(t),y:a.y+d*Math.sin(t)});
 const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const angularDistance=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
 
-function nextBond(a,neighbors) {
-  if(!neighbors.length) return offset(a,bondLength,-Math.PI/6);
+function bondDirections(a,neighbors,linear=false) {
+  if(!neighbors.length) return [-Math.PI/6,Math.PI/6,Math.PI/2,5*Math.PI/6,-5*Math.PI/6,-Math.PI/2];
   const occupied=neighbors.map(b=>(angle(a,b)+tau)%tau).sort((a,b)=>a-b);
   if(occupied.length===1) {
     const t=occupied[0];
-    const left=t+2*Math.PI/3,right=t-2*Math.PI/3;
-    return offset(a,bondLength,Math.cos(left)>Math.cos(right)?left:right);
+    if(linear) return [t+Math.PI];
+    return [t+2*Math.PI/3,t-2*Math.PI/3].sort((a,b)=>Math.cos(b)-Math.cos(a)||Math.sin(a)-Math.sin(b));
   }
-  let best=0,direction=0;
-  occupied.forEach((start,i)=>{
+  return occupied.map((start,i)=>{
     const end=occupied[i+1]??occupied[0]+tau;
-    if(end-start>best) { best=end-start;direction=(start+end)/2; }
-  });
-  return offset(a,bondLength,direction);
+    return {size:end-start,angle:(start+end)/2};
+  }).sort((a,b)=>b.size-a.size||Math.cos(b.angle)-Math.cos(a.angle)).map(gap=>gap.angle);
+}
+function nextBond(a,neighbors,{linear=false,avoid=[]}={}) {
+  const points=bondDirections(a,neighbors,linear).map(t=>offset(a,bondLength,t));
+  return points.find(p=>avoid.every(z=>Math.hypot(p.x-z.x,p.y-z.y)>bondLength*.38))??points[0];
 }
 function constrainedBond(a,p,free=false) {
   const d=Math.hypot(p.x-a.x,p.y-a.y);
@@ -576,6 +788,9 @@ function transformObjects(doc,kind) {
     [p.x,p.y]=apply(p.x,p.y);
     if(['arrow','shape'].includes(p.type)) [p.x2,p.y2]=apply(p.x2,p.y2);
   }
+  if(kind==='flipX'||kind==='flipY') for(const i of doc.items) {
+    if(i.type==='arrow'&&['curved','fishhook'].includes(i.style)) i.curve=-(i.curve??.45);
+  }
   if(kind==='flipX'||kind==='flipY') for(const b of doc.bonds) {
     if(b.stereo==='up') b.stereo='down'; else if(b.stereo==='down') b.stereo='up';
   }
@@ -598,7 +813,7 @@ function electronPositions(a,neighbors,side,count,width) {
   return result;
 }
 
-return {bondLength, nextBond, constrainedBond, chainPoints, addHydrogens, collapseHydrogens, normalizeBonds, transformObjects, electronPositions};
+return {bondLength, bondDirections, nextBond, constrainedBond, chainPoints, addHydrogens, collapseHydrogens, normalizeBonds, transformObjects, electronPositions};
 })();
 modules.chemistry = (() => {
 const {analyze,components,graph,valence,atom,bond,elements} = modules.model;
@@ -1100,6 +1315,8 @@ return {pointForAnchor, anchoredItem, anchoredGraph, syncAnchors};
 modules.formats = (() => {
 const {blank,atom,bond,item,elements,atomicNumbers,components,graph,getBounds,merge,validateDoc} = modules.model;
 
+const {bondLength,nextBond} = modules.geometry;
+
 const symbols={'-':1,'=':2,'#':3,':':1.5};
 const orders={1:'',2:'=',3:'#',1.5:':'};
 const aromaticSymbol=/^[bcnops]$/;
@@ -1157,35 +1374,50 @@ function layout(doc) {
   let offset=0;
   for(const part of components(doc)) {
     const {atoms,adj}=graph(part);
-    const visited=new Set(),queue=[];
-    const isRing=part.atoms.length>=3&&part.atoms.every(a=>adj.get(a.id).length===2);
-    if(isRing) {
-      let a=part.atoms[0];
-      const r=28/(2*Math.sin(Math.PI/part.atoms.length));
-      for(let i=0;i<part.atoms.length;i++) {
-        const t=-Math.PI/2+i*2*Math.PI/part.atoms.length;
-        a.x=r*Math.cos(t); a.y=r*Math.sin(t); visited.add(a.id);
-        a=atoms.get(adj.get(a.id).find(e=>!visited.has(e.other))?.other);
+    const placed=new Set(),queue=[];
+    const seed=a=>{placed.add(a.id);queue.push(a);};
+    if(part.bonds.length===part.atoms.length) {
+      // Strip terminal branches to recover the single ordered cycle.
+      const degree=new Map(part.atoms.map(a=>[a.id,adj.get(a.id).length]));
+      const leaves=part.atoms.filter(a=>degree.get(a.id)===1);
+      for(const leaf of leaves) {
+        degree.set(leaf.id,0);
+        for(const {other} of adj.get(leaf.id)) {
+          if(degree.get(other)<=1) continue;
+          degree.set(other,degree.get(other)-1);
+          if(degree.get(other)===1) leaves.push(atoms.get(other));
+        }
       }
-    } else {
-      queue.push([part.atoms[0],0]); visited.add(part.atoms[0].id);
-      for(let i=0;i<queue.length;i++) {
-        const [a,t]=queue[i];
-        const next=adj.get(a.id).filter(e=>!visited.has(e.other));
-        next.forEach(({other},j)=>{
-          if(visited.has(other)) return;
-          const b=atoms.get(other);
-          const turn=t+(i===0?0:(i%2===0?-1:1)*Math.PI/3)+(j-(next.length-1)/2)*1.5;
-          b.x=a.x+28*Math.cos(turn); b.y=a.y+28*Math.sin(turn); visited.add(other); queue.push([b,turn]);
-        });
+      const cycle=part.atoms.filter(a=>degree.get(a.id)===2);
+      const n=cycle.length,r=bondLength/(2*Math.sin(Math.PI/n));
+      let a=cycle[0];
+      for(let i=0;i<n;i++) {
+        const t=-Math.PI/2+Math.PI/n+i*2*Math.PI/n;
+        a.x=r*Math.cos(t);a.y=r*Math.sin(t);seed(a);
+        a=atoms.get(adj.get(a.id).find(({other})=>degree.get(other)===2&&!placed.has(other))?.other);
       }
-      if(part.atoms.length<=240) {
-        for(let pass=0;pass<70;pass++) {
-          for(const b of part.bonds) relax(atoms.get(b.a),atoms.get(b.b),28,.17);
-          for(let i=0;i<part.atoms.length;i++) for(let j=i+1;j<part.atoms.length;j++) {
-            const a=part.atoms[i], b=part.atoms[j];
-            if(Math.abs(a.x-b.x)<23 && Math.abs(a.y-b.y)<23) relax(a,b,23,.09,true);
-          }
+    }
+    if(!queue.length) seed(part.atoms[0]);
+    for(const a of queue) {
+      const links=adj.get(a.id),linear=links.some(({b})=>b.order===3)||links.filter(({b})=>b.order===2).length===2;
+      for(const {other} of links) {
+        if(placed.has(other)) continue;
+        const z=atoms.get(other);
+        const neighbors=links.filter(link=>placed.has(link.other)).map(link=>atoms.get(link.other));
+        // Reserve three evenly spaced rays at the start of branched fragments.
+        const first=neighbors.length===0&&links.length>=3 ? -Math.PI/2 : null;
+        const p=first==null?nextBond(a,neighbors,{linear,avoid:queue}):
+          {x:a.x+bondLength*Math.cos(first),y:a.y+bondLength*Math.sin(first)};
+        z.x=p.x;z.y=p.y;seed(z);
+      }
+    }
+    if(part.bonds.length>part.atoms.length&&part.atoms.length<=240) {
+      // Reconcile extra closures in fused or bridged rings.
+      for(let pass=0;pass<70;pass++) {
+        for(const b of part.bonds) relax(atoms.get(b.a),atoms.get(b.b),bondLength,.17);
+        for(let i=0;i<part.atoms.length;i++) for(let j=i+1;j<part.atoms.length;j++) {
+          const a=part.atoms[i], b=part.atoms[j];
+          if(Math.abs(a.x-b.x)<32 && Math.abs(a.y-b.y)<32) relax(a,b,32,.09,true);
         }
       }
     }
@@ -1198,7 +1430,7 @@ function relax(a,b,target,strength,repel=false) {
   const dx=b.x-a.x || .001,dy=b.y-a.y, d=Math.hypot(dx,dy);
   if(repel && d>=target) return;
   const f=(d-target)*strength/d;
-  a.x+=dx*f; a.y+=dy*f; b.x-=dx*f; b.y-=dy*f;
+  a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f;
 }
 
 function toSmiles(doc) {
@@ -1800,7 +2032,7 @@ function labResult(key,input) {
 return {labTools, labResult};
 })();
 modules.render = (() => {
-const {valence,getBounds,displayedLonePairs} = modules.model;
+const {valence,getBounds,displayedLonePairs,arrowGeometry} = modules.model;
 const {electronPositions} = modules.geometry;
 const {anchoredGraph,anchoredItem} = modules.anchors;
 const {stereoDescriptors} = modules.stereo;
@@ -1841,7 +2073,7 @@ function electronLayout(a,g,options={}) {
 function drawAtom(a,g,options) {
   const group=svg('g',{'data-id':a.id,'data-kind':'atom'});
   const label=labelInfo(a,g,options),color=options.monochrome?options.ink:(options.dark?darkPalette:palette)[a.el]??options.ink;
-  const text=(x,y,value,extra={})=>svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-weight':640,
+  const text=(x,y,value,extra={})=>svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-weight':500,
     fill:color,stroke:options.paper,'stroke-width':3,'paint-order':'stroke',...extra},value);
   if(label.visible) {
     group.append(text(a.x,a.y,label.core));
@@ -1877,7 +2109,7 @@ function drawAtom(a,g,options) {
 function drawBond(b,g,options) {
   const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
   const x=z.x-a.x,y=z.y-a.y,len=Math.hypot(x,y);
-  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:options.ink,stroke:options.ink,'stroke-width':2.25,'stroke-linecap':'round'});
+  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:options.ink,stroke:options.ink,'stroke-width':1.85,'stroke-linecap':'round'});
   if(!len) return group;
   const ux=x/len,uy=y/len,vx=-uy,vy=ux;
   const shorten=(node,direction)=>{
@@ -1908,7 +2140,7 @@ function drawBond(b,g,options) {
       return sum+Math.sign((p.x-a.x)*vx+(p.y-a.y)*vy);
     },0);
     if(direction && len>20) {
-      group.append(offset(0),offset(5*Math.sign(direction),Math.min(7,len*.12),b.order===1.5?{'stroke-dasharray':'4 4'}:{}));
+      group.append(offset(0),offset(4.5*Math.sign(direction),Math.min(7,len*.12),b.order===1.5?{'stroke-dasharray':'4 4'}:{}));
     } else group.append(offset(-2.8),offset(2.8,0,b.order===1.5?{'stroke-dasharray':'4 4'}:{}));
   } else if(b.order===3) group.append(offset(-5),offset(0),offset(5));
   else group.append(offset(0));
@@ -1932,8 +2164,7 @@ function drawItem(i,options) {
     };
     const line=(shift=0)=>drawLine(i.x+vx*shift,i.y+vy*shift,i.x2+vx*shift,i.y2+vy*shift);
     if(i.style==='curved'||i.style==='fishhook') {
-      const curve=Math.min(d,190)*(i.curve??.45);
-      const cx=(i.x+i.x2)/2+uy*curve,cy=(i.y+i.y2)/2-ux*curve;
+      const {cx,cy}=arrowGeometry(i);
       const path=`M ${i.x} ${i.y} Q ${cx} ${cy} ${i.x2} ${i.y2}`;
       body.append(svg('path',{d:path}));
       const h=Math.hypot(i.x2-cx,i.y2-cy)||1;
@@ -2039,21 +2270,24 @@ return {svg, electronLayout, drawItem, paint, imageSvg, spatialSvg};
 modules.templates = (() => {
 const {atom,bond,item,ring,blank,merge} = modules.model;
 const {fromSmiles} = modules.formats;
+const {bondLength} = modules.geometry;
 
 function aspirin() {
-  const d=ring(6,false,0,20,78,-Math.PI/6);
+  const d=ring(6,false,0,20,bondLength,0);
   d.title='Acide acétylsalicylique';
   d.bonds.forEach((b,i)=>{ b.order=i%2===0?2:1; });
-  function add(parent,x,y,el='C',order=1) {
-    const a=atom(x,y,el); d.atoms.push(a); d.bonds.push(bond(parent,a,order)); return a;
+  function add(parent,degrees,el='C',order=1) {
+    const phi=degrees*Math.PI/180,length=bondLength;
+    const a=atom(parent.x+length*Math.cos(phi),parent.y+length*Math.sin(phi),el);
+    d.atoms.push(a);d.bonds.push(bond(parent,a,order));return a;
   }
-  const carbox=add(d.atoms[0],136,-59);
-  add(carbox,136,-124,'O',2);
-  add(carbox,197,-24,'O');
-  const bridge=add(d.atoms[5],0,-137,'O');
-  const acetyl=add(bridge,-67,-174);
-  add(acetyl,-67,-240,'O',2);
-  add(acetyl,-134,-136);
+  const carbox=add(d.atoms[0],0);
+  add(carbox,-60,'O',2);
+  add(carbox,60,'O');
+  const bridge=add(d.atoms[5],-60,'O');
+  const acetyl=add(bridge,-120);
+  add(acetyl,-60,'O',2);
+  add(acetyl,180);
   return d;
 }
 function pathway() {
@@ -2095,10 +2329,16 @@ function reflux() {
   text(72,106,'Ballon');text(72,166,'Chauffage');
   return d;
 }
+const cycleTemplate=n=>ring(n,false,0,0,bondLength/(2*Math.sin(Math.PI/n)),-Math.PI/2+Math.PI/n);
+function benzene() {
+  const d=cycleTemplate(6);
+  d.bonds.forEach((b,index)=>{b.order=index%2===0?2:1;});
+  return d;
+}
 const templates=[
-  ['Benzène','Cycle aromatique',()=>ring(6,true,0,0,36)],
-  ['Cyclohexane','Cycle saturé',()=>ring(6,false,0,0,36)],
-  ['Cyclopentane','Cycle saturé',()=>ring(5,false,0,0,32)],
+  ['Benzène','Cycle aromatique',benzene],
+  ['Cyclohexane','Cycle saturé',()=>cycleTemplate(6)],
+  ['Cyclopentane','Cycle saturé',()=>cycleTemplate(5)],
   ['Pyridine','Hétérocycle',()=>fromSmiles('n1ccccc1')],
   ['Acide acétique','Acide carboxylique',()=>fromSmiles('CC(=O)O')],
   ['Éthanol','Alcool',()=>fromSmiles('CCO')],
@@ -2107,7 +2347,9 @@ const templates=[
   ['Aspirine','Molécule de démonstration',aspirin],
   ['Eau','Doublets et liaisons O–H',()=>{
     const d=blank('Eau');
-    const o=atom(0,0,'O'),h1=atom(-33,24,'H'),h2=atom(33,24,'H');
+    const angle=52.25*Math.PI/180;
+    const dx=bondLength*Math.sin(angle),dy=bondLength*Math.cos(angle);
+    const o=atom(0,0,'O'),h1=atom(-dx,dy,'H'),h2=atom(dx,dy,'H');
     d.atoms.push(o,h1,h2);d.bonds.push(bond(o,h1),bond(o,h2));
     return d;
   }],
@@ -2175,7 +2417,7 @@ const icon=name=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${path
 return {icon};
 })();
 modules.app = (() => {
-const {blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,elements,automaticLonePairs,displayedLonePairs} = modules.model;
+const {blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,automaticLonePairs,displayedLonePairs,arrowGeometry,valence} = modules.model;
 const {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} = modules.formats;
 const {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} = modules.render;
 const {aspirin,templates} = modules.templates;
@@ -2190,13 +2432,14 @@ const {catalogEntry,validateCatalog,matchGraph} = modules.catalog;
 const {vseprModels,vseprModel} = modules.spatial;
 const {labTools,labResult} = modules.lab;
 const {icon} = modules.icons;
+const {periodicElements,periodicBySymbol} = modules.periodic;
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),scene=$('scene'),overlay=$('overlay');
 const key='orbital-studio-v1',preferencesKey='orbital-preferences-v1';
 const projectKey='orbital-studio-project-v3',catalogKey='orbital-studio-library-v3';
-const defaults={theme:'dark',paper:'light',grid:true,compact:false,panel:innerWidth>680,snap:false,autoPairs:true,
-  representation:'lewis',chargeStyle:'circle',electronStyle:'dots',electronSize:1.55,electronGap:2.5,
+const defaults={theme:'light',paper:'light',grid:false,compact:false,panel:innerWidth>680,snap:false,autoPairs:true,
+  representation:'topological',chargeStyle:'circle',electronStyle:'dots',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
 let preferences={...defaults},doc=aspirin(),project=null,catalog=[];
 try {
@@ -2216,6 +2459,7 @@ let queryPattern=null;
 let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
 let element='C',order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
+let oxygenWithCharge=false;
 let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',mappingStart=null;
 let measureMode=2,measurement=[];
 let drag=null,space=false,history=[],future=[],frame=0,dirtyScene=true,dirtyDetails=true,saveTimer=0,clipboard=null;
@@ -2229,8 +2473,8 @@ const toolDefs=[
   ['erase','erase','Gommer','E']
 ];
 const instructions={
-  select:'Cliquer pour sélectionner · Glisser pour déplacer ou encadrer',pan:'Glisser pour déplacer le plan de travail',
-  atom:'Clic pour poser ou remplacer · Glisser depuis un atome pour le prolonger',bond:'Glisser entre deux points · Cliquer sur une liaison pour changer son ordre',
+  select:'Cliquer pour sélectionner · Glisser la poignée d’une flèche pour régler sa courbure',pan:'Glisser pour déplacer le plan de travail',
+  atom:'Clic sur C avec C actif pour prolonger la chaîne · Un autre élément remplace l’atome',bond:'Glisser entre deux points · Cliquer sur une liaison pour changer son ordre',
   fragment:'Cliquer dans le vide ou sur un atome pour attacher le groupement',
   measure:'Cliquer sur les atomes dans l’ordre de mesure',
   map:'Cliquer sur un atome, puis sur son correspondant dans le produit',
@@ -2284,17 +2528,18 @@ function setTool(next) {
   $('hint').textContent=instructions[tool];
   stage.style.cursor=tool==='pan'||space?'grab':tool==='select'?'default':'crosshair';
   renderOptions();
+  renderAtomPalette();
+  schedule();
 }
 function renderOptions() {
   const values={
-    atom:['C','N','O','S','P','F','Cl','Br','I','H','…'],
     bond:[1,2,3,1.5],pairs:['add','subtract','auto','hide','radical','rotatePair'],charge:['increase','decrease','neutral'],stereo:['up','down','either'],ring:[3,4,5,6,7,8,'aromatic'],
     arrow:arrowStyles,shape:shapeStyles,fragment:Object.keys(fragmentNames),measure:['distance','angle']
   }[tool];
   const options=$('options');
   options.hidden=!values; options.replaceChildren();
   if(!values) return;
-  const selected={atom:element,bond:order,stereo,pairs:pairAction,charge:chargeAction,ring:aromatic?'aromatic':ringSize,arrow,shape:shapeStyle,fragment:fragmentStyle,measure:measureMode===2?'distance':'angle'}[tool];
+  const selected={bond:order,stereo,pairs:pairAction,charge:chargeAction,ring:aromatic?'aromatic':ringSize,arrow,shape:shapeStyle,fragment:fragmentStyle,measure:measureMode===2?'distance':'angle'}[tool];
   const display={...fragmentNames,distance:'Distance',angle:'Angle',rectangle:'Rectangle',ellipse:'Ellipse',line:'Ligne',bracket:'Crochets',add:'+ Doublet',subtract:'− Doublet',auto:'Automatique',hide:'Masquer',radical:'Radical •',rotatePair:'Orienter',increase:'⊕ Augmenter',decrease:'⊖ Diminuer',neutral:'Neutre',1:'Simple',2:'Double',3:'Triple',1.5:'Aromatique',up:'Coin plein',down:'Coin hachuré',either:'Ondulée',aromatic:'Aromatique',...names};
   for(const value of values) {
     const button=document.createElement('button');
@@ -2303,11 +2548,6 @@ function renderOptions() {
     button.setAttribute('aria-pressed',String(value===selected));
     if(tool==='ring'&&typeof value==='number') button.title=`Cycle à ${value} atomes`;
     button.onclick=()=>{
-      if(tool==='atom'&&value==='…') {
-        modal('Choisir un élément',`<label>Élément<select name="el">${Object.keys(elements).map(el=>`<option value="${el}">${el}</option>`).join('')}</select></label>`,data=>{element=data.get('el');renderOptions();});
-        return;
-      }
-      if(tool==='atom') element=value;
       if(tool==='bond') order=value;
       if(tool==='stereo') stereo=value;
       if(tool==='pairs') pairAction=value;
@@ -2321,10 +2561,111 @@ function renderOptions() {
     };
     options.append(button);
   }
-  if(tool==='atom'&&!values.includes(element)) {
-    const active=document.createElement('span'); active.textContent=element; active.style.padding='5px'; options.prepend(active);
+  if(tool==='charge') {
+    const toggle=document.createElement('button');
+    toggle.type='button';
+    toggle.textContent='O liés : '+(oxygenWithCharge?'activé':'désactivé');
+    toggle.title='Augmenter : ajoute un O par liaison simple. Diminuer : retire un O terminal neutre accessible.';
+    toggle.classList.toggle('active',oxygenWithCharge);
+    toggle.setAttribute('aria-pressed',String(oxygenWithCharge));
+    toggle.onclick=()=>{oxygenWithCharge=!oxygenWithCharge;renderOptions();};
+    options.append(toggle);
   }
 }
+const commonAtoms=['C','H','O','N','S','P','F','Cl','Br','I','B','Si'];
+const families={alkali:'Alcalin',earth:'Alcalino-terreux',transition:'Métal de transition',other:'Métal du bloc p',metalloid:'Métalloïde',nonmetal:'Non-métal',halogen:'Halogène',noble:'Gaz noble',lanthanide:'Lanthanide',actinide:'Actinide'};
+function chooseElement(symbol) {
+  element=symbol;
+  setTool('atom');
+  setStatus(`${periodicBySymbol[symbol].name} (${symbol}) actif`);
+}
+function renderAtomPalette() {
+  const palette=$('atomPalette');
+  const symbols=commonAtoms.includes(element)?commonAtoms:[...commonAtoms,element];
+  if(Array.from(palette.children).map(button=>button.textContent).join()!==symbols.join()) {
+    palette.replaceChildren(...symbols.map(symbol=>{
+      const button=document.createElement('button'),entry=periodicBySymbol[symbol];
+      button.type='button';button.textContent=symbol;button.dataset.element=symbol;
+      button.title=`${entry.name} · Z = ${entry.z}`;
+      button.setAttribute('aria-label',`${entry.name} (${symbol})`);
+      button.onclick=()=>chooseElement(symbol);
+      return button;
+    }));
+  }
+  for(const button of palette.children) {
+    button.setAttribute('aria-pressed',String(button.textContent===element&&tool==='atom'));
+  }
+}
+function formatPeriodicValue(value) {
+  return value&&value!=='–'?value.replace(/(\d)\.(\d)/g,'$1,$2'):'—';
+}
+function openPeriodic(initial,onPick) {
+  modal('Tableau périodique',`
+    <label class="periodic-search">Filtrer les éléments<input type="search" id="elementSearch" autocomplete="off" placeholder="Symbole, nom ou numéro atomique"></label>
+    <div class="periodic-scroll"><div class="periodic-grid" id="periodicGrid" role="group" aria-label="Les 118 éléments"></div></div>
+    <section class="element-details" id="elementDetails" aria-label="Propriétés de l’élément"></section>
+    <p class="muted periodic-note">[ ] Nombre de masse d’un isotope de référence · ( ) Valeur estimée · — Donnée indisponible</p>`,null);
+  const dialog=$('dialog'),grid=$('periodicGrid'),details=$('elementDetails'),search=$('elementSearch');
+  dialog.classList.add('periodic-dialog');
+  const normalize=value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+  const states={solid:'Solide',liquid:'Liquide',gas:'Gaz','unknown phase':'Inconnu'};
+  const origins={primordial:'Primordial',synthetic:'Synthétique','from decay':'Issu d’une désintégration'};
+  function preview(e) {
+    const heading=document.createElement('h3');
+    heading.textContent=`${e.symbol} · ${e.name}`;
+    const list=document.createElement('dl');
+    const radioactive=e.mass.startsWith('[');
+    for(const [name,value] of [
+      ['Numéro atomique',e.z],['Famille',families[e.family]],['Période',e.period],['Groupe',e.group??'—'],['Bloc',e.block],['Configuration électronique',e.configuration],
+      [radioactive?'Isotope de référence':'Masse atomique (Da)',formatPeriodicValue(e.mass)],
+      ['Électronégativité (Pauling)',formatPeriodicValue(e.en)],['État à 25 °C',states[e.phase]??'—'],
+      ['Masse volumique (g·cm⁻³)',formatPeriodicValue(e.density)],['Fusion (K)',formatPeriodicValue(e.melt)],
+      ['Ébullition (K)',formatPeriodicValue(e.boil)],['Chaleur massique (J·g⁻¹·K⁻¹)',formatPeriodicValue(e.heat)],
+      ['Abondance crustale (mg·kg⁻¹)',formatPeriodicValue(e.abundance)],['Origine',origins[e.origin]??'—']
+    ]) {
+      const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=name;dd.textContent=value;row.append(dt,dd);list.append(row);
+    }
+    details.replaceChildren(heading,list);
+  }
+  for(const period of [6,7]) {
+    const label=document.createElement('span');
+    label.className='periodic-series';label.textContent=period===6?'57–71':'89–103';
+    label.style.gridArea=`${period} / 3`;grid.append(label);
+  }
+  const tiles=periodicElements.map(entry=>{
+    const button=document.createElement('button'),number=document.createElement('small'),symbol=document.createElement('strong');
+    button.type='button';button.dataset.family=entry.family;button.dataset.element=entry.symbol;
+    button.style.gridArea=`${entry.row} / ${entry.column}`;
+    button.setAttribute('aria-label',`${entry.z} · ${entry.name} (${entry.symbol})`);
+    button.setAttribute('aria-pressed',String(entry.symbol===initial));
+    number.textContent=entry.z;symbol.textContent=entry.symbol;button.append(number,symbol);
+    button.onpointerenter=button.onfocus=()=>preview(entry);
+    button.onclick=()=>{dialog.close();onPick(entry.symbol);};
+    grid.append(button);
+    return {entry,button};
+  });
+  const matches=()=>{
+    const query=normalize(search.value.trim());
+    return tiles.filter(({entry})=>!query||[entry.symbol,entry.name,entry.englishName,String(entry.z)].some(term=>/^\d+$/.test(query)?term===query:normalize(term).includes(query)));
+  };
+  search.oninput=()=>{
+    const active=new Set(matches());
+    for(const tile of tiles) tile.button.disabled=!active.has(tile);
+    if(active.size) preview(active.values().next().value.entry);
+    else details.textContent='Aucun élément correspondant.';
+  };
+  search.onkeydown=e=>{
+    if(e.key!=='Enter') return;
+    e.preventDefault();
+    const found=matches();
+    const exact=found.find(({entry})=>normalize(entry.symbol)===normalize(search.value.trim()));
+    (exact??(found.length===1?found[0]:null))?.button.click();
+  };
+  preview(periodicBySymbol[initial]);
+  search.focus();
+}
+$('periodicButton').onclick=()=>openPeriodic(element,chooseElement);
 function schedule(sceneChanged=false,details=false) {
   dirtyScene ||= sceneChanged;
   dirtyDetails ||= details;
@@ -2332,7 +2673,7 @@ function schedule(sceneChanged=false,details=false) {
 }
 function paintOpts() {
   const dark=preferences.paper==='dark';
-  return {ink:dark?'#e7f5ee':'#1c302a',paper:dark?'#182522':'#f6faf8',dark,interactive:true,
+  return {ink:dark?'#e7f5ee':'#19293b',paper:dark?'#182522':'#ffffff',dark,interactive:true,
     autoPairs:preferences.autoPairs&&preferences.representation==='lewis',representation:preferences.representation,
     chargeStyle:preferences.chargeStyle,electronStyle:preferences.electronStyle,electronSize:preferences.electronSize,
     electronGap:preferences.electronGap,electronDistance:preferences.electronDistance,stereoLabels:preferences.stereoLabels,
@@ -2467,6 +2808,7 @@ function renderCards() {
 $('templateSearch').addEventListener('input',renderCards);
 function modal(title,body,action,confirm='Valider') {
   const dialog=$('dialog');
+  dialog.classList.remove('periodic-dialog');
   $('dialogTitle').textContent=title; $('dialogBody').innerHTML=body;
   $('confirm').textContent=confirm; $('confirm').hidden=!action;
   $('dialogForm').onsubmit=e=>{
@@ -2508,13 +2850,13 @@ function renderSelection() {
   panel.hidden=false;
   panel.innerHTML='<h3>Objet sélectionné</h3>';
   if(a) {
-    panel.insertAdjacentHTML('beforeend',`<label>Élément<select id="selectedEl">${Object.keys(elements).map(el=>`<option value="${el}">${el}</option>`).join('')}</select></label><label>Charge formelle<input id="selectedCharge" type="number" step="1" min="-15" max="15"></label><label>Isotope (nombre de masse)<input id="selectedIsotope" type="number" min="1" max="999" placeholder="Naturel"></label><label>Hydrogènes associés<input id="selectedH" type="number" min="0" max="9" placeholder="Automatique"></label><label>Doublets non liants<input id="selectedPairs" type="number" min="0" max="6" placeholder="Automatique"></label><div class="small-actions"><button type="button" id="resetPairs">Rétablir le calcul des doublets</button></div><label>Électrons célibataires<input id="selectedRadical" type="number" min="0" max="2"></label><label>Numéro de correspondance<input id="selectedMap" type="number" min="1" max="999" placeholder="Aucun"></label>`);
-    $('selectedEl').value=a.el; $('selectedCharge').value=a.charge; $('selectedIsotope').value=a.isotope??''; $('selectedH').value=a.h??'';
+    panel.insertAdjacentHTML('beforeend',`<label>Élément<button type="button" id="selectedEl"></button></label><label>Charge formelle<input id="selectedCharge" type="number" step="1" min="-15" max="15"></label><label>Isotope (nombre de masse)<input id="selectedIsotope" type="number" min="1" max="999" placeholder="Naturel"></label><label>Hydrogènes associés<input id="selectedH" type="number" min="0" max="9" placeholder="Automatique"></label><label>Doublets non liants<input id="selectedPairs" type="number" min="0" max="6" placeholder="Automatique"></label><div class="small-actions"><button type="button" id="resetPairs">Rétablir le calcul des doublets</button></div><label>Électrons célibataires<input id="selectedRadical" type="number" min="0" max="2"></label><label>Numéro de correspondance<input id="selectedMap" type="number" min="1" max="999" placeholder="Aucun"></label>`);
+    $('selectedEl').textContent=`${a.el} · ${periodicBySymbol[a.el].name}`; $('selectedCharge').value=a.charge; $('selectedIsotope').value=a.isotope??''; $('selectedH').value=a.h??'';
     $('selectedPairs').value=a.lonePairs??'';
     $('selectedPairs').placeholder='Auto · '+automaticLonePairs(a,graph(doc).adj.get(a.id));
     $('selectedRadical').value=a.radical??0; $('selectedMap').value=a.map??'';
     $('resetPairs').onclick=()=>commit(()=>{a.lonePairs=null;});
-    $('selectedEl').onchange=e=>commit(()=>{a.el=e.target.value;});
+    $('selectedEl').onclick=()=>openPeriodic(a.el,symbol=>{if(symbol!==a.el) commit(()=>replaceElement(a,symbol));});
     for(const [input,key,min,max] of [['selectedCharge','charge',-15,15],['selectedIsotope','isotope',1,999],['selectedH','h',0,9],['selectedPairs','lonePairs',0,6],['selectedRadical','radical',0,2],['selectedMap','map',1,999]]) {
       $(input).onchange=e=>{
         const value=e.target.value===''?(['charge','radical'].includes(key)?0:null):Number(e.target.value);
@@ -2535,7 +2877,7 @@ function renderSelection() {
         add('Courbure et attaches',()=>editCurve(i));
       }
       add('Conditions de réaction',()=>editArrow(i));
-      add('Inverser le sens',()=>commit(()=>{[i.x,i.x2]=[i.x2,i.x];[i.y,i.y2]=[i.y2,i.y];[i.startRef,i.endRef]=[i.endRef,i.startRef];}));
+      add('Inverser le sens',()=>commit(()=>{[i.x,i.x2]=[i.x2,i.x];[i.y,i.y2]=[i.y2,i.y];[i.startRef,i.endRef]=[i.endRef,i.startRef];if(hasCurve(i)) i.curve=-(i.curve??.45);}));
       add('Style suivant',()=>commit(()=>{i.style=arrowStyles[(arrowStyles.indexOf(i.style)+1)%arrowStyles.length];}));
     }
     add('Supprimer',removeSelection);
@@ -2627,8 +2969,8 @@ function fit(max=2) {
   schedule();
 }
 function hit(target) {
-  const tag=target.closest?.('[data-id]');
-  const mark=target.closest?.('[data-electrons]');
+  const tag=target?.closest?.('[data-id]');
+  const mark=target?.closest?.('[data-electrons]');
   return tag?{id:tag.dataset.id,kind:tag.dataset.kind,electron:mark?.dataset.electrons,
     index:mark?Number(mark.getAttribute('data-electron-index')):null}:null;
 }
@@ -2645,8 +2987,44 @@ function changeElectrons(a,action) {
     a.lonePairs=Math.max(0,Math.min(6,current+(action==='add'?1:-1)));
   }
 }
-function changeCharge(a,action) {
-  a.charge=action==='neutral'?0:Math.max(-15,Math.min(15,a.charge+(action==='increase'?1:-1)));
+function replaceElement(a,symbol) {
+  Object.assign(a,{el:symbol,h:null,isotope:null,lonePairs:null,pairAngles:null,aromatic:false});
+}
+function changeCharge(a,action,coupleOxygen=false) {
+  const charge=action==='neutral'?0:Math.max(-15,Math.min(15,a.charge+(action==='increase'?1:-1)));
+  if(charge===a.charge) return 'Charge inchangée';
+  if(coupleOxygen&&action==='increase') {
+    const p=nextBond(a,atomNeighbors(a),{avoid:doc.atoms});
+    if(nearbyAtom(p,12)) return 'Espace occupé pour le nouvel oxygène';
+    const oxygen=atom(p.x,p.y,'O');
+    doc.atoms.push(oxygen);doc.bonds.push(bond(a,oxygen));
+  } else if(coupleOxygen&&action==='decrease') {
+    const {adj,atoms}=graph(doc);
+    const removable=adj.get(a.id).findLast(({b,other})=>{
+      const o=atoms.get(other);
+      return b.order===1&&!b.stereo&&o.el==='O'&&adj.get(other).length===1&&
+        !o.charge&&!o.isotope&&!o.radical&&!o.map&&o.h==null&&o.lonePairs==null;
+    });
+    if(!removable) return 'Aucun oxygène terminal neutre à retirer';
+    doc.atoms=doc.atoms.filter(x=>x.id!==removable.other);
+    doc.bonds=doc.bonds.filter(x=>x.id!==removable.b.id);
+  }
+  a.charge=charge;
+  return coupleOxygen&&action!=='neutral'?'Charge et oxygènes liés mis à jour':'Charge formelle mise à jour';
+}
+function extendCarbon(a) {
+  const adjacency=graph(doc).adj.get(a.id);
+  if(valence(a,[...adjacency,{b:{order:1}}]).over) {
+    setStatus('Ce carbone ne dispose plus de valence libre.');
+    return;
+  }
+  const linear=adjacency.some(({b})=>b.order===3)||adjacency.filter(({b})=>b.order===2).length===2;
+  const p=nextBond(a,atomNeighbors(a),{linear,avoid:doc.atoms});
+  if(nearbyAtom(p,12)) {setStatus('Espace occupé · Glisse pour choisir une autre direction');return;}
+  commit(()=>{
+    const z=atom(p.x,p.y);
+    doc.atoms.push(z);doc.bonds.push(bond(a,z));
+  });
 }
 function itemByHit(t) {
   return t?doc[t.kind==='atom'?'atoms':t.kind==='bond'?'bonds':'items'].find(v=>v.id===t.id):null;
@@ -2677,9 +3055,21 @@ function anchorAt(ref,point) {
   return pointForAnchor(ref,g,(a,key)=>electronLayout(a,g,{...opts,autoPairs:true})
     .find(mark=>mark.kind===key.kind&&mark.index===key.index))??point;
 }
+function hasCurve(i) {
+  return i.type==='arrow'&&['curved','fishhook'].includes(i.style);
+}
+function resolvedArrow(i) {
+  const a=anchorAt(i.startRef,i),b=anchorAt(i.endRef,{x:i.x2,y:i.y2});
+  return {...i,x:a.x,y:a.y,x2:b.x,y2:b.y};
+}
+function moveCurve(gesture,p) {
+  const {nx,ny,scale}=gesture.curveBasis;
+  const delta=2*(nx*(p.x-gesture.start.x)+ny*(p.y-gesture.start.y))/scale;
+  gesture.curveItem.curve=Math.min(2,Math.max(-2,gesture.initialCurve+delta));
+}
 function drawLine(x1,y1,x2,y2,attrs) { return svg('line',{x1,y1,x2,y2,...attrs}); }
 function renderOverlay() {
-  const f=document.createDocumentFragment(),stroke=preferences.paper==='dark'?'#9ae9bf':'#378366';
+  const f=document.createDocumentFragment(),stroke=preferences.paper==='dark'?'#9ae9bf':'#2366ac';
   if(selection.size) {
     const selected=subset(),g=graph(selected);
     for(const b of selected.bonds) {
@@ -2689,8 +3079,18 @@ function renderOverlay() {
     }
     for(const a of selected.atoms) if(selection.has(a.id)) f.append(svg('circle',{cx:a.x,cy:a.y,r:12,fill:'none',stroke,'stroke-width':1.4,'stroke-dasharray':'3 2'}));
     for(const i of selected.items) {
-      const b=getBounds({atoms:[],items:[i]},5);
-      f.append(svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:4,fill:'none',stroke,'stroke-width':1.2,'stroke-dasharray':'4 3'}));
+      if(tool==='select'&&selection.size===1&&hasCurve(i)) {
+        const {x,y,mx,my,scale}=arrowGeometry(resolvedArrow(i));
+        if(scale<1) continue;
+        f.append(drawLine(x,y,mx,my,{stroke,'stroke-width':1/view.k,'stroke-dasharray':`${2/view.k} ${3/view.k}`}));
+        const handle=svg('circle',{cx:mx,cy:my,r:6/view.k,class:'curve-handle',fill:'var(--canvas-control)',stroke,
+          'stroke-width':2/view.k,'data-curve-id':i.id,'pointer-events':'all'});
+        handle.append(svg('title',{},'Glisser pour modifier la courbure'));
+        f.append(handle);
+      } else {
+        const b=getBounds({atoms:[],items:[i]},5);
+        f.append(svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:4,fill:'none',stroke,'stroke-width':1.2,'stroke-dasharray':'4 3'}));
+      }
     }
   }
   if(drag?.moved) {
@@ -2772,7 +3172,7 @@ function placementRing(target,p) {
       for(const b of shape.bonds) doc.bonds.push({...b,a:b.a===root?a.id:b.a,b:b.b===root?a.id:b.b});
     });
   } else commit(()=>{
-    const shape=ring(ringSize,aromatic,p.x,p.y,bondLength/(2*Math.sin(Math.PI/ringSize)));
+    const shape=ring(ringSize,aromatic,p.x,p.y,bondLength/(2*Math.sin(Math.PI/ringSize)),-Math.PI/2+Math.PI/ringSize);
     doc.atoms.push(...shape.atoms); doc.bonds.push(...shape.bonds);
   });
 }
@@ -2781,8 +3181,14 @@ stage.addEventListener('pointerdown',e=>{
   if(drag||e.button>1) return;
   stage.focus({preventScroll:true});
   const p=stagePoint(e),w=world(p),t=hit(e.target);
-  const mode=space||tool==='pan'||e.button===1?'pan':tool==='select'?(t?'move':'box'):tool;
+  const curveId=e.target.closest?.('[data-curve-id]')?.getAttribute('data-curve-id');
+  const mode=space||tool==='pan'||e.button===1?'pan':tool==='select'?(curveId?'curve':t?'move':'box'):tool;
   drag={id:e.pointerId,mode,hit:t,start:w,end:w,screen:p,origin:{...view},moved:false,shift:e.shiftKey};
+  if(mode==='curve') {
+    drag.curveItem=doc.items.find(i=>i.id===curveId);
+    drag.curveBasis=arrowGeometry(resolvedArrow(drag.curveItem));
+    drag.initialCurve=drag.curveItem.curve??.45;
+  }
   if(mode==='move') {
     const sel=new Set(selection);
     if(e.shiftKey) { if(sel.has(t.id)) sel.delete(t.id); else sel.add(t.id); }
@@ -2809,6 +3215,10 @@ stage.addEventListener('pointermove',e=>{
   if(drag.mode==='arrow'&&['curved','fishhook'].includes(arrow)) {
     drag.endRef=e.altKey?null:arrowAnchor(mouseHit(e),drag.end);
   }
+  if(drag.mode==='curve') {
+    drag.before??=structuredClone(doc);
+    moveCurve(drag,drag.end);
+  }
   if(drag.mode==='pan') { view.x=drag.origin.x+dx;view.y=drag.origin.y+dy; }
   if(drag.mode==='move'&&selection.size) {
     if(!drag.before) {
@@ -2831,9 +3241,11 @@ stage.addEventListener('pointercancel',e=>{
 });
 stage.addEventListener('pointerup',e=>{
   if(drag?.id!==e.pointerId) return;
+  if(drag.mode==='curve'&&drag.moved) moveCurve(drag,world(stagePoint(e)));
   const d=drag; drag=null;
   const p=snap(world(stagePoint(e)));
   if(d.before) { syncAnchors(doc,true);pushHistory(d.before);changed(); }
+  if(d.mode==='curve'&&d.moved) setStatus('Courbure enregistrée');
   if(d.mode==='box') {
     const next=d.shift?new Set(selection):new Set();
     if(d.moved) {
@@ -2847,8 +3259,10 @@ stage.addEventListener('pointerup',e=>{
   }
   if(d.mode==='erase'&&d.hit) { select(new Set([d.hit.id]));removeSelection(); }
   if(d.mode==='atom'&&!d.moved) {
-    const existing=d.hit?.kind==='atom'?itemByHit(d.hit):null;
-    commit(()=>{ if(existing) { existing.el=element;existing.h=null;existing.isotope=null;existing.lonePairs=null; } else doc.atoms.push(atom(p.x,p.y,element)); });
+    const existing=d.startAtom;
+    if(existing?.el==='C'&&element==='C') extendCarbon(existing);
+    else if(existing&&existing.el!==element) commit(()=>replaceElement(existing,element));
+    else if(!existing&&!d.hit) commit(()=>{doc.atoms.push(atom(p.x,p.y,element));});
   }
   if(['bond','stereo','chain'].includes(d.mode)||d.mode==='atom'&&d.moved) placementBond(d,e);
   if(d.mode==='pairs'&&pairAction==='rotatePair'&&d.hit?.kind==='atom') {
@@ -2864,8 +3278,10 @@ stage.addEventListener('pointerup',e=>{
     }
   } else if(['pairs','charge'].includes(d.mode)&&d.hit?.kind==='atom'&&!d.moved) {
     const a=itemByHit(d.hit);
-    commit(()=>{ if(d.mode==='pairs') changeElectrons(a,pairAction); else changeCharge(a,chargeAction); });
-    setStatus(d.mode==='pairs'?'Notation électronique mise à jour':'Charge formelle mise à jour');
+    commit(()=>{
+      if(d.mode==='pairs') {changeElectrons(a,pairAction);setStatus('Notation électronique mise à jour');}
+      else setStatus(changeCharge(a,chargeAction,oxygenWithCharge));
+    });
   }
   if(d.mode==='ring'&&!d.moved) placementRing(d.hit,p);
   if(d.mode==='fragment'&&!d.moved) {
@@ -2883,7 +3299,14 @@ stage.addEventListener('pointerup',e=>{
     const style=d.mode==='arrow'?arrow:shapeStyle;
     const valid=d.mode==='arrow'||style==='line'?Math.hypot(b.x-a.x,b.y-a.y)>5:
       Math.abs(b.x-a.x)>5&&Math.abs(b.y-a.y)>5;
-    if(valid) commit(()=>{doc.items.push(item(d.mode,a.x,a.y,{x2:b.x,y2:b.y,style,startRef,endRef:anchoredEnd}));});
+    if(valid) commit(()=>{
+      const created=item(d.mode,a.x,a.y,{x2:b.x,y2:b.y,style,startRef,endRef:anchoredEnd});
+      doc.items.push(created);
+      if(hasCurve(created)) {
+        selection=new Set([created.id]);
+        setStatus('Flèche créée · Passe en sélection pour déplacer sa poignée');
+      }
+    });
   }
   if((d.mode==='text'||d.mode==='node')&&!d.moved) editLabels(null,d.mode,p);
   if(d.mode==='plus'&&!d.moved) commit(()=>{doc.items.push(item('plus',p.x,p.y));});
@@ -3157,7 +3580,7 @@ document.addEventListener('keydown',e=>{
   if(quickElements[char]) {
     e.preventDefault();element=quickElements[char];
     const a=doc.atoms.find(a=>selection.has(a.id));
-    if(tool==='select'&&selection.size===1&&a) commit(()=>{a.el=element;a.h=null;a.isotope=null;a.lonePairs=null;});
+    if(tool==='select'&&selection.size===1&&a&&a.el!==element) commit(()=>replaceElement(a,element));
     setTool('atom');return;
   }
   if(['1','2','3'].includes(char)) {
