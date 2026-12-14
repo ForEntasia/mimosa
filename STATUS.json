@@ -1,10 +1,13 @@
 {
   "baseline": 47,
   "next": 48,
-  "state": "paused",
-  "active": [],
+  "state": "in_progress",
+  "active": [
+    "M48-A",
+    "M48-B"
+  ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v47/M47-C-codex.md",
-  "resume": "v46 et v47 intégrées dans main. Développement en pause. Prochaine étape sur autorisation du propriétaire, M48-A."
+  "lastReport": "reports/v48/M48-B-codex.md",
+  "resume": "PR 30 puis 31 en brouillon. Reprendre la recette M48-C depuis ia/v48/M48-B-vues. Aucun paquet v48 final."
 }

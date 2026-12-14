@@ -1,10 +1,12 @@
 # Passation · 14 décembre 2026
 
+**v48 en cours sur ia/v48/M48-B-vues** · [Témoin A](reports/v48/M48-A-codex.md) · [Résultats et relais B](reports/v48/M48-B-codex.md)
+
+PR #30 et #31 en brouillon. Tester la pile jusqu’à B, 203 tests Node réussis. M48-C reste à réaliser depuis la PR #31. Commencer par relancer les commandes du rapport B. Le paquet final et la fusion restent en attente.
+
 **v47 intégrée dans main** · [Autonome](mimosa-v47.html) · [Rapport v47](reports/v47/M47-C-codex.md)
 
 Les PR #17, #19 et #21 ont apporté l’inspecteur de la [v46](mimosa-v46.html). Les PR #23, #25 et #27 ont ajouté les bibliothèques et la recherche de la v47. Les 20 fichiers de tests Node ont réussi en local sur la version candidate. Les limites des contrôles dans le navigateur figurent dans les rapports [v46](reports/v46/M46-C-recette.md) et [v47](reports/v47/M47-C-codex.md).
-
-Le développement est en pause. Aucune tâche réservée. À la reprise autorisée, vérifier les branches et les PR puis consulter la [navigation v48](specifications/v48.md), lot M48-A.
 
 ## Historique
 
