@@ -122,12 +122,110 @@ def histories(page):
     print('Piles indépendantes, copie et invalidation du rétablissement réussies')
 
 
+def mixed(page):
+    # Le document initial de la v48 est normalisé à sa première relecture.
+    legacy = page.context.browser.new_page(offline=True)
+    legacy.goto(Path(__file__).resolve().parents[1].joinpath('mimosa-v48.html').as_uri())
+    save(legacy)
+    legacy.reload()
+    click(legacy, '#addPage')
+    click(legacy, '#mountMode')
+    legacy.locator('#mountTemplateSearch').fill('Filtre RC passe-bas')
+    click(legacy, '#mountUseTemplate')
+    save(legacy)
+    legacy.reload()
+    original = save(legacy)
+    legacy.close()
+    assert len(original['pages']) == 2 and original['pages'][0]['document']['atoms']
+
+    def load(data):
+        page.locator('#fileInput').set_input_files({
+            'name':'mixte.orbproj', 'mimeType':'application/json',
+            'buffer':json.dumps(data, ensure_ascii=False).encode()})
+        expect(page.locator('#statusText')).to_have_text('Projet importé')
+        assert save(page) == data
+
+    def circuit(project, index):
+        items = project['pages'][index]['document']['items']
+        return next(i['mount'] for i in items if i.get('style') == 'physics')
+
+    def move(project, index):
+        mount = circuit(project, index)
+        resistor = next(n for n in mount['nodes'] if n['key'] == 'resistor')
+        # Le centre du groupe peut tomber entre la résistance et sa légende.
+        symbol = page.locator(f'#mountScene g[data-mount-node="{resistor["id"]}"]')
+        symbol.scroll_into_view_if_needed()
+        x, y = symbol.evaluate("""g=>{
+          const box=g.getBoundingClientRect();
+          for(let y=box.top;y<box.bottom;y+=2) for(let x=box.left;x<box.right;x+=2) {
+            const hit=document.elementFromPoint(x,y);
+            if(hit && g.contains(hit) && !hit.closest('text,[data-mount-port]')) return [x,y];
+          }
+          throw Error('Aucun trait visible sur la résistance');
+        }""")
+        page.mouse.click(x,y)
+        expect(page.locator('#mountDelete')).to_be_enabled()
+        page.locator('#mountStage').press('ArrowRight')
+        result = save(page)
+        after = circuit(result, index)
+        node = next(n for n in after['nodes'] if n['id'] == resistor['id'])
+        assert node['x'] == resistor['x'] + 12 and node['y'] == resistor['y']
+        assert after['links'] == mount['links'] and mount['links']
+        for i, previous in enumerate(project['pages']):
+            if i != index:
+                assert result['pages'][i] == previous
+        return result
+
+    page.goto(URL)
+    assert page.title() == 'mimosa v49'
+    load(original)
+    click(page, '#mountMode')
+    move(original, 1)
+    click(page, '#undo')
+    assert save(page) == original
+    click(page, '#pageSettings')
+    click(page, '#duplicatePage')
+    triple = save(page)
+    assert len({p['id'] for p in triple['pages']}) == 3
+    assert triple['pages'][:2] == original['pages']
+    assert circuit(triple, 1) == circuit(triple, 2)
+    moved = move(triple, 2)
+    click(page, '#undo')
+    assert save(page) == triple
+    click(page, '#pageTabs button:nth-child(2)')
+    expect(page.locator('#redo')).to_be_enabled()
+    click(page, '#pageTabs button:nth-child(3)')
+    click(page, '#redo')
+    assert save(page) == moved
+    page.locator('#fileInput').set_input_files({
+        'name':'invalide.orbproj', 'mimeType':'application/json',
+        'buffer':json.dumps({**moved, 'pages':[moved['pages'][0]]*2}).encode()})
+    expect(page.locator('#dialogTitle')).to_have_text('Import impossible')
+    page.keyboard.press('Escape')
+    assert save(page) == moved
+    click(page, '#undo')
+    assert save(page) == triple
+    click(page, '#redo')
+    page.reload()
+    assert save(page) == moved
+    expect(page.locator('#undo')).to_be_disabled()
+    load(moved)
+    click(page, '#mountMode')
+    click(page, '#pageTabs button:nth-child(2)')
+    second = save(page)
+    move(second, 1)
+    click(page, '#undo')
+    assert save(page) == second
+    print('Projet v48, circuit RC, trois pages, rejet sans perte et réouverture réussis')
+
+
 with sync_playwright() as api:
     for engine in os.getenv('BROWSERS', 'chromium firefox').split():
         browser = getattr(api, engine).launch(executable_path=os.getenv(engine.upper()))
         print(engine, browser.version)
-        for scenario in [failures, interrupted] + ([] if BASELINE else [recovery, histories]):
-            page = browser.new_page(offline=True, viewport={'width':1366,'height':768})
+        scenarios = [failures, interrupted] if BASELINE else [mixed, recovery, histories, failures, interrupted]
+        for scenario in scenarios:
+            page = browser.new_page(offline=True, viewport={'width':int(os.getenv('WIDTH','1366')),'height':768})
             page.set_default_timeout(5000)
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
