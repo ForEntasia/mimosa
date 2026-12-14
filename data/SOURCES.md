@@ -23,3 +23,15 @@ Reconstruction depuis la racine du dossier
 python3 scripts/catalog_input.py | node scripts/build_catalog.mjs
 python3 scripts/offline.py Orbital-Studio-16.html
 ```
+
+## Physique — Optique (19.10)
+
+- **Ray Optics Simulation**, Yi-Ting Tu et les contributeurs, version Git `79cd50c1d89ae093a65d4b0fc13c5ea4843068e8`. Les fichiers d’origine `optics/IdealLens.svg` et `optics/BeamSplitter.svg` ont été récupérés le 11 décembre 2026 et vérifiés par les empreintes des blobs Git. Licence Apache-2.0, texte intégral dans `optics/LICENSE-APACHE.txt`. Les variantes locales isolent le composant, le redressent puis ajustent son orientation, son échelle et son tracé. Attributions consultables depuis l’objet et incorporées comme descriptions dans les exports vectoriels.
+  - https://phydemo.app/ray-optics/about
+  - https://github.com/ricktu288/ray-optics/tree/79cd50c1d89ae093a65d4b0fc13c5ea4843068e8/src/img
+- **OpenStax, University Physics Volume 3**. Référence des conventions géométriques de lentilles et des modèles d’interférences et de diffraction. Les dessins des autres composants sont des tracés schématiques de l’application. Les illustrations du manuel ne sont pas redistribuées.
+  - https://openstax.org/books/university-physics-volume-3/pages/2-4-thin-lenses
+  - https://openstax.org/books/university-physics-volume-3/pages/3-2-mathematics-of-interference
+  - https://openstax.org/books/university-physics-volume-3/pages/4-2-intensity-in-single-slit-diffraction
+- **ComponentLibrary**, Alexander Franzen, collection consultée. Les dessins sous licence non commerciale n’ont pas été incorporés. https://www.gwoptics.de/ComponentLibrary/
+- **BeamSplitter.svg**, HHahn, Wikimedia Commons, référence comparée et non incorporée. https://commons.wikimedia.org/wiki/File:BeamSplitter.svg

@@ -1,6 +1,9 @@
+import {opticSources,opticVectors} from './opticassets.js';
+import {projectLensConstruction,resolveOpticalStudy} from './optics.js';
+import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {schematicArt} from './mountart.js';
-import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,mountAngle,mountExtent,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts} from './mounts.js';
+import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,mountAngle,mountExtent,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -20,24 +23,40 @@ const styles={
     screen:'#e7f2f8',warm:'#fff0c9',amberglass:'#edd3a4',paper:'#ffffff',highlight:'#ffffff'}
 };
 
-export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false}={}) {
+export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false}={}) {
   const spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   if(node.note) g.append(vector('title',{},node.note));
+  if(node.key==='opticStudy') {
+    g.append(studySvg(vector,node,{p,st,angle:mountAngle(node),mono,thumbnail:thumbnail||!node.study}));
+    return g;
+  }
+  if(node.paint) g.setAttribute('opacity',node.paint.opacity);
+  const source=opticSources[node.key]??node.provenance;
+  if(source) g.append(vector('desc',{},[source.title,source.author,source.license,source.licenseUrl,source.page,source.changes].filter(Boolean).join(' — ')));
   const xy=(x,y)=>{
-    const [a,b]=rotateCoordinates(x,y,mountAngle(node));
+    const [a,b]=rotateCoordinates(x*(node.paint?.scale??1),y*(node.paint?.scale??1),mountAngle(node));
     return p(node.x+a,node.y+b);
   };
-  const declared=schematicArt(node.key,spec);
-  const theme=styles[spec.domain],ink=stroke??theme.outline;
+  let declared=schematicArt(node.key,spec);
+  if(opticVectors[node.key]||node.vector) {
+    const strokes=node.vector??opticVectors[node.key];
+    declared=[...(node.key==='beam'?[{type:'polygon',points:[-20,-20,20,-20,20,20,-20,20]}]:[]),
+      ...strokes.map(points=>({type:'line',points:points.flat()}))];
+  }
+  if(node.key==='rayObject'&&typeof node.optics?.height==='number') {
+    const h=-node.optics.height,d=Math.sign(h)*6;
+    declared=[{type:'line',points:[0,0,0,h,-4,h-d]},{type:'line',points:[0,h,4,h-d]}];
+  }
+  const theme=styles[spec.domain],ink=stroke??(!mono&&node.paint?.color||theme.outline);
   const color=key=>!key?'none':mono?ink:key==='outline'?ink:theme[key]??ink;
   const tint=key=>!key?'none':mono?(key==='detail'||key==='accent'||key==='outline'?ink:key==='liquid'?'#ddd':'none'):theme[key]??'none';
-  const base={stroke:ink,'stroke-width':1.65*st,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
+  const base={stroke:ink,'stroke-width':1.65*st*(node.paint?.weight??1),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
   for(const glyph of declared??spec.glyph) {
     if(mono&&glyph.color==='highlight'||mono&&!glyph.color&&glyph.commands&&tint(glyph.fill)==='none') continue;
     const isStyled=Object.hasOwn(glyph,'color');
     const fill=isStyled?tint(glyph.fill):spec.domain==='chemistry'&&glyph.type==='polygon'&&spec.family<3?tint('glass'):'none';
     const width=glyph.color==='highlight'?1.45:glyph.color==='detail'?1.05:1.75;
-    const attrs=isStyled?{...base,stroke:color(glyph.color),'stroke-width':width*st,fill}:{...base,fill};
+    const attrs=isStyled?{...base,stroke:color(glyph.color),'stroke-width':width*st*(node.paint?.weight??1),fill}:{...base,fill};
     if(glyph.commands) {
       const d=glyph.commands.map(([command,...coords])=>{
         const values=[];
@@ -55,7 +74,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
         const at=(x,y)=>xy(glyph.x+x*glyph.rx,glyph.y+y*glyph.ry).join(' '),k=.5522847498;
         const d=`M ${at(1,0)} C ${at(1,k)} ${at(k,1)} ${at(0,1)} C ${at(-k,1)} ${at(-1,k)} ${at(-1,0)} C ${at(-1,-k)} ${at(-k,-1)} ${at(0,-1)} C ${at(k,-1)} ${at(1,-k)} ${at(1,0)} Z`;
         g.append(vector('path',{...attrs,d}));
-      } else g.append(vector('ellipse',{...attrs,cx,cy,rx:(odd?glyph.ry:glyph.rx)*st,ry:(odd?glyph.rx:glyph.ry)*st}));
+      } else g.append(vector('ellipse',{...attrs,cx,cy,rx:(odd?glyph.ry:glyph.rx)*st*(node.paint?.scale??1),ry:(odd?glyph.rx:glyph.ry)*st*(node.paint?.scale??1)}));
     } else {
       const [x,y]=xy(glyph.x,glyph.y);
       g.append(vector('text',{x,y,fill:glyph.color?color(glyph.color):ink,'font-family':'Arial, sans-serif',
@@ -223,6 +242,11 @@ export function paintMount(data,map={}) {
   const joined=new Set(data.nodes.filter(n=>n.key==='junction').map(n=>n.x+','+n.y));
   for(const {link,start,path} of traces) {
     const clr=mono?ink:mountColors[start.kind];
+    if(link.simulated) {
+      const result=traceMountLink(link,data,known);
+      paintOpticLines(root,vector,result.segments.map(segment=>({label:'Rayon calculé',points:[segment.from,segment.to],arrow:true})),
+        point=>p(...point),mono,1.35*st);
+    }
     if(start.kind==='electric'&&path.length>1) for(const [end,points] of [[link.a,path],[link.b,[...path].reverse()]]) {
       if(['corner','junction','netLabel'].includes(known.get(end.id).key)) continue;
       const key=end.id+':'+end.port;
@@ -239,15 +263,32 @@ export function paintMount(data,map={}) {
     const style={...(rounded?{d:hoseCurve(mapped,6*st)}:{points}),fill:'none',stroke:selected===link.id?'#076dd0':clr,
       'stroke-width':(selected===link.id?3.35:rounded?2.45:1.65)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
     if(['thermal','signal','gas','vacuum','vapor','sound','field','opticalAxis'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
-    if(start.kind==='electric') {
+    if(link.simulated) style.opacity=.3;
+    if(link.opticStyle==='virtual'||link.opticStyle==='construction') style['stroke-dasharray']=`${5*st} ${4*st}`;
+    if(link.opticStyle==='curve'||link.opticStyle==='arc') {
+      const [a,b]=mapped,dx=b[0]-a[0],dy=b[1]-a[1],bx=(a[0]+b[0])/2-dy*.27,by=(a[1]+b[1])/2+dx*.27;
+      root.append(vector('path',{...style,d:`M ${a.join(' ')} Q ${bx} ${by} ${b.join(' ')}`}));
+      if(interactive) root.append(vector('path',{d:`M ${a.join(' ')} Q ${bx} ${by} ${b.join(' ')}`,fill:'none',stroke:'transparent','stroke-width':14*st,
+        'pointer-events':'stroke','data-mount-link':link.id}));
+    } else if(start.kind==='electric') {
       const fragments=visibleElectricWire(path,horizontal,joined);
       for(const fragment of fragments) root.append(vector('polyline',{...style,points:fragment.map(q=>p(...q).join(',')).join(' ')}));
     } else root.append(vector(rounded?'path':'polyline',style));
-    if(start.kind==='optical'&&(link.ray||[link.a,link.b].some(ref=>known.get(ref.id).key==='opticalRayPoint'))) {
+    const direction=link.opticStyle;
+    if(start.kind==='optical'&&(['arrow','doubleArrow','virtual','dimension','ray'].includes(direction)||
+      !direction&&(link.ray||[link.a,link.b].some(ref=>known.get(ref.id).key==='opticalRayPoint')))) {
       const arrow=lightArrow(mapped,style.stroke,st);
       if(arrow) root.append(arrow);
+      if(direction==='doubleArrow'||direction==='dimension') {
+        const reversed=lightArrow([...mapped].reverse(),style.stroke,st);
+        if(reversed) root.append(reversed);
+      }
     }
-    if(interactive) root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
+    if(direction==='dimension') {
+      const [a,b]=path,[x,y]=p((a[0]+b[0])/2,(a[1]+b[1])/2-6);
+      root.append(vector('text',{x,y,fill:ink,'text-anchor':'middle','font-size':10*st},Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(1)+' mm'));
+    }
+    if(interactive&&direction!=='arc'&&direction!=='curve') root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
       'pointer-events':'stroke','data-mount-link':link.id}));
   }
   const shown=new Set();
@@ -270,26 +311,49 @@ export function paintMount(data,map={}) {
     const [x1,y1]=p(point.x,point.y),[x2,y2]=p(n.x+face*point.dx,n.y+face*point.dy);
     root.append(vector('line',{x1,y1,x2,y2,stroke:mono?ink:mountColors.optical,'stroke-width':1.65*st,'stroke-linecap':'round'}));
   }
+  for(const n of data.nodes) if(n.study?.refs?.every(id=>known.has(id))) {
+    const construction=projectLensConstruction(...n.study.refs.map(id=>known.get(id)));
+    if(!construction) continue;
+    paintOpticLines(root,vector,construction.lines,point=>p(...point),mono,1.35*st);
+    if(construction.image) {
+      const [x,y]=p(...construction.image);
+      root.append(vector('text',{x:x+6*st,y:y+12*st,fill:ink,'font-size':11*st},'A′B′ · '+construction.nature.toLowerCase()));
+    }
+  }
   const labels=mountLabels(data);
   for(const n of data.nodes) {
-    const g=mountSymbolSvg(n,{stroke:selected===n.id?'#076dd0':mono?ink:null,st,p,interactive,mono,labelPosition:labels.get(n.id)});
+    let displayed=n;
+    if(n.study?.refs) {
+      try {displayed={...n,study:resolveOpticalStudy(n.study,data.nodes)};}
+      catch(e) {displayed={...n,studyError:e.message};}
+    }
+    const g=mountSymbolSvg(displayed,{stroke:selected===n.id?'#076dd0':mono?ink:null,st,p,interactive,mono,labelPosition:labels.get(n.id)});
     if(interactive) {
       const [x,y]=p(n.x,n.y);
       const extent=['junction','netLabel','corner'].includes(n.key)?7:22;
       const hit=vector('rect',{x:x-extent*st,y:y-extent*.9*st,width:2*extent*st,height:1.8*extent*st,rx:5*st,
         fill:selected===n.id?'#1672ca10':'transparent',stroke:selected===n.id?'#1672ca80':'none',
         'stroke-width':st,'pointer-events':'all'});
-      g.prepend(hit);
+      if(n.key!=='opticStudy') g.prepend(hit);
+      else if(n.id===selected) g.querySelector('rect')?.setAttribute('stroke','#076dd0');
       for(const [i] of mountSymbols.get(n.key).ports.entries()) {
+        if(i>=2&&['converge','diverge','objective','thickConverge','thickDiverge','planoConvex','planoConcave','meniscusPlus','meniscusMinus','cylinderLens','customLens'].includes(n.key)&&selected!==n.id&&!map.opticPorts) continue;
+        if(i>=5&&mountSymbols.get(n.key).family===3&&n.optics?.focal==null) continue;
         const a=mountPort(n,i),[cx,cy]=p(a.x,a.y),active=from?.id===n.id&&from.port===i;
         const origin=from&&known.get(from.id),compatible=!origin||origin.id===n.id||mountPort(origin,from.port).kind===a.kind;
         const joined=data.links.some(l=>l.rigid&&(l.a.id===n.id&&l.a.port===i||l.b.id===n.id&&l.b.port===i));
         const port=vector('circle',{cx,cy,r:(active?5.7:joined?3.7:4.7)*st,opacity:compatible?1:.27,
           fill:active||joined?mountColors[a.kind]:'#fff',stroke:mountColors[a.kind],'stroke-width':1.4*st,
           'data-mount-port':i,'data-mount-node':n.id});
-        port.append(vector('title',{},'Borne '+mountKinds[a.kind].toLowerCase()));
+        const name=mountSymbols.get(n.key).ports.length===7?['Entrée','Sortie','Centre O','Sommet haut','Sommet bas','Foyer objet F','Foyer image F′'][i]:null;
+        port.append(vector('title',{},name??'Borne '+mountKinds[a.kind].toLowerCase()));
         ports.append(port);
       }
+    }
+    if(mountSymbols.get(n.key).ports.length===7&&n.optics?.focal!==undefined) for(const [index,name] of [[5,'F'],[6,'F′']]) {
+      const port=mountPort(n,index),[x,y]=p(port.x,port.y),symbolic=typeof n.optics.focal==='string';
+      root.append(vector('line',{x1:x,x2:x,y1:y-4*st,y2:y+4*st,stroke:ink,'stroke-width':st}),
+        vector('text',{x,y:y+15*st,'text-anchor':'middle',fill:ink,'font-size':10*st},name+(symbolic?' ('+n.optics.focal+')':'')));
     }
     root.append(g);
   }

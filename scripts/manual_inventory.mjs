@@ -37,7 +37,7 @@ const print=(branch,depth=0)=>{
   for(const entry of branch.children) print(entry,depth+1);
 };
 
-console.log("\n## 15. Index des menus de la version 19.9.2\n");
+console.log("\n## 15. Index des menus de la version 19.10\n");
 console.log("Index extrait de l’interface. Les commandes de changement de page reflètent le projet ouvert.");
 for(const [name,tree] of views) {
   console.log(`\n### Espace ${name}\n`);

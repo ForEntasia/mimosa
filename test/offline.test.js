@@ -1134,3 +1134,83 @@ test('legacy mixed physics drawings remain selectable alongside the native drawi
     assert.deepEqual(ui.save().items.map(i=>i.mount.subject),['optics','general']);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('optical studies can be added, edited, combined with another discipline and reopened offline',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-offline-optics-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const html=fs.readFileSync(file,'utf8'),ui=createHarness(html);
+    const id=name=>ui.ids.get(name);
+    id('mountMode').click();
+    const search=id('mountTemplateSearch');search.value='Filtre RC passe-bas';search.oninput();
+    id('mountUseTemplate').click();
+    id('mountOptics').click();
+    assert.equal(id('opticalTools').hidden,false);
+    id('opticsStudyType').value='train';
+    id('opticsStudyAdd').click();
+    assert.match(id('dialogTitle').textContent,/Trains d’ondes/);
+    ui.submit({duration:'40',period:'5',delay:'16',phase:'0',envelope:'gaussienne'});
+    assert.equal(id('opticsStudyEdit').disabled,false);
+    assert.ok(id('mountScene').querySelectorAll('text').some(n=>n.textContent==='Somme'));
+    id('opticsStudyEdit').click();
+    ui.submit({duration:'55',period:'5',delay:'27',phase:'45',envelope:'gaussienne'});
+    id('opticsStudyResult').click();
+    assert.match(id('dialogBody').innerHTML,/Recouvrement à mi-hauteur/);
+    const doc=ui.save();
+    const optics=doc.items.find(i=>i.mount?.subject==='optics');
+    assert.equal(optics.mount.nodes[0].study.params.delay,'27');
+    assert.ok(doc.items.some(i=>i.mount?.subject==='electric'));
+    const reopened=createHarness(html,doc);
+    reopened.ids.get('mountMode').click();reopened.ids.get('mountOptics').click();
+    assert.ok(reopened.ids.get('mountScene').querySelectorAll('text').some(n=>n.textContent==='Temps (fs)'));
+    assert.equal(reopened.save().items.find(i=>i.mount?.subject==='optics').mount.nodes[0].study.params.delay,'27');
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('chemistry arrowheads clear atom labels without changing anchors or free arrows',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-arrow-gap-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'Flèches',atoms:[
+      {id:'oxygen',el:'O',x:0,y:0,charge:0},{id:'nitrogen',el:'N',x:70,y:0,charge:0}
+    ],bonds:[],items:[
+      {id:'curved-arrow',type:'arrow',style:'curved',x:0,y:0,x2:70,y2:0,curve:.55,startRef:{kind:'atom',id:'oxygen'},endRef:{kind:'atom',id:'nitrogen'}},
+      {id:'free-arrow',type:'arrow',style:'forward',x:0,y:85,x2:70,y2:85}
+    ]});
+    const rendered=id=>ui.ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===id);
+    const trajectory=rendered('curved-arrow').querySelector('path').getAttribute('d');
+    const [xStart,yStart,,,xEnd,yEnd]=trajectory.match(/[-+\d.]+(?:e[+-]?\d+)?/gi).map(Number);
+    assert.ok(Math.hypot(xStart,yStart)>12);
+    assert.ok(Math.hypot(xEnd-70,yEnd)>12);
+    assert.equal(rendered('free-arrow').querySelector('line').getAttribute('x2'),'70');
+    const saved=ui.save().items.find(i=>i.id==='curved-arrow');
+    assert.deepEqual([saved.startRef.id,saved.endRef.id,saved.x,saved.x2],['oxygen','nitrogen',0,70]);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('clean view removes editor handles and preserves real junctions, labels and circuit content',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-clean-view-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const html=fs.readFileSync(file,'utf8'),ui=createHarness(html);
+    const id=name=>ui.ids.get(name);
+    id('mountMode').click();
+    const search=id('mountTemplateSearch');search.value='Filtre RC passe-bas';search.oninput();
+    id('mountUseTemplate').click();
+    const scene=id('mountScene'),before=ui.save().items.find(i=>i.mount?.subject==='electric').mount;
+    assert.ok(scene.querySelectorAll('[data-mount-port]').length>0);
+    const texts=()=>scene.querySelectorAll('text').map(n=>n.textContent);
+    const visibleLabels=texts();
+    id('cleanView').click();ui.paint();
+    assert.equal(id('cleanView').getAttribute('aria-pressed'),'true');
+    assert.equal(scene.querySelectorAll('[data-mount-port]').length,0);
+    assert.equal(scene.querySelectorAll('[data-mount-rotate]').length,0);
+    assert.deepEqual(texts(),visibleLabels);
+    assert.deepEqual(ui.save().items.find(i=>i.mount?.subject==='electric').mount,before);
+    id('cleanView').click();ui.paint();
+    assert.ok(scene.querySelectorAll('[data-mount-port]').length>0);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

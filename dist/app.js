@@ -143,7 +143,7 @@ function applyPreferences() {
   analysisCache=null;
   schedule(true,true);
 }
-let chemistryModule='structure';
+let chemistryModule='structure',cleanView=false;
 const workspaceNames={structure:'Structure',draw:'Dessin',chemistryMounts:'Montages de chimie',mounts:'Physique'};
 function workspaceMode() {return mountMode?(mountDomain==='chemistry'?'chemistryMounts':'mounts'):workMode;}
 function refreshWorkspace() {
@@ -1056,6 +1056,7 @@ function rotateGraphicDrag(state,p,shift) {
   transformPrecisely({atoms,items},{angle:degrees,pivot:center});
 }
 function renderOverlay() {
+  if(cleanView) {overlay.replaceChildren();return;}
   const f=document.createDocumentFragment(),stroke=preferences.paper==='dark'?'#9ae9bf':'#2366ac';
   if(selection.size) {
     const selected=subset(),g=graph(selected);
@@ -1842,6 +1843,14 @@ $('theme').onclick=()=>{
 $('panel').onclick=()=>{preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
 $('pairs').onclick=()=>{preferences.autoPairs=!preferences.autoPairs;applyPreferences();};
 $('commands').onclick=structureCommands;
+$('cleanView').onclick=()=>{
+  cleanView=!cleanView;
+  $('cleanView').setAttribute('aria-pressed',String(cleanView));
+  document.body.dataset.cleanView=String(cleanView);
+  closePathArrows();
+  mountEditor?.refresh();
+  schedule();
+};
 $('grid').onclick=()=>{if(mountMode) {$('grid').setAttribute('aria-pressed',String(mountEditor.toggleGrid()));return;}preferences.grid=!preferences.grid;applyPreferences();};
 $('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('fit').onclick=()=>mountMode?mountEditor.fit():fit();
 $('minus').onclick=()=>zoom(1/1.2);$('plus').onclick=()=>zoom(1.2);
@@ -4109,7 +4118,9 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
     ['Afficher les réseaux',open('mountCircuitCheck')],['Calculer U et I…',open('mountSolveCircuit')]
   ]]:profile?.button==='mountOptics'?['Optique',[
     ['Tracer un axe optique',open('mountAxis')],['Tracer un rayon lumineux',open('mountRay')],
-    ['Caractéristiques optiques…',open('mountOpticalProperties')]
+    ['Caractéristiques optiques…',open('mountOpticalProperties')],['Construire l’image',open('mountOpticConstruction')],
+    ['Type de tracé et attaches…',open('mountOpticConnection')],['Grilles et accrochage…',open('mountOpticGrid')],
+    ['Paramétrer une étude…',open('opticsStudyAdd')],['Résultats et hypothèses…',open('opticsStudyResult')],['Exporter les données (CSV)',open('opticsStudyCsv')]
   ]]:null;
   return [file,edit,pages,montage,...(context?[context]:[]),options,help];
 }
@@ -4340,7 +4351,7 @@ mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMou
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,
   chooseDrawing:id=>{const selected=mountDrawings().find(item=>item.id===id);if(selected) activateMount(selected);},
-  status:setStatus,modal,onScopeChange:refreshWorkspace,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
+  status:setStatus,modal,cleanView:()=>cleanView,onScopeChange:refreshWorkspace,saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
 $('chemistryMode').onclick=()=>{if(workspaceMode()==='mounts') setWorkMode(chemistryModule);};
 $('mountMode').onclick=()=>openMountMode('physics');
 $('chemMountMode').onclick=()=>openMountMode('chemistry');

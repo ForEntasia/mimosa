@@ -552,3 +552,21 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 .mount-symbol-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
 #mountDrawingRow { font-size:.78rem }
 @media(max-width:720px) { .mount-symbol-grid { grid-template-columns:minmax(0,1fr) } }
+
+.optical-tools { padding-bottom:12px; margin-bottom:13px; border-bottom:1px solid var(--edge) }
+.optical-tools select { width:100%; min-width:0 }
+.optical-tools .small-actions { display:flex; flex-wrap:wrap; gap:4px }
+.optical-status { display:block; font-size:.72rem; color:var(--muted); margin:0 0 4px }
+.optics-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 16px }
+.optics-results dd { margin:0; overflow-wrap:anywhere; font-weight:650 }
+.mount-symbol-group summary { color:var(--muted); font-size:.75rem; line-height:1.35; margin-bottom:5px; cursor:pointer }
+
+#cleanView { white-space:nowrap; padding:4px 9px }
+#cleanView[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--active) }
+body[data-clean-view="true"] #paperGrid,
+body[data-clean-view="true"] #guide,
+body[data-clean-view="true"] #mountGridOverlay,
+body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
+@media(max-width:850px) {
+  .optical-tools { grid-column:1/-1; margin:0; padding:0 0 4px }
+}

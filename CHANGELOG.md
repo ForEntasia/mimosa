@@ -2,6 +2,63 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v31
+
+Ancienne version **Orbital Studio 19.10**. Évolution depuis **mimosa v30**.
+
+Atelier optique, figures et constructions liées, import de symboles et réglage des surfaces.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Ouvre **Physique → Optique**. Choisis un modèle ou dispose tes composants. Un double-clic donne accès aux propriétés optiques, à la présentation du symbole et aux tracés éditables des SVG du catalogue ou importés.
+- Pour une construction liée, place une lentille et un objet AB sur le même axe. Renseigne la focale puis utilise **Construire l’image**. Les prolongements virtuels sont pointillés.
+- Pour tracer à la main, utilise **Axe optique** ou **Rayon lumineux**. Dans **Tracé…**, choisis le style et les attaches. L’option de propagation utilise les surfaces simples compatibles.
+- Dans **Études et calculs**, choisis une expérience, règle ses valeurs puis insère-la sur la grille. Sélectionne la carte pour consulter les résultats, la modifier ou exporter ses données.
+- Un clic droit sur une miniature d’optique ajoute ou retire un favori. **Bibliothèque personnelle → Symbole SVG importé** accepte un fichier local ou du code SVG compatible avec une licence renseignée.
+- **Vue propre**, en haut, masque la grille et les repères d’édition pour la capture. Les vrais nœuds électriques, textes, rayons et éléments chimiques restent affichés.
+- Les flèches chimiques gardent un espace autour des symboles atomiques. Le dessin et les exports utilisent la même géométrie d’affichage.
+Le fichier `docs/Bilan-Optique-19.10.md` détaille les fonctions vérifiées et la couverture du cahier d’exigences.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `data/optics/BeamSplitter.svg`
+- `data/optics/IdealLens.svg`
+- `data/optics/LICENSE-APACHE.txt`
+- `dist/opticassets.js`
+- `dist/optics.js`
+- `dist/opticsview.js`
+- `docs/Bilan-Optique-19.10.md`
+- `test/optics.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `data/SOURCES.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/opendocument.js`
+- `dist/render.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `scripts/offline.py`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v30 et v31](https://github.com/ForEntasia/mimosa/compare/v30...v31)
+
+</details>
+
 ## mimosa v30
 
 Ancienne version **Orbital Studio 19.9.2**. Évolution depuis **mimosa v29**.

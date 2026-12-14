@@ -22,7 +22,7 @@ const show=(a,adj)=>a.el!=='C'||a.charge||a.isotope||a.h>0||a.radical||a.lonePai
 
 function labelInfo(a,g,options) {
   const folded=options.folded?.get(a.id);
-  if(folded) return {visible:true,core:folded,hydrogen:'',side:0,half:Math.max(6,folded.length*4.3)};
+  if(folded) return {visible:true,core:folded,hydrogen:'',neighbors:[],side:0,half:Math.max(6,folded.length*4.3)};
   const adj=g.adj.get(a.id);
   const neighbors=adj.map(({other})=>g.atoms.get(other));
   if(a.displayLabel) return {visible:true,core:a.displayLabel,hydrogen:'',neighbors,side:0,half:atomLabelHalf(a.displayLabel)};
@@ -213,7 +213,7 @@ export function drawItem(i,options) {
     };
     const line=(shift=0)=>drawLine(i.x+vx*shift,i.y+vy*shift,i.x2+vx*shift,i.y2+vy*shift);
     if(i.style==='curved'||i.style==='fishhook') {
-      const {cx,cy}=arrowGeometry(i);
+      const {cx,cy}=i.curveControl?{cx:i.curveControl[0],cy:i.curveControl[1]}:arrowGeometry(i);
       const path=`M ${i.x} ${i.y} Q ${cx} ${cy} ${i.x2} ${i.y2}`;
       if(i.curveScale&&options.paper&&options.paper!=='transparent') body.append(svg('path',{d:path,stroke:options.paper,'stroke-width':(i.strokeSize??2)+2.5}));
       body.append(svg('path',{d:path}));
@@ -390,6 +390,53 @@ function drawGraphic(i,ink,options) {
   }
   return g;
 }
+function atomClearance(a,g,options) {
+  const {visible,half,hydrogen,side}=labelInfo(a,g,options);
+  const gap=5,hw=visible?half+gap:7,hh=visible?11+gap:7;
+  const boxes=[[a.x-hw,a.y-hh,a.x+hw,a.y+hh]];
+  if(hydrogen) {
+    const center=a.x+side*(half+hydrogen.length*4.1),width=hydrogen.length*4.5+gap;
+    boxes.push([center-width,a.y-hh,center+width,a.y+hh]);
+  }
+  if(a.charge) {
+    const x=a.x+half+8;
+    boxes.push([x-15,a.y-25,x+15,a.y-4]);
+  }
+  return boxes;
+}
+
+function clearArrowLabels(item,g,options,nearAtom) {
+  const [a,z]=[[item.x,item.y],[item.x2,item.y2]];
+  const control=['curved','fishhook'].includes(item.style)?arrowGeometry(item):null;
+  const p=control?[control.cx,control.cy]:[(a[0]+z[0])/2,(a[1]+z[1])/2];
+  const sample=t=>a.map((v,i)=>(1-t)**2*v+2*t*(1-t)*p[i]+t*t*z[i]);
+  function boundary(ref,point,end) {
+    const owner=ref&&['atom','pair','radical'].includes(ref.kind)?g.atoms.get(ref.id):nearAtom(point);
+    if(!owner) return end;
+    const boxes=atomClearance(owner,g,options);
+    const inside=([x,y])=>boxes.some(([l,t,r,b])=>x>l&&x<r&&y>t&&y<b);
+    if(!inside(point)) return end;
+    let previous=end;
+    for(let i=1;i<=40;i++) {
+      const t=end===0?i/40:1-i/40;
+      if(inside(sample(t))) {previous=t;continue;}
+      let outer=t,inner=previous;
+      for(let j=0;j<16;j++) {
+        const m=(outer+inner)/2;
+        if(inside(sample(m))) inner=m;else outer=m;
+      }
+      return outer;
+    }
+    return 1-end;
+  }
+  const t0=boundary(item.startRef,a,0),t1=boundary(item.endRef,z,1);
+  if(t0===0&&t1===1) return item;
+  if(t1<=t0) return {...item,x2:item.x,y2:item.y};
+  const start=sample(t0),finish=sample(t1);
+  const curveControl=control?start.map((v,i)=>v+(t1-t0)*((1-t0)*(p[i]-a[i])+t0*(z[i]-p[i]))):null;
+  return {...item,x:start[0],y:start[1],x2:finish[0],y2:finish[1],curveControl};
+}
+
 export function paint(target,doc,options={}) {
   const g=anchoredGraph(doc),fragment=document.createDocumentFragment(),cached=new Map();
   const folded=options.expandAbbreviations||!doc.atoms.some(a=>a.abbreviation)?null:abbreviationView(doc,g);
@@ -400,7 +447,27 @@ export function paint(target,doc,options={}) {
   };
   if(options.stereoLabels) options={...options,descriptors:stereoDescriptors(doc,g)};
   for(const b of doc.bonds) if(!folded?.hidden.has(b.a)&&!folded?.hidden.has(b.b)) fragment.append(drawBond(b,g,options));
-  for(const i of doc.items) fragment.append(drawItem(anchoredItem(i,g,locate),options));
+  const buckets=new Map(),cell=12;
+  for(const a of doc.atoms) if(!folded?.hidden.has(a.id)) {
+    const key=Math.floor(a.x/cell)+':'+Math.floor(a.y/cell);
+    const bucket=buckets.get(key)??[];bucket.push(a);buckets.set(key,bucket);
+  }
+  const nearAtom=([x,y])=>{
+    let found=null,dist=5;
+    for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) {
+      const key=(Math.floor(x/cell)+i)+':'+(Math.floor(y/cell)+j);
+      for(const a of buckets.get(key)??[]) {
+        const d=Math.hypot(a.x-x,a.y-y);
+        if(d<dist) {found=a;dist=d;}
+      }
+    }
+    return found;
+  };
+  for(const i of doc.items) {
+    const resolved=anchoredItem(i,g,locate);
+    const item=i.type==='arrow'?clearArrowLabels(resolved,g,options,nearAtom):resolved;
+    fragment.append(drawItem(item,options));
+  }
   for(const a of doc.atoms) if(!folded?.hidden.has(a.id)) fragment.append(drawAtom(a,g,options));
   target.replaceChildren(fragment);
 }

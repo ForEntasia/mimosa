@@ -217,3 +217,43 @@ test('numbered junctions keep their label entirely beside the painted junction',
   assert.match(source,/<text x="127" y="109"[^>]+>N1<\/text>/);
   assert.match(source,/<ellipse[^>]+cx="120" cy="120" rx="2.7"/);
 });
+
+test('optical vector credits, chart coordinates, notation and editable data survive ODG and ODT export',async()=>{
+  const directory=process.env.ORBITAL_OPTICAL_EXPORTS??mkdtempSync(join(tmpdir(),'orbital-optical-exports-'));
+  try {
+    const doc=fromSmiles('C');
+    const template=explainedMountTemplates('physics').find(t=>t.name==='Fabry–Pérot : transmission');
+    let count=0;
+    const mount=instantiateMount(template,()=>String(++count));
+    mount.subject='optics';
+    mount.nodes.find(n=>n.key==='beam').callouts=[{x:0,y:0,text:'CO_{2} · x^{2}',side:'left'}];
+    doc.items.push(item('shape',100,100,{x2:750,y2:650,style:'physics',mount}));
+    const svg=new XMLSerializer().serializeToString(mountSvgExport(mount));
+    assert.match(svg,/Apache-2\.0/);
+    assert.match(svg,/Transmission/);
+    assert.match(svg,/CO₂ · x²/);
+    assert.doesNotMatch(svg,/mountGridOverlay|<pattern/);
+    if(process.env.ORBITAL_OPTICAL_SVG) writeFileSync(process.env.ORBITAL_OPTICAL_SVG,svg);
+    for(const format of ['odg','odt']) {
+      const file=join(directory,'optique.'+format);
+      const bytes=new Uint8Array(await exportOpenDocument(doc,format).arrayBuffer());
+      writeFileSync(file,bytes);
+      const verify=spawnSync('python3',['-c',`import sys
+from zipfile import ZipFile
+from xml.etree import ElementTree as E
+with ZipFile(sys.argv[1]) as z:
+ name='Object 1/content.xml' if sys.argv[1].endswith('odt') else 'content.xml'
+ data=z.read(name)
+ root=E.fromstring(data)
+ assert b'Apache-2.0' in data
+ assert b'Transmission' in data
+ assert 'CO₂ · x²' in data.decode()
+ assert len([n for n in root.iter() if n.tag.endswith('polyline')])>5
+ assert 'mountGridOverlay' not in data.decode()
+`,file],{encoding:'utf8'});
+      assert.equal(verify.status,0,verify.stderr);
+      const roundTrip=await importOpenDocument(bytes);
+      assert.equal(roundTrip.items[0].mount.nodes.find(n=>n.study).study.key,'airy');
+    }
+  } finally {if(!process.env.ORBITAL_OPTICAL_EXPORTS) rmSync(directory,{recursive:true,force:true});}
+});

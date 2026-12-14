@@ -1,3 +1,5 @@
+import {normalizeStudy,projectLensConstruction,traceOpticalRay} from './optics.js';
+import {cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
 export const mountGrid=12;
 
 const line=(...points)=>({type:'line',points});
@@ -114,10 +116,14 @@ add('pulley',2,'Poulie',[[-24,36,'support'],[24,36,'support'],[0,-36,'support']]
 add('pendulum',2,'Pendule simple',[[0,-36,'support']],[line(-15,-24,15,-24),line(0,-36,0,-24,17,14),ellipse(20,20,8)]);
 add('incline',2,'Plan incliné',[[0,24,'support']],[polygon(-30,20,30,20,30,-21),line(-15,20,-7,26),line(0,20,8,26),line(15,20,23,26)]);
 add('gear',2,'Engrenage',axial('support'),[ellipse(0,0,19),ellipse(0,0,6),...Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return line(19*Math.cos(a),19*Math.sin(a),24*Math.cos(a),24*Math.sin(a));})]);
-const optical=(key,name,glyph,label='')=>add(key,3,name,axial('optical'),glyph,label);
-optical('converge','Lentille convergente',[line(0,-28,0,28),line(-5,-21,0,-28,5,-21),line(-5,21,0,28,5,21)],'L');
-optical('diverge','Lentille divergente',[line(0,-28,0,28),line(-5,-28,0,-21,5,-28),line(-5,28,0,21,5,28)],'L');
-optical('mirror','Miroir plan',[line(0,-25,0,25),...[-19,-10,-1,8,17].map(y=>line(0,y,8,y-6))]);
+const optical=(key,name,glyph,label='',ports=axial('optical'))=>add(key,3,name,ports,glyph,label);
+const lensPorts=[...axial('optical'),[0,0,'optical'],[0,-28,'optical'],[0,28,'optical'],[-48,0,'optical'],[48,0,'optical']];
+const focalLenses=['converge','diverge','objective','thickConverge','thickDiverge','planoConvex','planoConcave','meniscusPlus','meniscusMinus','cylinderLens','customLens'];
+const lensBody=(left,right)=>polygon(0,-29,left[0],-16,left[1],0,left[0],16,0,29,right[0],16,right[1],0,right[0],-16);
+
+optical('converge','Lentille convergente',[line(0,-28,0,28),line(-5,-21,0,-28,5,-21),line(-5,21,0,28,5,21)],'L',lensPorts);
+optical('diverge','Lentille divergente',[line(0,-28,0,28),line(-5,-28,0,-21,5,-28),line(-5,28,0,21,5,28)],'L',lensPorts);
+optical('mirror','Miroir plan',[line(0,-25,0,25),...[-19,-10,-1,8,17].map(y=>line(0,y,8,y-6))],'',[...axial('optical'),[0,0,'optical']]);
 optical('concave','Miroir concave',[line(8,-27,1,-18,-3,-9,-4,0,-3,9,1,18,8,27),line(1,-16,11,-20),line(-3,0,7,-4),line(1,16,11,12)]);
 optical('screen','Écran',[line(0,-25,0,25),line(5,-25,5,25),line(6,-18,12,-22),line(6,-7,12,-11),line(6,4,12,0)]);
 optical('slit','Fente',[line(0,-26,0,-5),line(0,5,0,26),line(5,-26,5,-5),line(5,5,5,26)]);
@@ -125,11 +131,49 @@ optical('doubleSlit','Fentes de Young',[line(0,-26,0,-10),line(0,-6,0,6),line(0,
 optical('grating','Réseau de diffraction',[line(0,-25,0,25),...[-20,-12,-4,4,12,20].map(y=>line(-5,y,5,y))],'N');
 optical('prism','Prisme',[polygon(-20,17,20,17,0,-22)]);
 optical('polarizer','Polariseur',[ellipse(0,0,17,23),line(-12,11,11,-11),line(-12,1,3,-14),line(-1,15,13,1)],'P');
+for(const [key,name,shape] of [
+  ['thickConverge','Lentille biconvexe',lensBody([-9,-13],[9,13])],
+  ['thickDiverge','Lentille biconcave',polygon(-12,-27,-6,-12,-4,0,-6,12,-12,27,12,27,6,12,4,0,6,-12,12,-27)],
+  ['planoConvex','Lentille plan-convexe',lensBody([0,0],[12,16])],
+  ['planoConcave','Lentille plan-concave',polygon(-8,-28,13,-28,6,-16,3,0,6,16,13,28,-8,28)],
+  ['meniscusPlus','Ménisque convergent',polygon(-4,-28,-11,-16,-15,0,-11,16,-4,28,5,28,0,16,-2,0,0,-16,5,-28)],
+  ['meniscusMinus','Ménisque divergent',polygon(-9,-28,-13,-16,-15,0,-13,16,-9,28,6,28,-4,16,-10,0,-4,-16,6,-28)],
+  ['cylinderLens','Lentille cylindrique',polygon(-10,-27,8,-27,15,-18,15,20,7,27,-10,27)],
+  ['customLens','Lentille personnalisable',lensBody([-6,-10],[6,10])]
+]) optical(key,name,[shape],'L',lensPorts);
+optical('convexMirror','Miroir convexe',[line(-9,-27,-2,-18,3,-9,4,0,3,9,-2,18,-9,27),line(3,0,11,-4),line(-2,-16,7,-20),line(-2,16,7,12)]);
+optical('parabolicMirror','Miroir parabolique',[line(14,-28,7,-21,1,-14,-3,-7,-4,0,-3,7,1,14,7,21,14,28),line(-4,0,8,-6)]);
+optical('planeInterface','Dioptre plan',[line(0,-28,0,28),line(-15,0,15,0)],'n₁ | n₂');
+optical('sphereInterface','Dioptre sphérique',[line(12,-28,6,-22,0,-12,-3,0,0,12,6,22,12,28)],'n₁ | n₂');
+optical('plate','Lame à faces parallèles',[box(-7,-27,14,54)]);
+optical('medium','Milieu transparent',[box(-24,-21,48,42)],'n');
+optical('opaque','Obstacle opaque',[box(-6,-27,12,54),line(-6,13,6,3),line(-6,1,6,-9),line(-6,-11,6,-21)]);
+optical('opticFilter','Filtre optique',[box(-5,-27,10,54),line(-5,17,5,8),line(-5,5,5,-4),line(-5,-7,5,-16)],'Filtre');
+optical('apertureRound','Ouverture circulaire',[ellipse(0,0,18,24),ellipse(0,0,6,9)]);
+optical('apertureRect','Ouverture rectangulaire',[box(-16,-23,32,46),box(-5,-10,10,20)]);
+optical('pointLight','Source ponctuelle',[ellipse(0,0,5),line(8,0,19,0),line(7,-7,14,-14),line(7,7,14,14)],'S');
+optical('extendedLight','Source étendue',[line(0,-20,0,20),line(3,-15,22,-15),line(3,0,22,0),line(3,15,22,15)],'S');
+optical('spectralLamp','Lampe spectrale',[ellipse(0,0,15),line(-5,15,-5,23,5,23,5,15),line(-9,0,9,0)],'Lampe');
+optical('collimator','Collimateur',[box(-24,-12,48,24),line(12,-12,12,12),line(-16,-7,-16,7)],'Col.');
+optical('wavePlate','Lame retardatrice',[box(-7,-26,14,52),line(-15,13,12,-13),line(12,-13,12,-6),line(12,-13,5,-13)],'Δφ');
+optical('analyzer','Analyseur',[ellipse(0,0,16,23),line(-13,-12,13,12)],'A');
+optical('jonesPrism','Prisme de Wollaston',[box(-17,-18,34,36),line(-17,18,17,-18)]);
+optical('interferometer','Interféromètre',[box(-24,-20,48,40),line(-24,0,0,0,0,-20),line(-10,10,10,-10)],'IF');
+optical('microscope','Microscope',[line(-20,25,22,25),line(13,25,13,1,1,-7),line(-8,8,8,8),polygon(-12,-17,-3,-23,11,-7,3,0)],'Mic.');
+optical('telescope','Lunette / télescope',[polygon(-23,-14,23,-8,23,8,-23,14),line(-17,-13,-17,13),line(16,-9,16,9)],'Lun.');
+optical('ccd','Caméra CCD',[box(-18,-16,36,32),box(-9,-8,18,16),line(-3,-8,-3,8),line(3,-8,3,8),line(-9,0,9,0)],'CCD');
+optical('photodiode','Photodiode',[line(-21,-10,-11,-2),line(-20,0,-11,7),polygon(-4,-10,-4,10,11,0),line(11,-12,11,12)],'PD');
+optical('opticStudy','Étude / graphique optique',[],'',[]);
+optical('opticImported','Symbole SVG importé',[box(-20,-20,40,40)],'',[[0,0,'optical'],[-24,0,'optical'],[24,0,'optical']]);
 add('opticalRayPoint',3,'Point de rayon lumineux',[[0,0,'optical']],[]);
 add('opticalAxisPoint',3,'Extrémité de l’axe optique',[[0,0,'opticalAxis']],[]);
 export const opticalProperties={
-  converge:['focal'],diverge:['focal'],objective:['focal'],concave:['radius'],
-  laser:['wavelength'],slit:['width'],doubleSlit:['width','spacing'],grating:['density'],prism:['index','angle']
+  ...Object.fromEntries(focalLenses.map(key=>[key,['focal','diameter','thickness','index','r1','r2']])),
+  mirror:['reflectivity'],concave:['radius','reflectivity'],convexMirror:['radius','reflectivity'],parabolicMirror:['focal','reflectivity'],
+  laser:['wavelength','power','divergence','bandwidth'],pointLight:['wavelength','power','bandwidth'],extendedLight:['wavelength','diameter','bandwidth'],
+  spectralLamp:['wavelength','bandwidth'],rayObject:['height'],slit:['width'],doubleSlit:['width','spacing'],grating:['density'],prism:['index','angle'],
+  opticImported:['index','diameter','thickness'],medium:['index'],plate:['index','thickness'],planeInterface:['n1','n2'],sphereInterface:['n1','n2','radius'],apertureRound:['width'],apertureRect:['width'],
+  polarizer:['direction'],analyzer:['direction'],wavePlate:['direction','retardance'],beam:['reflectivity']
 };
 export const opticalFields={
   focal:['Focale f′ (mm)',v=>v!==0],
@@ -138,7 +182,13 @@ export const opticalFields={
   width:['Largeur de fente (µm)',v=>v>0],
   spacing:['Séparation des fentes (µm)',v=>v>0],
   density:['Densité (traits/mm)',v=>v>0],
-  index:['Indice de réfraction',v=>v>=1],
+  index:['Indice de réfraction',v=>v>0],
+  n1:['Indice du premier milieu',v=>v>0],n2:['Indice du second milieu',v=>v>0],
+  diameter:['Diamètre (mm)',v=>v>0],thickness:['Épaisseur (mm)',v=>v>0],
+  r1:['Rayon algébrique R₁ (mm)',v=>v!==0],r2:['Rayon algébrique R₂ (mm)',v=>v!==0],
+  height:['Hauteur AB (mm)',v=>v!==0&&Math.abs(v)<=300],reflectivity:['Réflectivité (0 à 1)',v=>v>=0&&v<=1],
+  power:['Puissance (mW)',v=>v>=0],divergence:['Divergence (mrad)',v=>v>=0],bandwidth:['Largeur spectrale (nm)',v=>v>=0],
+  direction:['Orientation de l’axe (°)',()=>true],retardance:['Retard de phase (°)',()=>true],
   angle:['Angle au sommet (°)',v=>v>0&&v<180]
 };
 export const formatOptical=value=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4,useGrouping:false}).format(value);
@@ -149,11 +199,12 @@ export function updateOpticalProperty(node,field,value) {
     if(!opticalProperties[node.key]?.includes(field)||!validOptical(field,value)) throw Error('Valeur optique hors limites.');
     values[field]=value;
   }
-  const key=field==='focal'&&value!=null&&['converge','diverge'].includes(node.key)?(value>0?'converge':'diverge'):node.key;
+  const key=field==='focal'&&typeof value==='number'&&['converge','diverge'].includes(node.key)?(value>0?'converge':'diverge'):node.key;
   return {key,optics:values};
 }
 function validOptical(field,value) {
-  return typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<1e7&&opticalFields[field]?.[1](value);
+  return typeof value==='string'?/^[\p{L}][\p{L}\p{N}_′′'′+ −\-/^()]{0,30}$/u.test(value):
+    typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<1e7&&opticalFields[field]?.[1](value);
 }
 optical('fiber','Fibre optique',[line(-36,-5,-14,-5,4,5,36,5),line(-36,5,-14,5,4,15,36,15)]);
 add('laser',3,'Laser',[[36,0,'optical']],[box(-25,-11,42,22),line(17,0,31,0,26,-4),line(31,0,26,4)],'LASER');
@@ -205,6 +256,10 @@ add('condenser',5,'Réfrigérant',[...vertical('tube'),[36,-12,'tube'],[36,12,'t
 add('retort',5,'Ballon à distiller',[[0,-36,'tube'],[36,-12,'tube']],[ellipse(0,5,21),line(-6,-15,-6,-30,6,-30,6,-15),line(0,-36,0,-30),line(6,-12,36,-12)]);
 add('probe',6,'Point de mesure',[],[ellipse(0,0,7),line(-11,0,11,0),line(0,-11,0,11)],'A');
 
+export const opticConnectionStyles={
+  ray:'Rayon lumineux',virtual:'Prolongement virtuel',segment:'Segment',arrow:'Flèche',doubleArrow:'Double flèche',
+  curve:'Courbe',arc:'Arc schématique',construction:'Ligne de construction',dimension:'Cotation'
+};
 export const mountKinds={electric:'Électrique',tube:'Fluide',optical:'Optique',opticalAxis:'Axe optique',support:'Support',thermal:'Thermique',signal:'Signal',
   liquid:'Liquide',vapor:'Vapeur',coolant:'Eau de refroidissement',gas:'Gaz',vacuum:'Vide',joint:'Raccord de verrerie',probe:'Sonde',sample:'Échantillon',sound:'Onde acoustique',field:'Champ / induction'};
 export const chemistryFamilies=['Verrerie et contenants','Séparation et synthèse','Préparation et chauffage','Mesure et électrochimie','Analyse instrumentale','Équipement et sécurité','Annotations'];
@@ -237,8 +292,19 @@ export function validateMount(data) {
       typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
     assert(n.optics==null||typeof n.optics==='object'&&!Array.isArray(n.optics)&&Object.entries(n.optics).every(([field,value])=>
       opticalProperties[n.key]?.includes(field)&&validOptical(field,value)));
+    const study=n.study===undefined?null:normalizeStudy(n.study);
+    assert(study===null||n.key==='opticStudy');
+    const vector=n.vector===undefined?null:cleanOpticVector(n.vector);
+    const provenance=n.provenance===undefined?null:cleanOpticProvenance(n.provenance);
+    assert(!vector||opticVectors[n.key]||n.key==='opticImported'&&provenance);
+    assert(!provenance||n.key==='opticImported'&&vector);
+    const paint=n.paint;
+    assert(paint===undefined||opticalProperties[n.key]&&paint&&
+      /^[#][0-9a-f]{6}$/i.test(paint.color)&&Number.isFinite(paint.opacity)&&paint.opacity>=.05&&paint.opacity<=1&&
+      Number.isFinite(paint.scale)&&paint.scale>=.25&&paint.scale<=4&&Number.isFinite(paint.weight)&&paint.weight>=.4&&paint.weight<=5);
     const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.angle?{angle:n.angle}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
+      ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
       ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text})=>({x,y,side,text}))}:{}),...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
@@ -262,8 +328,10 @@ export function validateMount(data) {
     assert(bends===undefined||!l.rigid&&p.kind==='electric'&&
       Array.isArray(bends)&&bends.length<=48&&bends.every(v=>Array.isArray(v)&&v.length===2&&v.every(bounded)));
     assert(l.ray==null||l.ray===true&&p.kind==='optical');
+    assert(l.opticStyle==null||p.kind==='optical'&&Object.hasOwn(opticConnectionStyles,l.opticStyle));
+    assert(l.simulated==null||p.kind==='optical'&&l.simulated===true);
     edges.add(key);
-    return {id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
+    return {id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
   });
   return {...blankMount(domain),nodes,links,...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
     ...(data.subject?{subject:data.subject}:{})};
@@ -288,7 +356,12 @@ export function mountOrientation(degrees) {
 const orthogonalDirection=({dx,dy})=>Math.abs(dx)<1e-10&&Math.abs(dy)<1e-10?[0,0]:
   Math.abs(dx)+1e-10>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];
 export function mountPort(n,index) {
-  const [x,y,nominal,direction]=mountSymbols.get(n.key).ports[index];
+  let [x,y,nominal,direction]=mountSymbols.get(n.key).ports[index];
+  if(focalLenses.includes(n.key)&&index>=5) {
+    const focal=n.optics?.focal;
+    if(typeof focal==='number') x=(index===5?-1:1)*focal;
+    if(focal===undefined) x=0;
+  } else if(n.paint) {x*=n.paint.scale;y*=n.paint.scale;}
   const kind=n.portType??nominal;
   const [a,b]=rotateCoordinates(x,y,mountAngle(n));
   const horizontal=direction==='horizontal'||(direction!=='vertical'&&Math.abs(x)>=Math.abs(y));
@@ -441,13 +514,16 @@ export function routeMount(a,b,obstacles=[]) {
 export function mountExtent(n) {
   const {glyph}=mountSymbols.get(n.key);
   if(['junction','corner'].includes(n.key)) return [4,4];
-  let w=16,h=10;
+  let w=n.key==='opticStudy'?180:16,h=n.key==='opticStudy'?118:10;
+  for(const stroke of n.vector??[]) for(const [x,y] of stroke) {w=Math.max(w,Math.abs(x));h=Math.max(h,Math.abs(y));}
+  if(n.key==='rayObject'&&typeof n.optics?.height==='number') h=Math.abs(n.optics.height);
   for(const shape of glyph) {
     if(shape.points) for(let i=0;i<shape.points.length;i+=2) {
       w=Math.max(w,Math.abs(shape.points[i]));h=Math.max(h,Math.abs(shape.points[i+1]));
     }
     else if(shape.type==='ellipse') {w=Math.max(w,Math.abs(shape.x)+shape.rx);h=Math.max(h,Math.abs(shape.y)+shape.ry);}
   }
+  w*=n.paint?.scale??1;h*=n.paint?.scale??1;
   const [c,s]=rotateCoordinates(1,0,mountAngle(n));
   return [Math.abs(c)*w+Math.abs(s)*h,Math.abs(s)*w+Math.abs(c)*h];
 }
@@ -517,9 +593,22 @@ export function mountBounds(data) {
     for(const [a,b] of [tip,...leader]) include(a,b);
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
-  for(const l of data.links) for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}
+  for(const node of data.nodes) if(node.study?.refs?.every(id=>known.has(id))) {
+    const construction=projectLensConstruction(...node.study.refs.map(id=>known.get(id)));
+    for(const line of construction?.lines??[]) for(const [a,b] of line.points) {include(a-12,b-12);include(a+12,b+12);}
+  }
+  for(const l of data.links) {
+    for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}
+    if(l.simulated) for(const segment of traceMountLink(l,data,known).segments) {
+      const [a,b]=segment.to;include(a-8,b-8);include(a+8,b+8);
+    }
+  }
   const extension=data.numbered?18:0;
   return {x:x-extension,y:y-extension,w:x2-x+2*extension,h:y2-y+2*extension};
+}
+export function traceMountLink(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
+  const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
+  return traceOpticalRay({start:[a.x,a.y],end:[b.x,b.y],nodes:data.nodes.filter(node=>node.id!==link.a.id)});
 }
 export function mountLinkPath(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
   const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
@@ -576,17 +665,15 @@ export function splitElectricWire(data,linkId,at,makeId) {
 }
 
 export function mountLabelText(node) {
-  const {focal,radius,wavelength,width,spacing,density,index,angle}=node.optics??{};
+  const show=(key,prefix,unit='')=>{
+    const value=node.optics?.[key];
+    return value==null?'':prefix+(typeof value==='number'?formatOptical(value)+unit:value);
+  };
+  const focal=node.optics?.focal;
   const props=[
-    focal==null?'':'f′ = '+formatOptical(focal)+' mm',
-    focal==null?'':'C = '+formatOptical(1000/focal)+' D',
-    radius==null?'':'R = '+formatOptical(radius)+' mm',
-    wavelength==null?'':'λ = '+formatOptical(wavelength)+' nm',
-    width==null?'':'a = '+formatOptical(width)+' µm',
-    spacing==null?'':'e = '+formatOptical(spacing)+' µm',
-    density==null?'':formatOptical(density)+' traits/mm',
-    index==null?'':'n = '+formatOptical(index),
-    angle==null?'':'A = '+formatOptical(angle)+'°'
+    show('focal','f′ = ',' mm'),typeof focal==='number'?'C = '+formatOptical(1000/focal)+' D':'',
+    show('radius','R = ',' mm'),show('wavelength','λ = ',' nm'),show('width','a = ',' µm'),
+    show('spacing','e = ',' µm'),show('density','',' traits/mm'),show('index','n = '),show('angle','A = ','°')
   ];
   return [node.label,node.value,...props].filter(Boolean).join('  ·  ');
 }
@@ -670,6 +757,7 @@ export const mountTemplates=[
 ];
 export function instantiateMount(template,makeId,domain='physics') {
   const nodes=template.nodes.map(([key,x,y,turn,label,fields])=>({id:makeId(),key,x,y,turn,label,...fields}));
+  for(const node of nodes) if(node.study?.refs) node.study={...node.study,refs:node.study.refs.map(index=>nodes[index].id)};
   let drawing={...blankMount(domain),nodes};
   for(const [n,port,m,target,attach,bends] of template.links) {
     const a={id:nodes[n].id,port},b={id:nodes[m].id,port:target};

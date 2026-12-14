@@ -1,3 +1,4 @@
+import {opticalStudies,studyDefaults} from './optics.js';
 import {prepCircuits,revisedCircuits} from './circuits.js';
 import {mountProfile,mountSymbols} from './mounts.js';
 
@@ -548,10 +549,14 @@ const symbolGroups={
     ['Logique et conversion numérique','dacBlock adcBlock counterIEC and or xor nand nor not']
   ],
   optics:[
-    ['Sources et propagation','laser beam fiber rayObject'],
-    ['Lentilles et miroirs','converge diverge mirror concave objective'],
-    ['Interférences, diffraction et polarisation','slit doubleSlit grating prism polarizer'],
-    ['Écrans et détection','screen iris detectorLight fringeScreen beamPower']
+    ['Sources, objets et propagation','laser pointLight extendedLight spectralLamp fiber rayObject'],
+    ['Lentilles et objectifs','converge diverge objective thickConverge thickDiverge planoConvex planoConcave meniscusPlus meniscusMinus cylinderLens customLens'],
+    ['Miroirs et séparatrices','mirror concave convexMirror parabolicMirror beam'],
+    ['Réfraction et milieux','prism planeInterface sphereInterface plate medium'],
+    ['Interférences et diffraction','slit doubleSlit grating apertureRound apertureRect iris opaque interferometer'],
+    ['Polarisation','polarizer analyzer wavePlate jonesPrism opticFilter'],
+    ['Instruments, écrans et détection','screen detectorLight fringeScreen beamPower collimator microscope telescope ccd photodiode'],
+    ['Études et graphiques','opticStudy'],['Bibliothèque personnelle','opticImported']
   ],
   mechanics:[
     ['Corps et supports','fulcrum block bench incline projectile'],
@@ -610,7 +615,7 @@ export function physicsSectionFor(template) {
   if(Object.hasOwn(templateSection,template.name)) return templateSection[template.name];
   if(isElectricTemplate(template)) return 'electric';
   const categories={'Optique':'optics','Mécanique':'mechanics','Thermique et laboratoire':'thermal',
-    'Thermique':'thermal','Fluides':'fluids','Ondes et acoustique':'waves','Électromagnétisme':'magnetism'};
+    'Thermique':'thermal','Optique géométrique':'optics','Optique ondulatoire':'optics','Fluides':'fluids','Ondes et acoustique':'waves','Électromagnétisme':'magnetism'};
   return categories[template.category]??'measurements';
 }
 
@@ -628,6 +633,78 @@ export function mountSubject(data) {
   return ranked[0]?.[0]??'measurements';
 }
 
+const graphNode=(key,params={},refs,position=[360,435])=>['opticStudy',...position,0,'',{
+  study:{key,params:{...studyDefaults(key),...params},...(refs?{refs}:{})}
+}];
+function workedOptics(name,key,params,description,nodes=[],links=[],refs) {
+  const study=opticalStudies[key],category=study.group==='Géométrie'?'Optique géométrique':'Optique ondulatoire';
+  const geometry=nodes.length?undefined:[360,290];
+  return montage(name,category,[...nodes,graphNode(key,params,refs,geometry)],links,description,
+    'Les résultats et les hypothèses se consultent en sélectionnant l’étude puis « Résultats ».','Double-clique sur la carte pour modifier l’étude. Les composants et rayons sont éditables individuellement.');
+}
+function thinLensTemplate(name,f,p) {
+  return workedOptics(name,'lens',{},'Construction liée à une lentille mince et à un objet graphique.',
+    [['rayObject',360+p,216,0,'AB',{optics:{height:24}}],[f>0?'converge':'diverge',360,216,0,'L',{optics:{focal:f}}],
+      ['opticalAxisPoint',60,216,0,''],['opticalAxisPoint',660,216,0,'']],[[2,0,3,0]],[1,0]);
+}
+const opticalMountExamples=[
+  thinLensTemplate('Lentille convergente : image réelle animée par déplacement',100,-200),
+  thinLensTemplate('Lentille convergente : image virtuelle (loupe)',100,-65),
+  thinLensTemplate('Lentille divergente : prolongements virtuels',-100,-200),
+  thinLensTemplate('Objet au foyer : image à l’infini',100,-100),
+  workedOptics('Appareil photographique : mise au point','lens',{f:60,p:-300},'L’objectif est représenté par une lentille mince. Le capteur reçoit une image réelle.',
+    [['rayObject',96,216,0,'AB'],['converge',396,216,0,'Objectif',{optics:{focal:60}}],['ccd',471,216,0,'CCD']],[],[1,0]),
+  workedOptics('Focométrie par projection','lens',{f:100,p:-225},'La mesure de OA et de OA′ permet de retrouver la focale grâce à la relation de conjugaison.',
+    [['rayObject',114,216,0,'AB'],['converge',339,216,0,'L',{optics:{focal:100}}],['screen',519,216,0,'Écran']],[],[1,0]),
+  workedOptics('Microscope : objectif et oculaire','doubleLens',{f1:40,f2:60,gap:220,p:-50},'L’objectif crée une image intermédiaire agrandie. L’oculaire forme l’image finale suivant sa position.',
+    [['rayObject',110,216,0,'AB'],['converge',160,216,0,'Objectif',{optics:{focal:40}}],['converge',380,216,0,'Oculaire',{optics:{focal:60}}]],[]),
+  workedOptics('Œil réduit : correction de la myopie','doubleLens',{f1:-200,f2:50,gap:5,p:-1000},'Un verre divergent compense une vergence trop forte de l’œil réduit. Le tracé qualitatif illustre le principe.',
+    [['rayObject',72,216,0,'Objet distant'],['diverge',226,216,0,'Correcteur'],['converge',375,216,0,'Œil'],['screen',520,216,0,'Rétine']],[[0,0,1,0],[1,1,2,0],[2,1,3,0]]),
+  workedOptics('Œil réduit : correction de l’hypermétropie','doubleLens',{f1:220,f2:55,gap:5,p:-1000},'Un verre convergent augmente la vergence. Le tracé qualitatif illustre le principe.',
+    [['rayObject',72,216,0,'Objet distant'],['converge',226,216,0,'Correcteur'],['converge',375,216,0,'Œil'],['screen',520,216,0,'Rétine']],[[0,0,1,0],[1,1,2,0],[2,1,3,0]]),
+  workedOptics('Lunette de Galilée','doubleLens',{f1:170,f2:-50,gap:120},'Objectif convergent et oculaire divergent. Le système est afocal.',
+    [['pointLight',96,216,0,'S'],['converge',300,216,0,'Objectif',{optics:{focal:170}}],['diverge',420,216,0,'Oculaire',{optics:{focal:-50}}]],[[0,1,1,0],[1,1,2,0]]),
+  workedOptics('Réfraction dans le verre','snell',{},'Rayons incident, réfléchi et réfracté. Les angles sont mesurés depuis la normale.'),
+  workedOptics('Réflexion totale verre–air','snell',{n1:1.5,n2:1,theta:50},'Au-delà de l’incidence critique, le rayon réfracté propagatif disparaît.'),
+  workedOptics('Lame à faces parallèles et décalage latéral','slabRay',{},'Dans l’air, le rayon émergent est parallèle à l’incident.',
+    [['laser',96,216,0,''],['plate',336,216,0,'Lame',{optics:{thickness:10,index:1.5}}],['screen',636,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Prisme proche du minimum de déviation','prismRay',{},'Réfraction sur deux faces. Le minimum de déviation correspond au trajet symétrique.',
+    [['laser',120,216,0,''],['prism',336,216,0,'Prisme',{optics:{angle:60,index:1.5}}],['screen',612,276,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Young : franges, interfrange et différence de marche','young',{},'Montage et profil d’éclairement calculé à partir de la différence de marche.',
+    [['laser',96,216,0,''],['doubleSlit',276,216,0,'a',{optics:{spacing:500}}],['fringeScreen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Young : source décentrée et fentes de largeur finie','young',{source:1,width:90},'Le décentrage décale les franges et la largeur des fentes impose une enveloppe.'),
+  workedOptics('Young : démonstration symbolique','youngSymbolic',{},'Développement limité des deux distances et calcul de la différence de marche algébrique.'),
+  workedOptics('Trains d’ondes : recouvrement partiel','train',{},'Visualise l’enveloppe, la porteuse, les deux trains et leur somme.'),
+  workedOptics('Trains d’ondes : décalage sans recouvrement','train',{envelope:'rectangulaire',delay:55},'Deux trains d’ondes de durée finie sans intersection temporelle.'),
+  workedOptics('Trains d’ondes : superposition en opposition','train',{delay:0,phase:180},'Les porteuses d’amplitudes égales se compensent.'),
+  workedOptics('Fronts d’onde d’une source ponctuelle','fronts',{},'Sections circulaires de fronts sphériques.'),
+  workedOptics('Fronts d’onde plans','fronts',{geometry:'plans'},'Les fronts d’une onde plane sont parallèles.'),
+  workedOptics('Contraste pour un doublet spectral','coherence',{profile:'doublet'},'La visibilité s’annule puis réapparaît périodiquement.'),
+  workedOptics('Brouillage par largeur de source','spatial',{},'La visibilité dépend de la base et de la largeur apparente de la source.'),
+  workedOptics('Michelson en lame d’air : chariotage','michelson',{theta:0},'L’aller-retour double la variation de différence de marche.',
+    [['laser',84,252,0,''],['beam',312,252,0,'Séparatrice'],['mirror',552,252,0,'M₁'],['mirror',312,84,1,'M₂'],
+      ['fringeScreen',312,392,3,'Observation']],[[0,0,1,0],[1,1,2,0],[1,2,3,1],[1,3,4,0]]),
+  workedOptics('Michelson en coin d’air','michelson',{e:0,theta:0,tilt:1,x:0},'Au voisinage des miroirs, l’épaisseur varie avec la position transversale.'),
+  workedOptics('Michelson au contact optique','michelson',{e:0,theta:0},'Les deux images des miroirs coïncident et la différence de marche géométrique est nulle.'),
+  workedOptics('Mach–Zehnder : deux bras et une lame','path',{},'La recombinaison relève de deux trajets optiques distincts.',
+    [['laser',72,240,0,''],['beam',240,240,0,'S₁'],['mirror',240,96,0,'M₁',{angle:45}],['mirror',480,240,0,'M₂',{angle:45}],
+      ['beam',480,96,0,'S₂'],['screen',660,96,0,'Écran']],[[0,0,1,0],[1,2,2,2],[2,2,4,0],[1,1,3,2],[3,2,4,3],[4,1,5,0]]),
+  workedOptics('Fabry–Pérot : transmission','airy',{theta:0},'Interférences à plusieurs ondes dans une cavité idéale symétrique.',
+    [['laser',96,216,0,''],['beam',280,216,0,'Face 1'],['beam',460,216,0,'Face 2'],['detectorLight',648,216,0,'Détection']],[[0,0,1,0],[1,1,2,0],[2,1,3,0]]),
+  workedOptics('Diffraction de Fraunhofer : fente et profil','slit',{},'Le profil calculé donne la tache centrale et ses minima.',
+    [['laser',96,216,0,''],['slit',270,216,0,'a',{optics:{width:100}}],['screen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Diffraction circulaire : coupe d’Airy','circle',{},'Le premier anneau noir délimite la tache centrale.',
+    [['laser',96,216,0,''],['apertureRound',270,216,0,'D'],['screen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Lame quart d’onde et polarisation circulaire','jones',{},'Les deux composantes orthogonales ont la même amplitude et sont en quadrature.',
+    [['laser',96,216,0,''],['polarizer',264,216,0,'Polariseur'],['wavePlate',396,216,0,'λ/4'],['analyzer',528,216,0,'Analyseur'],
+      ['detectorLight',660,216,0,'Détection']],[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,4,0]])
+];
+export function opticsExamples() {
+  const specialized=new Set(opticalMountExamples.flatMap(t=>t.nodes.filter(node=>node[0]==='opticStudy').map(node=>node[5].study.key)));
+  const generic=Object.entries(opticalStudies).filter(([key])=>!specialized.has(key)).map(([key,definition])=>
+    workedOptics(definition.title,key,{},'Étude autonome à paramétrer et compléter sur la page.'));
+  return [...opticalMountExamples,...generic];
+}
 export function explainedMountTemplates(domain) {
   const base=mountProfile(domain).templates.map(template=>{
     const help=existingNotes[template.name];
@@ -637,5 +714,5 @@ export function explainedMountTemplates(domain) {
   });
   if(domain==='chemistry') return [...base,...laboratory];
   const revised=new Map(revisedCircuits.map(t=>[t.name,t]));
-  return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits);
+  return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits,opticsExamples());
 }

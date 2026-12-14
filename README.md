@@ -1,14 +1,14 @@
-# mimosa v30
+# mimosa v31
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v30.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v31.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v30.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v31.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -147,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v30.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v31.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
@@ -224,7 +224,7 @@ Sélectionne un objet puis **Caractéristiques optiques**. La focale et la verge
 
 Les numéros électriques sont placés près des jonctions dessinées ou des bornes. Dans **Chimie → Dessin**, le clic sur un tracé ouvre le choix des pointes, même si l’outil Arc ou Ligne est encore actif. Le bouton **Pointes de flèche** ouvre aussi ce choix pour le tracé sélectionné.
 
-## Espaces de travail - V19.9.2
+## Espaces de travail
 
 Les deux onglets principaux sont **Chimie** et **Physique**. Sous **Chimie**, choisis **Structure**, **Dessin** ou **Montages**. Chaque module a ses menus et ses panneaux. Les spectres et l’analyse moléculaire sont accessibles dans **Structure**.
 
@@ -237,3 +237,17 @@ Un ancien montage mixte est rangé selon la discipline la plus représentée par
 Sélectionne un objet, puis tire la poignée ronde. **Maj** donne des pas de 15°. Pour saisir un nombre de degrés, utilise **Objets → Rotation…** dans Dessin, ou **Angle…** dans un atelier de montage. Le sens positif est horaire. Les assemblages rigides pivotent ensemble.
 
 Dans les exports Draw et Writer, les formes et textes dont le cadre a pivoté sont incorporés sous forme de SVG. Ils restent modifiables comme objets Orbital après réimport.
+
+
+## Atelier Optique et captures — 19.10
+
+Ouvre **Physique → Optique**. Choisis un modèle ou dispose tes composants. Un double-clic donne accès aux propriétés optiques, à la présentation du symbole et aux tracés éditables des SVG du catalogue ou importés.
+
+- Pour une construction liée, place une lentille et un objet AB sur le même axe. Renseigne la focale puis utilise **Construire l’image**. Les prolongements virtuels sont pointillés.
+- Pour tracer à la main, utilise **Axe optique** ou **Rayon lumineux**. Dans **Tracé…**, choisis le style et les attaches. L’option de propagation utilise les surfaces simples compatibles.
+- Dans **Études et calculs**, choisis une expérience, règle ses valeurs puis insère-la sur la grille. Sélectionne la carte pour consulter les résultats, la modifier ou exporter ses données.
+- Un clic droit sur une miniature d’optique ajoute ou retire un favori. **Bibliothèque personnelle → Symbole SVG importé** accepte un fichier local ou du code SVG compatible avec une licence renseignée.
+- **Vue propre**, en haut, masque la grille et les repères d’édition pour la capture. Les vrais nœuds électriques, textes, rayons et éléments chimiques restent affichés.
+- Les flèches chimiques gardent un espace autour des symboles atomiques. Le dessin et les exports utilisent la même géométrie d’affichage.
+
+Le fichier `docs/Bilan-Optique-19.10.md` détaille les fonctions vérifiées et la couverture du cahier d’exigences.

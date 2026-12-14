@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v30</title>
+<title>mimosa v31</title>
 <style>
 :root {
   color-scheme: dark;
@@ -560,14 +560,33 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 #mountDrawingRow { font-size:.78rem }
 @media(max-width:720px) { .mount-symbol-grid { grid-template-columns:minmax(0,1fr) } }
 
+.optical-tools { padding-bottom:12px; margin-bottom:13px; border-bottom:1px solid var(--edge) }
+.optical-tools select { width:100%; min-width:0 }
+.optical-tools .small-actions { display:flex; flex-wrap:wrap; gap:4px }
+.optical-status { display:block; font-size:.72rem; color:var(--muted); margin:0 0 4px }
+.optics-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 16px }
+.optics-results dd { margin:0; overflow-wrap:anywhere; font-weight:650 }
+.mount-symbol-group summary { color:var(--muted); font-size:.75rem; line-height:1.35; margin-bottom:5px; cursor:pointer }
+
+#cleanView { white-space:nowrap; padding:4px 9px }
+#cleanView[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--active) }
+body[data-clean-view="true"] #paperGrid,
+body[data-clean-view="true"] #guide,
+body[data-clean-view="true"] #mountGridOverlay,
+body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
+@media(max-width:850px) {
+  .optical-tools { grid-column:1/-1; margin:0; padding:0 0 4px }
+}
+
 </style>
 
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v30</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v31</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
+    <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
   <nav id="workspaces" class="workspace-tabs" aria-label="Domaines">
@@ -685,6 +704,10 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
         <button id="mountJunction" title="Insérer une jonction (J)" hidden>Jonction</button>
         <button id="mountAxis" aria-pressed="false" hidden>Axe optique</button>
         <button id="mountRay" aria-pressed="false" hidden>Rayon lumineux</button>
+        <button id="mountOpticConstruction" hidden title="Associer une lentille et un objet AB">Construire l’image</button>
+        <button id="mountOpticDuplicate" hidden>Dupliquer</button>
+        <button id="mountOpticConnection" hidden>Tracé…</button>
+        <button id="mountOpticGrid" hidden>Grille optique…</button>
         <button id="mountOpticalProperties" hidden>Caractéristiques optiques</button>
         <button id="mountCallout" aria-pressed="false" title="Ajouter une légende fléchée à un objet">Légende fléchée</button>
         <button id="mountNumberNodes" aria-pressed="false" hidden>Numéroter les nœuds</button>
@@ -706,9 +729,11 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
     <svg id="mountStage" xmlns="http://www.w3.org/2000/svg" aria-label="Grille de montage" tabindex="0" viewBox="0 0 960 600">
       <defs><pattern id="mountPattern" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r=".72" fill="#b9c9dc"/></pattern></defs>
       <rect id="mountGridOverlay" width="960" height="600" fill="url(#mountPattern)"/>
+      <g id="mountOpticGridLines" pointer-events="none"></g>
       <g id="mountScene"></g>
     </svg>
     <div class="mount-bottom">
+      <output id="mountOpticalStatus" class="optical-status" hidden></output>
       <span id="mountHint" aria-live="polite"></span>
       <label id="mountPortTypeRow" hidden>Type de borne <select id="mountPortType" aria-label="Type de borne du bloc"></select></label>
       <div class="mount-properties">
@@ -721,6 +746,16 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
     </div>
   </section>
   <aside class="mount-models" aria-label="Modèles et aide">
+    <section id="opticalTools" class="optical-tools" hidden aria-label="Études d’optique">
+      <h2>Études et calculs</h2>
+      <select id="opticsStudyType" aria-label="Choisir le type d’étude"></select>
+      <div class="small-actions">
+        <button id="opticsStudyAdd" type="button" class="primary">Paramétrer</button>
+        <button id="opticsStudyEdit" type="button" disabled>Modifier</button>
+        <button id="opticsStudyCsv" type="button" disabled>CSV</button>
+        <button id="opticsStudyResult" type="button" disabled>Résultats</button>
+      </div>
+    </section>
     <h2>Modèles</h2>
     <input id="mountTemplateSearch" type="search" placeholder="Filtrer les montages" aria-label="Filtrer les montages">
     <label class="sr-only" for="mountTemplate">Choisir un exemple</label>
@@ -748,6 +783,778 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 "use strict";
 (() => {
 const modules = Object.create(null);
+modules.opticassets = (() => {
+const commit='79cd50c1d89ae093a65d4b0fc13c5ea4843068e8';
+const repository='https://github.com/ricktu288/ray-optics';
+const license='https://www.apache.org/licenses/LICENSE-2.0';
+const source=file=>({
+  author:'Yi-Ting Tu et les contributeurs de Ray Optics Simulation',
+  title:file,license:'Apache-2.0',licenseUrl:license,
+  page:repository+'/blob/'+commit+'/src/img/'+file,
+  url:'https://raw.githubusercontent.com/ricktu288/ray-optics/'+commit+'/src/img/'+file,
+  version:commit,retrieved:'2026-12-11',
+  changes:'Isolé du dessin source, redressé, orienté, remis à l’échelle et recoloré. Les rayons et le fond de l’icône ont été écartés.'
+});
+const opticSources={converge:source('IdealLens.svg'),beam:source('BeamSplitter.svg')};
+const lensVector=[[[0,-28],[0,28]],[[0,-32],[5,-23],[-5,-23],[0,-32]],[[0,32],[5,23],[-5,23],[0,32]]];
+const splitterVector=[[[-20,20],[20,-20]]];
+const opticVectors={converge:lensVector,beam:splitterVector};
+function cleanOpticVector(strokes) {
+  if(!Array.isArray(strokes)||!strokes.length||strokes.length>40||
+    strokes.some(s=>!Array.isArray(s)||s.length<2||s.length>80||s.some(p=>
+      !Array.isArray(p)||p.length!==2||p.some(x=>typeof x!=='number'||!Number.isFinite(x)||Math.abs(x)>200)))) {
+    throw Error('Un tracé doit contenir 2 à 80 points [x, y] entre −200 et 200.');
+  }
+  return strokes.map(s=>s.map(p=>[...p]));
+}
+
+function cleanOpticProvenance(value) {
+  const clean=(input,max)=>{
+    const text=String(input??'').trim();
+    if(!text||text.length>max||/[\x00-\x1f]/.test(text)) throw Error('Renseigne le titre, l’auteur et la licence de la ressource.');
+    return text;
+  };
+  if(!['CC0-1.0','CC-BY-4.0','CC-BY-SA-4.0','Apache-2.0','Travail personnel'].includes(value?.license)) {
+    throw Error('Utilise une création personnelle ou une licence de redistribution proposée.');
+  }
+  const page=String(value.page??'').trim();
+  if(page&&(!/^https:\/\/[^\s]+$/i.test(page)||page.length>400)) throw Error('Indique un lien source HTTPS.');
+  return {title:clean(value.title,120),author:clean(value.author,120),license:value.license,page};
+}
+
+function simplePaths(value) {
+  const tokens=value.match(/[A-Za-z]|[+-]?(?:\d*\.\d+|\d+\.?)(?:e[+-]?\d+)?/gi)??[];
+  const result=[];
+  let path=[],command='',i=0,x=0,y=0;
+  const coordinate=()=>{const v=Number(tokens[i++]);if(!Number.isFinite(v)) throw Error('Coordonnée SVG mal formée.');return v;};
+  const push=()=>{if(path.length>=2) result.push(path);path=[];};
+  while(i<tokens.length) {
+    if(/^[a-z]$/i.test(tokens[i])) command=tokens[i++];
+    const absolute=command===command.toUpperCase();
+    const nx=()=>coordinate()+(absolute?0:x),ny=()=>coordinate()+(absolute?0:y);
+    switch(command.toUpperCase()) {
+      case 'M':{
+        push();const a=nx(),b=ny();x=a;y=b;path.push([x,y]);command=absolute?'L':'l';break;
+      }
+      case 'L': {const a=nx(),b=ny();x=a;y=b;path.push([x,y]);break;}
+      case 'H': x=nx();path.push([x,y]);break;
+      case 'V': y=ny();path.push([x,y]);break;
+      case 'Z': if(path.length) {path.push(path[0]);[x,y]=path[0];}command='';break;
+      case 'Q':case 'C':{
+        const control=[[x,y],[nx(),ny()],[nx(),ny()]];
+        if(command.toUpperCase()==='C') control.push([nx(),ny()]);
+        for(let j=1;j<=10;j++) {
+          const t=j/10;
+          const point=(d)=>control.length===3?
+            (1-t)**2*control[0][d]+2*t*(1-t)*control[1][d]+t*t*control[2][d]:
+            (1-t)**3*control[0][d]+3*t*(1-t)**2*control[1][d]+3*t*t*(1-t)*control[2][d]+t**3*control[3][d];
+          path.push([point(0),point(1)]);
+        }
+        [x,y]=control.at(-1);break;
+      }
+      default:throw Error('Ce chemin SVG contient un type de segment non géré. Convertis les arcs en courbes de Bézier.');
+    }
+  }
+  push();return result;
+}
+function localOpticSvg(source) {
+  if(typeof source!=='string'||source.length>150000) throw Error('Choisis un SVG de 150 ko maximum.');
+  const document=new DOMParser().parseFromString(source,'image/svg+xml'),root=document.documentElement;
+  if(root.localName!=='svg'||document.querySelector('parsererror')) throw Error('Fichier SVG illisible.');
+  const strokes=[];
+  for(const node of root.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse')) {
+    if(node.closest('defs,clipPath,mask,pattern,marker,symbol,script,foreignObject')) continue;
+    if(node.closest('[transform]')) throw Error('Aplatis d’abord les transformations SVG.');
+    const num=name=>Number(node.getAttribute(name)??0);
+    const text=name=>node.getAttribute(name)??'';
+    const kind=node.localName;
+    if(kind==='path') strokes.push(...simplePaths(text('d')));
+    else if(kind==='line') strokes.push([[num('x1'),num('y1')],[num('x2'),num('y2')]]);
+    else if(kind==='rect') {
+      const x=num('x'),y=num('y'),w=num('width'),h=num('height');
+      strokes.push([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]);
+    } else if(kind==='circle'||kind==='ellipse') {
+      const cx=num('cx'),cy=num('cy'),rx=num(kind==='circle'?'r':'rx'),ry=num(kind==='circle'?'r':'ry');
+      strokes.push(Array.from({length:41},(_,i)=>[cx+rx*Math.cos(i*Math.PI/20),cy+ry*Math.sin(i*Math.PI/20)]));
+    } else {
+      const values=text('points').trim().split(/[ ,\s]+/).map(Number);
+      if(values.length<4||values.length%2) throw Error('Polyligne SVG invalide.');
+      const points=[];for(let i=0;i<values.length;i+=2) points.push(values.slice(i,i+2));
+      if(kind==='polygon') points.push(points[0]);strokes.push(points);
+    }
+  }
+  if(!strokes.length) throw Error('Ce fichier ne contient aucun tracé vectoriel importable.');
+  if(strokes.length>40||strokes.some(s=>s.length>80)) throw Error('Le SVG dépasse 40 tracés ou 80 points par tracé après conversion.');
+  const points=strokes.flat(),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),X=Math.min(...xs),Y=Math.min(...ys);
+  const W=Math.max(...xs)-X,H=Math.max(...ys)-Y,f=60/Math.max(W,H);
+  if(!Number.isFinite(f)||points.some(p=>p.some(n=>!Number.isFinite(n)))) throw Error('Dimensions SVG invalides.');
+  return cleanOpticVector(strokes.map(s=>s.map(([x,y])=>[(x-X-W/2)*f,(y-Y-H/2)*f])));
+}
+
+return {opticSources, lensVector, splitterVector, opticVectors, cleanOpticVector, cleanOpticProvenance, localOpticSvg};
+})();
+modules.optics = (() => {
+const c=299792458;
+const tau=2*Math.PI;
+const radians=degrees=>degrees*Math.PI/180;
+const degrees=angle=>angle*180/Math.PI;
+const sinc=x=>Math.abs(x)<1e-8?1:Math.sin(x)/x;
+const fmt=x=>Number.isFinite(x)?new Intl.NumberFormat('fr-FR',{maximumSignificantDigits:6,useGrouping:false}).format(x):'∞';
+const samples=(fn,a,b,count=241)=>Array.from({length:count},(_,i)=>{
+  const x=a+(b-a)*i/(count-1);return [x,fn(x)];
+});
+const curve=(label,points)=>({label,points});
+const positive=(key,label,value)=>[key,label,value,'positive'];
+const nonnegative=(key,label,value)=>[key,label,value,'nonnegative'];
+const field=(key,label,value)=>[key,label,value,'number'];
+const literal=(key,label,value)=>[key,label,value,'literal'];
+const lambda=positive('lambda','Longueur d’onde dans le vide (nm)',600);
+const distance=positive('D','Distance écran (m)',1);
+const theta=field('theta','Angle (°)',30);
+const study=(group,title,fields)=>({group,title,fields});
+
+const opticalStudies={
+  lens:study('Géométrie','Construction par lentille mince',[field('f','Focale image f′ (mm)',100),field('p','Position algébrique OA (mm)',-200),field('h','Hauteur AB (mm)',35)]),
+  doubleLens:study('Géométrie','Deux lentilles minces / système afocal',[field('f1','Focale f′₁ (mm)',100),field('f2','Focale f′₂ (mm)',50),nonnegative('gap','Séparation des lentilles (mm)',150),field('p','Position de l’objet (mm)',-350)]),
+  snell:study('Géométrie','Réflexion et réfraction sur un dioptre plan',[positive('n1','Indice incident',1),positive('n2','Indice transmis',1.5),theta]),
+  slabRay:study('Géométrie','Déplacement latéral par une lame',[positive('n1','Indice extérieur',1),positive('n2','Indice de la lame',1.5),positive('e','Épaisseur normale (mm)',10),theta]),
+  prismRay:study('Géométrie','Prisme en air',[positive('n','Indice du prisme',1.5),positive('A','Angle au sommet (°)',60),field('i','Incidence sur la première face (°)',45)]),
+  fermat:study('Géométrie','Principe de Fermat sur un dioptre',[positive('n1','Indice du milieu gauche',1),positive('n2','Indice du milieu droit',1.5),positive('a','Distance horizontale au point A (mm)',60),positive('b','Distance horizontale au point B (mm)',90),field('h','Hauteur verticale de B (mm)',100)]),
+  train:study('Ondes et cohérence','Trains d’ondes, retard et somme',[positive('duration','Durée ou largeur à mi-hauteur (fs)',40),positive('period','Période de la porteuse (fs)',5),field('delay','Retard du train 2 (fs)',16),field('phase','Phase initiale du train 2 (°)',0),literal('envelope','Enveloppe (rectangulaire, gaussienne, cosinus, exponentielle)','gaussienne')]),
+  fronts:study('Ondes et cohérence','Fronts d’onde plans ou circulaires',[positive('step','Espacement graphique / λ',18),literal('geometry','Géométrie (plans, circulaires)','circulaires')]),
+  coherence:study('Ondes et cohérence','Cohérence temporelle et contraste',[positive('width','Largeur spectrale Δν (THz)',15),field('delta','Différence de marche (µm)',20),literal('profile','Spectre (rectangulaire, gaussien, lorentzien, doublet)','gaussien')]),
+  spatial:study('Ondes et cohérence','Cohérence spatiale d’une source uniforme',[lambda,positive('width','Largeur de la source (mm)',0.2),positive('z','Distance source–fentes (m)',1),positive('baseline','Séparation des points (mm)',0.5)]),
+  beats:study('Ondes et cohérence','Battements et vitesses de phase et de groupe',[positive('nu1','Fréquence ν₁ (THz)',60),positive('nu2','Fréquence ν₂ (THz)',65),positive('k1','Nombre d’onde k₁ (rad/µm)',2),positive('k2','Nombre d’onde k₂ (rad/µm)',2.2)]),
+  standing:study('Ondes et cohérence','Onde stationnaire et nœuds',[positive('wavelength','Longueur d’onde (unités graphiques)',2),field('phase','Phase temporelle (°)',0)]),
+  em:study('Ondes et cohérence','Onde électromagnétique dans le vide',[lambda,nonnegative('E','Amplitude électrique (V/m)',3)]),
+  spectrum:study('Ondes et cohérence','Spectre de raies',[literal('lines','Raies λ (nm) : intensité, séparées par ;','486.1:0.6; 589:1; 589.6:0.8; 656.3:0.7')]),
+  young:study('Interférences','Trous ou fentes d’Young',[lambda,positive('a','Séparation a (mm)',0.5),distance,field('x','Coordonnée écran x (mm)',1.2),nonnegative('width','Largeur d’une fente (µm), 0 pour deux trous ponctuels',0),field('source','Décalage transverse de la source x₀ (mm)',0),positive('sourceD','Distance de la source d₀ (m)',1)]),
+  youngSymbolic:study('Interférences','Différence de marche symbolique d’Young',[literal('a','Séparation','a'),literal('D','Distance écran','D'),literal('x','Coordonnée écran','x')]),
+  path:study('Interférences','Deux chemins optiques personnalisés',[literal('one','Trajet 1 : n × L en mm, termes séparés par des ;','1*30;1.5*1;1*20'),literal('two','Trajet 2, mêmes unités','1*51'),lambda,field('phase','Déphasage supplémentaire du trajet 2 (°)',0)]),
+  slab:study('Interférences','Lame transparente à incidence normale',[positive('n','Indice de la lame',1.5),positive('n0','Indice du milieu remplacé',1),positive('e','Épaisseur (mm)',1),positive('passes','Nombre de traversées',1),lambda]),
+  michelson:study('Interférences','Michelson, lame ou coin d’air',[field('e','Écart algébrique des miroirs (mm)',1),theta,lambda,field('tilt','Angle du coin (mrad)',0),field('x','Position projetée sur le miroir (mm)',0)]),
+  lloyd:study('Interférences','Miroir de Lloyd',[lambda,distance,positive('h','Hauteur de la source (mm)',0.5),field('x','Hauteur du point d’observation (mm)',1)]),
+  airy:study('Interférences','Fabry-Pérot, transmission d’Airy',[lambda,positive('e','Épaisseur (mm)',1),positive('n','Indice intracavité',1),nonnegative('R','Réflectivité en intensité (0 ≤ R < 1)',0.6),theta]),
+  fresnel:study('Interférences','Diagramme de Fresnel et somme de phaseurs',[literal('phasors','Paires amplitude:phase (°), séparées par ;','1:0;1:180')]),
+  twoWaves:study('Interférences','Éclairement de deux ondes',[nonnegative('I1','Éclairement I₁',1),nonnegative('I2','Éclairement I₂',1),field('phase','Déphasage (°)',90),nonnegative('gamma','Module du degré de cohérence (0 à 1)',1)]),
+  slit:study('Diffraction','Fente en diffraction de Fraunhofer',[positive('lambda','Longueur d’onde dans le vide (nm)',500),positive('a','Largeur a (µm)',100),distance]),
+  rectangle:study('Diffraction','Ouverture rectangulaire (coupe transverse)',[lambda,positive('a','Largeur (µm)',100),positive('b','Hauteur (µm)',80),distance,field('y','Coupe suivant y (mm)',0)]),
+  circle:study('Diffraction','Ouverture circulaire, tache d’Airy',[lambda,positive('a','Diamètre (µm)',100),distance]),
+  near:study('Diffraction','Diffraction de Fresnel par une fente',[lambda,positive('a','Largeur (µm)',100),distance]),
+  grating:study('Diffraction','Réseau et ordres de diffraction',[lambda,positive('density','Densité (traits/mm)',600),field('i','Incidence algébrique (°)',0),positive('N','Nombre de traits éclairés',8)]),
+  malus:study('Polarisation','Loi de Malus',[nonnegative('I','Éclairement linéairement polarisé',1),field('theta','Angle avec l’analyseur (°)',60)]),
+  jones:study('Polarisation','Lame retardatrice et ellipse de polarisation',[field('alpha','Angle de la polarisation incidente avec l’axe rapide (°)',45),field('retard','Retard de l’axe lent (°)',90),field('analyzer','Orientation de l’analyseur (°)',0)]),
+  measured:study('Données','Courbe expérimentale et régression linéaire',[literal('data','Points x:y, séparés par des ;','0:0.1;1:1;2:2.1;3:3;4:3.9')])
+};
+
+function studyDefaults(key) {
+  return Object.fromEntries(opticalStudies[key].fields.map(([name,,value])=>[name,String(value)]));
+}
+function normalizeStudy(value) {
+  if(!value||!Object.hasOwn(opticalStudies,value.key)) throw Error('Étude d’optique inconnue.');
+  const params={};
+  for(const [name,label,start,kind] of opticalStudies[value.key].fields) {
+    const raw=String(value.params?.[name]??start).trim();
+    if(!raw||raw.length>(name==='data'?4000:420)||/[\x00-\x1f]/.test(raw)) throw Error('Vérifie « '+label+' ».');
+    if(kind!=='literal') {
+      const n=Number(raw.replace(',', '.').replace('−','-'));
+      if(!Number.isFinite(n)||Math.abs(n)>1e12||kind==='positive'&&n<=0||kind==='nonnegative'&&n<0) throw Error('Valeur hors limites pour « '+label+' ».');
+    }
+    params[name]=raw;
+  }
+  return {key:value.key,params,...(Array.isArray(value.refs)&&value.refs.length===2&&value.refs.every(id=>typeof id==='string'&&/^[\w-]{1,96}$/.test(id))?{refs:[...value.refs]}:{})};
+}
+function lensImage(f,p) {
+  if(!Number.isFinite(f)||!Number.isFinite(p)||!f||!p) throw Error('La focale et la position de l’objet doivent être non nulles.');
+  if(Math.abs(f+p)<Math.max(Math.abs(f),Math.abs(p))*1e-10) return {q:Infinity,m:null,nature:'Image à l’infini'};
+  const q=f*p/(f+p);
+  return {q,m:q/p,nature:q>=0?'Image réelle':'Image virtuelle'};
+}
+function snellRefraction(n1,n2,angle) {
+  if(Math.abs(angle)>=90) throw Error('L’angle par rapport à la normale doit être compris entre −90° et 90°.');
+  const s=n1/n2*Math.sin(radians(angle));
+  return Math.abs(s)>1+1e-12?null:degrees(Math.asin(Math.max(-1,Math.min(1,s))));
+}
+const pack=(rows,formula,note,extra={})=>({rows,formula,note,...extra});
+const length=(value,unit)=>fmt(value)+' '+unit;
+const phaseRows=(delta,L,extra=0)=>[
+  ['Différence de marche δ (L₂ − L₁)',length(delta,'mm')],
+  ['Retard de marche',length(delta*1e12/c,'fs')],
+  ['Ordre effectif',fmt(delta/L+extra/360)],
+  ['Déphasage ₂ − ₁',length(tau*delta/L+radians(extra),'rad')]
+];
+function lensConstruction(f,p,h) {
+  const {q,m,nature}=lensImage(f,p);
+  const end=Math.max(Math.abs(p),Math.abs(f)*1.5,Number.isFinite(q)?Math.min(Math.abs(q)*1.18,Math.abs(p)*6):0);
+  const lines=[curve('Axe',[[-end,0],[end,0]]),curve('Lentille',[[0,-Math.abs(h)*1.7],[0,Math.abs(h)*1.7]]),
+    curve('Rayon parallèle',[[p,h],[0,h],[end,h*(1-end/f)]]),curve('Rayon central',[[p,h],[0,0],[end,end*h/p]]),
+    curve('Objet',[[p,0],[p,h]])];
+  if(Number.isFinite(q)&&Math.abs(q)<=end) {
+    lines.push(curve('Image',[[q,0],[q,h*m]]));
+    if(q<0) lines.push({...curve('Prolongements',[[0,h],[q,h*m],[0,0]]),dashed:true});
+  }
+  return pack([['Nature',nature],['Position OA′',length(q,'mm')],['Grandissement γ',m==null?'—':fmt(m)],['Vergence',length(1000/f,'δ')]],
+    '1/OA′ − 1/OA = 1/f′ ; γ = OA′/OA','Lentille mince en air, rayons paraxiaux et axe orienté dans le sens incident.',
+    {lines,x:'Position sur l’axe (mm)',y:'Hauteur (mm)'});
+}
+function pairList(raw,{nonnegative=false}={}) {
+  const pairs=raw.split(';').map(pair=>pair.split(':').map(n=>n.trim()?Number(n.trim().replace(',','.')):NaN));
+  if(!pairs.length||pairs.length>150||pairs.some(p=>p.length!==2||p.some(n=>!Number.isFinite(n)||Math.abs(n)>1e12)||nonnegative&&p.some(n=>n<0))) {
+    throw Error('Sépare les couples numériques par « ; » et leurs deux valeurs par « : ».');
+  }
+  return pairs;
+}
+function pathTerms(raw) {
+  return raw.split(';').map(term=>{
+    const parts=term.split(/[*×]/).map(s=>s.trim());
+    if(parts.length!==2||parts.some(s=>!/^([\p{L}][\p{L}\p{N}_′]*|[+]?(?:\d+(?:[.,]\d+)?|[.,]\d+))$/u.test(s))) throw Error('Indique chaque segment sous la forme « n*L ».');
+    return parts;
+  });
+}
+function pathResult(p,L) {
+  const one=pathTerms(p.one),two=pathTerms(p.two);
+  const value=terms=>terms.reduce((s,[n,l])=>s+Number(n.replace(',','.'))*Number(l.replace(',','.')),0);
+  const map=new Map();
+  for(const [sign,terms] of [[-1,one],[1,two]]) for(const [n,l] of terms) {
+    const key=[n,l].sort().join('·');map.set(key,(map.get(key)??0)+sign);
+  }
+  const exact=[...map].filter(([,n])=>n).map(([term,n],i)=>
+    (n<0?(i?'− ':'−'):i?'+ ':'')+(Math.abs(n)>1?Math.abs(n)+'·':'')+term).join(' ')||'0';
+  const delta=value(two)-value(one);
+  return pack([['L₁',one.map(term=>term.join('·')).join(' + ')],['L₂',two.map(term=>term.join('·')).join(' + ')],
+    ['L₂ − L₁, termes communs simplifiés',exact],...(Number.isFinite(delta)?phaseRows(delta,L,p.phase):[])],
+    'L = Σ nᵢℓᵢ ; δ = L₂ − L₁ ; Δφ = 2πδ/λ₀ + Δφₛ','Segments homogènes définis dans l’ordre du trajet. Les longueurs sont en mm et les prolongements virtuels sont exclus.');
+}
+function evaluateGeometry(key,p) {
+  if(key==='lens') return lensConstruction(p.f,p.p,p.h);
+  if(key==='doubleLens') {
+    const {q}=lensImage(p.f1,p.p);
+    const intermediate=q-p.gap;
+    const image=!Number.isFinite(q)?{q:p.f2,nature:p.f2>0?'Image réelle':'Image virtuelle'}:
+      intermediate===0?{q:0,nature:'Image dans le plan de la seconde lentille'}:lensImage(p.f2,intermediate);
+    const afocal=Math.abs(p.gap-p.f1-p.f2)<1e-8;
+    return pack([['Image intermédiaire',length(q,'mm')],['Image finale relative à L₂',length(image.q,'mm')],
+      ['Nature',image.nature],['Système',afocal?'Afocal, G = '+fmt(-p.f1/p.f2):'Non afocal']],
+      'OA′₁ = f′₁OA₁ /(f′₁ + OA₁) ; O₂A₂ = O₁A′₁ − d','Association mince et paraxiale en air. Un système afocal transmet un faisceau parallèle sous la forme d’un faisceau parallèle.');
+  }
+  if(key==='fermat') {
+    const opticalLength=y=>p.n1*Math.hypot(p.a,y)+p.n2*Math.hypot(p.b,p.h-y);
+    let lo=Math.min(0,p.h),hi=Math.max(0,p.h);
+    for(let i=0;i<60;i++) {
+      const y=(lo+hi)/2,derivative=p.n1*y/Math.hypot(p.a,y)-p.n2*(p.h-y)/Math.hypot(p.b,p.h-y);
+      if(derivative<0) lo=y;else hi=y;
+    }
+    const y=(lo+hi)/2,m=Math.max(Math.abs(p.h)*.4,5);
+    return pack([['Point stationnaire y',length(y,'mm')],['Chemin optique minimal',length(opticalLength(y),'mm')]],
+      'L(y) = n₁√(a²+y²) + n₂√(b²+(h−y)²) ; dL/dy = 0','Deux milieux homogènes de part et d’autre d’une interface plane.',
+      {lines:[curve('L(y)',samples(opticalLength,Math.min(0,p.h)-m,Math.max(0,p.h)+m))],x:'y (mm)',y:'Chemin optique (mm)'});
+  }
+  if(key==='prismRay') {
+    if(p.A>=180) throw Error('L’angle au sommet doit être inférieur à 180°.');
+    const r=snellRefraction(1,p.n,p.i);
+    if(r===null) return pack([['Régime','Réflexion totale sur la première face']],'sin i = n sin r','Prisme en air.');
+    const second=p.A-r;
+    if(Math.abs(second)>=90) return pack([['Régime','Trajet hors configuration de sortie par la seconde face']],'r + r′ = A','Prisme en air.');
+    const emergent=snellRefraction(p.n,1,second);
+    return pack([['Réfraction à l’entrée',length(r,'°')],['Incidence à la sortie',length(second,'°')],
+      ['Émergence',emergent===null?'Réflexion totale':length(emergent,'°')],
+      ...(emergent===null?[]:[['Déviation',length(p.i+emergent-p.A,'°')]])],
+      'r + r′ = A ; D = i + i′ − A','Prisme en air traversé par deux faces du sommet considéré.');
+  }
+  const i=p.theta,t=snellRefraction(p.n1,p.n2,i),ang=radians(i);
+  if(key==='slabRay') return pack([['Angle interne',t===null?'Réflexion totale':length(t,'°')],
+    ...(t===null?[]:[['Déplacement signé',length(p.e*Math.sin(ang-radians(t))/Math.cos(radians(t)),'mm')]])],
+    'd = e sin(i−r)/cos(r)','Faces parallèles, même indice à l’entrée et à la sortie. Le rayon émergent est parallèle à l’incident.');
+  const lines=[curve('Dioptre',[[0,-1.2],[0,1.2]]),{...curve('Normale',[[-1.2,0],[1.2,0]]),dashed:true},
+    curve('Incident',[[-Math.cos(ang),-Math.sin(ang)],[0,0]]),curve('Réfléchi',[[0,0],[-Math.cos(ang),Math.sin(ang)]])];
+  if(t!==null) lines.push(curve('Réfracté',[[0,0],[Math.cos(radians(t)),Math.sin(radians(t))]]));
+  return pack([['Angle réfléchi (même côté de la normale)',length(i,'°')],['Angle transmis',t===null?'Réflexion totale':length(t,'°')]],
+    'n₁ sin i = n₂ sin r','Angles signés mesurés par rapport à la normale. Échelles identiques sur le schéma.',{lines,equal:true,x:'Normale',y:'Interface'});
+}
+function envelopeValue(name,x,width) {
+  const d=Math.abs(x/width);
+  switch(name) {
+    case 'rectangulaire':return d<=.5?1:0;
+    case 'gaussienne':return Math.exp(-4*Math.log(2)*d*d);
+    case 'cosinus':return d<=.5?Math.cos(Math.PI*d)**2:0;
+    case 'exponentielle':return Math.exp(-2*Math.log(2)*d);
+    default:throw Error('Enveloppe inconnue.');
+  }
+}
+function evaluateWaves(key,p) {
+  if(key==='train') {
+    const half=p.duration*(p.envelope==='exponentielle'?2.5:1.35);
+    const a=Math.min(0,p.delay)-half,b=Math.max(0,p.delay)+half;
+    if((b-a)/p.period>150) throw Error('Réduis la durée ou le retard pour résoudre la porteuse sur le tracé.');
+    const e1=t=>envelopeValue(p.envelope,t,p.duration),e2=t=>envelopeValue(p.envelope,t-p.delay,p.duration);
+    const s1=t=>e1(t)*Math.cos(tau*t/p.period),s2=t=>e2(t)*Math.cos(tau*(t-p.delay)/p.period+radians(p.phase));
+    const make=(name,fn)=>curve(name,samples(fn,a,b,1001));
+    return pack([['Retard du train 2',length(p.delay,'fs')],['Phase ₂ − ₁ dans la zone commune',length(radians(p.phase)-tau*p.delay/p.period,'rad')],
+      ['Recouvrement à mi-hauteur',length(Math.max(0,p.duration-Math.abs(p.delay)),'fs')]],
+      'E₁ = g(t) cos(2πt/T) ; E₂ = g(t−τ) cos(2π(t−τ)/T+φ₀)','Le retard translate l’enveloppe et la porteuse. Le recouvrement indiqué concerne les intervalles au-dessus de la mi-hauteur.',
+      {lines:[make('Train 1',s1),make('Train 2',s2),make('Somme',t=>s1(t)+s2(t)),{...make('Enveloppe 1',e1),dashed:true},
+        {...make('Enveloppe 2',e2),dashed:true},make('Recouvrement',t=>Math.min(e1(t),e2(t)))],x:'Temps (fs)',y:'Champ normalisé'});
+  }
+  if(key==='fronts') {
+    if(!['plans','circulaires'].includes(p.geometry)) throw Error('Choisis « plans » ou « circulaires ».');
+    const lines=Array.from({length:5},(_,i)=>{
+      const r=(i+1)*p.step;
+      return curve('Front '+(i+1),p.geometry==='plans'?[[r,-2*p.step],[r,2*p.step]]:
+        samples(x=>x,0,tau,91).map(([a])=>[r*Math.cos(a),r*Math.sin(a)]));
+    });
+    return pack([['Espacement entre fronts',fmt(p.step)]],'φ = constante modulo 2π','Les rayons sont normaux aux fronts en milieu isotrope.',{lines,equal:true,x:'x',y:'y'});
+  }
+  if(key==='coherence') {
+    const g=d=>{
+      const u=p.width*1e12*d*1e-6/c;
+      switch(p.profile) {
+        case 'gaussien':return Math.exp(-(Math.PI**2)*u*u/(4*Math.log(2)));
+        case 'lorentzien':return Math.exp(-Math.PI*Math.abs(u));
+        case 'rectangulaire':return Math.abs(sinc(Math.PI*u));
+        case 'doublet':return Math.abs(Math.cos(Math.PI*u));
+        default:throw Error('Profil spectral inconnu.');
+      }
+    };
+    const scale=c/(p.width*1e6),span=Math.max(4*scale,Math.abs(p.delta));
+    return pack([['Contraste pour deux intensités égales',fmt(g(p.delta))],
+      [p.profile==='doublet'?'Période de réapparition (retard)':'Échelle de temps 1/Δν',length(1000/p.width,'fs')],
+      [p.profile==='doublet'?'Période de réapparition (marche)':'Échelle de longueur c/Δν',length(scale,'µm')]],
+      '|γ(τ)| = |TF[S](τ)| / TF[S](0) ; τ = δ/c','Δν désigne la largeur totale du rectangle, la largeur à mi-hauteur des profils gaussien et lorentzien ou l’écart d’un doublet de raies idéales.',
+      {lines:[curve('|γ|',samples(g,-span,span))],x:'Différence de marche (µm)',y:'Contraste'});
+  }
+  if(key==='spatial') {
+    const unit=p.lambda*1e-3*p.z/p.width,visibility=b=>Math.abs(sinc(Math.PI*b/unit));
+    return pack([['Visibilité',fmt(visibility(p.baseline))],['Premier brouillage',length(unit,'mm')]],
+      '|γ| = |sinc(π b w / (λ D))|','Source linéique incohérente de luminance uniforme, champ lointain et angles petits.',
+      {lines:[curve('Visibilité',samples(visibility,0,Math.max(4*unit,p.baseline)))],x:'Base (mm)',y:'Visibilité'});
+  }
+  if(key==='beats') {
+    const dnu=p.nu2-p.nu1,dk=p.k2-p.k1;
+    const end=3*1000/(Math.abs(dnu)||p.nu1);
+    if(end*Math.max(p.nu1,p.nu2)/1000>100) throw Error('Les fréquences sont trop proches pour représenter la porteuse et les battements ensemble.');
+    return pack([['Fréquence de battement',length(Math.abs(dnu),'THz')],['Vitesse de phase moyenne',length(tau*(p.nu1+p.nu2)/(p.k1+p.k2)*1e6,'m/s')],
+      ['Vitesse de groupe approchée',dk?length(tau*dnu/dk*1e6,'m/s'):'indéfinie']],
+      'vφ = ω/k ; vg ≈ Δω/Δk ; f_b = |ν₂ − ν₁|','Deux ondes sinusoïdales d’amplitudes égales. Δω/Δk approxime la dérivée pour des nombres d’onde voisins.',
+      {lines:[curve('Champ',samples(t=>Math.cos(tau*p.nu1*t*.001)+Math.cos(tau*p.nu2*t*.001),0,end,1001)),
+        {...curve('Enveloppe',samples(t=>2*Math.abs(Math.cos(Math.PI*dnu*t*.001)),0,end)),dashed:true}],x:'Temps (fs)',y:'Champ'});
+  }
+  if(key==='standing'||key==='em') {
+    const wave=key==='standing'?p.wavelength:p.lambda,em=key==='em',amp=em?p.E:2*Math.cos(radians(p.phase));
+    const profile=x=>amp*Math.sin(tau*x/wave);
+    return pack(em?[['Fréquence',length(c/(p.lambda*1e-9)/1e12,'THz')],['Amplitude B',length(p.E/c*1e9,'nT')]]:
+      [['Séparation des nœuds',fmt(wave/2)]],
+      em?'B = E/c ; E, B et k mutuellement perpendiculaires':'E(x,t) = 2 sin(kx) cos(ωt+φ)',
+      em?'Onde plane dans le vide. Courbe de E à t fixé, B possède le même profil suivant l’autre direction transverse.':'Deux ondes opposées de même fréquence et amplitude.',
+      {lines:[curve(em?'E':'Champ',samples(profile,0,3*wave))],x:em?'Position (nm)':'Position',y:em?'E (V/m)':'Champ'});
+  }
+  const pairs=pairList(p.lines,{nonnegative:true}).sort((a,b)=>a[0]-b[0]);
+  return pack([['Raies',String(pairs.length)]],'ν = c/λ₀','Raies monochromatiques. Leurs intensités sont relatives.',
+    {lines:[curve('Raies',pairs.flatMap(([l,I])=>[[l,0],[l,I],[l,0]]))],x:'λ₀ (nm)',y:'Intensité relative'});
+}
+function evaluateInterference(key,p) {
+  const L=p.lambda*1e-6;
+  if(key==='path') return pathResult(p,L);
+  if(key==='youngSymbolic') {
+    const {a,D,x}=p;
+    if([a,D,x].some(s=>!/^\p{L}[\p{L}\p{N}_′]*$/u.test(s))) throw Error('Saisis des noms de variables simples.');
+    return pack([['S₁M', '√('+D+'² + ('+x+' + '+a+'/2)²)'],['S₂M','√('+D+'² + ('+x+' − '+a+'/2)²)'],
+      ['Développement de √(1+u)','1 + u/2 + O(u²)'],['Différence des carrés transversaux','('+x+'−'+a+'/2)² − ('+x+'+'+a+'/2)² = −2'+a+x],
+      ['δ paraxiale (S₂M − S₁M)','−'+a+'·'+x+'/'+D],['Interfrange','λ₀·'+D+'/'+a]],
+      'δ = S₂M − S₁M','Sources en phase en air. S₁ est en −a/2, S₂ en +a/2. Les distances transversales sont petites devant la distance écran.',
+      {lines:[curve('S₁M',[[0,-.5],[3,.7]]),curve('S₂M',[[0,.5],[3,.7]]),curve('Écran',[[3,-1.1],[3,1.1]])],x:'Direction de propagation',y:'Coordonnée transverse'});
+  }
+  if(key==='young') {
+    const D=1000*p.D,d0=1000*p.sourceD,a=p.a,period=L*D/a;
+    const diff=(z,x)=>-2*a*x/(Math.hypot(z,x-a/2)+Math.hypot(z,x+a/2));
+    const offset=diff(d0,p.source),delta=offset+diff(D,p.x);
+    const range=Math.max(4*period,Math.min(Math.abs(p.x),30*period));
+    const intensity=x=>(Math.cos(Math.PI*(offset+diff(D,x))/L)*sinc(Math.PI*p.width*1e-3*x/(L*Math.hypot(D,x))))**2;
+    return pack([...phaseRows(delta,L),['δ paraxiale',length(-a*(p.x/D+p.source/d0),'mm')],['Interfrange paraxial',length(period,'mm')]],
+      'δ = (SS₂ − SS₁) + (S₂M − S₁M) ; i ≈ λ₀D/a',
+      'Air assimilé au vide. Écart de marche calculé par les distances exactes. Modulation des fentes identiques en régime de Fraunhofer.',
+      {lines:[curve('Éclairement',samples(intensity,-range,range,641))],x:'Position sur l’écran (mm)',y:'I/Imax'});
+  }
+  if(key==='slab') {
+    if(!Number.isInteger(p.passes)) throw Error('Utilise un nombre entier de traversées.');
+    return pack(phaseRows((p.n-p.n0)*p.e*p.passes,L),'δ = N (n − n₀)e','Incidence normale. Chaque traversée de la lame remplace une épaisseur e du milieu initial.');
+  }
+  if(key==='michelson') {
+    if(Math.abs(p.theta)>=90) throw Error('L’incidence doit avoir une valeur absolue inférieure à 90°.');
+    const d=e=>2*e*Math.cos(radians(p.theta));
+    const e=p.e+p.x*Math.tan(p.tilt*.001);
+    const delta=d(e),range=L*3/Math.max(.0000001,Math.abs(2*Math.cos(radians(p.theta))));
+    return pack([...phaseRows(delta,L),['Épaisseur locale',length(e,'mm')]],'δ ≈ 2(e + x tan α) cos i',
+      'Air, allers-retours inclus. Expression exacte en lame d’air plane. Terme local du coin valable pour un petit angle et en image des miroirs.',
+      {lines:[curve('Éclairement',samples(v=>Math.cos(Math.PI*d(e+v)/L)**2,-range,range))],x:'Chariotage relatif (mm)',y:'I/Imax'});
+  }
+  if(key==='lloyd') {
+    const D=p.D*1000;
+    const delta=4*p.x*p.h/(Math.hypot(D,p.x+p.h)+Math.hypot(D,p.x-p.h));
+    return pack(phaseRows(delta,L,180),'δ = √(D²+(x+h)²) − √(D²+(x−h)²) ; Δφᵣ = π',
+      'Source 1 directe ; trajet 2 réfléchi, représenté par la source image. Saut de phase π supposé à la réflexion.');
+  }
+  if(key==='airy') {
+    if(p.R>=1||Math.abs(p.theta)>=90) throw Error('R doit être inférieur à 1 et l’angle interne inférieur à 90° en valeur absolue.');
+    const delta=2*p.n*p.e*Math.cos(radians(p.theta)),F=4*p.R/(1-p.R)**2,transmission=order=>1/(1+F*Math.sin(Math.PI*order)**2);
+    return pack([...phaseRows(delta,L),['Coefficient d’Airy F',fmt(F)],['Transmission',fmt(transmission(delta/L))]],
+      'T = 1/(1 + F sin²(Δφ/2)) ; F = 4R/(1−R)²','Cavité symétrique sans absorption, angle interne à la cavité.',
+      {lines:[curve('Transmission',samples(transmission,-2,2,641))],x:'Ordre k',y:'T'});
+  }
+  if(key==='fresnel') {
+    let x=0,y=0;
+    const lines=pairList(p.phasors).map(([A,phi],i)=>{
+      if(A<0) throw Error('Les amplitudes doivent être positives ou nulles.');
+      const from=[x,y];x+=A*Math.cos(radians(phi));y+=A*Math.sin(radians(phi));
+      return {...curve('A'+(i+1),[from,[x,y]]),arrow:true};
+    });
+    let amplitude=Math.hypot(x,y);
+    if(amplitude<1e-12*Math.max(1,...lines.flatMap(line=>line.points.flat().map(Math.abs)))) amplitude=0;
+    if(amplitude) lines.push({...curve('Somme',[[0,0],[x,y]]),arrow:true,dashed:true});
+    return pack([['Amplitude résultante',fmt(amplitude)],['Phase résultante',amplitude?length(degrees(Math.atan2(y,x)),'°'):'indéfinie']],
+      'A exp(iφ) = Σ Aⱼ exp(iφⱼ)','Phaseurs de même fréquence. Mise à l’échelle identique sur les deux axes.',
+      {lines,equal:true,x:'Partie réelle',y:'Partie imaginaire'});
+  }
+  if(p.gamma>1) throw Error('Le module du degré de cohérence est compris entre 0 et 1.');
+  const intensity=a=>Math.max(0,p.I1+p.I2+2*p.gamma*Math.sqrt(p.I1*p.I2)*Math.cos(radians(a)));
+  return pack([['Éclairement',fmt(intensity(p.phase))],['Contraste',fmt(p.I1+p.I2?2*p.gamma*Math.sqrt(p.I1*p.I2)/(p.I1+p.I2):0)]],
+    'I = I₁ + I₂ + 2|γ|√(I₁I₂) cos(Δφ)','La phase de γ est comprise dans Δφ.',
+    {lines:[curve('Éclairement',samples(intensity,-360,360))],x:'Phase (°)',y:'Éclairement'});
+}
+function besselJ1(x) {
+  // Série entière suffisante pour les quatre premières zones autour du centre.
+  let term=x/2,sum=term;
+  for(let k=1;k<35;k++) {term*=-x*x/(4*k*(k+1));sum+=term;}
+  return sum;
+}
+function evaluateDiffraction(key,p) {
+  const L=p.lambda*1e-9;
+  if(key==='grating') {
+    const d=1e-3/p.density,sinI=Math.sin(radians(p.i));
+    if(!Number.isInteger(p.N)||p.N>200||Math.abs(p.i)>=90) throw Error('Utilise 1 à 200 traits, avec une incidence strictement entre −90° et 90°.');
+    const orders=[];
+    for(let m=-8;m<=8;m++) {
+      const s=sinI+m*L/d;
+      if(Math.abs(s)<=1) orders.push(['Ordre '+m,length(degrees(Math.asin(s)),'°')]);
+    }
+    const intensity=a=>{
+      const u=Math.PI*d/L*(Math.sin(radians(a))-sinI);
+      return Math.abs(Math.sin(u))<1e-9?1:(Math.sin(p.N*u)/(p.N*Math.sin(u)))**2;
+    };
+    return pack([['Pas du réseau',length(d*1e6,'µm')],...orders],
+      'd(sin θₘ − sin i)=mλ ; pouvoir de résolution idéal |m|N','Réseau par transmission, angles signés depuis la normale. Ordres jusqu’à ±8. Courbe normalisée échantillonnée.',
+      {lines:[curve('Réseau',samples(intensity,-85,85,1201))],x:'Angle (°)',y:'I/Imax'});
+  }
+  const a=p.a*1e-6,first=L*p.D/a,ratio=L/a;
+  if(key==='near') {
+    const F=a*a/(L*p.D);
+    if(F>60) throw Error('Le nombre de Fresnel dépasse la limite du quadrateur fixe de cette étude.');
+    const intensity=x=>{
+      let re=0,im=0;
+      for(let j=0;j<320;j++) {
+        const u=(j+.5)/320-.5,phase=Math.PI*(F*u*u-2*x/first*u);
+        re+=Math.cos(phase);im+=Math.sin(phase);
+      }
+      return (re*re+im*im)/(320*320);
+    };
+    return pack([['Nombre de Fresnel (largeur entière)',fmt(F)]],'U ∝ ∫ exp[iπ(x−u)²/(λD)] du','Intégrale scalaire paraxiale sur une fente uniformément éclairée, normalisée par l’amplitude géométrique de l’ouverture.',
+      {lines:[curve('Diffraction',samples(x=>intensity(x*.001),-5*first*1000,5*first*1000))],x:'Position écran (mm)',y:'Intensité relative'});
+  }
+  const factor=key==='circle'?1.21967:1;
+  const section=key==='rectangle'?sinc(Math.PI*p.b*1e-6*p.y*.001/(L*p.D))**2:1;
+  const profile=x=>{
+    const u=Math.PI*x*.001/first;
+    return section*(key==='circle'&&Math.abs(u)>1e-8?(2*besselJ1(u)/u)**2:sinc(u)**2);
+  };
+  return pack([['Largeur centrale paraxiale',length(2000*factor*first,'mm')],
+    ['Premier zéro angulaire',ratio*factor<1?length(degrees(Math.asin(ratio*factor)),'°'):'hors domaine propagatif']],
+    key==='circle'?'I/Imax = [2J₁(u)/u]² ; u ≈ π a r/(λD)':'I/Imax = sinc²(πa x/λD)'+(key==='rectangle'?' × sinc²(πb y/λD)':''),
+    'Fraunhofer et petits angles pour la coupe sur écran. u est adimensionné. Babinet donne la même diffraction loin du faisceau direct pour un obstacle complémentaire.',
+    {lines:[curve('Éclairement',samples(profile,-4*first*1000,4*first*1000,401))],x:'Position écran (mm)',y:'I/Imax'});
+}
+function evaluatePolarization(key,p) {
+  if(key==='malus') return pack([['Éclairement transmis',fmt(p.I*Math.cos(radians(p.theta))**2)]],
+    'I = I₀ cos² θ','Polarisation incidente rectiligne et analyseur idéal.',
+    {lines:[curve('Transmission',samples(a=>p.I*Math.cos(radians(a))**2,0,180))],x:'Angle (°)',y:'Éclairement'});
+  const ca=Math.cos(radians(p.alpha)),sa=Math.sin(radians(p.alpha)),r=radians(p.retard),angle=radians(p.analyzer);
+  const x=ca*Math.cos(angle),y=sa*Math.sin(angle);
+  const S3=2*ca*sa*Math.sin(r);
+  return pack([['Amplitude de Jones (base rapide, lente)',fmt(ca)+' ; '+fmt(sa)+' exp(i '+fmt(r)+')'],
+    ['Éclairement après l’analyseur',fmt((x+y*Math.cos(r))**2+(y*Math.sin(r))**2)],
+    ['Stokes S₁, S₂, S₃', [ca*ca-sa*sa,2*ca*sa*Math.cos(r),S3].map(fmt).join(' ; ')]],
+    'E′ = diag(1,e^{iδ}) E ; I = |E′·a|²','Lame idéale sans absorption. Convention du champ réel ℜ(E exp(−iωt)).',
+    {lines:[curve('Polarisation',samples(t=>t,0,tau).map(([t])=>[ca*Math.cos(t),sa*Math.cos(t-r)]))],
+      equal:true,x:'E rapide',y:'E lent'});
+}
+function evaluateStudy(value) {
+  const {key,params}=normalizeStudy(value),model=opticalStudies[key];
+  const p=Object.fromEntries(model.fields.map(([name,,,kind])=>[name,kind==='literal'?params[name]:
+    Number(params[name].replace(',','.').replace('−','-'))]));
+  switch(model.group) {
+    case 'Géométrie':return evaluateGeometry(key,p);
+    case 'Ondes et cohérence':return evaluateWaves(key,p);
+    case 'Interférences':return evaluateInterference(key,p);
+    case 'Diffraction':return evaluateDiffraction(key,p);
+    case 'Polarisation':return evaluatePolarization(key,p);
+    default:{
+      const xy=pairList(p.data).sort((a,b)=>a[0]-b[0]),sum=fn=>xy.reduce((s,d)=>s+fn(...d),0);
+      if(xy.length<2) throw Error('Indique au moins deux points.');
+      const X=sum(x=>x)/xy.length,Y=sum((x,y)=>y)/xy.length,variance=sum(x=>(x-X)**2);
+      if(!variance) throw Error('La régression nécessite des abscisses distinctes.');
+      const a=sum((x,y)=>(x-X)*(y-Y))/variance,b=Y-a*X;
+      const lines=[{...curve('Mesures',xy),markers:true},curve('Ajustement',xy.map(([x])=>[x,a*x+b]))];
+      return pack([['Pente',fmt(a)],['Ordonnée à l’origine',fmt(b)]],'y = ax + b','Moindres carrés ordinaires non pondérés.',{lines,x:'x',y:'y'});
+    }
+  }
+}
+function opticalStudyCsv(result) {
+  if(!result.lines?.length) return 'grandeur;valeur\n'+result.rows.map(row=>row.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(';')).join('\n');
+  return 'serie;x;y\n'+result.lines.flatMap(({label,points})=>points.map(([x,y])=>[label,x,y].join(';'))).join('\n');
+}
+
+function projectLensConstruction(lens,object) {
+  const scale=1, angle=(lens.turn*90+(lens.angle??0))*Math.PI/180;
+  const c=Math.cos(angle),s=Math.sin(angle),dx=object.x-lens.x,dy=object.y-lens.y;
+  const p=(dx*c+dy*s)*scale,axisY=-dx*s+dy*c;
+  if(Math.abs(axisY)>2||!p||typeof lens.optics?.focal!=='number') return null;
+  const f=lens.optics.focal,h=object.optics?.height??24;
+  if(typeof h!=='number') return null;
+  const {q,m,nature}=lensImage(f,p);
+  const end=Math.max(50,Math.min(1800,Math.abs(p)*1.4,Math.abs(p)+200));
+  const map=([x,y])=>[lens.x+(x*c+y*s)/scale,lens.y+(x*s-y*c)/scale];
+  const real=Number.isFinite(q)&&q>0&&q<1800,virtual=Number.isFinite(q)&&q<0&&q>-1800;
+  const rayEnd=real?Math.max(end,q*1.08):end;
+  const lines=[
+    curve('Rayon parallèle',[[p,h],[0,h],[rayEnd,h*(1-rayEnd/f)]]),
+    curve('Rayon central',[[p,h],[0,0],[rayEnd,rayEnd*h/p]])
+  ];
+  if(real||virtual) {
+    lines.push({...curve(nature,[[q,0],[q,h*m]]),arrow:true,dashed:virtual});
+    if(virtual) lines.push({...curve('Prolongements',[[0,h],[q,h*m],[0,0]]),dashed:true});
+  }
+  // Suppress unbounded display near the focal plane while retaining image-at-infinity in the calculator.
+  const drawable=lines.filter(line=>line.points.every(point=>point.every(v=>Number.isFinite(v)&&Math.abs(v)<4000)));
+  return {lines:drawable.map(line=>({...line,points:line.points.map(map)})),image:real||virtual?map([q,0]):null,nature,q,m};
+}
+
+function resolveOpticalStudy(value,nodes) {
+  if(!value.refs) return value;
+  const [lens,object]=value.refs.map(id=>nodes.find(node=>node.id===id));
+  if(!lens||!object) throw Error('La lentille ou l’objet AB associé a été supprimé.');
+  const construction=projectLensConstruction(lens,object);
+  if(!construction) throw Error('Aligne A sur l’axe de la lentille et renseigne une focale et une hauteur numériques.');
+  const a=(lens.turn*90+(lens.angle??0))*Math.PI/180;
+  const p=(object.x-lens.x)*Math.cos(a)+(object.y-lens.y)*Math.sin(a);
+  return {...value,params:{f:lens.optics.focal,p,h:object.optics?.height??24}};
+}
+
+const interactionType=key=>{
+  if(['converge','diverge','objective'].includes(key)) return 'lens';
+  if(key==='mirror') return 'mirror';
+  if(key==='planeInterface') return 'interface';
+  if(['screen','fringeScreen','opaque','ccd','detectorLight','photodiode'].includes(key)) return 'stop';
+  return null;
+};
+const unit=([x,y])=>{const d=Math.hypot(x,y);return [x/d,y/d];};
+const dot=([x,y],[a,b])=>x*a+y*b;
+const localAxis=node=>{
+  const a=(node.turn*90+(node.angle??0))*Math.PI/180;
+  return [Math.cos(a),Math.sin(a)];
+};
+function candidateSurface(point,direction,node) {
+  const type=interactionType(node.key);
+  if(!type||type==='lens'&&typeof node.optics?.focal!=='number'||type==='interface'&&
+    [node.optics?.n1,node.optics?.n2].some(n=>typeof n!=='number')) return null;
+  const normal=localAxis(node),axis=[-normal[1],normal[0]],product=dot(direction,normal);
+  if(Math.abs(product)<1e-8) return null;
+  const t=dot([node.x-point[0],node.y-point[1]],normal)/product;
+  if(t<=1e-5) return null;
+  const hit=point.map((v,i)=>v+t*direction[i]),height=dot([hit[0]-node.x,hit[1]-node.y],axis);
+  const half=Math.min(300,(typeof node.optics?.diameter==='number'?node.optics.diameter/2:28)*(node.paint?.scale??1));
+  return Math.abs(height)<=half?{node,type,normal,axis,product,t,hit,height}:null;
+}
+
+function traceOpticalRay({start,end,nodes,index=1,maxLength=1200}) {
+  if(Math.hypot(end[0]-start[0],end[1]-start[1])<1e-8) return {segments:[],opticalLength:0};
+  let point=start,direction=unit([end[0]-start[0],end[1]-start[1]]),n=index,left=maxLength,opticalLength=0;
+  let previous=null,termination='Limite de tracé';
+  const segments=[];
+  for(let i=0;i<20&&left>1e-5;i++) {
+    let candidate=null;
+    for(const node of nodes) {
+      if(node.id===previous) continue;
+      const next=candidateSurface(point,direction,node);
+      if(next&&next.t<=left&&(!candidate||next.t<candidate.t)) candidate=next;
+    }
+    const distance=candidate?.t??left,to=candidate?.hit??point.map((v,j)=>v+distance*direction[j]);
+    if(i===0&&candidate?.type==='interface') n=candidate.node.optics[candidate.product>0?'n1':'n2'];
+    opticalLength+=n*distance;
+    segments.push({from:point,to,index:n,length:distance,component:candidate?.node.id??null});
+    if(!candidate) break;
+    const {node,type,axis,normal,product,height}=candidate;
+    if(type==='stop') {termination='Rayon arrêté par '+(node.label||node.key);break;}
+    if(type==='lens') {
+      const along=dot(direction,axis)/Math.abs(product)-height/node.optics.focal;
+      direction=unit(normal.map((v,j)=>Math.sign(product)*v+along*axis[j]));
+    } else if(type==='mirror') direction=direction.map((v,j)=>v-2*product*normal[j]);
+    else {
+      const indices=node.optics,a=indices[product>0?'n1':'n2'],b=indices[product>0?'n2':'n1'];
+      const s=a/b*dot(direction,axis);
+      if(Math.abs(s)>1) direction=direction.map((v,j)=>v-2*product*normal[j]);
+      else {
+        direction=normal.map((v,j)=>Math.sign(product)*Math.sqrt(1-s*s)*v+s*axis[j]);
+        n=b;
+      }
+    }
+    previous=node.id;point=to;left-=distance;
+  }
+  return {segments,opticalLength,termination};
+}
+
+function opticalFormulaCodes(key) {
+  switch(key) {
+    case 'lens':return ['\\frac{1}{\\overline{OA^{\\prime}}}-\\frac{1}{\\overline{OA}}=\\frac{1}{f^{\\prime}}',
+      '{1 over {overline {OA prime}}} - {1 over {overline {OA}}} = {1 over {f prime}}'];
+    case 'snell':return ['n_1\\sin i=n_2\\sin r','n_1 sin i = n_2 sin r'];
+    case 'slabRay':return ['d=e\\frac{\\sin(i-r)}{\\cos r}','d=e {sin (i-r) over {cos r}}'];
+    case 'young':case 'youngSymbolic':return ['\\delta\\simeq -\\frac{ax}{D},\\quad i=\\frac{\\lambda_0D}{a}',
+      '%delta simeq -{{a x} over D} newline i={{{%lambda}_0 D} over a}'];
+    case 'path':return ['L=\\sum_{j} n_j\\ell_j,\\quad \\delta=L_2-L_1','L=sum from {j} {n_j "ℓ"_j} newline %delta = L_2 - L_1'];
+    case 'slab':return ['\\delta=N(n-n_0)e','%delta = N (n-n_0) e'];
+    case 'michelson':return ['\\delta\\simeq 2(e+x\\tan\\alpha)\\cos i','%delta simeq 2 (e + x tan %alpha) cos i'];
+    case 'slit':return ['\\Delta x\\simeq \\frac{2D\\lambda_0}{a}','%DELTA x simeq {{2 D {%lambda}_0} over a}'];
+    case 'fresnel':return ['A\\mathrm{e}^{\\mathrm{i}\\phi}=\\sum_j A_j\\mathrm{e}^{\\mathrm{i}\\phi_j}',
+      'A e^{i %phi} = sum from {j} {A_j e^{i {%phi}_j}}'];
+    case 'malus':return ['I=I_0\\cos^2\\theta','I=I_0 cos^2 %theta'];
+    default:return null;
+  }
+}
+
+return {opticalStudies, studyDefaults, normalizeStudy, lensImage, snellRefraction, evaluateStudy, opticalStudyCsv, projectLensConstruction, resolveOpticalStudy, traceOpticalRay, opticalFormulaCodes};
+})();
+modules.opticsview = (() => {
+const {evaluateStudy,opticalStudies} = modules.optics;
+
+const colors=['#1558a1','#b13d31','#146956','#6748a2','#9a590d','#495b70'];
+const fmt=x=>Number(x.toPrecision(4)).toString().replace('.',',');
+const studyBox=[360,236];
+
+const studyCache=new Map();
+function cachedStudy(study) {
+  const fingerprint=JSON.stringify(study);
+  if(studyCache.has(fingerprint)) return studyCache.get(fingerprint);
+  const result=evaluateStudy(study);
+  if(studyCache.size>=24) studyCache.delete(studyCache.keys().next().value);
+  studyCache.set(fingerprint,result);
+  return result;
+}
+function drawArrow(group,svg,points,stroke,width) {
+  const [x,y]=points.at(-1),[x0,y0]=points.at(-2),d=Math.hypot(x-x0,y-y0);
+  if(d<1e-8) return;
+  const dx=(x-x0)/d,dy=(y-y0)/d,a=6*width,b=3*width;
+  group.append(svg('polyline',{points:[[x-a*dx-b*dy,y-a*dy+b*dx],[x,y],[x-a*dx+b*dy,y-a*dy-b*dx]].map(p=>p.join(',')).join(' '),
+    stroke,fill:'none','stroke-width':width}));
+}
+function paintOpticLines(group,svg,lines,map,mono,width=1) {
+  for(const [i,line] of lines.entries()) {
+    if(line.points.length<2) continue;
+    const points=line.points.map(map),stroke=mono?'#151515':colors[i%colors.length];
+    if(points.some(p=>p.some(v=>!Number.isFinite(v)))) continue;
+    if(line.markers) {
+      for(const [cx,cy] of points) group.append(svg('circle',{cx,cy,r:2.5*width,fill:stroke}));
+      continue;
+    }
+    const attrs={points:points.map(p=>p.map(x=>Math.round(x*100)/100).join(',')).join(' '),fill:'none',stroke,
+      'stroke-width':(line.label==='Somme'?1.5:1)*width,'stroke-linecap':'round','stroke-linejoin':'round'};
+    if(line.dashed||mono&&i%3===1) attrs['stroke-dasharray']=(3*width)+' '+(3*width);
+    group.append(svg('polyline',attrs));
+    if(line.arrow) drawArrow(group,svg,points,stroke,width);
+  }
+}
+function graphBox(result,group,svg,mono) {
+  const left=48,top=44,w=286,h=123;
+  let xmin=Infinity,ymin=Infinity,xmax=-Infinity,ymax=-Infinity;
+  for(const {points} of result.lines) for(const [x,y] of points) {
+    xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+  }
+  if(![xmin,xmax,ymin,ymax].every(Number.isFinite)) return;
+  const px=(xmax-xmin||1)*.025,py=(ymax-ymin||1)*.065;
+  xmin-=px;xmax+=px;ymin-=py;ymax+=py;
+  let sx=w/(xmax-xmin),sy=h/(ymax-ymin);
+  if(result.equal) sx=sy=Math.min(sx,sy);
+  const coord=([x,y])=>[left+w/2+(x-(xmin+xmax)/2)*sx,top+h/2-(y-(ymin+ymax)/2)*sy];
+  const guides=mono?'#b8b8b8':'#d7e3ed',text=(x,y,label,extra={})=>
+    svg('text',{x,y,fill:'#243348','font-size':9,'font-family':'sans-serif',...extra},label);
+  for(let i=0;i<5;i++) {
+    const f=i/4,X=xmin+(xmax-xmin)*f,Y=ymin+(ymax-ymin)*f;
+    const [x]=coord([X,0]),[,y]=coord([0,Y]);
+    group.append(svg('line',{x1:x,x2:x,y1:top,y2:top+h,stroke:guides}),
+      svg('line',{x1:left,x2:left+w,y1:y,y2:y,stroke:guides}),text(x,top+h+12,fmt(X),{'text-anchor':'middle'}),
+      text(42,y+3,fmt(Y),{'text-anchor':'end'}));
+  }
+  if(ymin<=0&&ymax>=0) {
+    const [,y]=coord([0,0]);group.append(svg('line',{x1:left,x2:left+w,y1:y,y2:y,stroke:'#77869a'}));
+  }
+  if(xmin<=0&&xmax>=0) {
+    const [x]=coord([0,0]);group.append(svg('line',{x1:x,x2:x,y1:top,y2:top+h,stroke:'#77869a'}));
+  }
+  group.append(text(left+w,top+h+25,result.x,{'text-anchor':'end'}),text(left,36,result.y));
+  paintOpticLines(group,svg,result.lines,coord,mono,1.35);
+  const entries=result.lines.slice(0,8);
+  for(const [i,line] of entries.entries()) {
+    const x=17+(i%4)*85,y=207+Math.floor(i/4)*13;
+    group.append(svg('line',{x1:x,x2:x+10,y1:y-3,y2:y-3,stroke:mono?'#151515':colors[i%colors.length],'stroke-width':2,
+      ...((line.dashed||mono&&i%3===1)?{'stroke-dasharray':'3 2'}:{})}),text(x+13,y,line.label,{'font-size':7.4}));
+  }
+}
+function studySvg(svg,node,{p,st,angle,mono,thumbnail=false}) {
+  const group=svg('g');
+  const label=opticalStudies[node.study?.key]?.title??'Étude d’optique';
+  if(thumbnail) {
+    group.append(svg('polyline',{points:'-26,-20 -26,22 26,22',stroke:'#27394a',fill:'none','stroke-width':2}),
+      svg('polyline',{points:'-22,13 -14,10 -7,-13 0,11 6,16 12,-3 19,11 25,8',stroke:'#196498',fill:'none','stroke-width':2}));
+    return group;
+  }
+  const [w,h]=studyBox,[x,y]=p(node.x,node.y);
+  group.append(svg('rect',{x:0,y:0,width:w,height:h,rx:4,fill:'#fff',stroke:'#8c9fb4','stroke-width':1}),
+    svg('text',{x:17,y:22,fill:'#182c42','font-family':'sans-serif','font-size':13,'font-weight':700},label));
+  try {
+    if(node.studyError) throw Error(node.studyError);
+    const result=cachedStudy(node.study);
+    if(result.lines?.length) graphBox(result,group,svg,mono);
+    else {
+      result.rows.slice(0,9).forEach(([name,value],i)=>{
+        group.append(svg('text',{x:17,y:48+i*17,fill:'#243348','font-size':9.2,'font-family':'sans-serif'},(name+' : '+value).slice(0,83)));
+      });
+      group.append(svg('text',{x:17,y:216,fill:'#26384d','font-size':9,'font-family':'sans-serif'},result.formula.slice(0,82)));
+    }
+  } catch(e) {
+    group.append(svg('text',{x:17,y:49,fill:'#a43434','font-size':10,'font-family':'sans-serif'},e.message.slice(0,68)));
+    if(e.message.length>68) group.append(svg('text',{x:17,y:64,fill:'#a43434','font-size':10,'font-family':'sans-serif'},e.message.slice(68)));
+  }
+  if(angle) {
+    group.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+') scale('+st+') translate('+(-w/2)+' '+(-h/2)+')');
+    const r=angle*Math.PI/180,wx=(Math.abs(Math.cos(r))*w+Math.abs(Math.sin(r))*h)*st,
+      hy=(Math.abs(Math.sin(r))*w+Math.abs(Math.cos(r))*h)*st;
+    group.setAttribute('data-rotation-frame',[x-wx/2-2,y-hy/2-2,wx+4,hy+4].join(' '));
+  } else {
+    const translate=(v,isX)=>Number(v)*st+(isX?x-w*st/2:y-h*st/2);
+    for(const element of group.children) {
+      for(const key of ['x','x1','x2','cx','y','y1','y2','cy','width','height','r','rx','font-size','stroke-width']) {
+        const val=element.getAttribute(key);
+        if(val===null) continue;
+        element.setAttribute(key,/^(?:x|y|cx|cy)/.test(key)?translate(val,key.includes('x')):Number(val)*st);
+      }
+      const points=element.getAttribute('points');
+      if(points) element.setAttribute('points',points.split(' ').map(str=>{
+        const [u,v]=str.split(',');return translate(u,true)+','+translate(v,false);
+      }).join(' '));
+    }
+  }
+  return group;
+}
+
+return {studyBox, paintOpticLines, studySvg};
+})();
 modules.periodic = (() => {
 // Physical reference data: https://en.wikipedia.org/wiki/List_of_chemical_elements
 // French names: https://fr.wikipedia.org/wiki/Liste_des_éléments_chimiques
@@ -1111,6 +1918,8 @@ function migrationFromPhoto(start,front,points,distance=null) {
 return {validateLanePlate, parseLanePlate, plateRows, chromatogram, migrationFromPhoto};
 })();
 modules.mounts = (() => {
+const {normalizeStudy,projectLensConstruction,traceOpticalRay} = modules.optics;
+const {cleanOpticVector,cleanOpticProvenance,opticVectors} = modules.opticassets;
 const mountGrid=12;
 
 const line=(...points)=>({type:'line',points});
@@ -1227,10 +2036,14 @@ add('pulley',2,'Poulie',[[-24,36,'support'],[24,36,'support'],[0,-36,'support']]
 add('pendulum',2,'Pendule simple',[[0,-36,'support']],[line(-15,-24,15,-24),line(0,-36,0,-24,17,14),ellipse(20,20,8)]);
 add('incline',2,'Plan incliné',[[0,24,'support']],[polygon(-30,20,30,20,30,-21),line(-15,20,-7,26),line(0,20,8,26),line(15,20,23,26)]);
 add('gear',2,'Engrenage',axial('support'),[ellipse(0,0,19),ellipse(0,0,6),...Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return line(19*Math.cos(a),19*Math.sin(a),24*Math.cos(a),24*Math.sin(a));})]);
-const optical=(key,name,glyph,label='')=>add(key,3,name,axial('optical'),glyph,label);
-optical('converge','Lentille convergente',[line(0,-28,0,28),line(-5,-21,0,-28,5,-21),line(-5,21,0,28,5,21)],'L');
-optical('diverge','Lentille divergente',[line(0,-28,0,28),line(-5,-28,0,-21,5,-28),line(-5,28,0,21,5,28)],'L');
-optical('mirror','Miroir plan',[line(0,-25,0,25),...[-19,-10,-1,8,17].map(y=>line(0,y,8,y-6))]);
+const optical=(key,name,glyph,label='',ports=axial('optical'))=>add(key,3,name,ports,glyph,label);
+const lensPorts=[...axial('optical'),[0,0,'optical'],[0,-28,'optical'],[0,28,'optical'],[-48,0,'optical'],[48,0,'optical']];
+const focalLenses=['converge','diverge','objective','thickConverge','thickDiverge','planoConvex','planoConcave','meniscusPlus','meniscusMinus','cylinderLens','customLens'];
+const lensBody=(left,right)=>polygon(0,-29,left[0],-16,left[1],0,left[0],16,0,29,right[0],16,right[1],0,right[0],-16);
+
+optical('converge','Lentille convergente',[line(0,-28,0,28),line(-5,-21,0,-28,5,-21),line(-5,21,0,28,5,21)],'L',lensPorts);
+optical('diverge','Lentille divergente',[line(0,-28,0,28),line(-5,-28,0,-21,5,-28),line(-5,28,0,21,5,28)],'L',lensPorts);
+optical('mirror','Miroir plan',[line(0,-25,0,25),...[-19,-10,-1,8,17].map(y=>line(0,y,8,y-6))],'',[...axial('optical'),[0,0,'optical']]);
 optical('concave','Miroir concave',[line(8,-27,1,-18,-3,-9,-4,0,-3,9,1,18,8,27),line(1,-16,11,-20),line(-3,0,7,-4),line(1,16,11,12)]);
 optical('screen','Écran',[line(0,-25,0,25),line(5,-25,5,25),line(6,-18,12,-22),line(6,-7,12,-11),line(6,4,12,0)]);
 optical('slit','Fente',[line(0,-26,0,-5),line(0,5,0,26),line(5,-26,5,-5),line(5,5,5,26)]);
@@ -1238,11 +2051,49 @@ optical('doubleSlit','Fentes de Young',[line(0,-26,0,-10),line(0,-6,0,6),line(0,
 optical('grating','Réseau de diffraction',[line(0,-25,0,25),...[-20,-12,-4,4,12,20].map(y=>line(-5,y,5,y))],'N');
 optical('prism','Prisme',[polygon(-20,17,20,17,0,-22)]);
 optical('polarizer','Polariseur',[ellipse(0,0,17,23),line(-12,11,11,-11),line(-12,1,3,-14),line(-1,15,13,1)],'P');
+for(const [key,name,shape] of [
+  ['thickConverge','Lentille biconvexe',lensBody([-9,-13],[9,13])],
+  ['thickDiverge','Lentille biconcave',polygon(-12,-27,-6,-12,-4,0,-6,12,-12,27,12,27,6,12,4,0,6,-12,12,-27)],
+  ['planoConvex','Lentille plan-convexe',lensBody([0,0],[12,16])],
+  ['planoConcave','Lentille plan-concave',polygon(-8,-28,13,-28,6,-16,3,0,6,16,13,28,-8,28)],
+  ['meniscusPlus','Ménisque convergent',polygon(-4,-28,-11,-16,-15,0,-11,16,-4,28,5,28,0,16,-2,0,0,-16,5,-28)],
+  ['meniscusMinus','Ménisque divergent',polygon(-9,-28,-13,-16,-15,0,-13,16,-9,28,6,28,-4,16,-10,0,-4,-16,6,-28)],
+  ['cylinderLens','Lentille cylindrique',polygon(-10,-27,8,-27,15,-18,15,20,7,27,-10,27)],
+  ['customLens','Lentille personnalisable',lensBody([-6,-10],[6,10])]
+]) optical(key,name,[shape],'L',lensPorts);
+optical('convexMirror','Miroir convexe',[line(-9,-27,-2,-18,3,-9,4,0,3,9,-2,18,-9,27),line(3,0,11,-4),line(-2,-16,7,-20),line(-2,16,7,12)]);
+optical('parabolicMirror','Miroir parabolique',[line(14,-28,7,-21,1,-14,-3,-7,-4,0,-3,7,1,14,7,21,14,28),line(-4,0,8,-6)]);
+optical('planeInterface','Dioptre plan',[line(0,-28,0,28),line(-15,0,15,0)],'n₁ | n₂');
+optical('sphereInterface','Dioptre sphérique',[line(12,-28,6,-22,0,-12,-3,0,0,12,6,22,12,28)],'n₁ | n₂');
+optical('plate','Lame à faces parallèles',[box(-7,-27,14,54)]);
+optical('medium','Milieu transparent',[box(-24,-21,48,42)],'n');
+optical('opaque','Obstacle opaque',[box(-6,-27,12,54),line(-6,13,6,3),line(-6,1,6,-9),line(-6,-11,6,-21)]);
+optical('opticFilter','Filtre optique',[box(-5,-27,10,54),line(-5,17,5,8),line(-5,5,5,-4),line(-5,-7,5,-16)],'Filtre');
+optical('apertureRound','Ouverture circulaire',[ellipse(0,0,18,24),ellipse(0,0,6,9)]);
+optical('apertureRect','Ouverture rectangulaire',[box(-16,-23,32,46),box(-5,-10,10,20)]);
+optical('pointLight','Source ponctuelle',[ellipse(0,0,5),line(8,0,19,0),line(7,-7,14,-14),line(7,7,14,14)],'S');
+optical('extendedLight','Source étendue',[line(0,-20,0,20),line(3,-15,22,-15),line(3,0,22,0),line(3,15,22,15)],'S');
+optical('spectralLamp','Lampe spectrale',[ellipse(0,0,15),line(-5,15,-5,23,5,23,5,15),line(-9,0,9,0)],'Lampe');
+optical('collimator','Collimateur',[box(-24,-12,48,24),line(12,-12,12,12),line(-16,-7,-16,7)],'Col.');
+optical('wavePlate','Lame retardatrice',[box(-7,-26,14,52),line(-15,13,12,-13),line(12,-13,12,-6),line(12,-13,5,-13)],'Δφ');
+optical('analyzer','Analyseur',[ellipse(0,0,16,23),line(-13,-12,13,12)],'A');
+optical('jonesPrism','Prisme de Wollaston',[box(-17,-18,34,36),line(-17,18,17,-18)]);
+optical('interferometer','Interféromètre',[box(-24,-20,48,40),line(-24,0,0,0,0,-20),line(-10,10,10,-10)],'IF');
+optical('microscope','Microscope',[line(-20,25,22,25),line(13,25,13,1,1,-7),line(-8,8,8,8),polygon(-12,-17,-3,-23,11,-7,3,0)],'Mic.');
+optical('telescope','Lunette / télescope',[polygon(-23,-14,23,-8,23,8,-23,14),line(-17,-13,-17,13),line(16,-9,16,9)],'Lun.');
+optical('ccd','Caméra CCD',[box(-18,-16,36,32),box(-9,-8,18,16),line(-3,-8,-3,8),line(3,-8,3,8),line(-9,0,9,0)],'CCD');
+optical('photodiode','Photodiode',[line(-21,-10,-11,-2),line(-20,0,-11,7),polygon(-4,-10,-4,10,11,0),line(11,-12,11,12)],'PD');
+optical('opticStudy','Étude / graphique optique',[],'',[]);
+optical('opticImported','Symbole SVG importé',[box(-20,-20,40,40)],'',[[0,0,'optical'],[-24,0,'optical'],[24,0,'optical']]);
 add('opticalRayPoint',3,'Point de rayon lumineux',[[0,0,'optical']],[]);
 add('opticalAxisPoint',3,'Extrémité de l’axe optique',[[0,0,'opticalAxis']],[]);
 const opticalProperties={
-  converge:['focal'],diverge:['focal'],objective:['focal'],concave:['radius'],
-  laser:['wavelength'],slit:['width'],doubleSlit:['width','spacing'],grating:['density'],prism:['index','angle']
+  ...Object.fromEntries(focalLenses.map(key=>[key,['focal','diameter','thickness','index','r1','r2']])),
+  mirror:['reflectivity'],concave:['radius','reflectivity'],convexMirror:['radius','reflectivity'],parabolicMirror:['focal','reflectivity'],
+  laser:['wavelength','power','divergence','bandwidth'],pointLight:['wavelength','power','bandwidth'],extendedLight:['wavelength','diameter','bandwidth'],
+  spectralLamp:['wavelength','bandwidth'],rayObject:['height'],slit:['width'],doubleSlit:['width','spacing'],grating:['density'],prism:['index','angle'],
+  opticImported:['index','diameter','thickness'],medium:['index'],plate:['index','thickness'],planeInterface:['n1','n2'],sphereInterface:['n1','n2','radius'],apertureRound:['width'],apertureRect:['width'],
+  polarizer:['direction'],analyzer:['direction'],wavePlate:['direction','retardance'],beam:['reflectivity']
 };
 const opticalFields={
   focal:['Focale f′ (mm)',v=>v!==0],
@@ -1251,7 +2102,13 @@ const opticalFields={
   width:['Largeur de fente (µm)',v=>v>0],
   spacing:['Séparation des fentes (µm)',v=>v>0],
   density:['Densité (traits/mm)',v=>v>0],
-  index:['Indice de réfraction',v=>v>=1],
+  index:['Indice de réfraction',v=>v>0],
+  n1:['Indice du premier milieu',v=>v>0],n2:['Indice du second milieu',v=>v>0],
+  diameter:['Diamètre (mm)',v=>v>0],thickness:['Épaisseur (mm)',v=>v>0],
+  r1:['Rayon algébrique R₁ (mm)',v=>v!==0],r2:['Rayon algébrique R₂ (mm)',v=>v!==0],
+  height:['Hauteur AB (mm)',v=>v!==0&&Math.abs(v)<=300],reflectivity:['Réflectivité (0 à 1)',v=>v>=0&&v<=1],
+  power:['Puissance (mW)',v=>v>=0],divergence:['Divergence (mrad)',v=>v>=0],bandwidth:['Largeur spectrale (nm)',v=>v>=0],
+  direction:['Orientation de l’axe (°)',()=>true],retardance:['Retard de phase (°)',()=>true],
   angle:['Angle au sommet (°)',v=>v>0&&v<180]
 };
 const formatOptical=value=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4,useGrouping:false}).format(value);
@@ -1262,11 +2119,12 @@ function updateOpticalProperty(node,field,value) {
     if(!opticalProperties[node.key]?.includes(field)||!validOptical(field,value)) throw Error('Valeur optique hors limites.');
     values[field]=value;
   }
-  const key=field==='focal'&&value!=null&&['converge','diverge'].includes(node.key)?(value>0?'converge':'diverge'):node.key;
+  const key=field==='focal'&&typeof value==='number'&&['converge','diverge'].includes(node.key)?(value>0?'converge':'diverge'):node.key;
   return {key,optics:values};
 }
 function validOptical(field,value) {
-  return typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<1e7&&opticalFields[field]?.[1](value);
+  return typeof value==='string'?/^[\p{L}][\p{L}\p{N}_′′'′+ −\-/^()]{0,30}$/u.test(value):
+    typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<1e7&&opticalFields[field]?.[1](value);
 }
 optical('fiber','Fibre optique',[line(-36,-5,-14,-5,4,5,36,5),line(-36,5,-14,5,4,15,36,15)]);
 add('laser',3,'Laser',[[36,0,'optical']],[box(-25,-11,42,22),line(17,0,31,0,26,-4),line(31,0,26,4)],'LASER');
@@ -1318,6 +2176,10 @@ add('condenser',5,'Réfrigérant',[...vertical('tube'),[36,-12,'tube'],[36,12,'t
 add('retort',5,'Ballon à distiller',[[0,-36,'tube'],[36,-12,'tube']],[ellipse(0,5,21),line(-6,-15,-6,-30,6,-30,6,-15),line(0,-36,0,-30),line(6,-12,36,-12)]);
 add('probe',6,'Point de mesure',[],[ellipse(0,0,7),line(-11,0,11,0),line(0,-11,0,11)],'A');
 
+const opticConnectionStyles={
+  ray:'Rayon lumineux',virtual:'Prolongement virtuel',segment:'Segment',arrow:'Flèche',doubleArrow:'Double flèche',
+  curve:'Courbe',arc:'Arc schématique',construction:'Ligne de construction',dimension:'Cotation'
+};
 const mountKinds={electric:'Électrique',tube:'Fluide',optical:'Optique',opticalAxis:'Axe optique',support:'Support',thermal:'Thermique',signal:'Signal',
   liquid:'Liquide',vapor:'Vapeur',coolant:'Eau de refroidissement',gas:'Gaz',vacuum:'Vide',joint:'Raccord de verrerie',probe:'Sonde',sample:'Échantillon',sound:'Onde acoustique',field:'Champ / induction'};
 const chemistryFamilies=['Verrerie et contenants','Séparation et synthèse','Préparation et chauffage','Mesure et électrochimie','Analyse instrumentale','Équipement et sécurité','Annotations'];
@@ -1350,8 +2212,19 @@ function validateMount(data) {
       typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
     assert(n.optics==null||typeof n.optics==='object'&&!Array.isArray(n.optics)&&Object.entries(n.optics).every(([field,value])=>
       opticalProperties[n.key]?.includes(field)&&validOptical(field,value)));
+    const study=n.study===undefined?null:normalizeStudy(n.study);
+    assert(study===null||n.key==='opticStudy');
+    const vector=n.vector===undefined?null:cleanOpticVector(n.vector);
+    const provenance=n.provenance===undefined?null:cleanOpticProvenance(n.provenance);
+    assert(!vector||opticVectors[n.key]||n.key==='opticImported'&&provenance);
+    assert(!provenance||n.key==='opticImported'&&vector);
+    const paint=n.paint;
+    assert(paint===undefined||opticalProperties[n.key]&&paint&&
+      /^[#][0-9a-f]{6}$/i.test(paint.color)&&Number.isFinite(paint.opacity)&&paint.opacity>=.05&&paint.opacity<=1&&
+      Number.isFinite(paint.scale)&&paint.scale>=.25&&paint.scale<=4&&Number.isFinite(paint.weight)&&paint.weight>=.4&&paint.weight<=5);
     const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.angle?{angle:n.angle}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
+      ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
       ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text})=>({x,y,side,text}))}:{}),...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
@@ -1375,8 +2248,10 @@ function validateMount(data) {
     assert(bends===undefined||!l.rigid&&p.kind==='electric'&&
       Array.isArray(bends)&&bends.length<=48&&bends.every(v=>Array.isArray(v)&&v.length===2&&v.every(bounded)));
     assert(l.ray==null||l.ray===true&&p.kind==='optical');
+    assert(l.opticStyle==null||p.kind==='optical'&&Object.hasOwn(opticConnectionStyles,l.opticStyle));
+    assert(l.simulated==null||p.kind==='optical'&&l.simulated===true);
     edges.add(key);
-    return {id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
+    return {id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
   });
   return {...blankMount(domain),nodes,links,...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
     ...(data.subject?{subject:data.subject}:{})};
@@ -1401,7 +2276,12 @@ function mountOrientation(degrees) {
 const orthogonalDirection=({dx,dy})=>Math.abs(dx)<1e-10&&Math.abs(dy)<1e-10?[0,0]:
   Math.abs(dx)+1e-10>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];
 function mountPort(n,index) {
-  const [x,y,nominal,direction]=mountSymbols.get(n.key).ports[index];
+  let [x,y,nominal,direction]=mountSymbols.get(n.key).ports[index];
+  if(focalLenses.includes(n.key)&&index>=5) {
+    const focal=n.optics?.focal;
+    if(typeof focal==='number') x=(index===5?-1:1)*focal;
+    if(focal===undefined) x=0;
+  } else if(n.paint) {x*=n.paint.scale;y*=n.paint.scale;}
   const kind=n.portType??nominal;
   const [a,b]=rotateCoordinates(x,y,mountAngle(n));
   const horizontal=direction==='horizontal'||(direction!=='vertical'&&Math.abs(x)>=Math.abs(y));
@@ -1554,13 +2434,16 @@ function routeMount(a,b,obstacles=[]) {
 function mountExtent(n) {
   const {glyph}=mountSymbols.get(n.key);
   if(['junction','corner'].includes(n.key)) return [4,4];
-  let w=16,h=10;
+  let w=n.key==='opticStudy'?180:16,h=n.key==='opticStudy'?118:10;
+  for(const stroke of n.vector??[]) for(const [x,y] of stroke) {w=Math.max(w,Math.abs(x));h=Math.max(h,Math.abs(y));}
+  if(n.key==='rayObject'&&typeof n.optics?.height==='number') h=Math.abs(n.optics.height);
   for(const shape of glyph) {
     if(shape.points) for(let i=0;i<shape.points.length;i+=2) {
       w=Math.max(w,Math.abs(shape.points[i]));h=Math.max(h,Math.abs(shape.points[i+1]));
     }
     else if(shape.type==='ellipse') {w=Math.max(w,Math.abs(shape.x)+shape.rx);h=Math.max(h,Math.abs(shape.y)+shape.ry);}
   }
+  w*=n.paint?.scale??1;h*=n.paint?.scale??1;
   const [c,s]=rotateCoordinates(1,0,mountAngle(n));
   return [Math.abs(c)*w+Math.abs(s)*h,Math.abs(s)*w+Math.abs(c)*h];
 }
@@ -1630,9 +2513,22 @@ function mountBounds(data) {
     for(const [a,b] of [tip,...leader]) include(a,b);
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
-  for(const l of data.links) for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}
+  for(const node of data.nodes) if(node.study?.refs?.every(id=>known.has(id))) {
+    const construction=projectLensConstruction(...node.study.refs.map(id=>known.get(id)));
+    for(const line of construction?.lines??[]) for(const [a,b] of line.points) {include(a-12,b-12);include(a+12,b+12);}
+  }
+  for(const l of data.links) {
+    for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}
+    if(l.simulated) for(const segment of traceMountLink(l,data,known).segments) {
+      const [a,b]=segment.to;include(a-8,b-8);include(a+8,b+8);
+    }
+  }
   const extension=data.numbered?18:0;
   return {x:x-extension,y:y-extension,w:x2-x+2*extension,h:y2-y+2*extension};
+}
+function traceMountLink(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
+  const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
+  return traceOpticalRay({start:[a.x,a.y],end:[b.x,b.y],nodes:data.nodes.filter(node=>node.id!==link.a.id)});
 }
 function mountLinkPath(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
   const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
@@ -1689,17 +2585,15 @@ function splitElectricWire(data,linkId,at,makeId) {
 }
 
 function mountLabelText(node) {
-  const {focal,radius,wavelength,width,spacing,density,index,angle}=node.optics??{};
+  const show=(key,prefix,unit='')=>{
+    const value=node.optics?.[key];
+    return value==null?'':prefix+(typeof value==='number'?formatOptical(value)+unit:value);
+  };
+  const focal=node.optics?.focal;
   const props=[
-    focal==null?'':'f′ = '+formatOptical(focal)+' mm',
-    focal==null?'':'C = '+formatOptical(1000/focal)+' D',
-    radius==null?'':'R = '+formatOptical(radius)+' mm',
-    wavelength==null?'':'λ = '+formatOptical(wavelength)+' nm',
-    width==null?'':'a = '+formatOptical(width)+' µm',
-    spacing==null?'':'e = '+formatOptical(spacing)+' µm',
-    density==null?'':formatOptical(density)+' traits/mm',
-    index==null?'':'n = '+formatOptical(index),
-    angle==null?'':'A = '+formatOptical(angle)+'°'
+    show('focal','f′ = ',' mm'),typeof focal==='number'?'C = '+formatOptical(1000/focal)+' D':'',
+    show('radius','R = ',' mm'),show('wavelength','λ = ',' nm'),show('width','a = ',' µm'),
+    show('spacing','e = ',' µm'),show('density','',' traits/mm'),show('index','n = '),show('angle','A = ','°')
   ];
   return [node.label,node.value,...props].filter(Boolean).join('  ·  ');
 }
@@ -1783,6 +2677,7 @@ const mountTemplates=[
 ];
 function instantiateMount(template,makeId,domain='physics') {
   const nodes=template.nodes.map(([key,x,y,turn,label,fields])=>({id:makeId(),key,x,y,turn,label,...fields}));
+  for(const node of nodes) if(node.study?.refs) node.study={...node.study,refs:node.study.refs.map(index=>nodes[index].id)};
   let drawing={...blankMount(domain),nodes};
   for(const [n,port,m,target,attach,bends] of template.links) {
     const a={id:nodes[n].id,port},b={id:nodes[m].id,port:target};
@@ -2288,7 +3183,7 @@ apparatus('chemWasteBottle',0,'Flacon de déchets liquides',[top('liquid')],[22,
 apparatus('chemClearCell',3,'Cellule transparente à trois électrodes',[[-36,-24,'electric'],[-36,-8,'electric'],[-36,8,'electric']],[36,37]);
 apparatus('chemClearGelTank',3,'Cuve avec gel et électrodes',[left('electric'),right('electric')],[37,29]);
 
-return {mountGrid, mountFamilies, mountSymbols, opticalProperties, opticalFields, formatOptical, updateOpticalProperty, mountKinds, chemistryFamilies, mountProfile, physicsMountSubjects, blankMount, mountLabelSides, gridCoordinate, validateMount, quarter, rotateCoordinates, mountAngle, mountOrientation, mountPort, rigidMembers, moveMountNode, connectMount, chooseMountConnection, detachMountNode, snapMount, routeMount, mountExtent, mountNotation, mountCallouts, mountBounds, mountLinkPath, orthogonalWire, nearestWirePoint, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
+return {mountGrid, mountFamilies, mountSymbols, opticalProperties, opticalFields, formatOptical, updateOpticalProperty, opticConnectionStyles, mountKinds, chemistryFamilies, mountProfile, physicsMountSubjects, blankMount, mountLabelSides, gridCoordinate, validateMount, quarter, rotateCoordinates, mountAngle, mountOrientation, mountPort, rigidMembers, moveMountNode, connectMount, chooseMountConnection, detachMountNode, snapMount, routeMount, mountExtent, mountNotation, mountCallouts, mountBounds, traceMountLink, mountLinkPath, orthogonalWire, nearestWirePoint, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
 })();
 modules.electric = (() => {
 const {mountPort,mountSymbols} = modules.mounts;
@@ -3089,6 +3984,7 @@ const prepCircuits=[
 return {revisedCircuits, prepCircuits};
 })();
 modules.mountlibrary = (() => {
+const {opticalStudies,studyDefaults} = modules.optics;
 const {prepCircuits,revisedCircuits} = modules.circuits;
 const {mountProfile,mountSymbols} = modules.mounts;
 
@@ -3639,10 +4535,14 @@ const symbolGroups={
     ['Logique et conversion numérique','dacBlock adcBlock counterIEC and or xor nand nor not']
   ],
   optics:[
-    ['Sources et propagation','laser beam fiber rayObject'],
-    ['Lentilles et miroirs','converge diverge mirror concave objective'],
-    ['Interférences, diffraction et polarisation','slit doubleSlit grating prism polarizer'],
-    ['Écrans et détection','screen iris detectorLight fringeScreen beamPower']
+    ['Sources, objets et propagation','laser pointLight extendedLight spectralLamp fiber rayObject'],
+    ['Lentilles et objectifs','converge diverge objective thickConverge thickDiverge planoConvex planoConcave meniscusPlus meniscusMinus cylinderLens customLens'],
+    ['Miroirs et séparatrices','mirror concave convexMirror parabolicMirror beam'],
+    ['Réfraction et milieux','prism planeInterface sphereInterface plate medium'],
+    ['Interférences et diffraction','slit doubleSlit grating apertureRound apertureRect iris opaque interferometer'],
+    ['Polarisation','polarizer analyzer wavePlate jonesPrism opticFilter'],
+    ['Instruments, écrans et détection','screen detectorLight fringeScreen beamPower collimator microscope telescope ccd photodiode'],
+    ['Études et graphiques','opticStudy'],['Bibliothèque personnelle','opticImported']
   ],
   mechanics:[
     ['Corps et supports','fulcrum block bench incline projectile'],
@@ -3701,7 +4601,7 @@ function physicsSectionFor(template) {
   if(Object.hasOwn(templateSection,template.name)) return templateSection[template.name];
   if(isElectricTemplate(template)) return 'electric';
   const categories={'Optique':'optics','Mécanique':'mechanics','Thermique et laboratoire':'thermal',
-    'Thermique':'thermal','Fluides':'fluids','Ondes et acoustique':'waves','Électromagnétisme':'magnetism'};
+    'Thermique':'thermal','Optique géométrique':'optics','Optique ondulatoire':'optics','Fluides':'fluids','Ondes et acoustique':'waves','Électromagnétisme':'magnetism'};
   return categories[template.category]??'measurements';
 }
 
@@ -3719,6 +4619,78 @@ function mountSubject(data) {
   return ranked[0]?.[0]??'measurements';
 }
 
+const graphNode=(key,params={},refs,position=[360,435])=>['opticStudy',...position,0,'',{
+  study:{key,params:{...studyDefaults(key),...params},...(refs?{refs}:{})}
+}];
+function workedOptics(name,key,params,description,nodes=[],links=[],refs) {
+  const study=opticalStudies[key],category=study.group==='Géométrie'?'Optique géométrique':'Optique ondulatoire';
+  const geometry=nodes.length?undefined:[360,290];
+  return montage(name,category,[...nodes,graphNode(key,params,refs,geometry)],links,description,
+    'Les résultats et les hypothèses se consultent en sélectionnant l’étude puis « Résultats ».','Double-clique sur la carte pour modifier l’étude. Les composants et rayons sont éditables individuellement.');
+}
+function thinLensTemplate(name,f,p) {
+  return workedOptics(name,'lens',{},'Construction liée à une lentille mince et à un objet graphique.',
+    [['rayObject',360+p,216,0,'AB',{optics:{height:24}}],[f>0?'converge':'diverge',360,216,0,'L',{optics:{focal:f}}],
+      ['opticalAxisPoint',60,216,0,''],['opticalAxisPoint',660,216,0,'']],[[2,0,3,0]],[1,0]);
+}
+const opticalMountExamples=[
+  thinLensTemplate('Lentille convergente : image réelle animée par déplacement',100,-200),
+  thinLensTemplate('Lentille convergente : image virtuelle (loupe)',100,-65),
+  thinLensTemplate('Lentille divergente : prolongements virtuels',-100,-200),
+  thinLensTemplate('Objet au foyer : image à l’infini',100,-100),
+  workedOptics('Appareil photographique : mise au point','lens',{f:60,p:-300},'L’objectif est représenté par une lentille mince. Le capteur reçoit une image réelle.',
+    [['rayObject',96,216,0,'AB'],['converge',396,216,0,'Objectif',{optics:{focal:60}}],['ccd',471,216,0,'CCD']],[],[1,0]),
+  workedOptics('Focométrie par projection','lens',{f:100,p:-225},'La mesure de OA et de OA′ permet de retrouver la focale grâce à la relation de conjugaison.',
+    [['rayObject',114,216,0,'AB'],['converge',339,216,0,'L',{optics:{focal:100}}],['screen',519,216,0,'Écran']],[],[1,0]),
+  workedOptics('Microscope : objectif et oculaire','doubleLens',{f1:40,f2:60,gap:220,p:-50},'L’objectif crée une image intermédiaire agrandie. L’oculaire forme l’image finale suivant sa position.',
+    [['rayObject',110,216,0,'AB'],['converge',160,216,0,'Objectif',{optics:{focal:40}}],['converge',380,216,0,'Oculaire',{optics:{focal:60}}]],[]),
+  workedOptics('Œil réduit : correction de la myopie','doubleLens',{f1:-200,f2:50,gap:5,p:-1000},'Un verre divergent compense une vergence trop forte de l’œil réduit. Le tracé qualitatif illustre le principe.',
+    [['rayObject',72,216,0,'Objet distant'],['diverge',226,216,0,'Correcteur'],['converge',375,216,0,'Œil'],['screen',520,216,0,'Rétine']],[[0,0,1,0],[1,1,2,0],[2,1,3,0]]),
+  workedOptics('Œil réduit : correction de l’hypermétropie','doubleLens',{f1:220,f2:55,gap:5,p:-1000},'Un verre convergent augmente la vergence. Le tracé qualitatif illustre le principe.',
+    [['rayObject',72,216,0,'Objet distant'],['converge',226,216,0,'Correcteur'],['converge',375,216,0,'Œil'],['screen',520,216,0,'Rétine']],[[0,0,1,0],[1,1,2,0],[2,1,3,0]]),
+  workedOptics('Lunette de Galilée','doubleLens',{f1:170,f2:-50,gap:120},'Objectif convergent et oculaire divergent. Le système est afocal.',
+    [['pointLight',96,216,0,'S'],['converge',300,216,0,'Objectif',{optics:{focal:170}}],['diverge',420,216,0,'Oculaire',{optics:{focal:-50}}]],[[0,1,1,0],[1,1,2,0]]),
+  workedOptics('Réfraction dans le verre','snell',{},'Rayons incident, réfléchi et réfracté. Les angles sont mesurés depuis la normale.'),
+  workedOptics('Réflexion totale verre–air','snell',{n1:1.5,n2:1,theta:50},'Au-delà de l’incidence critique, le rayon réfracté propagatif disparaît.'),
+  workedOptics('Lame à faces parallèles et décalage latéral','slabRay',{},'Dans l’air, le rayon émergent est parallèle à l’incident.',
+    [['laser',96,216,0,''],['plate',336,216,0,'Lame',{optics:{thickness:10,index:1.5}}],['screen',636,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Prisme proche du minimum de déviation','prismRay',{},'Réfraction sur deux faces. Le minimum de déviation correspond au trajet symétrique.',
+    [['laser',120,216,0,''],['prism',336,216,0,'Prisme',{optics:{angle:60,index:1.5}}],['screen',612,276,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Young : franges, interfrange et différence de marche','young',{},'Montage et profil d’éclairement calculé à partir de la différence de marche.',
+    [['laser',96,216,0,''],['doubleSlit',276,216,0,'a',{optics:{spacing:500}}],['fringeScreen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Young : source décentrée et fentes de largeur finie','young',{source:1,width:90},'Le décentrage décale les franges et la largeur des fentes impose une enveloppe.'),
+  workedOptics('Young : démonstration symbolique','youngSymbolic',{},'Développement limité des deux distances et calcul de la différence de marche algébrique.'),
+  workedOptics('Trains d’ondes : recouvrement partiel','train',{},'Visualise l’enveloppe, la porteuse, les deux trains et leur somme.'),
+  workedOptics('Trains d’ondes : décalage sans recouvrement','train',{envelope:'rectangulaire',delay:55},'Deux trains d’ondes de durée finie sans intersection temporelle.'),
+  workedOptics('Trains d’ondes : superposition en opposition','train',{delay:0,phase:180},'Les porteuses d’amplitudes égales se compensent.'),
+  workedOptics('Fronts d’onde d’une source ponctuelle','fronts',{},'Sections circulaires de fronts sphériques.'),
+  workedOptics('Fronts d’onde plans','fronts',{geometry:'plans'},'Les fronts d’une onde plane sont parallèles.'),
+  workedOptics('Contraste pour un doublet spectral','coherence',{profile:'doublet'},'La visibilité s’annule puis réapparaît périodiquement.'),
+  workedOptics('Brouillage par largeur de source','spatial',{},'La visibilité dépend de la base et de la largeur apparente de la source.'),
+  workedOptics('Michelson en lame d’air : chariotage','michelson',{theta:0},'L’aller-retour double la variation de différence de marche.',
+    [['laser',84,252,0,''],['beam',312,252,0,'Séparatrice'],['mirror',552,252,0,'M₁'],['mirror',312,84,1,'M₂'],
+      ['fringeScreen',312,392,3,'Observation']],[[0,0,1,0],[1,1,2,0],[1,2,3,1],[1,3,4,0]]),
+  workedOptics('Michelson en coin d’air','michelson',{e:0,theta:0,tilt:1,x:0},'Au voisinage des miroirs, l’épaisseur varie avec la position transversale.'),
+  workedOptics('Michelson au contact optique','michelson',{e:0,theta:0},'Les deux images des miroirs coïncident et la différence de marche géométrique est nulle.'),
+  workedOptics('Mach–Zehnder : deux bras et une lame','path',{},'La recombinaison relève de deux trajets optiques distincts.',
+    [['laser',72,240,0,''],['beam',240,240,0,'S₁'],['mirror',240,96,0,'M₁',{angle:45}],['mirror',480,240,0,'M₂',{angle:45}],
+      ['beam',480,96,0,'S₂'],['screen',660,96,0,'Écran']],[[0,0,1,0],[1,2,2,2],[2,2,4,0],[1,1,3,2],[3,2,4,3],[4,1,5,0]]),
+  workedOptics('Fabry–Pérot : transmission','airy',{theta:0},'Interférences à plusieurs ondes dans une cavité idéale symétrique.',
+    [['laser',96,216,0,''],['beam',280,216,0,'Face 1'],['beam',460,216,0,'Face 2'],['detectorLight',648,216,0,'Détection']],[[0,0,1,0],[1,1,2,0],[2,1,3,0]]),
+  workedOptics('Diffraction de Fraunhofer : fente et profil','slit',{},'Le profil calculé donne la tache centrale et ses minima.',
+    [['laser',96,216,0,''],['slit',270,216,0,'a',{optics:{width:100}}],['screen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Diffraction circulaire : coupe d’Airy','circle',{},'Le premier anneau noir délimite la tache centrale.',
+    [['laser',96,216,0,''],['apertureRound',270,216,0,'D'],['screen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Lame quart d’onde et polarisation circulaire','jones',{},'Les deux composantes orthogonales ont la même amplitude et sont en quadrature.',
+    [['laser',96,216,0,''],['polarizer',264,216,0,'Polariseur'],['wavePlate',396,216,0,'λ/4'],['analyzer',528,216,0,'Analyseur'],
+      ['detectorLight',660,216,0,'Détection']],[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,4,0]])
+];
+function opticsExamples() {
+  const specialized=new Set(opticalMountExamples.flatMap(t=>t.nodes.filter(node=>node[0]==='opticStudy').map(node=>node[5].study.key)));
+  const generic=Object.entries(opticalStudies).filter(([key])=>!specialized.has(key)).map(([key,definition])=>
+    workedOptics(definition.title,key,{},'Étude autonome à paramétrer et compléter sur la page.'));
+  return [...opticalMountExamples,...generic];
+}
 function explainedMountTemplates(domain) {
   const base=mountProfile(domain).templates.map(template=>{
     const help=existingNotes[template.name];
@@ -3728,10 +4700,10 @@ function explainedMountTemplates(domain) {
   });
   if(domain==='chemistry') return [...base,...laboratory];
   const revised=new Map(revisedCircuits.map(t=>[t.name,t]));
-  return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits);
+  return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits,opticsExamples());
 }
 
-return {isElectricTemplate, physicsSections, physicsSymbolGroups, physicsSectionFor, mountSubject, explainedMountTemplates};
+return {isElectricTemplate, physicsSections, physicsSymbolGroups, physicsSectionFor, mountSubject, opticsExamples, explainedMountTemplates};
 })();
 modules.mountart = (() => {
 // Original vector drawings. Coordinates use the same local origin as each symbol's ports.
@@ -8939,9 +9911,12 @@ function uncertaintyBudget(samples,components,k=2) {
 return {labTools, ionicStrength, labResult, uncertaintyBudget};
 })();
 modules.mountview = (() => {
+const {opticSources,opticVectors} = modules.opticassets;
+const {projectLensConstruction,resolveOpticalStudy} = modules.optics;
+const {paintOpticLines,studySvg} = modules.opticsview;
 const {numberCircuit,circuitPinKey} = modules.electric;
 const {schematicArt} = modules.mountart;
-const {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,mountAngle,mountExtent,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts} = modules.mounts;
+const {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,mountAngle,mountExtent,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} = modules.mounts;
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -8961,24 +9936,40 @@ const styles={
     screen:'#e7f2f8',warm:'#fff0c9',amberglass:'#edd3a4',paper:'#ffffff',highlight:'#ffffff'}
 };
 
-function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false}={}) {
+function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false}={}) {
   const spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   if(node.note) g.append(vector('title',{},node.note));
+  if(node.key==='opticStudy') {
+    g.append(studySvg(vector,node,{p,st,angle:mountAngle(node),mono,thumbnail:thumbnail||!node.study}));
+    return g;
+  }
+  if(node.paint) g.setAttribute('opacity',node.paint.opacity);
+  const source=opticSources[node.key]??node.provenance;
+  if(source) g.append(vector('desc',{},[source.title,source.author,source.license,source.licenseUrl,source.page,source.changes].filter(Boolean).join(' — ')));
   const xy=(x,y)=>{
-    const [a,b]=rotateCoordinates(x,y,mountAngle(node));
+    const [a,b]=rotateCoordinates(x*(node.paint?.scale??1),y*(node.paint?.scale??1),mountAngle(node));
     return p(node.x+a,node.y+b);
   };
-  const declared=schematicArt(node.key,spec);
-  const theme=styles[spec.domain],ink=stroke??theme.outline;
+  let declared=schematicArt(node.key,spec);
+  if(opticVectors[node.key]||node.vector) {
+    const strokes=node.vector??opticVectors[node.key];
+    declared=[...(node.key==='beam'?[{type:'polygon',points:[-20,-20,20,-20,20,20,-20,20]}]:[]),
+      ...strokes.map(points=>({type:'line',points:points.flat()}))];
+  }
+  if(node.key==='rayObject'&&typeof node.optics?.height==='number') {
+    const h=-node.optics.height,d=Math.sign(h)*6;
+    declared=[{type:'line',points:[0,0,0,h,-4,h-d]},{type:'line',points:[0,h,4,h-d]}];
+  }
+  const theme=styles[spec.domain],ink=stroke??(!mono&&node.paint?.color||theme.outline);
   const color=key=>!key?'none':mono?ink:key==='outline'?ink:theme[key]??ink;
   const tint=key=>!key?'none':mono?(key==='detail'||key==='accent'||key==='outline'?ink:key==='liquid'?'#ddd':'none'):theme[key]??'none';
-  const base={stroke:ink,'stroke-width':1.65*st,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
+  const base={stroke:ink,'stroke-width':1.65*st*(node.paint?.weight??1),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
   for(const glyph of declared??spec.glyph) {
     if(mono&&glyph.color==='highlight'||mono&&!glyph.color&&glyph.commands&&tint(glyph.fill)==='none') continue;
     const isStyled=Object.hasOwn(glyph,'color');
     const fill=isStyled?tint(glyph.fill):spec.domain==='chemistry'&&glyph.type==='polygon'&&spec.family<3?tint('glass'):'none';
     const width=glyph.color==='highlight'?1.45:glyph.color==='detail'?1.05:1.75;
-    const attrs=isStyled?{...base,stroke:color(glyph.color),'stroke-width':width*st,fill}:{...base,fill};
+    const attrs=isStyled?{...base,stroke:color(glyph.color),'stroke-width':width*st*(node.paint?.weight??1),fill}:{...base,fill};
     if(glyph.commands) {
       const d=glyph.commands.map(([command,...coords])=>{
         const values=[];
@@ -8996,7 +9987,7 @@ function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interac
         const at=(x,y)=>xy(glyph.x+x*glyph.rx,glyph.y+y*glyph.ry).join(' '),k=.5522847498;
         const d=`M ${at(1,0)} C ${at(1,k)} ${at(k,1)} ${at(0,1)} C ${at(-k,1)} ${at(-1,k)} ${at(-1,0)} C ${at(-1,-k)} ${at(-k,-1)} ${at(0,-1)} C ${at(k,-1)} ${at(1,-k)} ${at(1,0)} Z`;
         g.append(vector('path',{...attrs,d}));
-      } else g.append(vector('ellipse',{...attrs,cx,cy,rx:(odd?glyph.ry:glyph.rx)*st,ry:(odd?glyph.rx:glyph.ry)*st}));
+      } else g.append(vector('ellipse',{...attrs,cx,cy,rx:(odd?glyph.ry:glyph.rx)*st*(node.paint?.scale??1),ry:(odd?glyph.rx:glyph.ry)*st*(node.paint?.scale??1)}));
     } else {
       const [x,y]=xy(glyph.x,glyph.y);
       g.append(vector('text',{x,y,fill:glyph.color?color(glyph.color):ink,'font-family':'Arial, sans-serif',
@@ -9164,6 +10155,11 @@ function paintMount(data,map={}) {
   const joined=new Set(data.nodes.filter(n=>n.key==='junction').map(n=>n.x+','+n.y));
   for(const {link,start,path} of traces) {
     const clr=mono?ink:mountColors[start.kind];
+    if(link.simulated) {
+      const result=traceMountLink(link,data,known);
+      paintOpticLines(root,vector,result.segments.map(segment=>({label:'Rayon calculé',points:[segment.from,segment.to],arrow:true})),
+        point=>p(...point),mono,1.35*st);
+    }
     if(start.kind==='electric'&&path.length>1) for(const [end,points] of [[link.a,path],[link.b,[...path].reverse()]]) {
       if(['corner','junction','netLabel'].includes(known.get(end.id).key)) continue;
       const key=end.id+':'+end.port;
@@ -9180,15 +10176,32 @@ function paintMount(data,map={}) {
     const style={...(rounded?{d:hoseCurve(mapped,6*st)}:{points}),fill:'none',stroke:selected===link.id?'#076dd0':clr,
       'stroke-width':(selected===link.id?3.35:rounded?2.45:1.65)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
     if(['thermal','signal','gas','vacuum','vapor','sound','field','opticalAxis'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
-    if(start.kind==='electric') {
+    if(link.simulated) style.opacity=.3;
+    if(link.opticStyle==='virtual'||link.opticStyle==='construction') style['stroke-dasharray']=`${5*st} ${4*st}`;
+    if(link.opticStyle==='curve'||link.opticStyle==='arc') {
+      const [a,b]=mapped,dx=b[0]-a[0],dy=b[1]-a[1],bx=(a[0]+b[0])/2-dy*.27,by=(a[1]+b[1])/2+dx*.27;
+      root.append(vector('path',{...style,d:`M ${a.join(' ')} Q ${bx} ${by} ${b.join(' ')}`}));
+      if(interactive) root.append(vector('path',{d:`M ${a.join(' ')} Q ${bx} ${by} ${b.join(' ')}`,fill:'none',stroke:'transparent','stroke-width':14*st,
+        'pointer-events':'stroke','data-mount-link':link.id}));
+    } else if(start.kind==='electric') {
       const fragments=visibleElectricWire(path,horizontal,joined);
       for(const fragment of fragments) root.append(vector('polyline',{...style,points:fragment.map(q=>p(...q).join(',')).join(' ')}));
     } else root.append(vector(rounded?'path':'polyline',style));
-    if(start.kind==='optical'&&(link.ray||[link.a,link.b].some(ref=>known.get(ref.id).key==='opticalRayPoint'))) {
+    const direction=link.opticStyle;
+    if(start.kind==='optical'&&(['arrow','doubleArrow','virtual','dimension','ray'].includes(direction)||
+      !direction&&(link.ray||[link.a,link.b].some(ref=>known.get(ref.id).key==='opticalRayPoint')))) {
       const arrow=lightArrow(mapped,style.stroke,st);
       if(arrow) root.append(arrow);
+      if(direction==='doubleArrow'||direction==='dimension') {
+        const reversed=lightArrow([...mapped].reverse(),style.stroke,st);
+        if(reversed) root.append(reversed);
+      }
     }
-    if(interactive) root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
+    if(direction==='dimension') {
+      const [a,b]=path,[x,y]=p((a[0]+b[0])/2,(a[1]+b[1])/2-6);
+      root.append(vector('text',{x,y,fill:ink,'text-anchor':'middle','font-size':10*st},Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(1)+' mm'));
+    }
+    if(interactive&&direction!=='arc'&&direction!=='curve') root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
       'pointer-events':'stroke','data-mount-link':link.id}));
   }
   const shown=new Set();
@@ -9211,26 +10224,49 @@ function paintMount(data,map={}) {
     const [x1,y1]=p(point.x,point.y),[x2,y2]=p(n.x+face*point.dx,n.y+face*point.dy);
     root.append(vector('line',{x1,y1,x2,y2,stroke:mono?ink:mountColors.optical,'stroke-width':1.65*st,'stroke-linecap':'round'}));
   }
+  for(const n of data.nodes) if(n.study?.refs?.every(id=>known.has(id))) {
+    const construction=projectLensConstruction(...n.study.refs.map(id=>known.get(id)));
+    if(!construction) continue;
+    paintOpticLines(root,vector,construction.lines,point=>p(...point),mono,1.35*st);
+    if(construction.image) {
+      const [x,y]=p(...construction.image);
+      root.append(vector('text',{x:x+6*st,y:y+12*st,fill:ink,'font-size':11*st},'A′B′ · '+construction.nature.toLowerCase()));
+    }
+  }
   const labels=mountLabels(data);
   for(const n of data.nodes) {
-    const g=mountSymbolSvg(n,{stroke:selected===n.id?'#076dd0':mono?ink:null,st,p,interactive,mono,labelPosition:labels.get(n.id)});
+    let displayed=n;
+    if(n.study?.refs) {
+      try {displayed={...n,study:resolveOpticalStudy(n.study,data.nodes)};}
+      catch(e) {displayed={...n,studyError:e.message};}
+    }
+    const g=mountSymbolSvg(displayed,{stroke:selected===n.id?'#076dd0':mono?ink:null,st,p,interactive,mono,labelPosition:labels.get(n.id)});
     if(interactive) {
       const [x,y]=p(n.x,n.y);
       const extent=['junction','netLabel','corner'].includes(n.key)?7:22;
       const hit=vector('rect',{x:x-extent*st,y:y-extent*.9*st,width:2*extent*st,height:1.8*extent*st,rx:5*st,
         fill:selected===n.id?'#1672ca10':'transparent',stroke:selected===n.id?'#1672ca80':'none',
         'stroke-width':st,'pointer-events':'all'});
-      g.prepend(hit);
+      if(n.key!=='opticStudy') g.prepend(hit);
+      else if(n.id===selected) g.querySelector('rect')?.setAttribute('stroke','#076dd0');
       for(const [i] of mountSymbols.get(n.key).ports.entries()) {
+        if(i>=2&&['converge','diverge','objective','thickConverge','thickDiverge','planoConvex','planoConcave','meniscusPlus','meniscusMinus','cylinderLens','customLens'].includes(n.key)&&selected!==n.id&&!map.opticPorts) continue;
+        if(i>=5&&mountSymbols.get(n.key).family===3&&n.optics?.focal==null) continue;
         const a=mountPort(n,i),[cx,cy]=p(a.x,a.y),active=from?.id===n.id&&from.port===i;
         const origin=from&&known.get(from.id),compatible=!origin||origin.id===n.id||mountPort(origin,from.port).kind===a.kind;
         const joined=data.links.some(l=>l.rigid&&(l.a.id===n.id&&l.a.port===i||l.b.id===n.id&&l.b.port===i));
         const port=vector('circle',{cx,cy,r:(active?5.7:joined?3.7:4.7)*st,opacity:compatible?1:.27,
           fill:active||joined?mountColors[a.kind]:'#fff',stroke:mountColors[a.kind],'stroke-width':1.4*st,
           'data-mount-port':i,'data-mount-node':n.id});
-        port.append(vector('title',{},'Borne '+mountKinds[a.kind].toLowerCase()));
+        const name=mountSymbols.get(n.key).ports.length===7?['Entrée','Sortie','Centre O','Sommet haut','Sommet bas','Foyer objet F','Foyer image F′'][i]:null;
+        port.append(vector('title',{},name??'Borne '+mountKinds[a.kind].toLowerCase()));
         ports.append(port);
       }
+    }
+    if(mountSymbols.get(n.key).ports.length===7&&n.optics?.focal!==undefined) for(const [index,name] of [[5,'F'],[6,'F′']]) {
+      const port=mountPort(n,index),[x,y]=p(port.x,port.y),symbolic=typeof n.optics.focal==='string';
+      root.append(vector('line',{x1:x,x2:x,y1:y-4*st,y2:y+4*st,stroke:ink,'stroke-width':st}),
+        vector('text',{x,y:y+15*st,'text-anchor':'middle',fill:ink,'font-size':10*st},name+(symbolic?' ('+n.optics.focal+')':'')));
     }
     root.append(g);
   }
@@ -9297,7 +10333,7 @@ const show=(a,adj)=>a.el!=='C'||a.charge||a.isotope||a.h>0||a.radical||a.lonePai
 
 function labelInfo(a,g,options) {
   const folded=options.folded?.get(a.id);
-  if(folded) return {visible:true,core:folded,hydrogen:'',side:0,half:Math.max(6,folded.length*4.3)};
+  if(folded) return {visible:true,core:folded,hydrogen:'',neighbors:[],side:0,half:Math.max(6,folded.length*4.3)};
   const adj=g.adj.get(a.id);
   const neighbors=adj.map(({other})=>g.atoms.get(other));
   if(a.displayLabel) return {visible:true,core:a.displayLabel,hydrogen:'',neighbors,side:0,half:atomLabelHalf(a.displayLabel)};
@@ -9488,7 +10524,7 @@ function drawItem(i,options) {
     };
     const line=(shift=0)=>drawLine(i.x+vx*shift,i.y+vy*shift,i.x2+vx*shift,i.y2+vy*shift);
     if(i.style==='curved'||i.style==='fishhook') {
-      const {cx,cy}=arrowGeometry(i);
+      const {cx,cy}=i.curveControl?{cx:i.curveControl[0],cy:i.curveControl[1]}:arrowGeometry(i);
       const path=`M ${i.x} ${i.y} Q ${cx} ${cy} ${i.x2} ${i.y2}`;
       if(i.curveScale&&options.paper&&options.paper!=='transparent') body.append(svg('path',{d:path,stroke:options.paper,'stroke-width':(i.strokeSize??2)+2.5}));
       body.append(svg('path',{d:path}));
@@ -9665,6 +10701,53 @@ function drawGraphic(i,ink,options) {
   }
   return g;
 }
+function atomClearance(a,g,options) {
+  const {visible,half,hydrogen,side}=labelInfo(a,g,options);
+  const gap=5,hw=visible?half+gap:7,hh=visible?11+gap:7;
+  const boxes=[[a.x-hw,a.y-hh,a.x+hw,a.y+hh]];
+  if(hydrogen) {
+    const center=a.x+side*(half+hydrogen.length*4.1),width=hydrogen.length*4.5+gap;
+    boxes.push([center-width,a.y-hh,center+width,a.y+hh]);
+  }
+  if(a.charge) {
+    const x=a.x+half+8;
+    boxes.push([x-15,a.y-25,x+15,a.y-4]);
+  }
+  return boxes;
+}
+
+function clearArrowLabels(item,g,options,nearAtom) {
+  const [a,z]=[[item.x,item.y],[item.x2,item.y2]];
+  const control=['curved','fishhook'].includes(item.style)?arrowGeometry(item):null;
+  const p=control?[control.cx,control.cy]:[(a[0]+z[0])/2,(a[1]+z[1])/2];
+  const sample=t=>a.map((v,i)=>(1-t)**2*v+2*t*(1-t)*p[i]+t*t*z[i]);
+  function boundary(ref,point,end) {
+    const owner=ref&&['atom','pair','radical'].includes(ref.kind)?g.atoms.get(ref.id):nearAtom(point);
+    if(!owner) return end;
+    const boxes=atomClearance(owner,g,options);
+    const inside=([x,y])=>boxes.some(([l,t,r,b])=>x>l&&x<r&&y>t&&y<b);
+    if(!inside(point)) return end;
+    let previous=end;
+    for(let i=1;i<=40;i++) {
+      const t=end===0?i/40:1-i/40;
+      if(inside(sample(t))) {previous=t;continue;}
+      let outer=t,inner=previous;
+      for(let j=0;j<16;j++) {
+        const m=(outer+inner)/2;
+        if(inside(sample(m))) inner=m;else outer=m;
+      }
+      return outer;
+    }
+    return 1-end;
+  }
+  const t0=boundary(item.startRef,a,0),t1=boundary(item.endRef,z,1);
+  if(t0===0&&t1===1) return item;
+  if(t1<=t0) return {...item,x2:item.x,y2:item.y};
+  const start=sample(t0),finish=sample(t1);
+  const curveControl=control?start.map((v,i)=>v+(t1-t0)*((1-t0)*(p[i]-a[i])+t0*(z[i]-p[i]))):null;
+  return {...item,x:start[0],y:start[1],x2:finish[0],y2:finish[1],curveControl};
+}
+
 function paint(target,doc,options={}) {
   const g=anchoredGraph(doc),fragment=document.createDocumentFragment(),cached=new Map();
   const folded=options.expandAbbreviations||!doc.atoms.some(a=>a.abbreviation)?null:abbreviationView(doc,g);
@@ -9675,7 +10758,27 @@ function paint(target,doc,options={}) {
   };
   if(options.stereoLabels) options={...options,descriptors:stereoDescriptors(doc,g)};
   for(const b of doc.bonds) if(!folded?.hidden.has(b.a)&&!folded?.hidden.has(b.b)) fragment.append(drawBond(b,g,options));
-  for(const i of doc.items) fragment.append(drawItem(anchoredItem(i,g,locate),options));
+  const buckets=new Map(),cell=12;
+  for(const a of doc.atoms) if(!folded?.hidden.has(a.id)) {
+    const key=Math.floor(a.x/cell)+':'+Math.floor(a.y/cell);
+    const bucket=buckets.get(key)??[];bucket.push(a);buckets.set(key,bucket);
+  }
+  const nearAtom=([x,y])=>{
+    let found=null,dist=5;
+    for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) {
+      const key=(Math.floor(x/cell)+i)+':'+(Math.floor(y/cell)+j);
+      for(const a of buckets.get(key)??[]) {
+        const d=Math.hypot(a.x-x,a.y-y);
+        if(d<dist) {found=a;dist=d;}
+      }
+    }
+    return found;
+  };
+  for(const i of doc.items) {
+    const resolved=anchoredItem(i,g,locate);
+    const item=i.type==='arrow'?clearArrowLabels(resolved,g,options,nearAtom):resolved;
+    fragment.append(drawItem(item,options));
+  }
   for(const a of doc.atoms) if(!folded?.hidden.has(a.id)) fragment.append(drawAtom(a,g,options));
   target.replaceChildren(fragment);
 }
@@ -9926,6 +11029,7 @@ function drawingParts(doc,options) {
       assets.push([path,new TextEncoder().encode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${rotationFrame}" width="${w}" height="${h}">${content}</svg>`),'image/svg+xml']);
       return tag('draw:frame',box(x,y,w,h),tag('draw:image',xlink(path)));
     }
+    if(kind==='desc') return tag('svg:desc',{},esc(node.textContent));
     if(kind==='g'||kind==='svg'||kind==='#fragment') {
       const contents=[...(node.childNodes??node.children)].map(c=>c.getAttribute?traverse(c,style):'').join('');
       return kind==='g'&&contents?tag('draw:g',{},contents):contents;
@@ -10984,20 +12088,64 @@ function workbenchViews(api) {
 return {plot, workbenchViews};
 })();
 modules.mounteditor = (() => {
+const {opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} = modules.opticassets;
+const {evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} = modules.optics;
 const {solveCircuit,circuitSolutionText} = modules.circuitsolve;
 const {circuitReport,nextCircuitReference,numberCircuit} = modules.electric;
 const {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} = modules.mountlibrary;
-const {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,mountLinkPath,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} = modules.mounts;
+const {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,opticConnectionStyles,mountLinkPath,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} = modules.mounts;
 const {mountColors,mountSvgExport,mountSymbolSvg,paintMount} = modules.mountview;
 
 function initMountEditor(api) {
-  const {byId,svg,read,write,status,saveSvg,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing}=api;
+  const {byId,svg,read,write,status,saveSvg,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView}=api;
   const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
   const appearance=byId('mountAppearance'),value=byId('mountValue'),note=byId('mountNote'),side=byId('mountLabelSide');
   const drawingSelect=byId('mountDrawing'),check=byId('mountCircuitCheck'),report=byId('mountCircuitReport');
   const template=byId('mountTemplate'),templateSearch=byId('mountTemplateSearch'),templateDetails=byId('mountTemplateDetails'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
   let libraryGroups=[],drawingOptions='';
+  const opticsSelect=byId('opticsStudyType');
+  let opticalGrid={type:'points',step:12,angle:15,snap:true},lastPointer=null;
+  const grids={points:'Cartésienne pointillée',cartesian:'Cartésienne',axis:'Optique',polar:'Polaire',
+    iso:'Isométrique',time:'Temporelle',space:'Spatiale',scientific:'Scientifique',none:'Plan libre'};
+  const favorites=new Set();
+  try {
+    for(const key of JSON.parse(localStorage.getItem('orbital-optics-favorites')??'[]')) favorites.add(key);
+    const saved=JSON.parse(localStorage.getItem('orbital-optics-grid')??'null');
+    if(saved&&Object.hasOwn(grids,saved.type)&&saved.step>=1&&saved.step<=200&&saved.angle>=5&&saved.angle<=90) opticalGrid=saved;
+  } catch {}
+  for(const name of new Set(Object.values(opticalStudies).map(item=>item.group))) {
+    const group=el('optgroup','');group.label=name;
+    for(const [key,item] of Object.entries(opticalStudies)) if(item.group===name) {
+      const option=el('option',item.title);option.value=key;group.append(option);
+    }
+    opticsSelect.append(group);
+  }
+  opticsSelect.value='lens';
+  const safeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  function readNumber(raw,name) {
+    const text=String(raw??'').trim();
+    if(!text) return null;
+    const value=Number(text.replace('−','-').replace(',','.'));
+    if(!Number.isFinite(value)) throw Error('Saisis un nombre pour '+name+'.');
+    return value;
+  }
+  function snapOptic(p,enabled,onAxis=false) {
+    if(!enabled||!opticalGrid.snap||opticalGrid.type==='none') return p;
+    const step=opticalGrid.step,round=x=>Math.round(x/step)*step;
+    const origin={x:480,y:300};
+    if(opticalGrid.type==='polar') {
+      const theta=opticalGrid.angle*Math.PI/180,rad=round(Math.hypot(p.x-origin.x,p.y-origin.y));
+      const a=theta*Math.round(Math.atan2(p.y-origin.y,p.x-origin.x)/theta);
+      return {x:origin.x+rad*Math.cos(a),y:origin.y+rad*Math.sin(a)};
+    }
+    return {x:round(p.x),y:opticalGrid.type==='axis'&&onAxis?origin.y:round(p.y)};
+  }
+  function mountPlan(data,node,magnet) {
+    if(!opticalMode()) return snapMount(data,node,magnet);
+    const onAxis=opticalProperties[node.key]?.includes('focal')||['laser','rayObject','screen','slit','doubleSlit','grating','pointLight','plate'].includes(node.key);
+    return {node:{...node,...snapOptic(node,magnet,onAxis)}};
+  }
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
   let subject='electric',bends=[],staged=null,bodyFrom=null,opticalStart=null;
   const opticalMode=()=>domain==='physics'&&subject==='optics';
@@ -11010,7 +12158,7 @@ function initMountEditor(api) {
   function safely(action) {try {action();}catch(e){status(e.message);}}
   function current() {return read()??blankMount(domain);}
   function place(data,node,magnet=true) {
-    const plan=snapMount(data,node,magnet);
+    const plan=mountPlan(data,node,magnet);
     const exists=data.nodes.some(n=>n.id===node.id),nodes=exists?data.nodes.map(n=>n.id===node.id?plan.node:n):[...data.nodes,plan.node];
     const draft=exists?moveMountNode(data,node.id,plan.node):{...data,nodes};
     return plan.a?connectMount(draft,plan.a,plan.b,newId()):draft;
@@ -11065,7 +12213,39 @@ function initMountEditor(api) {
     grid.setAttribute('x',camera.x);grid.setAttribute('y',camera.y);
     grid.setAttribute('width',camera.w);grid.setAttribute('height',camera.h);
     const drawing=drag?.preview??staged??d;
-    scene.replaceChildren(paintMount(drawing,{interactive:true,selected:selection,from:anchor,rotationPoint:drag?.rotationPoint,mono:appearance.value==='print'}));
+    scene.replaceChildren(paintMount(cleanView()?d:drawing,{interactive:!cleanView(),
+      selected:cleanView()?null:selection,from:anchor,rotationPoint:drag?.rotationPoint,
+      opticPorts:opticalTool()||mode==='link',mono:appearance.value==='print'}));
+    if(!cleanView()) renderMountInteraction(drawing);
+    if(opticalMode()) renderOpticalGrid();
+    const selected=d.nodes.find(n=>n.id===selection);
+    label.disabled=value.disabled=note.disabled=side.disabled=!selected;
+    byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||opticVectors[selected?.key]);
+    const link=d.links.find(l=>l.id===selection);
+    byId('mountOpticConnection').disabled=!link||mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind!=='optical';
+    for(const id of ['opticsStudyEdit','opticsStudyCsv','opticsStudyResult']) byId(id).disabled=!selected?.study;
+    byId('mountLabelCaption').textContent=domain==='chemistry'?'Étiquette':selected?.key==='netLabel'?'Réseau':'Nom';
+    for(const field of ['mountValueRow','mountNoteRow','mountPositionRow']) byId(field).hidden=domain==='chemistry';
+    if(document.activeElement!==value) value.value=selected?.value??'';
+    if(document.activeElement!==note) note.value=selected?.note??'';
+    side.value=selected?.labelSide??'auto';
+    if(!report.hidden) report.textContent=circuitReport(d);
+    const custom=['custom','chemCustom'].includes(selected?.key);
+    byId('mountPortTypeRow').hidden=!custom;
+    if(custom) {
+      portType.value=selected.portType??mountPort(selected,0).kind;
+      portType.disabled=d.links.some(l=>l.a.id===selected.id||l.b.id===selected.id);
+    }
+    if(document.activeElement!==label) label.value=selected?.label??'';
+    byId('mountRotate').disabled=byId('mountAngle').disabled=byId('mountOpticDuplicate').disabled=!selected;
+    byId('mountDetach').disabled=!selected||!d.links.some(l=>l.rigid&&(l.a.id===selected.id||l.b.id===selected.id));
+    byId('mountDelete').disabled=!selection;
+    byId('mountExport').disabled=!d.nodes.length;
+    byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
+    byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
+    updateHint();
+  }
+  function renderMountInteraction(drawing) {
     if(anchor&&hover) {
       const first=drawing.nodes.find(n=>n.id===anchor.id);
       if(first) {
@@ -11084,29 +12264,6 @@ function initMountEditor(api) {
       if(ghost.a) cursor.append(svg('circle',{cx:ghost.b.x,cy:ghost.b.y,r:8,fill:'none',stroke:'#078868','stroke-width':2.4}));
       scene.append(cursor);
     }
-    const selected=d.nodes.find(n=>n.id===selection);
-    label.disabled=value.disabled=note.disabled=side.disabled=!selected;
-    byId('mountOpticalProperties').hidden=domain!=='physics'||!opticalProperties[selected?.key];
-    byId('mountLabelCaption').textContent=domain==='chemistry'?'Étiquette':selected?.key==='netLabel'?'Réseau':'Nom';
-    for(const field of ['mountValueRow','mountNoteRow','mountPositionRow']) byId(field).hidden=domain==='chemistry';
-    if(document.activeElement!==value) value.value=selected?.value??'';
-    if(document.activeElement!==note) note.value=selected?.note??'';
-    side.value=selected?.labelSide??'auto';
-    if(!report.hidden) report.textContent=circuitReport(d);
-    const custom=['custom','chemCustom'].includes(selected?.key);
-    byId('mountPortTypeRow').hidden=!custom;
-    if(custom) {
-      portType.value=selected.portType??mountPort(selected,0).kind;
-      portType.disabled=d.links.some(l=>l.a.id===selected.id||l.b.id===selected.id);
-    }
-    if(document.activeElement!==label) label.value=selected?.label??'';
-    byId('mountRotate').disabled=byId('mountAngle').disabled=!selected;
-    byId('mountDetach').disabled=!selected||!d.links.some(l=>l.rigid&&(l.a.id===selected.id||l.b.id===selected.id));
-    byId('mountDelete').disabled=!selection;
-    byId('mountExport').disabled=!d.nodes.length;
-    byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
-    byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
-    updateHint();
   }
   function buildPalette() {
     const term=normalize(search.value??'');
@@ -11117,16 +12274,24 @@ function initMountEditor(api) {
       button.setAttribute('data-mount-choice',key);
       button.setAttribute('aria-pressed',String(chosen===key));
       button.setAttribute('title',s.name);
-      button.draggable=true;
+      button.draggable=!['opticImported','opticStudy'].includes(key);
       button.ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-orbital-symbol',key);};
       const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
       thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false}));
       if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
       button.append(thumb,el('span',s.name));
-      button.onclick=()=>{chosen=key;pick('place');canvas.focus();};
+      button.onclick=()=>{if(key==='opticStudy') {editStudy();return;}if(key==='opticImported') {importOpticSvg();return;}chosen=key;pick('place');canvas.focus();};
+      if(opticalMode()) button.oncontextmenu=e=>{
+        e.preventDefault();
+        if(favorites.has(key)) favorites.delete(key);else favorites.add(key);
+        try {localStorage.setItem('orbital-optics-favorites',JSON.stringify([...favorites]));} catch {}
+        status(favorites.has(key)?s.name+' ajouté aux favoris.':s.name+' retiré des favoris.');
+        buildPalette();
+      };
       return button;
     }
-    for(const [name,keys] of libraryGroups) {
+    const source=opticalMode()&&favorites.size?[['Favoris',[...favorites].filter(key=>libraryGroups.some(([,keys])=>keys.includes(key)))],...libraryGroups]:libraryGroups;
+    for(const [name,keys] of source) {
       if(family.value!=='all'&&family.value!==name) continue;
       const matches=keys.filter(key=>!term||normalize(mountSymbols.get(key).name+' '+key+' '+name).includes(term));
       if(!matches.length) continue;
@@ -11135,9 +12300,10 @@ function initMountEditor(api) {
         groups.push(...buttons);
         continue;
       }
-      const section=el('section','');section.className='mount-symbol-group';
+      const section=el(opticalMode()?'details':'section','');section.className='mount-symbol-group';
+      if(opticalMode()) section.open=true;
       const grid=el('div','');grid.className='mount-symbol-grid';grid.append(...buttons);
-      section.append(el('h3',name),grid);
+      section.append(el(opticalMode()?'summary':'h3',name),grid);
       groups.push(section);
     }
     palette.classList.toggle('categorized',domain==='physics');
@@ -11165,7 +12331,9 @@ function initMountEditor(api) {
   function duplicate() {
     const d=current(),n=d.nodes.find(node=>node.id===selection);
     if(!n) return;
-    const copy={...n,...makeNode(n.key,{x:n.x+48,y:n.y+48},d),turn:n.turn};
+    const offset=n.study?384:48;
+    const copy={...n,...makeNode(n.key,{x:n.x+offset,y:n.y+48},d),turn:n.turn};
+    if(opticalMode()) copy.label=n.label;
     if(copy.label===mountSymbols.get(n.key).label) copy.label=n.label;
     selection=copy.id;commit({...d,nodes:[...d.nodes,copy]});
   }
@@ -11247,7 +12415,11 @@ function initMountEditor(api) {
   function populateProfile() {
     const profile=mountProfile(domain);
     for(const [key,section] of Object.entries(physicsSections)) byId(section.button).setAttribute('aria-pressed',String(key===subject));
-    byId('mountAxis').hidden=byId('mountRay').hidden=!opticalMode();
+    for(const id of ['mountAxis','mountRay','mountOpticConstruction','mountOpticConnection','mountOpticDuplicate','mountOpticGrid','opticalTools','mountOpticalStatus']) {
+      byId(id).hidden=!opticalMode();
+    }
+    gridFrame='';byId('mountOpticGridLines').replaceChildren();grid.style.display=showGrid?'':'none';
+    byId('mountPattern').setAttribute('width',12);byId('mountPattern').setAttribute('height',12);
     byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
@@ -11282,10 +12454,11 @@ function initMountEditor(api) {
       const node=d.nodes.find(node=>node.id===id),point=mountPort(node,index);
       if(point.kind===(mode==='ray'?'optical':'opticalAxis')) return {...point,ref:{id,port:index}};
     }
-    const value=e.altKey?{...p}:{x:gridCoordinate(p.x),y:gridCoordinate(p.y)};
+    const value=snapOptic(p,!e.altKey);
     if(e.shiftKey&&opticalStart) {
-      const dx=value.x-opticalStart.x,dy=value.y-opticalStart.y;
-      if(Math.abs(dx)>=Math.abs(dy)) value.y=opticalStart.y;else value.x=opticalStart.x;
+      const dx=value.x-opticalStart.x,dy=value.y-opticalStart.y,angle=Math.PI/12;
+      const a=Math.round(Math.atan2(dy,dx)/angle)*angle,r=Math.hypot(dx,dy);
+      value.x=opticalStart.x+r*Math.cos(a);value.y=opticalStart.y+r*Math.sin(a);
     }
     return value;
   }
@@ -11301,39 +12474,213 @@ function initMountEditor(api) {
     if(mode==='ray'&&next.links.length>d.links.length) next.links.at(-1).ray=true;
     selection=next.links.at(-1)?.id??null;opticalStart=null;hover=null;commit(next);
   }
+  function opticalStatus() {
+    const position=lastPointer?Math.round(lastPointer.x)+' ; '+Math.round(lastPointer.y)+' mm · ':'';
+    byId('mountOpticalStatus').textContent=position+'1 unité = 1 mm · '+Math.round(96000/camera.w)+' % · '+
+      grids[opticalGrid.type]+' · '+(opticalGrid.snap?'Accrochage actif':'Placement libre');
+  }
+  let gridFrame='';
+  function renderOpticalGrid() {
+    opticalStatus();
+    const host=byId('mountOpticGridLines'),{type,step,angle}=opticalGrid;
+    const frame=[showGrid,type,step,angle,camera.x,camera.y,camera.w,camera.h].join(':');
+    grid.style.display=showGrid&&type==='points'?'':'none';
+    const pattern=byId('mountPattern');
+    pattern.setAttribute('width',step);pattern.setAttribute('height',step);
+    if(frame===gridFrame) return;
+    gridFrame=frame;host.replaceChildren();
+    if(!showGrid||type==='none'||type==='points') return;
+    const {x,y,w,h}=camera,spacing=step*Math.max(1,Math.ceil(Math.max(w,h)/step/95));
+    const ln=(x1,y1,x2,y2,stroke='#cfdae4',extra={})=>svg('line',{x1,y1,x2,y2,stroke,'stroke-width':.85,...extra});
+    if(type==='polar') {
+      const bound=Math.hypot(Math.max(Math.abs(x-480),Math.abs(x+w-480)),Math.max(Math.abs(y-300),Math.abs(y+h-300)));
+      const stride=Math.max(spacing,step*Math.ceil(bound/step/70));
+      for(let d=stride;d<bound;d+=stride) host.append(svg('circle',{cx:480,cy:300,r:d,fill:'none',stroke:'#cdd9e3'}));
+      for(let a=0;a<360;a+=angle) {
+        const rad=a*Math.PI/180;host.append(ln(480,300,480+bound*Math.cos(rad),300+bound*Math.sin(rad)));
+      }
+    } else {
+      for(let X=Math.floor(x/spacing)*spacing;X<x+w;X+=spacing) {
+        host.append(ln(X,y,type==='iso'?X+h*.58:X,y+h));
+        if(type==='iso') host.append(ln(X,y,X-h*.58,y+h));
+      }
+      for(let Y=Math.floor(y/spacing)*spacing;Y<y+h;Y+=spacing) host.append(ln(x,Y,x+w,Y));
+      if(['axis','time','space','scientific'].includes(type)) {
+        const baseline=type==='axis'?300:y+h*.65,origin=type==='axis'?480:x+w*.1;
+        host.append(ln(x,baseline,x+w,baseline,'#567692',{...(type==='axis'?{'stroke-dasharray':'7 4'}:{})}),
+          ln(origin,baseline-6,origin,baseline+6,'#567692'));
+        if(type!=='axis') host.append(ln(origin,y,origin,y+h,'#567692'));
+        for(let X=origin;X<x+w;X+=spacing) host.append(ln(X,baseline-3,X,baseline+3,'#567692'));
+        host.append(svg('text',{x:origin+6,y:baseline+15,fill:'#4a6078','font-size':12},type==='time'?'t':type==='axis'?'O · axe optique':'x'));
+      }
+    }
+  }
+  function editGrid() {
+    modal('Grille de l’atelier optique','<label>Repère<select name="type">'+Object.entries(grids).map(([id,name])=>
+      '<option value="'+id+'" '+(id===opticalGrid.type?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+
+      '<label>Pas (mm)<input type="number" name="step" min="1" max="200" value="'+opticalGrid.step+'"></label>'+
+      '<label>Pas angulaire (°)<input type="number" name="angle" min="5" max="90" value="'+opticalGrid.angle+'"></label>'+
+      '<label><input type="checkbox" name="snap" '+(opticalGrid.snap?'checked':'')+'> Accrocher au repère. Alt désactive temporairement.</label>',
+      fields=>{
+        const type=fields.get('type'),step=readNumber(fields.get('step'),'le pas'),angle=readNumber(fields.get('angle'),'le pas angulaire');
+        if(!Object.hasOwn(grids,type)||step<1||step>200||angle<5||angle>90) throw Error('Vérifie le repère et les pas.');
+        opticalGrid={type,step,angle,snap:!!fields.get('snap')};
+        try {localStorage.setItem('orbital-optics-grid',JSON.stringify(opticalGrid));} catch {}
+        refresh();
+      });
+  }
+  function resultFor(node) {return evaluateStudy(resolveOpticalStudy(node.study,current().nodes));}
+  function showResult(node) {
+    const result=resultFor(node),codes=opticalFormulaCodes(node.study.key);
+    const copyable=codes?'<details><summary>Formules à copier</summary>'+
+      '<label>LaTeX<textarea rows="2" readonly>'+safeText(codes[0])+'</textarea></label>'+
+      '<label>LibreOffice Math<textarea rows="2" readonly>'+safeText(codes[1])+'</textarea></label></details>':'';
+    modal(opticalStudies[node.study.key].title,
+      '<p><b>'+safeText(result.formula)+'</b></p><p>'+safeText(result.note)+'</p><dl class="optics-results">'+
+      result.rows.map(([name,value])=>'<dt>'+safeText(name)+'</dt><dd>'+safeText(value)+'</dd>').join('')+
+      '</dl><label>Calcul à copier<textarea rows="6" readonly>'+safeText([result.formula,result.note,...result.rows.map(row=>row.join(' = '))].join('\n'))+'</textarea></label>'+copyable,
+      null);
+  }
+  function editStudy(node=null,key=node?.study.key??opticsSelect.value) {
+    if(!Object.hasOwn(opticalStudies,key)) return;
+    const model=opticalStudies[key],params=node?.study.params??studyDefaults(key);
+    const geometry=node?.study.refs;
+    const inputs=model.fields.map(([name,label,,kind])=>
+      '<label>'+safeText(label)+'<input name="'+name+'" '+(geometry?'readonly ':'')+
+      (kind==='literal'?'':'inputmode="decimal" ')+'value="'+safeText(params[name])+'" required></label>').join('');
+    modal(model.title,(geometry?'<p>La construction suit les positions de la lentille et de l’objet AB. Modifie-les dans le montage.</p>':'')+inputs,
+      fields=>{
+        if(geometry) {showResult(node);return false;}
+        const params=Object.fromEntries(model.fields.map(([name])=>[name,fields.get(name)]));
+        const study={key,params},d=current();evaluateStudy(study);
+        if(node) alterNode(()=>({study}));
+        else {
+          const base=makeNode('opticStudy',{x:camera.x+camera.w/2,y:camera.y+camera.h/2},d),newNode={...base,study,label:''};
+          selection=base.id;commit({...d,nodes:[...d.nodes,newNode]});
+        }
+      },geometry?'Voir les résultats':node?'Appliquer':'Insérer sur la grille');
+  }
+  function constructImage() {
+    const d=current(),nodes=d.nodes,lenses=nodes.filter(n=>opticalProperties[n.key]?.includes('focal')&&n.key!=='parabolicMirror');
+    const objects=nodes.filter(n=>n.key==='rayObject');
+    if(!lenses.length||!objects.length) throw Error('Place une lentille et un objet optique fléché AB avant la construction.');
+    const choices=list=>list.map(n=>'<option value="'+n.id+'" '+(n.id===selection?'selected':'')+'>'+
+      safeText(n.label||mountSymbols.get(n.key).name)+' ('+Math.round(n.x)+', '+Math.round(n.y)+')</option>').join('');
+    modal('Construction d’image liée au montage','<p>Aligne A sur l’axe. L’échelle de construction est de 1 mm par unité du dessin.</p>'+
+      '<label>Lentille<select name="lens">'+choices(lenses)+'</select></label><label>Objet AB<select name="object">'+choices(objects)+'</select></label>',
+      fields=>{
+        const lens=lenses.find(n=>n.id===fields.get('lens')),object=objects.find(n=>n.id===fields.get('object'));
+        if(!lens||!object||!projectLensConstruction(lens,object)) throw Error('Aligne l’objet sur l’axe de la lentille, puis saisis la focale en mm.');
+        const study={key:'lens',params:studyDefaults('lens'),refs:[lens.id,object.id]};
+        const node={...makeNode('opticStudy',{x:lens.x,y:lens.y+220},d),study,label:''};
+        selection=node.id;commit({...d,nodes:[...d.nodes,node]});fit();
+      },'Construire');
+  }
+  function changeOpticConnection() {
+    const d=current(),link=d.links.find(l=>l.id===selection);
+    if(!link||mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind!=='optical') return;
+    const currentStyle=link.opticStyle??(link.ray?'ray':'segment');
+    const simulation=link.simulated?traceMountLink(link,d):null;
+    const report=simulation?'<p>'+safeText(simulation.termination??'')+' · L = '+simulation.opticalLength.toFixed(2)+
+      ' mm. Somme des segments jusqu’à l’arrêt du tracé.</p>':'';
+    modal('Tracé optique',report+'<label><input type="checkbox" name="simulate" '+(link.simulated?'checked':'')+
+      '> Tracer la propagation depuis ce rayon</label><p>Modèle 2D : lentilles minces, miroirs et interfaces plans, écrans. Les autres composants restent graphiques.</p><label>Forme<select name="style">'+Object.entries(opticConnectionStyles).map(([id,name])=>
+      '<option value="'+id+'" '+(id===currentStyle?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+
+      '<label><input type="checkbox" name="reverse"> Inverser le sens</label>'+
+      '<label>Détacher une extrémité<select name="detach"><option value="">Aucune</option><option value="a">Départ</option><option value="b">Arrivée</option></select></label>',
+      fields=>{
+        const style=fields.get('style'),detach=fields.get('detach'),nodes=[...d.nodes],next={...link,opticStyle:style};
+        if(fields.get('simulate')&&style!=='virtual') next.simulated=true;else delete next.simulated;
+        if(detach==='a'||detach==='b') {
+          const ref=link[detach],pt=mountPort(nodes.find(n=>n.id===ref.id),ref.port);
+          const id=newId();nodes.push({id,key:'opticalRayPoint',x:pt.x,y:pt.y,turn:0,label:''});next[detach]={id,port:0};
+        }
+        if(fields.get('reverse')) [next.a,next.b]=[next.b,next.a];
+        commit({...d,nodes,links:d.links.map(l=>l===link?next:l)});
+      });
+  }
+  byId('mountOpticDuplicate').onclick=()=>safely(duplicate);
+  byId('mountOpticGrid').onclick=()=>safely(editGrid);
+  byId('mountOpticConstruction').onclick=()=>safely(constructImage);
+  byId('mountOpticConnection').onclick=()=>safely(changeOpticConnection);
+  byId('opticsStudyAdd').onclick=()=>safely(()=>editStudy());
+  byId('opticsStudyEdit').onclick=()=>safely(()=>{const n=current().nodes.find(n=>n.id===selection);if(n?.study) editStudy(n);});
+  byId('opticsStudyResult').onclick=()=>safely(()=>{const n=current().nodes.find(n=>n.id===selection);if(n?.study) showResult(n);});
+  byId('opticsStudyCsv').onclick=()=>safely(()=>{const n=current().nodes.find(n=>n.id===selection);if(n?.study) saveCsv(opticalStudyCsv(resultFor(n)));});
+  function importOpticSvg() {
+    modal('Importer un symbole SVG',
+      '<p>La géométrie devient éditable. Le symbole est enregistré dans ce montage. Seuls les tracés vectoriels pris en charge sont extraits.</p>'+
+      '<label>Fichier SVG<input type="file" id="opticalFile" accept=".svg,image/svg+xml"></label>'+
+      '<label>Code SVG<textarea id="opticalSource" name="source" rows="6" required></textarea></label>'+
+      '<label>Titre<input name="title" maxlength="120" required></label><label>Auteur<input name="author" maxlength="120" required></label>'+
+      '<label>Licence<select name="license"><option value="">Choisir une licence</option><option>Travail personnel</option>'+
+      '<option>CC0-1.0</option><option>CC-BY-4.0</option><option>CC-BY-SA-4.0</option><option>Apache-2.0</option></select></label>'+
+      '<label>Adresse HTTPS de la provenance<input name="page" type="url"></label>',
+      fields=>{
+        const provenance=cleanOpticProvenance(Object.fromEntries(['title','author','license','page'].map(name=>[name,fields.get(name)])));
+        const vector=localOpticSvg(String(fields.get('source')??''));
+        const d=current(),node={...makeNode('opticImported',{x:camera.x+camera.w/2,y:camera.y+camera.h/2},d),label:provenance.title.slice(0,100),vector,provenance};
+        selection=node.id;commit({...d,nodes:[...d.nodes,node]});
+      },'Importer et placer');
+    const file=byId('opticalFile');
+    if(file) file.onchange=async()=>{
+      try {
+        const selected=file.files[0];if(!selected) return;
+        if(selected.size>150000) throw Error('Choisis un SVG de 150 ko maximum.');
+        byId('opticalSource').value=await selected.text();
+      } catch(error) {status(error.message);}
+    };
+  }
   function editOptics() {
-    const node=current().nodes.find(n=>n.id===selection),fields=opticalProperties[node?.key];
-    if(!fields) return;
+    const node=current().nodes.find(n=>n.id===selection);
+    if(!node) return;
+    const fields=opticalProperties[node.key]??[],source=opticSources[node.key]??node.provenance;
     const raw=(entry,name)=>{
       const text=String(entry??'').trim();
       if(!text) return null;
-      if(!/^[+−-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text)) throw Error('Saisis un nombre pour '+name+'.');
+      if(/^[\p{L}][\p{L}\p{N}_′' +−\-/^()]{0,30}$/u.test(text)) return text;
+      if(!/^[+−-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text)) throw Error('Saisis un nombre ou un symbole pour '+name+'.');
       return Number(text.replace('−','-').replace(',','.'));
     };
     const input=(key,title)=>'<label>'+title+'<input type="text" inputmode="decimal" name="'+key+'"></label>';
     const focal=fields.includes('focal');
+    const paint=node.paint??{color:'#26384d',opacity:1,scale:1,weight:1};
+    const credit=source?[source.title,source.author,source.license,source.version,source.retrieved,source.changes].filter(Boolean).join(' · '):'';
+    const vectorForm=source?'<details><summary>Tracés vectoriels et provenance</summary><p>'+safeText(credit)+'</p>'+
+      (source.page?'<p><a href="'+safeText(source.page)+'" target="_blank" rel="noopener noreferrer">Page de provenance</a></p>':'')+
+      (source.licenseUrl?'<p><a href="'+safeText(source.licenseUrl)+'" target="_blank" rel="noopener noreferrer">Licence</a></p>':'')+
+      '<label>Polylignes dans le repère local<textarea name="vector" rows="5">'+safeText(JSON.stringify(node.vector??opticVectors[node.key]))+
+      '</textarea></label></details>':'';
     modal(mountSymbols.get(node.key).name,fields.map(field=>input(field,opticalFields[field][0])).join('')+
-      (focal?input('vergence','Vergence C (dioptries)'):''),
+      (focal?input('vergence','Vergence C (dioptries)'):'')+
+      '<details><summary>Style graphique</summary><label>Couleur <input type="color" name="color" value="'+paint.color+'"></label>'+
+      '<label>Échelle du symbole <input name="scale" type="number" step=".05" min=".25" max="4" value="'+paint.scale+'"></label>'+
+      '<label>Opacité <input name="opacity" type="number" step=".05" min=".05" max="1" value="'+paint.opacity+'"></label>'+
+      '<label>Épaisseur relative <input name="weight" type="number" step=".1" min=".4" max="5" value="'+paint.weight+'"></label></details>'+vectorForm,
       data=>{
         let next=node;
         for(const field of fields) {
           let value=raw(data.get(field),opticalFields[field][0]);
           if(field==='focal'&&value==null) {
-            const c=raw(data.get('vergence'),'la vergence');
+            const c=readNumber(data.get('vergence'),'la vergence');
             if(c!=null) value=1000/c;
           }
           next={...next,...updateOpticalProperty(next,field,value)};
         }
+        if(data.get('color')) next.paint={color:String(data.get('color')),
+          opacity:readNumber(data.get('opacity'),'l’opacité'),scale:readNumber(data.get('scale'),'l’échelle'),
+          weight:readNumber(data.get('weight'),'l’épaisseur')};
+        if(source&&data.get('vector')) next.vector=cleanOpticVector(JSON.parse(data.get('vector')));
         commit({...current(),nodes:current().nodes.map(n=>n.id===node.id?next:n)});
       },'Appliquer');
     const inputs=byId('dialogForm').elements;
     if(!inputs) return;
     for(const field of fields) inputs[field].value=node.optics?.[field]??'';
     if(focal) {
-      inputs.vergence.value=node.optics?.focal?Number((1000/node.optics.focal).toPrecision(8)):'';
+      inputs.vergence.value=typeof node.optics?.focal==='number'?Number((1000/node.optics.focal).toPrecision(8)):'';
       function sync(first,second) {
         try {
-          const value=raw(first.value,'la propriété optique');
+          const value=readNumber(first.value,'la propriété optique');
           second.value=value?Number((1000/value).toPrecision(10)):'';
         } catch {second.value='';}
       }
@@ -11426,14 +12773,14 @@ function initMountEditor(api) {
   };
   canvas.ondrop=e=>safely(()=>{
     const key=e.dataTransfer.getData('application/x-orbital-symbol');
-    if(mountSymbols.get(key)?.domain!==domain) return;
+    if(cleanView()||mountSymbols.get(key)?.domain!==domain||['opticImported','opticStudy'].includes(key)) return;
     e.preventDefault();
     const d=current(),node=makeNode(key,coords(e),d);
     const next=place(d,node,!e.altKey);
     selection=node.id;commit(next);pick('select');canvas.focus();
   });
   canvas.onpointerdown=e=>safely(()=>{
-    if(e.button!==0&&e.button!==1) return;
+    if(e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
     canvas.focus();
     if(e.button===1) {
       e.preventDefault();drag={pan:{...camera},p:coords(e),screen:{x:e.clientX,y:e.clientY},id:e.pointerId};
@@ -11513,12 +12860,18 @@ function initMountEditor(api) {
     refresh();
   });
   canvas.ondblclick=e=>{
+    if(cleanView()) return;
     const obj=e.target.closest('[data-mount-node]');
     if(!obj||e.target.closest('[data-mount-port]')) return;
-    selection=obj.getAttribute('data-mount-node');refresh();label.focus();
+    selection=obj.getAttribute('data-mount-node');refresh();
+    const node=current().nodes.find(n=>n.id===selection);
+    if(node?.study) safely(()=>editStudy(node));
+    else if(opticalMode()&&(opticalProperties[node?.key]||opticVectors[node?.key])) safely(editOptics);
+    else label.focus();
   };
   canvas.onpointermove=e=>safely(()=>{
     const p=coords(e),d=current();
+    lastPointer=p;if(opticalMode()) opticalStatus();
     if(opticalTool()&&opticalStart&&!drag) {hover=opticalPoint(d,p,e.target?.closest?.('[data-mount-port]'),e);refresh();return;}
     if(drag?.pan) {
       const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
@@ -11541,12 +12894,12 @@ function initMountEditor(api) {
     }
     if(anchor) {hover=p;refresh();}
     if(mode==='place') {
-      ghost=snapMount(d,{id:'ghost-preview',key:chosen,x:p.x,y:p.y,turn:0,label:''},!e.altKey);refresh();
+      ghost=mountPlan(d,{id:'ghost-preview',key:chosen,x:p.x,y:p.y,turn:0,label:''},!e.altKey);refresh();
     } else if(drag?.n&&drag.id===e.pointerId) {
       const dx=p.x-drag.p.x,dy=p.y-drag.p.y;
       if(!drag.preview&&Math.hypot(dx,dy)<4) return;
       const node={...drag.n,x:drag.n.x+dx,y:drag.n.y+dy};
-      const plan=snapMount(drag.source,node,!e.altKey);
+      const plan=mountPlan(drag.source,node,!e.altKey);
       drag.preview=moveMountNode(drag.source,node.id,plan.node);
       drag.plan=plan;refresh();
     }
@@ -11568,7 +12921,7 @@ function initMountEditor(api) {
     const action=e.key==='Delete'||e.key==='Backspace'?remove:e.key.toLowerCase()==='r'?()=>alterNode(n=>({turn:(n.turn+1)%4})):
       e.key==='Escape'?()=>{selection=null;pick('select');}:
       e.key.toLowerCase()==='e'?()=>label.focus():e.key.toLowerCase()==='w'?()=>pick('link'):
-      e.key.toLowerCase()==='j'&&electricMode()?chooseJunction:e.key.toLowerCase()==='d'&&electricMode()?duplicate:moves[e.key]?()=>alterNode(n=>({x:n.x+moves[e.key][0],y:n.y+moves[e.key][1]})):null;
+      e.key.toLowerCase()==='j'&&electricMode()?chooseJunction:e.key.toLowerCase()==='d'&&(electricMode()||opticalMode())?duplicate:moves[e.key]?()=>alterNode(n=>({x:n.x+moves[e.key][0],y:n.y+moves[e.key][1]})):null;
     if(action) {e.preventDefault();e.stopPropagation();safely(action);}
   };
   return {
@@ -11735,7 +13088,7 @@ function applyPreferences() {
   analysisCache=null;
   schedule(true,true);
 }
-let chemistryModule='structure';
+let chemistryModule='structure',cleanView=false;
 const workspaceNames={structure:'Structure',draw:'Dessin',chemistryMounts:'Montages de chimie',mounts:'Physique'};
 function workspaceMode() {return mountMode?(mountDomain==='chemistry'?'chemistryMounts':'mounts'):workMode;}
 function refreshWorkspace() {
@@ -12648,6 +14001,7 @@ function rotateGraphicDrag(state,p,shift) {
   transformPrecisely({atoms,items},{angle:degrees,pivot:center});
 }
 function renderOverlay() {
+  if(cleanView) {overlay.replaceChildren();return;}
   const f=document.createDocumentFragment(),stroke=preferences.paper==='dark'?'#9ae9bf':'#2366ac';
   if(selection.size) {
     const selected=subset(),g=graph(selected);
@@ -13434,6 +14788,14 @@ $('theme').onclick=()=>{
 $('panel').onclick=()=>{preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
 $('pairs').onclick=()=>{preferences.autoPairs=!preferences.autoPairs;applyPreferences();};
 $('commands').onclick=structureCommands;
+$('cleanView').onclick=()=>{
+  cleanView=!cleanView;
+  $('cleanView').setAttribute('aria-pressed',String(cleanView));
+  document.body.dataset.cleanView=String(cleanView);
+  closePathArrows();
+  mountEditor?.refresh();
+  schedule();
+};
 $('grid').onclick=()=>{if(mountMode) {$('grid').setAttribute('aria-pressed',String(mountEditor.toggleGrid()));return;}preferences.grid=!preferences.grid;applyPreferences();};
 $('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('fit').onclick=()=>mountMode?mountEditor.fit():fit();
 $('minus').onclick=()=>zoom(1/1.2);$('plus').onclick=()=>zoom(1.2);
@@ -15701,7 +17063,9 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
     ['Afficher les réseaux',open('mountCircuitCheck')],['Calculer U et I…',open('mountSolveCircuit')]
   ]]:profile?.button==='mountOptics'?['Optique',[
     ['Tracer un axe optique',open('mountAxis')],['Tracer un rayon lumineux',open('mountRay')],
-    ['Caractéristiques optiques…',open('mountOpticalProperties')]
+    ['Caractéristiques optiques…',open('mountOpticalProperties')],['Construire l’image',open('mountOpticConstruction')],
+    ['Type de tracé et attaches…',open('mountOpticConnection')],['Grilles et accrochage…',open('mountOpticGrid')],
+    ['Paramétrer une étude…',open('opticsStudyAdd')],['Résultats et hypothèses…',open('opticsStudyResult')],['Exporter les données (CSV)',open('opticsStudyCsv')]
   ]]:null;
   return [file,edit,pages,montage,...(context?[context]:[]),options,help];
 }
@@ -15932,7 +17296,7 @@ mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMou
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,
   chooseDrawing:id=>{const selected=mountDrawings().find(item=>item.id===id);if(selected) activateMount(selected);},
-  status:setStatus,modal,onScopeChange:refreshWorkspace,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
+  status:setStatus,modal,cleanView:()=>cleanView,onScopeChange:refreshWorkspace,saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
 $('chemistryMode').onclick=()=>{if(workspaceMode()==='mounts') setWorkMode(chemistryModule);};
 $('mountMode').onclick=()=>openMountMode('physics');
 $('chemMountMode').onclick=()=>openMountMode('chemistry');
@@ -15967,6 +17331,18 @@ Reconstruction depuis la racine du dossier
 python3 scripts/catalog_input.py | node scripts/build_catalog.mjs
 python3 scripts/offline.py Orbital-Studio-16.html
 ```
+
+## Physique — Optique (19.10)
+
+- **Ray Optics Simulation**, Yi-Ting Tu et les contributeurs, version Git `79cd50c1d89ae093a65d4b0fc13c5ea4843068e8`. Les fichiers d’origine `optics/IdealLens.svg` et `optics/BeamSplitter.svg` ont été récupérés le 11 décembre 2026 et vérifiés par les empreintes des blobs Git. Licence Apache-2.0, texte intégral dans `optics/LICENSE-APACHE.txt`. Les variantes locales isolent le composant, le redressent puis ajustent son orientation, son échelle et son tracé. Attributions consultables depuis l’objet et incorporées comme descriptions dans les exports vectoriels.
+  - https://phydemo.app/ray-optics/about
+  - https://github.com/ricktu288/ray-optics/tree/79cd50c1d89ae093a65d4b0fc13c5ea4843068e8/src/img
+- **OpenStax, University Physics Volume 3**. Référence des conventions géométriques de lentilles et des modèles d’interférences et de diffraction. Les dessins des autres composants sont des tracés schématiques de l’application. Les illustrations du manuel ne sont pas redistribuées.
+  - https://openstax.org/books/university-physics-volume-3/pages/2-4-thin-lenses
+  - https://openstax.org/books/university-physics-volume-3/pages/3-2-mathematics-of-interference
+  - https://openstax.org/books/university-physics-volume-3/pages/4-2-intensity-in-single-slit-diffraction
+- **ComponentLibrary**, Alexander Franzen, collection consultée. Les dessins sous licence non commerciale n’ont pas été incorporés. https://www.gwoptics.de/ComponentLibrary/
+- **BeamSplitter.svg**, HHahn, Wikimedia Commons, référence comparée et non incorporée. https://commons.wikimedia.org/wiki/File:BeamSplitter.svg
 
 
 BSD 3-Clause License
@@ -16007,5 +17383,209 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
 -->
 </body></html>
