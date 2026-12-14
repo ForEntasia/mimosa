@@ -3,10 +3,12 @@
   "next": 45,
   "state": "in_progress",
   "active": [
-    "M45-A"
+    "M45-A",
+    "M45-B",
+    "M45-C"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v44/M44-C-codex.md",
-  "resume": "M44-A à C intégrés. M45-A réservé dans #9. Vérifier sa branche et son rapport avant de poursuivre M45-B."
+  "lastReport": "reports/v45/M45-C-recette.md",
+  "resume": "Candidate sur #15. Vérifier #11 et #13 et les changements depuis le code testé 25c8fef avant intégration. La v44 reste la référence intégrée."
 }
