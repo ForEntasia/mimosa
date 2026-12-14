@@ -597,6 +597,7 @@ test('the autonomous menus insert a TLC plate and compute the peak table from pa
     const file=path.join(directory,'app.html');
     assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
     const ui=createHarness(fs.readFileSync(file,'utf8'));
+    ui.ids.get('drawMode').click();
     ui.menu('Modèles','Plaque de CCM paramétrable…');
     assert.equal(ui.ids.get('dialogTitle').textContent,'Plaque de CCM');
     ui.submit({width:'75',height:'100',start:'84',end:'14',lanes:'Référence\nMélange',marks:'1;0,5;5;4;0,8;#8045a1'});
@@ -606,7 +607,7 @@ test('the autonomous menus insert a TLC plate and compute the peak table from pa
     const plate=ui.ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===saved.id);
     assert.equal(plate.querySelectorAll('ellipse').length,1);
     assert.equal(plate.querySelector('ellipse').getAttribute('fill-opacity'),'0.8');
-    assert.equal(ui.ids.get('selection').querySelectorAll('button').some(b=>b.textContent==='Modifier la plaque CCM'),true);
+    assert.equal(ui.ids.get('drawInspectorContent').querySelectorAll('button').some(b=>b.textContent==='Modifier la plaque CCM'),true);
     const stage=ui.ids.get('stage');
     const [tx,ty,k]=ui.ids.get('view').getAttribute('transform').match(/-?[0-9.]+/g).map(Number);
     const spot=plate.querySelector('ellipse'),[x,y]=['cx','cy'].map(key=>Number(spot.getAttribute(key)));
@@ -616,6 +617,7 @@ test('the autonomous menus insert a TLC plate and compute the peak table from pa
     ui.pointer('pointerup',stage,tx+x*k,ty+(y-shift)*k);
     assert.ok(Math.abs(ui.save().items.at(-1).plate.marks[0].ratio-.7)<1e-8);
 
+    ui.ids.get('structureMode').click();
     ui.menu('Outils','Analyses expérimentales','Analyser un chromatogramme CSV…');
     assert.equal(ui.ids.get('dialogTitle').textContent,'Analyse chromatographique');
     ui.submit({technique:'HPLC',trace:'min;signal\n0;0\n1;0\n2;4\n3;0\n4;0',minimum:'1',baseline:'zero',deadTime:'1'});
@@ -675,6 +677,7 @@ test('the offline photo workflow projects clicks and inserts a grouped image and
     }
     const input=ui.ids.get('migrationPhoto');
     input.files=[{type:'image/png',size:68,sample:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6qQAAAAASUVORK5CYII='}];
+    ui.ids.get('drawMode').click();
     ui.menu('Modèles','Mesurer sur une photo de CCM…');
     await input.onchange();
     const preview=ui.ids.get('migrationPreview');
@@ -749,13 +752,13 @@ test('independent Chemistry and Physics tabs preserve both drafts and select the
       canvas.onpointerdown({target:canvas,clientX:x,clientY:y,button:0,pointerId:1,preventDefault(){}});
     };
     ui.ids.get('chemMountMode').click();
-    assert.equal(ui.ids.get('chemistryTab').getAttribute('aria-pressed'),'true');
+    assert.equal(ui.ids.get('chemMountMode').getAttribute('aria-pressed'),'true');
     assert.equal(symbols('resistor'),undefined);
     assert.ok(symbols('chemHplc'));
     place('chemKitasato',240,240);place('chemBuchner',243,166);
     ui.ids.get('mountMode').click();
     assert.equal(ui.ids.get('mountMode').getAttribute('aria-pressed'),'true');
-    assert.equal(ui.ids.get('chemistryModes').hidden,true);
+    assert.equal(ui.ids.get('chemMountMode').getAttribute('aria-pressed'),'false');
     assert.equal(symbols('chemHplc'),undefined);
     place('resistor',240,240);
     const [chem,physics]=ui.save().items.filter(i=>i.style==='physics');
@@ -764,8 +767,8 @@ test('independent Chemistry and Physics tabs preserve both drafts and select the
     assert.equal(chem.mount.links.length,1);
     assert.equal(physics.mount.nodes[0].key,'resistor');
     assert.ok(physics.x>chem.x2);
-    ui.ids.get('chemistryTab').click();
-    assert.equal(ui.ids.get('chemistryModes').hidden,false);
+    ui.ids.get('chemMountMode').click();
+    assert.equal(ui.ids.get('chemMountMode').getAttribute('aria-pressed'),'true');
     assert.ok(symbols('chemKitasato'));
     assert.equal(ui.ids.get('mountScene').querySelectorAll('[data-mount-node]').filter(x=>x.tag==='g').length,2);
     ui.ids.get('structureMode').click();
@@ -855,7 +858,10 @@ test('electric workspace edits dipole fields and joins an existing wire through 
     byId('mountCircuitCheck').click();
     assert.match(byId('mountCircuitReport').textContent,/réseaux câblés/);
     byId('mountGeneral').click();
+    assert.equal(rendered().querySelectorAll('[data-mount-node]').length,0);
+    byId('mountElectrical').click();
     assert.ok(rendered().querySelectorAll('[data-mount-node]').length);
+    byId('mountGeneral').click();
     assert.equal(byId('mountCircuitCheck').hidden,true);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
@@ -986,5 +992,95 @@ test('optics draws a distinct axis and an oriented ray and edits a lens from its
     const lens=mounted().nodes.find(n=>n.key==='diverge');
     assert.equal(lens.optics.focal,-250);
     assert.ok(id('mountScene').querySelectorAll('text').some(n=>n.textContent.includes('C = -4 D')));
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('workspace menus and inspectors follow the active tab and physical disciplines keep independent drafts',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-workspaces-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name);
+    const roots=()=>id('menus').children.map(row=>row.firstElementChild.textContent);
+    const templates=()=>id('mountTemplate').querySelectorAll('option').map(n=>n.textContent);
+    assert.ok(roots().includes('Outils'));
+    assert.equal(id('stereoTools').hidden,false);
+    id('drawMode').click();ui.paint();
+    assert.ok(roots().includes('Objets'));
+    assert.ok(!roots().includes('Outils'));
+    assert.equal(id('analysis').hidden,true);
+    assert.equal(id('drawInspector').hidden,false);
+    assert.equal(id('stereoTools').hidden,true);
+    assert.equal(id('representationBadge').hidden,true);
+    ui.key('o');ui.key('a');
+    assert.equal(id('drawMode').getAttribute('aria-pressed'),'true');
+    id('chemMountMode').click();ui.paint();
+    assert.ok(roots().includes('Montage'));
+    assert.ok(!roots().includes('Disciplines'));
+    assert.equal(id('commands').hidden,true);
+    assert.equal(id('panel').hidden,true);
+    assert.equal(id('mountScope').hidden,true);
+    const part=id('mountTemplateSearch');
+    id('mountMode').click();
+    assert.ok(roots().includes('Électricité'));
+    part.value='Filtre RC passe-bas';part.oninput();
+    id('mountUseTemplate').click();
+    const groups=[
+      ['mountOptics','optics','Lunette afocale'],
+      ['mountMechanics','mechanics','Machine d’Atwood'],
+      ['mountThermal','thermal','Refroidissement de Newton'],
+      ['mountFluids','fluids','Boucle hydraulique'],
+      ['mountWaves','waves','Tube de Kundt'],
+      ['mountMagnetism','magnetism','Induction et spire'],
+      ['mountMeasurements','measurements','Chaîne de traitement']
+    ];
+    for(const [button,subject,example] of groups) {
+      id(button).click();
+      assert.equal(id(button).getAttribute('aria-pressed'),'true');
+      assert.ok(templates().includes(example),example);
+      assert.ok(templates().every(t=>!t.includes('Filtre RC')),subject);
+      assert.equal(id('mountScene').querySelectorAll('[data-mount-node]').length,0);
+      assert.equal(id('mountNumberNodes').hidden,true);
+      if(subject==='optics') {
+        assert.ok(roots().includes('Optique'));
+        id('mountUseTemplate').click();
+      }
+    }
+    const diagrams=ui.save().items.filter(item=>item.style==='physics');
+    assert.deepEqual(diagrams.map(item=>item.mount.subject),['electric','optics']);
+    id('mountOptics').click();
+    assert.ok(id('mountScene').querySelectorAll('[data-mount-node]').length);
+    id('structureMode').click();ui.paint();
+    assert.ok(!roots().includes('Optique'));
+    assert.equal(id('analysis').hidden,false);
+    assert.equal(id('drawInspector').hidden,true);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('a drawn rectangle rotates by typed angle and by dragging its circular handle',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-rotate-ui-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'),{
+      version:1,title:'Rectangle',atoms:[],bonds:[],items:[{id:'rect',type:'shape',style:'rectangle',x:0,y:0,x2:130,y2:60}]
+    });
+    ui.ids.get('drawMode').click();ui.paint();
+    const shape=ui.findAtom('rect');
+    ui.pointer('pointerdown',shape,420,310);ui.pointer('pointerup',shape,420,310);
+    ui.menu('Objets','Rotation…');ui.submit({angle:'32'});
+    const saved=()=>ui.save().items[0];
+    assert.equal(saved().rotation,32);
+    assert.ok(ui.findAtom('rect').getAttribute('transform').startsWith('rotate(32'));
+    const grip=ui.ids.get('overlay').querySelector('[data-rotation-handle]'),stage=ui.ids.get('stage');
+    const [tx,ty,k]=ui.ids.get('view').getAttribute('transform').match(/-?[0-9.]+/g).map(Number);
+    const [x,y]=['cx','cy'].map(key=>Number(grip.getAttribute(key)));
+    const radius=30-y;
+    ui.pointer('pointerdown',grip,tx+x*k,ty+y*k);
+    ui.pointer('pointermove',stage,tx+(65+radius)*k,ty+30*k);
+    ui.pointer('pointerup',stage,tx+(65+radius)*k,ty+30*k);
+    assert.ok(Math.abs(saved().rotation-122)<1e-9);
+    assert.equal(saved().x2-saved().x,130);
+    assert.equal(saved().y2-saved().y,60);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

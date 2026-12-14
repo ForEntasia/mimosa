@@ -136,6 +136,13 @@ function drawingParts(doc,options) {
       if(value!==null) style[key]=value;
     }
     const a=key=>num(node.getAttribute(key));
+    const rotationFrame=node.getAttribute('data-rotation-frame');
+    if(rotationFrame) {
+      const [x,y,w,h]=rotationFrame.split(' ').map(Number),path=`Pictures/rotation-${assets.length+1}.svg`;
+      const content=new XMLSerializer().serializeToString(node);
+      assets.push([path,new TextEncoder().encode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${rotationFrame}" width="${w}" height="${h}">${content}</svg>`),'image/svg+xml']);
+      return tag('draw:frame',box(x,y,w,h),tag('draw:image',xlink(path)));
+    }
     if(kind==='g'||kind==='svg'||kind==='#fragment') {
       const contents=[...(node.childNodes??node.children)].map(c=>c.getAttribute?traverse(c,style):'').join('');
       return kind==='g'&&contents?tag('draw:g',{},contents):contents;

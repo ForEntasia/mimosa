@@ -62,7 +62,31 @@ export function textItemLayout(i) {
   const width=Math.max(9,...lines.map(line=>Array.from(line).length*size*.78));
   return {size,lines,spacing,width,height:size*1.3+(lines.length-1)*spacing};
 }
+function orientableItem(i) {
+  return ['node','text','plus'].includes(i.type)||i.type==='shape'&&
+    !['line','arrowLine','contact',...pathStyles].includes(i.style);
+}
+export function itemPivot(i) {
+  const box=unrotatedItemBounds(i);
+  return {x:box.x+box.w/2,y:box.y+box.h/2};
+}
+export function rotateItemGeometry(i,apply,angle,factor=1) {
+  if(!angle||!orientableItem(i)) {mapItemGeometry(i,apply);return;}
+  const {x,y}=itemPivot(i),[u,v]=apply(x,y);
+  const local=(a,b)=>[u+(a-x)*(i.type==='shape'?factor:1),v+(b-y)*(i.type==='shape'?factor:1)];
+  mapItemGeometry(i,local);
+  const turn=((i.rotation??0)+angle)%360;
+  if(Math.abs(turn)<1e-8) delete i.rotation;
+  else i.rotation=turn;
+}
 export function itemBounds(i) {
+  const {x,y,w,h}=unrotatedItemBounds(i);
+  if(!i.rotation) return {x,y,w,h};
+  const angle=i.rotation*Math.PI/180,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+  const width=w*c+h*s,height=w*s+h*c;
+  return {x:x+(w-width)/2,y:y+(h-height)/2,w:width,h:height};
+}
+function unrotatedItemBounds(i) {
   if(i.type==='shape'&&i.points?.length) {
     const xs=i.points.map(p=>p[0]),ys=i.points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
     return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};
@@ -167,8 +191,9 @@ export function validateDoc(input) {
       if(i.pathArrow!=null) assert(arrowableShapes.includes(i.style)&&Object.hasOwn(graphicArrowKinds,i.pathArrow));
     }
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=(i.type==='text'?2400:240));
+    assert(i.rotation==null||orientableItem(i)&&finite(i.rotation)&&Math.abs(i.rotation)<360);
     doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
-      curve:i.curve,...(i.type==='arrow'&&i.curveScale?{curveScale:i.curveScale}:{}),startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
+      ...(i.rotation?{rotation:i.rotation}:{}),curve:i.curve,...(i.type==='arrow'&&i.curveScale?{curveScale:i.curveScale}:{}),startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
       ...(typeof i.group==='string'&&i.group.length<=96&&i.group?{group:i.group}:{}),
       ...(i.type==='shape'&&pathStyles.includes(i.style)?{points:i.points.map(p=>[...p])}:{}),
       ...(i.type==='shape'&&i.pathArrow?{pathArrow:i.pathArrow}:{}),

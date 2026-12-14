@@ -208,3 +208,20 @@ test('teaching diagrams distinguish free-falling liquids, closed tubing and seat
   assert.ok(has(hplc,'chemDADLiquid',2,'chemWasteBottle',0));
   assert.ok(has(hplc,'chemDADLiquid',1,'chemLogger',0));
 });
+
+test('free-angle mounting rotates the assembled group, and a right-angle wire stays orthogonal',async()=>{
+  const {moveMountNode,mountOrientation,mountAngle}=await import('../dist/mounts.js');
+  const ball=node('b','chemTwoNeck',176,240),stopper=node('s','chemStopper',176,160);
+  const a={id:ball.id,port:0},b={id:stopper.id,port:0};
+  let connected=connectMount({domain:'chemistry',nodes:[ball,stopper],links:[]},a,b,'joint');
+  connected=validateMount(moveMountNode(connected,ball.id,mountOrientation(32)));
+  for(const component of connected.nodes) assert.ok(Math.abs(mountAngle(component)-32)<1e-8);
+  const [p,q]=connected.nodes.map(n=>mountPort(n,0));
+  assert.ok(Math.hypot(p.x-q.x,p.y-q.y)<1e-8);
+  assert.equal(mountLinkPath(connected.links[0],connected).length,1);
+  const parts=[node('a','resistor',120,192),node('z','capacitor',390,330)];
+  const d=connectMount({nodes:parts,links:[]},{id:'a',port:1},{id:'z',port:0},'wire');
+  const rotated=validateMount(moveMountNode(d,'a',mountOrientation(27)));
+  const path=mountLinkPath(rotated.links[0],rotated);
+  assert.ok(path.slice(1).every(([x,y],i)=>path[i][0]===x||path[i][1]===y));
+});

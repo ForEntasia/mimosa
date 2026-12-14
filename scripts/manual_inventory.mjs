@@ -17,10 +17,19 @@ const getMenu=(frame)=>{
     children:panel!==trigger?panel.children.filter(child=>child.firstElementChild?.tag==='button').map(getMenu):[]};
 };
 const getTree=()=>ui.ids.get('menus').children.filter(frame=>frame.firstElementChild?.tag==='button').map(getMenu);
-const structure=getTree();
-ui.ids.get('drawMode').click();
-const draw=getTree().find(branch=>branch.name==='Objets');
-if(!structure.length||!draw||!draw.children.length||!structure.some(m=>m.children.some(n=>n.children.length))) throw Error('Menu principal ou menu Objets introuvable.');
+const views=[];
+const visit=(button,name)=>{
+  ui.ids.get(button).click();
+  views.push([name,getTree()]);
+};
+views.push(['Structure',getTree()]);
+visit('drawMode','Dessin');
+visit('chemMountMode','Montages de chimie');
+visit('mountMode','Physique — Électricité');
+for(const [button,name] of [['mountOptics','Optique'],['mountMechanics','Mécanique'],['mountThermal','Thermodynamique'],
+  ['mountFluids','Fluides'],['mountWaves','Ondes et acoustique'],['mountMagnetism','Électromagnétisme'],
+  ['mountMeasurements','Capteurs et mesures'],['mountGeneral','Toute la physique']]) visit(button,'Physique — '+name);
+if(views.some(([,tree])=>!tree.length||tree.some(branch=>!branch.children.length))) throw Error('Menu de l’interface introuvable.');
 const print=(branch,depth=0)=>{
   const keys=branch.shortcut?` (${branch.shortcut})`:'';
   if(depth===0) console.log(`\n### ${branch.name}\n`);
@@ -28,11 +37,12 @@ const print=(branch,depth=0)=>{
   for(const entry of branch.children) print(entry,depth+1);
 };
 
-console.log("\n## 15. Index des menus de la version 19.9\n");
-console.log("Index extrait de l’interface de la version livrée. Les commandes de changement de page reflètent le projet ouvert. Le menu Objets apparaît en mode Dessin.");
-for(const branch of structure) print(branch);
-print(draw);
-
+console.log("\n## 15. Index des menus de la version 19.9.1\n");
+console.log("Index extrait de l’interface. Les commandes de changement de page reflètent le projet ouvert.");
+for(const [name,tree] of views) {
+  console.log(`\n### Espace ${name}\n`);
+  for(const branch of tree) print(branch);
+}
 console.log("\n## 16. Répertoire des modèles et des abréviations\n");
 console.log("### Modèles livrés\n");
 console.log("| Modèle | Description |\n|---|---|");

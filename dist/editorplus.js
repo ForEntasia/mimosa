@@ -1,4 +1,4 @@
-import {graph,mapItemGeometry} from './model.js';
+import {graph,rotateItemGeometry} from './model.js';
 import {analyzeStereo} from './stereo.js';
 import {functionalGroups} from './chemistry.js';
 
@@ -45,7 +45,7 @@ export function transformPrecisely(d,{dx=0,dy=0,angle=0,factor=1,pivot=null}={})
     if(a.pairAngles) a.pairAngles=a.pairAngles.map(t=>t==null?t:((t+radians)%(2*Math.PI)));
   }
   for(const i of d.items) {
-    mapItemGeometry(i,apply);
+    rotateItemGeometry(i,apply,angle,factor);
     for(const ref of [i.startRef,i.endRef]) if(ref&&(ref.dx!=null||ref.dy!=null)) {
       [ref.dx,ref.dy]=linear(ref.dx??0,ref.dy??0);
     }

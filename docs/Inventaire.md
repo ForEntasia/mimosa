@@ -1,7 +1,10 @@
 
-## 15. Index des menus de la version 19.9
+## 15. Index des menus de la version 19.9.1
 
-Index extrait de l’interface de la version livrée. Les commandes de changement de page reflètent le projet ouvert. Le menu Objets apparaît en mode Dessin.
+Index extrait de l’interface. Les commandes de changement de page reflètent le projet ouvert.
+
+### Espace Structure
+
 
 ### Fichier
 
@@ -61,6 +64,7 @@ Index extrait de l’interface de la version livrée. Les commandes de changemen
     - Fusion par superposition…
     - Réfléchir autour de l’axe sélectionné
     - Transformation numérique…
+    - Rotation…
     - Orienter une liaison à l’horizontale
     - Orienter une liaison à la verticale
     - Interaction entre deux atomes…
@@ -137,10 +141,6 @@ Index extrait de l’interface de la version livrée. Les commandes de changemen
 
 ### Modèles
 
-- Plaque de CCM paramétrable…
-- Gel d’électrophorèse…
-- Mesurer sur une photo de CCM…
-- Mesurer sur une photo de gel…
 - Recherche structurale du catalogue…
 - Importer une collection SDF…
 - Éditeur de peptide…
@@ -181,9 +181,7 @@ Index extrait de l’interface de la version livrée. Les commandes de changemen
     - (E)-but-2-ène
     - (Z)-but-2-ène
     - (2R,3R)-3-méthylpent-4-én-2-ol
-- Montages et schémas
-    - Plaque de CCM
-    - Montage à reflux
+- Réactions et voies biologiques
     - Réaction
     - Voie métabolique
 
@@ -219,21 +217,47 @@ Index extrait de l’interface de la version livrée. Les commandes de changemen
 - Mécanisme local…
 - Modèles VSEPR…
 
-### Modules
-
-- Éditeur de structures
-- Dessin graphique
-- Montages de chimie
-- Montages de physique
-- Analyse moléculaire
-- Bibliothèque de modèles
-- Visualisation 3D…
-
 ### Aide
 
 - Outils et raccourcis…
 - Rechercher une commande… (Ctrl+K)
 - Références et compatibilité…
+
+### Espace Dessin
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Couper
+- Copier
+- Coller
+- Tout sélectionner
+- Sélection au lasso
+- Sélection polygonale
+- Dupliquer avec décalage
+- Supprimer la sélection (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
 
 ### Objets
 
@@ -253,6 +277,8 @@ Index extrait de l’interface de la version livrée. Les commandes de changemen
     - Crochets
     - Bulle
     - Image
+- Texte libre (T)
+- Pointes de flèche
 - Éditer les nœuds
 - Modifier le contenu
 - Style graphique…
@@ -273,9 +299,707 @@ Index extrait de l’interface de la version livrée. Les commandes de changemen
     - Répartir verticalement
     - Ajuster à la largeur
     - Ajuster à la hauteur
+- Rotation…
 - Rotation de 90°
 - Symétrie horizontale
 - Symétrie verticale
+
+### Modèles
+
+- Bibliothèque de dessins
+- Plaque de CCM paramétrable…
+- Gel d’électrophorèse…
+- Mesurer sur une photo de CCM…
+- Mesurer sur une photo de gel…
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Inspecteur d’objets
+- Accrochage à la grille
+- Guide de mise en page
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Montages de chimie
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Détacher la verrerie
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Physique — Électricité
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Disciplines
+
+- Électricité
+- Optique
+- Mécanique
+- Thermodynamique
+- Fluides
+- Ondes et acoustique
+- Électromagnétisme
+- Capteurs et mesures
+- Toute la physique
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Électricité
+
+- Insérer une jonction (J)
+- Numéroter les nœuds
+- Afficher les réseaux
+- Calculer U et I…
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Physique — Optique
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Disciplines
+
+- Électricité
+- Optique
+- Mécanique
+- Thermodynamique
+- Fluides
+- Ondes et acoustique
+- Électromagnétisme
+- Capteurs et mesures
+- Toute la physique
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Optique
+
+- Tracer un axe optique
+- Tracer un rayon lumineux
+- Caractéristiques optiques…
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Physique — Mécanique
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Disciplines
+
+- Électricité
+- Optique
+- Mécanique
+- Thermodynamique
+- Fluides
+- Ondes et acoustique
+- Électromagnétisme
+- Capteurs et mesures
+- Toute la physique
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Physique — Thermodynamique
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Disciplines
+
+- Électricité
+- Optique
+- Mécanique
+- Thermodynamique
+- Fluides
+- Ondes et acoustique
+- Électromagnétisme
+- Capteurs et mesures
+- Toute la physique
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Physique — Fluides
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Disciplines
+
+- Électricité
+- Optique
+- Mécanique
+- Thermodynamique
+- Fluides
+- Ondes et acoustique
+- Électromagnétisme
+- Capteurs et mesures
+- Toute la physique
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Physique — Ondes et acoustique
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Disciplines
+
+- Électricité
+- Optique
+- Mécanique
+- Thermodynamique
+- Fluides
+- Ondes et acoustique
+- Électromagnétisme
+- Capteurs et mesures
+- Toute la physique
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Physique — Électromagnétisme
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Disciplines
+
+- Électricité
+- Optique
+- Mécanique
+- Thermodynamique
+- Fluides
+- Ondes et acoustique
+- Électromagnétisme
+- Capteurs et mesures
+- Toute la physique
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Physique — Capteurs et mesures
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Disciplines
+
+- Électricité
+- Optique
+- Mécanique
+- Thermodynamique
+- Fluides
+- Ondes et acoustique
+- Électromagnétisme
+- Capteurs et mesures
+- Toute la physique
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
+
+### Espace Physique — Toute la physique
+
+
+### Fichier
+
+- Nouveau…
+- Ouvrir / Importer… (Ctrl+O)
+- Enregistrer (Ctrl+S)
+- Exporter le montage en SVG
+- Exporter la page…
+- Exporter vers LibreOffice…
+- Versions du projet…
+- Format de page…
+
+### Édition
+
+- Annuler (Ctrl+Z)
+- Rétablir (Ctrl+Maj+Z)
+- Sélectionner un élément
+- Tourner l’élément sélectionné (R)
+- Rotation par angle…
+- Supprimer l’élément sélectionné (Suppr)
+
+### Pages
+
+- Nouvelle page
+- Dupliquer la page
+- Page précédente
+- Page suivante
+- Aller à la page
+    - 1. Acide acétylsalicylique
+- Disposition, ordre et suppression…
+
+### Disciplines
+
+- Électricité
+- Optique
+- Mécanique
+- Thermodynamique
+- Fluides
+- Ondes et acoustique
+- Électromagnétisme
+- Capteurs et mesures
+- Toute la physique
+
+### Montage
+
+- Relier les éléments (W)
+- Légende fléchée
+- Rechercher un symbole
+- Rechercher un montage
+- Insérer le modèle sélectionné
+
+### Affichage
+
+- Grille
+- Cadrer
+- Zoom avant
+- Zoom arrière
+- Thème clair / sombre
+- Préférences…
+
+### Aide
+
+- Outils et raccourcis…
+- Rechercher une commande… (Ctrl+K)
 
 ## 16. Répertoire des modèles et des abréviations
 

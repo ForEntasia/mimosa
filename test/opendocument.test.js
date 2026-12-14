@@ -36,6 +36,8 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
     const doc=fromSmiles('CC(=O)O');
     doc.title='Mécanisme & schéma';
     doc.atoms[0].displayLabel='Cα';
+    doc.items.push(item('shape',54,85,{style:'rectangle',rotation:32,x2:98,y2:108}));
+
     doc.items.push(item('text',20,100,{text:'Produit attendu\nMilieu aqueux',font:'Georgia',textSize:18,italic:true,underline:true}));
     doc.bonds[0].appearance=bondAppearance({width:2.2,spacing:6,wedge:7,hatches:9,opacity:.6,side:'left',stroke:'dash'});
     doc.items.push(item('shape',-12,80,{style:'arc',pathArrow:'filled',x2:92,y2:80,points:[[-12,80],[40,36],[92,80]]}));
@@ -119,6 +121,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert 'Réfrigérant' in drawing and 'Sortie d' in drawing and 'Bouchon rodé' in drawing
     assert 'Ballon 1²' in drawing and 'Contenu H₂O' in drawing and '>N1<' in drawing
     assert '10 kΩ' in drawing and '47 kΩ' in drawing and '15 V' in drawing and '∞' in drawing
+    assert any('Pictures/rotation-' in name for name in z.namelist())
     assert 'Cα' in drawing and 'Produit attendu' in drawing and 'Milieu aqueux' in drawing
     assert 'fo:font-style="italic"' in drawing and 'style:text-underline-style="solid"' in drawing
     assert 'Mécanisme &amp; schéma' in drawing and 'Réactif → produit' in drawing

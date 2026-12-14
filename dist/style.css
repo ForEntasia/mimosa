@@ -535,3 +535,15 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 .path-arrow-menu button { text-align:left; height:auto; min-height:26px; font-size:.72rem; white-space:normal; padding:3px 6px }
 .path-arrow-menu button span { display:inline-block; min-width:1.55em; margin-right:4px; font-size:1rem }
 .path-arrow-menu button[aria-pressed=true],.path-arrow-menu button:hover { color:var(--ink); background:var(--canvas-border) }
+
+.workspace-tabs { display:flex; flex-wrap:wrap; gap:4px; padding:4px 9px 0; border-top:1px solid var(--edge);
+  border-bottom:1px solid var(--edge); background:var(--panel) }
+.workspace-tabs button { display:inline-flex; align-items:center; gap:5px; border:1px solid transparent;
+  border-radius:6px 6px 0 0; padding:5px 11px; min-height:32px; font-size:.82rem }
+.workspace-tabs button .ico { width:15px; height:15px }
+.workspace-tabs button[aria-pressed=true] { border-color:var(--edge); border-bottom-color:var(--active);
+  background:var(--active); color:var(--accent); font-weight:700; box-shadow:inset 0 -2px var(--accent) }
+#mountScope { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-block:2px }
+#mountScope button { white-space:normal; line-height:1.16; min-height:32px; padding:4px; overflow-wrap:anywhere }
+#mountGeneral { grid-column:1/-1 }
+#mountScope button[aria-pressed=true] { background:var(--active); color:var(--accent); border-color:var(--accent) }

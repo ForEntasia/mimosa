@@ -1,4 +1,4 @@
-import {atom,bond,components,graph,valence,mapItemGeometry} from './model.js';
+import {atom,bond,components,graph,valence,mapItemGeometry,rotateItemGeometry} from './model.js';
 
 export const bondLength=42;
 const tau=Math.PI*2;
@@ -96,7 +96,10 @@ export function transformObjects(doc,kind) {
   const apply=(x,y)=>kind==='flipX'?[2*cx-x,y]:kind==='flipY'?[x,2*cy-y]:[cx-(y-cy),cy+(x-cx)];
   const [ox,oy]=apply(0,0);
   for(const p of points) {
-    if(p.type) mapItemGeometry(p,apply);
+    if(p.type) {
+      if(kind==='rotate') rotateItemGeometry(p,apply,90);
+      else mapItemGeometry(p,apply);
+    }
     if(p.type==='arrow') for(const ref of [p.startRef,p.endRef]) {
       if(!ref||ref.dx==null&&ref.dy==null) continue;
       const [x,y]=apply(ref.dx??0,ref.dy??0);

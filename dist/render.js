@@ -1,6 +1,6 @@
 import {renderMountItem} from './mountview.js';
 import {plateRows} from './chromatography.js';
-import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout,arrowableShapes} from './model.js';
+import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout,arrowableShapes,itemPivot,itemBounds} from './model.js';
 import {electronPositions} from './geometry.js';
 import {anchoredGraph,anchoredItem} from './anchors.js';
 import {stereoDescriptors} from './stereo.js';
@@ -141,6 +141,11 @@ function drawBond(b,g,options) {
 }
 export function drawItem(i,options) {
   const ink=options.monochrome?options.ink:i.color??options.ink,group=svg('g',{'data-id':i.id,'data-kind':'item'});
+  if(i.rotation) {
+    const pivot=itemPivot(i),b=itemBounds(i);
+    group.setAttribute('transform',`rotate(${i.rotation} ${pivot.x} ${pivot.y})`);
+    group.setAttribute('data-rotation-frame',[b.x-6,b.y-6,b.w+12,b.h+12].join(' '));
+  }
   if(i.type==='shape'&&i.style==='physics') {
     group.append(renderMountItem(i,options));
     if(options.interactive) group.append(svg('rect',{x:Math.min(i.x,i.x2),y:Math.min(i.y,i.y2),

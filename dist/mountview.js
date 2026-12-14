@@ -1,6 +1,6 @@
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {schematicArt} from './mountart.js';
-import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabels,mountLabelPosition,mountLabelText,mountCallouts} from './mounts.js';
+import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,mountAngle,mountExtent,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -24,7 +24,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
   const spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   if(node.note) g.append(vector('title',{},node.note));
   const xy=(x,y)=>{
-    const [a,b]=quarter(x,y,node.turn);
+    const [a,b]=rotateCoordinates(x,y,mountAngle(node));
     return p(node.x+a,node.y+b);
   };
   const declared=schematicArt(node.key,spec);
@@ -51,7 +51,11 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
       g.append(vector(glyph.type==='polygon'?'polygon':'polyline',{...attrs,points:points.join(' ')}));
     } else if(glyph.type==='ellipse') {
       const [cx,cy]=xy(glyph.x,glyph.y),odd=node.turn%2;
-      g.append(vector('ellipse',{...attrs,cx,cy,rx:(odd?glyph.ry:glyph.rx)*st,ry:(odd?glyph.rx:glyph.ry)*st}));
+      if(node.angle&&glyph.rx!==glyph.ry) {
+        const at=(x,y)=>xy(glyph.x+x*glyph.rx,glyph.y+y*glyph.ry).join(' '),k=.5522847498;
+        const d=`M ${at(1,0)} C ${at(1,k)} ${at(k,1)} ${at(0,1)} C ${at(-k,1)} ${at(-1,k)} ${at(-1,0)} C ${at(-1,-k)} ${at(-k,-1)} ${at(0,-1)} C ${at(k,-1)} ${at(1,-k)} ${at(1,0)} Z`;
+        g.append(vector('path',{...attrs,d}));
+      } else g.append(vector('ellipse',{...attrs,cx,cy,rx:(odd?glyph.ry:glyph.rx)*st,ry:(odd?glyph.rx:glyph.ry)*st}));
     } else {
       const [x,y]=xy(glyph.x,glyph.y);
       g.append(vector('text',{x,y,fill:glyph.color?color(glyph.color):ink,'font-family':'Arial, sans-serif',
@@ -207,7 +211,7 @@ function drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono) {
 }
 
 export function paintMount(data,map={}) {
-  const {p=(x,y)=>[x,y],st=1,ink='#26384d',mono=false,interactive=false,selected=null,from=null}=map;
+  const {p=(x,y)=>[x,y],st=1,ink='#26384d',mono=false,interactive=false,selected=null,from=null,rotationPoint=null}=map;
   const root=vector('g'),ports=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
   const traces=data.links.filter(link=>!link.rigid).map(link=>({
     link,start:mountPort(known.get(link.a.id),link.a.port),path:mountLinkPath(link,data,known)
@@ -298,6 +302,16 @@ export function paintMount(data,map={}) {
       handle.append(vector('title',{},'Glisser pour déplacer ce coude'));
       root.append(handle);
     });
+  }
+  if(interactive&&selected&&known.has(selected)) {
+    const node=known.get(selected),[,height]=mountExtent(node);
+    const point=rotationPoint??{x:node.x,y:node.y-height-24};
+    const [x1,y1]=p(node.x,node.y),[x2,y2]=p(point.x,point.y);
+    root.append(vector('line',{x1,y1,x2,y2,stroke:'#076dd0','stroke-width':st,'stroke-dasharray':'3 3','pointer-events':'none'}));
+    const grip=vector('circle',{cx:x2,cy:y2,r:6*st,fill:'#fff',stroke:'#076dd0','stroke-width':1.5*st,
+      'data-mount-rotate':node.id,style:'cursor:grab'});
+    grip.append(vector('title',{},'Glisser pour faire pivoter · Maj par pas de 15°'));
+    root.append(grip);
   }
   drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
   drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono);

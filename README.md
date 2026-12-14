@@ -1,14 +1,14 @@
-# mimosa v28
+# mimosa v29
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v28.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v29.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v28.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v29.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -147,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v28.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v29.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
@@ -223,3 +223,15 @@ Voir [Numérotation, calcul symbolique et légendes](docs/Montages-Et-Traces-19.
 Sélectionne un objet puis **Caractéristiques optiques**. La focale et la vergence sont liées par C = 1000/f′ lorsque f′ est en millimètres. Les caractéristiques disponibles dépendent de l’objet et apparaissent sur le schéma. Les rayons sont des tracés éditables.
 
 Les numéros électriques sont placés près des jonctions dessinées ou des bornes. Dans **Chimie → Dessin**, le clic sur un tracé ouvre le choix des pointes, même si l’outil Arc ou Ligne est encore actif. Le bouton **Pointes de flèche** ouvre aussi ce choix pour le tracé sélectionné.
+
+## Espaces de travail - V19.9.1
+
+Structure, Dessin, Montages de chimie et Physique ont des menus et des panneaux adaptés à leur usage. Le moteur d’analyse et les spectres moléculaires sont accessibles dans **Structure**. La palette de commandes recherche dans l’espace actif.
+
+Sous **Physique**, choisis Électricité, Optique, Mécanique, Thermodynamique, Fluides, Ondes et acoustique, Électromagnétisme ou Capteurs et mesures. Chaque discipline conserve son propre montage sur la page du projet et affiche sa bibliothèque de modèles. **Toute la physique** permet de dessiner un montage mixte et affiche l’ensemble des modèles. Les anciens dessins sans discipline sont classés d’après leurs composants. Les anciens montages de plusieurs disciplines apparaissent dans Toute la physique.
+
+### Rotation
+
+Sélectionne un objet, puis tire la poignée ronde. **Maj** donne des pas de 15°. Pour saisir un nombre de degrés, utilise **Objets → Rotation…** dans Dessin, ou **Angle…** dans un atelier de montage. Le sens positif est horaire. Les assemblages rigides pivotent ensemble.
+
+Dans les exports Draw et Writer, les formes et textes dont le cadre a pivoté sont incorporés sous forme de SVG. Ils restent modifiables comme objets Orbital après réimport.

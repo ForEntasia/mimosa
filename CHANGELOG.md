@@ -2,6 +2,50 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v29
+
+Ancienne version **Orbital Studio 19.9.1**. Évolution depuis **mimosa v28**.
+
+Menus contextualisés, espaces de travail disciplinaires et rotation.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Structure, Dessin, Montages de chimie et Physique ont des menus et des panneaux adaptés à leur usage. Le moteur d’analyse et les spectres moléculaires sont accessibles dans **Structure**. La palette de commandes recherche dans l’espace actif.
+Sous **Physique**, choisis Électricité, Optique, Mécanique, Thermodynamique, Fluides, Ondes et acoustique, Électromagnétisme ou Capteurs et mesures. Chaque discipline conserve son propre montage sur la page du projet et affiche sa bibliothèque de modèles. **Toute la physique** permet de dessiner un montage mixte et affiche l’ensemble des modèles. Les anciens dessins sans discipline sont classés d’après leurs composants. Les anciens montages de plusieurs disciplines apparaissent dans Toute la physique.
+Sélectionne un objet, puis tire la poignée ronde. **Maj** donne des pas de 15°. Pour saisir un nombre de degrés, utilise **Objets → Rotation…** dans Dessin, ou **Angle…** dans un atelier de montage. Le sens positif est horaire. Les assemblages rigides pivotent ensemble.
+Dans les exports Draw et Writer, les formes et textes dont le cadre a pivoté sont incorporés sous forme de SVG. Ils restent modifiables comme objets Orbital après réimport.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/editorplus.js`
+- `dist/geometry.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/opendocument.js`
+- `dist/render.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `test/mounts.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v28 et v29](https://github.com/ForEntasia/mimosa/compare/v28...v29)
+
+</details>
+
 ## mimosa v28
 
 Ancienne version **Orbital Studio 19.9**. Évolution depuis **mimosa v27**.

@@ -524,6 +524,43 @@ export function isElectricTemplate(template) {
     template.nodes.every(([key])=>mountSymbols.get(key).family<2||['annotation','probe'].includes(key));
 }
 
+export const physicsSections={
+  electric:{button:'mountElectrical',name:'Électricité',families:[0,1,6],kinds:['electric','signal']},
+  optics:{button:'mountOptics',name:'Optique',families:[3,6],kinds:['optical','opticalAxis','signal']},
+  mechanics:{button:'mountMechanics',name:'Mécanique',families:[2,6,9],kinds:['support','electric','signal']},
+  thermal:{button:'mountThermal',name:'Thermodynamique',families:[5,6,9],kinds:['thermal','tube','signal']},
+  fluids:{button:'mountFluids',name:'Fluides',families:[4,6],kinds:['tube','thermal']},
+  waves:{button:'mountWaves',name:'Ondes et acoustique',families:[7,6],kinds:['sound','signal','electric']},
+  magnetism:{button:'mountMagnetism',name:'Électromagnétisme',families:[8,6],kinds:['field','electric','signal']},
+  measurements:{button:'mountMeasurements',name:'Capteurs et mesures',families:[9,6],kinds:['signal','electric','support']},
+  general:{button:'mountGeneral',name:'Toute la physique'}
+};
+const templateSection={
+  'Moteur et transmission':'mechanics','Mesure de vitesse du son':'waves','Champ magnétique d’un solénoïde':'magnetism',
+  'Effet Hall à quatre bornes':'magnetism','Chaîne de traitement':'measurements','Mesure de position sur un rail':'mechanics'
+};
+export function physicsSectionFor(template) {
+  if(Object.hasOwn(templateSection,template.name)) return templateSection[template.name];
+  if(isElectricTemplate(template)) return 'electric';
+  const categories={'Optique':'optics','Mécanique':'mechanics','Thermique et laboratoire':'thermal',
+    'Thermique':'thermal','Fluides':'fluids','Ondes et acoustique':'waves','Électromagnétisme':'magnetism'};
+  return categories[template.category]??'measurements';
+}
+
+export function mountSubject(data) {
+  if(data.domain==='chemistry') return 'chemistry';
+  if(data.subject) return data.subject;
+  const families=new Set(data.nodes.map(n=>mountSymbols.get(n.key).family));
+  const main=[[2,'mechanics'],[3,'optics'],[4,'fluids'],[5,'thermal'],[7,'waves'],[8,'magnetism']]
+    .filter(([family])=>families.has(family));
+  if(main.length>1) return 'general';
+  if(main.length) return main[0][1];
+  if(data.nodes.some(n=>n.key==='hallPlate')) return 'magnetism';
+  if(families.has(9)) return 'measurements';
+  if(families.has(0)||families.has(1)) return 'electric';
+  return 'general';
+}
+
 export function explainedMountTemplates(domain) {
   const base=mountProfile(domain).templates.map(template=>{
     const help=existingNotes[template.name];
