@@ -312,7 +312,26 @@ export function mountLayerFor(item) {
 }
 export function mountLayerState(data) {
   const layers=new Map(mountLayers(data).map(layer=>[layer.id,layer]));
-  return item=>layers.get(mountLayerFor(item))??{};
+  const groups=new Map((data.groups??[]).map(g=>[g.id,g])),states=new Map();
+  function record(item,refs=[]) {
+    const base=layers.get(mountLayerFor(item))??{};
+    let hidden=!!base.hidden,locked=!!base.locked;
+    const visited=new Set();
+    for(let id=item.group;id&&!visited.has(id);id=groups.get(id)?.parent) {
+      visited.add(id);
+      hidden||=!!groups.get(id)?.hidden;
+      locked||=!!groups.get(id)?.locked;
+    }
+    for(const id of refs) {
+      hidden||=!!states.get(id)?.hidden;
+      locked||=!!states.get(id)?.locked;
+    }
+    states.set(item.id,{...base,hidden,locked});
+  }
+  for(const node of data.nodes) record(node);
+  for(const link of data.links) record(link,[link.a.id,link.b.id,link.mechanical?.pulley]);
+  for(const guide of data.guides??[]) record(guide,guide.refs);
+  return item=>states.get(item.id)??layers.get(mountLayerFor(item))??{};
 }
 export function validateMount(data) {
   function assert(test) {if(!test) throw Error('Montage invalide.');}
@@ -328,9 +347,28 @@ export function validateMount(data) {
     customLayerIds.add(layer.id);layerIds.add(layer.id);
     return {id:layer.id,name:layer.name,...(layer.hidden?{hidden:true}:{}),...(layer.locked?{locked:true}:{})};
   });
+  // Les groupes ne portent aucune transformation. Les positions restent absolues.
+  assert(data.groups==null||Array.isArray(data.groups)&&data.groups.length<=400);
+  const parents=new Map();
+  const groups=(data.groups??[]).map(g=>{
+    assert(g&&goodId(g.id)&&!parents.has(g.id)&&field(g.name)&&g.name.trim()&&
+      (g.parent==null||goodId(g.parent))&&(g.hidden==null||typeof g.hidden==='boolean')&&
+      (g.locked==null||typeof g.locked==='boolean'));
+    parents.set(g.id,g.parent);
+    return {id:g.id,name:g.name,...(g.parent?{parent:g.parent}:{}),
+      ...(g.hidden?{hidden:true}:{}),...(g.locked?{locked:true}:{})};
+  });
+  for(const group of groups) {
+    const path=new Set();
+    for(let id=group.id;id;id=parents.get(id)) {
+      if(!parents.has(id)||path.has(id)) throw Error('Groupe parent absent ou cycle de groupes.');
+      path.add(id);
+    }
+  }
   const layerFor=item=>{
     assert(item.layer==null||domain==='physics'&&layerIds.has(item.layer));
-    return item.layer?{layer:item.layer}:{};
+    assert(item.group==null||parents.has(item.group));
+    return {...(item.layer?{layer:item.layer}:{}),...(item.group?{group:item.group}:{})};
   };
   const known=new Map(),edges=new Set();
   const nodes=data.nodes.map(n=>{
@@ -440,7 +478,8 @@ export function validateMount(data) {
       return copy;
     });
   }
-  return {...blankMount(domain),nodes,links,...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
+  for(const id of parents.keys()) assert(!known.has(id));
+  return {...blankMount(domain),nodes,links,...(groups.length?{groups}:{}),...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
     ...(data.subject?{subject:data.subject}:{})};
 }
 export function quarter(x,y,turn) {
@@ -814,7 +853,7 @@ export function mountBounds(data,{visible=false}={}) {
     for(const [a,b] of [tip,...leader]) include(a,b);
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
-  for(const node of nodes) if(node.study?.refs?.every(id=>known.has(id))) {
+  for(const node of nodes) if(node.study?.refs?.every(id=>known.has(id)&&shown(known.get(id)))) {
     const construction=projectLensConstruction(...node.study.refs.map(id=>known.get(id)));
     for(const line of construction?.lines??[]) for(const [a,b] of line.points) {include(a-12,b-12);include(a+12,b+12);}
   }

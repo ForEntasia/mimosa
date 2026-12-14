@@ -396,7 +396,7 @@ export function paintMount(data,map={}) {
     const [a,b]=path[i];
     return y===b&&x!==a?[{left:Math.min(x,a),right:Math.max(x,a),y}]:[];
   }));
-  const joined=new Set(data.nodes.filter(n=>n.key==='junction').map(n=>n.x+','+n.y));
+  const joined=new Set(visibleNodes.filter(n=>n.key==='junction').map(n=>n.x+','+n.y));
   for(const {link,start,path} of traces) {
     if(link.mechanical) {
       const locked=layerState(link).locked,group=vector('g',locked?{'pointer-events':'none'}:{});
@@ -407,12 +407,13 @@ export function paintMount(data,map={}) {
       layer.append(group);
       continue;
     }
+    const editable=interactive&&!layerState(link).locked;
     const clr=mono?ink:mountColors[start.kind];
     if(link.simulated) {
       const result=traceMountLink(link,data,known);
       paintOpticLines(root,vector,result.segments.map(segment=>({label:'Rayon calculé',points:[segment.from,segment.to],arrow:true})),
         point=>p(...point),mono,1.35*st);
-      if(!interactive) continue;
+      if(!editable) continue;
       for(const segment of result.segments) {
         const points=[segment.from,segment.to].map(q=>p(...q).join(',')).join(' ');
         root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':12*st,
@@ -440,7 +441,7 @@ export function paintMount(data,map={}) {
     if(link.opticStyle==='curve'||link.opticStyle==='arc') {
       const [a,b]=mapped,dx=b[0]-a[0],dy=b[1]-a[1],bx=(a[0]+b[0])/2-dy*.27,by=(a[1]+b[1])/2+dx*.27;
       root.append(vector('path',{...style,d:`M ${a.join(' ')} Q ${bx} ${by} ${b.join(' ')}`}));
-      if(interactive) root.append(vector('path',{d:`M ${a.join(' ')} Q ${bx} ${by} ${b.join(' ')}`,fill:'none',stroke:'transparent','stroke-width':14*st,
+      if(editable) root.append(vector('path',{d:`M ${a.join(' ')} Q ${bx} ${by} ${b.join(' ')}`,fill:'none',stroke:'transparent','stroke-width':14*st,
         'pointer-events':'stroke','data-mount-link':link.id}));
     } else if(start.kind==='electric') {
       const fragments=visibleElectricWire(path,horizontal,joined);
@@ -460,7 +461,7 @@ export function paintMount(data,map={}) {
       const [a,b]=path,[x,y]=p((a[0]+b[0])/2,(a[1]+b[1])/2-6);
       root.append(vector('text',{x,y,fill:ink,'text-anchor':'middle','font-size':10*st},Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(1)+' mm'));
     }
-    if(interactive&&direction!=='arc'&&direction!=='curve') root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
+    if(editable&&direction!=='arc'&&direction!=='curve') root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
       'pointer-events':'stroke','data-mount-link':link.id}));
   }
   const shown=new Set();
@@ -487,7 +488,7 @@ export function paintMount(data,map={}) {
     const [x1,y1]=p(point.x,point.y),[x2,y2]=p(n.x+face*point.dx,n.y+face*point.dy);
     root.append(vector('line',{x1,y1,x2,y2,stroke:mono?ink:mountColors.optical,'stroke-width':1.65*st,'stroke-linecap':'round'}));
   }
-  for(const n of visibleNodes) if(n.study?.refs?.every(id=>known.has(id))) {
+  for(const n of visibleNodes) if(n.study?.refs?.every(id=>known.has(id)&&!layerState(known.get(id)).hidden)) {
     const construction=projectLensConstruction(...n.study.refs.map(id=>known.get(id)));
     if(!construction) continue;
     paintOpticLines(root,vector,construction.lines,point=>p(...point),mono,1.35*st);
