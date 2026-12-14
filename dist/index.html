@@ -107,6 +107,7 @@
     <div class="tabs" role="group" aria-label="Panneaux">
       <button id="analysisTab" data-tab="analysis" class="active" data-icon="scan">Analyse</button><button id="drawInspectorTab" data-tab="drawInspector" data-icon="shape" hidden>Objets</button><button data-tab="templates" data-icon="layers">Modèles</button>
     </div>
+    <section class="group-inspector" id="drawingGroupInspector" aria-label="Propriétés de la sélection" hidden></section>
     <div class="inspector-body" id="analysis">
       <h2>Structure</h2><div class="analysis-actions"><button id="workbench" type="button" title="Structure, spectres et calculs de l’atelier">Atelier</button><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="spatial" title="Aperçu spatial et modèles VSEPR">3D</button><button id="calculators" title="Calculs de laboratoire">Calculs</button><button id="polarity" type="button" title="Charges partielles, moment dipolaire et polarité">Polarité</button><button id="oxidation" type="button" title="Calculer les nombres d’oxydation de la molécule">Nombres d’oxydation</button><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button><button id="allResonance" type="button">Mésomérie</button></div><div id="summary"></div>
       <section class="side-section"><h3>Propriétés <span>ESTIMATIONS</span></h3><div id="properties"></div><details id="compositionDetails"><summary>Composition et fonctions</summary><div id="composition"></div></details></section>
@@ -181,6 +182,7 @@
       <output id="mountOpticalStatus" class="optical-status" hidden></output>
       <span id="mountHint" aria-live="polite"></span>
       <label id="mountPortTypeRow" hidden>Type de borne <select id="mountPortType" aria-label="Type de borne du bloc"></select></label>
+      <section class="group-inspector" id="mountGroupInspector" aria-label="Propriétés de la sélection" hidden></section>
       <div class="mount-properties" id="mountProperties">
         <label><span id="mountLabelCaption">Nom</span><input id="mountLabel" maxlength="100" placeholder="R₁, A, uₛ…" disabled></label>
         <label id="mountValueRow">Valeur <input id="mountValue" maxlength="100" placeholder="10 kΩ, 2,5 V…" disabled></label>

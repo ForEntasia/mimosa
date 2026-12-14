@@ -87,8 +87,8 @@ function createHarness(html,initialDocument) {
     ids.get('stage').events[name]({target,clientX:x,clientY:y,pointerId:1,button:0,altKey:alt,shiftKey:shift});
     paint();
   }
-  function key(key) {
-    document.events.keydown({target:ids.get('stage'),key,preventDefault(){}});
+  function key(key,ctrlKey=false) {
+    document.events.keydown({target:ids.get('stage'),key,ctrlKey,preventDefault(){}});
     paint();
   }
   function saveProject() { handlers.pagehide();return JSON.parse(storage.getItem('mimosa-project-v3')); }
@@ -1804,5 +1804,33 @@ test('v46 · groupe électrique, aperçu sans écriture, Échap, Entrée puis un
     id('redo').click();ui.paint();assert.deepEqual(assembly(),after);
     const reopened=createHarness(html,ui.save());
     assert.deepEqual(reopened.save().items.find(i=>i.style==='physics').mount,after);
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('v46 · couleur commune en structure, refus, perte de focus et cible périmée',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-inspector-'));
+  try {
+    const file=path.join(dir,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=k=>ui.ids.get(k);
+    const field=()=>id('drawingGroupInspector').querySelectorAll('input').find(i=>i.dataset.field==='color');
+    const type=v=>{const el=field();el.value=v;el.oninput();return el;};
+    const before=ui.save();
+    ui.key('a',true);
+    const bad=type('#xx');
+    assert.equal(bad.getAttribute('aria-invalid'),'true');
+    bad.onblur();ui.paint();
+    assert.deepEqual(ui.save(),before);
+    const stale=type('#123456');
+    ui.key('Escape');ui.key('a',true);stale.onblur();
+    assert.deepEqual(ui.save(),before);
+    const valid=type('#ac3520');
+    assert.deepEqual(ui.save(),before);
+    valid.onblur();ui.paint();
+    const after=ui.save();
+    assert.ok([...after.atoms,...after.bonds].every(o=>o.color==='#ac3520'));
+    id('undo').click();ui.paint();assert.deepEqual(ui.save(),before);
+    id('redo').click();ui.paint();assert.deepEqual(ui.save(),after);
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });

@@ -1,3 +1,4 @@
+import {inspectorPanel} from './inspectorpanel.js';
 import {contextIds} from './contextmenu.js';
 import {bindCanvasZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {scientificArt,scientificOpticalKeywords} from './scientificcatalog.js';
@@ -192,6 +193,19 @@ export function initMountEditor(api) {
       'Glisse d’une borne à l’autre ou clique sur deux objets'+(electricMode()?' ou fils.':'.');
     else hint.textContent='Glisse le corps pour déplacer, ou tire un coin du cadre pour redimensionner.';
   }
+  function paintWorkspace(d) {
+    const drawing=drag?.preview??staged??d;
+    scene.replaceChildren(paintMount(cleanView()?d:drawing,{interactive:!cleanView(),
+      selected:cleanView()?null:selection,multi:cleanView()?null:multi,from:anchor,rotationPoint:drag?.rotationPoint,
+      mechanic:mechanicalMode(),opticPorts:opticalTool()||mode==='link'||!!anchor,mechanicalPorts:mode==='link'||!!anchor,transformHandles:mode==='select',controlScale:handleScale(),mono:appearance.value==='print'}));
+    if(!cleanView()) renderMountInteraction(drawing);
+  }
+  const groupInspector=inspectorPanel(byId('mountGroupInspector'),{
+    read:current,selection:selectedIds,scope:()=>opened&&!cleanView()&&!drag&&!staged?scope():null,
+    preview:next=>scene.replaceChildren(paintMount(next,{interactive:true,mechanic:mechanicalMode(),
+      mono:appearance.value==='print',controlScale:handleScale()})),
+    restore:()=>{if(opened) paintWorkspace(current());},apply:commit,status
+  });
   function refresh() {
     if(!opened) return;
     const available=drawings();
@@ -218,11 +232,7 @@ export function initMountEditor(api) {
     grid.style.display=showGrid&&!cleanView()?'':'none';
     grid.setAttribute('x',camera.x);grid.setAttribute('y',camera.y);
     grid.setAttribute('width',camera.w);grid.setAttribute('height',camera.h);
-    const drawing=drag?.preview??staged??d;
-    scene.replaceChildren(paintMount(cleanView()?d:drawing,{interactive:!cleanView(),
-      selected:cleanView()?null:selection,multi:cleanView()?null:multi,from:anchor,rotationPoint:drag?.rotationPoint,
-      mechanic:mechanicalMode(),opticPorts:opticalTool()||mode==='link'||!!anchor,mechanicalPorts:mode==='link'||!!anchor,transformHandles:mode==='select',controlScale:handleScale(),mono:appearance.value==='print'}));
-    if(!cleanView()) renderMountInteraction(drawing);
+    paintWorkspace(d);
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
     label.disabled=value.disabled=note.disabled=side.disabled=!selected;
@@ -261,6 +271,8 @@ export function initMountEditor(api) {
     byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
     byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
     if(mechanicalMode()) renderMechanicsInspector(d,selected,link,guide);
+    else props.hidden=multi.size>1;
+    groupInspector.refresh();
     updateHint();
   }
   function renderMechanicsInspector(d,node,link,guide) {
@@ -1824,7 +1836,7 @@ export function initMountEditor(api) {
       opened=true;panel.hidden=false;selectMany([]);drag=null;
       populateProfile();buildPalette();pick('select');fit();
     },
-    hide() {opened=false;panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
+    hide() {opened=false;groupInspector.clear();panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
     refresh,fit,selectAll,
     scope,
     gridVisible:()=>showGrid,

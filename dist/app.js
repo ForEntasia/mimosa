@@ -1,3 +1,4 @@
+import {inspectorPanel} from './inspectorpanel.js';
 import {bindCanvasMenus,contextIds} from './contextmenu.js';
 import {bindCanvasZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {mountSubject,physicsSections} from './mountlibrary.js';
@@ -582,7 +583,15 @@ function metric(label,value) {
   const v=document.createElement('b'); v.textContent=value;
   row.append(k,v); return row;
 }
+const drawingInspector=inspectorPanel($('drawingGroupInspector'),{
+  read:()=>doc,selection:()=>selection,
+  scope:()=>!mountMode&&!cleanView&&preferences.panel&&currentTab!=='templates'?workMode:null,
+  preview:next=>paint(scene,next,paintOpts()),
+  restore:()=>paint(scene,doc,paintOpts()),
+  apply:next=>{validateDoc(next);commit(()=>{doc=next;});},status:setStatus
+});
 function renderDetails() {
+  drawingInspector.refresh();
   $('undo').disabled=!history.length; $('redo').disabled=!future.length;
   if(mountMode) {
     const {nodes,links}=currentMount()?.mount??blankMount(mountDomain);
@@ -861,6 +870,7 @@ function autosave() {
   catch { $('saved').textContent='Sauvegarde locale indisponible'; }
 }
 function changed() {
+  drawingInspector.clear();
   const valid=new Set([...doc.atoms,...doc.bonds,...doc.items].map(x=>x.id));
   selection=new Set([...selection].filter(id=>valid.has(id)));
   mappingStart=valid.has(mappingStart)?mappingStart:null;
@@ -895,6 +905,7 @@ function undo(redo=false) {
   setStatus(redo?'Action rétablie':'Action annulée');
 }
 function select(ids) {
+  drawingInspector.clear();
   selection=ids;
   for(const a of doc.atoms) if(a.abbreviation&&selection.has(a.id)) for(const member of a.abbreviation.members) selection.add(member);
   analysisCache=null;schedule(false,true);
