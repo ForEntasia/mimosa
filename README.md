@@ -1,10 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v45
+# mimosa v46 · candidate
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v45.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v46.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
@@ -12,26 +12,34 @@ Ouvre `mimosa-v45.html` dans ton navigateur pour lancer cette version hors ligne
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v45 · Menus contextuels.** [Recette et limites](reports/v45/M45-C-recette.md). Commencer par [la passation](HANDOFF.md) et [les règles de collaboration](AGENTS.md).
+**v46 · Inspecteur de sélection.** [Recette et limites](reports/v46/M46-C-recette.md). Commencer par [la passation](HANDOFF.md) et [les règles de collaboration](AGENTS.md).
 
 - [Feuille de route v44 à v100](ROADMAP.md) · [Tâches structurées](TASKS.json) · [État courant](STATUS.json)
 - [Contexte produit](CONTEXT.md) · [Architecture et fonctionnement](ARCHITECTURE.md) · [Décisions](DECISIONS.md)
 - [Rapports des contributeurs](reports/) · [Validation de la v43](reports/v43/transfert.md)
 - [Ouvrir une tâche](https://github.com/ForEntasia/mimosa/issues/new/choose) · [Voir les contributions en cours](https://github.com/ForEntasia/mimosa/pulls)
 
-## Utiliser la v45
+## Utiliser la v46
+
+Sélectionne deux résistances avec Maj et clic. Le panneau sous le montage présente leurs propriétés communes. Si les valeurs diffèrent, le champ indique « valeurs multiples ». Modifie la couleur pour prévisualiser le résultat. Entrée ou un changement de champ valide la saisie. Échap abandonne la modification. Une seule annulation rétablit les deux objets.
+
+En structure et en dessin, ouvre l’inspecteur latéral. Une sélection comprenant un objet incompatible peut masquer certaines propriétés. Les raccords limitent la mise à l’échelle.
+
+[Version autonome](mimosa-v46.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/faca4788b83be5c0a403bd2d630d8dd5a9a05515.zip) · [Retour à la v45](mimosa-v45.html)
+
+### Menus contextuels
 
 Clic droit sur le fond pour les commandes du document, sur un objet pour ses actions ou sur un membre du groupe pour agir sur la sélection. Au clavier, placer le focus sur la feuille et utiliser **Maj+F10**. Flèches, Début et Fin parcourent les actions disponibles. Une initiale cherche un libellé, sauf si la touche est déjà un raccourci direct indiqué. Entrée valide et Échap referme le menu sans changer la sélection.
 
-[Contrôles de la v45 et limites](reports/v45/M45-C-recette.md) · [Version précédente](mimosa-v44.html)
+[Contrôles des menus v45](reports/v45/M45-C-recette.md)
 
 Choisis le domaine puis l’atelier sur la même rangée. Les quatre boutons **Nouveau**, **Importer**, **Enregistrer** et **Exporter** restent ensemble. En montage, **Symboles** et **Modèles** libèrent séparément de la place. Le menu **Montage** rouvre le panneau voulu lors d’une recherche. En mécanique, **E** sur la feuille ramène aux propriétés de la pièce sélectionnée.
 
-En fenêtre étroite, fais défiler la rangée des ateliers et les barres du montage ou utilise Tab. Les préférences de panneaux sont locales au navigateur. La feuille des montages garde un fond clair dans les deux thèmes. Pour revenir à la version précédente, conserve une copie du projet et ouvre [la v43](mimosa-v43.html).
+En fenêtre étroite, fais défiler la rangée des ateliers et les barres du montage ou utilise Tab. Les préférences de panneaux sont locales au navigateur. La feuille des montages garde un fond clair dans les deux thèmes. Pour revenir à la version précédente, conserve une copie du projet et ouvre [la v45](mimosa-v45.html).
 
 ## Démarrer
 
-Ouvre `mimosa-v45.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v46.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -182,7 +190,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v45.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v46.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
