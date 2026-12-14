@@ -728,3 +728,20 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
   .utility-bar button { padding-inline:4px }
   .workspace-children button:focus-visible { outline-offset:-2px }
 }
+
+/* Menu local aux canevas, extérieur aux SVG exportés. */
+.canvas-context {
+  position:fixed; z-index:30; width:min(262px,calc(100vw - 12px)); max-height:calc(100dvh - 12px);
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  padding:5px; background:var(--panel); color:var(--text); border:1px solid var(--edge);
+  border-radius:10px; box-shadow:0 10px 32px #102e2133,0 1px 5px #102e211a;
+}
+.context-title { font-weight:700; font-size:.78rem; color:var(--accent); padding:6px 9px }
+.canvas-context button {
+  width:100%; min-height:32px; border-radius:5px; white-space:normal;
+  text-align:left; justify-content:space-between; padding:5px 9px; font-size:.84rem; font-weight:500;
+}
+.canvas-context button:focus-visible { background:var(--active); outline-offset:-2px }
+.canvas-context button[aria-disabled=true] { color:var(--muted); cursor:not-allowed; text-decoration:line-through }
+.canvas-context kbd { font:inherit; font-size:.73rem; white-space:nowrap; color:var(--muted) }
+.canvas-context hr { border:0; border-top:1px solid var(--edge); margin:4px 3px }

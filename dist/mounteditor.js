@@ -1,3 +1,4 @@
+import {contextIds} from './contextmenu.js';
 import {bindCanvasZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {scientificArt,scientificOpticalKeywords} from './scientificcatalog.js';
 import {connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
@@ -629,10 +630,19 @@ export function initMountEditor(api) {
   function duplicate() {
     pasteSelection(copyMountSelection(current(),selectedIds()));
   }
+  function protectedRemoval(d,next) {
+    const layer=mountLayerState(d),after=new Map(mountItems(next).map(o=>[o.id,o]));
+    return mountItems(d).some(o=>(layer(o).locked||layer(o).hidden)&&after.get(o.id)!==o);
+  }
   function remove() {
     const ids=selectedIds();
     if(!ids.size) return;
-    const d=current();selectMany([]);anchor=null;staged=null;bends=[];
+    const d=current(),next=withoutSelection(d,ids);
+    if(protectedRemoval(d,next)) {status('La suppression toucherait un calque masqué ou verrouillé.');return;}
+    selectMany([]);anchor=null;staged=null;bends=[];
+    commit(next);
+  }
+  function withoutSelection(d,ids) {
     const links=d.links.filter(l=>!ids.has(l.id)&&!ids.has(l.a.id)&&!ids.has(l.b.id)).map(l=>{
       if(!ids.has(l.mechanical?.pulley)) return l;
       const {pulley,...mechanical}=l.mechanical;
@@ -643,7 +653,7 @@ export function initMountEditor(api) {
     const nodes=d.nodes.filter(n=>!ids.has(n.id)&&(!freeEndpoints.has(n.key)||!affected.has(n.id)||retained.has(n.id)));
     const remaining=new Set([...nodes,...links].map(element=>element.id));
     const guides=d.guides?.filter(g=>!ids.has(g.id)&&g.refs.every(ref=>remaining.has(ref)));
-    commit({...d,nodes,links,...(guides?{guides}:{})});
+    return {...d,nodes,links,...(guides?{guides}:{})};
   }
   function attachWire(data,ref) {
     const next=connectMount(data,anchor,ref,newId());
@@ -1750,6 +1760,44 @@ export function initMountEditor(api) {
   });
   canvas.onpointercancel=()=>{if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
   canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;linkTarget=null;refresh();}};
+  function mountContext(target,keyboard) {
+    if(!opened||cleanView()||drag||anchor||staged||bodyFrom||opticalStart) return null;
+    const owner=target?.closest('[data-callout-node]')?.getAttribute('data-callout-node');
+    const ids=contextIds(selectedIds(),owner||(target&&targetId(target)),keyboard);
+    const currentScope=scope();
+    if(!ids.size) return api.documentContext(()=>safely(()=>pasteSelection()),clipboard?.scope===currentScope);
+    const data=current(),layer=mountLayerState(data);
+    const items=mountItems(data).filter(o=>ids.has(o.id));
+    if(items.length!==ids.size||items.some(o=>layer(o).hidden||layer(o).locked)) return null;
+    const single=items.length===1?items[0]:null;
+    const node=single&&data.nodes.includes(single),link=single&&data.links.includes(single);
+    const click=id=>()=>byId(id).click();
+    const entries=[];
+    if(node) {
+      entries.push(['Tourner de 30°',click('mountRotate'),true,'R'],['Rotation par angle…',click('mountAngle')],
+        ['Modifier la légende',focusLabel,true,'E']);
+      if(!electricMode()) entries.push(['Détacher',click('mountDetach'),
+        data.links.some(l=>l.rigid&&(l.a.id===single.id||l.b.id===single.id))]);
+    } else if(link) {
+      if(single.mechanical) entries.push(['Liaison mécanique…',click('mountMechanicalConnection')]);
+      if(opticalMode()&&mountPort(data.nodes.find(n=>n.id===single.a.id),single.a.port).kind==='optical')
+        entries.push(['Modifier le tracé…',click('mountOpticConnection')]);
+    } else if(single) entries.push(['Modifier la construction…',click('mountMechanicalGuide')]);
+    if(entries.length) entries.push(null);
+    const hasNodes=copyMountSelection(data,ids).nodes.length>0;
+    entries.push(['Copier',click('mountCopySelection'),hasNodes,'Ctrl+C'],
+      ['Dupliquer',click('mountOpticDuplicate'),hasNodes,'Ctrl+D'],
+      ['Cadrer la sélection',click('mountFocus'),hasNodes,'F'],
+      ['Système relié',click('mountConnected'),connectedSelection(data,ids).length>0],
+      ['Organiser la sélection…',click('mountArrangeSelection'),selectedNodeIds(data,ids).length>0],
+      null,['Supprimer',click('mountDelete'),!protectedRemoval(data,withoutSelection(data,ids)), 'Suppr']);
+    return {
+      title:node?'Pièce':link?'Liaison':single?'Construction':'Sélection · '+ids.size,
+      entries,
+      valid:()=>opened&&!cleanView()&&!drag&&scope()===currentScope&&current()===data,
+      select:()=>{selectMany(ids);openInspector();refresh();}
+    };
+  }
   canvas.onkeydown=e=>{
     if(drag&&e.key!=='Escape'&&(e.ctrlKey||e.metaKey||['Delete','Backspace','r','w','d','j','f','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))) {e.preventDefault();e.stopPropagation();return;}
     if(!cleanView()&&(e.ctrlKey||e.metaKey)&&!e.altKey) {
@@ -1769,6 +1817,7 @@ export function initMountEditor(api) {
     if(action) {e.preventDefault();e.stopPropagation();safely(action);}
   };
   return {
+    mountContext,
     show(nextDomain='physics',nextSubject) {
       domain=nextDomain;
       if(nextSubject&&Object.hasOwn(physicsSections,nextSubject)) subject=nextSubject;

@@ -1,3 +1,4 @@
+import {bindCanvasMenus,contextIds} from './contextmenu.js';
 import {bindCanvasZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
@@ -836,7 +837,7 @@ function renderSelection() {
     const wrap=document.createElement('div'); wrap.className='small-actions'; panel.append(wrap);
     const add=(label,action)=>{const button=document.createElement('button');button.textContent=label;button.onclick=action;wrap.append(button);};
     if(b) {
-      add('Retourner la liaison',()=>commit(()=>{[b.a,b.b]=[b.b,b.a];}));
+      add('Retourner la liaison',()=>reverseBond(b));
       add('Ordre suivant',()=>cycleBond(b));
       const first=doc.atoms.find(a=>a.id===b.a),last=doc.atoms.find(a=>a.id===b.b);
       const dx=last.x-first.x,dy=last.y-first.y;
@@ -1358,7 +1359,66 @@ function openPathArrows(target,p) {
   area.style.top=Math.max(16,Math.min(p.y+14,stage.clientHeight-height-4))+'px';
 }
 
-stage.oncontextmenu=e=>e.preventDefault();
+function documentContext(paste,canPaste) {
+  const page=activePage(),mode=workspaceMode(),snapshot=doc;
+  const click=id=>()=>$(id).click();
+  return {
+    title:'Document',
+    valid:()=>page===activePage()&&mode===workspaceMode()&&snapshot===doc&&!$('dialog').open,
+    entries:[
+      ['Annuler',click('undo'),!!history.length,'Ctrl+Z'],
+      ['Rétablir',click('redo'),!!future.length,'Ctrl+Maj+Z'],null,
+      ['Coller',paste,canPaste,'Ctrl+V'],
+      ['Tout sélectionner',()=>mountMode?mountEditor.selectAll():selectAll(),true,'Ctrl+A'],
+      ['Cadrer le document',click('fit')],null,
+      ['Nouveau…',click('new')],['Ouvrir / Importer…',click('open'),true,'Ctrl+O'],
+      ['Enregistrer',click('save'),true,'Ctrl+S'],['Exporter…',click('export')]
+    ]
+  };
+}
+
+function reverseBond(b) {
+  commit(()=>{[b.a,b.b]=[b.b,b.a];});
+}
+function atomField(field) {
+  if(!preferences.panel) $('panel').click();
+  switchTab('analysis');
+  requestAnimationFrame(()=>$(field)?.focus());
+}
+function drawingContext(target,keyboard) {
+  if(mountMode||cleanView||drag||draftPath.length||contour.length||continuousAtom||mappingStart) return null;
+  const ids=contextIds(selection,hit(target)?.id,keyboard);
+  if(!ids.size) return documentContext(pasteFromMenu,!!clipboard||!!navigator.clipboard?.readText);
+  const page=activePage(),mode=workspaceMode(),snapshot=doc;
+  const objects=[...doc.atoms,...doc.bonds,...doc.items].filter(o=>ids.has(o.id));
+  if(objects.length!==ids.size) return null;
+  const single=objects.length===1?objects[0]:null;
+  let title='Sélection · '+ids.size,entries=[];
+  if(single&&doc.atoms.includes(single)) {
+    title='Atome · '+single.el;
+    if(workMode==='structure') entries=[
+      ['Élément et isotope…',()=>openPeriodic(single.el,(symbol,isotope)=>{
+        if(symbol!==single.el||isotope!==(single.isotope??null)) commit(()=>replaceElement(single,symbol,isotope));
+      }),!single.abbreviation],
+      ['Charge formelle',()=>atomField('selectedCharge'),!single.abbreviation],
+      ['Doublets non liants',()=>atomField('selectedPairs'),!single.abbreviation]
+    ];
+  } else if(single&&doc.bonds.includes(single)) {
+    title='Liaison';
+    entries=[['Ordre suivant',()=>cycleBond(single)],['Retourner la liaison',()=>reverseBond(single)],
+      ['Apparence de liaison…',()=>bondStyleDialog(single)]];
+  } else if(single) {
+    title='Objet graphique';
+    entries=graphicItemCommands(single);
+  }
+  if(entries.length) entries.push(null);
+  entries.push(['Copier',()=>copySelection(),true,'Ctrl+C'],['Dupliquer',duplicateOffset],
+    ['Cadrer la sélection',fitSelection],null,['Supprimer',removeSelection,true,'Suppr']);
+  return {title,entries,select:()=>select(ids),
+    valid:()=>snapshot===doc&&page===activePage()&&mode===workspaceMode()&&!cleanView&&!drag&&!$('dialog').open&&
+      objects.every(o=>doc.atoms.includes(o)||doc.bonds.includes(o)||doc.items.includes(o))};
+}
+
 stage.addEventListener('pointerdown',e=>{
   if(drag||e.button>1) return;
   stage.focus({preventScroll:true});
@@ -4461,12 +4521,13 @@ new ResizeObserver(()=>{
   oldBounds={w,h};schedule();
 }).observe(stage);
 
-mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
+mountEditor=initMountEditor({documentContext,byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
   drawings:()=>mountDrawings().map((item,index)=>({
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,
   chooseDrawing:id=>{const selected=mountDrawings().find(item=>item.id===id);if(selected) activateMount(selected);},
   status:setStatus,modal,cleanView:()=>cleanView,onScopeChange:refreshWorkspace,saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),saveTikz:text=>download(text,'tex','application/x-tex;charset=utf-8'),newId:uid});
+bindCanvasMenus([[stage,drawingContext],[$('mountStage'),mountEditor.mountContext]],showError);
 $('chemistryMode').onclick=()=>{if(workspaceMode()==='mounts') setWorkMode(chemistryModule);};
 $('mountMode').onclick=()=>openMountMode('physics');
 $('chemMountMode').onclick=()=>openMountMode('chemistry');
