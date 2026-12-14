@@ -1,6 +1,6 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v45 · candidate
+# mimosa v45
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
@@ -12,7 +12,7 @@ Ouvre `mimosa-v45.html` dans ton navigateur pour lancer cette version hors ligne
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v44 · Interface et panneaux repliables.** [Recette et limites](reports/v44/M44-C-codex.md). Commencer par [la passation](HANDOFF.md) et [les règles de collaboration](AGENTS.md).
+**v45 · Menus contextuels.** [Recette et limites](reports/v45/M45-C-recette.md). Commencer par [la passation](HANDOFF.md) et [les règles de collaboration](AGENTS.md).
 
 - [Feuille de route v44 à v100](ROADMAP.md) · [Tâches structurées](TASKS.json) · [État courant](STATUS.json)
 - [Contexte produit](CONTEXT.md) · [Architecture et fonctionnement](ARCHITECTURE.md) · [Décisions](DECISIONS.md)

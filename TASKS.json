@@ -63,12 +63,13 @@
       "editing"
     ],
     "task": "Définir les actions par cible, sélection et verrouillage",
-    "status": "in_progress",
+    "status": "integrated",
     "issue": 9,
     "branch": "ia/v45/M45-A-cibles",
     "requires": [
       "v44"
-    ]
+    ],
+    "pr": 11
   },
   {
     "id": "M45-B",
@@ -80,12 +81,13 @@
       "editing"
     ],
     "task": "Partager les commandes avec les menus existants, gérer clic droit, clavier, focus et fermeture",
-    "status": "in_progress",
+    "status": "integrated",
     "requires": [
       "M45-A"
     ],
     "issue": 12,
-    "branch": "ia/v45/M45-B-menus"
+    "branch": "ia/v45/M45-B-menus",
+    "pr": 13
   },
   {
     "id": "M45-C",
@@ -97,12 +99,13 @@
       "editing"
     ],
     "task": "Tester cible vide, liaison et sélection multiple aux quatre coins, Échap restitue le focus sans mutation",
-    "status": "in_progress",
+    "status": "integrated",
     "requires": [
       "M45-B"
     ],
     "issue": 14,
-    "branch": "ia/v45/M45-C-recette"
+    "branch": "ia/v45/M45-C-recette",
+    "pr": 15
   },
   {
     "id": "M46-A",
@@ -114,10 +117,12 @@
       "mounteditor"
     ],
     "task": "Décrire les champs communs et spécifiques, unités et valeurs mixtes",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "v45"
-    ]
+    ],
+    "issue": 16,
+    "branch": "ia/v46/M46-A-inspecteur"
   },
   {
     "id": "M46-B",

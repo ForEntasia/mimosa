@@ -2,7 +2,7 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v45 · candidate
+## mimosa v45
 
 - Menus contextuels communs aux deux canevas. Clic secondaire, Maj+F10 et touche Menu. Le fond cible le document. Une cible hors du groupe propose ses propres commandes et la validation applique la sélection provisoire.
 - Atomes, liaisons et dessins proposent leurs commandes spécifiques. Les montages permettent notamment rotation, légende, cadrage et sélection du système relié. La suppression contrôle aussi les objets indirectement touchés sur les calques protégés.
