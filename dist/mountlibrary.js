@@ -275,6 +275,46 @@ const passive=[
 
 const join=(a,from,b,to,style,settings={})=>[a,from,b,to,false,null,false,{style,...settings}];
 const experiments=[
+  {
+    ...montage('Repère polaire · point mobile','Mécanique',
+      [['mechanicalPoint',150,260,0,'O'],['mechanicalPoint',274,207,0,'M']],[],
+      'La base polaire est construite au point M.','La direction orthoradiale est le quart de tour direct de la direction radiale.',
+      'Déplace O ou M pour réorienter les deux vecteurs unitaires.'),
+    guides:[{type:'polar',refs:[0,1]}]
+  },
+  {
+    ...montage('Repère de Frenet · trajectoire courbe','Mécanique',
+      [['mechanicalPoint',160,270,0,'A'],['mechanicalPoint',416,270,0,'B']],
+      [join(0,0,1,0,'trajectory',{curve:-.32})],
+      'La tangente et la normale sont calculées au point M de la trajectoire.',
+      'La normale pointe vers le centre de courbure.','Glisse M sur la courbe. Tire la poignée de la trajectoire pour changer sa forme.'),
+    guides:[{type:'frenet',refs:[0],t:.55,circle:true}]
+  },
+  {
+    ...montage('Projections dans un repère incliné','Mécanique',
+      [['mechanicalPoint',165,228,0,'O'],['mechanicalPoint',253,247,0,''],
+        ['mechanicalPoint',345,279,0,'A'],['mechanicalEnd',454,190,0,'']],
+      [join(2,0,3,0,'vector',{label:'v'})],
+      'Un vecteur est décomposé selon deux axes orthogonaux.','Les deux composantes s’additionnent pour reconstituer v.',
+      'Déplace le point de direction près du repère, ou l’extrémité du vecteur.'),
+    guides:[{type:'cartesian',refs:[0,1]},{type:'projection',refs:[0,0,1]}]
+  },
+  {
+    ...montage('Somme de vecteurs · règle du triangle','Mécanique',
+      [['mechanicalPoint',163,256,0,'A'],['mechanicalEnd',286,235,0,''],
+        ['mechanicalPoint',173,338,0,'B'],['mechanicalEnd',224,280,0,'']],
+      [join(0,0,1,0,'vector',{label:'u'}),join(2,0,3,0,'vector',{label:'v'})],
+      'Le second vecteur est reporté à l’extrémité du premier.','La résultante joint l’origine du premier vecteur au point d’arrivée.',
+      'Sélectionne la construction pour passer de la somme à la différence.'),
+    guides:[{type:'sum',refs:[0,1]}]
+  },
+  {
+    ...montage('Cotation angulaire · trois points','Mécanique',
+      [['mechanicalPoint',180,255,0,'O'],['mechanicalPoint',330,255,0,'A'],['mechanicalPoint',278,153,0,'B']],[],
+      'La cotation est attachée au sommet et aux deux côtés.','La mesure se met à jour quand les points se déplacent.',
+      'Le menu de construction permet de choisir un angle intérieur, un angle orienté ou de saisir une annotation.'),
+    guides:[{type:'angle',refs:[0,1,2]}]
+  },
   montage('Atwood · fil tangent éditable','Mécanique',
     [['pulley',300,132,0,'O'],['block',278,312,0,'m_{1}'],['block',322,260,0,'m_{2}']],
     [join(1,3,2,3,'rope',{pulley:0,clockwise:true})],

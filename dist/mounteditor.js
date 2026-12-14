@@ -1,11 +1,13 @@
-import {mechanicalStyles} from './mechanics.js';
+import {guideTypes,isMechanicalTrajectory,isMechanicalVector,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
-import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} from './mounts.js';
+import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} from './mounts.js';
 import {mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
+
+const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
 
 export function initMountEditor(api) {
   const {byId,svg,read,write,status,saveSvg,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView}=api;
@@ -136,7 +138,7 @@ export function initMountEditor(api) {
     if(drawingSelect.value!==selectedDrawing) drawingSelect.value=selectedDrawing??'';
     const d=current();
     if(bodyFrom&&!d.nodes.some(n=>n.id===bodyFrom.id)) bodyFrom=null;
-    if(selection&&!d.nodes.some(n=>n.id===selection)&&!d.links.some(l=>l.id===selection)) selection=null;
+    if(selection&&!d.nodes.some(n=>n.id===selection)&&!d.links.some(l=>l.id===selection)&&!(d.guides??[]).some(g=>g.id===selection)) selection=null;
     if(anchor&&!(staged??d).nodes.some(n=>n.id===anchor.id)) anchor=null;
     byId('mountZoom').textContent=Math.round(96000/camera.w)+' %';
     canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);
@@ -155,6 +157,8 @@ export function initMountEditor(api) {
     const link=d.links.find(l=>l.id===selection);
     byId('mountMechanicalConnection').hidden=!(mechanicalMode()||link?.mechanical);
     byId('mountMechanicalConnection').disabled=!link?.mechanical;
+    const guide=d.guides?.find(g=>g.id===selection);
+    byId('mountMechanicalGuide').textContent=guide?'Modifier la construction…':'Construction…';
     byId('mountPendulumAngle').hidden=selected?.key!=='pendulum';
     byId('mountOpticConnection').disabled=!link||mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind!=='optical';
     for(const id of ['opticsStudyEdit','opticsStudyCsv','opticsStudyResult']) byId(id).disabled=!selected?.study;
@@ -281,8 +285,10 @@ export function initMountEditor(api) {
     });
     const affected=new Set(d.links.filter(l=>!links.some(link=>link.id===l.id)).flatMap(l=>[l.a.id,l.b.id]));
     const retained=new Set(links.flatMap(l=>[l.a.id,l.b.id]));
-    const nodes=d.nodes.filter(n=>n.id!==id&&(!hiddenOpticalPoints.includes(n.key)||!affected.has(n.id)||retained.has(n.id)));
-    commit({...d,nodes,links});
+    const nodes=d.nodes.filter(n=>n.id!==id&&(!freeEndpoints.has(n.key)||!affected.has(n.id)||retained.has(n.id)));
+    const remaining=new Set([...nodes,...links].map(element=>element.id));
+    const guides=d.guides?.filter(g=>g.id!==id&&g.refs.every(ref=>remaining.has(ref)));
+    commit({...d,nodes,links,...(guides?{guides}:{})});
   }
   function attachWire(data,ref) {
     const next=connectMount(data,anchor,ref,newId());
@@ -323,7 +329,8 @@ export function initMountEditor(api) {
     }
     const study=fresh.nodes.find(n=>n.study);
     if(opticalMode()&&study) selection=study.id;
-    commit({...d,nodes:[...d.nodes,...fresh.nodes],links:[...d.links,...fresh.links]});
+    const guides=[...(d.guides??[]),...(fresh.guides??[])];
+    commit({...d,nodes:[...d.nodes,...fresh.nodes],links:[...d.links,...fresh.links],...(guides.length?{guides}:{})});
     pick('select');fit();
   }
   function showTemplate() {
@@ -366,6 +373,7 @@ export function initMountEditor(api) {
     gridFrame='';byId('mountOpticGridLines').replaceChildren();grid.style.display=showGrid?'':'none';
     byId('mountPattern').setAttribute('width',12);byId('mountPattern').setAttribute('height',12);
     byId('mountMechanicalGrid').hidden=!mechanicalMode();
+    byId('mountMechanicalGuide').hidden=!mechanicalMode();
     byId('mountOpticDuplicate').hidden=!(opticalMode()||mechanicalMode());
     byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
@@ -576,6 +584,60 @@ export function initMountEditor(api) {
         selection=node.id;commit({...d,nodes:[...d.nodes,node]});fit();
       },'Construire');
   }
+  function editGuide(type,existing) {
+    const d=current(),spec=guideTypes[type],nodes=new Map(d.nodes.map(n=>[n.id,n]));
+    const name=node=>node.label||mountSymbols.get(node.key).name;
+    const option=(id,title,selected)=>'<option value="'+safeText(id)+'" '+(selected?'selected':'')+'>'+safeText(title)+'</option>';
+    const sources={
+      point:d.nodes.filter(n=>n.key==='mechanicalPoint').map(n=>[n.id,name(n)+' ('+Math.round(n.x)+', '+Math.round(n.y)+')']),
+      curve:d.links.filter(isMechanicalTrajectory).map(l=>[l.id,l.mechanical.label||name(nodes.get(l.a.id))+' → '+name(nodes.get(l.b.id))]),
+      vector:d.links.filter(isMechanicalVector).map(l=>[l.id,l.mechanical.label||name(nodes.get(l.a.id))+' → '+name(nodes.get(l.b.id))])
+    };
+    for(const kind of new Set(spec.refs)) if(sources[kind].length<spec.refs.filter(k=>k===kind).length) {
+      const help={point:'Place les points matériels nécessaires.',curve:'Trace un segment, une trajectoire ou une flèche courbe avec Relier.',
+        vector:'Trace les forces ou vecteurs nécessaires avec Relier.'};
+      throw Error(help[kind]);
+    }
+    const fields=spec.refs.map((kind,i)=>{
+      const ranked=sources[kind],index=ranked.findIndex(([id])=>id===selection);
+      const defaults=index<0?ranked:[ranked[index],...ranked.filter((_,j)=>j!==index)];
+      const chosen=existing?.refs[i]??defaults[spec.refs.slice(0,i).filter(k=>k===kind).length][0];
+      return '<label>'+spec.labels[i]+'<select name="ref'+i+'">'+
+        ranked.map(([id,title])=>option(id,title,id===chosen)).join('')+'</select></label>';
+    });
+    if(type==='frenet') fields.push(
+      '<label>Paramètre de M sur la trajectoire (0–100 %)<input name="percent" type="number" min="0" max="100" step="any" value="'+
+      Number(((existing?.t??.5)*100).toFixed(4))+'" required></label>',
+      '<label><input type="checkbox" name="circle" '+(existing?.circle?'checked':'')+'> Afficher le cercle osculateur</label>');
+    if(type==='angle') fields.push(
+      '<label>Annotation<input name="angleLabel" maxlength="100" placeholder="Mesure automatique en degrés" value="'+safeText(existing?.label??'')+'"></label>',
+      '<label><input type="checkbox" name="oriented" '+(existing?.oriented?'checked':'')+'> Angle orienté dans le sens trigonométrique</label>');
+    if(type==='sum') fields.push('<label>Opération<select name="sign">'+option('+','u + v',!existing?.subtract)+
+      option('-','u − v',existing?.subtract)+'</select></label>');
+    modal(spec.name,fields.join(''),input=>{
+      const refs=spec.refs.map((_,i)=>input.get('ref'+i));
+      if(new Set(refs).size!==refs.length) throw Error('Choisis des références distinctes.');
+      const guide={id:existing?.id??newId(),type,refs};
+      if(type==='frenet') Object.assign(guide,{t:Number(input.get('percent'))/100,...(input.get('circle')?{circle:true}:{})});
+      if(type==='sum'&&input.get('sign')==='-') guide.subtract=true;
+      if(type==='angle') {
+        if(input.get('oriented')) guide.oriented=true;
+        const label=String(input.get('angleLabel')??'').trim();
+        if(label) guide.label=label;
+      }
+      const guides=existing?d.guides.map(g=>g.id===existing.id?guide:g):[...(d.guides??[]),guide];
+      pick('select');
+      selection=guide.id;commit({...d,guides});
+    });
+  }
+  byId('mountMechanicalGuide').onclick=()=>safely(()=>{
+    const d=current(),guide=d.guides?.find(g=>g.id===selection);
+    if(guide) {editGuide(guide.type,guide);return;}
+    modal('Construction mécanique',
+      '<label>Type<select name="type">'+Object.entries(guideTypes).map(([id,spec])=>'<option value="'+id+'">'+spec.name+'</option>').join('')+
+      '</select></label><p class="muted">Les repères utilisent les points matériels. Les constructions vectorielles utilisent les tracés Force et Vecteur.</p>',
+      fields=>{editGuide(fields.get('type'));return false;},'Continuer');
+  });
   function editMechanicalLink(d,a,b,link=null) {
     const currentStyle=link?.mechanical??{style:'segment'};
     const nodeById=id=>d.nodes.find(n=>n.id===id);
@@ -616,12 +678,23 @@ export function initMountEditor(api) {
           ...(style==='arc'?{curve:Number(fields.get('curve')||0)}:{}),
           ...(style==='rope'&&pulley?{pulley,clockwise:!!fields.get('clockwise')!==!!fields.get('reverse')}:{})
         }};
+        for(const guide of d.guides??[]) {
+          const index=guide.refs.indexOf(id);
+          if(index<0) continue;
+          const kind=guideTypes[guide.type].refs[index];
+          if(kind==='curve'&&!isMechanicalTrajectory(connection)||kind==='vector'&&!isMechanicalVector(connection))
+            throw Error('Ce tracé est utilisé par une construction. Modifie ou supprime cette construction avant de changer son type.');
+        }
         if(detach==='a'||detach==='b') {
           const ref=connection[detach],pt=mountPort(nodes.find(n=>n.id===ref.id),ref.port);
           const free={id:newId(),key:'mechanicalEnd',x:pt.x,y:pt.y,turn:0,label:''};
           nodes.push(free);connection[detach]={id:free.id,port:0};
         }
-        if(fields.get('reverse')) [connection.a,connection.b]=[connection.b,connection.a];
+        const reverse=!!fields.get('reverse');
+        if(reverse) {
+          [connection.a,connection.b]=[connection.b,connection.a];
+          if(style==='arc'||style==='trajectory') connection.mechanical.curve*=-1;
+        }
         const follow=fields.get('follow');
         if(follow&&['vector','force'].includes(style)) {
           if(nodes.find(n=>n.id===connection.b.id).key!=='mechanicalEnd') throw Error('Pour fixer la direction, utilise une extrémité d’arrivée libre.');
@@ -629,7 +702,8 @@ export function initMountEditor(api) {
           connection.mechanical.follow=follow;
         }
         anchor=null;bodyFrom=null;staged=null;mode='select';selection=id;
-        commit({...next,nodes,links:next.links.map(l=>l.id===id?connection:l)});
+        const guides=reverse&&d.guides?.map(g=>g.type==='frenet'&&g.refs[0]===id?{...g,t:1-g.t}:g);
+        commit({...next,nodes,links:next.links.map(l=>l.id===id?connection:l),...(guides?{guides}:{})});
         byId('mountSelect').setAttribute('aria-pressed','true');
         byId('mountConnect').setAttribute('aria-pressed','false');
       });
@@ -666,6 +740,13 @@ export function initMountEditor(api) {
       fields=>{
         const style=fields.get('style'),detach=fields.get('detach'),nodes=[...d.nodes],next={...link,opticStyle:style};
         if(fields.get('simulate')&&style!=='virtual') next.simulated=true;else delete next.simulated;
+        for(const guide of d.guides??[]) {
+          const index=guide.refs.indexOf(id);
+          if(index<0) continue;
+          const kind=guideTypes[guide.type].refs[index];
+          if(kind==='curve'&&!isMechanicalTrajectory(connection)||kind==='vector'&&!isMechanicalVector(connection))
+            throw Error('Ce tracé est utilisé par une construction. Modifie ou supprime cette construction avant de changer son type.');
+        }
         if(detach==='a'||detach==='b') {
           const ref=link[detach],pt=mountPort(nodes.find(n=>n.id===ref.id),ref.port);
           const id=newId();nodes.push({id,key:'opticalRayPoint',x:pt.x,y:pt.y,turn:0,label:''});next[detach]={id,port:0};
@@ -866,6 +947,16 @@ export function initMountEditor(api) {
     const p=coords(e),d=staged??current(),port=e.target.closest('[data-mount-port]'),obj=e.target.closest('[data-mount-node]');
     const link=e.target.closest('[data-mount-link]'),bend=e.target.closest('[data-wire-bend]');
     if(opticalTool()) {finishOptical(d,opticalPoint(d,p,port,e));return;}
+    const guideTarget=e.target.closest('[data-mount-guide]');
+    if(guideTarget&&mode==='select') {
+      selection=guideTarget.getAttribute('data-mount-guide');
+      const marker=e.target.closest('[data-guide-point]'),guide=d.guides?.find(g=>g.id===selection);
+      if(marker&&guide?.type==='frenet') {
+        const [trajectory]=mountGuideInputs(guide,new Map(d.nodes.map(n=>[n.id,n])),new Map(d.links.map(l=>[l.id,l])));
+        if(trajectory) {drag={id:e.pointerId,guide,trajectory,source:d};canvas.setPointerCapture(e.pointerId);}
+      }
+      refresh();return;
+    }
     const curve=e.target.closest('[data-mechanical-curve]');
     if(curve&&mode==='select') {
       const connection=d.links.find(l=>l.id===curve.getAttribute('data-mechanical-curve'));
@@ -959,6 +1050,12 @@ export function initMountEditor(api) {
   });
   canvas.ondblclick=e=>{
     if(cleanView()) return;
+    const guideId=e.target.closest('[data-mount-guide]')?.getAttribute('data-mount-guide');
+    if(guideId) {
+      const guide=current().guides?.find(g=>g.id===guideId);
+      if(guide) safely(()=>editGuide(guide.type,guide));
+      return;
+    }
     const obj=e.target.closest('[data-mount-node]');
     if(!obj) {
       const id=e.target.closest('[data-mount-link]')?.getAttribute('data-mount-link'),d=current();
@@ -1003,6 +1100,11 @@ export function initMountEditor(api) {
         {...l,mechanical:{...l.mechanical,curve:Math.max(-2,Math.min(2,offset))}}:l)};
       refresh();return;
     }
+    if(drag?.guide&&drag.id===e.pointerId) {
+      const {guide,source,trajectory:{a,b,bend}}=drag,t=nearestTrajectoryParameter(a,b,bend,[p.x,p.y]);
+      drag.preview={...source,guides:source.guides.map(g=>g.id===guide.id?{...g,t}:g)};
+      refresh();return;
+    }
     if(drag?.wire&&drag.id===e.pointerId) {
       const {wire,source,index,points}=drag;
       const route=points.map((point,i)=>i===index?[gridCoordinate(p.x),gridCoordinate(p.y)]:point);
@@ -1025,7 +1127,7 @@ export function initMountEditor(api) {
     if(drag?.id!==e.pointerId) return;
     const state=drag;drag=null;
     if(state.preview) {
-      if(state.wire||state.curve||state.rotating||state.resizing) {commit(state.preview);return;}
+      if(state.wire||state.curve||state.guide||state.rotating||state.resizing) {commit(state.preview);return;}
       const {a,b}=state.plan;
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
     } else refresh();

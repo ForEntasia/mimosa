@@ -2,6 +2,42 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v36
+
+Ancienne version **Orbital Studio 19.14**. Évolution depuis **mimosa v35**.
+
+Constructions mécaniques, repères polaire et de Frenet, projections, sommes de vecteurs et cotations.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Le bouton **Construction…** crée des repères cartésiens, polaires et de Frenet, des projections, la somme ou la différence de deux vecteurs et des cotations d’angle. Les références restent éditables et les constructions suivent leurs déplacements. La palette de modèles permet d’essayer chaque famille. Voir `docs/Bilan-Mecanique-19.14.md` pour la couverture du cahier des charges et les essais.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `docs/Bilan-Mecanique-19.14.md`
+
+**Modifiés**
+
+- `README.md`
+- `dist/index.html`
+- `dist/mechanics.js`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `package.json`
+- `test/mechanics.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v35 et v36](https://github.com/ForEntasia/mimosa/compare/v35...v36)
+
+</details>
+
 ## mimosa v35
 
 Ancienne version **Orbital Studio 19.13**. Évolution depuis **mimosa v34**.

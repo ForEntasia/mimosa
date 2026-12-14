@@ -1,4 +1,4 @@
-import {mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
+import {guideGeometry,guideTypes,isMechanicalVector,isMechanicalTrajectory,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
 import {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} from './optics.js';
 import {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
 export const mountGrid=12;
@@ -365,7 +365,38 @@ export function validateMount(data) {
       ...(mechanical?{mechanical:Object.fromEntries(['style','label','coils','amplitude','curve','pulley','clockwise','follow']
         .filter(key=>mechanical[key]!=null).map(key=>[key,mechanical[key]]))}:{})};
   });
-  return {...blankMount(domain),nodes,links,...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
+  let guides=[];
+  if(data.guides!=null) {
+    assert(domain==='physics'&&Array.isArray(data.guides)&&data.guides.length<=96);
+    const linkRefs=new Map(links.map(l=>[l.id,l]));
+    guides=data.guides.map(guide=>{
+      assert(guide&&goodId(guide.id)&&!known.has(guide.id)&&Object.hasOwn(guideTypes,guide.type));
+      const spec=guideTypes[guide.type];
+      assert(Array.isArray(guide.refs)&&guide.refs.length===spec.refs.length&&new Set(guide.refs).size===guide.refs.length);
+      assert(spec.refs.every((kind,index)=>{
+        const id=guide.refs[index];
+        if(kind==='point') return nodeRefs.get(id)?.key==='mechanicalPoint';
+        return kind==='curve'?isMechanicalTrajectory(linkRefs.get(id)):isMechanicalVector(linkRefs.get(id));
+      }));
+      known.set(guide.id,null);
+      const copy={id:guide.id,type:guide.type,refs:[...guide.refs]};
+      if(guide.type==='frenet') {
+        assert(Number.isFinite(guide.t)&&guide.t>=0&&guide.t<=1&&(guide.circle==null||typeof guide.circle==='boolean'));
+        Object.assign(copy,{t:guide.t,...(guide.circle?{circle:true}:{})});
+      }
+      if(guide.type==='angle') {
+        assert((guide.oriented==null||typeof guide.oriented==='boolean')&&(guide.label==null||field(guide.label)));
+        if(guide.oriented) copy.oriented=true;
+        if(guide.label) copy.label=guide.label;
+      }
+      if(guide.type==='sum') {
+        assert(guide.subtract==null||typeof guide.subtract==='boolean');
+        if(guide.subtract) copy.subtract=true;
+      }
+      return copy;
+    });
+  }
+  return {...blankMount(domain),nodes,links,...(guides.length?{guides}:{}),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
     ...(data.subject?{subject:data.subject}:{})};
 }
 export function quarter(x,y,turn) {
@@ -640,6 +671,35 @@ export function mountCallouts(data) {
   return result;
 }
 
+export function mountGuideInputs(guide,known,links) {
+  function endpoint(ref) {
+    const node=known.get(ref?.id);
+    if(!node) return null;
+    const {x,y}=mountPort(node,ref.port);
+    return [x,y];
+  }
+  return guideTypes[guide.type].refs.map((kind,index)=>{
+    const id=guide.refs[index];
+    if(kind==='point') {
+      const node=known.get(id);
+      return node?.key==='mechanicalPoint'?[node.x,node.y]:null;
+    }
+    const link=links.get(id);
+    if(kind==='curve'?!isMechanicalTrajectory(link):!isMechanicalVector(link)) return null;
+    const a=endpoint(link.a),b=endpoint(link.b);
+    return a&&b?{a,b,bend:link.mechanical.style==='segment'?0:link.mechanical.curve??.28}:null;
+  });
+}
+
+export function mountGuides(data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
+  const links=new Map(data.links.map(l=>[l.id,l]));
+  return (data.guides??[]).flatMap(guide=>{
+    const refs=mountGuideInputs(guide,known,links);
+    const geometry=refs.every(Boolean)?guideGeometry(guide,refs):null;
+    return geometry?[{guide,...geometry}]:[];
+  });
+}
+
 export function mountBounds(data) {
   if(!data.nodes.length) return {x:0,y:0,w:1,h:1};
   let x=Infinity,y=Infinity,x2=-Infinity,y2=-Infinity;
@@ -670,12 +730,24 @@ export function mountBounds(data) {
     for(const [a,b] of (l.mechanical?mountMechanicalPaths(l,known).flat():mountLinkPath(l,data,known))) {include(a-8,b-8);include(a+8,b+8);}
     if(l.mechanical?.label||l.mechanical?.style==='dimension') {
       const path=mountMechanicalPaths(l,known)[0],a=path[0],b=path.at(-1);
-      const mid=l.mechanical.style==='arc'?path[Math.floor(path.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      const mid=['arc','trajectory'].includes(l.mechanical.style)?path[Math.floor(path.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
       const width=(l.mechanical.label?.length??12)*3.5+5;
       include(mid[0]-width,mid[1]-26);include(mid[0]+width,mid[1]+3);
     }
     if(l.simulated) for(const segment of traceMountLink(l,data,known).segments) {
       const [a,b]=segment.to;include(a-8,b-8);include(a+8,b+8);
+    }
+  }
+  for(const geometry of mountGuides(data,known)) {
+    for(const {a,b} of geometry.paths) for(const [x,y] of [a,b]) {
+      include(x-10,y-10);include(x+10,y+10);
+    }
+    for(const {point:[x,y],radius} of geometry.circles) {
+      include(x-radius-2,y-radius-2);include(x+radius+2,y+radius+2);
+    }
+    for(const {point:[x,y],text} of geometry.labels) {
+      const half=text.length*3.5+3;
+      include(x-half,y-12);include(x+half,y+12);
     }
   }
   const extension=data.numbered?18:0;
@@ -857,6 +929,11 @@ export function instantiateMount(template,makeId,domain='physics') {
       next.links.at(-1).mechanical={...style,...(pulley==null?{}:{pulley:nodes[pulley].id})};
     }
     drawing=next;
+  }
+  if(template.guides?.length) {
+    drawing.guides=template.guides.map(guide=>({...guide,id:makeId(),
+      refs:guideTypes[guide.type].refs.map((kind,i)=>(kind==='point'?drawing.nodes:drawing.links)[guide.refs[i]].id)
+    }));
   }
   return validateMount(drawing);
 }

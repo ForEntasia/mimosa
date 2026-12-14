@@ -1329,10 +1329,81 @@ test('mechanics creates an anchored spring and edits a curved arrow with the mid
     ui.submit({style:'arc',label:'F_{A/B}',curve:'.3',reverse:'on'});
     assert.equal(model().links[0].a.id,b.id);
     assert.ok(scene.querySelectorAll('text').some(node=>node.textContent==='A/B'));
+    const originalCurve=model().links[0].mechanical.curve;
     const control=scene.querySelector('[data-mechanical-curve]');
     assert.ok(control);
     const x=Number(control.getAttribute('cx')),y=Number(control.getAttribute('cy'));
     pointer('down',control,x,y);pointer('move',canvas,x,y-25);pointer('up',canvas,x,y-25);
-    assert.ok(Math.abs(model().links[0].mechanical.curve-.3)>.02);
+    assert.ok(Math.abs(model().links[0].mechanical.curve-originalCurve)>.02);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('the Frenet model slides on its curve, can be edited in the dialog and follows dependency deletion',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-frenet-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();id('mountMechanics').click();
+    const search=id('mountTemplateSearch');search.value='Repère de Frenet';search.oninput();
+    id('mountUseTemplate').click();
+    const scene=id('mountScene'),model=()=>ui.save().items[0].mount;
+    const guide=model().guides[0],marker=scene.querySelector('[data-guide-point]');
+    assert.equal(guide.t,.55);
+    assert.ok(marker);
+    function pointer(type,target,x,y) {
+      canvas['onpointer'+type]({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
+    }
+    const [left,top,w,h]=canvas.getAttribute('viewBox').split(' ').map(Number);
+    const scale=Math.min(960/w,600/h);
+    const screen=(x,y)=>[(x-left)*scale+(960-w*scale)/2,(y-top)*scale+(600-h*scale)/2];
+    pointer('down',marker,...screen(Number(marker.getAttribute('cx')),Number(marker.getAttribute('cy'))));
+    pointer('move',canvas,...screen(392,250));pointer('up',canvas,...screen(392,250));
+    assert.ok(model().guides[0].t>.8);
+    id('mountMechanicalGuide').click();
+    assert.equal(id('dialogTitle').textContent,'Repère de Frenet');
+    ui.submit({ref0:guide.refs[0],percent:'35',circle:'on'});
+    assert.equal(model().guides[0].t,.35);
+    const trace=scene.querySelectorAll('[data-mount-link]').find(el=>el.getAttribute('data-mount-link')===guide.refs[0]);
+    pointer('down',trace,...screen(220,210));
+    id('mountDelete').click();
+    assert.equal(model().links.length,0,id('statusText').textContent);
+    assert.equal(model().guides,undefined);
+    assert.equal(scene.querySelector('[data-guide-point]'),null);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('the mechanics dialog builds an independent polar frame from placed points',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-polar-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();id('mountMechanics').click();
+    for(const x of [180,380]) {
+      id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='mechanicalPoint').click();
+      canvas.onpointerdown({target:canvas,clientX:x,clientY:250,button:0,pointerId:1,altKey:true});
+    }
+    const model=()=>ui.save().items[0].mount;
+    const [o,m]=model().nodes;
+    id('mountMechanicalGuide').click();
+    ui.submit({type:'polar'});
+    assert.equal(id('dialogTitle').textContent,'Repère polaire');
+    ui.submit({ref0:o.id,ref1:m.id});
+    assert.deepEqual(model().guides[0].refs,[o.id,m.id]);
+    const scene=id('mountScene');
+    const before=scene.querySelector('[data-mount-guide]').querySelector('line');
+    assert.equal(before.getAttribute('y2'),'250');
+    assert.equal(scene.querySelector('[data-mount-port]'),null);
+    const object=scene.querySelectorAll('[data-mount-node]').find(el=>el.getAttribute('data-mount-node')===m.id);
+    function pointer(type,target,x,y) {
+      canvas['onpointer'+type]({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
+    }
+    pointer('down',object,380,250);pointer('move',canvas,380,190);pointer('up',canvas,380,190);
+    assert.equal(model().nodes.find(n=>n.id===m.id).y,190);
+    const after=scene.querySelector('[data-mount-guide]').querySelector('line');
+    assert.equal(after.getAttribute('y2'),'190');
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

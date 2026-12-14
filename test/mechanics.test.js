@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {nearestTrajectoryParameter,trajectoryFrame} from '../dist/mechanics.js';
 import {explainedMountTemplates} from '../dist/mountlibrary.js';
-import {instantiateMount,mountBounds,mountLinkPath,mountPort,mountOrientation,moveMountNode,validateMount} from '../dist/mounts.js';
+import {instantiateMount,mountBounds,mountGuides,mountLinkPath,mountPort,mountOrientation,moveMountNode,validateMount} from '../dist/mounts.js';
 
 function example(title) {
   let seq=0;
@@ -65,4 +66,98 @@ test('changing the pendulum angle moves the mass along the pivot circle and carr
   const [a,b]=route(moved,'force');
   close(a[0],mountPort(moved.nodes[0],2).x);
   close(a[0],b[0]);assert.ok(b[1]>a[1]);
+});
+
+test('the polar basis tracks both points and keeps direct orientation in screen coordinates',()=>{
+  let data=example('Repère polaire ·');
+  const [o,m]=data.nodes;
+  data=validateMount(moveMountNode(data,m.id,{x:o.x,y:o.y-100}));
+  let [guide]=mountGuides(data);
+  assert.deepEqual(guide.paths.map(({a,b})=>[a,b]),[
+    [[o.x,o.y],[o.x,o.y-100]],[[o.x,o.y-100],[o.x,o.y-154]],[[o.x,o.y-100],[o.x-54,o.y-100]]
+  ]);
+  data=moveMountNode(data,o.id,{x:m.x,y:data.nodes[1].y});
+  [guide]=mountGuides(data);
+  assert.ok(guide.paths.some(p=>p.arrow));
+  data=moveMountNode(data,o.id,{x:data.nodes[1].x,y:data.nodes[1].y});
+  assert.equal(mountGuides(data).length,0);
+});
+
+test('the Frenet frame follows the curve, with the osculating radius perpendicular to the tangent',()=>{
+  const data=example('Repère de Frenet ·'),guide=data.guides[0];
+  const [a,b]=data.nodes.map(n=>[n.x,n.y]),bend=data.links[0].mechanical.curve;
+  for(const t of [.1,.5,.82]) {
+    const [frame]=mountGuides({...data,guides:[{...guide,t}]});
+    const {point,tangent,center,radius}=trajectoryFrame(a,b,bend,t);
+    assert.deepEqual(frame.marker,point);
+    close(nearestTrajectoryParameter(a,b,bend,point),t,5e-6);
+    close((center[0]-point[0])*tangent[0]+(center[1]-point[1])*tangent[1],0);
+    close(frame.circles[0].radius,radius);
+    assert.deepEqual(frame.circles[0].point,center);
+    const reverse=trajectoryFrame(b,a,-bend,1-t);
+    close(reverse.point[0],point[0]);close(reverse.point[1],point[1]);
+    close(reverse.tangent[0],-tangent[0]);close(reverse.tangent[1],-tangent[1]);
+  }
+  const straight={...data,links:[{...data.links[0],mechanical:{style:'segment'}}]};
+  const [frame]=mountGuides(straight);
+  assert.equal(frame.circles.length,0);
+  assert.equal(frame.paths.filter(p=>p.arrow).length,1);
+});
+
+test('the orthogonal components reconstruct the vector and sum and difference follow both operands',()=>{
+  const data=example('Projections dans');
+  const projection=mountGuides(data).find(g=>g.guide.type==='projection');
+  const [p,q]=projection.paths.filter(p=>p.arrow);
+  const x=p.b.map((v,i)=>v-p.a[i]),y=q.b.map((v,i)=>v-q.a[i]);
+  close(x[0]*y[0]+x[1]*y[1],0);
+  const [a,b]=route(data,'vector');
+  for(const i of [0,1]) close(x[i]+y[i],b[i]-a[i]);
+  const sumData=example('Somme de vecteurs');
+  const moved=moveMountNode(sumData,sumData.nodes[3].id,{x:250,y:306});
+  const difference={...moved,guides:[{...moved.guides[0],subtract:true}]};
+  const resultant=drawing=>mountGuides(drawing)[0].paths.at(-1).b;
+  assert.deepEqual(resultant(moved),[363,203]);
+  assert.deepEqual(resultant(difference),[209,267]);
+  assert.deepEqual(validateMount(JSON.parse(JSON.stringify(difference))),difference);
+  assert.throws(()=>validateMount({...difference,guides:[{...difference.guides[0],refs:['missing',difference.links[0].id]}]}));
+});
+
+test('a rotated and resized block keeps its spring, tangent fil, force and dimension on distinct anchors',()=>{
+  let n=0;
+  const data=instantiateMount({
+    nodes:[
+      ['block',200,220,0,'m'],['fulcrum',45,220,0,'Bâti'],['pulley',330,110,0,'P'],
+      ['mechanicalPoint',403,250,0,'B'],['mechanicalEnd',200,285,0,''],['mechanicalPoint',160,340,0,'C']
+    ],
+    links:[
+      [0,5,1,1,false,null,false,{style:'spring'}],
+      [0,6,3,0,false,null,false,{style:'rope',pulley:2,clockwise:true}],
+      [0,2,4,0,false,null,false,{style:'force',follow:'fixed'}],
+      [0,7,5,0,false,null,false,{style:'dimension'}]
+    ]
+  },()=>String(++n));
+  const moved=validateMount(moveMountNode(data,data.nodes[0].id,{x:245,y:247,scale:1.55,...mountOrientation(27)}));
+  for(const link of moved.links) {
+    const {x,y}=mountPort(moved.nodes[0],link.a.port),path=mountLinkPath(link,moved);
+    assert.deepEqual(path[0],[x,y]);
+    assert.ok(path.every(point=>point.every(Number.isFinite)));
+  }
+  assert.ok(route(moved,'rope').length>4);
+  const [start,end]=route(moved,'force');
+  close(start[0],end[0]);close(end[1]-start[1],65);
+});
+
+test('angular dimensions measure the interior or oriented angle after a side is moved',()=>{
+  let data=example('Cotation angulaire ·');
+  const [o,a,b]=data.nodes;
+  data=validateMount(moveMountNode(data,b.id,{x:o.x,y:o.y+100}));
+  let [geometry]=mountGuides(data);
+  assert.equal(geometry.labels[0].text,'90°');
+  const oriented={...data.guides[0],oriented:true};
+  [geometry]=mountGuides({...data,guides:[oriented]});
+  assert.equal(geometry.labels[0].text,'270°');
+  assert.ok(geometry.paths.at(-1).arrow);
+  data=moveMountNode(data,a.id,{x:o.x+17,y:o.y+17});
+  [geometry]=mountGuides({...data,guides:[oriented]});
+  assert.equal(geometry.labels[0].text,'315°');
 });

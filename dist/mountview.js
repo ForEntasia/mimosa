@@ -4,7 +4,7 @@ import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from 
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {schematicArt} from './mountart.js';
-import {mountSymbols,mountPort,mountKinds,mountNotation,pendulumGlyph,mountMechanicalPaths,mountBounds,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {mountSymbols,mountPort,mountKinds,mountNotation,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -295,13 +295,47 @@ function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,contr
   }
   if(['vector','force','arc','dimension'].includes(style)) tip(end,main.at(-2));
   if(style==='dimension') tip(start,main[1]);
-  const middle=style==='arc'?main[Math.floor(main.length/2)]:[(start[0]+end[0])/2,(start[1]+end[1])/2];
-  if(interactive&&selected&&style==='arc'&&Math.hypot(end[0]-start[0],end[1]-start[1])>1) {
+  const curved=style==='arc'||style==='trajectory';
+  const middle=curved?main[Math.floor(main.length/2)]:[(start[0]+end[0])/2,(start[1]+end[1])/2];
+  if(interactive&&selected&&curved&&Math.hypot(end[0]-start[0],end[1]-start[1])>1) {
     controls.append(vector('circle',{cx:middle[0],cy:middle[1],r:5*controlScale,fill:'#fff',stroke:color,
       'stroke-width':1.5*controlScale,'data-mechanical-curve':link.id,style:'cursor:grab'}));
   }
   const text=label||(style==='dimension'?Math.hypot(end[0]-start[0],end[1]-start[1]).toFixed(1)+' u.':'');
   if(text) mechanicalLabel(root,text,middle[0],middle[1]-12*st,st,color);
+}
+
+function drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected}) {
+  for(const {guide,paths,labels,circles,marker} of mountGuides(data,known)) {
+    const color=guide.id===selected?'#076dd0':mono?ink:'#155b60';
+    const group=vector('g',interactive?{'data-mount-guide':guide.id}:{});
+    function line(a,b,{dashed=false,arrow=false}={}) {
+      const [x1,y1]=p(...a),[x2,y2]=p(...b),len=Math.hypot(x2-x1,y2-y1);
+      if(len<.01*st) return;
+      const coords={x1,y1,x2,y2};
+      group.append(vector('line',{...coords,stroke:color,'stroke-width':(dashed?1.1:1.75)*st,
+        ...(dashed?{'stroke-dasharray':`${5*st} ${4*st}`}:{})}));
+      if(interactive) group.append(vector('line',{...coords,stroke:'transparent','stroke-width':10*st,'pointer-events':'stroke'}));
+      if(!arrow) return;
+      const ux=(x2-x1)/len,uy=(y2-y1)/len,tip=Math.min(st*8,len*.25),half=tip*.42;
+      const points=[[x2-tip*ux+half*uy,y2-tip*uy-half*ux],[x2,y2],
+        [x2-tip*ux-half*uy,y2-tip*uy+half*ux]].map(pt=>pt.join(',')).join(' ');
+      group.append(vector('polyline',{points,stroke:color,fill:'none','stroke-width':1.5*st}));
+    }
+    for(const path of paths) line(path.a,path.b,path);
+    for(const {point,radius,dashed} of circles) {
+      const [cx,cy]=p(...point);
+      group.append(vector('circle',{cx,cy,r:radius*st,stroke:color,fill:dashed?'none':color,'stroke-width':st,
+        ...(dashed?{'stroke-dasharray':`${6*st} ${5*st}`}:{})}));
+    }
+    for(const {point,text} of labels) mechanicalLabel(group,text,...p(...point),st,color);
+    if(marker) {
+      const [cx,cy]=p(...marker);
+      group.append(vector('circle',{cx,cy,r:4*st,fill:'#fff',stroke:color,'stroke-width':1.6*st,
+        ...(interactive?{'data-guide-point':guide.id,style:'cursor:grab'}:{})}));
+    }
+    root.append(group);
+  }
 }
 
 export function paintMount(data,map={}) {
@@ -430,6 +464,7 @@ export function paintMount(data,map={}) {
       if(n.key!=='opticStudy') g.prepend(hit);
       else if(n.id===selected) g.querySelector('rect')?.setAttribute('stroke','#076dd0');
       for(const [i] of mountSymbols.get(n.key).ports.entries()) {
+        if(data.subject==='mechanics'&&mountSymbols.get(n.key).family===2&&!map.mechanicalPorts) continue;
         if(n.key==='block'&&i>=2&&!map.mechanicalPorts) continue;
         if(i>=2&&['converge','diverge','objective','thickConverge','thickDiverge','planoConvex','planoConcave','meniscusPlus','meniscusMinus','cylinderLens','customLens'].includes(n.key)&&selected!==n.id&&!map.opticPorts) continue;
         if(i>=5&&mountSymbols.get(n.key).family===3&&n.optics?.focal==null) continue;
@@ -484,6 +519,7 @@ export function paintMount(data,map={}) {
     grip.append(vector('title',{},'Glisser pour faire pivoter · Maj par pas de 15°'));
     controls.append(grip);
   }
+  drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected});
   drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
   drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono);
   root.append(ports,controls);

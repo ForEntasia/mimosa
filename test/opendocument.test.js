@@ -287,3 +287,19 @@ test('mechanical drawings export native curves, scientific text and live Orbital
     if(output) writeFileSync(join(output,'mecanique-19.13.'+format),bytes);
   }
 });
+
+test('Frenet constructions render as vector primitives and remain editable in an Orbital round trip',async()=>{
+  let count=0;
+  const template=explainedMountTemplates('physics').find(t=>t.name.startsWith('Repère de Frenet ·'));
+  const mount=instantiateMount(template,()=>String(++count));
+  const svg=new XMLSerializer().serializeToString(mountSvgExport(mount));
+  assert.match(svg,/<circle[^>]*stroke-dasharray/);
+  assert.match(svg,/>C<\/text>/);
+  assert.doesNotMatch(svg,/data-guide-point|data-mount-guide|NaN/);
+  const doc=validateDoc({version:1,title:'Repère de Frenet',atoms:[],bonds:[],
+    items:[item('shape',0,0,{x2:760,y2:340,style:'physics',mount})]});
+  const bytes=Buffer.from(await exportOpenDocument(doc,'odg').arrayBuffer());
+  assert.match(bytes.toString('utf8'),/<draw:ellipse/);
+  assert.match(bytes.toString('utf8'),/<draw:line/);
+  assert.deepEqual((await importOpenDocument(bytes)).items[0].mount,mount);
+});
