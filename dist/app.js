@@ -1144,7 +1144,7 @@ function closePathArrows() {
   $('pathArrows').hidden=true;
 }
 function arrowableHit(t) {
-  if(workMode!=='draw'||!['select','nodes'].includes(tool)||t?.kind!=='item') return null;
+  if(workMode!=='draw'||!['select','nodes','shape'].includes(tool)||draftPath.length||t?.kind!=='item') return null;
   const target=itemByHit(t);
   return target?.type==='shape'&&arrowableShapes.includes(target.style)?target:null;
 }
@@ -1305,8 +1305,11 @@ stage.addEventListener('pointerup',e=>{
   if(drag.mode==='plateControl'&&drag.moved) movePlateControl(drag,world(stagePoint(e)));
   const d=drag; drag=null;
   const p=snap(world(stagePoint(e)));
-  const traced=!d.moved&&arrowableHit(d.hit);
-  if(traced) {clearTimeout(pathArrowTimer);openPathArrows(traced,stagePoint(e));}
+  const traced=!d.moved&&['move','nodeSelect','shape'].includes(d.mode)&&arrowableHit(d.hit);
+  if(traced) {
+    clearTimeout(pathArrowTimer);
+    select(new Set([traced.id]));openPathArrows(traced,stagePoint(e));return;
+  }
   if(d.before) { syncAnchors(doc,true);pushHistory(d.before);changed(); }
   if(d.mode==='curve'&&d.moved) setStatus('Courbure enregistrée');
   if(d.mode==='contour'&&!d.moved&&contour.length<1024) {

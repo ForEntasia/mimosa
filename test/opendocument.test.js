@@ -70,7 +70,7 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
       writeFileSync(join(directory,'electricite.json'),JSON.stringify(electrical));
     }
     writeFileSync(join(directory,'ali.svg'),new XMLSerializer().serializeToString(mountSvgExport(inverse)));
-    for(const [name,title] of [['optique','Banc avec lentille'],['mecanique','Masse–ressort–amortisseur']]) {
+    for(const [name,title] of [['optique','Lentille convergente : trois rayons principaux'],['mecanique','Masse–ressort–amortisseur']]) {
       const model=instantiateMount(explainedMountTemplates('physics').find(t=>t.name===title),()=>name+(++count));
       writeFileSync(join(directory,name+'.svg'),new XMLSerializer().serializeToString(mountSvgExport(model)));
     }
@@ -198,4 +198,19 @@ test('monochrome electrical SVG distinguishes a named junction from an unrelated
   assert.match(source,/<ellipse[^>]+fill="#26384d"[^>]+cx="120" cy="120" rx="2.7"/);
   assert.match(source,/points="120,36 120,116.2"/);
   assert.match(source,/points="120,123.8 120,204"/);
+});
+
+test('numbered junctions keep their label entirely beside the painted junction',()=>{
+  const terminal=(id,key,x,y,turn=0)=>({id,key,x,y,turn,label:''});
+  const data={numbered:true,nodes:[
+    terminal('left','terminalIn',0,120),terminal('right','terminalOut',540,120),
+    terminal('top','terminalIn',120,0,1),terminal('junction','junction',120,120)
+  ],links:[
+    {id:'leftWire',a:{id:'left',port:0},b:{id:'junction',port:0},bends:[]},
+    {id:'rightWire',a:{id:'junction',port:0},b:{id:'right',port:0},bends:[]},
+    {id:'branch',a:{id:'top',port:0},b:{id:'junction',port:0},bends:[]}
+  ]};
+  const source=new XMLSerializer().serializeToString(mountSvgExport(data));
+  assert.match(source,/<text x="127" y="109"[^>]+>N1<\/text>/);
+  assert.match(source,/<ellipse[^>]+cx="120" cy="120" rx="2.7"/);
 });

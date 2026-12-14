@@ -2,6 +2,42 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v28
+
+Ancienne version **Orbital Studio 19.9**. Évolution depuis **mimosa v27**.
+
+Propriétés optiques, guides et tracés plus précis.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+**Physique → Optique** permet de tracer un axe en pointillés et des rayons orientés. Clique sur les deux extrémités, avec **Maj** pour aligner le tracé. Pour un rayon, clique sur une borne optique si tu veux l’attacher au composant.
+Sélectionne un objet puis **Caractéristiques optiques**. La focale et la vergence sont liées par C = 1000/f′ lorsque f′ est en millimètres. Les caractéristiques disponibles dépendent de l’objet et apparaissent sur le schéma. Les rayons sont des tracés éditables.
+Les numéros électriques sont placés près des jonctions dessinées ou des bornes. Dans **Chimie → Dessin**, le clic sur un tracé ouvre le choix des pointes, même si l’outil Arc ou Ligne est encore actif. Le bouton **Pointes de flèche** ouvre aussi ce choix pour le tracé sélectionné.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v27 et v28](https://github.com/ForEntasia/mimosa/compare/v27...v28)
+
+</details>
+
 ## mimosa v27
 
 Ancienne version **Orbital Studio 19.8**. Évolution depuis **mimosa v26**.

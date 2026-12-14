@@ -125,6 +125,36 @@ optical('doubleSlit','Fentes de Young',[line(0,-26,0,-10),line(0,-6,0,6),line(0,
 optical('grating','Réseau de diffraction',[line(0,-25,0,25),...[-20,-12,-4,4,12,20].map(y=>line(-5,y,5,y))],'N');
 optical('prism','Prisme',[polygon(-20,17,20,17,0,-22)]);
 optical('polarizer','Polariseur',[ellipse(0,0,17,23),line(-12,11,11,-11),line(-12,1,3,-14),line(-1,15,13,1)],'P');
+add('opticalRayPoint',3,'Point de rayon lumineux',[[0,0,'optical']],[]);
+add('opticalAxisPoint',3,'Extrémité de l’axe optique',[[0,0,'opticalAxis']],[]);
+export const opticalProperties={
+  converge:['focal'],diverge:['focal'],objective:['focal'],concave:['radius'],
+  laser:['wavelength'],slit:['width'],doubleSlit:['width','spacing'],grating:['density'],prism:['index','angle']
+};
+export const opticalFields={
+  focal:['Focale f′ (mm)',v=>v!==0],
+  radius:['Rayon de courbure (mm)',v=>v>0],
+  wavelength:['Longueur d’onde (nm)',v=>v>0],
+  width:['Largeur de fente (µm)',v=>v>0],
+  spacing:['Séparation des fentes (µm)',v=>v>0],
+  density:['Densité (traits/mm)',v=>v>0],
+  index:['Indice de réfraction',v=>v>=1],
+  angle:['Angle au sommet (°)',v=>v>0&&v<180]
+};
+export const formatOptical=value=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4,useGrouping:false}).format(value);
+export function updateOpticalProperty(node,field,value) {
+  const values={...node.optics};
+  if(value==null) delete values[field];
+  else {
+    if(!opticalProperties[node.key]?.includes(field)||!validOptical(field,value)) throw Error('Valeur optique hors limites.');
+    values[field]=value;
+  }
+  const key=field==='focal'&&value!=null&&['converge','diverge'].includes(node.key)?(value>0?'converge':'diverge'):node.key;
+  return {key,optics:values};
+}
+function validOptical(field,value) {
+  return typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<1e7&&opticalFields[field]?.[1](value);
+}
 optical('fiber','Fibre optique',[line(-36,-5,-14,-5,4,5,36,5),line(-36,5,-14,5,4,15,36,15)]);
 add('laser',3,'Laser',[[36,0,'optical']],[box(-25,-11,42,22),line(17,0,31,0,26,-4),line(31,0,26,4)],'LASER');
 add('beam',3,'Séparatrice',[[-36,0,'optical'],[36,0,'optical'],[0,-36,'optical'],[0,36,'optical']],[box(-16,-16,32,32),line(-16,16,16,-16)]);
@@ -175,13 +205,13 @@ add('condenser',5,'Réfrigérant',[...vertical('tube'),[36,-12,'tube'],[36,12,'t
 add('retort',5,'Ballon à distiller',[[0,-36,'tube'],[36,-12,'tube']],[ellipse(0,5,21),line(-6,-15,-6,-30,6,-30,6,-15),line(0,-36,0,-30),line(6,-12,36,-12)]);
 add('probe',6,'Point de mesure',[],[ellipse(0,0,7),line(-11,0,11,0),line(0,-11,0,11)],'A');
 
-export const mountKinds={electric:'Électrique',tube:'Fluide',optical:'Optique',support:'Support',thermal:'Thermique',signal:'Signal',
+export const mountKinds={electric:'Électrique',tube:'Fluide',optical:'Optique',opticalAxis:'Axe optique',support:'Support',thermal:'Thermique',signal:'Signal',
   liquid:'Liquide',vapor:'Vapeur',coolant:'Eau de refroidissement',gas:'Gaz',vacuum:'Vide',joint:'Raccord de verrerie',probe:'Sonde',sample:'Échantillon',sound:'Onde acoustique',field:'Champ / induction'};
 export const chemistryFamilies=['Verrerie et contenants','Séparation et synthèse','Préparation et chauffage','Mesure et électrochimie','Analyse instrumentale','Équipement et sécurité','Annotations'];
 export function mountProfile(domain) {
   return domain==='chemistry'?
     {families:chemistryFamilies,templates:chemistryTemplates,kinds:['liquid','vapor','coolant','gas','vacuum','joint','probe','sample','support','thermal','electric','signal','optical']}:
-    {families:mountFamilies,templates:mountTemplates,kinds:['electric','signal','support','optical','tube','thermal','sound','field']};
+    {families:mountFamilies,templates:mountTemplates,kinds:['electric','signal','support','optical','opticalAxis','tube','thermal','sound','field']};
 }
 export const blankMount=(domain='physics')=>domain==='chemistry'?{domain,nodes:[],links:[]}:{nodes:[],links:[]};
 const bounded=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<100000;
@@ -203,9 +233,11 @@ export function validateMount(data) {
     assert(n.callouts==null||Array.isArray(n.callouts)&&n.callouts.length<=16&&n.callouts.every(c=>
       c&&bounded(c.x)&&bounded(c.y)&&Math.abs(c.x)<=1000&&Math.abs(c.y)<=1000&&['left','right'].includes(c.side)&&
       typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
+    assert(n.optics==null||typeof n.optics==='object'&&!Array.isArray(n.optics)&&Object.entries(n.optics).every(([field,value])=>
+      opticalProperties[n.key]?.includes(field)&&validOptical(field,value)));
     const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
-      ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),
+      ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
       ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text})=>({x,y,side,text}))}:{}),...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
   });
@@ -227,8 +259,9 @@ export function validateMount(data) {
     const bends=l.bends;
     assert(bends===undefined||!l.rigid&&p.kind==='electric'&&
       Array.isArray(bends)&&bends.length<=48&&bends.every(v=>Array.isArray(v)&&v.length===2&&v.every(bounded)));
+    assert(l.ray==null||l.ray===true&&p.kind==='optical');
     edges.add(key);
-    return {id:l.id,a,b,...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
+    return {id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
   });
   return {...blankMount(domain),nodes,links,...(domain==='physics'&&data.numbered===true?{numbered:true}:{})};
 }
@@ -340,7 +373,7 @@ export function snapMount(data,node,magnet=true) {
 }
 export function routeMount(a,b,obstacles=[]) {
   if(a.x===b.x&&a.y===b.y) return [[a.x,a.y]];
-  if(a.kind==='optical') return [[a.x,a.y],[b.x,b.y]];
+  if(a.kind==='optical'||a.kind==='opticalAxis') return [[a.x,a.y],[b.x,b.y]];
   const start=[a.x,a.y],finish=[b.x,b.y],p=[a.x+12*a.dx,a.y+12*a.dy],q=[b.x+12*b.dx,b.y+12*b.dy];
   const lines=[[p,[q[0],p[1]],q],[p,[p[0],q[1]],q]];
   const mids=[gridCoordinate((p[0]+q[0])/2),gridCoordinate((p[1]+q[1])/2)];
@@ -461,7 +494,8 @@ export function mountBounds(data) {
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
   for(const l of data.links) for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}
-  return {x,y,w:x2-x,h:y2-y};
+  const extension=data.numbered?18:0;
+  return {x:x-extension,y:y-extension,w:x2-x+2*extension,h:y2-y+2*extension};
 }
 export function mountLinkPath(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
   const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
@@ -516,7 +550,21 @@ export function splitElectricWire(data,linkId,at,makeId) {
   return {data:next,ref};
 }
 
-export const mountLabelText=node=>[node.label,node.value].filter(Boolean).join('  ·  ');
+export function mountLabelText(node) {
+  const {focal,radius,wavelength,width,spacing,density,index,angle}=node.optics??{};
+  const props=[
+    focal==null?'':'f′ = '+formatOptical(focal)+' mm',
+    focal==null?'':'C = '+formatOptical(1000/focal)+' D',
+    radius==null?'':'R = '+formatOptical(radius)+' mm',
+    wavelength==null?'':'λ = '+formatOptical(wavelength)+' nm',
+    width==null?'':'a = '+formatOptical(width)+' µm',
+    spacing==null?'':'e = '+formatOptical(spacing)+' µm',
+    density==null?'':formatOptical(density)+' traits/mm',
+    index==null?'':'n = '+formatOptical(index),
+    angle==null?'':'A = '+formatOptical(angle)+'°'
+  ];
+  return [node.label,node.value,...props].filter(Boolean).join('  ·  ');
+}
 export function mountLabelPosition(node) {
   const [w,h]=mountExtent(node);
   const preference={

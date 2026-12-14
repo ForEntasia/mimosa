@@ -9,7 +9,7 @@ function vector(name,attrs={},value) {
   if(value!==undefined) el.textContent=value;
   return el;
 }
-export const mountColors={electric:'#283b58',tube:'#167c89',optical:'#d14d38',support:'#475975',thermal:'#b66022',signal:'#7352a3',liquid:'#1979a7',vapor:'#863d78',coolant:'#007e78',gas:'#925322',vacuum:'#576175',joint:'#3e6479',probe:'#94642a',sample:'#20714c',sound:'#326994',field:'#806237'};
+export const mountColors={electric:'#283b58',tube:'#167c89',optical:'#d14d38',opticalAxis:'#60738a',support:'#475975',thermal:'#b66022',signal:'#7352a3',liquid:'#1979a7',vapor:'#863d78',coolant:'#007e78',gas:'#925322',vacuum:'#576175',joint:'#3e6479',probe:'#94642a',sample:'#20714c',sound:'#326994',field:'#806237'};
 
 const styles={
   chemistry:{hot:'#b8533d',outline:'#224a58',detail:'#72949d',label:'#213f4b',accent:'#188f91',accentFill:'#ccf0eb',
@@ -121,6 +121,17 @@ function visibleElectricWire(path,horizontal,joined) {
   return fragments;
 }
 
+function lightArrow(points,color,st) {
+  const [a,b]=points;
+  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+  if(length<11*st) return null;
+  const x=a[0]+dx*.58,y=a[1]+dy*.58,ux=dx/length,uy=dy/length,size=Math.min(9*st,length*.26);
+  const corners=[[-size,-size*.42],[0,0],[-size,size*.42]]
+    .map(([u,v])=>[x+ux*u-uy*v,y+uy*u+ux*v].join(',')).join(' ');
+  return vector('polyline',{points:corners,fill:'none',stroke:color,'stroke-width':1.7*st,
+    'stroke-linecap':'round','stroke-linejoin':'round'});
+}
+
 function drawMountCallouts(root,data,p,st,color,interactive) {
   for(const {node,index,tip,leader,lines,box} of mountCallouts(data)) {
     const group=vector('g',interactive?{'data-mount-callout':index,'data-callout-node':node.id}:{});
@@ -147,30 +158,51 @@ function drawMountCallouts(root,data,p,st,color,interactive) {
   }
 }
 
-function drawCircuitNumbers(root,data,traces,p,st,ink,mono) {
+function drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono) {
   if(!data.numbered) return;
   const {networks,byPin}=numberCircuit(data);
   const spots=new Map();
-  for(const {link,path} of traces) {
-    const net=byPin.get(circuitPinKey(link.a));
-    if(!net) continue;
-    for(let i=1;i<path.length;i++) {
-      const [ax,ay]=path[i-1],[bx,by]=path[i],length=Math.hypot(ax-bx,ay-by);
-      const score=length+(ay===by?28:0);
-      if(length<12||score<=(spots.get(net)?.score??0)) continue;
-      spots.set(net,{x:(ax+bx)/2+(ay===by?0:8),y:(ay+by)/2-(ay===by?8:0),score,anchor:ay===by?'middle':'start'});
-    }
+  function locate(net,x,y) {
+    if(!spots.has(net)) spots.set(net,new Map());
+    spots.get(net).set(x.toFixed(5)+','+y.toFixed(5),{x,y});
   }
+  for(const node of data.nodes) {
+    if(!['junction','node','earth','netLabel'].includes(node.key)) continue;
+    const net=byPin.get(circuitPinKey({id:node.id,port:0}));
+    if(!net) continue;
+    const point=node.key==='earth'?mountPort(node,0):node;
+    locate(net,point.x,point.y);
+  }
+  for(const [key,routes] of junctions) {
+    const net=byPin.get(key);
+    if(!net) continue;
+    for(let i=1;i<routes.length;i++) for(let j=0;j<i;j++) locate(net,...firstBranch(routes[i],routes[j]));
+  }
+  const occupied=data.nodes.flatMap(node=>{
+    const label=labels.get(node.id);
+    if(!label) return [];
+    const w=mountLabelText(node).length*6.4,offset=label.anchor==='end'?w:label.anchor==='middle'?w/2:0;
+    return [{x:label.x-offset,y:label.y-6,w,h:12}];
+  });
+  const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+  const connected=new Set(data.links.flatMap(link=>[circuitPinKey(link.a),circuitPinKey(link.b)]));
   for(const net of networks) {
-    let spot=spots.get(net);
-    if(!spot) {
-      const {node,port}=net.contacts[0],q=mountPort(node,port);
-      spot={x:q.x+(q.dx||1)*8,y:q.y+q.dy*4-7,anchor:q.dx<0?'end':'start'};
+    if(!spots.has(net)) {
+      const {node,port}=net.contacts.find(({node,port})=>connected.has(circuitPinKey({id:node.id,port})))??net.contacts[0];
+      const q=mountPort(node,port);
+      locate(net,q.x,q.y);
     }
-    const [x,y]=p(spot.x,spot.y);
-    root.append(vector('text',{x,y,'text-anchor':spot.anchor,'dominant-baseline':'central','font-size':10*st,
-      'font-family':'Arial, sans-serif','font-weight':700,fill:mono?ink:'#17649d',
-      stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.number));
+    for(const point of spots.get(net).values()) {
+      const w=net.number.length*6.3;
+      const candidates=[[7,-16],[-w-7,-16],[7,4],[-w-7,4],[-w/2,-20],[-w/2,8]];
+      const options=candidates.map(([dx,dy])=>({x:point.x+dx,y:point.y+dy,w,h:11}));
+      const box=options.find(b=>!occupied.some(o=>overlap(o,b)))??options[0];
+      occupied.push(box);
+      const [x,y]=p(box.x,box.y+5);
+      root.append(vector('text',{x,y,'text-anchor':'start','dominant-baseline':'central','font-size':10*st,
+        'font-family':'Arial, sans-serif','font-weight':700,fill:mono?ink:'#17649d',
+        stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.number));
+    }
   }
 }
 
@@ -202,11 +234,15 @@ export function paintMount(data,map={}) {
     const rounded=['tube','coolant','liquid','vacuum','gas','vapor'].includes(start.kind);
     const style={...(rounded?{d:hoseCurve(mapped,6*st)}:{points}),fill:'none',stroke:selected===link.id?'#076dd0':clr,
       'stroke-width':(selected===link.id?3.35:rounded?2.45:1.65)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
-    if(['thermal','signal','gas','vacuum','vapor','sound','field'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
+    if(['thermal','signal','gas','vacuum','vapor','sound','field','opticalAxis'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
     if(start.kind==='electric') {
       const fragments=visibleElectricWire(path,horizontal,joined);
       for(const fragment of fragments) root.append(vector('polyline',{...style,points:fragment.map(q=>p(...q).join(',')).join(' ')}));
     } else root.append(vector(rounded?'path':'polyline',style));
+    if(start.kind==='optical'&&(link.ray||[link.a,link.b].some(ref=>known.get(ref.id).key==='opticalRayPoint'))) {
+      const arrow=lightArrow(mapped,style.stroke,st);
+      if(arrow) root.append(arrow);
+    }
     if(interactive) root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
       'pointer-events':'stroke','data-mount-link':link.id}));
   }
@@ -264,7 +300,7 @@ export function paintMount(data,map={}) {
     });
   }
   drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
-  drawCircuitNumbers(root,data,traces,p,st,ink,mono);
+  drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono);
   root.append(ports);
   return root;
 }

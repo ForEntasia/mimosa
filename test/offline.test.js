@@ -947,13 +947,44 @@ test('a selected arc can become an arrow without changing its control point',()=
       version:1,title:'Arc',atoms:[],bonds:[],items:[{id:'arc',type:'shape',style:'arc',x:0,y:0,x2:100,y2:0,points}]
     });
     ui.ids.get('drawMode').click();
+    ui.ids.get('drawRail').querySelectorAll('button').find(b=>b.getAttribute('data-draw-shape')==='arc').click();
     const shape=ui.findAtom('arc');
     ui.pointer('pointerdown',shape,300,240);
     ui.pointer('pointerup',shape,300,240);
     const menu=ui.ids.get('pathArrows');
     assert.equal(menu.hidden,false);
     menu.querySelectorAll('button').find(b=>b.getAttribute('data-path-arrow')==='filled').click();
+    ui.paint();
     assert.equal(ui.save().items[0].pathArrow,'filled');
+    assert.equal(ui.findAtom('arc').querySelectorAll('polygon').length,1);
     assert.deepEqual(ui.save().items[0].points,points);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('optics draws a distinct axis and an oriented ray and edits a lens from its vergence',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-optics-ui-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();id('mountOptics').click();
+    const down=(target,x,y)=>canvas.onpointerdown({target,clientX:x,clientY:y,button:0,pointerId:1});
+    id('mountAxis').click();down(canvas,130,245);down(canvas,650,245);
+    id('mountRay').click();down(canvas,170,170);down(canvas,625,224);
+    const mounted=()=>ui.save().items[0].mount;
+    const axis=mounted().links.find(l=>!l.ray),ray=mounted().links.find(l=>l.ray);
+    assert.ok(axis&&ray);
+    assert.ok(mounted().nodes.some(n=>n.id===axis.a.id&&n.key==='opticalAxisPoint'));
+    assert.ok(mounted().nodes.some(n=>n.id===ray.b.id&&n.key==='opticalRayPoint'));
+    assert.ok(id('mountScene').querySelectorAll('polyline').some(p=>p.getAttribute('stroke-dasharray')));
+    const palette=id('mountSymbols');
+    palette.querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='converge').click();
+    down(canvas,383,250);
+    assert.equal(id('mountOpticalProperties').hidden,false);
+    id('mountOpticalProperties').click();ui.submit({vergence:'−4'});
+    const lens=mounted().nodes.find(n=>n.key==='diverge');
+    assert.equal(lens.optics.focal,-250);
+    assert.ok(id('mountScene').querySelectorAll('text').some(n=>n.textContent.includes('C = -4 D')));
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

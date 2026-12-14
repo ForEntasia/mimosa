@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v27</title>
+<title>mimosa v28</title>
 <style>
 :root {
   color-scheme: dark;
@@ -549,7 +549,7 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v27</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v28</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -644,6 +644,7 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
     <h2>Bibliothèque</h2>
     <div id="mountScope" class="mount-scope" role="group" aria-label="Atelier de physique">
       <button id="mountElectrical" aria-pressed="true">Électricité</button>
+      <button id="mountOptics" aria-pressed="false">Optique</button>
       <button id="mountGeneral" aria-pressed="false">Toute la physique</button>
     </div>
     <input id="mountSearch" type="search" placeholder="Rechercher un symbole" aria-label="Rechercher un symbole">
@@ -656,6 +657,9 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
         <button id="mountSelect" aria-pressed="true" data-icon="scan">Sélection</button>
         <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
         <button id="mountJunction" title="Insérer une jonction (J)" hidden>Jonction</button>
+        <button id="mountAxis" aria-pressed="false" hidden>Axe optique</button>
+        <button id="mountRay" aria-pressed="false" hidden>Rayon lumineux</button>
+        <button id="mountOpticalProperties" hidden>Caractéristiques optiques</button>
         <button id="mountCallout" aria-pressed="false" title="Ajouter une légende fléchée à un objet">Légende fléchée</button>
         <button id="mountNumberNodes" aria-pressed="false" hidden>Numéroter les nœuds</button>
         <button id="mountSolveCircuit" hidden>Calculer U et I</button>
@@ -1207,6 +1211,36 @@ optical('doubleSlit','Fentes de Young',[line(0,-26,0,-10),line(0,-6,0,6),line(0,
 optical('grating','Réseau de diffraction',[line(0,-25,0,25),...[-20,-12,-4,4,12,20].map(y=>line(-5,y,5,y))],'N');
 optical('prism','Prisme',[polygon(-20,17,20,17,0,-22)]);
 optical('polarizer','Polariseur',[ellipse(0,0,17,23),line(-12,11,11,-11),line(-12,1,3,-14),line(-1,15,13,1)],'P');
+add('opticalRayPoint',3,'Point de rayon lumineux',[[0,0,'optical']],[]);
+add('opticalAxisPoint',3,'Extrémité de l’axe optique',[[0,0,'opticalAxis']],[]);
+const opticalProperties={
+  converge:['focal'],diverge:['focal'],objective:['focal'],concave:['radius'],
+  laser:['wavelength'],slit:['width'],doubleSlit:['width','spacing'],grating:['density'],prism:['index','angle']
+};
+const opticalFields={
+  focal:['Focale f′ (mm)',v=>v!==0],
+  radius:['Rayon de courbure (mm)',v=>v>0],
+  wavelength:['Longueur d’onde (nm)',v=>v>0],
+  width:['Largeur de fente (µm)',v=>v>0],
+  spacing:['Séparation des fentes (µm)',v=>v>0],
+  density:['Densité (traits/mm)',v=>v>0],
+  index:['Indice de réfraction',v=>v>=1],
+  angle:['Angle au sommet (°)',v=>v>0&&v<180]
+};
+const formatOptical=value=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4,useGrouping:false}).format(value);
+function updateOpticalProperty(node,field,value) {
+  const values={...node.optics};
+  if(value==null) delete values[field];
+  else {
+    if(!opticalProperties[node.key]?.includes(field)||!validOptical(field,value)) throw Error('Valeur optique hors limites.');
+    values[field]=value;
+  }
+  const key=field==='focal'&&value!=null&&['converge','diverge'].includes(node.key)?(value>0?'converge':'diverge'):node.key;
+  return {key,optics:values};
+}
+function validOptical(field,value) {
+  return typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<1e7&&opticalFields[field]?.[1](value);
+}
 optical('fiber','Fibre optique',[line(-36,-5,-14,-5,4,5,36,5),line(-36,5,-14,5,4,15,36,15)]);
 add('laser',3,'Laser',[[36,0,'optical']],[box(-25,-11,42,22),line(17,0,31,0,26,-4),line(31,0,26,4)],'LASER');
 add('beam',3,'Séparatrice',[[-36,0,'optical'],[36,0,'optical'],[0,-36,'optical'],[0,36,'optical']],[box(-16,-16,32,32),line(-16,16,16,-16)]);
@@ -1257,13 +1291,13 @@ add('condenser',5,'Réfrigérant',[...vertical('tube'),[36,-12,'tube'],[36,12,'t
 add('retort',5,'Ballon à distiller',[[0,-36,'tube'],[36,-12,'tube']],[ellipse(0,5,21),line(-6,-15,-6,-30,6,-30,6,-15),line(0,-36,0,-30),line(6,-12,36,-12)]);
 add('probe',6,'Point de mesure',[],[ellipse(0,0,7),line(-11,0,11,0),line(0,-11,0,11)],'A');
 
-const mountKinds={electric:'Électrique',tube:'Fluide',optical:'Optique',support:'Support',thermal:'Thermique',signal:'Signal',
+const mountKinds={electric:'Électrique',tube:'Fluide',optical:'Optique',opticalAxis:'Axe optique',support:'Support',thermal:'Thermique',signal:'Signal',
   liquid:'Liquide',vapor:'Vapeur',coolant:'Eau de refroidissement',gas:'Gaz',vacuum:'Vide',joint:'Raccord de verrerie',probe:'Sonde',sample:'Échantillon',sound:'Onde acoustique',field:'Champ / induction'};
 const chemistryFamilies=['Verrerie et contenants','Séparation et synthèse','Préparation et chauffage','Mesure et électrochimie','Analyse instrumentale','Équipement et sécurité','Annotations'];
 function mountProfile(domain) {
   return domain==='chemistry'?
     {families:chemistryFamilies,templates:chemistryTemplates,kinds:['liquid','vapor','coolant','gas','vacuum','joint','probe','sample','support','thermal','electric','signal','optical']}:
-    {families:mountFamilies,templates:mountTemplates,kinds:['electric','signal','support','optical','tube','thermal','sound','field']};
+    {families:mountFamilies,templates:mountTemplates,kinds:['electric','signal','support','optical','opticalAxis','tube','thermal','sound','field']};
 }
 const blankMount=(domain='physics')=>domain==='chemistry'?{domain,nodes:[],links:[]}:{nodes:[],links:[]};
 const bounded=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<100000;
@@ -1285,9 +1319,11 @@ function validateMount(data) {
     assert(n.callouts==null||Array.isArray(n.callouts)&&n.callouts.length<=16&&n.callouts.every(c=>
       c&&bounded(c.x)&&bounded(c.y)&&Math.abs(c.x)<=1000&&Math.abs(c.y)<=1000&&['left','right'].includes(c.side)&&
       typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
+    assert(n.optics==null||typeof n.optics==='object'&&!Array.isArray(n.optics)&&Object.entries(n.optics).every(([field,value])=>
+      opticalProperties[n.key]?.includes(field)&&validOptical(field,value)));
     const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
-      ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),
+      ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
       ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text})=>({x,y,side,text}))}:{}),...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
   });
@@ -1309,8 +1345,9 @@ function validateMount(data) {
     const bends=l.bends;
     assert(bends===undefined||!l.rigid&&p.kind==='electric'&&
       Array.isArray(bends)&&bends.length<=48&&bends.every(v=>Array.isArray(v)&&v.length===2&&v.every(bounded)));
+    assert(l.ray==null||l.ray===true&&p.kind==='optical');
     edges.add(key);
-    return {id:l.id,a,b,...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
+    return {id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
   });
   return {...blankMount(domain),nodes,links,...(domain==='physics'&&data.numbered===true?{numbered:true}:{})};
 }
@@ -1422,7 +1459,7 @@ function snapMount(data,node,magnet=true) {
 }
 function routeMount(a,b,obstacles=[]) {
   if(a.x===b.x&&a.y===b.y) return [[a.x,a.y]];
-  if(a.kind==='optical') return [[a.x,a.y],[b.x,b.y]];
+  if(a.kind==='optical'||a.kind==='opticalAxis') return [[a.x,a.y],[b.x,b.y]];
   const start=[a.x,a.y],finish=[b.x,b.y],p=[a.x+12*a.dx,a.y+12*a.dy],q=[b.x+12*b.dx,b.y+12*b.dy];
   const lines=[[p,[q[0],p[1]],q],[p,[p[0],q[1]],q]];
   const mids=[gridCoordinate((p[0]+q[0])/2),gridCoordinate((p[1]+q[1])/2)];
@@ -1543,7 +1580,8 @@ function mountBounds(data) {
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
   for(const l of data.links) for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}
-  return {x,y,w:x2-x,h:y2-y};
+  const extension=data.numbered?18:0;
+  return {x:x-extension,y:y-extension,w:x2-x+2*extension,h:y2-y+2*extension};
 }
 function mountLinkPath(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
   const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
@@ -1598,7 +1636,21 @@ function splitElectricWire(data,linkId,at,makeId) {
   return {data:next,ref};
 }
 
-const mountLabelText=node=>[node.label,node.value].filter(Boolean).join('  ·  ');
+function mountLabelText(node) {
+  const {focal,radius,wavelength,width,spacing,density,index,angle}=node.optics??{};
+  const props=[
+    focal==null?'':'f′ = '+formatOptical(focal)+' mm',
+    focal==null?'':'C = '+formatOptical(1000/focal)+' D',
+    radius==null?'':'R = '+formatOptical(radius)+' mm',
+    wavelength==null?'':'λ = '+formatOptical(wavelength)+' nm',
+    width==null?'':'a = '+formatOptical(width)+' µm',
+    spacing==null?'':'e = '+formatOptical(spacing)+' µm',
+    density==null?'':formatOptical(density)+' traits/mm',
+    index==null?'':'n = '+formatOptical(index),
+    angle==null?'':'A = '+formatOptical(angle)+'°'
+  ];
+  return [node.label,node.value,...props].filter(Boolean).join('  ·  ');
+}
 function mountLabelPosition(node) {
   const [w,h]=mountExtent(node);
   const preference={
@@ -2184,7 +2236,7 @@ apparatus('chemWasteBottle',0,'Flacon de déchets liquides',[top('liquid')],[22,
 apparatus('chemClearCell',3,'Cellule transparente à trois électrodes',[[-36,-24,'electric'],[-36,-8,'electric'],[-36,8,'electric']],[36,37]);
 apparatus('chemClearGelTank',3,'Cuve avec gel et électrodes',[left('electric'),right('electric')],[37,29]);
 
-return {mountGrid, mountFamilies, mountSymbols, mountKinds, chemistryFamilies, mountProfile, blankMount, mountLabelSides, gridCoordinate, validateMount, quarter, mountPort, rigidMembers, moveMountNode, connectMount, chooseMountConnection, detachMountNode, snapMount, routeMount, mountNotation, mountCallouts, mountBounds, mountLinkPath, orthogonalWire, nearestWirePoint, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
+return {mountGrid, mountFamilies, mountSymbols, opticalProperties, opticalFields, formatOptical, updateOpticalProperty, mountKinds, chemistryFamilies, mountProfile, blankMount, mountLabelSides, gridCoordinate, validateMount, quarter, mountPort, rigidMembers, moveMountNode, connectMount, chooseMountConnection, detachMountNode, snapMount, routeMount, mountNotation, mountCallouts, mountBounds, mountLinkPath, orthogonalWire, nearestWirePoint, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
 })();
 modules.electric = (() => {
 const {mountPort,mountSymbols} = modules.mounts;
@@ -3299,6 +3351,15 @@ const experiments=[
     'La première image joue le rôle d’objet pour la seconde lentille.',
     'Applique la relation de conjugaison à chaque lentille avec des distances algébriques.',
     'La ligne représente l’axe du banc. Pour un tracé de rayons, ajoute les foyers et construis les rayons principaux.'),
+  montage('Lentille convergente : trois rayons principaux','Optique',
+    [['rayObject',96,228,0,'AB',{labelSide:'bas'}],['converge',336,228,0,'L',{optics:{focal:120},labelSide:'bas'}],['rayObject',576,228,2,'A′B′',{labelSide:'bas'}],
+      ['opticalAxisPoint',48,228,0,''],['opticalAxisPoint',636,228,0,''],
+      ['opticalRayPoint',96,204,0,''],['opticalRayPoint',336,204,0,''],['opticalRayPoint',336,228,0,''],
+      ['opticalRayPoint',336,252,0,''],['opticalRayPoint',576,252,0,'']],
+    [[3,0,4,0],[5,0,6,0],[6,0,9,0],[5,0,7,0],[7,0,9,0],[5,0,8,0],[8,0,9,0]],
+    'Construis l’image en suivant un rayon parallèle à l’axe, un rayon passant par le centre optique et un rayon passant par le foyer objet.',
+    'Pour un objet à deux distances focales de la lentille, l’image est à deux distances focales de l’autre côté et le grandissement vaut −1.',
+    'Le dessin est un exemple de construction. Les rayons sont modifiables en déplaçant leurs extrémités.'),
   montage('Lunette afocale','Optique',
     [['rayObject',96,204,0,'Objet distant'],['converge',276,204,0,'Objectif'],['converge',480,204,0,'Oculaire']],
     [[0,0,1,0],[1,1,2,0]],
@@ -8705,7 +8766,7 @@ function vector(name,attrs={},value) {
   if(value!==undefined) el.textContent=value;
   return el;
 }
-const mountColors={electric:'#283b58',tube:'#167c89',optical:'#d14d38',support:'#475975',thermal:'#b66022',signal:'#7352a3',liquid:'#1979a7',vapor:'#863d78',coolant:'#007e78',gas:'#925322',vacuum:'#576175',joint:'#3e6479',probe:'#94642a',sample:'#20714c',sound:'#326994',field:'#806237'};
+const mountColors={electric:'#283b58',tube:'#167c89',optical:'#d14d38',opticalAxis:'#60738a',support:'#475975',thermal:'#b66022',signal:'#7352a3',liquid:'#1979a7',vapor:'#863d78',coolant:'#007e78',gas:'#925322',vacuum:'#576175',joint:'#3e6479',probe:'#94642a',sample:'#20714c',sound:'#326994',field:'#806237'};
 
 const styles={
   chemistry:{hot:'#b8533d',outline:'#224a58',detail:'#72949d',label:'#213f4b',accent:'#188f91',accentFill:'#ccf0eb',
@@ -8817,6 +8878,17 @@ function visibleElectricWire(path,horizontal,joined) {
   return fragments;
 }
 
+function lightArrow(points,color,st) {
+  const [a,b]=points;
+  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+  if(length<11*st) return null;
+  const x=a[0]+dx*.58,y=a[1]+dy*.58,ux=dx/length,uy=dy/length,size=Math.min(9*st,length*.26);
+  const corners=[[-size,-size*.42],[0,0],[-size,size*.42]]
+    .map(([u,v])=>[x+ux*u-uy*v,y+uy*u+ux*v].join(',')).join(' ');
+  return vector('polyline',{points:corners,fill:'none',stroke:color,'stroke-width':1.7*st,
+    'stroke-linecap':'round','stroke-linejoin':'round'});
+}
+
 function drawMountCallouts(root,data,p,st,color,interactive) {
   for(const {node,index,tip,leader,lines,box} of mountCallouts(data)) {
     const group=vector('g',interactive?{'data-mount-callout':index,'data-callout-node':node.id}:{});
@@ -8843,30 +8915,51 @@ function drawMountCallouts(root,data,p,st,color,interactive) {
   }
 }
 
-function drawCircuitNumbers(root,data,traces,p,st,ink,mono) {
+function drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono) {
   if(!data.numbered) return;
   const {networks,byPin}=numberCircuit(data);
   const spots=new Map();
-  for(const {link,path} of traces) {
-    const net=byPin.get(circuitPinKey(link.a));
-    if(!net) continue;
-    for(let i=1;i<path.length;i++) {
-      const [ax,ay]=path[i-1],[bx,by]=path[i],length=Math.hypot(ax-bx,ay-by);
-      const score=length+(ay===by?28:0);
-      if(length<12||score<=(spots.get(net)?.score??0)) continue;
-      spots.set(net,{x:(ax+bx)/2+(ay===by?0:8),y:(ay+by)/2-(ay===by?8:0),score,anchor:ay===by?'middle':'start'});
-    }
+  function locate(net,x,y) {
+    if(!spots.has(net)) spots.set(net,new Map());
+    spots.get(net).set(x.toFixed(5)+','+y.toFixed(5),{x,y});
   }
+  for(const node of data.nodes) {
+    if(!['junction','node','earth','netLabel'].includes(node.key)) continue;
+    const net=byPin.get(circuitPinKey({id:node.id,port:0}));
+    if(!net) continue;
+    const point=node.key==='earth'?mountPort(node,0):node;
+    locate(net,point.x,point.y);
+  }
+  for(const [key,routes] of junctions) {
+    const net=byPin.get(key);
+    if(!net) continue;
+    for(let i=1;i<routes.length;i++) for(let j=0;j<i;j++) locate(net,...firstBranch(routes[i],routes[j]));
+  }
+  const occupied=data.nodes.flatMap(node=>{
+    const label=labels.get(node.id);
+    if(!label) return [];
+    const w=mountLabelText(node).length*6.4,offset=label.anchor==='end'?w:label.anchor==='middle'?w/2:0;
+    return [{x:label.x-offset,y:label.y-6,w,h:12}];
+  });
+  const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+  const connected=new Set(data.links.flatMap(link=>[circuitPinKey(link.a),circuitPinKey(link.b)]));
   for(const net of networks) {
-    let spot=spots.get(net);
-    if(!spot) {
-      const {node,port}=net.contacts[0],q=mountPort(node,port);
-      spot={x:q.x+(q.dx||1)*8,y:q.y+q.dy*4-7,anchor:q.dx<0?'end':'start'};
+    if(!spots.has(net)) {
+      const {node,port}=net.contacts.find(({node,port})=>connected.has(circuitPinKey({id:node.id,port})))??net.contacts[0];
+      const q=mountPort(node,port);
+      locate(net,q.x,q.y);
     }
-    const [x,y]=p(spot.x,spot.y);
-    root.append(vector('text',{x,y,'text-anchor':spot.anchor,'dominant-baseline':'central','font-size':10*st,
-      'font-family':'Arial, sans-serif','font-weight':700,fill:mono?ink:'#17649d',
-      stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.number));
+    for(const point of spots.get(net).values()) {
+      const w=net.number.length*6.3;
+      const candidates=[[7,-16],[-w-7,-16],[7,4],[-w-7,4],[-w/2,-20],[-w/2,8]];
+      const options=candidates.map(([dx,dy])=>({x:point.x+dx,y:point.y+dy,w,h:11}));
+      const box=options.find(b=>!occupied.some(o=>overlap(o,b)))??options[0];
+      occupied.push(box);
+      const [x,y]=p(box.x,box.y+5);
+      root.append(vector('text',{x,y,'text-anchor':'start','dominant-baseline':'central','font-size':10*st,
+        'font-family':'Arial, sans-serif','font-weight':700,fill:mono?ink:'#17649d',
+        stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.number));
+    }
   }
 }
 
@@ -8898,11 +8991,15 @@ function paintMount(data,map={}) {
     const rounded=['tube','coolant','liquid','vacuum','gas','vapor'].includes(start.kind);
     const style={...(rounded?{d:hoseCurve(mapped,6*st)}:{points}),fill:'none',stroke:selected===link.id?'#076dd0':clr,
       'stroke-width':(selected===link.id?3.35:rounded?2.45:1.65)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
-    if(['thermal','signal','gas','vacuum','vapor','sound','field'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
+    if(['thermal','signal','gas','vacuum','vapor','sound','field','opticalAxis'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
     if(start.kind==='electric') {
       const fragments=visibleElectricWire(path,horizontal,joined);
       for(const fragment of fragments) root.append(vector('polyline',{...style,points:fragment.map(q=>p(...q).join(',')).join(' ')}));
     } else root.append(vector(rounded?'path':'polyline',style));
+    if(start.kind==='optical'&&(link.ray||[link.a,link.b].some(ref=>known.get(ref.id).key==='opticalRayPoint'))) {
+      const arrow=lightArrow(mapped,style.stroke,st);
+      if(arrow) root.append(arrow);
+    }
     if(interactive) root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
       'pointer-events':'stroke','data-mount-link':link.id}));
   }
@@ -8960,7 +9057,7 @@ function paintMount(data,map={}) {
     });
   }
   drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
-  drawCircuitNumbers(root,data,traces,p,st,ink,mono);
+  drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono);
   root.append(ports);
   return root;
 }
@@ -10680,7 +10777,7 @@ modules.mounteditor = (() => {
 const {solveCircuit,circuitSolutionText} = modules.circuitsolve;
 const {circuitReport,nextCircuitReference,numberCircuit} = modules.electric;
 const {isElectricTemplate,explainedMountTemplates} = modules.mountlibrary;
-const {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,mountLinkPath,mountPort,mountProfile,mountSymbols,moveMountNode,orthogonalWire,quarter,routeMount,snapMount,splitElectricWire,validateMount} = modules.mounts;
+const {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,mountLinkPath,mountPort,mountProfile,mountSymbols,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,quarter,routeMount,snapMount,splitElectricWire,validateMount} = modules.mounts;
 const {mountColors,mountSvgExport,mountSymbolSvg,paintMount} = modules.mountview;
 
 function initMountEditor(api) {
@@ -10691,7 +10788,10 @@ function initMountEditor(api) {
   const scope=byId('mountScope'),check=byId('mountCircuitCheck'),report=byId('mountCircuitReport');
   const template=byId('mountTemplate'),templateSearch=byId('mountTemplateSearch'),templateDetails=byId('mountTemplateDetails'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
-  let electrical=true,bends=[],staged=null,bodyFrom=null;
+  let electrical=true,optics=false,bends=[],staged=null,bodyFrom=null,opticalStart=null;
+  const opticalMode=()=>domain==='physics'&&optics;
+  const opticalTool=()=>['axis','ray'].includes(mode);
+  const hiddenOpticalPoints=['opticalRayPoint','opticalAxisPoint'];
   const electricMode=()=>domain==='physics'&&electrical;
   let camera={x:0,y:0,w:960,h:600},hover=null,domain='physics';
   function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
@@ -10713,16 +10813,20 @@ function initMountEditor(api) {
       y:camera.y+(event.clientY-r.top-(r.height-camera.h*scale)/2)/scale};
   }
   function pick(newMode) {
-    mode=newMode;anchor=null;ghost=null;hover=null;bends=[];staged=null;bodyFrom=null;
+    mode=newMode;anchor=null;ghost=null;hover=null;bends=[];staged=null;bodyFrom=null;opticalStart=null;
     if(mode!=='place') chosen=null;
     byId('mountSelect').setAttribute('aria-pressed',String(mode==='select'));
     byId('mountConnect').setAttribute('aria-pressed',String(mode==='link'));
     byId('mountCallout').setAttribute('aria-pressed',String(mode==='callout'));
+    byId('mountAxis').setAttribute('aria-pressed',String(mode==='axis'));
+    byId('mountRay').setAttribute('aria-pressed',String(mode==='ray'));
     for(const button of palette.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.getAttribute('data-mount-choice')===chosen));
     refresh();
   }
   function updateHint() {
-    if(mode==='callout') hint.textContent='Clique sur le point que la flèche doit désigner.';
+    if(opticalTool()) hint.textContent=opticalStart?'Clique sur l’arrivée. Maj aligne le tracé, Alt désactive la grille.':
+      mode==='axis'?'Clique sur la première extrémité de l’axe.':'Clique à l’origine du rayon, puis vers sa direction de propagation.';
+    else if(mode==='callout') hint.textContent='Clique sur le point que la flèche doit désigner.';
     else if(bodyFrom) hint.textContent='Clique sur un autre objet ou sur sa borne.';
     else if(mode==='place') hint.textContent='Clique dans la grille pour poser '+mountSymbols.get(chosen).name.toLowerCase()+'.';
     else if(anchor) hint.textContent=electricMode()?'Clique sur une borne, un objet ou un fil. Un clic sur la grille fixe un coude.':'Clique sur le deuxième objet ou sur une borne compatible.';
@@ -10749,6 +10853,10 @@ function initMountEditor(api) {
         scene.append(svg('polyline',{points,stroke:'#2677bd','stroke-width':1.7,'stroke-dasharray':'5 3',fill:'none','pointer-events':'none'}));
       }
     }
+    if(opticalStart&&hover) scene.append(svg('line',{
+      x1:opticalStart.x,y1:opticalStart.y,x2:hover.x,y2:hover.y,stroke:mode==='ray'?mountColors.optical:mountColors.opticalAxis,
+      'stroke-width':1.7,'stroke-dasharray':'5 3','pointer-events':'none'
+    }));
     if(ghost) {
       const cursor=svg('g',{opacity:.56,'pointer-events':'none'});
       cursor.append(mountSymbolSvg(ghost.node,{mono:appearance.value==='print'}));
@@ -10757,6 +10865,7 @@ function initMountEditor(api) {
     }
     const selected=d.nodes.find(n=>n.id===selection);
     label.disabled=value.disabled=note.disabled=side.disabled=!selected;
+    byId('mountOpticalProperties').hidden=domain!=='physics'||!opticalProperties[selected?.key];
     byId('mountLabelCaption').textContent=domain==='chemistry'?'Étiquette':selected?.key==='netLabel'?'Réseau':'Nom';
     for(const field of ['mountValueRow','mountNoteRow','mountPositionRow']) byId(field).hidden=domain==='chemistry';
     if(document.activeElement!==value) value.value=selected?.value??'';
@@ -10782,7 +10891,8 @@ function initMountEditor(api) {
     const term=normalize(search.value??'');
     const choices=[];
     for(const [key,s] of mountSymbols) {
-      if(s.domain!==domain||electricMode()&&!(s.family<2||key==='annotation')) continue;
+      if(s.domain!==domain||hiddenOpticalPoints.includes(key)||electricMode()&&!(s.family<2||key==='annotation')||
+        opticalMode()&&s.family!==3) continue;
       if(family.value&&family.value!=='all'&&Number(family.value)!==s.family||term&&!normalize(s.name+' '+key).includes(term)) continue;
       const button=el('button','');button.type='button';
       button.setAttribute('data-mount-choice',key);
@@ -10829,7 +10939,11 @@ function initMountEditor(api) {
   function remove() {
     if(!selection) return;
     const d=current(),id=selection;selection=null;anchor=null;staged=null;bends=[];
-    commit({...d,nodes:d.nodes.filter(n=>n.id!==id),links:d.links.filter(l=>l.id!==id&&l.a.id!==id&&l.b.id!==id)});
+    const links=d.links.filter(l=>l.id!==id&&l.a.id!==id&&l.b.id!==id);
+    const affected=new Set(d.links.filter(l=>!links.includes(l)).flatMap(l=>[l.a.id,l.b.id]));
+    const retained=new Set(links.flatMap(l=>[l.a.id,l.b.id]));
+    const nodes=d.nodes.filter(n=>n.id!==id&&(!hiddenOpticalPoints.includes(n.key)||!affected.has(n.id)||retained.has(n.id)));
+    commit({...d,nodes,links});
   }
   function attachWire(data,ref) {
     const next=connectMount(data,anchor,ref,newId());
@@ -10883,7 +10997,8 @@ function initMountEditor(api) {
   function buildTemplateList() {
     const term=normalize(templateSearch.value??''),groups=new Map(),values=[];
     for(const [index,t] of templateLists[domain].entries()) {
-      if(electricMode()&&!isElectricTemplate(t)||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes].join(' ')).includes(term)) continue;
+      if(opticalMode()&&!t.nodes.some(([key])=>mountSymbols.get(key).family===3)||
+        electricMode()&&!isElectricTemplate(t)||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes].join(' ')).includes(term)) continue;
       const option=el('option',t.name);option.value=String(index);values.push(option.value);
       if(!groups.has(t.category)) {
         const group=document.createElement('optgroup');group.label=t.category;groups.set(t.category,group);
@@ -10901,7 +11016,9 @@ function initMountEditor(api) {
     const profile=mountProfile(domain);
     scope.hidden=domain==='chemistry';
     byId('mountElectrical').setAttribute('aria-pressed',String(electrical));
-    byId('mountGeneral').setAttribute('aria-pressed',String(!electrical));
+    byId('mountOptics').setAttribute('aria-pressed',String(optics));
+    byId('mountGeneral').setAttribute('aria-pressed',String(!electrical&&!optics));
+    byId('mountAxis').hidden=byId('mountRay').hidden=!opticalMode();
     byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
@@ -10910,22 +11027,91 @@ function initMountEditor(api) {
     family.replaceChildren(...['Toutes les familles',...families].map((name,i)=>{
       const option=el('option',name);option.value=i?String(i-1):'all';return option;
     }));
-    family.value='all';search.value='';
+    family.value=opticalMode()?'3':'all';family.hidden=opticalMode();search.value='';
     portType.replaceChildren(...profile.kinds.map(key=>{
       const option=el('option',mountKinds[key]);option.value=key;return option;
     }));
     templateSearch.value='';
     buildTemplateList();
-    byId('mountKindsLegend').replaceChildren(...(electricMode()?['electric','signal']:profile.kinds).map(key=>{
+    byId('mountKindsLegend').replaceChildren(...(electricMode()?['electric','signal']:opticalMode()?['optical','opticalAxis']:profile.kinds).map(key=>{
       const li=el('li',mountKinds[key]);li.style.setProperty?.('--port-color',mountColors[key]);return li;
     }));
     panel.setAttribute('aria-label',domain==='chemistry'?'Atelier de montages de chimie':'Atelier de physique');
   }
   portType.onchange=()=>safely(()=>alterNode(()=>({portType:portType.value})));
   search.oninput=family.onchange=buildPalette;
-  function changeScope(next) {electrical=next;populateProfile();buildPalette();pick('select');}
+  function changeScope(next,light=false) {electrical=next;optics=light;populateProfile();buildPalette();pick('select');}
   byId('mountElectrical').onclick=()=>changeScope(true);
+  byId('mountOptics').onclick=()=>changeScope(false,true);
   byId('mountGeneral').onclick=()=>changeScope(false);
+  function opticalPoint(d,p,port,e) {
+    if(port) {
+      const id=port.getAttribute('data-mount-node'),index=Number(port.getAttribute('data-mount-port'));
+      const node=d.nodes.find(node=>node.id===id),point=mountPort(node,index);
+      if(point.kind===(mode==='ray'?'optical':'opticalAxis')) return {...point,ref:{id,port:index}};
+    }
+    const value=e.altKey?{...p}:{x:gridCoordinate(p.x),y:gridCoordinate(p.y)};
+    if(e.shiftKey&&opticalStart) {
+      const dx=value.x-opticalStart.x,dy=value.y-opticalStart.y;
+      if(Math.abs(dx)>=Math.abs(dy)) value.y=opticalStart.y;else value.x=opticalStart.x;
+    }
+    return value;
+  }
+  function finishOptical(d,end) {
+    if(!opticalStart) {opticalStart=end;refresh();return;}
+    if(Math.hypot(end.x-opticalStart.x,end.y-opticalStart.y)<.5) return;
+    const nodes=[...d.nodes],key=mode==='axis'?'opticalAxisPoint':'opticalRayPoint';
+    const contact=({x,y,ref})=>{
+      if(ref) return ref;
+      const id=newId();nodes.push({id,key,x,y,turn:0,label:''});return {id,port:0};
+    };
+    const next=connectMount({...d,nodes},contact(opticalStart),contact(end),newId());
+    if(mode==='ray'&&next.links.length>d.links.length) next.links.at(-1).ray=true;
+    selection=next.links.at(-1)?.id??null;opticalStart=null;hover=null;commit(next);
+  }
+  function editOptics() {
+    const node=current().nodes.find(n=>n.id===selection),fields=opticalProperties[node?.key];
+    if(!fields) return;
+    const raw=(entry,name)=>{
+      const text=String(entry??'').trim();
+      if(!text) return null;
+      if(!/^[+−-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text)) throw Error('Saisis un nombre pour '+name+'.');
+      return Number(text.replace('−','-').replace(',','.'));
+    };
+    const input=(key,title)=>'<label>'+title+'<input type="text" inputmode="decimal" name="'+key+'"></label>';
+    const focal=fields.includes('focal');
+    modal(mountSymbols.get(node.key).name,fields.map(field=>input(field,opticalFields[field][0])).join('')+
+      (focal?input('vergence','Vergence C (dioptries)'):''),
+      data=>{
+        let next=node;
+        for(const field of fields) {
+          let value=raw(data.get(field),opticalFields[field][0]);
+          if(field==='focal'&&value==null) {
+            const c=raw(data.get('vergence'),'la vergence');
+            if(c!=null) value=1000/c;
+          }
+          next={...next,...updateOpticalProperty(next,field,value)};
+        }
+        commit({...current(),nodes:current().nodes.map(n=>n.id===node.id?next:n)});
+      },'Appliquer');
+    const inputs=byId('dialogForm').elements;
+    if(!inputs) return;
+    for(const field of fields) inputs[field].value=node.optics?.[field]??'';
+    if(focal) {
+      inputs.vergence.value=node.optics?.focal?Number((1000/node.optics.focal).toPrecision(8)):'';
+      function sync(first,second) {
+        try {
+          const value=raw(first.value,'la propriété optique');
+          second.value=value?Number((1000/value).toPrecision(10)):'';
+        } catch {second.value='';}
+      }
+      inputs.focal.oninput=()=>sync(inputs.focal,inputs.vergence);
+      inputs.vergence.oninput=()=>sync(inputs.vergence,inputs.focal);
+    }
+  }
+  byId('mountOpticalProperties').onclick=()=>safely(editOptics);
+  byId('mountAxis').onclick=()=>pick(mode==='axis'?'select':'axis');
+  byId('mountRay').onclick=()=>pick(mode==='ray'?'select':'ray');
   function solveDialog() {
     const d=current(),{networks}=numberCircuit(d);
     if(!networks.length) {status('Ajoute un circuit électrique avant de lancer le calcul.');return;}
@@ -11012,6 +11198,7 @@ function initMountEditor(api) {
     }
     const p=coords(e),d=staged??current(),port=e.target.closest('[data-mount-port]'),obj=e.target.closest('[data-mount-node]');
     const link=e.target.closest('[data-mount-link]'),bend=e.target.closest('[data-wire-bend]');
+    if(opticalTool()) {finishOptical(d,opticalPoint(d,p,port,e));return;}
     const callout=e.target.closest('[data-mount-callout]');
     if(callout&&['select','callout'].includes(mode)) {
       const node=d.nodes.find(n=>n.id===callout.getAttribute('data-callout-node'));
@@ -11082,6 +11269,7 @@ function initMountEditor(api) {
   };
   canvas.onpointermove=e=>safely(()=>{
     const p=coords(e),d=current();
+    if(opticalTool()&&opticalStart&&!drag) {hover=opticalPoint(d,p,e.target?.closest?.('[data-mount-port]'),e);refresh();return;}
     if(drag?.pan) {
       const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
       camera.x=drag.pan.x-(e.clientX-drag.screen.x)/scale;camera.y=drag.pan.y-(e.clientY-drag.screen.y)/scale;refresh();return;
@@ -11129,11 +11317,11 @@ function initMountEditor(api) {
       domain=subject;opened=true;panel.hidden=false;selection=null;drag=null;
       populateProfile();buildPalette();pick('select');fit();
     },
-    hide() {opened=false;panel.hidden=true;drag=null;anchor=null;ghost=null;staged=null;bends=[];bodyFrom=null;},
+    hide() {opened=false;panel.hidden=true;drag=null;anchor=null;ghost=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
     refresh,fit,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},
-    page() {selection=null;anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;if(opened) fit();}
+    page() {selection=null;anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;if(opened) fit();}
   };
 }
 
@@ -12286,7 +12474,7 @@ function closePathArrows() {
   $('pathArrows').hidden=true;
 }
 function arrowableHit(t) {
-  if(workMode!=='draw'||!['select','nodes'].includes(tool)||t?.kind!=='item') return null;
+  if(workMode!=='draw'||!['select','nodes','shape'].includes(tool)||draftPath.length||t?.kind!=='item') return null;
   const target=itemByHit(t);
   return target?.type==='shape'&&arrowableShapes.includes(target.style)?target:null;
 }
@@ -12447,8 +12635,11 @@ stage.addEventListener('pointerup',e=>{
   if(drag.mode==='plateControl'&&drag.moved) movePlateControl(drag,world(stagePoint(e)));
   const d=drag; drag=null;
   const p=snap(world(stagePoint(e)));
-  const traced=!d.moved&&arrowableHit(d.hit);
-  if(traced) {clearTimeout(pathArrowTimer);openPathArrows(traced,stagePoint(e));}
+  const traced=!d.moved&&['move','nodeSelect','shape'].includes(d.mode)&&arrowableHit(d.hit);
+  if(traced) {
+    clearTimeout(pathArrowTimer);
+    select(new Set([traced.id]));openPathArrows(traced,stagePoint(e));return;
+  }
   if(d.before) { syncAnchors(doc,true);pushHistory(d.before);changed(); }
   if(d.mode==='curve'&&d.moved) setStatus('Courbure enregistrée');
   if(d.mode==='contour'&&!d.moved&&contour.length<1024) {
