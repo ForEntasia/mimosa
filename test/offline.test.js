@@ -857,11 +857,11 @@ test('electric workspace edits dipole fields and joins an existing wire through 
     assert.equal(drawing().nodes.length,count+1);
     byId('mountCircuitCheck').click();
     assert.match(byId('mountCircuitReport').textContent,/réseaux câblés/);
-    byId('mountGeneral').click();
+    byId('mountMechanics').click();
     assert.equal(rendered().querySelectorAll('[data-mount-node]').length,0);
     byId('mountElectrical').click();
     assert.ok(rendered().querySelectorAll('[data-mount-node]').length);
-    byId('mountGeneral').click();
+    byId('mountMechanics').click();
     assert.equal(byId('mountCircuitCheck').hidden,true);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
@@ -1003,6 +1003,11 @@ test('workspace menus and inspectors follow the active tab and physical discipli
     const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name);
     const roots=()=>id('menus').children.map(row=>row.firstElementChild.textContent);
     const templates=()=>id('mountTemplate').querySelectorAll('option').map(n=>n.textContent);
+    const symbols=()=>id('mountSymbols').querySelectorAll('[data-mount-choice]').map(button=>button.getAttribute('data-mount-choice'));
+    assert.equal(id('chemistryMode').getAttribute('aria-pressed'),'true');
+    assert.equal(id('chemistryModules').hidden,false);
+    assert.equal(id('mountScope').hidden,true);
+    assert.ok(!id('mountGeneral'));
     assert.ok(roots().includes('Outils'));
     assert.equal(id('stereoTools').hidden,false);
     id('drawMode').click();ui.paint();
@@ -1022,6 +1027,14 @@ test('workspace menus and inspectors follow the active tab and physical discipli
     assert.equal(id('mountScope').hidden,true);
     const part=id('mountTemplateSearch');
     id('mountMode').click();
+    assert.equal(id('chemistryModules').hidden,true);
+    assert.equal(id('mountScope').hidden,false);
+    assert.ok(symbols().includes('resistor'));
+    assert.ok(!symbols().includes('converge'));
+    const category=id('mountFamily');
+    category.value='Sources et actionneurs';category.onchange();
+    assert.ok(symbols().includes('battery'));
+    assert.ok(!symbols().includes('resistor'));
     assert.ok(roots().includes('Électricité'));
     part.value='Filtre RC passe-bas';part.oninput();
     id('mountUseTemplate').click();
@@ -1042,6 +1055,12 @@ test('workspace menus and inspectors follow the active tab and physical discipli
       assert.equal(id('mountScene').querySelectorAll('[data-mount-node]').length,0);
       assert.equal(id('mountNumberNodes').hidden,true);
       if(subject==='optics') {
+        assert.ok(symbols().includes('converge'));
+        assert.ok(!symbols().includes('resistor'));
+        const search=id('mountSearch');
+        search.value='miroirs';search.oninput();
+        assert.ok(symbols().includes('mirror'));
+        assert.ok(!symbols().includes('laser'));
         assert.ok(roots().includes('Optique'));
         id('mountUseTemplate').click();
       }
@@ -1050,6 +1069,10 @@ test('workspace menus and inspectors follow the active tab and physical discipli
     assert.deepEqual(diagrams.map(item=>item.mount.subject),['electric','optics']);
     id('mountOptics').click();
     assert.ok(id('mountScene').querySelectorAll('[data-mount-node]').length);
+    id('chemistryMode').click();ui.paint();
+    assert.equal(id('chemMountMode').getAttribute('aria-pressed'),'true');
+    assert.equal(id('chemistryModules').hidden,false);
+    assert.equal(id('mountScope').hidden,true);
     id('structureMode').click();ui.paint();
     assert.ok(!roots().includes('Optique'));
     assert.equal(id('analysis').hidden,false);
@@ -1082,5 +1105,32 @@ test('a drawn rectangle rotates by typed angle and by dragging its circular hand
     assert.ok(Math.abs(saved().rotation-122)<1e-9);
     assert.equal(saved().x2-saved().x,130);
     assert.equal(saved().y2-saved().y,60);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+
+test('legacy mixed physics drawings remain selectable alongside the native drawing',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-legacy-physics-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const item=(id,subject,keys)=>({id,type:'shape',style:'physics',x:0,y:0,x2:200,y2:100,
+      mount:{domain:'physics',subject,nodes:keys.map((key,i)=>({id:id+'-'+i,key,x:i*48,y:0,turn:0,label:''})),links:[]}});
+    const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'Montages importés',atoms:[],bonds:[],items:[
+      item('native','optics',['mirror']),item('mixed','general',['laser','converge','resistor','node','spring'])
+    ]});
+    const id=name=>ui.ids.get(name);
+    id('mountMode').click();id('mountOptics').click();
+    assert.equal(id('mountDrawingRow').hidden,false);
+    assert.equal(id('mountDrawing').value,'native');
+    id('mountDrawing').value='mixed';id('mountDrawing').onchange();
+    const nodes=id('mountScene').querySelectorAll('[data-mount-node]');
+    assert.equal(new Set(nodes.map(node=>node.getAttribute('data-mount-node'))).size,5);
+    assert.equal(id('mountDrawing').value,'mixed');
+    id('mountElectrical').click();
+    assert.equal(id('mountDrawingRow').hidden,true);
+    id('mountOptics').click();
+    assert.equal(id('mountDrawing').value,'mixed');
+    assert.deepEqual(ui.save().items.map(i=>i.mount.subject),['optics','general']);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

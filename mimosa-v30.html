@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v29</title>
+<title>mimosa v30</title>
 <style>
 :root {
   color-scheme: dark;
@@ -550,10 +550,15 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 .workspace-tabs button .ico { width:15px; height:15px }
 .workspace-tabs button[aria-pressed=true] { border-color:var(--edge); border-bottom-color:var(--active);
   background:var(--active); color:var(--accent); font-weight:700; box-shadow:inset 0 -2px var(--accent) }
-#mountScope { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-block:2px }
-#mountScope button { white-space:normal; line-height:1.16; min-height:32px; padding:4px; overflow-wrap:anywhere }
-#mountGeneral { grid-column:1/-1 }
-#mountScope button[aria-pressed=true] { background:var(--active); color:var(--accent); border-color:var(--accent) }
+.workspace-children { border-top:0; padding-block:4px; background:var(--raised) }
+.workspace-children button { min-height:28px; border-radius:5px; padding:4px 8px; white-space:normal }
+.workspace-children button[aria-pressed=true] { border-color:var(--edge) }
+.mount-symbols.categorized { display:block }
+.mount-symbol-group { margin:0 0 12px }
+.mount-symbol-group h3 { margin:0 0 5px; color:var(--muted); font-size:.75rem; line-height:1.3 }
+.mount-symbol-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
+#mountDrawingRow { font-size:.78rem }
+@media(max-width:720px) { .mount-symbol-grid { grid-template-columns:minmax(0,1fr) } }
 
 </style>
 
@@ -561,15 +566,28 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v29</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v30</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
-  <nav id="workspaces" class="workspace-tabs" aria-label="Espaces de travail">
-    <button id="structureMode" type="button" aria-pressed="true" data-icon="hex">Structure</button>
-    <button id="drawMode" type="button" aria-pressed="false" data-icon="shape">Dessin</button>
-    <button id="chemMountMode" type="button" aria-pressed="false" data-icon="grid">Montages de chimie</button>
+  <nav id="workspaces" class="workspace-tabs" aria-label="Domaines">
+    <button id="chemistryMode" type="button" aria-pressed="true" data-icon="hex">Chimie</button>
     <button id="mountMode" type="button" aria-pressed="false" data-icon="grid">Physique</button>
+  </nav>
+  <nav id="chemistryModules" class="workspace-tabs workspace-children" aria-label="Modules de chimie">
+    <button id="structureMode" type="button" aria-pressed="true">Structure</button>
+    <button id="drawMode" type="button" aria-pressed="false">Dessin</button>
+    <button id="chemMountMode" type="button" aria-pressed="false">Montages</button>
+  </nav>
+  <nav id="mountScope" class="workspace-tabs workspace-children" aria-label="Bibliothèques de physique" hidden>
+    <button id="mountElectrical" aria-pressed="true">Électricité</button>
+    <button id="mountOptics" aria-pressed="false">Optique</button>
+    <button id="mountMechanics" aria-pressed="false">Mécanique</button>
+    <button id="mountThermal" aria-pressed="false">Thermodynamique</button>
+    <button id="mountFluids" aria-pressed="false">Fluides</button>
+    <button id="mountWaves" aria-pressed="false">Ondes et acoustique</button>
+    <button id="mountMagnetism" aria-pressed="false">Électromagnétisme</button>
+    <button id="mountMeasurements" aria-pressed="false">Capteurs et mesures</button>
   </nav>
   <nav id="menus" aria-label="Menus de Structure"></nav>
   <div class="utility-bar" aria-label="Commandes générales">
@@ -651,20 +669,12 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 </main>
 <main id="mountsWorkspace" aria-label="Atelier de montages" hidden>
   <aside class="mount-sidebar" aria-label="Bibliothèque de symboles">
-    <h2>Bibliothèque</h2>
-    <div id="mountScope" class="mount-scope" role="group" aria-label="Atelier de physique">
-      <button id="mountElectrical" aria-pressed="true">Électricité</button>
-      <button id="mountOptics" aria-pressed="false">Optique</button>
-      <button id="mountMechanics" aria-pressed="false">Mécanique</button>
-      <button id="mountThermal" aria-pressed="false">Thermodynamique</button>
-      <button id="mountFluids" aria-pressed="false">Fluides</button>
-      <button id="mountWaves" aria-pressed="false">Ondes et acoustique</button>
-      <button id="mountMagnetism" aria-pressed="false">Électromagnétisme</button>
-      <button id="mountMeasurements" aria-pressed="false">Capteurs et mesures</button>
-      <button id="mountGeneral" aria-pressed="false">Toute la physique</button>
-    </div>
+    <h2 id="mountLibraryHeading">Bibliothèque</h2>
+    <label id="mountDrawingRow" hidden>Montage de la page
+      <select id="mountDrawing" aria-label="Montage de la page"></select>
+    </label>
     <input id="mountSearch" type="search" placeholder="Rechercher un symbole" aria-label="Rechercher un symbole">
-    <select id="mountFamily" aria-label="Famille de symboles"></select>
+    <select id="mountFamily" aria-label="Catégorie de symboles"></select>
     <div id="mountSymbols" class="mount-symbols"></div>
   </aside>
   <section class="mount-work">
@@ -3606,16 +3616,83 @@ function isElectricTemplate(template) {
 }
 
 const physicsSections={
-  electric:{button:'mountElectrical',name:'Électricité',families:[0,1,6],kinds:['electric','signal']},
-  optics:{button:'mountOptics',name:'Optique',families:[3,6],kinds:['optical','opticalAxis','signal']},
-  mechanics:{button:'mountMechanics',name:'Mécanique',families:[2,6,9],kinds:['support','electric','signal']},
-  thermal:{button:'mountThermal',name:'Thermodynamique',families:[5,6,9],kinds:['thermal','tube','signal']},
-  fluids:{button:'mountFluids',name:'Fluides',families:[4,6],kinds:['tube','thermal']},
-  waves:{button:'mountWaves',name:'Ondes et acoustique',families:[7,6],kinds:['sound','signal','electric']},
-  magnetism:{button:'mountMagnetism',name:'Électromagnétisme',families:[8,6],kinds:['field','electric','signal']},
-  measurements:{button:'mountMeasurements',name:'Capteurs et mesures',families:[9,6],kinds:['signal','electric','support']},
-  general:{button:'mountGeneral',name:'Toute la physique'}
+  electric:{button:'mountElectrical',name:'Électricité',kinds:['electric','signal']},
+  optics:{button:'mountOptics',name:'Optique',kinds:['optical','opticalAxis','signal']},
+  mechanics:{button:'mountMechanics',name:'Mécanique',kinds:['support','electric','signal']},
+  thermal:{button:'mountThermal',name:'Thermodynamique',kinds:['thermal','tube','signal']},
+  fluids:{button:'mountFluids',name:'Fluides',kinds:['tube','thermal']},
+  waves:{button:'mountWaves',name:'Ondes et acoustique',kinds:['sound','signal','electric']},
+  magnetism:{button:'mountMagnetism',name:'Électromagnétisme',kinds:['field','electric','signal']},
+  measurements:{button:'mountMeasurements',name:'Capteurs et mesures',kinds:['signal','electric','support']}
 };
+
+const physicsFamilies=['electric','electric','mechanics','optics','fluids','thermal',null,'waves','magnetism','measurements'];
+const commonSymbols='arrow axes annotation custom'.split(' ');
+const symbolGroups={
+  electric:[
+    ['Dipôles passifs et protections','resistor variable pot capacitor polarcap inductor fuse shunt ntcResistor photoresistor crystal'],
+    ['Sources et actionneurs','battery cellpack dc ac current generator cellSupply functionElectric functionGenerator motor bulb switcher'],
+    ['Connexions et repères','open closed earth node junction corner netLabel rail bus currentArrow voltageArrow terminalIn terminalOut refV'],
+    ['Mesures électriques','ammeter voltmeter ohmmeter meter scopeProbe wattmeter'],
+    ['Diodes, transistors et commutation','diode led zener photo npn pnp mos schottky transformer relay switchAnalog'],
+    ['Amplification et traitement analogique','opamp opampPower opampEuropeanPlus opampTriangle multiplierXY gainBlockElectric voltageControlled integrator derivator gain filter transfer sum'],
+    ['Logique et conversion numérique','dacBlock adcBlock counterIEC and or xor nand nor not']
+  ],
+  optics:[
+    ['Sources et propagation','laser beam fiber rayObject'],
+    ['Lentilles et miroirs','converge diverge mirror concave objective'],
+    ['Interférences, diffraction et polarisation','slit doubleSlit grating prism polarizer'],
+    ['Écrans et détection','screen iris detectorLight fringeScreen beamPower']
+  ],
+  mechanics:[
+    ['Corps et supports','fulcrum block bench incline projectile'],
+    ['Liaisons et transmissions','spring damper rod rope lever pivot pulley pendulum gear'],
+    ['Vecteurs et repères','axis force velocity weight']
+  ],
+  thermal:[
+    ['Chauffage et échanges','heater bath thermalres wall exchanger condenser heatsink thermalJunction heatcapacity'],
+    ['Récipients et accessoires','beaker flask burette stirrer retort thermoReservoir'],
+    ['Mesures thermiques','thermometer thermocouple pt100 thermistor heatFlow']
+  ],
+  fluids:[
+    ['Conduites et organes','tee pipe valve pump turbine filterfluid nozzle piston tank reservoirPair fluidT'],
+    ['Mesure des écoulements','manometer utube pressureTap venturi rotameter pitot']
+  ],
+  waves:[
+    ['Sources et récepteurs','speaker mic soundsource soundreceiver ultrasource ultrareceiver buzzer stringDriver tuningfork'],
+    ['Propagation et résonance','wave standing kundt resonator drum waveguide']
+  ],
+  magnetism:[
+    ['Charges et condensateurs','charge parallelplates'],
+    ['Champs et induction','field magnet antenna solenoid helmholtz electromag magnetField inductionRing faraday'],
+    ['Mesures électromagnétiques','hall hallPlate fluxmeter']
+  ],
+  measurements:[
+    ['Capteurs de mouvement et d’effort','positionSensor speedSensor encoder newtonmeter weighing accelerometer balancePhysics gatePhysics rotor strain'],
+    ['Acquisition et analyse des signaux','probe chronograph frequency daq multisensor scopeSignal counter']
+  ]
+};
+const symbolCategories=new Map(Object.entries(symbolGroups).flatMap(([subject,groups])=>
+  groups.flatMap(([label,keys])=>keys.split(' ').filter(Boolean).map(key=>[key,{subject,label}]))
+));
+
+function nativeSymbolSection(key) {
+  return symbolCategories.get(key)?.subject??physicsFamilies[mountSymbols.get(key)?.family];
+}
+
+function physicsSymbolGroups(subject) {
+  const groups=new Map(symbolGroups[subject].map(([label])=>[label,[]]));
+  groups.set('Annotations et conventions',[]);
+  for(const [key,spec] of mountSymbols) {
+    if(spec.domain!=='physics'||['opticalAxisPoint','opticalRayPoint'].includes(key)) continue;
+    if(commonSymbols.includes(key)) groups.get('Annotations et conventions').push(key);
+    else if(nativeSymbolSection(key)===subject) {
+      const label=symbolCategories.get(key)?.label??symbolGroups[subject].at(-1)[0];
+      groups.get(label).push(key);
+    }
+  }
+  return [...groups].filter(([,keys])=>keys.length);
+}
 const templateSection={
   'Moteur et transmission':'mechanics','Mesure de vitesse du son':'waves','Champ magnétique d’un solénoïde':'magnetism',
   'Effet Hall à quatre bornes':'magnetism','Chaîne de traitement':'measurements','Mesure de position sur un rail':'mechanics'
@@ -3630,16 +3707,16 @@ function physicsSectionFor(template) {
 
 function mountSubject(data) {
   if(data.domain==='chemistry') return 'chemistry';
-  if(data.subject) return data.subject;
-  const families=new Set(data.nodes.map(n=>mountSymbols.get(n.key).family));
-  const main=[[2,'mechanics'],[3,'optics'],[4,'fluids'],[5,'thermal'],[7,'waves'],[8,'magnetism']]
-    .filter(([family])=>families.has(family));
-  if(main.length>1) return 'general';
-  if(main.length) return main[0][1];
-  if(data.nodes.some(n=>n.key==='hallPlate')) return 'magnetism';
-  if(families.has(9)) return 'measurements';
-  if(families.has(0)||families.has(1)) return 'electric';
-  return 'general';
+  if(Object.hasOwn(physicsSections,data.subject)) return data.subject;
+
+  const counts=new Map();
+  for(const node of data.nodes) {
+    const subject=nativeSymbolSection(node.key);
+    if(subject) counts.set(subject,(counts.get(subject)??0)+1);
+  }
+  const main=[...counts].filter(([subject])=>subject!=='electric'&&subject!=='measurements');
+  const ranked=(main.length?main:[...counts]).sort((a,b)=>b[1]-a[1]);
+  return ranked[0]?.[0]??'measurements';
 }
 
 function explainedMountTemplates(domain) {
@@ -3654,7 +3731,7 @@ function explainedMountTemplates(domain) {
   return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits);
 }
 
-return {isElectricTemplate, physicsSections, physicsSectionFor, mountSubject, explainedMountTemplates};
+return {isElectricTemplate, physicsSections, physicsSymbolGroups, physicsSectionFor, mountSubject, explainedMountTemplates};
 })();
 modules.mountart = (() => {
 // Original vector drawings. Coordinates use the same local origin as each symbol's ports.
@@ -10909,22 +10986,22 @@ return {plot, workbenchViews};
 modules.mounteditor = (() => {
 const {solveCircuit,circuitSolutionText} = modules.circuitsolve;
 const {circuitReport,nextCircuitReference,numberCircuit} = modules.electric;
-const {physicsSections,physicsSectionFor,explainedMountTemplates} = modules.mountlibrary;
+const {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} = modules.mountlibrary;
 const {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,mountLinkPath,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} = modules.mounts;
 const {mountColors,mountSvgExport,mountSymbolSvg,paintMount} = modules.mountview;
 
 function initMountEditor(api) {
-  const {byId,svg,read,write,status,saveSvg,newId,modal,onScopeChange}=api;
+  const {byId,svg,read,write,status,saveSvg,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing}=api;
   const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
   const appearance=byId('mountAppearance'),value=byId('mountValue'),note=byId('mountNote'),side=byId('mountLabelSide');
-  const scope=byId('mountScope'),check=byId('mountCircuitCheck'),report=byId('mountCircuitReport');
+  const drawingSelect=byId('mountDrawing'),check=byId('mountCircuitCheck'),report=byId('mountCircuitReport');
   const template=byId('mountTemplate'),templateSearch=byId('mountTemplateSearch'),templateDetails=byId('mountTemplateDetails'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
+  let libraryGroups=[],drawingOptions='';
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
   let subject='electric',bends=[],staged=null,bodyFrom=null,opticalStart=null;
   const opticalMode=()=>domain==='physics'&&subject==='optics';
   const opticalTool=()=>['axis','ray'].includes(mode);
-  const hiddenOpticalPoints=['opticalRayPoint','opticalAxisPoint'];
   const electricMode=()=>domain==='physics'&&subject==='electric';
   let camera={x:0,y:0,w:960,h:600},hover=null,domain='physics';
   function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
@@ -10968,6 +11045,17 @@ function initMountEditor(api) {
   }
   function refresh() {
     if(!opened) return;
+    const available=drawings();
+    byId('mountDrawingRow').hidden=available.length<2;
+    const options=JSON.stringify(available);
+    if(options!==drawingOptions) {
+      drawingOptions=options;
+      drawingSelect.replaceChildren(...available.map(({id,label})=>{
+        const option=el('option',label);option.value=id;return option;
+      }));
+    }
+    const selectedDrawing=activeDrawing();
+    if(drawingSelect.value!==selectedDrawing) drawingSelect.value=selectedDrawing??'';
     const d=current();
     if(bodyFrom&&!d.nodes.some(n=>n.id===bodyFrom.id)) bodyFrom=null;
     if(selection&&!d.nodes.some(n=>n.id===selection)&&!d.links.some(l=>l.id===selection)) selection=null;
@@ -11022,14 +11110,9 @@ function initMountEditor(api) {
   }
   function buildPalette() {
     const term=normalize(search.value??'');
-    const choices=[];
-    const families=domain==='physics'?physicsSections[subject].families:null;
-    const templates=domain==='physics'&&families?templateLists.physics.filter(t=>physicsSectionFor(t)===subject):[];
-    const diagramSymbols=new Set(templates.flatMap(t=>t.nodes.map(([key])=>key)));
-    for(const [key,s] of mountSymbols) {
-      if(s.domain!==domain||hiddenOpticalPoints.includes(key)||
-        families&&!families.includes(s.family)&&!diagramSymbols.has(key)) continue;
-      if(family.value&&family.value!=='all'&&Number(family.value)!==s.family||term&&!normalize(s.name+' '+key).includes(term)) continue;
+    const groups=[];
+    function makeChoice(key) {
+      const s=mountSymbols.get(key);
       const button=el('button','');button.type='button';
       button.setAttribute('data-mount-choice',key);
       button.setAttribute('aria-pressed',String(chosen===key));
@@ -11041,10 +11124,24 @@ function initMountEditor(api) {
       if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
       button.append(thumb,el('span',s.name));
       button.onclick=()=>{chosen=key;pick('place');canvas.focus();};
-      choices.push(button);
+      return button;
     }
-    palette.replaceChildren(...choices);
-    if(!choices.length) palette.append(el('p','Aucun symbole trouvé.'));
+    for(const [name,keys] of libraryGroups) {
+      if(family.value!=='all'&&family.value!==name) continue;
+      const matches=keys.filter(key=>!term||normalize(mountSymbols.get(key).name+' '+key+' '+name).includes(term));
+      if(!matches.length) continue;
+      const buttons=matches.map(makeChoice);
+      if(domain==='chemistry') {
+        groups.push(...buttons);
+        continue;
+      }
+      const section=el('section','');section.className='mount-symbol-group';
+      const grid=el('div','');grid.className='mount-symbol-grid';grid.append(...buttons);
+      section.append(el('h3',name),grid);
+      groups.push(section);
+    }
+    palette.classList.toggle('categorized',domain==='physics');
+    palette.replaceChildren(...(groups.length?groups:[el('p','Aucun symbole trouvé.')]));
   }
   function fit() {
     const d=current();
@@ -11133,7 +11230,7 @@ function initMountEditor(api) {
   function buildTemplateList() {
     const term=normalize(templateSearch.value??''),groups=new Map(),values=[];
     for(const [index,t] of templateLists[domain].entries()) {
-      if(domain==='physics'&&subject!=='general'&&physicsSectionFor(t)!==subject||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes].join(' ')).includes(term)) continue;
+      if(domain==='physics'&&physicsSectionFor(t)!==subject||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes].join(' ')).includes(term)) continue;
       const option=el('option',t.name);option.value=String(index);values.push(option.value);
       if(!groups.has(t.category)) {
         const group=document.createElement('optgroup');group.label=t.category;groups.set(t.category,group);
@@ -11149,7 +11246,6 @@ function initMountEditor(api) {
   template.onchange=showTemplate;
   function populateProfile() {
     const profile=mountProfile(domain);
-    scope.hidden=domain==='chemistry';
     for(const [key,section] of Object.entries(physicsSections)) byId(section.button).setAttribute('aria-pressed',String(key===subject));
     byId('mountAxis').hidden=byId('mountRay').hidden=!opticalMode();
     byId('mountJunction').hidden=check.hidden=!electricMode();
@@ -11157,8 +11253,11 @@ function initMountEditor(api) {
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
-    const filters=profile.families.map((name,i)=>[name,String(i)]).filter(([,i])=>!sections?.families||sections.families.includes(Number(i)));
-    family.replaceChildren(...[['Tous les symboles','all'],...filters].map(([name,value])=>{
+    libraryGroups=sections?physicsSymbolGroups(subject):profile.families.map((name,index)=>[
+      name,[...mountSymbols].filter(([,spec])=>spec.domain===domain&&spec.family===index).map(([key])=>key)
+    ]).filter(([,keys])=>keys.length);
+    byId('mountLibraryHeading').textContent=sections?.name??'Verrerie et matériel';
+    family.replaceChildren(...[['Toutes les catégories','all'],...libraryGroups.map(([name])=>[name,name])].map(([name,value])=>{
       const option=el('option',name);option.value=value;return option;
     }));
     family.value='all';family.hidden=false;search.value='';
@@ -11172,6 +11271,7 @@ function initMountEditor(api) {
     }));
     panel.setAttribute('aria-label',domain==='chemistry'?'Atelier de montages de chimie':'Atelier de physique');
   }
+  drawingSelect.onchange=()=>chooseDrawing(drawingSelect.value);
   portType.onchange=()=>safely(()=>alterNode(()=>({portType:portType.value})));
   search.oninput=family.onchange=buildPalette;
   function changeScope(next) {subject=next;selection=null;drag=null;populateProfile();buildPalette();pick('select');fit();onScopeChange?.();}
@@ -11635,10 +11735,16 @@ function applyPreferences() {
   analysisCache=null;
   schedule(true,true);
 }
+let chemistryModule='structure';
 const workspaceNames={structure:'Structure',draw:'Dessin',chemistryMounts:'Montages de chimie',mounts:'Physique'};
 function workspaceMode() {return mountMode?(mountDomain==='chemistry'?'chemistryMounts':'mounts'):workMode;}
 function refreshWorkspace() {
   const mode=workspaceMode(),structure=mode==='structure',draw=mode==='draw';
+  const physics=mode==='mounts';
+  if(!physics) chemistryModule=mode;
+  $('chemistryModules').hidden=physics;
+  $('mountScope').hidden=!physics;
+  $('chemistryMode').setAttribute('aria-pressed',String(!physics));
   const tabs={structure:'structureMode',draw:'drawMode',chemistryMounts:'chemMountMode',mounts:'mountMode'};
   for(const [name,id] of Object.entries(tabs)) $(id).setAttribute('aria-pressed',String(name===mode));
   $('commands').hidden=$('pairs').hidden=$('stereoTools').hidden=$('representationBadge').hidden=!structure;
@@ -11684,10 +11790,13 @@ function leaveMountMode() {
   $('workspace').hidden=false;document.body.dataset.mountMode='false';
   $('grid').setAttribute('aria-pressed',String(preferences.grid));
 }
-function currentMount() {
+function mountDrawings() {
   const subject=mountEditor?.scope()??'electric';
-  const follows=i=>i.style==='physics'&&mountSubject(i.mount)===subject;
-  return doc.items.find(i=>follows(i)&&i.id===activeMountIds.get(subject))??doc.items.find(follows)??null;
+  return doc.items.filter(item=>item.style==='physics'&&mountSubject(item.mount)===subject);
+}
+function currentMount() {
+  const drawings=mountDrawings(),activeId=activeMountIds.get(mountEditor?.scope()??'electric');
+  return drawings.find(item=>item.id===activeId)??drawings[0]??null;
 }
 function activateMount(item) {
   const domain=item.mount.domain??'physics',subject=mountSubject(item.mount);
@@ -15594,8 +15703,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
     ['Tracer un axe optique',open('mountAxis')],['Tracer un rayon lumineux',open('mountRay')],
     ['Caractéristiques optiques…',open('mountOpticalProperties')]
   ]]:null;
-  const disciplines=['Disciplines',Object.values(physicsSections).map(section=>[section.name,open(section.button)])];
-  return [file,edit,pages,...(chem?[]:[disciplines]),montage,...(context?[context]:[]),options,help];
+  return [file,edit,pages,montage,...(context?[context]:[]),options,help];
 }
 
 function studioMenuGroups() {
@@ -15820,7 +15928,12 @@ new ResizeObserver(()=>{
 }).observe(stage);
 
 mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
+  drawings:()=>mountDrawings().map((item,index)=>({
+    id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
+  })),activeDrawing:()=>currentMount()?.id,
+  chooseDrawing:id=>{const selected=mountDrawings().find(item=>item.id===id);if(selected) activateMount(selected);},
   status:setStatus,modal,onScopeChange:refreshWorkspace,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
+$('chemistryMode').onclick=()=>{if(workspaceMode()==='mounts') setWorkMode(chemistryModule);};
 $('mountMode').onclick=()=>openMountMode('physics');
 $('chemMountMode').onclick=()=>openMountMode('chemistry');
 

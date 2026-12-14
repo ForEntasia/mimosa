@@ -3,22 +3,35 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v29</title>
+<title>mimosa v30</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v29</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v30</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
-  <nav id="workspaces" class="workspace-tabs" aria-label="Espaces de travail">
-    <button id="structureMode" type="button" aria-pressed="true" data-icon="hex">Structure</button>
-    <button id="drawMode" type="button" aria-pressed="false" data-icon="shape">Dessin</button>
-    <button id="chemMountMode" type="button" aria-pressed="false" data-icon="grid">Montages de chimie</button>
+  <nav id="workspaces" class="workspace-tabs" aria-label="Domaines">
+    <button id="chemistryMode" type="button" aria-pressed="true" data-icon="hex">Chimie</button>
     <button id="mountMode" type="button" aria-pressed="false" data-icon="grid">Physique</button>
+  </nav>
+  <nav id="chemistryModules" class="workspace-tabs workspace-children" aria-label="Modules de chimie">
+    <button id="structureMode" type="button" aria-pressed="true">Structure</button>
+    <button id="drawMode" type="button" aria-pressed="false">Dessin</button>
+    <button id="chemMountMode" type="button" aria-pressed="false">Montages</button>
+  </nav>
+  <nav id="mountScope" class="workspace-tabs workspace-children" aria-label="Bibliothèques de physique" hidden>
+    <button id="mountElectrical" aria-pressed="true">Électricité</button>
+    <button id="mountOptics" aria-pressed="false">Optique</button>
+    <button id="mountMechanics" aria-pressed="false">Mécanique</button>
+    <button id="mountThermal" aria-pressed="false">Thermodynamique</button>
+    <button id="mountFluids" aria-pressed="false">Fluides</button>
+    <button id="mountWaves" aria-pressed="false">Ondes et acoustique</button>
+    <button id="mountMagnetism" aria-pressed="false">Électromagnétisme</button>
+    <button id="mountMeasurements" aria-pressed="false">Capteurs et mesures</button>
   </nav>
   <nav id="menus" aria-label="Menus de Structure"></nav>
   <div class="utility-bar" aria-label="Commandes générales">
@@ -100,20 +113,12 @@
 </main>
 <main id="mountsWorkspace" aria-label="Atelier de montages" hidden>
   <aside class="mount-sidebar" aria-label="Bibliothèque de symboles">
-    <h2>Bibliothèque</h2>
-    <div id="mountScope" class="mount-scope" role="group" aria-label="Atelier de physique">
-      <button id="mountElectrical" aria-pressed="true">Électricité</button>
-      <button id="mountOptics" aria-pressed="false">Optique</button>
-      <button id="mountMechanics" aria-pressed="false">Mécanique</button>
-      <button id="mountThermal" aria-pressed="false">Thermodynamique</button>
-      <button id="mountFluids" aria-pressed="false">Fluides</button>
-      <button id="mountWaves" aria-pressed="false">Ondes et acoustique</button>
-      <button id="mountMagnetism" aria-pressed="false">Électromagnétisme</button>
-      <button id="mountMeasurements" aria-pressed="false">Capteurs et mesures</button>
-      <button id="mountGeneral" aria-pressed="false">Toute la physique</button>
-    </div>
+    <h2 id="mountLibraryHeading">Bibliothèque</h2>
+    <label id="mountDrawingRow" hidden>Montage de la page
+      <select id="mountDrawing" aria-label="Montage de la page"></select>
+    </label>
     <input id="mountSearch" type="search" placeholder="Rechercher un symbole" aria-label="Rechercher un symbole">
-    <select id="mountFamily" aria-label="Famille de symboles"></select>
+    <select id="mountFamily" aria-label="Catégorie de symboles"></select>
     <div id="mountSymbols" class="mount-symbols"></div>
   </aside>
   <section class="mount-work">

@@ -543,7 +543,12 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 .workspace-tabs button .ico { width:15px; height:15px }
 .workspace-tabs button[aria-pressed=true] { border-color:var(--edge); border-bottom-color:var(--active);
   background:var(--active); color:var(--accent); font-weight:700; box-shadow:inset 0 -2px var(--accent) }
-#mountScope { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-block:2px }
-#mountScope button { white-space:normal; line-height:1.16; min-height:32px; padding:4px; overflow-wrap:anywhere }
-#mountGeneral { grid-column:1/-1 }
-#mountScope button[aria-pressed=true] { background:var(--active); color:var(--accent); border-color:var(--accent) }
+.workspace-children { border-top:0; padding-block:4px; background:var(--raised) }
+.workspace-children button { min-height:28px; border-radius:5px; padding:4px 8px; white-space:normal }
+.workspace-children button[aria-pressed=true] { border-color:var(--edge) }
+.mount-symbols.categorized { display:block }
+.mount-symbol-group { margin:0 0 12px }
+.mount-symbol-group h3 { margin:0 0 5px; color:var(--muted); font-size:.75rem; line-height:1.3 }
+.mount-symbol-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
+#mountDrawingRow { font-size:.78rem }
+@media(max-width:720px) { .mount-symbol-grid { grid-template-columns:minmax(0,1fr) } }

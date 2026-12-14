@@ -1,9 +1,9 @@
 
-## 15. Index des menus de la version 19.9.1
+## 15. Index des menus de la version 19.9.2
 
 Index extrait de l’interface. Les commandes de changement de page reflètent le projet ouvert.
 
-### Espace Structure
+### Espace Chimie — Structure
 
 
 ### Fichier
@@ -223,7 +223,7 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
 - Rechercher une commande… (Ctrl+K)
 - Références et compatibilité…
 
-### Espace Dessin
+### Espace Chimie — Dessin
 
 
 ### Fichier
@@ -329,7 +329,7 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
 - Outils et raccourcis…
 - Rechercher une commande… (Ctrl+K)
 
-### Espace Montages de chimie
+### Espace Chimie — Montages
 
 
 ### Fichier
@@ -418,18 +418,6 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
     - 1. Acide acétylsalicylique
 - Disposition, ordre et suppression…
 
-### Disciplines
-
-- Électricité
-- Optique
-- Mécanique
-- Thermodynamique
-- Fluides
-- Ondes et acoustique
-- Électromagnétisme
-- Capteurs et mesures
-- Toute la physique
-
 ### Montage
 
 - Relier les éléments (W)
@@ -492,18 +480,6 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
     - 1. Acide acétylsalicylique
 - Disposition, ordre et suppression…
 
-### Disciplines
-
-- Électricité
-- Optique
-- Mécanique
-- Thermodynamique
-- Fluides
-- Ondes et acoustique
-- Électromagnétisme
-- Capteurs et mesures
-- Toute la physique
-
 ### Montage
 
 - Relier les éléments (W)
@@ -565,18 +541,6 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
     - 1. Acide acétylsalicylique
 - Disposition, ordre et suppression…
 
-### Disciplines
-
-- Électricité
-- Optique
-- Mécanique
-- Thermodynamique
-- Fluides
-- Ondes et acoustique
-- Électromagnétisme
-- Capteurs et mesures
-- Toute la physique
-
 ### Montage
 
 - Relier les éléments (W)
@@ -631,18 +595,6 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
 - Aller à la page
     - 1. Acide acétylsalicylique
 - Disposition, ordre et suppression…
-
-### Disciplines
-
-- Électricité
-- Optique
-- Mécanique
-- Thermodynamique
-- Fluides
-- Ondes et acoustique
-- Électromagnétisme
-- Capteurs et mesures
-- Toute la physique
 
 ### Montage
 
@@ -699,18 +651,6 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
     - 1. Acide acétylsalicylique
 - Disposition, ordre et suppression…
 
-### Disciplines
-
-- Électricité
-- Optique
-- Mécanique
-- Thermodynamique
-- Fluides
-- Ondes et acoustique
-- Électromagnétisme
-- Capteurs et mesures
-- Toute la physique
-
 ### Montage
 
 - Relier les éléments (W)
@@ -765,18 +705,6 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
 - Aller à la page
     - 1. Acide acétylsalicylique
 - Disposition, ordre et suppression…
-
-### Disciplines
-
-- Électricité
-- Optique
-- Mécanique
-- Thermodynamique
-- Fluides
-- Ondes et acoustique
-- Électromagnétisme
-- Capteurs et mesures
-- Toute la physique
 
 ### Montage
 
@@ -833,18 +761,6 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
     - 1. Acide acétylsalicylique
 - Disposition, ordre et suppression…
 
-### Disciplines
-
-- Électricité
-- Optique
-- Mécanique
-- Thermodynamique
-- Fluides
-- Ondes et acoustique
-- Électromagnétisme
-- Capteurs et mesures
-- Toute la physique
-
 ### Montage
 
 - Relier les éléments (W)
@@ -899,85 +815,6 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
 - Aller à la page
     - 1. Acide acétylsalicylique
 - Disposition, ordre et suppression…
-
-### Disciplines
-
-- Électricité
-- Optique
-- Mécanique
-- Thermodynamique
-- Fluides
-- Ondes et acoustique
-- Électromagnétisme
-- Capteurs et mesures
-- Toute la physique
-
-### Montage
-
-- Relier les éléments (W)
-- Légende fléchée
-- Rechercher un symbole
-- Rechercher un montage
-- Insérer le modèle sélectionné
-
-### Affichage
-
-- Grille
-- Cadrer
-- Zoom avant
-- Zoom arrière
-- Thème clair / sombre
-- Préférences…
-
-### Aide
-
-- Outils et raccourcis…
-- Rechercher une commande… (Ctrl+K)
-
-### Espace Physique — Toute la physique
-
-
-### Fichier
-
-- Nouveau…
-- Ouvrir / Importer… (Ctrl+O)
-- Enregistrer (Ctrl+S)
-- Exporter le montage en SVG
-- Exporter la page…
-- Exporter vers LibreOffice…
-- Versions du projet…
-- Format de page…
-
-### Édition
-
-- Annuler (Ctrl+Z)
-- Rétablir (Ctrl+Maj+Z)
-- Sélectionner un élément
-- Tourner l’élément sélectionné (R)
-- Rotation par angle…
-- Supprimer l’élément sélectionné (Suppr)
-
-### Pages
-
-- Nouvelle page
-- Dupliquer la page
-- Page précédente
-- Page suivante
-- Aller à la page
-    - 1. Acide acétylsalicylique
-- Disposition, ordre et suppression…
-
-### Disciplines
-
-- Électricité
-- Optique
-- Mécanique
-- Thermodynamique
-- Fluides
-- Ondes et acoustique
-- Électromagnétisme
-- Capteurs et mesures
-- Toute la physique
 
 ### Montage
 

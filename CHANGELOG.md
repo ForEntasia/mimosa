@@ -2,6 +2,40 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v30
+
+Ancienne version **Orbital Studio 19.9.2**. Évolution depuis **mimosa v29**.
+
+Deux entrées Chimie et Physique, avec catégories de symboles et modèles par discipline.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Les deux onglets principaux sont **Chimie** et **Physique**. Sous **Chimie**, choisis **Structure**, **Dessin** ou **Montages**. Chaque module a ses menus et ses panneaux. Les spectres et l’analyse moléculaire sont accessibles dans **Structure**.
+Sous **Physique**, choisis l’une des huit bibliothèques. Chaque discipline affiche ses modèles et ses catégories de symboles, par exemple **Dipôles passifs et protections** en électricité ou **Lentilles et miroirs** en optique. Les annotations sont disponibles dans chaque discipline. Le champ de recherche et le filtre s’appliquent à la bibliothèque active.
+Un ancien montage mixte est rangé selon la discipline la plus représentée parmi ses éléments spécialisés, hors câblage électrique et instrumentation générale. En cas d’égalité, le premier élément spécialisé départage les disciplines. Les montages composés uniquement d’éléments électriques ou d’instruments généraux sont rangés d’après ces composants. Quand plusieurs montages de la page relèvent de la même discipline, le sélecteur **Montage de la page** permet de passer de l’un à l’autre.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `test/offline.test.js`
+
+[Comparer les sources v29 et v30](https://github.com/ForEntasia/mimosa/compare/v29...v30)
+
+</details>
+
 ## mimosa v29
 
 Ancienne version **Orbital Studio 19.9.1**. Évolution depuis **mimosa v28**.

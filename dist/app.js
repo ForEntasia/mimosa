@@ -143,10 +143,16 @@ function applyPreferences() {
   analysisCache=null;
   schedule(true,true);
 }
+let chemistryModule='structure';
 const workspaceNames={structure:'Structure',draw:'Dessin',chemistryMounts:'Montages de chimie',mounts:'Physique'};
 function workspaceMode() {return mountMode?(mountDomain==='chemistry'?'chemistryMounts':'mounts'):workMode;}
 function refreshWorkspace() {
   const mode=workspaceMode(),structure=mode==='structure',draw=mode==='draw';
+  const physics=mode==='mounts';
+  if(!physics) chemistryModule=mode;
+  $('chemistryModules').hidden=physics;
+  $('mountScope').hidden=!physics;
+  $('chemistryMode').setAttribute('aria-pressed',String(!physics));
   const tabs={structure:'structureMode',draw:'drawMode',chemistryMounts:'chemMountMode',mounts:'mountMode'};
   for(const [name,id] of Object.entries(tabs)) $(id).setAttribute('aria-pressed',String(name===mode));
   $('commands').hidden=$('pairs').hidden=$('stereoTools').hidden=$('representationBadge').hidden=!structure;
@@ -192,10 +198,13 @@ function leaveMountMode() {
   $('workspace').hidden=false;document.body.dataset.mountMode='false';
   $('grid').setAttribute('aria-pressed',String(preferences.grid));
 }
-function currentMount() {
+function mountDrawings() {
   const subject=mountEditor?.scope()??'electric';
-  const follows=i=>i.style==='physics'&&mountSubject(i.mount)===subject;
-  return doc.items.find(i=>follows(i)&&i.id===activeMountIds.get(subject))??doc.items.find(follows)??null;
+  return doc.items.filter(item=>item.style==='physics'&&mountSubject(item.mount)===subject);
+}
+function currentMount() {
+  const drawings=mountDrawings(),activeId=activeMountIds.get(mountEditor?.scope()??'electric');
+  return drawings.find(item=>item.id===activeId)??drawings[0]??null;
 }
 function activateMount(item) {
   const domain=item.mount.domain??'physics',subject=mountSubject(item.mount);
@@ -4102,8 +4111,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
     ['Tracer un axe optique',open('mountAxis')],['Tracer un rayon lumineux',open('mountRay')],
     ['Caractéristiques optiques…',open('mountOpticalProperties')]
   ]]:null;
-  const disciplines=['Disciplines',Object.values(physicsSections).map(section=>[section.name,open(section.button)])];
-  return [file,edit,pages,...(chem?[]:[disciplines]),montage,...(context?[context]:[]),options,help];
+  return [file,edit,pages,montage,...(context?[context]:[]),options,help];
 }
 
 function studioMenuGroups() {
@@ -4328,6 +4336,11 @@ new ResizeObserver(()=>{
 }).observe(stage);
 
 mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
+  drawings:()=>mountDrawings().map((item,index)=>({
+    id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
+  })),activeDrawing:()=>currentMount()?.id,
+  chooseDrawing:id=>{const selected=mountDrawings().find(item=>item.id===id);if(selected) activateMount(selected);},
   status:setStatus,modal,onScopeChange:refreshWorkspace,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
+$('chemistryMode').onclick=()=>{if(workspaceMode()==='mounts') setWorkMode(chemistryModule);};
 $('mountMode').onclick=()=>openMountMode('physics');
 $('chemMountMode').onclick=()=>openMountMode('chemistry');

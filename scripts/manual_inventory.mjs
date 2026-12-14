@@ -22,13 +22,13 @@ const visit=(button,name)=>{
   ui.ids.get(button).click();
   views.push([name,getTree()]);
 };
-views.push(['Structure',getTree()]);
-visit('drawMode','Dessin');
-visit('chemMountMode','Montages de chimie');
+views.push(['Chimie — Structure',getTree()]);
+visit('drawMode','Chimie — Dessin');
+visit('chemMountMode','Chimie — Montages');
 visit('mountMode','Physique — Électricité');
 for(const [button,name] of [['mountOptics','Optique'],['mountMechanics','Mécanique'],['mountThermal','Thermodynamique'],
   ['mountFluids','Fluides'],['mountWaves','Ondes et acoustique'],['mountMagnetism','Électromagnétisme'],
-  ['mountMeasurements','Capteurs et mesures'],['mountGeneral','Toute la physique']]) visit(button,'Physique — '+name);
+  ['mountMeasurements','Capteurs et mesures']]) visit(button,'Physique — '+name);
 if(views.some(([,tree])=>!tree.length||tree.some(branch=>!branch.children.length))) throw Error('Menu de l’interface introuvable.');
 const print=(branch,depth=0)=>{
   const keys=branch.shortcut?` (${branch.shortcut})`:'';
@@ -37,7 +37,7 @@ const print=(branch,depth=0)=>{
   for(const entry of branch.children) print(entry,depth+1);
 };
 
-console.log("\n## 15. Index des menus de la version 19.9.1\n");
+console.log("\n## 15. Index des menus de la version 19.9.2\n");
 console.log("Index extrait de l’interface. Les commandes de changement de page reflètent le projet ouvert.");
 for(const [name,tree] of views) {
   console.log(`\n### Espace ${name}\n`);

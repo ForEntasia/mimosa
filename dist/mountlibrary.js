@@ -525,16 +525,83 @@ export function isElectricTemplate(template) {
 }
 
 export const physicsSections={
-  electric:{button:'mountElectrical',name:'Électricité',families:[0,1,6],kinds:['electric','signal']},
-  optics:{button:'mountOptics',name:'Optique',families:[3,6],kinds:['optical','opticalAxis','signal']},
-  mechanics:{button:'mountMechanics',name:'Mécanique',families:[2,6,9],kinds:['support','electric','signal']},
-  thermal:{button:'mountThermal',name:'Thermodynamique',families:[5,6,9],kinds:['thermal','tube','signal']},
-  fluids:{button:'mountFluids',name:'Fluides',families:[4,6],kinds:['tube','thermal']},
-  waves:{button:'mountWaves',name:'Ondes et acoustique',families:[7,6],kinds:['sound','signal','electric']},
-  magnetism:{button:'mountMagnetism',name:'Électromagnétisme',families:[8,6],kinds:['field','electric','signal']},
-  measurements:{button:'mountMeasurements',name:'Capteurs et mesures',families:[9,6],kinds:['signal','electric','support']},
-  general:{button:'mountGeneral',name:'Toute la physique'}
+  electric:{button:'mountElectrical',name:'Électricité',kinds:['electric','signal']},
+  optics:{button:'mountOptics',name:'Optique',kinds:['optical','opticalAxis','signal']},
+  mechanics:{button:'mountMechanics',name:'Mécanique',kinds:['support','electric','signal']},
+  thermal:{button:'mountThermal',name:'Thermodynamique',kinds:['thermal','tube','signal']},
+  fluids:{button:'mountFluids',name:'Fluides',kinds:['tube','thermal']},
+  waves:{button:'mountWaves',name:'Ondes et acoustique',kinds:['sound','signal','electric']},
+  magnetism:{button:'mountMagnetism',name:'Électromagnétisme',kinds:['field','electric','signal']},
+  measurements:{button:'mountMeasurements',name:'Capteurs et mesures',kinds:['signal','electric','support']}
 };
+
+const physicsFamilies=['electric','electric','mechanics','optics','fluids','thermal',null,'waves','magnetism','measurements'];
+const commonSymbols='arrow axes annotation custom'.split(' ');
+const symbolGroups={
+  electric:[
+    ['Dipôles passifs et protections','resistor variable pot capacitor polarcap inductor fuse shunt ntcResistor photoresistor crystal'],
+    ['Sources et actionneurs','battery cellpack dc ac current generator cellSupply functionElectric functionGenerator motor bulb switcher'],
+    ['Connexions et repères','open closed earth node junction corner netLabel rail bus currentArrow voltageArrow terminalIn terminalOut refV'],
+    ['Mesures électriques','ammeter voltmeter ohmmeter meter scopeProbe wattmeter'],
+    ['Diodes, transistors et commutation','diode led zener photo npn pnp mos schottky transformer relay switchAnalog'],
+    ['Amplification et traitement analogique','opamp opampPower opampEuropeanPlus opampTriangle multiplierXY gainBlockElectric voltageControlled integrator derivator gain filter transfer sum'],
+    ['Logique et conversion numérique','dacBlock adcBlock counterIEC and or xor nand nor not']
+  ],
+  optics:[
+    ['Sources et propagation','laser beam fiber rayObject'],
+    ['Lentilles et miroirs','converge diverge mirror concave objective'],
+    ['Interférences, diffraction et polarisation','slit doubleSlit grating prism polarizer'],
+    ['Écrans et détection','screen iris detectorLight fringeScreen beamPower']
+  ],
+  mechanics:[
+    ['Corps et supports','fulcrum block bench incline projectile'],
+    ['Liaisons et transmissions','spring damper rod rope lever pivot pulley pendulum gear'],
+    ['Vecteurs et repères','axis force velocity weight']
+  ],
+  thermal:[
+    ['Chauffage et échanges','heater bath thermalres wall exchanger condenser heatsink thermalJunction heatcapacity'],
+    ['Récipients et accessoires','beaker flask burette stirrer retort thermoReservoir'],
+    ['Mesures thermiques','thermometer thermocouple pt100 thermistor heatFlow']
+  ],
+  fluids:[
+    ['Conduites et organes','tee pipe valve pump turbine filterfluid nozzle piston tank reservoirPair fluidT'],
+    ['Mesure des écoulements','manometer utube pressureTap venturi rotameter pitot']
+  ],
+  waves:[
+    ['Sources et récepteurs','speaker mic soundsource soundreceiver ultrasource ultrareceiver buzzer stringDriver tuningfork'],
+    ['Propagation et résonance','wave standing kundt resonator drum waveguide']
+  ],
+  magnetism:[
+    ['Charges et condensateurs','charge parallelplates'],
+    ['Champs et induction','field magnet antenna solenoid helmholtz electromag magnetField inductionRing faraday'],
+    ['Mesures électromagnétiques','hall hallPlate fluxmeter']
+  ],
+  measurements:[
+    ['Capteurs de mouvement et d’effort','positionSensor speedSensor encoder newtonmeter weighing accelerometer balancePhysics gatePhysics rotor strain'],
+    ['Acquisition et analyse des signaux','probe chronograph frequency daq multisensor scopeSignal counter']
+  ]
+};
+const symbolCategories=new Map(Object.entries(symbolGroups).flatMap(([subject,groups])=>
+  groups.flatMap(([label,keys])=>keys.split(' ').filter(Boolean).map(key=>[key,{subject,label}]))
+));
+
+function nativeSymbolSection(key) {
+  return symbolCategories.get(key)?.subject??physicsFamilies[mountSymbols.get(key)?.family];
+}
+
+export function physicsSymbolGroups(subject) {
+  const groups=new Map(symbolGroups[subject].map(([label])=>[label,[]]));
+  groups.set('Annotations et conventions',[]);
+  for(const [key,spec] of mountSymbols) {
+    if(spec.domain!=='physics'||['opticalAxisPoint','opticalRayPoint'].includes(key)) continue;
+    if(commonSymbols.includes(key)) groups.get('Annotations et conventions').push(key);
+    else if(nativeSymbolSection(key)===subject) {
+      const label=symbolCategories.get(key)?.label??symbolGroups[subject].at(-1)[0];
+      groups.get(label).push(key);
+    }
+  }
+  return [...groups].filter(([,keys])=>keys.length);
+}
 const templateSection={
   'Moteur et transmission':'mechanics','Mesure de vitesse du son':'waves','Champ magnétique d’un solénoïde':'magnetism',
   'Effet Hall à quatre bornes':'magnetism','Chaîne de traitement':'measurements','Mesure de position sur un rail':'mechanics'
@@ -549,16 +616,16 @@ export function physicsSectionFor(template) {
 
 export function mountSubject(data) {
   if(data.domain==='chemistry') return 'chemistry';
-  if(data.subject) return data.subject;
-  const families=new Set(data.nodes.map(n=>mountSymbols.get(n.key).family));
-  const main=[[2,'mechanics'],[3,'optics'],[4,'fluids'],[5,'thermal'],[7,'waves'],[8,'magnetism']]
-    .filter(([family])=>families.has(family));
-  if(main.length>1) return 'general';
-  if(main.length) return main[0][1];
-  if(data.nodes.some(n=>n.key==='hallPlate')) return 'magnetism';
-  if(families.has(9)) return 'measurements';
-  if(families.has(0)||families.has(1)) return 'electric';
-  return 'general';
+  if(Object.hasOwn(physicsSections,data.subject)) return data.subject;
+
+  const counts=new Map();
+  for(const node of data.nodes) {
+    const subject=nativeSymbolSection(node.key);
+    if(subject) counts.set(subject,(counts.get(subject)??0)+1);
+  }
+  const main=[...counts].filter(([subject])=>subject!=='electric'&&subject!=='measurements');
+  const ranked=(main.length?main:[...counts]).sort((a,b)=>b[1]-a[1]);
+  return ranked[0]?.[0]??'measurements';
 }
 
 export function explainedMountTemplates(domain) {
