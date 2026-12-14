@@ -1,9 +1,10 @@
-import {opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
-import {evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
+import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
+import {diffractionParts,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
-import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,opticConnectionStyles,mountLinkPath,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} from './mounts.js';
+import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} from './mounts.js';
+import {studySvg} from './opticsview.js';
 import {mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 export function initMountEditor(api) {
@@ -74,6 +75,11 @@ export function initMountEditor(api) {
     return plan.a?connectMount(draft,plan.a,plan.b,newId()):draft;
   }
   function commit(data) {write(validateMount(data));refresh();}
+  function handleScale() {
+    const box=canvas.getBoundingClientRect();
+    const scale=Math.min(box.width/camera.w,box.height/camera.h)||1;
+    return Math.max(.25,Math.min(5,1/scale));
+  }
   function coords(event) {
     const r=canvas.getBoundingClientRect();
     const scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
@@ -99,7 +105,7 @@ export function initMountEditor(api) {
     else if(mode==='place') hint.textContent='Clique dans la grille pour poser '+mountSymbols.get(chosen).name.toLowerCase()+'.';
     else if(anchor) hint.textContent=electricMode()?'Clique sur une borne, un objet ou un fil. Un clic sur la grille fixe un coude.':'Clique sur le deuxième objet ou sur une borne compatible.';
     else if(mode==='link') hint.textContent='Clique sur un objet ou une borne'+(electricMode()?' ou sur un fil.':'.');
-    else hint.textContent='Glisse un composant pour le déplacer. Deux clics sur des bornes créent une liaison.';
+    else hint.textContent='Glisse le corps pour déplacer, ou tire un coin du cadre pour redimensionner.';
   }
   function refresh() {
     if(!opened) return;
@@ -125,12 +131,13 @@ export function initMountEditor(api) {
     const drawing=drag?.preview??staged??d;
     scene.replaceChildren(paintMount(cleanView()?d:drawing,{interactive:!cleanView(),
       selected:cleanView()?null:selection,from:anchor,rotationPoint:drag?.rotationPoint,
-      opticPorts:opticalTool()||mode==='link',mono:appearance.value==='print'}));
+      opticPorts:opticalTool()||mode==='link',transformHandles:mode==='select',
+      controlScale:handleScale(),mono:appearance.value==='print'}));
     if(!cleanView()) renderMountInteraction(drawing);
     if(opticalMode()) renderOpticalGrid();
     const selected=d.nodes.find(n=>n.id===selection);
     label.disabled=value.disabled=note.disabled=side.disabled=!selected;
-    byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||opticVectors[selected?.key]);
+    byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
     const link=d.links.find(l=>l.id===selection);
     byId('mountOpticConnection').disabled=!link||mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind!=='optical';
     for(const id of ['opticsStudyEdit','opticsStudyCsv','opticsStudyResult']) byId(id).disabled=!selected?.study;
@@ -183,7 +190,7 @@ export function initMountEditor(api) {
       const button=el('button','');button.type='button';
       button.setAttribute('data-mount-choice',key);
       button.setAttribute('aria-pressed',String(chosen===key));
-      button.setAttribute('title',s.name);
+      button.setAttribute('title',s.name+(catalogProvenance(key)?' · Photonics Component Library':''));
       button.draggable=!['opticImported','opticStudy'].includes(key);
       button.ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-orbital-symbol',key);};
       const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
@@ -288,6 +295,8 @@ export function initMountEditor(api) {
       for(const node of fresh.nodes) {node.x+=dx;node.y+=dy;}
       for(const link of fresh.links) if(link.bends) link.bends=link.bends.map(([x,y])=>[x+dx,y+dy]);
     }
+    const study=fresh.nodes.find(n=>n.study);
+    if(opticalMode()&&study) selection=study.id;
     commit({...d,nodes:[...d.nodes,...fresh.nodes],links:[...d.links,...fresh.links]});
     pick('select');fit();
   }
@@ -325,7 +334,7 @@ export function initMountEditor(api) {
   function populateProfile() {
     const profile=mountProfile(domain);
     for(const [key,section] of Object.entries(physicsSections)) byId(section.button).setAttribute('aria-pressed',String(key===subject));
-    for(const id of ['mountAxis','mountRay','mountOpticConstruction','mountOpticConnection','mountOpticDuplicate','mountOpticGrid','opticalTools','mountOpticalStatus']) {
+    for(const id of ['mountAxis','mountRay','mountDiffraction','mountOpticConstruction','mountOpticConnection','mountOpticDuplicate','mountOpticGrid','opticalTools','mountOpticalStatus']) {
       byId(id).hidden=!opticalMode();
     }
     gridFrame='';byId('mountOpticGridLines').replaceChildren();grid.style.display=showGrid?'':'none';
@@ -441,35 +450,80 @@ export function initMountEditor(api) {
   }
   function resultFor(node) {return evaluateStudy(resolveOpticalStudy(node.study,current().nodes));}
   function showResult(node) {
-    const result=resultFor(node),codes=opticalFormulaCodes(node.study.key);
+    const study=resolveOpticalStudy(node.study,current().nodes),result=evaluateStudy(study),codes=opticalFormulaCodes(study.key);
     const copyable=codes?'<details><summary>Formules à copier</summary>'+
       '<label>LaTeX<textarea rows="2" readonly>'+safeText(codes[0])+'</textarea></label>'+
       '<label>LibreOffice Math<textarea rows="2" readonly>'+safeText(codes[1])+'</textarea></label></details>':'';
-    modal(opticalStudies[node.study.key].title,
+    modal(opticalStudies[study.key].title,
       '<p><b>'+safeText(result.formula)+'</b></p><p>'+safeText(result.note)+'</p><dl class="optics-results">'+
       result.rows.map(([name,value])=>'<dt>'+safeText(name)+'</dt><dd>'+safeText(value)+'</dd>').join('')+
       '</dl><label>Calcul à copier<textarea rows="6" readonly>'+safeText([result.formula,result.note,...result.rows.map(row=>row.join(' = '))].join('\n'))+'</textarea></label>'+copyable,
       null);
+    if(result.lines?.length) {
+      const root=svg('svg',{viewBox:'0 0 360 236',width:'100%',role:'img','aria-label':'Figure calculée',class:'optical-result-preview'});
+      root.append(studySvg(svg,{...node,study,x:180,y:118},{p:(x,y)=>[x,y],st:1,angle:0,mono:appearance.value==='print'}));
+      byId('dialogBody').prepend(root);
+    }
+  }
+  function nearbyDiffractionParts(key,nodes) {
+    const parts=diffractionParts[key];
+    if(!parts) return {};
+    const apertures=nodes.filter(n=>Object.hasOwn(parts,n.key));
+    const aperture=apertures.find(n=>n.id===selection)??(apertures.length===1?apertures[0]:null);
+    if(!aperture) return {};
+    const near=keys=>nodes.filter(n=>keys.includes(n.key)).sort((a,b)=>
+      Math.hypot(a.x-aperture.x,a.y-aperture.y)-Math.hypot(b.x-aperture.x,b.y-aperture.y))[0];
+    const source=near(['laser','spectralLamp','pointLight','extendedLight']),screen=near(['screen','fringeScreen','ccd','detectorLight']);
+    return {aperture:aperture.id,...(source?{source:source.id}:{}),...(screen?{screen:screen.id}:{})};
   }
   function editStudy(node=null,key=node?.study.key??opticsSelect.value) {
     if(!Object.hasOwn(opticalStudies,key)) return;
-    const model=opticalStudies[key],params=node?.study.params??studyDefaults(key);
-    const geometry=node?.study.refs;
+    const model=opticalStudies[key],d=current(),geometry=node?.study.refs;
+    const diffractionRefs=node?.study.diffractionRefs??(!node?nearbyDiffractionParts(key,d.nodes):{});
+    const linked=Object.keys(diffractionRefs).length>0;
+    const baseline=node?.study??{key,params:studyDefaults(key),...(linked?{diffractionRefs}:{})};
+    const params=geometry?baseline.params:resolveOpticalStudy(baseline,d.nodes).params;
     const inputs=model.fields.map(([name,label,,kind])=>
       '<label>'+safeText(label)+'<input name="'+name+'" '+(geometry?'readonly ':'')+
       (kind==='literal'?'':'inputmode="decimal" ')+'value="'+safeText(params[name])+'" required></label>').join('');
-    modal(model.title,(geometry?'<p>La construction suit les positions de la lentille et de l’objet AB. Modifie-les dans le montage.</p>':'')+inputs,
+    modal(model.title,(geometry?'<p>La construction suit les positions de la lentille et de l’objet AB. Modifie-les dans le montage.</p>':'')+
+      (linked?'<p>Les paramètres de la source et de l’ouverture sont liés au montage. La distance d’observation est réglée dans cette fiche.</p>':'')+inputs,
       fields=>{
         if(geometry) {showResult(node);return false;}
         const params=Object.fromEntries(model.fields.map(([name])=>[name,fields.get(name)]));
-        const study={key,params},d=current();evaluateStudy(study);
-        if(node) alterNode(()=>({study}));
-        else {
-          const base=makeNode('opticStudy',{x:camera.x+camera.w/2,y:camera.y+camera.h/2},d),newNode={...base,study,label:''};
-          selection=base.id;commit({...d,nodes:[...d.nodes,newNode]});
+        const study={key,params,...(linked?{diffractionRefs}:{})},state=current();evaluateStudy(study);
+        const nodes=state.nodes.map(n=>{
+          if(n.id===node?.id) return {...n,study};
+          const props=n.id===diffractionRefs.source?{wavelength:'lambda'}:
+            n.id===diffractionRefs.aperture?diffractionParts[key]?.[n.key]:null;
+          if(!props) return n;
+          const values={...n.optics};
+          for(const [field,param] of Object.entries(props)) values[field]=readNumber(params[param],param);
+          return {...n,optics:values};
+        });
+        if(!node) {
+          const bounds=mountBounds(state);
+          const position=state.nodes.length&&diffractionParts[key]?{x:bounds.x+bounds.w/2,y:bounds.y+bounds.h+146}:
+            {x:camera.x+camera.w/2,y:camera.y+camera.h/2};
+          const base=makeNode('opticStudy',position,state);
+          selection=base.id;nodes.push({...base,study,label:''});
         }
+        commit({...state,nodes});
+        if(!node&&diffractionParts[key]) fit();
       },geometry?'Voir les résultats':node?'Appliquer':'Insérer sur la grille');
   }
+  function chooseDiffraction() {
+    const d=current(),node=d.nodes.find(n=>n.id===selection);
+    if(opticalStudies[node?.study?.key]?.group==='Diffraction') {editStudy(node);return;}
+    const keys=Object.keys(diffractionParts);
+    const active=keys.find(key=>Object.hasOwn(diffractionParts[key],node?.key))??'slit';
+    modal('Figure de diffraction','<label>Ouverture et régime<select name="diffraction">'+keys.map(key=>
+      '<option value="'+key+'" '+(key===active?'selected':'')+'>'+safeText(opticalStudies[key].title)+'</option>').join('')+'</select></label>'+
+      '<p>La figure est insérée dans le dessin avec son profil et ses paramètres.</p>',fields=>{
+        editStudy(null,fields.get('diffraction'));return false;
+      },'Régler les paramètres');
+  }
+  byId('mountDiffraction').onclick=()=>safely(chooseDiffraction);
   function constructImage() {
     const d=current(),nodes=d.nodes,lenses=nodes.filter(n=>opticalProperties[n.key]?.includes('focal')&&n.key!=='parabolicMirror');
     const objects=nodes.filter(n=>n.key==='rayObject');
@@ -544,7 +598,7 @@ export function initMountEditor(api) {
   function editOptics() {
     const node=current().nodes.find(n=>n.id===selection);
     if(!node) return;
-    const fields=opticalProperties[node.key]??[],source=opticSources[node.key]??node.provenance;
+    const fields=opticalProperties[node.key]??[],source=(node.vector?null:catalogProvenance(node.key))??opticSources[node.key]??node.provenance;
     const raw=(entry,name)=>{
       const text=String(entry??'').trim();
       if(!text) return null;
@@ -559,8 +613,8 @@ export function initMountEditor(api) {
     const vectorForm=source?'<details><summary>Tracés vectoriels et provenance</summary><p>'+safeText(credit)+'</p>'+
       (source.page?'<p><a href="'+safeText(source.page)+'" target="_blank" rel="noopener noreferrer">Page de provenance</a></p>':'')+
       (source.licenseUrl?'<p><a href="'+safeText(source.licenseUrl)+'" target="_blank" rel="noopener noreferrer">Licence</a></p>':'')+
-      '<label>Polylignes dans le repère local<textarea name="vector" rows="5">'+safeText(JSON.stringify(node.vector??opticVectors[node.key]))+
-      '</textarea></label></details>':'';
+      (node.vector||!catalogProvenance(node.key)&&opticVectors[node.key]?'<label>Polylignes dans le repère local<textarea name="vector" rows="5">'+
+        safeText(JSON.stringify(node.vector??opticVectors[node.key]))+'</textarea></label>':'')+'</details>':'';
     modal(mountSymbols.get(node.key).name,fields.map(field=>input(field,opticalFields[field][0])).join('')+
       (focal?input('vergence','Vergence C (dioptries)'):'')+
       '<details><summary>Style graphique</summary><label>Couleur <input type="color" name="color" value="'+paint.color+'"></label>'+
@@ -699,6 +753,12 @@ export function initMountEditor(api) {
     const p=coords(e),d=staged??current(),port=e.target.closest('[data-mount-port]'),obj=e.target.closest('[data-mount-node]');
     const link=e.target.closest('[data-mount-link]'),bend=e.target.closest('[data-wire-bend]');
     if(opticalTool()) {finishOptical(d,opticalPoint(d,p,port,e));return;}
+    const resize=e.target.closest('[data-mount-resize]');
+    if(resize&&mode==='select') {
+      selection=resize.getAttribute('data-resize-node');
+      drag={id:e.pointerId,resizing:selection,corner:resize.getAttribute('data-mount-resize'),p,source:d,padding:6*handleScale()};
+      canvas.setPointerCapture(e.pointerId);return;
+    }
     const grip=e.target.closest('[data-mount-rotate]');
     if(grip&&['select','place'].includes(mode)) {
       if(mode==='place') pick('select');
@@ -736,7 +796,7 @@ export function initMountEditor(api) {
       }
       const node=makeNode(chosen,p,d);
       const next=place(d,node,!e.altKey);
-      selection=node.id;commit(next);ghost=null;refresh();return;
+      selection=node.id;commit(next);pick('select');return;
     }
     if(port) {portClick(port.getAttribute('data-mount-node'),Number(port.getAttribute('data-mount-port')));return;}
     if(mode==='link') {
@@ -776,7 +836,7 @@ export function initMountEditor(api) {
     selection=obj.getAttribute('data-mount-node');refresh();
     const node=current().nodes.find(n=>n.id===selection);
     if(node?.study) safely(()=>editStudy(node));
-    else if(opticalMode()&&(opticalProperties[node?.key]||opticVectors[node?.key])) safely(editOptics);
+    else if(opticalMode()&&(opticalProperties[node?.key]||catalogProvenance(node?.key)||opticVectors[node?.key])) safely(editOptics);
     else label.focus();
   };
   canvas.onpointermove=e=>safely(()=>{
@@ -786,6 +846,11 @@ export function initMountEditor(api) {
     if(drag?.pan) {
       const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
       camera.x=drag.pan.x-(e.clientX-drag.screen.x)/scale;camera.y=drag.pan.y-(e.clientY-drag.screen.y)/scale;refresh();return;
+    }
+    if(drag?.resizing&&drag.id===e.pointerId) {
+      const {resizing,corner,source,padding}=drag;
+      drag.preview=mountResize(source,resizing,corner,p.x-drag.p.x,p.y-drag.p.y,padding);
+      refresh();return;
     }
     if(drag?.rotating&&drag.id===e.pointerId) {
       const {rotating:n,startAngle,source,r}=drag;
@@ -818,7 +883,7 @@ export function initMountEditor(api) {
     if(drag?.id!==e.pointerId) return;
     const state=drag;drag=null;
     if(state.preview) {
-      if(state.wire||state.rotating) {commit(state.preview);return;}
+      if(state.wire||state.rotating||state.resizing) {commit(state.preview);return;}
       const {a,b}=state.plan;
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
     } else refresh();

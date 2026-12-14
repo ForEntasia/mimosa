@@ -1,5 +1,5 @@
 import {normalizeStudy,projectLensConstruction,traceOpticalRay} from './optics.js';
-import {cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
+import {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
 export const mountGrid=12;
 
 const line=(...points)=>({type:'line',points});
@@ -131,6 +131,13 @@ optical('doubleSlit','Fentes de Young',[line(0,-26,0,-10),line(0,-6,0,6),line(0,
 optical('grating','Réseau de diffraction',[line(0,-25,0,25),...[-20,-12,-4,4,12,20].map(y=>line(-5,y,5,y))],'N');
 optical('prism','Prisme',[polygon(-20,17,20,17,0,-22)]);
 optical('polarizer','Polariseur',[ellipse(0,0,17,23),line(-12,11,11,-11),line(-12,1,3,-14),line(-1,15,13,1)],'P');
+for(const [key,name,ports] of [
+  ['benchOptic','Table optique',[]],['opticMirrorMount','Monture de miroir',[]],
+  ['opticGoniometer','Goniomètre',axial('optical')],['opticSpectrometer','Spectromètre compact',axial('optical')],
+  ['opticAutocollimator','Autocollimateur',axial('optical')],['opticBeamProfile','Profileur de faisceau',axial('optical')],
+  ['opticMachZehnder','Interféromètre Mach–Zehnder',axial('optical')],['opticFizeau','Interféromètre de Fizeau',axial('optical')],
+  ['opticNeutralDensity','Filtre à densité neutre',axial('optical')],['opticReflectiveGrating','Réseau blazé',axial('optical')]
+]) optical(key,name,[],'',ports);
 for(const [key,name,shape] of [
   ['thickConverge','Lentille biconvexe',lensBody([-9,-13],[9,13])],
   ['thickDiverge','Lentille biconcave',polygon(-12,-27,-6,-12,-4,0,-6,12,-12,27,12,27,6,12,4,0,6,-12,12,-27)],
@@ -172,7 +179,7 @@ export const opticalProperties={
   mirror:['reflectivity'],concave:['radius','reflectivity'],convexMirror:['radius','reflectivity'],parabolicMirror:['focal','reflectivity'],
   laser:['wavelength','power','divergence','bandwidth'],pointLight:['wavelength','power','bandwidth'],extendedLight:['wavelength','diameter','bandwidth'],
   spectralLamp:['wavelength','bandwidth'],rayObject:['height'],slit:['width'],doubleSlit:['width','spacing'],grating:['density'],prism:['index','angle'],
-  opticImported:['index','diameter','thickness'],medium:['index'],plate:['index','thickness'],planeInterface:['n1','n2'],sphereInterface:['n1','n2','radius'],apertureRound:['width'],apertureRect:['width'],
+  opticImported:['index','diameter','thickness'],medium:['index'],plate:['index','thickness'],planeInterface:['n1','n2'],sphereInterface:['n1','n2','radius'],apertureRound:['width'],apertureRect:['width','apertureHeight'],opticReflectiveGrating:['density'],
   polarizer:['direction'],analyzer:['direction'],wavePlate:['direction','retardance'],beam:['reflectivity']
 };
 export const opticalFields={
@@ -181,6 +188,7 @@ export const opticalFields={
   wavelength:['Longueur d’onde (nm)',v=>v>0],
   width:['Largeur de fente (µm)',v=>v>0],
   spacing:['Séparation des fentes (µm)',v=>v>0],
+  apertureHeight:['Hauteur de l’ouverture (µm)',v=>v>0],
   density:['Densité (traits/mm)',v=>v>0],
   index:['Indice de réfraction',v=>v>0],
   n1:['Indice du premier milieu',v=>v>0],n2:['Indice du second milieu',v=>v>0],
@@ -302,8 +310,9 @@ export function validateMount(data) {
     assert(paint===undefined||opticalProperties[n.key]&&paint&&
       /^[#][0-9a-f]{6}$/i.test(paint.color)&&Number.isFinite(paint.opacity)&&paint.opacity>=.05&&paint.opacity<=1&&
       Number.isFinite(paint.scale)&&paint.scale>=.25&&paint.scale<=4&&Number.isFinite(paint.weight)&&paint.weight>=.4&&paint.weight<=5);
+    assert(n.scale==null||Number.isFinite(n.scale)&&n.scale>=.25&&n.scale<=4);
     const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
-      ...(n.angle?{angle:n.angle}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
+      ...(n.angle?{angle:n.angle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
       ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text})=>({x,y,side,text}))}:{}),...(n.portType?{portType:n.portType}:{})};
@@ -349,6 +358,7 @@ export function rotateCoordinates(x,y,degrees) {
   return [x*c-y*s,x*s+y*c];
 }
 export const mountAngle=node=>90*node.turn+(node.angle??0);
+export const mountSize=node=>(node.scale??1)*(node.paint?.scale??1);
 export function mountOrientation(degrees) {
   const full=((degrees%360)+360)%360,turn=Math.floor((full+1e-8)/90);
   return {turn:turn%4,angle:Math.max(0,full-turn*90)};
@@ -361,7 +371,7 @@ export function mountPort(n,index) {
     const focal=n.optics?.focal;
     if(typeof focal==='number') x=(index===5?-1:1)*focal;
     if(focal===undefined) x=0;
-  } else if(n.paint) {x*=n.paint.scale;y*=n.paint.scale;}
+  } else {x*=mountSize(n);y*=mountSize(n);}
   const kind=n.portType??nominal;
   const [a,b]=rotateCoordinates(x,y,mountAngle(n));
   const horizontal=direction==='horizontal'||(direction!=='vertical'&&Math.abs(x)>=Math.abs(y));
@@ -392,12 +402,13 @@ export function moveMountNode(data,id,changes) {
   if(!old) throw Error('Composant introuvable.');
   const next={...old,...changes};
   if(!next.angle) delete next.angle;
-  const group=rigidMembers(data,id),delta=mountAngle(next)-mountAngle(old);
+  const group=rigidMembers(data,id),delta=mountAngle(next)-mountAngle(old),ratio=mountSize(next)/mountSize(old);
   return {...data,nodes:data.nodes.map(n=>{
     if(n===old) return next;
     if(!group.has(n.id)) return n;
     const [x,y]=rotateCoordinates(n.x-old.x,n.y-old.y,delta);
-    const moved={...n,x:next.x+x,y:next.y+y,...mountOrientation(mountAngle(n)+delta)};
+    const moved={...n,x:next.x+x*ratio,y:next.y+y*ratio,...mountOrientation(mountAngle(n)+delta)};
+    if(ratio!==1) moved.scale=Math.max(.25,Math.min(4,(n.scale??1)*ratio));
     if(!moved.angle) delete moved.angle;
     return moved;
   })};
@@ -514,7 +525,8 @@ export function routeMount(a,b,obstacles=[]) {
 export function mountExtent(n) {
   const {glyph}=mountSymbols.get(n.key);
   if(['junction','corner'].includes(n.key)) return [4,4];
-  let w=n.key==='opticStudy'?180:16,h=n.key==='opticStudy'?118:10;
+  const art=catalogOptic(n.key);
+  let w=n.key==='opticStudy'?180:Math.max(16,(art?.size[0]??0)/2),h=n.key==='opticStudy'?118:Math.max(10,(art?.size[1]??0)/2);
   for(const stroke of n.vector??[]) for(const [x,y] of stroke) {w=Math.max(w,Math.abs(x));h=Math.max(h,Math.abs(y));}
   if(n.key==='rayObject'&&typeof n.optics?.height==='number') h=Math.abs(n.optics.height);
   for(const shape of glyph) {
@@ -523,9 +535,21 @@ export function mountExtent(n) {
     }
     else if(shape.type==='ellipse') {w=Math.max(w,Math.abs(shape.x)+shape.rx);h=Math.max(h,Math.abs(shape.y)+shape.ry);}
   }
-  w*=n.paint?.scale??1;h*=n.paint?.scale??1;
+  w*=mountSize(n);h*=mountSize(n);
   const [c,s]=rotateCoordinates(1,0,mountAngle(n));
   return [Math.abs(c)*w+Math.abs(s)*h,Math.abs(s)*w+Math.abs(c)*h];
+}
+export function mountResize(data,id,corner,dx,dy,padding=6) {
+  const node=data.nodes.find(n=>n.id===id);
+  if(!node) throw Error('Composant introuvable.');
+  const [w,h]=mountExtent(node),sx=corner.includes('e')?1:-1,sy=corner.includes('s')?1:-1;
+  const x=sx*w,y=sy*h,prev=node.scale??1;
+  const group=rigidMembers(data,id);
+  const sizes=data.nodes.filter(n=>group.has(n.id)).map(n=>n.scale??1);
+  const min=.25/Math.min(...sizes),max=4/Math.max(...sizes);
+  const a=2*sx*(w+padding),b=2*sy*(h+padding);
+  const ratio=Math.max(min,Math.min(max,1+(a*dx+b*dy)/(a*a+b*b)));
+  return moveMountNode(data,id,{x:node.x+x*(ratio-1),y:node.y+y*(ratio-1),scale:Math.max(.25,Math.min(4,prev*ratio))});
 }
 const superscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾'[i]]));
 const subscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎'[i]]));
@@ -757,7 +781,11 @@ export const mountTemplates=[
 ];
 export function instantiateMount(template,makeId,domain='physics') {
   const nodes=template.nodes.map(([key,x,y,turn,label,fields])=>({id:makeId(),key,x,y,turn,label,...fields}));
-  for(const node of nodes) if(node.study?.refs) node.study={...node.study,refs:node.study.refs.map(index=>nodes[index].id)};
+  for(const node of nodes) {
+    if(node.study?.refs) node.study={...node.study,refs:node.study.refs.map(index=>nodes[index].id)};
+    if(node.study?.diffractionRefs) node.study={...node.study,diffractionRefs:
+      Object.fromEntries(Object.entries(node.study.diffractionRefs).map(([role,index])=>[role,nodes[index].id]))};
+  }
   let drawing={...blankMount(domain),nodes};
   for(const [n,port,m,target,attach,bends] of template.links) {
     const a={id:nodes[n].id,port},b={id:nodes[m].id,port:target};

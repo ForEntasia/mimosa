@@ -1,0 +1,410 @@
+{
+  "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+  "files": {
+    "f-collimator": {
+      "path": "unified/flat_2d/svg/fiber/11_beam_delivery/f-collimator.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73a310105d8828c8311df66e74a656ad773523c7",
+      "size": 1411,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/73a310105d8828c8311df66e74a656ad773523c7"
+    },
+    "f-smf28-side": {
+      "path": "unified/flat_2d/svg/fiber/01_standard_fibers/f-smf28-side.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0b6594c4272d885ec707eeecb7c8897e6f4de23",
+      "size": 574,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/e0b6594c4272d885ec707eeecb7c8897e6f4de23"
+    },
+    "fs-adjustable-slit": {
+      "path": "unified/flat_2d/svg/freespace/30_sample_handling/fs-adjustable-slit.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10929cce4036acb2ff9c953da6aa05d33725b9ea",
+      "size": 1363,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/10929cce4036acb2ff9c953da6aa05d33725b9ea"
+    },
+    "fs-aspheric-lens": {
+      "path": "unified/flat_2d/svg/freespace/13_aspheric_specialty/fs-aspheric-lens.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fea65e5f3c697dc32166c3daf6dc248b5ad04865",
+      "size": 1124,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/fea65e5f3c697dc32166c3daf6dc248b5ad04865"
+    },
+    "fs-autocollimator": {
+      "path": "unified/flat_2d/svg/freespace/28_alignment/fs-autocollimator.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "89c58eaf3142175fd57fb49da0ccb0c604f7d5ae",
+      "size": 2002,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/89c58eaf3142175fd57fb49da0ccb0c604f7d5ae"
+    },
+    "fs-bcv-lens": {
+      "path": "unified/flat_2d/svg/freespace/13_singlet_lenses/fs-bcv-lens.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b49c2794b1c04a580d1c0ad9727b746115202a56",
+      "size": 1082,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/b49c2794b1c04a580d1c0ad9727b746115202a56"
+    },
+    "fs-bcx-lens": {
+      "path": "unified/flat_2d/svg/freespace/13_singlet_lenses/fs-bcx-lens.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14a8934965fb21f664eb5a59a82cee3038a3e08b",
+      "size": 1008,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/14a8934965fb21f664eb5a59a82cee3038a3e08b"
+    },
+    "fs-beam-dump": {
+      "path": "unified/flat_2d/svg/freespace/23_apertures_beam_control/fs-beam-dump.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4280a1443ad11ecdeb99c54edc263730745385a2",
+      "size": 997,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/4280a1443ad11ecdeb99c54edc263730745385a2"
+    },
+    "fs-beam-profiler": {
+      "path": "unified/flat_2d/svg/freespace/25_cameras/fs-beam-profiler.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bd3d0db7a8aa05ebee453cb722fa3d1a68321827",
+      "size": 1210,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/bd3d0db7a8aa05ebee453cb722fa3d1a68321827"
+    },
+    "fs-blazed-grating": {
+      "path": "unified/flat_2d/svg/freespace/19_gratings/fs-blazed-grating.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33592d7a24dbcd799ac516e9c9ad69929efda50f",
+      "size": 2420,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/33592d7a24dbcd799ac516e9c9ad69929efda50f"
+    },
+    "fs-breadboard-small": {
+      "path": "unified/flat_2d/svg/freespace/27_structural/fs-breadboard-small.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de633366693df37c033de3e87b932d9f9447397d",
+      "size": 3601,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/de633366693df37c033de3e87b932d9f9447397d"
+    },
+    "fs-bs-cube": {
+      "path": "unified/flat_2d/svg/freespace/15_nonpolarizing/fs-bs-cube.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f46aebd763995546f39b71d7eb74236fcda66308",
+      "size": 1820,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/f46aebd763995546f39b71d7eb74236fcda66308"
+    },
+    "fs-ccd-camera": {
+      "path": "unified/flat_2d/svg/freespace/25_cameras/fs-ccd-camera.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fa507c1287be6aa26e8ee1960e0800bfb8878f8",
+      "size": 3221,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/8fa507c1287be6aa26e8ee1960e0800bfb8878f8"
+    },
+    "fs-compact-spectrometer": {
+      "path": "unified/flat_2d/svg/freespace/30_instruments/fs-compact-spectrometer.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60d4989449754d764a5469f0209503e21769f26e",
+      "size": 1248,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/60d4989449754d764a5469f0209503e21769f26e"
+    },
+    "fs-concave-mirror": {
+      "path": "unified/flat_2d/svg/freespace/14_curved_mirrors/fs-concave-mirror.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85ac0059abf3150cb68b20ee85f0541997110ab8",
+      "size": 2144,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/85ac0059abf3150cb68b20ee85f0541997110ab8"
+    },
+    "fs-convex-mirror": {
+      "path": "unified/flat_2d/svg/freespace/14_curved_mirrors/fs-convex-mirror.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b65ba69c8d99fc88e3b49b6a7aa201315396a3a",
+      "size": 1946,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/9b65ba69c8d99fc88e3b49b6a7aa201315396a3a"
+    },
+    "fs-cylindrical-pcx": {
+      "path": "unified/flat_2d/svg/freespace/13_cylindrical/fs-cylindrical-pcx.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cde746e858f9135eb7b832a9269ca0fa64151ac6",
+      "size": 1263,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/cde746e858f9135eb7b832a9269ca0fa64151ac6"
+    },
+    "fs-equilateral-prism": {
+      "path": "unified/flat_2d/svg/freespace/16_dispersive_prisms/fs-equilateral-prism.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa238b8048b0a5a0c2b2ce121e32656c993f6676",
+      "size": 1349,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/fa238b8048b0a5a0c2b2ce121e32656c993f6676"
+    },
+    "fs-fizeau-interferometer": {
+      "path": "unified/flat_2d/svg/freespace/29_configurations/fs-fizeau-interferometer.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c4a0a0f037730d44a17dc6641123caf6650d298",
+      "size": 1832,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/6c4a0a0f037730d44a17dc6641123caf6650d298"
+    },
+    "fs-flat-mirror": {
+      "path": "unified/flat_2d/svg/freespace/14_flat_mirrors/fs-flat-mirror.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "174d8924c14d91a489458ec08cb31428376a090f",
+      "size": 1828,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/174d8924c14d91a489458ec08cb31428376a090f"
+    },
+    "fs-goniometer": {
+      "path": "unified/flat_2d/svg/freespace/27_stages/fs-goniometer.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6b6013df58c2776437bc9f8c63b128c21cd1b50",
+      "size": 1411,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/b6b6013df58c2776437bc9f8c63b128c21cd1b50"
+    },
+    "fs-hene-laser": {
+      "path": "unified/flat_2d/svg/freespace/26_gas_lasers/fs-hene-laser.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38ba786666708815d3786f93043bd0fb93a66217",
+      "size": 1423,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/38ba786666708815d3786f93043bd0fb93a66217"
+    },
+    "fs-ir-card": {
+      "path": "unified/flat_2d/svg/freespace/28_alignment/fs-ir-card.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9163c8d25c36a0b46df9d91cf6e9814f9e31b0ff",
+      "size": 1076,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/9163c8d25c36a0b46df9d91cf6e9814f9e31b0ff"
+    },
+    "fs-iris": {
+      "path": "unified/flat_2d/svg/freespace/23_apertures_beam_control/fs-iris.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "685f6f624bd8637aa166daa0eced8d0b2fa1a1f7",
+      "size": 1836,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/685f6f624bd8637aa166daa0eced8d0b2fa1a1f7"
+    },
+    "fs-keplerian-expander": {
+      "path": "unified/flat_2d/svg/freespace/28_expanders/fs-keplerian-expander.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c883f2109bce1d9ef4b0d0b19fdbf463b66eee38",
+      "size": 2110,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/c883f2109bce1d9ef4b0d0b19fdbf463b66eee38"
+    },
+    "fs-laser-line-filter": {
+      "path": "unified/flat_2d/svg/freespace/18_interference_filters/fs-laser-line-filter.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a0ef54160561763626fe3650843456777788b4e",
+      "size": 1096,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/4a0ef54160561763626fe3650843456777788b4e"
+    },
+    "fs-mach-zehnder": {
+      "path": "unified/flat_2d/svg/freespace/29_configurations/fs-mach-zehnder.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e5916013a3a14d639b62be722464fa3777e768f",
+      "size": 3195,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/5e5916013a3a14d639b62be722464fa3777e768f"
+    },
+    "fs-meniscus-lens": {
+      "path": "unified/flat_2d/svg/freespace/13_singlet_lenses/fs-meniscus-lens.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f9216da72e3c3b4c601e3d03b089283620f574f1",
+      "size": 998,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/f9216da72e3c3b4c601e3d03b089283620f574f1"
+    },
+    "fs-mercury-lamp": {
+      "path": "unified/flat_2d/svg/freespace/30_spectroscopy_sources/fs-mercury-lamp.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8a35abb3fb698d0dbf1af0a24a47e98ab220cbac",
+      "size": 1149,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/8a35abb3fb698d0dbf1af0a24a47e98ab220cbac"
+    },
+    "fs-michelson-interferometer": {
+      "path": "unified/flat_2d/svg/freespace/29_configurations/fs-michelson-interferometer.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f29880ac8ed78246313745046f84eeda6cc53e78",
+      "size": 3540,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/f29880ac8ed78246313745046f84eeda6cc53e78"
+    },
+    "fs-microscope-objective": {
+      "path": "unified/flat_2d/svg/freespace/13_objectives_imaging/fs-microscope-objective.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4437d391309fed5e7df5ca9b879b2573c37f9528",
+      "size": 1505,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/4437d391309fed5e7df5ca9b879b2573c37f9528"
+    },
+    "fs-mirror-mount": {
+      "path": "unified/flat_2d/svg/freespace/27_mounts/fs-mirror-mount.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "521fcba7a5bd492f8a730b68c0bb802e9e5ad7b6",
+      "size": 1072,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/521fcba7a5bd492f8a730b68c0bb802e9e5ad7b6"
+    },
+    "fs-nd-filter": {
+      "path": "unified/flat_2d/svg/freespace/18_nd_filters/fs-nd-filter.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21ce3a7e6c45ee0281e3ab32d4c79bc38751016e",
+      "size": 1146,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/21ce3a7e6c45ee0281e3ab32d4c79bc38751016e"
+    },
+    "fs-oap-mirror": {
+      "path": "unified/flat_2d/svg/freespace/14_curved_mirrors/fs-oap-mirror.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2f2b3238495cdcd3bdd55890bd31f2b82ccdaeb5",
+      "size": 2209,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/2f2b3238495cdcd3bdd55890bd31f2b82ccdaeb5"
+    },
+    "fs-optical-window": {
+      "path": "unified/flat_2d/svg/freespace/24_windows/fs-optical-window.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "196a19786d10a2635672271c07a1fa2876201568",
+      "size": 1351,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/196a19786d10a2635672271c07a1fa2876201568"
+    },
+    "fs-pcv-lens": {
+      "path": "unified/flat_2d/svg/freespace/13_singlet_lenses/fs-pcv-lens.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db82625f13de2c32633fa88a049eb597a7bfa99a",
+      "size": 1013,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/db82625f13de2c32633fa88a049eb597a7bfa99a"
+    },
+    "fs-pcx-lens": {
+      "path": "unified/flat_2d/svg/freespace/13_singlet_lenses/fs-pcx-lens.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a57eb11b7f04faf26581d8cb1c9d53a1760d5ab",
+      "size": 1001,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/1a57eb11b7f04faf26581d8cb1c9d53a1760d5ab"
+    },
+    "fs-photodiode": {
+      "path": "unified/flat_2d/svg/freespace/25_photodiodes/fs-photodiode.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba997356170626246c51d7fd3df8084c4a85e418",
+      "size": 1220,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/ba997356170626246c51d7fd3df8084c4a85e418"
+    },
+    "fs-power-meter": {
+      "path": "unified/flat_2d/svg/freespace/25_power_energy/fs-power-meter.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "657b4678922f73e411415462be84b84aeb108d3e",
+      "size": 1084,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/657b4678922f73e411415462be84b84aeb108d3e"
+    },
+    "fs-qwp": {
+      "path": "unified/flat_2d/svg/freespace/17_waveplates/fs-qwp.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "428dc0e255ede7bd6962dd0c40b2b7a563eb12b6",
+      "size": 1256,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/428dc0e255ede7bd6962dd0c40b2b7a563eb12b6"
+    },
+    "fs-sheet-polarizer": {
+      "path": "unified/flat_2d/svg/freespace/17_polarizers/fs-sheet-polarizer.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e805a8ff3494efb5ae1114ffdec8345b06f0ef54",
+      "size": 1119,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/e805a8ff3494efb5ae1114ffdec8345b06f0ef54"
+    },
+    "fs-transmission-grating": {
+      "path": "unified/flat_2d/svg/freespace/19_gratings/fs-transmission-grating.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f1e7e7556edfb180e1e0775619703c5794ff0132",
+      "size": 1717,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/f1e7e7556edfb180e1e0775619703c5794ff0132"
+    },
+    "fs-wire-grid-polarizer": {
+      "path": "unified/flat_2d/svg/freespace/17_polarizers/fs-wire-grid-polarizer.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fed852a3a094e930a5c421967571dac15ea9db63",
+      "size": 2435,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/fed852a3a094e930a5c421967571dac15ea9db63"
+    },
+    "fs-wollaston-prism": {
+      "path": "unified/flat_2d/svg/freespace/16_polarizing_prisms/fs-wollaston-prism.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c19080310df4b69aeb650eb51fbcc10234f1362e",
+      "size": 1740,
+      "url": "https://api.github.com/repos/itgall/photonics-component-library/git/blobs/c19080310df4b69aeb650eb51fbcc10234f1362e"
+    }
+  },
+  "symbols": {
+    "converge": "fs-bcx-lens",
+    "diverge": "fs-bcv-lens",
+    "thickConverge": "fs-bcx-lens",
+    "thickDiverge": "fs-bcv-lens",
+    "planoConvex": "fs-pcx-lens",
+    "planoConcave": "fs-pcv-lens",
+    "meniscusPlus": "fs-meniscus-lens",
+    "meniscusMinus": "fs-meniscus-lens",
+    "cylinderLens": "fs-cylindrical-pcx",
+    "customLens": "fs-aspheric-lens",
+    "objective": "fs-microscope-objective",
+    "mirror": "fs-flat-mirror",
+    "concave": "fs-concave-mirror",
+    "convexMirror": "fs-convex-mirror",
+    "parabolicMirror": "fs-oap-mirror",
+    "beam": "fs-bs-cube",
+    "screen": "fs-ir-card",
+    "fringeScreen": "fs-ir-card",
+    "slit": "fs-adjustable-slit",
+    "grating": "fs-transmission-grating",
+    "prism": "fs-equilateral-prism",
+    "polarizer": "fs-sheet-polarizer",
+    "analyzer": "fs-wire-grid-polarizer",
+    "wavePlate": "fs-qwp",
+    "jonesPrism": "fs-wollaston-prism",
+    "iris": "fs-iris",
+    "apertureRound": "fs-iris",
+    "opaque": "fs-beam-dump",
+    "opticFilter": "fs-laser-line-filter",
+    "plate": "fs-optical-window",
+    "medium": "fs-optical-window",
+    "fiber": "f-smf28-side",
+    "laser": "fs-hene-laser",
+    "spectralLamp": "fs-mercury-lamp",
+    "collimator": "f-collimator",
+    "interferometer": "fs-michelson-interferometer",
+    "telescope": "fs-keplerian-expander",
+    "detectorLight": "fs-photodiode",
+    "beamPower": "fs-power-meter",
+    "ccd": "fs-ccd-camera",
+    "photodiode": "fs-photodiode",
+    "benchOptic": "fs-breadboard-small",
+    "opticGoniometer": "fs-goniometer",
+    "opticSpectrometer": "fs-compact-spectrometer",
+    "opticAutocollimator": "fs-autocollimator",
+    "opticBeamProfile": "fs-beam-profiler",
+    "opticMirrorMount": "fs-mirror-mount",
+    "opticMachZehnder": "fs-mach-zehnder",
+    "opticFizeau": "fs-fizeau-interferometer",
+    "opticNeutralDensity": "fs-nd-filter",
+    "opticReflectiveGrating": "fs-blazed-grating"
+  }
+}

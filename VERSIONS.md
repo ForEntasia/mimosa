@@ -33,3 +33,4 @@
 | [mimosa v29](https://github.com/ForEntasia/mimosa/tree/v29) | Orbital Studio 19.9.1 |
 | [mimosa v30](https://github.com/ForEntasia/mimosa/tree/v30) | Orbital Studio 19.9.2 |
 | [mimosa v31](https://github.com/ForEntasia/mimosa/tree/v31) | Orbital Studio 19.10 |
+| [mimosa v32](https://github.com/ForEntasia/mimosa/tree/v32) | Orbital Studio 19.10.1 |

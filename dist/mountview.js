@@ -1,9 +1,9 @@
-import {opticSources,opticVectors} from './opticassets.js';
+import {catalogOptic,catalogProvenance,opticSources,opticVectors} from './opticassets.js';
 import {projectLensConstruction,resolveOpticalStudy} from './optics.js';
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {schematicArt} from './mountart.js';
-import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,mountAngle,mountExtent,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -24,17 +24,18 @@ const styles={
 };
 
 export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false}={}) {
-  const spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
+  const size=mountSize(node),spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   if(node.note) g.append(vector('title',{},node.note));
   if(node.key==='opticStudy') {
-    g.append(studySvg(vector,node,{p,st,angle:mountAngle(node),mono,thumbnail:thumbnail||!node.study}));
+    g.append(studySvg(vector,node,{p,st:st*size,angle:mountAngle(node),mono,thumbnail:thumbnail||!node.study}));
     return g;
   }
   if(node.paint) g.setAttribute('opacity',node.paint.opacity);
-  const source=opticSources[node.key]??node.provenance;
+  const art=node.vector?null:catalogOptic(node.key);
+  const source=(art?catalogProvenance(node.key):opticSources[node.key])??node.provenance;
   if(source) g.append(vector('desc',{},[source.title,source.author,source.license,source.licenseUrl,source.page,source.changes].filter(Boolean).join(' — ')));
   const xy=(x,y)=>{
-    const [a,b]=rotateCoordinates(x*(node.paint?.scale??1),y*(node.paint?.scale??1),mountAngle(node));
+    const [a,b]=rotateCoordinates(x*size,y*size,mountAngle(node));
     return p(node.x+a,node.y+b);
   };
   let declared=schematicArt(node.key,spec);
@@ -51,7 +52,18 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
   const color=key=>!key?'none':mono?ink:key==='outline'?ink:theme[key]??ink;
   const tint=key=>!key?'none':mono?(key==='detail'||key==='accent'||key==='outline'?ink:key==='liquid'?'#ddd':'none'):theme[key]??'none';
   const base={stroke:ink,'stroke-width':1.65*st*(node.paint?.weight??1),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
-  for(const glyph of declared??spec.glyph) {
+  if(art) for(const part of art.parts) {
+    const d=part.path.map(([verb,...coords])=>{
+      const values=[];
+      for(let i=0;i<coords.length;i+=2) values.push(...xy(coords[i],coords[i+1]));
+      return [verb,...values].join(' ');
+    }).join(' ');
+    const fill=mono&&part.fill!=='none'?'#f3f3f3':part.fill;
+    const line=part.stroke==='none'?'none':mono?ink:node.paint?.color??part.stroke;
+    g.append(vector('path',{...base,d,fill,stroke:line,'stroke-width':part.width*st*(node.paint?.weight??1),
+      'fill-opacity':part.opacity}));
+  }
+  for(const glyph of art?[]:declared??spec.glyph) {
     if(mono&&glyph.color==='highlight'||mono&&!glyph.color&&glyph.commands&&tint(glyph.fill)==='none') continue;
     const isStyled=Object.hasOwn(glyph,'color');
     const fill=isStyled?tint(glyph.fill):spec.domain==='chemistry'&&glyph.type==='polygon'&&spec.family<3?tint('glass'):'none';
@@ -60,7 +72,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     if(glyph.commands) {
       const d=glyph.commands.map(([command,...coords])=>{
         const values=[];
-        for(let i=0;i<coords.length;i+=2) values.push(...(glyph.fixed?p(node.x+coords[i],node.y+coords[i+1]):xy(coords[i],coords[i+1])));
+        for(let i=0;i<coords.length;i+=2) values.push(...(glyph.fixed?p(node.x+coords[i]*size,node.y+coords[i+1]*size):xy(coords[i],coords[i+1])));
         return [command,...values].join(' ');
       }).join(' ');
       g.append(vector('path',{...attrs,d}));
@@ -74,11 +86,11 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
         const at=(x,y)=>xy(glyph.x+x*glyph.rx,glyph.y+y*glyph.ry).join(' '),k=.5522847498;
         const d=`M ${at(1,0)} C ${at(1,k)} ${at(k,1)} ${at(0,1)} C ${at(-k,1)} ${at(-1,k)} ${at(-1,0)} C ${at(-1,-k)} ${at(-k,-1)} ${at(0,-1)} C ${at(k,-1)} ${at(1,-k)} ${at(1,0)} Z`;
         g.append(vector('path',{...attrs,d}));
-      } else g.append(vector('ellipse',{...attrs,cx,cy,rx:(odd?glyph.ry:glyph.rx)*st*(node.paint?.scale??1),ry:(odd?glyph.rx:glyph.ry)*st*(node.paint?.scale??1)}));
+      } else g.append(vector('ellipse',{...attrs,cx,cy,rx:(odd?glyph.ry:glyph.rx)*st*size,ry:(odd?glyph.rx:glyph.ry)*st*size}));
     } else {
       const [x,y]=xy(glyph.x,glyph.y);
       g.append(vector('text',{x,y,fill:glyph.color?color(glyph.color):ink,'font-family':'Arial, sans-serif',
-        'font-size':glyph.size*st,'text-anchor':'middle','dominant-baseline':'central'},glyph.value));
+        'font-size':glyph.size*st*size,'text-anchor':'middle','dominant-baseline':'central'},glyph.value));
     }
   }
   const caption=mountLabelText(node);
@@ -231,7 +243,7 @@ function drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono) {
 
 export function paintMount(data,map={}) {
   const {p=(x,y)=>[x,y],st=1,ink='#26384d',mono=false,interactive=false,selected=null,from=null,rotationPoint=null}=map;
-  const root=vector('g'),ports=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
+  const root=vector('g'),ports=vector('g'),controls=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
   const traces=data.links.filter(link=>!link.rigid).map(link=>({
     link,start:mountPort(known.get(link.a.id),link.a.port),path:mountLinkPath(link,data,known)
   }));
@@ -304,9 +316,11 @@ export function paintMount(data,map={}) {
     grating:6,fringeScreen:12,polarizer:7,iris:6,objective:16,beam:15,mirror:3,concave:5};
   const faces=new Set();
   for(const link of data.links) for(const end of [link.a,link.b]) {
-    const n=known.get(end.id),face=opticalFace[n.key],point=mountPort(n,end.port);
+    const n=known.get(end.id),point=mountPort(n,end.port),art=catalogOptic(n.key);
+    const [dx,dy]=rotateCoordinates(point.dx,point.dy,-mountAngle(n));
+    const face=art?(Math.abs(dx)>.5?art.size[0]:art.size[1])*.5*mountSize(n):opticalFace[n.key];
     const key=end.id+':'+end.port;
-    if(face===undefined||point.kind!=='optical'||faces.has(key)) continue;
+    if(face===undefined||point.kind!=='optical'||faces.has(key)||Math.hypot(point.x-n.x,point.y-n.y)<face+.5||end.port>=2&&mountSymbols.get(n.key).ports.length===7) continue;
     faces.add(key);
     const [x1,y1]=p(point.x,point.y),[x2,y2]=p(n.x+face*point.dx,n.y+face*point.dy);
     root.append(vector('line',{x1,y1,x2,y2,stroke:mono?ink:mountColors.optical,'stroke-width':1.65*st,'stroke-linecap':'round'}));
@@ -323,17 +337,16 @@ export function paintMount(data,map={}) {
   const labels=mountLabels(data);
   for(const n of data.nodes) {
     let displayed=n;
-    if(n.study?.refs) {
+    if(n.study?.refs||n.study?.diffractionRefs) {
       try {displayed={...n,study:resolveOpticalStudy(n.study,data.nodes)};}
       catch(e) {displayed={...n,studyError:e.message};}
     }
     const g=mountSymbolSvg(displayed,{stroke:selected===n.id?'#076dd0':mono?ink:null,st,p,interactive,mono,labelPosition:labels.get(n.id)});
     if(interactive) {
       const [x,y]=p(n.x,n.y);
-      const extent=['junction','netLabel','corner'].includes(n.key)?7:22;
-      const hit=vector('rect',{x:x-extent*st,y:y-extent*.9*st,width:2*extent*st,height:1.8*extent*st,rx:5*st,
-        fill:selected===n.id?'#1672ca10':'transparent',stroke:selected===n.id?'#1672ca80':'none',
-        'stroke-width':st,'pointer-events':'all'});
+      const [w,h]=mountExtent(n),extentX=Math.max(7,w),extentY=Math.max(7,h);
+      const hit=vector('rect',{x:x-extentX*st,y:y-extentY*st,width:2*extentX*st,height:2*extentY*st,rx:4*st,
+        fill:'transparent',stroke:'none','pointer-events':'all',style:'cursor:move'});
       if(n.key!=='opticStudy') g.prepend(hit);
       else if(n.id===selected) g.querySelector('rect')?.setAttribute('stroke','#076dd0');
       for(const [i] of mountSymbols.get(n.key).ports.entries()) {
@@ -367,19 +380,30 @@ export function paintMount(data,map={}) {
       root.append(handle);
     });
   }
-  if(interactive&&selected&&known.has(selected)) {
-    const node=known.get(selected),[,height]=mountExtent(node);
-    const point=rotationPoint??{x:node.x,y:node.y-height-24};
-    const [x1,y1]=p(node.x,node.y),[x2,y2]=p(point.x,point.y);
-    root.append(vector('line',{x1,y1,x2,y2,stroke:'#076dd0','stroke-width':st,'stroke-dasharray':'3 3','pointer-events':'none'}));
-    const grip=vector('circle',{cx:x2,cy:y2,r:6*st,fill:'#fff',stroke:'#076dd0','stroke-width':1.5*st,
+  if(interactive&&selected&&known.has(selected)&&map.transformHandles!==false) {
+    const node=known.get(selected),[w,h]=mountExtent(node),size=map.controlScale??1,pad=6*size;
+    const [left,top]=p(node.x-w-pad,node.y-h-pad),[right,bottom]=p(node.x+w+pad,node.y+h+pad);
+    controls.append(vector('rect',{x:left,y:top,width:right-left,height:bottom-top,rx:2*size,fill:'none',
+      stroke:'#076dd0','stroke-width':size,'pointer-events':'none','data-mount-frame':node.id}));
+    for(const [corner,x,y,cursor] of [['nw',left,top,'nwse'],['ne',right,top,'nesw'],
+      ['sw',left,bottom,'nesw'],['se',right,bottom,'nwse']]) {
+      const grip=vector('rect',{x:x-4.5*size,y:y-4.5*size,width:9*size,height:9*size,rx:size,
+        fill:'#fff',stroke:'#076dd0','stroke-width':1.4*size,'data-mount-resize':corner,'data-resize-node':node.id,
+        style:'cursor:'+cursor+'-resize'});
+      grip.append(vector('title',{},'Tirer le coin pour redimensionner'));
+      controls.append(grip);
+    }
+    const point=rotationPoint??{x:node.x,y:node.y-h-24*size};
+    const [x1,y1]=p(node.x,node.y-h-pad),[x2,y2]=p(point.x,point.y);
+    controls.append(vector('line',{x1,y1,x2,y2,stroke:'#076dd0','stroke-width':size,'pointer-events':'none'}));
+    const grip=vector('circle',{cx:x2,cy:y2,r:6*size,fill:'#fff',stroke:'#076dd0','stroke-width':1.5*size,
       'data-mount-rotate':node.id,style:'cursor:grab'});
     grip.append(vector('title',{},'Glisser pour faire pivoter · Maj par pas de 15°'));
-    root.append(grip);
+    controls.append(grip);
   }
   drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
   drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono);
-  root.append(ports);
+  root.append(ports,controls);
   return root;
 }
 export function renderMountItem(item,options={}) {

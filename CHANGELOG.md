@@ -2,6 +2,179 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v32
+
+Ancienne version **Orbital Studio 19.10.1**. Évolution depuis **mimosa v31**.
+
+Instantané intermédiaire de l’atelier optique avec intégration du catalogue de symboles photoniques et son générateur.
+Instantané de travail conservé dans les sources locales.
+
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `data/optics/photonics/LICENSE`
+- `data/optics/photonics/f-collimator.svg`
+- `data/optics/photonics/f-smf28-side.svg`
+- `data/optics/photonics/fs-adjustable-slit.svg`
+- `data/optics/photonics/fs-aspheric-lens.svg`
+- `data/optics/photonics/fs-autocollimator.svg`
+- `data/optics/photonics/fs-bcv-lens.svg`
+- `data/optics/photonics/fs-bcx-lens.svg`
+- `data/optics/photonics/fs-beam-dump.svg`
+- `data/optics/photonics/fs-beam-profiler.svg`
+- `data/optics/photonics/fs-blazed-grating.svg`
+- `data/optics/photonics/fs-breadboard-small.svg`
+- `data/optics/photonics/fs-bs-cube.svg`
+- `data/optics/photonics/fs-ccd-camera.svg`
+- `data/optics/photonics/fs-compact-spectrometer.svg`
+- `data/optics/photonics/fs-concave-mirror.svg`
+- `data/optics/photonics/fs-convex-mirror.svg`
+- `data/optics/photonics/fs-cylindrical-pcx.svg`
+- `data/optics/photonics/fs-equilateral-prism.svg`
+- `data/optics/photonics/fs-fizeau-interferometer.svg`
+- `data/optics/photonics/fs-flat-mirror.svg`
+- `data/optics/photonics/fs-goniometer.svg`
+- `data/optics/photonics/fs-hene-laser.svg`
+- `data/optics/photonics/fs-ir-card.svg`
+- `data/optics/photonics/fs-iris.svg`
+- `data/optics/photonics/fs-keplerian-expander.svg`
+- `data/optics/photonics/fs-laser-line-filter.svg`
+- `data/optics/photonics/fs-mach-zehnder.svg`
+- `data/optics/photonics/fs-meniscus-lens.svg`
+- `data/optics/photonics/fs-mercury-lamp.svg`
+- `data/optics/photonics/fs-michelson-interferometer.svg`
+- `data/optics/photonics/fs-microscope-objective.svg`
+- `data/optics/photonics/fs-mirror-mount.svg`
+- `data/optics/photonics/fs-nd-filter.svg`
+- `data/optics/photonics/fs-oap-mirror.svg`
+- `data/optics/photonics/fs-optical-window.svg`
+- `data/optics/photonics/fs-pcv-lens.svg`
+- `data/optics/photonics/fs-pcx-lens.svg`
+- `data/optics/photonics/fs-photodiode.svg`
+- `data/optics/photonics/fs-power-meter.svg`
+- `data/optics/photonics/fs-qwp.svg`
+- `data/optics/photonics/fs-sheet-polarizer.svg`
+- `data/optics/photonics/fs-transmission-grating.svg`
+- `data/optics/photonics/fs-wire-grid-polarizer.svg`
+- `data/optics/photonics/fs-wollaston-prism.svg`
+- `data/optics/photonics/index.json`
+- `dist/opticcatalog.js`
+- `scripts/optical_catalog.py`
+
+**Modifiés**
+
+- `dist/app.js`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/opticassets.js`
+- `dist/optics.js`
+- `dist/opticsview.js`
+- `dist/style.css`
+- `scripts/offline.py`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+- `test/optics.test.js`
+
+**Retirés**
+
+- `exports-electricite/electricite-01.svg`
+- `exports-electricite/electricite-02.svg`
+- `exports-electricite/electricite-03.svg`
+- `exports-electricite/electricite-04.svg`
+- `exports-electricite/electricite-05.svg`
+- `exports-electricite/electricite-06.svg`
+- `exports-electricite/electricite-07.svg`
+- `exports-electricite/electricite-08.svg`
+- `exports-electricite/electricite-09.svg`
+- `exports-electricite/electricite-10.svg`
+- `exports-electricite/electricite-11.svg`
+- `exports-electricite/electricite-12.svg`
+- `exports-electricite/electricite-13.svg`
+- `exports-electricite/electricite-14.svg`
+- `exports-electricite/electricite-15.svg`
+- `exports-electricite/electricite-16.svg`
+- `exports-electricite/electricite-17.svg`
+- `exports-electricite/electricite-18.svg`
+- `exports-electricite/electricite-19.svg`
+- `exports-electricite/electricite-20.svg`
+- `exports-electricite/electricite-21.svg`
+- `exports-electricite/electricite-22.svg`
+- `exports-electricite/electricite-23.svg`
+- `exports-electricite/electricite-24.svg`
+- `exports-electricite/electricite-25.svg`
+- `exports-electricite/electricite-26.svg`
+- `exports-electricite/electricite-27.svg`
+- `exports-electricite/electricite-28.svg`
+- `exports-electricite/electricite-29.svg`
+- `exports-electricite/electricite-30.svg`
+- `exports-electricite/electricite-31.svg`
+- `exports-electricite/electricite-32.svg`
+- `exports-electricite/electricite-33.svg`
+- `exports-electricite/electricite-34.svg`
+- `exports-electricite/electricite-35.svg`
+- `exports-electricite/electricite-36.svg`
+- `exports-electricite/electricite-37.svg`
+- `exports-electricite/electricite-38.svg`
+- `exports-electricite/electricite-39.svg`
+- `exports-electricite/electricite-40.svg`
+- `exports-electricite/electricite-41.svg`
+- `exports-electricite/electricite-42.svg`
+- `exports-electricite/electricite-43.svg`
+- `exports-electricite/electricite-44.svg`
+- `exports-electricite/electricite-45.svg`
+- `exports-electricite/electricite-46.svg`
+- `exports-electricite/electricite-47.svg`
+- `exports-electricite/electricite-48.svg`
+- `exports-electricite/electricite-49.svg`
+- `exports-electricite/electricite-50.svg`
+- `exports-electricite/electricite-51.svg`
+- `exports-electricite/electricite-52.svg`
+- `exports-electricite/electricite-53.svg`
+- `exports-electricite/electricite-54.svg`
+- `exports-electricite/electricite-55.svg`
+- `exports-electricite/electricite-56.svg`
+- `exports-electricite/electricite-57.svg`
+- `exports-electricite/electricite-58.svg`
+- `exports-electricite/electricite-59.svg`
+- `exports-electricite/electricite-60.svg`
+- `exports-electricite/electricite-61.svg`
+- `exports-electricite/electricite-62.svg`
+- `exports-electricite/electricite-63.svg`
+- `exports-electricite/electricite-64.svg`
+- `exports-electricite/electricite-65.svg`
+- `exports-electricite/electricite-66.svg`
+- `exports-electricite/electricite-67.svg`
+- `exports-electricite/electricite-68.svg`
+- `exports-electricite/electricite-69.svg`
+- `exports-electricite/electricite-70.svg`
+- `exports-electricite/electricite-71.svg`
+- `exports-electricite/electricite-72.svg`
+- `exports-electricite/electricite-73.svg`
+- `exports-electricite/electricite-74.svg`
+- `exports-electricite/electricite-75.svg`
+- `exports-electricite/electricite-76.svg`
+- `exports-electricite/electricite-77.svg`
+- `exports-electricite/electricite-78.svg`
+- `exports-electricite/electricite-79.svg`
+- `exports-electricite/electricite-80.svg`
+- `exports-electricite/electricite-81.svg`
+- `exports-electricite/electricite-82.svg`
+- `exports-electricite/electricite-83.svg`
+- `exports-electricite/electricite-84.svg`
+- `exports-electricite/electricite-85.svg`
+- `exports-electricite/electricite-86.svg`
+- `exports-electricite/electricite-87.svg`
+- `exports-electricite/index.json`
+
+[Comparer les sources v31 et v32](https://github.com/ForEntasia/mimosa/compare/v31...v32)
+
+</details>
+
 ## mimosa v31
 
 Ancienne version **Orbital Studio 19.10**. Évolution depuis **mimosa v30**.

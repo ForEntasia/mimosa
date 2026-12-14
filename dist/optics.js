@@ -37,12 +37,14 @@ export const opticalStudies={
   path:study('Interférences','Deux chemins optiques personnalisés',[literal('one','Trajet 1 : n × L en mm, termes séparés par des ;','1*30;1.5*1;1*20'),literal('two','Trajet 2, mêmes unités','1*51'),lambda,field('phase','Déphasage supplémentaire du trajet 2 (°)',0)]),
   slab:study('Interférences','Lame transparente à incidence normale',[positive('n','Indice de la lame',1.5),positive('n0','Indice du milieu remplacé',1),positive('e','Épaisseur (mm)',1),positive('passes','Nombre de traversées',1),lambda]),
   michelson:study('Interférences','Michelson, lame ou coin d’air',[field('e','Écart algébrique des miroirs (mm)',1),theta,lambda,field('tilt','Angle du coin (mrad)',0),field('x','Position projetée sur le miroir (mm)',0)]),
+  fizeau:study('Interférences','Fizeau : franges d’un coin d’air',[lambda,field('e','Épaisseur au centre (µm)',2),field('alpha','Angle du coin (mrad)',0.8),field('phase','Déphasage de réflexion (°)',180)]),
   lloyd:study('Interférences','Miroir de Lloyd',[lambda,distance,positive('h','Hauteur de la source (mm)',0.5),field('x','Hauteur du point d’observation (mm)',1)]),
   airy:study('Interférences','Fabry-Pérot, transmission d’Airy',[lambda,positive('e','Épaisseur (mm)',1),positive('n','Indice intracavité',1),nonnegative('R','Réflectivité en intensité (0 ≤ R < 1)',0.6),theta]),
   fresnel:study('Interférences','Diagramme de Fresnel et somme de phaseurs',[literal('phasors','Paires amplitude:phase (°), séparées par ;','1:0;1:180')]),
   twoWaves:study('Interférences','Éclairement de deux ondes',[nonnegative('I1','Éclairement I₁',1),nonnegative('I2','Éclairement I₂',1),field('phase','Déphasage (°)',90),nonnegative('gamma','Module du degré de cohérence (0 à 1)',1)]),
   slit:study('Diffraction','Fente en diffraction de Fraunhofer',[positive('lambda','Longueur d’onde dans le vide (nm)',500),positive('a','Largeur a (µm)',100),distance]),
-  rectangle:study('Diffraction','Ouverture rectangulaire (coupe transverse)',[lambda,positive('a','Largeur (µm)',100),positive('b','Hauteur (µm)',80),distance,field('y','Coupe suivant y (mm)',0)]),
+  doubleSlit:study('Diffraction','Deux fentes avec enveloppe de diffraction',[lambda,positive('a','Largeur d’une fente (µm)',80),positive('spacing','Séparation des centres (µm)',300),distance]),
+  rectangle:study('Diffraction','Ouverture rectangulaire',[lambda,positive('a','Largeur (µm)',100),positive('b','Hauteur (µm)',80),distance,field('y','Coupe suivant y (mm)',0)]),
   circle:study('Diffraction','Ouverture circulaire, tache d’Airy',[lambda,positive('a','Diamètre (µm)',100),distance]),
   near:study('Diffraction','Diffraction de Fresnel par une fente',[lambda,positive('a','Largeur (µm)',100),distance]),
   grating:study('Diffraction','Réseau et ordres de diffraction',[lambda,positive('density','Densité (traits/mm)',600),field('i','Incidence algébrique (°)',0),positive('N','Nombre de traits éclairés',8)]),
@@ -66,7 +68,14 @@ export function normalizeStudy(value) {
     }
     params[name]=raw;
   }
-  return {key:value.key,params,...(Array.isArray(value.refs)&&value.refs.length===2&&value.refs.every(id=>typeof id==='string'&&/^[\w-]{1,96}$/.test(id))?{refs:[...value.refs]}:{})};
+  const goodId=id=>typeof id==='string'&&/^[\w-]{1,96}$/.test(id);
+  const lensRefs=value.key==='lens'&&Array.isArray(value.refs)&&value.refs.length===2&&value.refs.every(goodId)?[...value.refs]:null;
+  const diffractionRefs={};
+  if(opticalStudies[value.key].group==='Diffraction') for(const key of ['source','aperture','screen']) {
+    if(goodId(value.diffractionRefs?.[key])) diffractionRefs[key]=value.diffractionRefs[key];
+  }
+  return {key:value.key,params,...(lensRefs?{refs:lensRefs}:{}),...(Object.keys(diffractionRefs).length?{diffractionRefs}:{})};
+
 }
 export function lensImage(f,p) {
   if(!Number.isFinite(f)||!Number.isFinite(p)||!f||!p) throw Error('La focale et la position de l’objet doivent être non nulles.');
@@ -291,6 +300,17 @@ function evaluateInterference(key,p) {
       'Air, allers-retours inclus. Expression exacte en lame d’air plane. Terme local du coin valable pour un petit angle et en image des miroirs.',
       {lines:[curve('Éclairement',samples(v=>Math.cos(Math.PI*d(e+v)/L)**2,-range,range))],x:'Chariotage relatif (mm)',y:'I/Imax'});
   }
+  if(key==='fizeau') {
+    if(Math.abs(p.alpha)>100) throw Error('Le modèle local s’applique aux faibles angles du coin.');
+    const slope=Math.tan(p.alpha*.001),thickness=p.e*.001,period=slope?L/(2*Math.abs(slope)):Infinity;
+    if(thickness<0) throw Error('L’épaisseur du coin à x = 0 doit être positive ou nulle.');
+    const range=Math.min(50,period*4),edge=slope?-thickness/slope:0;
+    const a=slope>0?Math.max(-range,edge):-range,b=slope<0?Math.min(range,edge):range;
+    const intensity=x=>(1+Math.cos(tau*2*(thickness+x*slope)/L+radians(p.phase)))/2;
+    return pack([['Variation de marche par mm',length(2*slope*1000,'µm/mm')],['Interfrange projeté',period===Infinity?'franges uniformes':length(period,'mm')]],
+      'δ = 2(e + x tan α) ; i = λ / (2 |tan α|)','Coin d’air en réflexion, incidence normale. Les franges sont calculées uniquement dans la partie où l’épaisseur est positive.',
+      {lines:[curve('Interférences',samples(intensity,a,b))],x:'Position dans le coin (mm)',y:'I/Imax',unitIntensity:true});
+  }
   if(key==='lloyd') {
     const D=p.D*1000;
     const delta=4*p.x*p.h/(Math.hypot(D,p.x+p.h)+Math.hypot(D,p.x-p.h));
@@ -330,50 +350,86 @@ function besselJ1(x) {
   for(let k=1;k<35;k++) {term*=-x*x/(4*k*(k+1));sum+=term;}
   return sum;
 }
+function diffractionScreen(sample,lambda,{square=false}={}) {
+  const width=73,height=square?73:35;
+  const pixels=Array.from({length:height},(_,y)=>Array.from({length:width},(_,x)=>{
+    const value=sample((x-(width-1)/2)/((width-1)/2),(y-(height-1)/2)/((height-1)/2));
+    return Math.max(0,Math.min(1,value));
+  }));
+  return {pixels,lambda,square};
+}
+
 function evaluateDiffraction(key,p) {
   const L=p.lambda*1e-9;
   if(key==='grating') {
-    const d=1e-3/p.density,sinI=Math.sin(radians(p.i));
+    const d=1e-3/p.density,sinI=Math.sin(radians(p.i)),ratio=L/d;
     if(!Number.isInteger(p.N)||p.N>200||Math.abs(p.i)>=90) throw Error('Utilise 1 à 200 traits, avec une incidence strictement entre −90° et 90°.');
     const orders=[];
     for(let m=-8;m<=8;m++) {
-      const s=sinI+m*L/d;
-      if(Math.abs(s)<=1) orders.push(['Ordre '+m,length(degrees(Math.asin(s)),'°')]);
+      const t=sinI+m*ratio;
+      if(Math.abs(t)<=1) orders.push({m,t,angle:degrees(Math.asin(t))});
     }
     const intensity=a=>{
-      const u=Math.PI*d/L*(Math.sin(radians(a))-sinI);
+      const u=Math.PI/ratio*(Math.sin(radians(a))-sinI);
       return Math.abs(Math.sin(u))<1e-9?1:(Math.sin(p.N*u)/(p.N*Math.sin(u)))**2;
     };
-    return pack([['Pas du réseau',length(d*1e6,'µm')],...orders],
-      'd(sin θₘ − sin i)=mλ ; pouvoir de résolution idéal |m|N','Réseau par transmission, angles signés depuis la normale. Ordres jusqu’à ±8. Courbe normalisée échantillonnée.',
-      {lines:[curve('Réseau',samples(intensity,-85,85,1201))],x:'Angle (°)',y:'I/Imax'});
+    const exact=orders.flatMap(({t})=>Array.from({length:17},(_,j)=>t+(j-8)*ratio/(4*p.N)))
+      .filter(s=>Math.abs(s)<=1).map(s=>degrees(Math.asin(s)));
+    const points=[...samples(intensity,-90,90,1201),...exact.map(a=>[a,intensity(a)])].sort((a,b)=>a[0]-b[0]);
+    const idealMaxima=orders.map(({angle})=>[angle,1]);
+    return pack([['Pas du réseau',length(d*1e6,'µm')],...orders.map(({m,angle})=>['Ordre '+m,length(angle,'°')])],
+      'd(sin θₘ − sin i)=mλ ; pouvoir de résolution idéal |m|N','Réseau en transmission, angles signés depuis la normale. Les ordres jusqu’à ±8 sont repérés à leur position exacte.',
+      {lines:[curve('Profil',points),{...curve('Maxima',idealMaxima),markers:true}],x:'Angle (°)',y:'I/Imax',unitIntensity:true});
   }
   const a=p.a*1e-6,first=L*p.D/a,ratio=L/a;
   if(key==='near') {
     const F=a*a/(L*p.D);
-    if(F>60) throw Error('Le nombre de Fresnel dépasse la limite du quadrateur fixe de cette étude.');
-    const intensity=x=>{
+    if(F>240) throw Error('Le nombre de Fresnel dépasse la limite de calcul du modèle. Réduis la largeur ou augmente la distance.');
+    const subdivisions=Math.max(160,Math.ceil(10*F));
+    const intensity=u=>{
       let re=0,im=0;
-      for(let j=0;j<320;j++) {
-        const u=(j+.5)/320-.5,phase=Math.PI*(F*u*u-2*x/first*u);
+      for(let j=0;j<subdivisions;j++) {
+        const v=(j+.5)/subdivisions-.5,phase=Math.PI*(F*v*v-2*u*v);
         re+=Math.cos(phase);im+=Math.sin(phase);
       }
-      return (re*re+im*im)/(320*320);
+      return (re*re+im*im)/(subdivisions*subdivisions);
     };
-    return pack([['Nombre de Fresnel (largeur entière)',fmt(F)]],'U ∝ ∫ exp[iπ(x−u)²/(λD)] du','Intégrale scalaire paraxiale sur une fente uniformément éclairée, normalisée par l’amplitude géométrique de l’ouverture.',
-      {lines:[curve('Diffraction',samples(x=>intensity(x*.001),-5*first*1000,5*first*1000))],x:'Position écran (mm)',y:'Intensité relative'});
+    const range=Math.max(5,F*.65),samplesOnScreen=samples(intensity,-range,range,481);
+    const peak=Math.max(...samplesOnScreen.map(([,value])=>value));
+    const profile=u=>{
+      const position=(u+range)/(2*range)*(samplesOnScreen.length-1);
+      const left=Math.max(0,Math.min(samplesOnScreen.length-1,Math.floor(position)));
+      const right=Math.min(samplesOnScreen.length-1,left+1);
+      return (samplesOnScreen[left][1]+(samplesOnScreen[right][1]-samplesOnScreen[left][1])*(position-left))/peak;
+    };
+    return pack([['Nombre de Fresnel (largeur entière)',fmt(F)]],'U ∝ ∫ exp[iπ(x−u)²/(λD)] du','Intégrale scalaire paraxiale sur une fente infinie en hauteur. Éclairement normalisé par le maximum dans la fenêtre.',
+      {lines:[curve('Éclairement',samplesOnScreen.map(([u,I])=>[u*first*1000,I/peak]))],
+       x:'Position écran (mm)',y:'I/Imax',unitIntensity:true,screen:diffractionScreen(u=>profile(u*range),p.lambda)});
   }
-  const factor=key==='circle'?1.21967:1;
-  const section=key==='rectangle'?sinc(Math.PI*p.b*1e-6*p.y*.001/(L*p.D))**2:1;
-  const profile=x=>{
-    const u=Math.PI*x*.001/first;
-    return section*(key==='circle'&&Math.abs(u)>1e-8?(2*besselJ1(u)/u)**2:sinc(u)**2);
+  if(key==='doubleSlit'&&p.spacing<=p.a) throw Error('Le centre des fentes doit être séparé d’une distance supérieure à la largeur d’une fente.');
+  const factor=key==='circle'?1.21967:1,span=key==='doubleSlit'?2:4;
+  const intensity=(u,v)=>{
+    if(key==='circle') {
+      const t=Math.PI*Math.hypot(u,v);
+      return t<1e-8?1:(2*besselJ1(t)/t)**2;
+    }
+    const envelope=sinc(Math.PI*u)**2;
+    if(key==='rectangle') return envelope*sinc(Math.PI*v)**2;
+    if(key==='doubleSlit') return envelope*Math.cos(Math.PI*u*p.spacing/p.a)**2;
+    return envelope;
   };
-  return pack([['Largeur centrale paraxiale',length(2000*factor*first,'mm')],
-    ['Premier zéro angulaire',ratio*factor<1?length(degrees(Math.asin(ratio*factor)),'°'):'hors domaine propagatif']],
-    key==='circle'?'I/Imax = [2J₁(u)/u]² ; u ≈ π a r/(λD)':'I/Imax = sinc²(πa x/λD)'+(key==='rectangle'?' × sinc²(πb y/λD)':''),
-    'Fraunhofer et petits angles pour la coupe sur écran. u est adimensionné. Babinet donne la même diffraction loin du faisceau direct pour un obstacle complémentaire.',
-    {lines:[curve('Éclairement',samples(profile,-4*first*1000,4*first*1000,401))],x:'Position écran (mm)',y:'I/Imax'});
+  const slice=key==='rectangle'?p.b*1e-6*p.y*.001/(L*p.D):0;
+  const profile=x=>intensity(x*.001/first,slice);
+  const rows=[[key==='doubleSlit'?'Largeur centrale de l’enveloppe':'Largeur centrale paraxiale',length(2000*factor*first,'mm')],
+    ['Premier zéro de l’enveloppe',ratio*factor<1?length(degrees(Math.asin(ratio*factor)),'°'):'hors domaine propagatif']];
+  if(key==='doubleSlit') rows.push(['Interfrange paraxial',length(L*p.D*1e9/p.spacing,'mm')]);
+  const law=key==='circle'?'I/Imax = [2J₁(u)/u]² ; u ≈ π a r/(λD)':
+    'I/Imax = sinc²(πa x/λD)'+(key==='rectangle'?' × sinc²(πb y/λD)':key==='doubleSlit'?' × cos²(πs x/λD)':'');
+  const square=key==='circle'||key==='rectangle';
+  return pack(rows,law,'Fraunhofer et petits angles pour la coupe sur écran. Éclairage monochromatique uniforme. La vignette accentue les faibles intensités pour rendre les lobes visibles.',
+    {lines:[curve('Éclairement',samples(profile,-span*first*1000,span*first*1000,601))],
+     x:'Position écran (mm)',y:'I/Imax',unitIntensity:true,
+     screen:diffractionScreen((u,v)=>intensity(span*u,(square?span:1)*v),p.lambda,{square})});
 }
 function evaluatePolarization(key,p) {
   if(key==='malus') return pack([['Éclairement transmis',fmt(p.I*Math.cos(radians(p.theta))**2)]],
@@ -440,7 +496,27 @@ export function projectLensConstruction(lens,object) {
   return {lines:drawable.map(line=>({...line,points:line.points.map(map)})),image:real||virtual?map([q,0]):null,nature,q,m};
 }
 
+export const diffractionParts={
+  slit:{slit:{width:'a'}},
+  doubleSlit:{doubleSlit:{width:'a',spacing:'spacing'}},
+  rectangle:{apertureRect:{width:'a',apertureHeight:'b'}},
+  circle:{apertureRound:{width:'a'}},
+  near:{slit:{width:'a'}},
+  grating:{grating:{density:'density'},opticReflectiveGrating:{density:'density'}}
+};
+export function diffractionParameters(study,nodes) {
+  const values={...study.params},refs=study.diffractionRefs;
+  if(!refs) return values;
+  const source=nodes.find(n=>n.id===refs.source),aperture=nodes.find(n=>n.id===refs.aperture);
+  if(typeof source?.optics?.wavelength==='number') values.lambda=source.optics.wavelength;
+  for(const [field,param] of Object.entries(diffractionParts[study.key]?.[aperture?.key]??{})) {
+    if(typeof aperture.optics?.[field]==='number') values[param]=aperture.optics[field];
+  }
+  return values;
+}
+
 export function resolveOpticalStudy(value,nodes) {
+  if(value.diffractionRefs) return {...value,params:diffractionParameters(value,nodes)};
   if(!value.refs) return value;
   const [lens,object]=value.refs.map(id=>nodes.find(node=>node.id===id));
   if(!lens||!object) throw Error('La lentille ou l’objet AB associé a été supprimé.');

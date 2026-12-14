@@ -4118,7 +4118,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
     ['Afficher les réseaux',open('mountCircuitCheck')],['Calculer U et I…',open('mountSolveCircuit')]
   ]]:profile?.button==='mountOptics'?['Optique',[
     ['Tracer un axe optique',open('mountAxis')],['Tracer un rayon lumineux',open('mountRay')],
-    ['Caractéristiques optiques…',open('mountOpticalProperties')],['Construire l’image',open('mountOpticConstruction')],
+    ['Diffraction…',open('mountDiffraction')],['Caractéristiques optiques…',open('mountOpticalProperties')],['Construire l’image',open('mountOpticConstruction')],
     ['Type de tracé et attaches…',open('mountOpticConnection')],['Grilles et accrochage…',open('mountOpticGrid')],
     ['Paramétrer une étude…',open('opticsStudyAdd')],['Résultats et hypothèses…',open('opticsStudyResult')],['Exporter les données (CSV)',open('opticsStudyCsv')]
   ]]:null;

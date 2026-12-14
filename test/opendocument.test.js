@@ -229,7 +229,7 @@ test('optical vector credits, chart coordinates, notation and editable data surv
     mount.nodes.find(n=>n.key==='beam').callouts=[{x:0,y:0,text:'CO_{2} · x^{2}',side:'left'}];
     doc.items.push(item('shape',100,100,{x2:750,y2:650,style:'physics',mount}));
     const svg=new XMLSerializer().serializeToString(mountSvgExport(mount));
-    assert.match(svg,/Apache-2\.0/);
+    assert.match(svg,/CC-BY-4\.0/);
     assert.match(svg,/Transmission/);
     assert.match(svg,/CO₂ · x²/);
     assert.doesNotMatch(svg,/mountGridOverlay|<pattern/);
@@ -245,7 +245,7 @@ with ZipFile(sys.argv[1]) as z:
  name='Object 1/content.xml' if sys.argv[1].endswith('odt') else 'content.xml'
  data=z.read(name)
  root=E.fromstring(data)
- assert b'Apache-2.0' in data
+ assert b'CC-BY-4.0' in data
  assert b'Transmission' in data
  assert 'CO₂ · x²' in data.decode()
  assert len([n for n in root.iter() if n.tag.endswith('polyline')])>5

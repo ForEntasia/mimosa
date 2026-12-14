@@ -1,3 +1,4 @@
+import {photonicsArt,photonicsKeys,photonicsRevision} from './opticcatalog.js';
 const commit='79cd50c1d89ae093a65d4b0fc13c5ea4843068e8';
 const repository='https://github.com/ricktu288/ray-optics';
 const license='https://www.apache.org/licenses/LICENSE-2.0';
@@ -13,6 +14,18 @@ export const opticSources={converge:source('IdealLens.svg'),beam:source('BeamSpl
 export const lensVector=[[[0,-28],[0,28]],[[0,-32],[5,-23],[-5,-23],[0,-32]],[[0,32],[5,23],[-5,23],[0,32]]];
 export const splitterVector=[[[-20,20],[20,-20]]];
 export const opticVectors={converge:lensVector,beam:splitterVector};
+const photonicsRepo='https://github.com/itgall/photonics-component-library';
+export function catalogOptic(key) {
+  const name=photonicsKeys[key];
+  return name?photonicsArt[name]:null;
+}
+export function catalogProvenance(key) {
+  const asset=catalogOptic(key);
+  if(!asset) return null;
+  return {title:asset.path.split('/').at(-1),author:'Photonics Component Library Contributors (2025)',license:'CC-BY-4.0',
+    licenseUrl:'https://creativecommons.org/licenses/by/4.0/',page:photonicsRepo+'/blob/'+photonicsRevision+'/'+asset.path,
+    version:photonicsRevision,changes:'Vue 2D du SVG source. Recentrage, normalisation d’échelle et retrait des rayons indicatifs et du titre source.'};
+}
 export function cleanOpticVector(strokes) {
   if(!Array.isArray(strokes)||!strokes.length||strokes.length>40||
     strokes.some(s=>!Array.isArray(s)||s.length<2||s.length>80||s.some(p=>

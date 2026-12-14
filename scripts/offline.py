@@ -5,7 +5,7 @@ import sys
 
 dist = Path(__file__).resolve().parents[1] / "dist"
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("Orbital-Studio.html")
-names = ["opticassets", "optics", "opticsview", "periodic", "isotopes", "chromatography", "mounts", "electric", "circuitalgebra", "circuitsolve", "circuits", "mountlibrary", "mountart", "model", "oxidation", "polarity", "geometry", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "inspection", "editorplus", "huckel", "stereoisomers", "anchors", "editing", "formats", "reference", "referenceview", "fragments", "extras", "spatial", "project", "catalog", "discovery", "workbench", "conformations", "carbohydrates", "nomenclature", "spectral", "jcamp", "prediction", "lab", "mountview", "render", "reporting", "opendocument", "templates", "icons", "stereoview", "workbenchview", "mounteditor", "app"]
+names = ["opticcatalog", "opticassets", "optics", "opticsview", "periodic", "isotopes", "chromatography", "mounts", "electric", "circuitalgebra", "circuitsolve", "circuits", "mountlibrary", "mountart", "model", "oxidation", "polarity", "geometry", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "inspection", "editorplus", "huckel", "stereoisomers", "anchors", "editing", "formats", "reference", "referenceview", "fragments", "extras", "spatial", "project", "catalog", "discovery", "workbench", "conformations", "carbohydrates", "nomenclature", "spectral", "jcamp", "prediction", "lab", "mountview", "render", "reporting", "opendocument", "templates", "icons", "stereoview", "workbenchview", "mounteditor", "app"]
 modules = ["const modules = Object.create(null);"]
 for name in names:
     source = (dist / f"{name}.js").read_text()
@@ -29,7 +29,7 @@ html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}
 html = html.replace('<script type="module" src="app.js"></script>', "")
 html = html.replace("</body>", f"{bootstrap}\n</body>")
 data = dist.parent / "data"
-notices = "\n\n".join((data / name).read_text() for name in ["SOURCES.md", "LICENSE-RDKIT.txt", "LICENSE-DEEPCHEM.txt", "optics/LICENSE-APACHE.txt"])
+notices = "\n\n".join((data / name).read_text() for name in ["SOURCES.md", "LICENSE-RDKIT.txt", "LICENSE-DEEPCHEM.txt", "optics/LICENSE-APACHE.txt", "optics/photonics/LICENSE"])
 notice = notices.replace("--", "—")
 html = html.replace("</body>", f"<!-- Catalogue et attributions\n{notice}\n-->\n</body>")
 output.write_text(html)

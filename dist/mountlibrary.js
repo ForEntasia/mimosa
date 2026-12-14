@@ -553,9 +553,9 @@ const symbolGroups={
     ['Lentilles et objectifs','converge diverge objective thickConverge thickDiverge planoConvex planoConcave meniscusPlus meniscusMinus cylinderLens customLens'],
     ['Miroirs et séparatrices','mirror concave convexMirror parabolicMirror beam'],
     ['Réfraction et milieux','prism planeInterface sphereInterface plate medium'],
-    ['Interférences et diffraction','slit doubleSlit grating apertureRound apertureRect iris opaque interferometer'],
-    ['Polarisation','polarizer analyzer wavePlate jonesPrism opticFilter'],
-    ['Instruments, écrans et détection','screen detectorLight fringeScreen beamPower collimator microscope telescope ccd photodiode'],
+    ['Interférences et diffraction','slit doubleSlit grating apertureRound apertureRect iris opaque interferometer opticMachZehnder opticFizeau opticReflectiveGrating'],
+    ['Polarisation','polarizer analyzer wavePlate jonesPrism opticFilter opticNeutralDensity'],
+    ['Instruments, écrans et détection','screen detectorLight fringeScreen beamPower collimator microscope telescope ccd photodiode opticGoniometer opticSpectrometer opticAutocollimator opticBeamProfile benchOptic opticMirrorMount'],
     ['Études et graphiques','opticStudy'],['Bibliothèque personnelle','opticImported']
   ],
   mechanics:[
@@ -633,13 +633,14 @@ export function mountSubject(data) {
   return ranked[0]?.[0]??'measurements';
 }
 
-const graphNode=(key,params={},refs,position=[360,435])=>['opticStudy',...position,0,'',{
-  study:{key,params:{...studyDefaults(key),...params},...(refs?{refs}:{})}
+const graphNode=(key,params={},refs,position=[360,435],diffractionRefs)=>['opticStudy',...position,0,'',{
+  study:{key,params:{...studyDefaults(key),...params},...(refs?{refs}:{}),...(diffractionRefs?{diffractionRefs}:{})}
 }];
 function workedOptics(name,key,params,description,nodes=[],links=[],refs) {
   const study=opticalStudies[key],category=study.group==='Géométrie'?'Optique géométrique':'Optique ondulatoire';
   const geometry=nodes.length?undefined:[360,290];
-  return montage(name,category,[...nodes,graphNode(key,params,refs,geometry)],links,description,
+  const diffractionRefs=study.group==='Diffraction'&&nodes.length?{source:0,aperture:1,screen:2}:undefined;
+  return montage(name,category,[...nodes,graphNode(key,params,refs,geometry,diffractionRefs)],links,description,
     'Les résultats et les hypothèses se consultent en sélectionnant l’étude puis « Résultats ».','Double-clique sur la carte pour modifier l’étude. Les composants et rayons sont éditables individuellement.');
 }
 function thinLensTemplate(name,f,p) {
@@ -685,6 +686,10 @@ const opticalMountExamples=[
     [['laser',84,252,0,''],['beam',312,252,0,'Séparatrice'],['mirror',552,252,0,'M₁'],['mirror',312,84,1,'M₂'],
       ['fringeScreen',312,392,3,'Observation']],[[0,0,1,0],[1,1,2,0],[1,2,3,1],[1,3,4,0]]),
   workedOptics('Michelson en coin d’air','michelson',{e:0,theta:0,tilt:1,x:0},'Au voisinage des miroirs, l’épaisseur varie avec la position transversale.'),
+  workedOptics('Fizeau : contrôle d’un coin d’air','fizeau',{},'La différence de marche due aux deux réflexions varie avec l’épaisseur locale.',
+    [['laser',96,216,0,''],['opticFizeau',320,216,0,'Fizeau'],['ccd',580,216,0,'Caméra']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Lunette spectrométrique et réseau','grating',{},'Le réseau diffracte la lumière et le cercle gradué sert à mesurer les directions.',
+    [['laser',96,216,0,''],['grating',280,216,0,'Réseau'],['opticGoniometer',492,216,0,'Goniomètre']],[[0,0,1,0],[1,1,2,0]]),
   workedOptics('Michelson au contact optique','michelson',{e:0,theta:0},'Les deux images des miroirs coïncident et la différence de marche géométrique est nulle.'),
   workedOptics('Mach–Zehnder : deux bras et une lame','path',{},'La recombinaison relève de deux trajets optiques distincts.',
     [['laser',72,240,0,''],['beam',240,240,0,'S₁'],['mirror',240,96,0,'M₁',{angle:45}],['mirror',480,240,0,'M₂',{angle:45}],
@@ -693,6 +698,10 @@ const opticalMountExamples=[
     [['laser',96,216,0,''],['beam',280,216,0,'Face 1'],['beam',460,216,0,'Face 2'],['detectorLight',648,216,0,'Détection']],[[0,0,1,0],[1,1,2,0],[2,1,3,0]]),
   workedOptics('Diffraction de Fraunhofer : fente et profil','slit',{},'Le profil calculé donne la tache centrale et ses minima.',
     [['laser',96,216,0,''],['slit',270,216,0,'a',{optics:{width:100}}],['screen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Diffraction par deux fentes : franges et enveloppe','doubleSlit',{},'Les franges d’interférence sont modulées par l’enveloppe de diffraction.',
+    [['laser',96,216,0,''],['doubleSlit',270,216,0,'Deux fentes',{optics:{width:80,spacing:300}}],['screen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
+  workedOptics('Diffraction rectangulaire : figure 2D et coupe','rectangle',{},'Les deux dimensions de l’ouverture déterminent les étalements suivant x et y.',
+    [['laser',96,216,0,''],['apertureRect',270,216,0,'Ouverture',{optics:{width:100,apertureHeight:80}}],['screen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
   workedOptics('Diffraction circulaire : coupe d’Airy','circle',{},'Le premier anneau noir délimite la tache centrale.',
     [['laser',96,216,0,''],['apertureRound',270,216,0,'D'],['screen',612,216,0,'Écran']],[[0,0,1,0],[1,1,2,0]]),
   workedOptics('Lame quart d’onde et polarisation circulaire','jones',{},'Les deux composantes orthogonales ont la même amplitude et sont en quadrature.',
@@ -710,7 +719,9 @@ export function explainedMountTemplates(domain) {
     const help=existingNotes[template.name];
     if(!help) throw Error('Notice manquante pour '+template.name);
     const category=mountSymbols.get(template.nodes[0][0]).family;
-    return {...template,category:mountProfile(domain).families[category],purpose:help[0],law:help[1],notes:help[2]};
+    const nodes=template.name==='Diffraction par une fente'?[...template.nodes,graphNode('slit',{},null,[360,400],
+      {source:0,aperture:1,screen:2})]:template.nodes;
+    return {...template,nodes,category:mountProfile(domain).families[category],purpose:help[0],law:help[1],notes:help[2]};
   });
   if(domain==='chemistry') return [...base,...laboratory];
   const revised=new Map(revisedCircuits.map(t=>[t.name,t]));

@@ -570,3 +570,5 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 @media(max-width:850px) {
   .optical-tools { grid-column:1/-1; margin:0; padding:0 0 4px }
 }
+
+.optical-result-preview { display:block; border:1px solid var(--edge); border-radius:8px; background:#fff; margin:0 0 12px }
