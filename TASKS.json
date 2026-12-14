@@ -336,10 +336,13 @@
       "canvascontrols"
     ],
     "task": "Définir intersection et inclusion pour lasso et rectangle, exclusions et Ctrl+A",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v49"
-    ]
+    ],
+    "issue": 40,
+    "pr": 41,
+    "branch": "ia/v50/M50-A-selection"
   },
   {
     "id": "M50-B",
@@ -351,10 +354,13 @@
       "canvascontrols"
     ],
     "task": "Aligner poignées, pivot, miroir, proportions et pas de 30°",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M50-A"
-    ]
+    ],
+    "issue": 42,
+    "pr": 43,
+    "branch": "ia/v50/M50-B-transformations"
   },
   {
     "id": "M50-C",
@@ -366,10 +372,13 @@
       "canvascontrols"
     ],
     "task": "Tourner puis redimensionner une sélection reliée, contrôler les ancres et annuler chaque geste",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M50-B"
-    ]
+    ],
+    "issue": 44,
+    "pr": 45,
+    "branch": "ia/v50/M50-C-recette"
   },
   {
     "id": "M51-A",

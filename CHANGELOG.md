@@ -2,6 +2,13 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v50 · candidate
+
+- Rectangle et lasso partagent les modes « Objets touchés » et « Entièrement inclus ». Un segment qui traverse la zone peut être sélectionné même si ses extrémités sont dehors. Maj ajoute ou retire les objets visés.
+- En montage, le cadre commun affiche le pivot, une poignée de rotation par pas de 30° et quatre coins pour le redimensionnement proportionnel. Le raccourci R agit sur le groupe. Les références aux bornes restent attachées.
+- Les commandes de rotation et de miroir du dessin utilisent la moyenne des centres des objets et des positions atomiques. Le choix du pivot sur un atome reste disponible.
+- [Recette et limites](reports/v50/M50-C-codex.md) sur la [candidate autonome](mimosa-v50.html). Format des projets inchangé.
+
 ## mimosa v49 · candidate
 
 - Pages propose de récupérer la copie précédente lorsqu’elle est disponible. L’ouverture vérifie le projet complet et permet de revenir au projet précédent pendant la session.

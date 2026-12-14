@@ -8,10 +8,13 @@
     "M48-C",
     "M49-A",
     "M49-B",
-    "M49-C"
+    "M49-C",
+    "M50-A",
+    "M50-B",
+    "M50-C"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v49/M49-C-codex.md",
-  "resume": "v48 et v49 en revue. Vérifier Firefox puis intégrer sur autorisation les PR 30, 31, 33 avant 35, 37, 39. Dernière candidate v49 sur la PR 39."
+  "lastReport": "reports/v50/M50-C-codex.md",
+  "resume": "v48, v49 et v50 en revue. Vérifier Firefox puis relire les PR 30, 31, 33, 35, 37, 39, 41, 43 et 45 dans cet ordre. Dernière candidate v50 sur la PR 45."
 }
