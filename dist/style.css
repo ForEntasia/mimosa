@@ -752,8 +752,8 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 }
 .inspector .group-inspector { padding:12px 16px; border-bottom:1px solid var(--edge) }
 .inspector .group-inspector strong { width:100% }
-.group-inspector label { display:flex; align-items:center; gap:6px; min-width:0; color:var(--muted) }
-.inspector .group-inspector label { width:100%; flex-wrap:wrap }
+.group-inspector .group-field { display:flex; align-items:center; gap:6px; min-width:0; color:var(--muted) }
+.inspector .group-inspector .group-field { width:100%; flex-wrap:wrap }
 .group-inspector input[type=text] {
   width:9.5rem; min-width:0; max-width:100%; padding:6px 8px; border-radius:6px;
   color:var(--text); background:var(--raised); border:1px solid var(--edge); font-size:.8rem;

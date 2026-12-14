@@ -34,10 +34,12 @@ export function inspectorPanel(root,{read,selection,scope,preview,restore,apply,
     feedback.setAttribute('role','status');
     root.append(title);
     for(const field of fields) {
-      const row=document.createElement('label'),caption=document.createElement('span');
+      const row=document.createElement('div'),caption=document.createElement('label');
+      row.className='group-field';
       caption.textContent=field.label+(field.unit?' ('+field.unit+')':'');
       const input=document.createElement('input');
       input.type='text';input.dataset.field=field.key;
+      input.id=root.id+'-'+field.key;caption.htmlFor=input.id;
       input.autocomplete='off';
       input.placeholder=field.placeholder||(field.type==='color'?'Par défaut':'');
       input.value=field.value==null?'':String(field.value);
@@ -51,8 +53,13 @@ export function inspectorPanel(root,{read,selection,scope,preview,restore,apply,
         picker.value=field.value??'#26384d';
         picker.setAttribute('aria-label','Choisir une couleur');
         picker.oninput=()=>{input.value=picker.value;input.oninput();};
-        picker.onchange=()=>finish(true);
+        picker.onchange=()=>{
+          if(view!==owner) return;
+          if(input.value!==picker.value) picker.oninput();
+          finish(true);
+        };
         picker.onkeydown=e=>{if(e.key==='Escape') input.onkeydown(e);};
+        picker.onblur=()=>finish(false);
         row.append(picker);
       }
       function finish(save) {
@@ -92,7 +99,7 @@ export function inspectorPanel(root,{read,selection,scope,preview,restore,apply,
       };
       input.onblur=e=>{
         const target=e?.relatedTarget;
-        const refocus=target&&root.contains(target)&&draft?.input===input;
+        const refocus=target&&draft?.input===input&&root.contains(target);
         finish(true);
         if(refocus) {
           const inputs=[...root.querySelectorAll('input')];
