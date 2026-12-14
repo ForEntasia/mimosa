@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v23</title>
+<title>mimosa v24</title>
 <style>
 :root {
   color-scheme: dark;
@@ -521,7 +521,7 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v23</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v24</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -1216,10 +1216,10 @@ function quarter(x,y,turn) {
   switch(turn) {case 1:return [-y,x];case 2:return [-x,-y];case 3:return [y,-x];default:return [x,y];}
 }
 function mountPort(n,index) {
-  const [x,y,nominal]=mountSymbols.get(n.key).ports[index];
+  const [x,y,nominal,direction]=mountSymbols.get(n.key).ports[index];
   const kind=n.portType??nominal;
   const [a,b]=quarter(x,y,n.turn);
-  const horizontal=Math.abs(x)>=Math.abs(y);
+  const horizontal=direction==='horizontal'||(direction!=='vertical'&&Math.abs(x)>=Math.abs(y));
   const [dx,dy]=quarter(horizontal?Math.sign(x):0,horizontal?0:Math.sign(y),n.turn);
   return {x:n.x+a,y:n.y+b,dx,dy,kind,id:n.id,port:index};
 }
@@ -1384,6 +1384,17 @@ function mountLinkPath(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
 }
 function mountLabelPosition(node) {
   const [w,h]=mountExtent(node);
+  const chemistryLabels={
+    chemSlopedHead:[23,-53,'start'],chemInsetThermometer:[-34,0,'end'],
+    chemReceivingBend:[30,30,'start'],chemDADLiquid:[0,-43,'middle'],
+    chemSlopedCondenser:[32,-25,'start'],chemProbeTemp:[47,5,'start'],chemColdFeed:[13,32,'middle'],
+    chemColdFeedLeft:[-16,31,'middle'],chemColdDrainLeft:[-16,-23,'middle'],chemRefluxLeft:[0,-55,'middle'],chemCrystallizingFlask:[0,-46,'middle']
+  };
+  if(chemistryLabels[node.key]) {
+    const [dx,dy,anchor]=chemistryLabels[node.key];
+    return {x:node.x+dx,y:node.y+dy,anchor};
+  }
+  if(node.key==='chemSampleFlask'&&node.label==='Distillat') return {x:node.x+32,y:node.y+12,anchor:'start'};
   const inline=mountSymbols.get(node.key).ports.some(([x,y])=>{const [a,b]=quarter(x,y,node.turn);return Math.abs(a)<9&&b>0;});
   return inline&&!['annotation','chemNote'].includes(node.key)?{x:node.x+w*.62+10,y:node.y,anchor:'start'}:
     {x:node.x,y:node.y+(['annotation','chemNote'].includes(node.key)?0:h+15),anchor:'middle'};
@@ -1810,35 +1821,71 @@ mountTemplates.push(
     links:[[0,0,1,0],[1,1,2,0],[1,2,3,0],[3,1,4,0]]}
 );
 
+const labStand=(x)=>['chemBenchStand',x,290,0,''];
+const grip=(x,y)=>['chemBenchClamp',x,y,0,''];
+const drop=(x,y)=>['chemDrops',x,y,0,''];
+const titration=(ph=false)=>({
+  name:ph?'Titrage pH-métrique':'Titrage à la burette',
+  nodes:[labStand(118),grip(190,144),['chemLongBurette',264,152,0,'Burette : titrant'],drop(264,244),
+    [ph?'chemSamplePH':'chemSampleFlask',264,286,0,'Solution titrée'],['chemFlatStirrer',264,329,0,'Agitateur magnétique'],
+    ...(ph?[['chemDippedPH',276,263,0,''],['chemPhMeter',465,242,2,'pH-mètre']]:[])],
+  links:ph?[[6,0,7,0]]:[]
+});
+function boilingStack(type) {
+  const reflux=type==='reflux',fractional=type==='fractional',soxhlet=type==='soxhlet';
+  const baseY=fractional||soxhlet?440:372;
+  const nodes=[['chemMantle',264,baseY,0,'Chauffe-ballon'],['chemFilledRound',264,baseY-60,0,soxhlet?'Solvant':'Ballon'],
+    ['chemTallStand',105,baseY-100,0,''],grip(184,baseY-91)];
+  const links=[];
+  if(reflux||soxhlet) {
+    if(soxhlet) {nodes.push(['chemSoxhletFull',264,baseY-132,0,'Extracteur Soxhlet']);links.push([1,0,4,1,true]);}
+    const k=nodes.length;
+    const axisY=baseY-(soxhlet?204:132);
+    nodes.push([soxhlet?'chemCondenser':'chemReflux',264,axisY,0,'Réfrigérant'],grip(184,axisY-16),
+      ['chemColdFeed',484,axisY+53,0,'Entrée d’eau'],['chemColdDrain',484,axisY-50,0,'Sortie d’eau']);
+    links.push([soxhlet?4:1,0,k,1,true],[k+2,0,k,3],[k,2,k+3,0]);
+    return {name:soxhlet?'Extraction Soxhlet':'Chauffage à reflux',nodes,links};
+  }
+  if(fractional) {nodes.push(['chemLongVigreux',264,baseY-132,0,'Colonne Vigreux']);links.push([1,0,4,1,true]);}
+  const k=nodes.length,y=baseY-(fractional?252:132);
+  nodes.push(['chemSlopedHead',264,y,0,'Tête de distillation'],['chemInsetThermometer',264,y-20,0,'Thermomètre'],
+    ['chemSlopedCondenser',372,y+31,0,'Réfrigérant droit'],['chemReceivingBend',492,y+73,0,'Allonge ouverte'],
+    ['chemSampleFlask',492,y+165,0,'Distillat'],drop(492,y+124),
+    ['chemColdFeed',663,y+206,0,'Entrée d’eau'],['chemColdDrain',610,y-34,0,'Sortie d’eau'],
+    ['chemShortStand',590,y+115,0,''],['chemBenchClamp',519,y+61,2,'']);
+  links.push([fractional?4:1,0,k,1,true],[k,2,k+2,0,true],[k+2,1,k+3,0,true],
+    [k+6,0,k+2,3],[k+2,2,k+7,0]);
+  return {name:fractional?'Distillation fractionnée':'Distillation simple',nodes,links};
+}
+
 const chemistryTemplates=[
-  {name:'Titrage à la burette',nodes:[['chemBurette',300,120,0,'Solution titrante'],['chemErlen',300,240,0,'Solution à titrer'],['chemStirrer',300,324,0,'Agitation'],['chemStand',156,192,0,'']],
-    links:[[0,0,1,0]]},
-  {name:'Titrage pH-métrique',nodes:[['chemBurette',300,108,0,'Titrant'],['chemBeaker',300,252,0,'Prélèvement'],['chemProbePH',372,216,0,'Électrode'],['chemPhMeter',528,156,2,''],['chemStirrer',300,336,0,'']],
-    links:[[0,0,1,0],[2,0,3,0]]},
-  {name:'Chauffage à reflux',nodes:[['chemMantle',300,384,0,'Chauffe-ballon'],['chemRound',300,312,0,'Ballon'],['chemReflux',300,216,0,'Réfrigérant'],['chemWaterTap',480,252,2,'Entrée eau'],['chemDrain',480,132,0,'Sortie eau']],
-    links:[[0,0,1,1],[1,0,2,1],[3,0,2,3],[2,2,4,0]]},
-  {name:'Distillation simple',nodes:[['chemMantle',168,384,0,''],['chemRound',168,312,0,'Mélange'],['chemStillhead',168,216,0,'Tête'],['chemProbeTemp',168,132,2,'T'],['chemVaporCond',324,216,0,'Réfrigérant'],['chemVaporElbow',468,216,0,'Allonge'],['chemErlen',468,324,0,'Distillat']],
-    links:[[0,0,1,1],[1,0,2,1],[2,0,3,0],[2,2,4,0],[4,1,5,0],[5,1,6,0]]},
-  {name:'Distillation fractionnée',nodes:[['chemMantle',168,432,0,''],['chemRound',168,360,0,'Mélange'],['chemVigreux',168,276,0,'Vigreux'],['chemStillhead',168,192,0,'Tête'],['chemVaporCond',336,192,0,'Réfrigérant'],['chemVaporElbow',492,192,0,'Allonge'],['chemErlen',492,312,0,'Distillat']],
-    links:[[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,2,4,0],[4,1,5,0],[5,1,6,0]]},
-  {name:'Filtration sur Büchner',nodes:[['chemBuchner',252,144,0,'Filtre'],['chemKitasato',252,240,0,'Filtrat'],['chemVacPump',456,240,0,'Vide']],
-    links:[[0,1,1,0],[1,1,2,0]]},
-  {name:'Extraction liquide-liquide',nodes:[['chemStand',144,192,0,'Support'],['chemSep',288,192,0,'Ampoule'],['chemBeaker',288,312,0,'Phase recueillie']],
-    links:[[1,1,2,0]]},
-  {name:'Extraction Soxhlet',nodes:[['chemMantle',264,420,0,'Chauffage'],['chemRound',264,348,0,'Solvant'],['chemSoxhlet',264,252,0,'Extracteur'],['chemCondenser',264,156,0,'Réfrigérant']],
-    links:[[0,0,1,1],[1,0,2,1],[2,0,3,1]]},
-  {name:'Chromatographie sur colonne',nodes:[['chemColumn',240,144,0,'Phase stationnaire'],['chemTube',240,252,0,'Fraction'],['chemStand',120,192,0,'Support']],
-    links:[[0,1,1,0]]},
-  {name:'Chaîne HPLC–UV',nodes:[['chemPistonPump',144,192,0,'Phase mobile'],['chemHplc',300,192,0,'Séparation'],['chemDAD',456,192,0,'Détection'],['chemLogger',612,192,0,'Acquisition'],['chemAutoSampler',456,96,0,'Injection']],
-    links:[[0,1,1,0],[1,1,2,0],[2,1,3,0],[4,0,1,2]]},
-  {name:'Chaîne GC–MS',nodes:[['chemRegulator',120,192,0,'Gaz vecteur'],['chemGC',264,192,0,'Séparation'],['chemMs',432,192,0,'Détection'],['chemVacPump',600,192,0,'Vide']],
-    links:[[0,1,1,0],[1,1,2,0],[2,1,3,0]]},
-  {name:'Cellule à trois électrodes',nodes:[['chemStat',168,192,0,'Potentiostat'],['chemElectroCell',420,192,0,'Cellule']],
+  titration(),titration(true),boilingStack('reflux'),boilingStack('simple'),boilingStack('fractional'),
+  {name:'Filtration sur Büchner',nodes:[['chemBenchStand',96,264,0,''],grip(165,193),['chemBuchner',240,144,0,'Büchner + papier filtre'],
+      ['chemHeavyKitasato',240,228,0,'Fiole à vide'],['chemVacPump',440,223,0,'Pompe à vide']],
+    links:[[2,1,3,0,true],[3,1,4,0]]},
+  {name:'Extraction liquide-liquide',nodes:[['chemBenchStand',108,279,0,''],['chemFunnelRing',190,180,0,'Anneau'],
+      ['chemSepPhases',264,188,0,'Ampoule à décanter'],drop(264,251),['chemCollectBeaker',264,291,0,'Phase recueillie']],
+    links:[]},
+  boilingStack('soxhlet'),
+  {name:'Chromatographie sur colonne',nodes:[['chemBenchStand',108,270,0,''],grip(180,152),
+      ['chemPackedColumn',264,190,0,'Gel de silice'],drop(264,286),['chemTubeRackCollection',264,314,0,'Collecte des fractions']],
+    links:[]},
+  {name:'Chaîne HPLC–UV',nodes:[['chemHplcBottle',108,114,0,'Phase mobile'],['chemPistonPump',240,216,0,'Pompe HP'],
+      ['chemInjector',355,216,0,'Injecteur'],['chemHplcColumn',478,216,0,'Colonne'],['chemDADLiquid',618,216,0,'Détecteur UV'],
+      ['chemLogger',766,216,0,'Chromatogramme'],['chemWasteBottle',618,329,0,'Déchets']],
+    links:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,4,0],[4,1,5,0],[4,2,6,0]]},
+  {name:'Chaîne GC–MS',nodes:[['chemGasBottle',108,221,0,'Gaz vecteur'],['chemRegulator',226,146,0,'Détendeur'],
+      ['chemGC',409,216,0,'Four et colonne GC'],['chemMs',582,216,0,'Spectromètre de masse'],['chemVacPump',746,216,0,'Pompe à vide']],
+    links:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,4,0]]},
+  {name:'Cellule à trois électrodes',nodes:[['chemStat',165,148,0,'Potentiostat'],['chemClearCell',410,206,0,'Cellule électrochimique']],
     links:[[0,2,1,0],[0,0,1,1],[0,1,1,2]]},
-  {name:'Cuve d’électrophorèse',nodes:[['chemElectropheresis',144,192,0,'Alimentation'],['chemGelTank',396,192,0,'Cuve'],['chemGelDoc',396,324,0,'Lecture du gel']],
+  {name:'Cuve d’électrophorèse',nodes:[['chemElectropheresis',130,126,0,'Alimentation'],
+      ['chemClearGelTank',335,234,0,'Gel et cuve de migration'],['chemGelDoc',543,234,0,'Imageur de gel']],
     links:[[0,0,1,0],[0,1,1,1]]},
-  {name:'Suivi conductimétrique',nodes:[['chemBeaker',288,288,0,'Solution'],['chemProbeCond',348,240,0,'Cellule'],['chemCondMeter',492,168,2,'Conductimètre']],
-    links:[[1,0,2,0]]}
+  {name:'Suivi conductimétrique',nodes:[['chemBenchStand',108,270,0,''],grip(179,210),
+      ['chemSampleBeaker',252,255,0,'Solution'],['chemDippedCond',252,234,0,''],['chemCondMeter',452,145,2,'Conductimètre'],
+      ['chemFlatStirrer',252,297,0,'Agitation']],
+    links:[[3,0,4,0]]}
 ];
 
 c('chemStopper',0,'Bouchon rodé',[[0,18,'joint']],[polygon(-11,1,11,1,7,18,-7,18),line(-8,1,-8,-10,8,-10,8,1)]);
@@ -1856,6 +1903,59 @@ phys('rayObject',3,'Objet optique fléché',[right('optical')],[line(0,0,0,-24,-
 phys('fringeScreen',3,'Écran à franges',[left('optical')],[line(-36,0,-11,0),box(-11,-25,22,50),...[-17,-9,-1,7,15].map(y=>line(-8,y,8,y))]);
 
 prep('chemUpElbow','Coude de verrerie vers le haut',[left('joint'),top('joint')],[line(-36,0,-12,0,0,-12,0,-36)]);
+
+// Dedicated teaching silhouettes. The ordinary compact catalogue symbols remain available.
+function apparatus(key,family,name,ports,bounds) {
+  c(key,family,name,ports,[box(-bounds[0],-bounds[1],bounds[0]*2,bounds[1]*2)]);
+}
+apparatus('chemBenchStand',2,'Potence de paillasse',[],[30,149]);
+apparatus('chemTallStand',2,'Potence haute',[],[29,176]);
+apparatus('chemShortStand',2,'Potence basse',[],[32,76]);
+apparatus('chemBenchClamp',2,'Pince de fixation horizontale',[],[70,7]);
+apparatus('chemFunnelRing',2,'Anneau de potence',[],[91,8]);
+apparatus('chemDrops',6,'Gouttes libres',[],[4,14]);
+apparatus('chemLongBurette',0,'Burette graduée de titrage',[],[16,77]);
+apparatus('chemGravityFunnel',1,'Entonnoir avec papier plissé',[],[24,50]);
+apparatus('chemSeparatedTube',0,'Tube avec culot et surnageant',[],[15,31]);
+apparatus('chemCalorimeter',3,'Calorimètre à enceinte isolée',[],[43,36]);
+apparatus('chemVacGuard',1,'Flacon tampon du circuit de vide',[left('vacuum'),right('vacuum')],[36,33]);
+apparatus('chemStepArrow',6,'Flèche d’étape',[],[23,7]);
+apparatus('chemTlcDevelopment',1,'Cuve CCM avec plaque',[],[36,46]);
+apparatus('chemIceBath',0,'Bain de glace',[],[54,36]);
+apparatus('chemCrystallizingFlask',0,'Erlenmeyer avec cristaux',[],[24,30]);
+apparatus('chemBlankCuvette',3,'Cuve spectrophotométrique avec blanc',[],[13,26]);
+apparatus('chemAnalyteCuvette',3,'Cuve spectrophotométrique avec échantillon',[],[13,26]);
+apparatus('chemSampleFlask',0,'Erlenmeyer avec prise d’essai',[],[24,30]);
+apparatus('chemSampleBeaker',0,'Bécher avec solution',[],[26,26]);
+apparatus('chemSamplePH',0,'Bécher de titrage',[],[26,26]);
+apparatus('chemCollectBeaker',0,'Bécher de collecte',[],[26,26]);
+apparatus('chemFlatStirrer',2,'Agitateur de paillasse',[],[32,19]);
+apparatus('chemDippedPH',3,'Électrode pH immergée',[top('probe')],[7,36]);
+apparatus('chemDippedCond',3,'Sonde conductimétrique immergée',[top('probe')],[9,36]);
+apparatus('chemFilledRound',0,'Ballon de chauffage avec solution',[top('joint'),bottom('thermal')],[24,36]);
+apparatus('chemSoxhletFull',1,'Soxhlet avec cartouche',[top('joint'),bottom('joint')],[26,36]);
+apparatus('chemRefluxLeft',1,'Réfrigérant à boules, raccords à gauche',
+  [top('joint'),bottom('joint'),[-36,-12,'coolant'],[-36,12,'coolant']],[36,36]);
+apparatus('chemColdFeedLeft',1,'Alimentation en eau vers la droite',[right('coolant')],[36,25]);
+apparatus('chemColdDrainLeft',1,'Évacuation de l’eau vers la gauche',[right('coolant')],[36,25]);
+apparatus('chemColdFeed',1,'Arrivée d’eau de refroidissement',[left('coolant')],[36,25]);
+apparatus('chemColdDrain',1,'Sortie d’eau de refroidissement',[left('coolant')],[36,25]);
+apparatus('chemSlopedHead',1,'Tête de distillation inclinée',[top('probe'),bottom('joint'),[42,12,'joint']],[44,36]);
+apparatus('chemInsetThermometer',3,'Thermomètre de tête plongeant',[],[9,63]);
+apparatus('chemSlopedCondenser',1,'Liebig incliné à rodages',[[-66,-19,'joint'],[90,35,'joint'],[-26,-37,'coolant'],[48,42,'coolant','vertical']],[90,44]);
+apparatus('chemReceivingBend',1,'Allonge de recette ouverte',[[-30,-12,'joint'],[0,36,'liquid']],[37,38]);
+apparatus('chemLongVigreux',1,'Vigreux avec pointes',[ [0,-60,'joint'],[0,60,'joint'] ],[18,61]);
+apparatus('chemHeavyKitasato',1,'Fiole à vide à paroi épaisse',[top('joint'),right('vacuum')],[36,36]);
+apparatus('chemSepPhases',1,'Ampoule avec deux phases',[],[21,56]);
+apparatus('chemPackedColumn',1,'Colonne remplie de silice',[],[13,79]);
+apparatus('chemTubeRackCollection',0,'Trois tubes de fraction',[],[43,32]);
+apparatus('chemHplcBottle',0,'Flacon réservoir HPLC',[bottom('liquid')],[26,35]);
+apparatus('chemInjector',4,'Injecteur à boucle',[left('liquid'),right('liquid')],[30,22]);
+apparatus('chemHplcColumn',4,'Colonne HPLC analytique',[left('liquid'),right('liquid')],[36,16]);
+apparatus('chemDADLiquid',4,'Détecteur UV avec sortie liquide',[left('liquid'),right('signal'),bottom('liquid')],[30,36]);
+apparatus('chemWasteBottle',0,'Flacon de déchets liquides',[top('liquid')],[22,36]);
+apparatus('chemClearCell',3,'Cellule transparente à trois électrodes',[[-36,-24,'electric'],[-36,-8,'electric'],[-36,8,'electric']],[36,37]);
+apparatus('chemClearGelTank',3,'Cuve avec gel et électrodes',[left('electric'),right('electric')],[37,29]);
 
 return {mountGrid, mountFamilies, mountSymbols, mountKinds, chemistryFamilies, mountProfile, blankMount, gridCoordinate, validateMount, quarter, mountPort, rigidMembers, moveMountNode, connectMount, detachMountNode, snapMount, routeMount, mountBounds, mountLinkPath, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
 })();
@@ -2255,60 +2355,85 @@ const experiments=[
 
 const laboratory=[
   montage('Ballon bicol et deux embouts','Assemblages de verrerie',
-    [['chemTwoNeck',312,276,0,'Ballon bicol'],['chemStopper',312,144,0,'Bouchon rodé'],['chemProbeAdapter',444,240,1,'Adaptateur de sonde']],
-    [[0,0,1,0,true],[0,1,2,0,true]],
-    'Les deux cols sont deux raccords indépendants. Emboîte un bouchon sur le col vertical et un adaptateur sur le col latéral.',
+    [['chemBenchStand',112,269,0,''],['chemBenchClamp',180,202,0,''],['chemTwoNeck',254,238,0,'Ballon bicol'],
+      ['chemStopper',254,184,0,'Bouchon rodé'],['chemProbeAdapter',305,214,1,'Adaptateur de sonde']],
+    [[2,0,3,0,true],[2,1,4,0,true]],
+    'Les deux cols reçoivent chacun un raccord. Le bouchon se place sur le col vertical et l’adaptateur sur le col latéral.',
     'Après pose, les raccords se déplacent et pivotent avec le ballon.',
-    'Utilise Détacher après avoir sélectionné un embout pour le remplacer sans déplacer le deuxième. Les tailles réelles de rodage ne sont pas modélisées.'),
+    'La commande Détacher permet de remplacer un seul embout. Les tailles réelles de rodage ne sont pas modélisées.'),
   montage('Ballon tricol, réfrigérant et deux prises','Assemblages de verrerie',
-    [['chemThreeNeck',360,324,0,'Ballon tricol'],['chemCondenser',360,156,0,'Réfrigérant'],['chemProbeAdapter',504,300,1,'Sonde'],['chemSeptumJoint',216,300,3,'Septum'],['chemStirrer',360,432,0,'Agitation']],
-    [[0,0,1,1,true],[0,1,2,0,true],[0,2,3,0,true],[4,0,0,3]],
-    'Les trois cols reçoivent chacun une pièce. Le réfrigérant, l’adaptateur et le septum restent emboîtés au ballon.',
-    'Les raccords de refroidissement du réfrigérant sont des ports de tuyaux, distincts des trois rodages.',
-    'Les appareils gardent leur orientation et leur géométrie propres. Aucun circuit d’eau n’est ajouté automatiquement.' ),
+    [['chemBenchStand',150,318,0,''],['chemBenchClamp',218,242,0,''],['chemThreeNeck',292,280,0,'Ballon tricol'],
+      ['chemCondenser',292,208,0,'Réfrigérant'],['chemProbeAdapter',343,256,1,'Adaptateur'],['chemSeptumJoint',238,256,3,'Septum'],
+      ['chemFlatStirrer',292,324,0,'Agitation'],['chemColdFeed',508,228,0,'Entrée d’eau'],['chemColdDrain',508,146,0,'Sortie d’eau']],
+    [[2,0,3,1,true],[2,1,4,0,true],[2,2,5,0,true],[7,0,3,3],[3,2,8,0]],
+    'Le col central reçoit le réfrigérant. Les cols latéraux reçoivent un adaptateur de sonde et un septum.',
+    'L’eau entre par le raccord inférieur et ressort par le raccord supérieur du réfrigérant.',
+    'Les trois rodages et le circuit d’eau se modifient séparément.'),
   montage('Reflux avec ampoule d’addition','Assemblages de verrerie',
-    [['chemTwoNeck',300,348,0,'Ballon bicol'],['chemReflux',300,180,0,'Réfrigérant'],['chemAddition',504,216,0,'Addition'],['chemMantle',300,468,0,'Chauffage'],['chemUpElbow',420,324,0,'Coude']],
-    [[0,0,1,1,true],[0,1,4,0,true],[4,1,2,1,true],[3,0,0,2]],
-    'Le col principal reçoit le réfrigérant et le second col accueille l’ampoule d’addition via un coude.',
-    'Le coude transforme un raccord latéral en raccord vertical. L’ampoule conserve son orientation.',
-    'L’orientation dessinée de l’ampoule compte. Pour une représentation de paillasse, garde l’ampoule verticale.'),
+    [['chemShortStand',397,307,0,''],['chemBenchClamp',326,267,2,''],['chemTwoNeck',254,273,0,'Ballon bicol'],
+      ['chemRefluxLeft',254,201,0,'Réfrigérant'],['chemUpElbow',326,249,0,''],['chemAddition',326,177,0,'Ampoule d’addition'],
+      ['chemMantle',254,333,0,'Chauffe-ballon'],['chemColdFeedLeft',98,237,0,'Entrée d’eau'],['chemColdDrainLeft',98,160,0,'Sortie d’eau']],
+    [[2,0,3,1,true],[2,1,4,0,true],[4,1,5,1,true],[7,0,3,3],[3,2,8,0]],
+    'Le col principal reçoit le réfrigérant. Le coude place l’ampoule d’addition à la verticale sur le second col.',
+    'Le robinet de l’ampoule contrôle l’addition et le réfrigérant condense les vapeurs du ballon.',
+    'Le sommet du réfrigérant reste ouvert dans ce montage à pression atmosphérique.'),
   montage('Rodage, allonge et bouchon démontables','Assemblages de verrerie',
-    [['chemRound',312,288,0,'Ballon'],['chemJointNeck',312,168,0,'Allonge'],['chemStopper',312,72,0,'Bouchon']],
+    [['chemRound',260,282,0,'Ballon'],['chemJointNeck',260,210,0,'Allonge'],['chemStopper',260,156,0,'Bouchon']],
     [[0,0,1,1,true],[1,0,2,0,true]],
-    'Une allonge prolonge le col du ballon et reçoit un bouchon indépendant.',
-    'L’assemblage est une chaîne de deux raccords. Glisser l’une des pièces déplace l’ensemble.',
-    'Ce modèle sert à comprendre le placement et le détachement des pièces.'),
+    'Une allonge prolonge le col du ballon et reçoit un bouchon amovible.',
+    'Glisser une des pièces emboîtées déplace l’ensemble des deux raccords.',
+    'Ce modèle montre les raccords de verrerie à froid. Il ne représente pas un montage chauffé.'),
   montage('Filtration gravitaire','Techniques de laboratoire',
-    [['chemStand',120,192,0,'Support'],['chemFunnel',312,192,0,'Entonnoir'],['chemPaper',312,174,0,'Filtre'],['chemErlen',312,324,0,'Filtrat']],
-    [],'Le papier retient les particules, tandis que le liquide traverse l’entonnoir sous gravité.',
-    'Le récipient recueille le filtrat. Le solide retenu reste sur le papier.',
-    'Les pièces peuvent être superposées visuellement sans créer de liaison électrique ni de tuyau.'),
+    [['chemBenchStand',108,269,0,''],['chemFunnelRing',190,170,0,'Anneau'],['chemGravityFunnel',264,173,0,'Entonnoir et filtre'],
+      ['chemDrops',264,234,0,''],['chemSampleFlask',264,278,0,'Filtrat']],
+    [],'Le papier retient les particules et le liquide rejoint l’Erlenmeyer sous l’effet de la pesanteur.',
+    'L’entonnoir repose dans un anneau fixé à la potence. Le liquide traverse le papier et s’écoule dans le récipient.',
+    'Les gouttes indiquent un écoulement à l’air libre.'),
   montage('Préparation d’une dilution en fiole jaugée','Techniques de laboratoire',
-    [['chemReagent',108,192,0,'Solution mère'],['chemVolPipette',300,156,0,'V prélevé'],['chemMeasureFlask',468,264,0,'V final'],['chemWash',600,156,0,'Solvant']],
-    [],'Prélève un volume de solution mère et ajuste le volume final dans une fiole jaugée.',
-    'Pour le même soluté, C_mère V_prélevé = C_fille V_final.',
-    'Le trait de jauge sert à lire le volume final ; le modèle ne représente pas un montage continu de tuyaux.'),
+    [['chemReagent',110,244,0,'Solution mère'],['chemStepArrow',184,244,0,''],['chemVolPipette',252,242,0,'Volume prélevé'],
+      ['chemStepArrow',333,244,0,''],['chemMeasureFlask',424,244,0,'Fiole jaugée'],['chemWash',522,239,0,'Solvant']],
+    [],'Une pipette jaugée prélève le volume de solution mère. La fiole jaugée fixe le volume de solution fille.',
+    'Pour le même soluté, CₘVₘ = C𝒻V𝒻.',
+    'La pissette sert à l’ajustement au trait. Les flèches indiquent l’ordre des opérations.'),
   montage('Calorimétrie avec sonde','Mesures de laboratoire',
-    [['chemCrystal',288,276,0,'Bain'],['chemBeaker',288,240,0,'Échantillon'],['chemProbeTemp',384,216,0,'Sonde'],['chemThermMeter',516,156,2,'T']],
-    [[2,0,3,0]],'Un capteur suit la température pendant l’échange de chaleur.',
-    'Pour un système de capacité C dans un modèle sans pertes, Q = CΔT.',
-    'En pratique, la capacité du récipient et les pertes thermiques peuvent intervenir dans le bilan.'),
+    [['chemCalorimeter',270,250,0,'Enceinte isolée'],['chemProbeTemp',276,241,0,'Sonde thermique'],['chemThermMeter',474,190,2,'Température']],
+    [[1,0,2,0]],'Une sonde thermique traverse le couvercle et plonge dans le liquide.',
+    'Pour une capacité thermique C et un écart de température ΔT, Q = CΔT dans le modèle à capacité constante.',
+    'La capacité du récipient et les pertes thermiques peuvent intervenir dans le bilan.'),
   montage('Spectrophotométrie UV-visible par comparaison','Analyse instrumentale',
-    [['chemVial',120,192,0,'Blanc'],['chemCuvette',264,192,0,'Cuve'],['chemUvVis',480,192,0,'UV-visible'],['chemLogger',660,192,0,'Absorbance']],
-    [],'Le blanc établit la référence. La mesure de l’échantillon donne l’absorbance à la longueur d’onde choisie.',
-    'A = log₁₀(I₀/I) ; dans le domaine de Beer–Lambert, A = εℓc.',
-    'Les récipients et instruments montrent les étapes de mesure, sans ligne de transfert imposée.'),
+    [['chemBlankCuvette',140,224,0,'Cuve du blanc'],['chemAnalyteCuvette',264,224,0,'Cuve d’échantillon'],
+      ['chemStepArrow',359,224,0,''],['chemUvVis',474,224,0,'Spectrophotomètre UV-visible']],
+    [],'Le blanc établit la référence. L’échantillon fournit l’absorbance à la longueur d’onde choisie.',
+    'A = log₁₀(I₀/I). Dans le domaine de Beer–Lambert, A = εℓc.',
+    'Les deux cuves passent successivement dans le même compartiment optique.'),
   montage('Séparation centrifuge et prélèvement','Techniques de laboratoire',
-    [['chemCentrifugeTube',132,216,0,'Suspension'],['chemCentrifuge',336,216,0,'Centrifugeuse'],['chemMicropipette',540,168,0,'Prélèvement'],['chemMicrotube',540,312,0,'Surnageant']],
-    [],'La centrifugation sépare un culot du surnageant. La micropipette sert à transférer une fraction de ce dernier.',
-    'Le choix de la force centrifuge dépend du rayon du rotor et de la vitesse angulaire.',
-    'Les réglages et l’équilibrage dépendent de l’appareil et des tubes utilisés.'),
+    [['chemCentrifugeTube',118,217,0,'Suspension'],['chemStepArrow',191,217,0,''],['chemCentrifuge',273,217,0,'Centrifugeuse'],
+      ['chemStepArrow',362,217,0,''],['chemSeparatedTube',446,217,0,'Culot et surnageant'],['chemMicropipette',452,168,0,'Micropipette'],
+      ['chemStepArrow',530,217,0,''],['chemMicrotube',612,217,0,'Fraction prélevée']],
+    [],'La centrifugation sépare un culot du surnageant. La micropipette sert à transférer une fraction du surnageant.',
+    'L’accélération relative dépend du rayon du rotor et du carré de la vitesse angulaire.',
+    'Les tubes opposés doivent être équilibrés selon les instructions de la centrifugeuse.'),
   montage('Extraction avec montage sous vide et garde','Techniques de laboratoire',
-    [['chemBuchner',180,132,0,'Büchner'],['chemKitasato',180,252,0,'Fiole'],['chemWoulff',384,240,0,'Garde'],['chemVacPump',600,252,0,'Pompe']],
-    [[1,0,0,1,true],[1,1,2,0],[2,1,3,0]],
-    'Le flacon intermédiaire sépare le circuit d’aspiration du liquide collecté.',
-    'La différence de pression accélère la filtration par rapport au montage gravitaire.',
-    'Le Büchner est emboîté sur la fiole et les lignes de vide sont des tuyaux indépendants.')
+    [['chemBenchStand',95,259,0,''],['chemBenchClamp',166,190,0,''],['chemBuchner',240,144,0,'Büchner + papier filtre'],
+      ['chemHeavyKitasato',240,228,0,'Fiole à vide'],['chemVacGuard',423,228,0,'Flacon de garde'],['chemVacPump',605,228,0,'Pompe à vide']],
+    [[2,1,3,0,true],[3,1,4,0],[4,1,5,0]],
+    'Le flacon de garde est placé entre la fiole à vide et la pompe pour protéger le circuit d’aspiration.',
+    'La différence de pression accélère la filtration. Le solide reste sur le papier et le filtrat rejoint la fiole.',
+    'Le tuyau de vide part de la tubulure latérale. Le Büchner est emboîté sur le col supérieur.'),
+  montage('Chromatographie sur couche mince (CCM)','Techniques de laboratoire',
+    [['chemTlcDevelopment',252,227,0,'Cuve fermée : phase de développement']],
+    [],'L’éluant monte par capillarité sur la plaque. La ligne de dépôt reste au-dessus du niveau de l’éluant.',
+    'R𝒻 est le rapport entre la distance parcourue par la tache et celle parcourue par le front, depuis la ligne de dépôt.',
+    'Le trait du bas marque la ligne de dépôt. Celui du haut indique le front de l’éluant à l’instant représenté.'),
+  montage('Recristallisation : refroidissement et filtration','Techniques de laboratoire',
+    [['chemIceBath',164,248,0,'Bain de glace'],['chemCrystallizingFlask',164,233,0,'Cristaux'],['chemStepArrow',291,223,0,''],
+      ['chemBenchStand',373,259,0,''],['chemBenchClamp',441,190,0,''],['chemBuchner',515,144,0,'Büchner'],
+      ['chemHeavyKitasato',515,228,0,'Fiole à vide'],['chemVacPump',684,223,0,'Pompe à vide']],
+    [[5,1,6,0,true],[6,1,7,0]],
+    'Après dissolution à chaud puis refroidissement progressif, les cristaux se forment. Le bain de glace représente la fin du refroidissement.',
+    'La solubilité du produit diminue dans le solvant choisi lorsque la température baisse.',
+    'La filtration sous vide sépare les cristaux des eaux mères. La flèche indique la succession des étapes.')
+
 ];
 const existingNotes={
   'Diviseur de tension':['Mesure la fraction de tension aux bornes de R₂.','uₛ/E=R₂/(R₁+R₂) à vide.','Une charge en parallèle change la résistance équivalente de la branche basse.'],
@@ -2500,7 +2625,7 @@ const glassArt=new Map([
   ['chemProbeAdapter',[metal(...round(-8,-11,16,10,2)),P('outline','frost',M(-10,-1),L(10,-1),L(6,15),L(-6,15),Z),
     shine(M(-6,1),L(-3,12)),edge(0,-36,0,-11)]],
   ['chemSeptumJoint',[metal(...round(-11,-10,22,11,2)),P('outline','frost',M(-9,1),L(9,1),L(6,18),L(-6,18),Z),
-    P('accent','accentFill',...round(-8,-10,16,3,1)),shine(M(-5,3),L(-3,15)),edge(0,-36,0,-10)]],
+    P('accent','accentFill',...round(-8,-10,16,3,1)),glass(M(-6,18),L(6,18),L(4,36),L(-4,36),Z),shine(M(-5,3),L(-3,15)),edge(0,-36,0,-10)]],
   ['chemJointNeck',[glass(...round(-7,-36,14,72,2)),shine(M(-4,-30),L(-4,27)),seam(M(-7,-32),L(7,-32),M(-7,32),L(7,32))]],
   ['chemClamp',[edge(-36,0,-13,0),metal(...round(-16,-6,9,12,2)),edge(-7,-2,17,-12),edge(-7,2,17,12),
     P('outline','accentFill',...round(16,-16,12,6,2)),P('outline','accentFill',...round(16,10,12,6,2))]],
@@ -2625,6 +2750,201 @@ function schematicArt(key,spec) {
   if(!styledMachines.has(key)) styledMachines.set(key,machineArt(spec));
   return styledMachines.get(key);
 }
+
+const sample=(...path)=>P(null,'liquid',...path);
+const water=(...path)=>P('accent','accentFill',...path);
+const probeStem=(x,low)=>[metal(...round(x-3,-26,6,low+26,2)),edge(x,-36,x,-26)];
+const standArt=(top)=>{
+  return [metal(...round(-29,36,58,8,2.5)),metal(...round(-3,top,6,top*-1+37,2)),shine(M(-.7,top+3),L(-.7,33)),seam(M(-26,45),L(27,45))];
+};
+const beakerFull=[
+  ...beaker(),sample(M(-20,5),Q(0,8,20,5),L(19,19),Q(18,22,15,22),L(-15,22),Q(-18,22,-19,19),Z),
+  seam(M(-19,5),Q(0,8,19,5)),shine(M(-17,8),L(-16,17)),...[-8,1,10].map(y=>seam(M(12,y),L(18,y)))
+];
+const sampleFlask=[
+  ...erlen(),sample(M(-16,10),Q(0,13,16,10),L(21,19),Q(23,23,18,23),L(-18,23),Q(-23,23,-21,19),Z),
+  seam(M(-15,10),Q(0,13,15,10)),shine(M(-16,13),L(-19,19))
+];
+const receiverDrop=E(null,'accent',0,0,1.6,2.5);
+const rowTube=x=>[glass(M(x-6,-23),L(x+6,-23),L(x+6,10),Q(x+6,15,x,15),Q(x-6,15,x-6,10),Z),
+  sample(M(x-4,5),L(x+4,5),L(x+4,10),Q(x+4,13,x,13),Q(x-4,13,x-4,10),Z),seam(M(x-7,-23),L(x+7,-23))];
+const capBottle=[glass(M(-9,-25),L(9,-25),L(9,-16),Q(23,-13,23,-5),L(23,24),Q(23,28,18,28),L(-18,28),Q(-23,28,-23,24),L(-23,-5),Q(-23,-13,-9,-16),Z),
+  metal(...round(-12,-27,24,7,2)),sample(M(-20,7),Q(0,10,20,7),L(20,24),L(-20,24),Z),shine(M(-19,-8),L(-19,3))];
+
+const teachingArt={
+  chemBenchStand:standArt(-164),chemTallStand:standArt(-176),chemShortStand:standArt(-72),
+  chemBenchClamp:[
+    metal(...round(-73,-4,9,10,2)),metal(...round(-65,-2,118,4,1.5)),
+    metal(...round(50,-7,14,14,1.5)),seam(M(63,-6),L(68,-6),M(63,6),L(68,6)),seam(M(-70,-9),L(-70,9))
+  ],
+  chemFunnelRing:[
+    metal(...round(-85,-4,9,8,2)),metal(...round(-77,-2,127,4,1.5)),
+    E('outline','panel',73,0,22,6),E('outline','paper',73,0,17,3)
+  ],
+  chemDrops:[receiverDrop,E(null,'accent',0,-8,1.3,1.8),E(null,'accent',0,9,1.5,2.1)],
+  chemLongBurette:[
+    glass(...round(-6,-76,12,126,2)),sample(M(-4,-49),Q(0,-47,4,-49),L(4,47),L(-4,47),Z),
+    glass(M(-4,50),L(4,50),L(2,69),L(0,78),L(-2,69),Z),
+    metal(...round(-13,54,26,6,2)),E('detail','accentFill',0,57,3.8,3.8),
+    ...Array.from({length:15},(_,i)=>seam(M(i%2?2:0,-67+i*7),L(6,-67+i*7))),
+    shine(M(-4,-70),L(-4,-51)),shine(M(-2,-39),L(-2,44))
+  ],
+  chemGravityFunnel:[
+    glass(M(-24,-34),L(24,-34),L(4,-2),L(4,44),L(-4,48),L(-4,-2),Z),
+    P('detail','warm',M(-20,-31),L(20,-31),L(0,-5),Z),
+    seam(M(-11,-28),L(0,-10),L(11,-28)),seam(M(-3,4),L(-3,43)),shine(M(2,7),L(2,40))
+  ],
+  chemSeparatedTube:[
+    glass(M(-10,-25),L(10,-25),L(9,12),L(0,29),L(-9,12),Z),
+    sample(M(-7,-8),Q(0,-6,7,-8),L(6,12),L(0,24),L(-6,12),Z),
+    P('detail','warm',M(-4,19),L(4,19),L(0,26),Z),shine(M(-8,-20),L(-7,-12))
+  ],
+  chemCalorimeter:[
+    metal(...round(-40,-31,80,65,6)),glass(...round(-32,-26,64,52,4)),
+    sample(M(-30,-5),Q(0,-2,30,-5),L(30,20),Q(29,24,24,24),L(-24,24),Q(-29,24,-30,20),Z),
+    seam(M(-29,-5),Q(0,-2,29,-5)),metal(...round(-43,-32,86,8,2)),
+    ...[-1,1].flatMap(side=>[-14,0,14].map(y=>seam(M(side*34,y+4),L(side*38,y))))
+  ],
+  chemVacGuard:[
+    glass(M(-12,-19),L(12,-19),L(12,-13),Q(24,-9,24,0),L(24,28),Q(24,32,18,32),L(-18,32),Q(-24,32,-24,28),L(-24,0),Q(-24,-9,-12,-13),Z),
+    metal(...round(-15,-24,30,7,2)),
+    stroke(M(-36,0),L(-29,0),L(-29,-31),L(-7,-31),L(-7,14)),stroke(M(36,0),L(29,0),L(29,-31),L(7,-31),L(7,-11)),
+    shine(M(-20,5),L(-20,22))
+  ],
+  chemStepArrow:[P('accent',null,M(-21,0),L(19,0),M(11,-6),L(19,0),L(11,6))],
+  chemTlcDevelopment:[
+    glass(...round(-32,-42,64,87,4)),metal(...round(-35,-44,70,6,2)),
+    metal(...round(-16,-32,32,72,2)),sample(M(-29,31),L(29,31),L(29,42),L(-29,42),Z),
+    P('detail',null,M(-15,20),L(15,20),M(-15,-18),L(15,-18)),E(null,'hot',-7,1,3,2.4),E(null,'hot',7,11,3,2.4),
+    shine(M(-28,-26),L(-28,25))
+  ],
+  chemIceBath:[
+    glass(M(-54,-18),L(54,-18),L(50,29),Q(48,34,42,34),L(-42,34),Q(-48,34,-50,29),Z),
+    sample(M(-51,-7),Q(0,-3,51,-7),L(49,27),Q(46,31,42,31),L(-42,31),Q(-46,31,-49,27),Z),
+    ...[-36,34].flatMap(x=>[glass(M(x-10,3),L(x+7,-1),L(x+10,12),L(x-7,15),Z),
+      glass(M(x-8,20),L(x+5,16),L(x+9,26),L(x-4,30),Z)])
+  ],
+  chemCrystallizingFlask:[
+    ...sampleFlask,...[[-12,16],[-6,20],[5,18],[13,17],[2,22]].map(([x,y])=>P('detail','paper',M(x-1.6,y),L(x,y-2.6),L(x+1.6,y),L(x,y+2.6),Z))
+  ],
+  chemBlankCuvette:[glass(...round(-11,-22,22,44,2)),sample(M(-8,-3),L(8,-3),L(8,19),L(-8,19),Z),shine(M(-7,-16),L(-7,15))],
+  chemAnalyteCuvette:[glass(...round(-11,-22,22,44,2)),P(null,'warm',M(-8,-3),L(8,-3),L(8,19),L(-8,19),Z),shine(M(-7,-16),L(-7,15))],
+  chemSampleFlask:sampleFlask,
+  chemSampleBeaker:beakerFull,
+  chemSamplePH:beakerFull,
+  chemCollectBeaker:beakerFull,
+  chemFlatStirrer:[
+    metal(...round(-32,-18,64,5,2)),metal(...round(-30,-12,60,28,5)),
+    P('detail','screen',...round(-23,-7,28,12,2)),T(-9,-1,'RPM',7,'display'),
+    E('outline','panel',19,2,6,6),E(null,'accent',-22,11,1.6,1.6),seam(M(-23,17),L(23,17))
+  ],
+  chemDippedPH:[...probeStem(0,24),glass(...round(-4,21,8,13,4)),shine(M(-2,24),L(-2,30)),seam(M(-3,-19),L(3,-19))],
+  chemDippedCond:[edge(0,-36,0,-24),metal(...round(-8,-24,16,12,3)),edge(-5,-12,-5,32),edge(5,-12,5,32),seam(M(-5,25),L(5,25))],
+  chemFilledRound:[
+    ...roundFlask(),
+    sample(M(-18,11),Q(0,15,18,11),C(17,21,9,27,0,27),C(-9,27,-17,21,-18,11),Z),
+    seam(M(-16,11),Q(0,14,16,11)),shine(M(-15,16),Q(-12,22,-8,24)),metal(...round(-5,24,10,2.8,1.4))
+  ],
+  chemSoxhletFull:[
+    glass(M(-7,-36),L(7,-36),L(7,-25),Q(18,-23,18,-15),L(18,17),Q(18,25,7,26),L(7,36),L(-7,36),
+      L(-7,26),Q(-18,25,-18,17),L(-18,-15),Q(-18,-23,-7,-25),Z),
+    sample(M(-15,4),L(15,4),L(15,17),Q(14,24,6,24),L(-6,24),Q(-14,24,-15,17),Z),
+    P('detail','warm',...round(-10,-13,20,30,4)),...[-6,0,6].map(x=>E(null,'detail',x,9,1.5,1.5)),
+    P('outline',null,M(-17,20),L(-25,20),L(-25,-20),L(-13,-20)),
+    P('accent',null,M(5,18),L(5,-9),Q(5,-13,11,-13),Q(24,-13,24,-5),L(24,22),L(8,29)),
+    seam(M(-7,-32),L(7,-32),M(-7,32),L(7,32)),shine(M(-15,-12),L(-15,0))
+  ],
+  chemColdFeed:[P('accent',null,M(1,0),L(-36,0),M(-26,-6),L(-36,0),L(-26,6)),metal(...round(1,-8,21,15,2)),edge(12,-8,12,-21),edge(5,-21,19,-21)],
+  chemColdDrain:[P('accent',null,M(-36,0),L(-4,0),L(7,12),L(26,12),M(18,7),L(26,12),L(18,17)),
+    seam(M(-6,23),Q(3,19,12,23),Q(20,26,29,22))],
+  chemSlopedHead:[
+    glass(M(-7,-36),L(7,-36),L(7,-6),L(38,7),L(42,8),L(42,16),L(35,15),L(7,3),L(7,36),L(-7,36),Z),
+    shine(M(-4,-31),L(-4,29)),seam(M(-7,32),L(7,32),M(37,8),L(37,14))
+  ],
+  chemInsetThermometer:[
+    glass(...round(-5,-45,10,78,3)),metal(...round(-8,-16,16,6,1.6)),E('detail','glass',0,33,5,6),
+    P('hot',null,M(0,33),L(0,1)),E(null,'hot',0,34,2,2.6),
+    ...[-37,-31,-25,-19,-7,0,7].map(y=>seam(M(2,y),L(5,y)))
+  ],
+  chemSlopedCondenser:[
+    glass(M(-54,-24),L(76,20),Q(81,22,79,28),L(75,41),Q(73,46,67,44),L(-61,0),
+      Q(-67,-2,-65,-8),L(-62,-20),Q(-61,-26,-54,-24),Z),
+    glow(M(-60,-4),L(76,42),L(78,36),L(-58,-10),Z),
+    glass(M(-32,-29),L(-32,-37),L(-20,-37),L(-20,-15),L(-32,-19),Z),
+    glass(M(42,33),L(42,42),L(54,42),L(54,34),Z),
+    glass(M(-66,-22),L(-57,-20),L(77,28),L(90,31),L(90,39),L(76,36),L(-60,-13),L(-66,-16),Z),
+    seam(M(-63,-21),L(-63,-16),M(86,31),L(86,38)),shine(M(-55,-20),L(70,23)),
+    seam(M(-31,-34),L(-21,-34),M(43,39),L(53,39))
+  ],
+  chemReceivingBend:[
+    glass(M(-30,-16),L(-10,-10),Q(6,-6,6,9),L(6,32),L(0,36),L(-6,32),L(-6,9),Q(-6,3,-15,1),L(-30,-8),Z),
+    seam(M(-27,-15),L(-27,-8)),shine(M(-22,-9),Q(1,-5,3,13),L(3,28)),
+    glass(M(2,5),L(17,-4),L(30,-4),L(30,3),L(20,3),L(6,11),Z),
+    seam(M(27,-4),L(27,3))
+  ],
+  chemLongVigreux:[
+    glass(M(-7,-60),L(7,-60),L(7,-45),L(13,-39),L(13,40),L(7,46),L(7,60),L(-7,60),L(-7,46),
+      L(-13,40),L(-13,-39),L(-7,-45),Z),
+    ...[-32,-11,10,31].flatMap(y=>[stroke(M(-13,y-8),L(4,y),L(-13,y+4)),stroke(M(13,y-5),L(0,y+1),L(13,y+7))]),
+    shine(M(-9,-37),L(-9,36)),seam(M(-7,-56),L(7,-56),M(-7,56),L(7,56))
+  ],
+  chemHeavyKitasato:[
+    ...erlen(true),
+    sample(M(-17,11),Q(0,13,17,11),L(21,20),Q(22,23,18,23),L(-18,23),Q(-22,23,-21,20),Z),
+    stroke(M(-21,22),Q(0,25,21,22)),glass(...round(-7,-36,14,9,2)),seam(M(-6,-33),L(6,-33))
+  ],
+  chemSepPhases:[
+    glass(M(-5,-46),L(5,-46),L(5,-34),C(5,-29,18,-28,18,-12),C(18,6,3,14,3,25),L(3,52),L(0,56),
+      L(-3,52),L(-3,25),C(-3,14,-18,6,-18,-12),C(-18,-28,-5,-29,-5,-34),Z),
+    sample(M(-15,-11),Q(0,-8,15,-11),C(16,-1,8,7,3,14),L(-3,14),C(-8,7,-16,-1,-15,-11),Z),
+    P(null,'warm',M(-14,-17),Q(0,-15,14,-17),Q(16,-13,15,-11),Q(0,-8,-15,-11),Q(-16,-13,-14,-17),Z),
+    seam(M(-14,-11),Q(0,-8,14,-11)),metal(...round(-11,30,22,7,2)),shine(M(-12,-22),Q(-15,-11,-13,-4))
+  ],
+  chemPackedColumn:[
+    glass(M(-12,-78),L(12,-78),L(12,44),L(5,52),L(5,78),L(0,81),L(-5,78),L(-5,52),L(-12,44),Z),
+    sample(M(-9,-61),L(9,-61),L(9,-34),L(-9,-34),Z),
+    P('detail','warm',...round(-9,-33,18,70,2)),P(null,'warm',...round(-9,38,18,5,1)),
+    ...[-23,-10,3,16,28].flatMap((y,i)=>[-5,1,5].map(x=>E(null,'detail',x,y+(i&&x<0?2:0),.7,.7))),
+    metal(...round(-12,60,24,6,2)),shine(M(-9,-73),L(-9,-61)),seam(M(-8,-33),L(8,-33))
+  ],
+  chemTubeRackCollection:[
+    metal(...round(-43,-14,86,7,2)),metal(...round(-43,21,86,7,2)),
+    edge(-41,-7,-41,21),edge(41,-7,41,21),...[-24,0,24].flatMap(rowTube)
+  ],
+  chemHplcBottle:[...capBottle,edge(0,28,0,36)],
+  chemWasteBottle:[...capBottle,edge(0,-36,0,-27)],
+  chemInjector:[metal(...round(-27,-19,54,38,4)),E('outline','accentFill',0,0,10,10),
+    edge(-36,0,-10,0),edge(10,0,36,0),seam(M(-4,3),Q(2,-8,5,3)),T(0,14,'BOUCLE',6)],
+  chemHplcColumn:[edge(-36,0,-27,0),edge(27,0,36,0),metal(...round(-27,-8,54,16,2)),
+    ...[-21,-18,18,21].map(x=>seam(M(x,-7),L(x,7))),shine(M(-16,-4),L(16,-4))],
+  chemDADLiquid:[metal(...round(-27,-19,54,38,4)),P('detail','screen',...round(-21,-13,42,19,3)),T(0,-4,'UV / DAD',8),
+    edge(-36,0,-27,0),edge(27,0,36,0),edge(0,19,0,36),E(null,'accent',-18,12,1.6,1.6)],
+  chemClearCell:[
+    glass(M(-29,-18),L(-26,29),Q(-26,34,-23,34),L(25,34),Q(29,34,29,29),L(32,-18)),
+    sample(M(-26,3),Q(0,5,29,3),L(27,29),Q(27,32,24,32),L(-22,32),Q(-24,32,-24,29),Z),
+    P('hot',null,M(-36,-24),L(-15,-24),L(-15,24)),
+    P('accent',null,M(-36,-8),L(1,-8),L(1,24)),
+    P('outline',null,M(-36,8),L(16,8),L(16,25)),
+    T(-15,-32,'ET',7),T(1,-32,'Réf.',7),T(19,-32,'CE',7)
+  ],
+  chemClearGelTank:[
+    glass(...round(-33,-23,66,46,6)),P('detail','glass',...round(-28,-19,56,38,4)),
+    P('detail','accentFill',...round(-17,-14,33,28,2)),
+    ...[-10,-4,2,8].map(y=>metal(...round(-13,y,4,2,1))),
+    edge(-36,0,-25,0),edge(25,0,36,0),P('hot',null,M(24,-14),L(24,14)),P('accent',null,M(-24,-14),L(-24,14)),
+    T(-24,-29,'−',9),T(24,-29,'+',9)
+  ]
+};
+for(const [key,value] of Object.entries(teachingArt)) glassArt.set(key,value);
+
+function reflectGlass(shapes) {
+  return shapes.map(shape=>shape.type==='path'?{
+    ...shape,commands:shape.commands.map(([command,...coords])=>[command,...coords.map((value,i)=>i%2?value:-value)])
+  }:{...shape,x:-shape.x});
+}
+glassArt.set('chemRefluxLeft',reflectGlass(condenser('bulbs')));
+glassArt.set('chemColdFeedLeft',reflectGlass(teachingArt.chemColdFeed));
+glassArt.set('chemColdDrainLeft',reflectGlass(teachingArt.chemColdDrain));
 
 return {schematicArt};
 })();
@@ -7323,10 +7643,10 @@ function vector(name,attrs={},value) {
 const mountColors={electric:'#283b58',tube:'#167c89',optical:'#d14d38',support:'#475975',thermal:'#b66022',signal:'#7352a3',liquid:'#1979a7',vapor:'#863d78',coolant:'#007e78',gas:'#925322',vacuum:'#576175',joint:'#3e6479',probe:'#94642a',sample:'#20714c',sound:'#326994',field:'#806237'};
 
 const styles={
-  chemistry:{outline:'#224a58',detail:'#72949d',label:'#213f4b',accent:'#188f91',accentFill:'#ccf0eb',
+  chemistry:{hot:'#b8533d',outline:'#224a58',detail:'#72949d',label:'#213f4b',accent:'#188f91',accentFill:'#ccf0eb',
     glass:'#e8f7f8',shadow:'#cce9ed',liquid:'#aee3e4',frost:'#b8dfe3',panel:'#e5eef0',display:'#214650',
     screen:'#e1f3ec',warm:'#fff0cc',amberglass:'#f3d9a1',paper:'#ffffff',highlight:'#ffffff'},
-  physics:{outline:'#26384d',detail:'#6d8399',label:'#23354d',accent:'#336bb1',accentFill:'#e2effd',
+  physics:{hot:'#b8533d',outline:'#26384d',detail:'#6d8399',label:'#23354d',accent:'#336bb1',accentFill:'#e2effd',
     glass:'#e8f6fc',shadow:'#d7e6f4',liquid:'#b3ddf2',frost:'#ccdde8',panel:'#e6edf5',display:'#21435d',
     screen:'#e7f2f8',warm:'#fff0c9',amberglass:'#edd3a4',paper:'#ffffff',highlight:'#ffffff'}
 };

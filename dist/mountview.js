@@ -11,10 +11,10 @@ function vector(name,attrs={},value) {
 export const mountColors={electric:'#283b58',tube:'#167c89',optical:'#d14d38',support:'#475975',thermal:'#b66022',signal:'#7352a3',liquid:'#1979a7',vapor:'#863d78',coolant:'#007e78',gas:'#925322',vacuum:'#576175',joint:'#3e6479',probe:'#94642a',sample:'#20714c',sound:'#326994',field:'#806237'};
 
 const styles={
-  chemistry:{outline:'#224a58',detail:'#72949d',label:'#213f4b',accent:'#188f91',accentFill:'#ccf0eb',
+  chemistry:{hot:'#b8533d',outline:'#224a58',detail:'#72949d',label:'#213f4b',accent:'#188f91',accentFill:'#ccf0eb',
     glass:'#e8f7f8',shadow:'#cce9ed',liquid:'#aee3e4',frost:'#b8dfe3',panel:'#e5eef0',display:'#214650',
     screen:'#e1f3ec',warm:'#fff0cc',amberglass:'#f3d9a1',paper:'#ffffff',highlight:'#ffffff'},
-  physics:{outline:'#26384d',detail:'#6d8399',label:'#23354d',accent:'#336bb1',accentFill:'#e2effd',
+  physics:{hot:'#b8533d',outline:'#26384d',detail:'#6d8399',label:'#23354d',accent:'#336bb1',accentFill:'#e2effd',
     glass:'#e8f6fc',shadow:'#d7e6f4',liquid:'#b3ddf2',frost:'#ccdde8',panel:'#e6edf5',display:'#21435d',
     screen:'#e7f2f8',warm:'#fff0c9',amberglass:'#edd3a4',paper:'#ffffff',highlight:'#ffffff'}
 };

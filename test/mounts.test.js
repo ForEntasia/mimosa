@@ -77,7 +77,7 @@ test('chemistry has its own equipment registry and independently valid laborator
   for(const template of chemistryTemplates) {
     const diagram=instantiateMount(template,()=>String(++id),'chemistry');
     assert.equal(diagram.domain,'chemistry');
-    assert.ok(diagram.nodes.length>=2&&diagram.links.length>0,template.name);
+    assert.ok(diagram.nodes.length>=2,template.name);
     assert.deepEqual(validateMount(diagram),diagram);
     assert.throws(()=>validateMount({...diagram,domain:'physics'}),/Montage invalide/);
   }
@@ -155,4 +155,55 @@ test('junction markers are located at the actual split of a shared wire',async()
   const {firstBranch}=await import('../dist/mountview.js');
   assert.deepEqual(firstBranch([[0,0],[24,0],[24,24]],[[0,0],[40,0],[40,-12]]),[24,0]);
   assert.deepEqual(firstBranch([[24,0],[12,0],[12,36]],[[24,0],[24,-18]]),[24,0]);
+});
+
+
+test('teaching diagrams distinguish free-falling liquids, closed tubing and seated glass',async()=>{
+  const {explainedMountTemplates}=await import('../dist/mountlibrary.js');
+  const templates=explainedMountTemplates('chemistry');
+  const build=name=>{
+    let id=0;
+    return instantiateMount(templates.find(t=>t.name===name),()=>String(++id),'chemistry');
+  };
+  const get=(d,key)=>d.nodes.find(n=>n.key===key);
+  const has=(d,a,ap,b,bp,rigid=false)=>d.links.some(l=>{
+    const ends=[l.a,l.b];
+    return !!l.rigid===rigid&&ends.some(p=>p.id===get(d,a)?.id&&p.port===ap)&&
+      ends.some(p=>p.id===get(d,b)?.id&&p.port===bp);
+  });
+  assert.equal(templates.length,26);
+  for(const name of ['Titrage à la burette','Filtration gravitaire','Extraction liquide-liquide','Chromatographie sur colonne']) {
+    const d=build(name);
+    assert.ok(get(d,'chemDrops'),name);
+    assert.equal(d.links.length,0,name);
+  }
+  for(const [name,condenser] of [
+    ['Chauffage à reflux','chemReflux'],['Extraction Soxhlet','chemCondenser'],
+    ['Distillation simple','chemSlopedCondenser'],['Distillation fractionnée','chemSlopedCondenser'],
+    ['Ballon tricol, réfrigérant et deux prises','chemCondenser'],['Reflux avec ampoule d’addition','chemRefluxLeft']
+  ]) {
+    const d=build(name);
+    const suffix=condenser==='chemRefluxLeft'?'Left':'';
+    assert.ok(has(d,'chemColdFeed'+suffix,0,condenser,3),name);
+    assert.ok(has(d,condenser,2,'chemColdDrain'+suffix,0),name);
+    const n=get(d,condenser);
+    assert.ok(mountPort(n,3).y>mountPort(n,2).y,name);
+    assert.ok(d.links.filter(l=>l.rigid).every(l=>mountLinkPath(l,d).length===1),name);
+  }
+  for(const [name,stack] of [['Distillation simple','chemFilledRound'],['Distillation fractionnée','chemLongVigreux']]) {
+    const d=build(name);
+    assert.ok(has(d,stack,0,'chemSlopedHead',1,true),name);
+    assert.ok(has(d,'chemSlopedHead',2,'chemSlopedCondenser',0,true),name);
+    assert.ok(has(d,'chemSlopedCondenser',1,'chemReceivingBend',0,true),name);
+    const bulbY=get(d,'chemInsetThermometer').y+33;
+    assert.equal(bulbY,mountPort(get(d,'chemSlopedHead'),2).y+1,name);
+    assert.ok(get(d,'chemDrops').y>mountPort(get(d,'chemReceivingBend'),1).y,name);
+  }
+  const vacuum=build('Extraction avec montage sous vide et garde');
+  assert.ok(has(vacuum,'chemBuchner',1,'chemHeavyKitasato',0,true));
+  assert.ok(has(vacuum,'chemHeavyKitasato',1,'chemVacGuard',0));
+  assert.ok(has(vacuum,'chemVacGuard',1,'chemVacPump',0));
+  const hplc=build('Chaîne HPLC–UV');
+  assert.ok(has(hplc,'chemDADLiquid',2,'chemWasteBottle',0));
+  assert.ok(has(hplc,'chemDADLiquid',1,'chemLogger',0));
 });

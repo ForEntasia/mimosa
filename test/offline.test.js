@@ -788,7 +788,7 @@ test('chemistry assembly moves as one object and the Physics template filter dis
     assert.match(ui.ids.get('mountTemplateDetails').querySelector('h3').textContent,/Ballon bicol/);
     ui.ids.get('mountUseTemplate').click();
     const mounted=()=>ui.save().items.find(i=>i.mount?.domain==='chemistry').mount;
-    const before=mounted(),ball=before.nodes[0];
+    const before=mounted(),ball=before.nodes.find(n=>n.key==='chemTwoNeck');
     assert.equal(before.links.filter(l=>l.rigid).length,2);
     const target=ui.ids.get('mountScene').querySelectorAll('[data-mount-node]').find(n=>n.tag==='g'&&n.getAttribute('data-mount-node')===ball.id);
     const p=(target,clientX,clientY)=>({target,clientX,clientY,button:0,pointerId:1,preventDefault(){}});
@@ -796,9 +796,13 @@ test('chemistry assembly moves as one object and the Physics template filter dis
     canvas.onpointermove(p(canvas,520,362));
     canvas.onpointerup(p(canvas,520,362));
     const after=mounted();
-    const dx=after.nodes[0].x-before.nodes[0].x,dy=after.nodes[0].y-before.nodes[0].y;
+    const movedBall=after.nodes.find(n=>n.id===ball.id);
+    const dx=movedBall.x-ball.x,dy=movedBall.y-ball.y;
     assert.ok(dx||dy);
-    after.nodes.forEach((n,i)=>assert.deepEqual([n.x-before.nodes[i].x,n.y-before.nodes[i].y],[dx,dy]));
+    after.nodes.forEach((n,i)=>{
+      const fixed=['chemBenchStand','chemBenchClamp'].includes(n.key);
+      assert.deepEqual([n.x-before.nodes[i].x,n.y-before.nodes[i].y],fixed?[0,0]:[dx,dy]);
+    });
     ui.ids.get('mountDetach').click();
     assert.equal(mounted().links.length,0);
     ui.ids.get('mountMode').click();

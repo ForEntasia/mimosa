@@ -2,6 +2,44 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v24
+
+Ancienne version **Orbital Studio 19.5**. Évolution depuis **mimosa v23**.
+
+Enrichissement et correction des montages de chimie.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+La bibliothèque réunit 26 schémas de chimie modifiables. La refonte couvre les supports, les rodages, les circuits d’eau et de vide ainsi que les étapes de préparation et de mesure. Voir [Montages-Chimie-19.5.md](docs/Montages-Chimie-19.5.md).
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `docs/Montages-Chimie-19.5.md`
+
+**Modifiés**
+
+- `README.md`
+- `dist/index.html`
+- `dist/mountart.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `test/mounts.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v23 et v24](https://github.com/ForEntasia/mimosa/compare/v23...v24)
+
+</details>
+
 ## mimosa v23
 
 Ancienne version **Orbital Studio 19.4**. Évolution depuis **mimosa v22**.

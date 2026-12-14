@@ -139,7 +139,7 @@ const glassArt=new Map([
   ['chemProbeAdapter',[metal(...round(-8,-11,16,10,2)),P('outline','frost',M(-10,-1),L(10,-1),L(6,15),L(-6,15),Z),
     shine(M(-6,1),L(-3,12)),edge(0,-36,0,-11)]],
   ['chemSeptumJoint',[metal(...round(-11,-10,22,11,2)),P('outline','frost',M(-9,1),L(9,1),L(6,18),L(-6,18),Z),
-    P('accent','accentFill',...round(-8,-10,16,3,1)),shine(M(-5,3),L(-3,15)),edge(0,-36,0,-10)]],
+    P('accent','accentFill',...round(-8,-10,16,3,1)),glass(M(-6,18),L(6,18),L(4,36),L(-4,36),Z),shine(M(-5,3),L(-3,15)),edge(0,-36,0,-10)]],
   ['chemJointNeck',[glass(...round(-7,-36,14,72,2)),shine(M(-4,-30),L(-4,27)),seam(M(-7,-32),L(7,-32),M(-7,32),L(7,32))]],
   ['chemClamp',[edge(-36,0,-13,0),metal(...round(-16,-6,9,12,2)),edge(-7,-2,17,-12),edge(-7,2,17,12),
     P('outline','accentFill',...round(16,-16,12,6,2)),P('outline','accentFill',...round(16,10,12,6,2))]],
@@ -264,3 +264,198 @@ export function schematicArt(key,spec) {
   if(!styledMachines.has(key)) styledMachines.set(key,machineArt(spec));
   return styledMachines.get(key);
 }
+
+const sample=(...path)=>P(null,'liquid',...path);
+const water=(...path)=>P('accent','accentFill',...path);
+const probeStem=(x,low)=>[metal(...round(x-3,-26,6,low+26,2)),edge(x,-36,x,-26)];
+const standArt=(top)=>{
+  return [metal(...round(-29,36,58,8,2.5)),metal(...round(-3,top,6,top*-1+37,2)),shine(M(-.7,top+3),L(-.7,33)),seam(M(-26,45),L(27,45))];
+};
+const beakerFull=[
+  ...beaker(),sample(M(-20,5),Q(0,8,20,5),L(19,19),Q(18,22,15,22),L(-15,22),Q(-18,22,-19,19),Z),
+  seam(M(-19,5),Q(0,8,19,5)),shine(M(-17,8),L(-16,17)),...[-8,1,10].map(y=>seam(M(12,y),L(18,y)))
+];
+const sampleFlask=[
+  ...erlen(),sample(M(-16,10),Q(0,13,16,10),L(21,19),Q(23,23,18,23),L(-18,23),Q(-23,23,-21,19),Z),
+  seam(M(-15,10),Q(0,13,15,10)),shine(M(-16,13),L(-19,19))
+];
+const receiverDrop=E(null,'accent',0,0,1.6,2.5);
+const rowTube=x=>[glass(M(x-6,-23),L(x+6,-23),L(x+6,10),Q(x+6,15,x,15),Q(x-6,15,x-6,10),Z),
+  sample(M(x-4,5),L(x+4,5),L(x+4,10),Q(x+4,13,x,13),Q(x-4,13,x-4,10),Z),seam(M(x-7,-23),L(x+7,-23))];
+const capBottle=[glass(M(-9,-25),L(9,-25),L(9,-16),Q(23,-13,23,-5),L(23,24),Q(23,28,18,28),L(-18,28),Q(-23,28,-23,24),L(-23,-5),Q(-23,-13,-9,-16),Z),
+  metal(...round(-12,-27,24,7,2)),sample(M(-20,7),Q(0,10,20,7),L(20,24),L(-20,24),Z),shine(M(-19,-8),L(-19,3))];
+
+const teachingArt={
+  chemBenchStand:standArt(-164),chemTallStand:standArt(-176),chemShortStand:standArt(-72),
+  chemBenchClamp:[
+    metal(...round(-73,-4,9,10,2)),metal(...round(-65,-2,118,4,1.5)),
+    metal(...round(50,-7,14,14,1.5)),seam(M(63,-6),L(68,-6),M(63,6),L(68,6)),seam(M(-70,-9),L(-70,9))
+  ],
+  chemFunnelRing:[
+    metal(...round(-85,-4,9,8,2)),metal(...round(-77,-2,127,4,1.5)),
+    E('outline','panel',73,0,22,6),E('outline','paper',73,0,17,3)
+  ],
+  chemDrops:[receiverDrop,E(null,'accent',0,-8,1.3,1.8),E(null,'accent',0,9,1.5,2.1)],
+  chemLongBurette:[
+    glass(...round(-6,-76,12,126,2)),sample(M(-4,-49),Q(0,-47,4,-49),L(4,47),L(-4,47),Z),
+    glass(M(-4,50),L(4,50),L(2,69),L(0,78),L(-2,69),Z),
+    metal(...round(-13,54,26,6,2)),E('detail','accentFill',0,57,3.8,3.8),
+    ...Array.from({length:15},(_,i)=>seam(M(i%2?2:0,-67+i*7),L(6,-67+i*7))),
+    shine(M(-4,-70),L(-4,-51)),shine(M(-2,-39),L(-2,44))
+  ],
+  chemGravityFunnel:[
+    glass(M(-24,-34),L(24,-34),L(4,-2),L(4,44),L(-4,48),L(-4,-2),Z),
+    P('detail','warm',M(-20,-31),L(20,-31),L(0,-5),Z),
+    seam(M(-11,-28),L(0,-10),L(11,-28)),seam(M(-3,4),L(-3,43)),shine(M(2,7),L(2,40))
+  ],
+  chemSeparatedTube:[
+    glass(M(-10,-25),L(10,-25),L(9,12),L(0,29),L(-9,12),Z),
+    sample(M(-7,-8),Q(0,-6,7,-8),L(6,12),L(0,24),L(-6,12),Z),
+    P('detail','warm',M(-4,19),L(4,19),L(0,26),Z),shine(M(-8,-20),L(-7,-12))
+  ],
+  chemCalorimeter:[
+    metal(...round(-40,-31,80,65,6)),glass(...round(-32,-26,64,52,4)),
+    sample(M(-30,-5),Q(0,-2,30,-5),L(30,20),Q(29,24,24,24),L(-24,24),Q(-29,24,-30,20),Z),
+    seam(M(-29,-5),Q(0,-2,29,-5)),metal(...round(-43,-32,86,8,2)),
+    ...[-1,1].flatMap(side=>[-14,0,14].map(y=>seam(M(side*34,y+4),L(side*38,y))))
+  ],
+  chemVacGuard:[
+    glass(M(-12,-19),L(12,-19),L(12,-13),Q(24,-9,24,0),L(24,28),Q(24,32,18,32),L(-18,32),Q(-24,32,-24,28),L(-24,0),Q(-24,-9,-12,-13),Z),
+    metal(...round(-15,-24,30,7,2)),
+    stroke(M(-36,0),L(-29,0),L(-29,-31),L(-7,-31),L(-7,14)),stroke(M(36,0),L(29,0),L(29,-31),L(7,-31),L(7,-11)),
+    shine(M(-20,5),L(-20,22))
+  ],
+  chemStepArrow:[P('accent',null,M(-21,0),L(19,0),M(11,-6),L(19,0),L(11,6))],
+  chemTlcDevelopment:[
+    glass(...round(-32,-42,64,87,4)),metal(...round(-35,-44,70,6,2)),
+    metal(...round(-16,-32,32,72,2)),sample(M(-29,31),L(29,31),L(29,42),L(-29,42),Z),
+    P('detail',null,M(-15,20),L(15,20),M(-15,-18),L(15,-18)),E(null,'hot',-7,1,3,2.4),E(null,'hot',7,11,3,2.4),
+    shine(M(-28,-26),L(-28,25))
+  ],
+  chemIceBath:[
+    glass(M(-54,-18),L(54,-18),L(50,29),Q(48,34,42,34),L(-42,34),Q(-48,34,-50,29),Z),
+    sample(M(-51,-7),Q(0,-3,51,-7),L(49,27),Q(46,31,42,31),L(-42,31),Q(-46,31,-49,27),Z),
+    ...[-36,34].flatMap(x=>[glass(M(x-10,3),L(x+7,-1),L(x+10,12),L(x-7,15),Z),
+      glass(M(x-8,20),L(x+5,16),L(x+9,26),L(x-4,30),Z)])
+  ],
+  chemCrystallizingFlask:[
+    ...sampleFlask,...[[-12,16],[-6,20],[5,18],[13,17],[2,22]].map(([x,y])=>P('detail','paper',M(x-1.6,y),L(x,y-2.6),L(x+1.6,y),L(x,y+2.6),Z))
+  ],
+  chemBlankCuvette:[glass(...round(-11,-22,22,44,2)),sample(M(-8,-3),L(8,-3),L(8,19),L(-8,19),Z),shine(M(-7,-16),L(-7,15))],
+  chemAnalyteCuvette:[glass(...round(-11,-22,22,44,2)),P(null,'warm',M(-8,-3),L(8,-3),L(8,19),L(-8,19),Z),shine(M(-7,-16),L(-7,15))],
+  chemSampleFlask:sampleFlask,
+  chemSampleBeaker:beakerFull,
+  chemSamplePH:beakerFull,
+  chemCollectBeaker:beakerFull,
+  chemFlatStirrer:[
+    metal(...round(-32,-18,64,5,2)),metal(...round(-30,-12,60,28,5)),
+    P('detail','screen',...round(-23,-7,28,12,2)),T(-9,-1,'RPM',7,'display'),
+    E('outline','panel',19,2,6,6),E(null,'accent',-22,11,1.6,1.6),seam(M(-23,17),L(23,17))
+  ],
+  chemDippedPH:[...probeStem(0,24),glass(...round(-4,21,8,13,4)),shine(M(-2,24),L(-2,30)),seam(M(-3,-19),L(3,-19))],
+  chemDippedCond:[edge(0,-36,0,-24),metal(...round(-8,-24,16,12,3)),edge(-5,-12,-5,32),edge(5,-12,5,32),seam(M(-5,25),L(5,25))],
+  chemFilledRound:[
+    ...roundFlask(),
+    sample(M(-18,11),Q(0,15,18,11),C(17,21,9,27,0,27),C(-9,27,-17,21,-18,11),Z),
+    seam(M(-16,11),Q(0,14,16,11)),shine(M(-15,16),Q(-12,22,-8,24)),metal(...round(-5,24,10,2.8,1.4))
+  ],
+  chemSoxhletFull:[
+    glass(M(-7,-36),L(7,-36),L(7,-25),Q(18,-23,18,-15),L(18,17),Q(18,25,7,26),L(7,36),L(-7,36),
+      L(-7,26),Q(-18,25,-18,17),L(-18,-15),Q(-18,-23,-7,-25),Z),
+    sample(M(-15,4),L(15,4),L(15,17),Q(14,24,6,24),L(-6,24),Q(-14,24,-15,17),Z),
+    P('detail','warm',...round(-10,-13,20,30,4)),...[-6,0,6].map(x=>E(null,'detail',x,9,1.5,1.5)),
+    P('outline',null,M(-17,20),L(-25,20),L(-25,-20),L(-13,-20)),
+    P('accent',null,M(5,18),L(5,-9),Q(5,-13,11,-13),Q(24,-13,24,-5),L(24,22),L(8,29)),
+    seam(M(-7,-32),L(7,-32),M(-7,32),L(7,32)),shine(M(-15,-12),L(-15,0))
+  ],
+  chemColdFeed:[P('accent',null,M(1,0),L(-36,0),M(-26,-6),L(-36,0),L(-26,6)),metal(...round(1,-8,21,15,2)),edge(12,-8,12,-21),edge(5,-21,19,-21)],
+  chemColdDrain:[P('accent',null,M(-36,0),L(-4,0),L(7,12),L(26,12),M(18,7),L(26,12),L(18,17)),
+    seam(M(-6,23),Q(3,19,12,23),Q(20,26,29,22))],
+  chemSlopedHead:[
+    glass(M(-7,-36),L(7,-36),L(7,-6),L(38,7),L(42,8),L(42,16),L(35,15),L(7,3),L(7,36),L(-7,36),Z),
+    shine(M(-4,-31),L(-4,29)),seam(M(-7,32),L(7,32),M(37,8),L(37,14))
+  ],
+  chemInsetThermometer:[
+    glass(...round(-5,-45,10,78,3)),metal(...round(-8,-16,16,6,1.6)),E('detail','glass',0,33,5,6),
+    P('hot',null,M(0,33),L(0,1)),E(null,'hot',0,34,2,2.6),
+    ...[-37,-31,-25,-19,-7,0,7].map(y=>seam(M(2,y),L(5,y)))
+  ],
+  chemSlopedCondenser:[
+    glass(M(-54,-24),L(76,20),Q(81,22,79,28),L(75,41),Q(73,46,67,44),L(-61,0),
+      Q(-67,-2,-65,-8),L(-62,-20),Q(-61,-26,-54,-24),Z),
+    glow(M(-60,-4),L(76,42),L(78,36),L(-58,-10),Z),
+    glass(M(-32,-29),L(-32,-37),L(-20,-37),L(-20,-15),L(-32,-19),Z),
+    glass(M(42,33),L(42,42),L(54,42),L(54,34),Z),
+    glass(M(-66,-22),L(-57,-20),L(77,28),L(90,31),L(90,39),L(76,36),L(-60,-13),L(-66,-16),Z),
+    seam(M(-63,-21),L(-63,-16),M(86,31),L(86,38)),shine(M(-55,-20),L(70,23)),
+    seam(M(-31,-34),L(-21,-34),M(43,39),L(53,39))
+  ],
+  chemReceivingBend:[
+    glass(M(-30,-16),L(-10,-10),Q(6,-6,6,9),L(6,32),L(0,36),L(-6,32),L(-6,9),Q(-6,3,-15,1),L(-30,-8),Z),
+    seam(M(-27,-15),L(-27,-8)),shine(M(-22,-9),Q(1,-5,3,13),L(3,28)),
+    glass(M(2,5),L(17,-4),L(30,-4),L(30,3),L(20,3),L(6,11),Z),
+    seam(M(27,-4),L(27,3))
+  ],
+  chemLongVigreux:[
+    glass(M(-7,-60),L(7,-60),L(7,-45),L(13,-39),L(13,40),L(7,46),L(7,60),L(-7,60),L(-7,46),
+      L(-13,40),L(-13,-39),L(-7,-45),Z),
+    ...[-32,-11,10,31].flatMap(y=>[stroke(M(-13,y-8),L(4,y),L(-13,y+4)),stroke(M(13,y-5),L(0,y+1),L(13,y+7))]),
+    shine(M(-9,-37),L(-9,36)),seam(M(-7,-56),L(7,-56),M(-7,56),L(7,56))
+  ],
+  chemHeavyKitasato:[
+    ...erlen(true),
+    sample(M(-17,11),Q(0,13,17,11),L(21,20),Q(22,23,18,23),L(-18,23),Q(-22,23,-21,20),Z),
+    stroke(M(-21,22),Q(0,25,21,22)),glass(...round(-7,-36,14,9,2)),seam(M(-6,-33),L(6,-33))
+  ],
+  chemSepPhases:[
+    glass(M(-5,-46),L(5,-46),L(5,-34),C(5,-29,18,-28,18,-12),C(18,6,3,14,3,25),L(3,52),L(0,56),
+      L(-3,52),L(-3,25),C(-3,14,-18,6,-18,-12),C(-18,-28,-5,-29,-5,-34),Z),
+    sample(M(-15,-11),Q(0,-8,15,-11),C(16,-1,8,7,3,14),L(-3,14),C(-8,7,-16,-1,-15,-11),Z),
+    P(null,'warm',M(-14,-17),Q(0,-15,14,-17),Q(16,-13,15,-11),Q(0,-8,-15,-11),Q(-16,-13,-14,-17),Z),
+    seam(M(-14,-11),Q(0,-8,14,-11)),metal(...round(-11,30,22,7,2)),shine(M(-12,-22),Q(-15,-11,-13,-4))
+  ],
+  chemPackedColumn:[
+    glass(M(-12,-78),L(12,-78),L(12,44),L(5,52),L(5,78),L(0,81),L(-5,78),L(-5,52),L(-12,44),Z),
+    sample(M(-9,-61),L(9,-61),L(9,-34),L(-9,-34),Z),
+    P('detail','warm',...round(-9,-33,18,70,2)),P(null,'warm',...round(-9,38,18,5,1)),
+    ...[-23,-10,3,16,28].flatMap((y,i)=>[-5,1,5].map(x=>E(null,'detail',x,y+(i&&x<0?2:0),.7,.7))),
+    metal(...round(-12,60,24,6,2)),shine(M(-9,-73),L(-9,-61)),seam(M(-8,-33),L(8,-33))
+  ],
+  chemTubeRackCollection:[
+    metal(...round(-43,-14,86,7,2)),metal(...round(-43,21,86,7,2)),
+    edge(-41,-7,-41,21),edge(41,-7,41,21),...[-24,0,24].flatMap(rowTube)
+  ],
+  chemHplcBottle:[...capBottle,edge(0,28,0,36)],
+  chemWasteBottle:[...capBottle,edge(0,-36,0,-27)],
+  chemInjector:[metal(...round(-27,-19,54,38,4)),E('outline','accentFill',0,0,10,10),
+    edge(-36,0,-10,0),edge(10,0,36,0),seam(M(-4,3),Q(2,-8,5,3)),T(0,14,'BOUCLE',6)],
+  chemHplcColumn:[edge(-36,0,-27,0),edge(27,0,36,0),metal(...round(-27,-8,54,16,2)),
+    ...[-21,-18,18,21].map(x=>seam(M(x,-7),L(x,7))),shine(M(-16,-4),L(16,-4))],
+  chemDADLiquid:[metal(...round(-27,-19,54,38,4)),P('detail','screen',...round(-21,-13,42,19,3)),T(0,-4,'UV / DAD',8),
+    edge(-36,0,-27,0),edge(27,0,36,0),edge(0,19,0,36),E(null,'accent',-18,12,1.6,1.6)],
+  chemClearCell:[
+    glass(M(-29,-18),L(-26,29),Q(-26,34,-23,34),L(25,34),Q(29,34,29,29),L(32,-18)),
+    sample(M(-26,3),Q(0,5,29,3),L(27,29),Q(27,32,24,32),L(-22,32),Q(-24,32,-24,29),Z),
+    P('hot',null,M(-36,-24),L(-15,-24),L(-15,24)),
+    P('accent',null,M(-36,-8),L(1,-8),L(1,24)),
+    P('outline',null,M(-36,8),L(16,8),L(16,25)),
+    T(-15,-32,'ET',7),T(1,-32,'Réf.',7),T(19,-32,'CE',7)
+  ],
+  chemClearGelTank:[
+    glass(...round(-33,-23,66,46,6)),P('detail','glass',...round(-28,-19,56,38,4)),
+    P('detail','accentFill',...round(-17,-14,33,28,2)),
+    ...[-10,-4,2,8].map(y=>metal(...round(-13,y,4,2,1))),
+    edge(-36,0,-25,0),edge(25,0,36,0),P('hot',null,M(24,-14),L(24,14)),P('accent',null,M(-24,-14),L(-24,14)),
+    T(-24,-29,'−',9),T(24,-29,'+',9)
+  ]
+};
+for(const [key,value] of Object.entries(teachingArt)) glassArt.set(key,value);
+
+function reflectGlass(shapes) {
+  return shapes.map(shape=>shape.type==='path'?{
+    ...shape,commands:shape.commands.map(([command,...coords])=>[command,...coords.map((value,i)=>i%2?value:-value)])
+  }:{...shape,x:-shape.x});
+}
+glassArt.set('chemRefluxLeft',reflectGlass(condenser('bulbs')));
+glassArt.set('chemColdFeedLeft',reflectGlass(teachingArt.chemColdFeed));
+glassArt.set('chemColdDrainLeft',reflectGlass(teachingArt.chemColdDrain));

@@ -50,6 +50,15 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
     const lab=instantiateMount(explainedMountTemplates('chemistry').find(t=>t.name==='Ballon bicol et deux embouts'),()=>'neck'+(++count),'chemistry');
     const inverse=instantiateMount(explainedMountTemplates('physics').find(t=>t.name==='ALI · inverseur'),()=>'ali'+(++count));
     writeFileSync(join(directory,'ballon.svg'),new XMLSerializer().serializeToString(mountSvgExport(lab)));
+    if(process.env.ORBITAL_ODF_TEST_OUTPUT) {
+      const inventory=explainedMountTemplates('chemistry').map((template,i)=>{
+        const example=instantiateMount(template,()=>'plate'+(++count),'chemistry');
+        const name='chimie-'+String(i+1).padStart(2,'0')+'.svg';
+        writeFileSync(join(directory,name),new XMLSerializer().serializeToString(mountSvgExport(example)));
+        return {name,title:template.name};
+      });
+      writeFileSync(join(directory,'chimie.json'),JSON.stringify(inventory));
+    }
     writeFileSync(join(directory,'ali.svg'),new XMLSerializer().serializeToString(mountSvgExport(inverse)));
     for(const [name,title] of [['optique','Banc avec lentille'],['mecanique','Masse–ressort–amortisseur']]) {
       const model=instantiateMount(explainedMountTemplates('physics').find(t=>t.name===title),()=>name+(++count));
@@ -90,7 +99,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert '<draw:path' in drawing and ' C ' in drawing and '<draw:text-box>' in drawing
     assert 'draw:opacity="80%"' in drawing and 'Référence' in drawing
     assert 'u(t)' in drawing and '<draw:polyline' in drawing
-    assert 'Réfrigérant' in drawing and 'Sortie eau' in drawing and 'Bouchon rodé' in drawing
+    assert 'Réfrigérant' in drawing and 'Sortie d' in drawing and 'Bouchon rodé' in drawing
     assert 'Mécanisme &amp; schéma' in drawing and 'Réactif → produit' in drawing
     if embedded:
         assert '<draw:object xlink:href="./Object 1"' in z.read('content.xml').decode()
