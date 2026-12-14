@@ -1,3 +1,4 @@
+import {calculateOxidation} from './oxidation.js';
 import {generateResonance} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
@@ -1756,7 +1757,7 @@ function commandPalette() {
   const commands=[
     ['Bilan stœchiométrique','Réaction',reactionDialog],['Aperçu spatial et VSEPR','Structure',spatialDialog],
     ['Calculs de laboratoire','Analyse',labDialog],['Masses après coupure','Analyse',fragmentSpectrum],
-    ['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
+    ['Nombres d’oxydation','Analyse',oxidationDialog],['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
     ['Formes mésomères','Structure',()=>resonanceDialog()],
     ['Tautomères carbonyle et énol','Structure',()=>resonanceDialog(true)],
     ['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
@@ -2227,6 +2228,105 @@ function moleculePreview(d,withPairs=false) {
     representation:withPairs?'lewis':'topological',stereoLabels:!withPairs});
   return surface;
 }
+function oxidationDialog() {
+  const source=analysisSource();
+  if(!source) return;
+  const {rows,charge,unknown,total}=calculateOxidation(source);
+  const names=new Map(rows.map(({atom,index})=>[atom.id,`${atom.isotope?`[${atom.isotope}${atom.el}]`:atom.el}·${index}`]));
+  const signed=n=>n===null?'?':n<0?`−${-n}`:n>0?`+${n}`:'0';
+  modal('Nombres d’oxydation',
+    '<p class="muted">Les électrons de chaque liaison sont attribués selon l’électronégativité d’Allen. Le calcul part de la charge formelle et tient compte de l’ordre des liaisons et des hydrogènes implicites. Certains complexes de coordination nécessitent une attribution manuelle.</p>',null);
+  $('dialog').classList.add('chemistry-dialog');
+  const body=$('dialogBody');
+  const summary=document.createElement('p');
+  const check=unknown?`Somme indéterminée (${unknown} sur ${rows.length} atomes dessinés).`:
+    total===charge?`Somme des nombres d’oxydation ${signed(total)}, égale à la charge totale.`:
+      `Somme ${signed(total)}. La somme diffère de la charge totale.`;
+  summary.textContent=`Charge totale ${signed(charge)}. ${check}`;
+  body.append(summary);
+
+  const layout=document.createElement('div'),plot=document.createElement('div');
+  const side=document.createElement('div'),table=document.createElement('table'),details=document.createElement('div');
+  layout.className='oxidation-layout';plot.className='chemistry-plot oxidation-plot';
+  table.className='dialog-table oxidation-table';details.className='oxidation-details';
+  details.setAttribute('aria-live','polite');
+  layout.append(plot,side);side.append(details,table);body.append(layout);
+  table.innerHTML='<thead><tr><th>Atome</th><th>N.O.</th><th>H implicites</th></tr></thead>';
+  const list=document.createElement('tbody');table.append(list);
+
+  const b=getBounds(source,44);
+  const surface=svg('svg',{viewBox:`${b.x} ${b.y} ${b.w} ${b.h}`,width:'100%',height:350,role:'img',
+    'aria-label':'Structure avec le nombre d’oxydation de chaque atome dessiné'});
+  paint(surface,source,{ink:'#203344',paper:'#fff',dark:false,representation:'topological',monochrome:true});
+  const focusRing=svg('circle',{r:13,fill:'none',stroke:'#127785','stroke-width':2,'pointer-events':'none'});
+  surface.append(focusRing);plot.append(surface);
+  const markers=[],buttons=[];
+  const occupied=[];
+  const offsets=[[20,-21],[-20,-21],[20,21],[-20,21],[0,-30],[0,30],[36,0],[-36,0]];
+  for(const row of rows) {
+    const {atom,value,hydrogen}=row,name=names.get(atom.id);
+    const button=document.createElement('button');
+    button.type='button';button.textContent=name;buttons.push(button);
+    const tr=document.createElement('tr');
+    const nameCell=document.createElement('td'),valueCell=document.createElement('td'),hCell=document.createElement('td');
+    nameCell.append(button);
+    valueCell.textContent=value===null?'Indéterminé':signed(value);
+    hCell.textContent=hydrogen?`${hydrogen.count} × ${signed(hydrogen.delta===null?null:-hydrogen.delta)}`:'—';
+    tr.append(nameCell,valueCell,hCell);list.append(tr);
+    const caption=`${name}  ${signed(value)}`;
+    const width=caption.length*5.7+10;
+    const positions=offsets.map(([dx,dy])=>({x:atom.x+dx,y:atom.y+dy}));
+    const position=rows.length<=250?positions.find(({x,y})=>
+      rows.every(({atom:a})=>Math.abs(a.x-x)>width/2+8||Math.abs(a.y-y)>13)&&
+      occupied.every(p=>Math.abs(p.x-x)>(width+p.width)/2+3||Math.abs(p.y-y)>17)
+    ):null;
+    const {x,y}=position??positions[0];
+    occupied.push({x,y,width});
+    const marker=svg('g',{class:'oxidation-marker'});
+    marker.append(svg('title',{},`${name}, nombre d’oxydation ${value===null?'indéterminé':signed(value)}`),
+      drawLine(atom.x+(x-atom.x)*.34,atom.y+(y-atom.y)*.34,x,y,{stroke:'#7c929d'}),
+      svg('rect',{x:x-width/2,y:y-8,width,height:16,rx:4}),
+      svg('text',{x,y:y+3.4,'text-anchor':'middle'},caption));
+    marker.onclick=button.onclick=()=>show(row);
+    surface.append(marker);markers.push(marker);
+  }
+
+  let selected=null;
+  function show(row) {
+    if(selected){
+      const previous=selected.index-1;
+      buttons[previous].setAttribute('aria-pressed','false');
+      markers[previous].classList.remove('selected');
+    }
+    selected=row;
+    focusRing.setAttribute('cx',row.atom.x);focusRing.setAttribute('cy',row.atom.y);
+    buttons[row.index-1].setAttribute('aria-pressed','true');
+    markers[row.index-1].classList.add('selected');
+    const heading=document.createElement('strong');
+    heading.textContent=`Calcul pour ${names.get(row.atom.id)}`;
+    const equation=document.createElement('p');
+    equation.textContent=row.value===null?'Nombre d’oxydation indéterminé.':
+      [signed(row.charge),...row.bonds.map(({delta})=>`(${signed(delta)})`),
+        ...(row.hydrogen?[`${row.hydrogen.count} × (${signed(row.hydrogen.delta)})`]:[])].join(' + ')+` = ${signed(row.value)}`;
+    const terms=document.createElement('ul');
+    const addTerm=text=>{
+      const li=document.createElement('li');li.textContent=text;terms.append(li);
+    };
+    addTerm(`Charge formelle ${signed(row.charge)}`);
+    for(const {neighbor,order,delta,reason} of row.bonds) {
+      const kind=order===1?'simple':order===2?'double':order===3?'triple':'aromatique';
+      addTerm(`Liaison ${kind} avec ${names.get(neighbor.id)} · ${signed(delta)} · ${reason}`);
+    }
+    if(row.hydrogen) {
+      const {count,delta,reason}=row.hydrogen;
+      addTerm(`${count} H implicite${count===1?'':'s'} · ${signed(delta)} par liaison · ${reason}`);
+      addTerm(`N.O. de chaque H implicite ${signed(delta===null?null:-delta)}`);
+    }
+    details.replaceChildren(heading,equation,terms);
+  }
+  for(const button of buttons) button.setAttribute('aria-pressed','false');
+  show(rows[0]);
+}
 function infraredDialog() {
   const source=analysisSource();
   if(!source) return;
@@ -2400,7 +2500,7 @@ function studioMenuGroups() {
         ['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Calculer',[
-        ['Propriétés et RMN',showAnalysis],['Spectre IR…',infraredDialog],['Mesure dans le plan',use('measure')],
+        ['Propriétés et RMN',showAnalysis],['Nombres d’oxydation…',oxidationDialog],['Spectre IR…',infraredDialog],['Mesure dans le plan',use('measure')],
         ['Masses après coupure…',fragmentSpectrum],['Calculs de laboratoire…',labDialog],['Aperçu spatial et VSEPR…',spatialDialog]
       ]],
       ['Générer',[
@@ -2531,6 +2631,7 @@ $('pageSettings').onclick=pageDialog;
 $('palette').onclick=commandPalette;
 $('reaction').onclick=reactionDialog;
 $('infrared').onclick=infraredDialog;
+$('oxidation').onclick=oxidationDialog;
 $('stereoVariants').onclick=stereoVariantsDialog;
 $('allResonance').onclick=allResonanceDialog;
 $('stereoReport').onclick=stereoReportDialog;

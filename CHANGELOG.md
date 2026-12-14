@@ -2,6 +2,40 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v10
+
+Ancienne version **Orbital Studio 10**. Évolution depuis **mimosa v9**.
+
+Rapport de nombres d’oxydation avec annotation par atome et hydrogènes implicites.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+| Nombres d’oxydation | Sélectionner la molécule puis cliquer sur **Analyse → Nombres d’oxydation** ou **Outils → Calculer → Nombres d’oxydation**. Le rapport annote les atomes dessinés. Cliquer sur un repère ou le bouton d’un atome pour afficher le calcul. Les hydrogènes implicites figurent avec leur nombre et leur valeur individuelle. |
+Le nombre d’oxydation est calculé d’après le graphe de Lewis dessiné. La charge formelle reçoit une correction par liaison, de valeur absolue égale à l’ordre de liaison, selon l’électronégativité d’Allen. Les liaisons entre deux atomes du même élément contribuent pour zéro. Les liaisons aromatiques délocalisées entre éléments différents et les électronégativités manquantes ou indiscernables dans la table peuvent laisser des valeurs indéterminées. Les exceptions propres à certains ligands de coordination demandent une attribution manuelle. [Définition IUPAC](https://goldbook.iupac.org/terms/view/O04365)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/oxidation.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/style.css`
+- `package.json`
+- `scripts/offline.py`
+- `test/analysis.test.js`
+- `test/offline.test.js`
+
+[Comparer les sources v9 et v10](https://github.com/ForEntasia/mimosa/compare/v9...v10)
+
+</details>
+
 ## mimosa v9
 
 Ancienne version **Orbital Studio 9**. Évolution depuis **mimosa v8**.

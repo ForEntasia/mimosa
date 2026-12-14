@@ -370,3 +370,21 @@ body[data-compact="true"] .tool { height:31px }
   .resonance-gallery {grid-template-columns:1fr}
   .resonance-gallery > svg {height:175px}
 }
+
+.oxidation-layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:14px; align-items:start }
+.oxidation-plot { margin:0 }
+.oxidation-table { margin-top:0 }
+.oxidation-table button { padding:3px 8px; border:1px solid var(--edge); background:var(--raised); color:var(--text); white-space:nowrap }
+.oxidation-table button[aria-pressed="true"] { border-color:currentColor; font-weight:750 }
+.oxidation-details { border:1px solid var(--edge); border-radius:8px; margin-bottom:10px; padding:10px; font-size:.84rem }
+.oxidation-details p { margin-block:5px }
+.oxidation-details ul { padding-inline-start:18px; margin-block:6px 0 }
+.oxidation-marker { cursor:pointer }
+.oxidation-marker rect { fill:#fff; stroke:#7c929d }
+.oxidation-marker text { font-size:9.5px; font-weight:650; fill:#263a49; pointer-events:none }
+.oxidation-marker:hover rect,.oxidation-marker.selected rect { fill:#127785; stroke:#127785 }
+.oxidation-marker:hover text,.oxidation-marker.selected text { fill:#fff }
+@media(max-width:680px) {
+  .oxidation-layout { grid-template-columns:minmax(0,1fr) }
+  .oxidation-plot svg { height:235px }
+}

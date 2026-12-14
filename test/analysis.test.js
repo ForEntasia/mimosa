@@ -6,6 +6,7 @@ import {anchoredGraph,anchoredItem} from '../dist/anchors.js';
 import {electronProduct} from '../dist/mechanism.js';
 import {generateResonance} from '../dist/resonance.js';
 import {generateStereoisomers} from '../dist/stereoisomers.js';
+import {calculateOxidation} from '../dist/oxidation.js';
 import {infraredBands} from '../dist/infrared.js';
 
 test('short resonance arrows have a large visible deviation and preserved chemical anchors',()=>{
@@ -43,4 +44,39 @@ test('IR and enumeration of stereo variants are available with the resonance upd
   assert.ok(infraredBands(fromSmiles('CC(=O)O')).some(b=>b.label==='O–H · acide'));
   assert.equal(generateStereoisomers(fromSmiles('CC(Cl)C(Cl)C')).forms.length,3);
   assert.equal(generateStereoisomers(fromSmiles('CC(O)C=CCl')).forms.length,4);
+});
+
+test('oxidation assigns electrons using bond order, formal charge and implicit hydrogen',()=>{
+  for(const [smiles,values,charge] of [
+    ['CC(=O)O',[-3,3,-2,-2],0],
+    ['OO',[-1,-1],0],
+    ['FOF',[-1,2,-1],0],
+    ['[NH4+]',[-3],1],
+    ['[Na][H]',[1,-1],0],
+    ['[Cl-]',[-1],-1],
+    ['O=O',[0,0],0],
+    ['N#N',[0,0],0],
+    ['C#N',[2,-3],0],
+    ['c1ccccc1',[-1,-1,-1,-1,-1,-1],0],
+    ['CC(=O)[O-]',[-3,3,-2,-2],-1]
+  ]) {
+    const report=calculateOxidation(fromSmiles(smiles));
+    assert.deepEqual(report.rows.map(row=>row.value),values,smiles);
+    assert.equal(report.charge,charge,smiles);
+    assert.equal(report.total,charge,smiles);
+  }
+  const acid=calculateOxidation(fromSmiles('CC(=O)O'));
+  assert.deepEqual(acid.rows[0].bonds.map(b=>b.delta),[0]);
+  assert.equal(acid.rows[0].hydrogen.count,3);
+  assert.equal(acid.rows[0].hydrogen.delta,-1);
+  assert.equal(acid.rows[2].bonds[0].delta,-2);
+});
+
+test('oxidation leaves unresolved heteronuclear aromatic links and unknown electronegativities visible',()=>{
+  const aromatic=calculateOxidation(fromSmiles('n1ccccc1'));
+  assert.deepEqual(aromatic.rows.map(row=>row.value),[null,null,-1,-1,-1,null]);
+  assert.equal(aromatic.unknown,3);
+  assert.equal(aromatic.total,null);
+  assert.equal(calculateOxidation(fromSmiles('[U]Cl')).unknown,2);
+  assert.equal(calculateOxidation(fromSmiles('[U+3]')).total,3);
 });

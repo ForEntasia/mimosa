@@ -110,6 +110,19 @@ test('standalone page boots without an imported script and edits the document',(
     const firstO=original.atoms.find(a=>a.el==='O');
     assert.equal(ui.findAtom(firstO.id).querySelectorAll('[data-electrons]').length,2);
 
+    ui.ids.get('oxidation').click();
+    assert.equal(ui.ids.get('dialogTitle').textContent,'Nombres d’oxydation');
+    assert.equal(ui.ids.get('dialog').open,true);
+    const report=ui.ids.get('dialogBody');
+    assert.equal(report.querySelectorAll('g').filter(g=>g.attributes.class==='oxidation-marker').length,13);
+    const atomButtons=report.querySelectorAll('button');
+    assert.equal(atomButtons.length,13);
+    atomButtons[1].click();
+    assert.equal(atomButtons[1].getAttribute('aria-pressed'),'true');
+    assert.equal(atomButtons[0].getAttribute('aria-pressed'),'false');
+    assert.match(report.querySelector('strong').textContent,/·2$/);
+    ui.ids.get('dialog').close();
+
     ui.key('o');
     ui.pointer('pointerdown',stage,55,195);
     ui.pointer('pointerup',stage,55,195);
