@@ -1,4 +1,5 @@
-import {parseLanePlate,plateRows} from './chromatography.js';
+import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
+import {migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
 import {polygonContains,selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
 import {huckel} from './huckel.js';
 import {checkDrawing,cleanDrawing} from './inspection.js';
@@ -21,14 +22,14 @@ import {aspirin,templates} from './templates.js';
 import {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,transformObjects} from './geometry.js';
 import {functionalGroups,detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} from './chemistry.js';
 import {electronProduct} from './mechanism.js';
-import {balance,textReaction,reactionFromDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
+import {balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
 import {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} from './anchors.js';
 import {newProject,newPage,validateProject,pageSize} from './project.js';
 import {fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
-import {catalogEntry,validateCatalog,matchGraph} from './catalog.js';
+import {catalogEntry,validateCatalog,matchGraph,substructureSelection} from './catalog.js';
 import {vseprModels,vseprModel} from './spatial.js';
 import {dataPairs,linearCalibration,arrheniusFit,vanTHoffFit,gelCalibration} from './workbench.js';
-import {labTools,labResult} from './lab.js';
+import {labTools,labResult,ionicStrength,uncertaintyBudget} from './lab.js';
 import {icon} from './icons.js';
 import {analyzeStereo} from './stereo.js';
 import {populateStereoReport} from './stereoview.js';
@@ -70,12 +71,12 @@ let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
 let workMode='structure',continuousAtom=null;
 const drawTools=new Set(['text','node','shape','nodes']);
-const sharedTools=new Set(['select','lasso','pan','erase','measure','template','arrow','plus']);
+const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
 let oxygenWithCharge=false;
 let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',fragmentFold=false,mappingStart=null;
 let measureMode=2,measurement=[];
-let draftPath=[],draftEnd=null,drawImage=null,imageRequest=0;
+let draftPath=[],draftEnd=null,contour=[],drawImage=null,imageRequest=0;
 const drawArrangement=['alignLeft','alignCenter','alignRight','alignTop','alignMiddle','alignBottom','spaceX','spaceY','fitX','fitY'];
 let drag=null,space=false,history=[],future=[],frame=0,dirtyScene=true,dirtyDetails=true,saveTimer=0,clipboard=null;
 const toolDefs=[
@@ -88,6 +89,7 @@ const toolDefs=[
   ['erase','erase','Gommer','E']
 ];
 const instructions={
+  contour:'Clique pour placer les sommets · Entrée termine · Maj ajoute à la sélection',
   lasso:'Glisse pour entourer les objets · Maj ajoute à la sélection',
   select:'Cliquer pour sélectionner · Glisser la poignée d’une flèche pour régler sa courbure',pan:'Glisser pour déplacer le plan de travail',
   atom:'Clic sur C avec C actif pour prolonger la chaîne · Un autre élément remplace l’atome',bond:'Glisser pour tracer · Cliquer sur une liaison pour parcourir simple, double et triple',
@@ -140,7 +142,7 @@ function setWorkMode(mode) {
   setTool(mode==='structure'?'atom':'select');
 }
 function setTool(next) {
-  if(next!==tool) { mappingStart=null;measurement=[];continuousAtom=null;draftPath=[];draftEnd=null;if(next!=='shape') ++imageRequest; }
+  if(next!==tool) { mappingStart=null;measurement=[];continuousAtom=null;draftPath=[];draftEnd=null;contour=[];if(next!=='shape') ++imageRequest; }
   if(!sharedTools.has(next)) workMode=drawTools.has(next)?'draw':'structure';
   tool=next;
   $('structureMode').setAttribute('aria-pressed',String(workMode==='structure'));
@@ -870,6 +872,10 @@ function renderOverlay() {
       }
     }
   }
+  if(tool==='contour'&&contour.length) {
+    const points=[...contour,...(draftEnd?[draftEnd]:[])].map(p=>p.x+','+p.y).join(' ');
+    f.append(svg('polygon',{points,fill:stroke,'fill-opacity':.14,stroke,'stroke-width':1/view.k,'stroke-dasharray':'4 3'}));
+  }
   if(drag?.moved&&drag.mode==='lasso') {
     f.append(svg('polygon',{points:[...drag.polygon,drag.end].map(p=>p.x+','+p.y).join(' '),
       fill:stroke,'fill-opacity':.14,stroke,'stroke-width':1/view.k,'stroke-dasharray':'4 3'}));
@@ -892,7 +898,7 @@ function renderOverlay() {
       f.append(drawItem({id:'ghost',type:drag.mode,x:a.x,y:a.y,x2:z.x,y2:z.y,style:arrow},{ink:stroke}));
     }
   }
-  if(draftPath.length&&draftEnd) {
+  if(draftPath.length&&draftEnd&&tool!=='contour') {
     const points=[...draftPath,[draftEnd.x,draftEnd.y]];
     f.append(svg('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke,'stroke-width':1.7,'stroke-dasharray':'4 3'}));
   }
@@ -1060,6 +1066,12 @@ stage.addEventListener('pointerdown',e=>{
     if(e.shiftKey) { if(sel.has(t.id)) ids.forEach(id=>sel.delete(id)); else ids.forEach(id=>sel.add(id)); }
     else if(!sel.has(t.id)||mode==='nodeSelect') { sel.clear();ids.forEach(id=>sel.add(id)); }
     select(sel);
+    if(mode==='move'&&e.altKey&&selection.size) {
+      const part=subset();
+      const fits=['atoms','bonds','items'].every(key=>doc[key].length+part[key].length<=50000);
+      if(!fits) {drag=null;setStatus('La copie dépasserait la capacité de la page.');return;}
+      drag.duplicate=true;
+    }
   }
   if(mode==='pairs'&&pairAction==='rotatePair'&&t?.electron==='pair') {
     drag.pairIndex=t.index;
@@ -1069,7 +1081,7 @@ stage.addEventListener('pointerdown',e=>{
   stage.setPointerCapture(e.pointerId);
 });
 stage.addEventListener('pointermove',e=>{
-  if(draftPath.length) {draftEnd=snap(world(stagePoint(e)));schedule();}
+  if(draftPath.length||contour.length) {draftEnd=tool==='contour'?world(stagePoint(e)):snap(world(stagePoint(e)));schedule();}
   if(drag?.id!==e.pointerId) return;
   const p=stagePoint(e),dx=p.x-drag.screen.x,dy=p.y-drag.screen.y;
   if(!drag.moved && Math.hypot(dx,dy)<4) return;
@@ -1106,6 +1118,11 @@ stage.addEventListener('pointermove',e=>{
   if(drag.mode==='move'&&selection.size) {
     if(!drag.before) {
       drag.before=structuredClone(doc);
+      if(drag.duplicate) {
+        const source=exportSubset(),box=getBounds(source,0);
+        drag.previousSelection=new Set(selection);
+        select(merge(doc,source,box.x+box.w/2,box.y+box.h/2));
+      }
       const moving=subset();
       drag.positions=[...moving.atoms,...moving.items].map(x=>[x,x.x,x.y,x.x2,x.y2,x.points]);
     }
@@ -1120,7 +1137,7 @@ stage.addEventListener('pointermove',e=>{
 });
 stage.addEventListener('pointercancel',e=>{
   if(drag?.id!==e.pointerId) return;
-  if(drag.before) { doc=drag.before;changed(); }
+  if(drag.before) {doc=drag.before;if(drag.previousSelection) selection=drag.previousSelection;changed();}
   drag=null;schedule();
 });
 stage.addEventListener('pointerup',e=>{
@@ -1132,19 +1149,14 @@ stage.addEventListener('pointerup',e=>{
   const p=snap(world(stagePoint(e)));
   if(d.before) { syncAnchors(doc,true);pushHistory(d.before);changed(); }
   if(d.mode==='curve'&&d.moved) setStatus('Courbure enregistrée');
+  if(d.mode==='contour'&&!d.moved&&contour.length<1024) {
+    const vertex=world(stagePoint(e)),last=contour.at(-1);
+    if(!last||Math.hypot(vertex.x-last.x,vertex.y-last.y)*view.k>=2) contour.push(vertex);
+    draftEnd=null;
+  }
   if(d.mode==='lasso') {
-    const ids=d.shift?new Set(selection):new Set();
-    if(d.moved&&d.polygon.length>=2) {
-      const polygon=[...d.polygon,world(stagePoint(e))],contains=(x,y)=>polygonContains({x,y},polygon);
-      const hidden=doc.atoms.some(a=>a.abbreviation)?abbreviationView(doc).hidden:null;
-      const enclosed=new Set(doc.atoms.filter(a=>!hidden?.has(a.id)&&contains(a.x,a.y)).map(a=>a.id));
-      for(const id of enclosed) ids.add(id);
-      for(const b of doc.bonds) if(enclosed.has(b.a)&&enclosed.has(b.b)) ids.add(b.id);
-      for(const i of doc.items) {const b=itemBounds(i);if(contains(b.x+b.w/2,b.y+b.h/2)) ids.add(i.id);}
-      const groups=new Set(doc.items.filter(i=>ids.has(i.id)&&i.group).map(i=>i.group));
-      for(const i of doc.items) if(i.group&&groups.has(i.group)) ids.add(i.id);
-    }
-    select(ids);setStatus(`${selection.size} objet(s) sélectionné(s)`);
+    const polygon=d.moved&&d.polygon.length>=2?[...d.polygon,world(stagePoint(e))]:[];
+    applyContourSelection(polygon,d.shift);
   }
   if(d.mode==='box') {
     const next=d.shift?new Set(selection):new Set();
@@ -1227,6 +1239,7 @@ stage.addEventListener('pointerup',e=>{
   schedule();
 });
 stage.addEventListener('dblclick',e=>{
+  if(tool==='contour') {finishSelectionContour(e.shiftKey);return;}
   if(tool==='shape'&&['polygon','polyline'].includes(shapeStyle)&&draftPath.length) {finishDraftPath();return;}
   if(!['select','nodes'].includes(tool)) return;
   const t=mouseHit(e),value=itemByHit(t);
@@ -1552,9 +1565,10 @@ document.addEventListener('keydown',e=>{
   const match=toolDefs.find(t=>t?.[3]?.toLowerCase()===char);
   if(match) {e.preventDefault();setTool(match[0]);}
   if(char==='delete'||char==='backspace') {e.preventDefault();removeSelection();}
+  if(char==='enter'&&tool==='contour') {e.preventDefault();finishSelectionContour(e.shiftKey);return;}
   if(char==='enter'&&draftPath.length) {e.preventDefault();finishDraftPath();return;}
   if(char==='escape') {
-    if(draftPath.length) {draftPath=[];draftEnd=null;schedule();return;}
+    if(draftPath.length||contour.length) {draftPath=[];contour=[];draftEnd=null;schedule();return;}
     if(tool==='continuous'&&continuousAtom) {continuousAtom=null;setStatus('Chaîne interrompue');schedule();}
     else {select(new Set());setTool('select');}
   }
@@ -1881,6 +1895,35 @@ function labDialog() {
   };
   select.onchange();
 }
+function ionicStrengthDialog() {
+  modal('Force ionique','<label>Charge entière et concentration (mol/L)<textarea name="ions" rows="6" placeholder="1;0,10&#10;-1;0,10" required></textarea></label><p class="muted">Une espèce par ligne, deux colonnes séparées par un point-virgule. Utilise les concentrations finales des ions et inclus les contre-ions.</p>',data=>{
+    const raw=data.get('ions').trim().split(/\r?\n/).filter(s=>s.trim());
+    const rows=raw.map(line=>line.split(';').map(value=>value.trim()?Number(value.trim().replace(',','.')):NaN));
+    if(rows.some(row=>row.length!==2)) throw Error('Chaque ligne doit avoir exactement deux colonnes.');
+    const {strength,imbalance}=ionicStrength(rows);
+    modal('Résultat de force ionique','',null);
+    const p=document.createElement('p');p.textContent=`I = ½ Σ cᵢ zᵢ² = ${shortNumber(strength)} mol/L`;
+    const q=document.createElement('p');
+    q.textContent=Math.abs(imbalance)<=1e-8?'Bilan des charges nul.':`Bilan Σ cᵢ zᵢ = ${shortNumber(imbalance)} mol/L. Vérifie les contre-ions saisis.`;
+    $('dialogBody').append(p,q);return false;
+  },'Calculer');
+}
+
+function uncertaintyDialog() {
+  const values=text=>text.trim().split(/[;\s]+/).filter(Boolean).map(s=>Number(s.replace(',','.')));
+  modal('Incertitudes de mesure',`<label>Mesures répétées (même unité, séparateur « ; »)<textarea name="samples" rows="4" required></textarea></label>
+    <label>Demi-largeurs indépendantes de type B (même unité, facultatives)<input name="rectangular" placeholder="0,05; 0,10"></label>
+    <label>Facteur d’élargissement k<input name="k" type="number" step="any" min="0.01" max="10" value="2" required></label>
+    <p class="muted">L’incertitude de type A repose sur l’écart-type de la moyenne. Les composantes de type B sont supposées rectangulaires et indépendantes, dans l’unité de la grandeur mesurée. k est fourni par l’utilisateur.</p>`,data=>{
+    const report=uncertaintyBudget(values(data.get('samples')),values(data.get('rectangular')),Number(data.get('k')));
+    modal('Bilan d’incertitude','',null);
+    const entries=[['Moyenne',report.mean],['Écart-type des mesures',report.standardDeviation],['Type A',report.typeA],
+      ['Type B',report.typeB],['Incertitude-type composée',report.combined],[`Incertitude élargie (k = ${report.k})`,report.expanded]];
+    $('dialogBody').append(...entries.map(([label,value])=>metric(label,shortNumber(value))));
+    return false;
+  },'Calculer');
+}
+
 function topologicalDialog() {
   const source=analysisSource();
   if(!source) return;
@@ -1960,6 +2003,107 @@ function gelCalibrationDialog(plate) {
   },'Étalonner');
 }
 
+function decodeLocalRaster(file) {
+  return new Promise((resolve,reject)=>{
+    if(!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type)||file.size>2e6) {
+      reject(Error('Choisis une image PNG, JPEG, GIF ou WebP de moins de 2 Mo.'));return;
+    }
+    const reader=new FileReader();
+    reader.onerror=()=>reject(Error('Lecture de l’image impossible.'));
+    reader.onload=async()=>{
+      if(!safeImage(reader.result)) {reject(Error('Image illisible.'));return;}
+      const image=new Image();image.src=reader.result;
+      try {
+        await image.decode();
+        resolve({data:reader.result,w:image.naturalWidth,h:image.naturalHeight});
+      } catch {reject(Error('Image illisible.'));}
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function photoMigrationDialog(gel) {
+  let picture=null,points=[],request=0,displayScale=1;
+  const title=gel?'Mesurer la migration sur une photo de gel':'Mesurer les Rf sur une photo de CCM';
+  modal(title,`<label>Photographie locale<input id="migrationPhoto" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+    <label>Distance réelle départ → front en mm (facultative)<input id="migrationDistance" type="number" step="any" min="0.1" max="1000"></label>
+    <p class="muted">Choisis le départ et le front sur le même axe de migration, puis clique au centre de chaque ${gel?'bande':'tache'}. Utilise une photo prise de face. Les positions sont projetées sur cet axe.</p>
+    <div id="migrationPreview"></div><p id="migrationStatus" aria-live="polite"></p><div id="migrationTable"></div>
+    <div class="small-actions"><button type="button" id="migrationUndo">Retirer le dernier point</button>
+    <button type="button" id="migrationCsv">Exporter les mesures en CSV</button></div>`,()=>{
+    if(!picture||points.length<3) throw Error('Renseigne le départ, le front et au moins un point de mesure.');
+    const measures=measure(),center=world({x:stage.clientWidth/2,y:stage.clientHeight/2}),scale=displayScale*.65;
+    const w=picture.w*scale,h=picture.h*scale,x=center.x-w/2,y=center.y-h/2,group=uid();
+    const [start,front]=points;
+    const pieces=[item('shape',x,y,{style:'image',image:picture.data,x2:x+w,y2:y+h,group}),
+      item('shape',x+start.x*scale,y+start.y*scale,{style:'line',x2:x+front.x*scale,y2:y+front.y*scale,
+        color:'#f19a21',dash:'dash',strokeSize:1.6,group})];
+    for(const [i,p] of points.slice(2).entries()) {
+      const px=x+p.x*scale,py=y+p.y*scale,color=measures[i].inRange?'#db2525':'#895000';
+      pieces.push(item('shape',px-4,py-4,{style:'ellipse',x2:px+4,y2:py+4,color,strokeSize:1.8,group}),
+        item('text',px+5,py-4,{text:String(i+1),textSize:12,color,group}));
+    }
+    if(doc.items.length+pieces.length>50000) throw Error('Les annotations dépasseraient la capacité de la page.');
+    commit(()=>{doc.items.push(...pieces);selection=new Set(pieces.map(p=>p.id));});
+    setTool('select');
+  },'Insérer la photo annotée');
+  const input=$('migrationPhoto'),preview=$('migrationPreview'),distance=$('migrationDistance'),status=$('migrationStatus'),table=$('migrationTable');
+  const measure=()=>migrationFromPhoto(points[0],points[1],points.slice(2),distance.value===''?null:Number(distance.value));
+  const resultRows=()=>measure().map((m,i)=>[i+1,m.pixels.toFixed(2),m.ratio.toFixed(4),
+    m.millimeters?.toFixed(2)??'',m.inRange?'Dans l’intervalle':'Hors intervalle']);
+  const headings=['Point','Distance (px)',gel?'Position relative':'Rf','Distance (mm)','État'];
+  function redraw() {
+    table.replaceChildren();preview.replaceChildren();
+    if(!picture) {status.textContent='Choisis une photographie.';return;}
+    status.textContent=['Clique sur la ligne de départ.','Clique sur le front.','Clique sur les taches ou bandes à mesurer.'][Math.min(2,points.length)];
+    displayScale=Math.min(1,570/picture.w,410/picture.h);
+    const surface=svg('svg',{viewBox:`0 0 ${picture.w} ${picture.h}`,width:picture.w*displayScale,height:picture.h*displayScale,
+      role:'img','aria-label':'Photographie pour le pointage manuel'});
+    surface.append(svg('image',{href:picture.data,x:0,y:0,width:picture.w,height:picture.h}));
+    const radius=4/displayScale;
+    if(points.length>=2) surface.append(svg('line',{x1:points[0].x,y1:points[0].y,x2:points[1].x,y2:points[1].y,stroke:'#ffb230',
+      'stroke-width':2/displayScale,'pointer-events':'none'}));
+    for(const [i,p] of points.entries()) {
+      surface.append(svg('circle',{cx:p.x,cy:p.y,r:radius,stroke:'#fff','stroke-width':1/displayScale,
+        fill:i<2?'#e98b16':'#db2525','pointer-events':'none'}));
+      if(i>=2) surface.append(svg('text',{x:p.x+radius*1.6,y:p.y,fill:'#fff',stroke:'#222','stroke-width':1.5/displayScale,
+        'paint-order':'stroke','font-size':12/displayScale,'pointer-events':'none'},String(i-1)));
+    }
+    surface.onclick=e=>{
+      if(points.length>=162) {status.textContent='La mesure accepte au plus 160 marques.';return;}
+      const r=surface.getBoundingClientRect();
+      points.push({x:(e.clientX-r.left)*picture.w/r.width,y:(e.clientY-r.top)*picture.h/r.height});redraw();
+    };
+    preview.append(surface);
+    if(points.length<2) return;
+    try {
+      const output=document.createElement('table');output.className='dialog-table';
+      for(const [i,row] of [headings,...resultRows()].entries()) {
+        const tr=document.createElement('tr');
+        for(const value of row) {const td=document.createElement(i?'td':'th');td.textContent=String(value);tr.append(td);}
+        output.append(tr);
+      }
+      table.append(output);
+    } catch(error) {status.textContent=error.message;}
+  }
+  input.onchange=async()=>{
+    const file=input.files[0],turn=++request;
+    if(!file) return;
+    try {
+      const decoded=await decodeLocalRaster(file);
+      if(turn!==request||!input.isConnected) return;
+      picture=decoded;points=[];redraw();
+    } catch(error) {if(turn===request&&input.isConnected) status.textContent=error.message;}
+  };
+  distance.oninput=redraw;
+  $('migrationUndo').onclick=()=>{points.pop();redraw();};
+  $('migrationCsv').onclick=()=>{
+    try {
+      if(points.length<3) throw Error('Place le départ, le front et au moins un point.');
+      download(csv([headings,...resultRows()]),'csv','text/csv;charset=utf-8');
+    } catch(error) {status.textContent=error.message;}
+  };
+  redraw();
+}
 function experimentalFitDialog(mode='calibration') {
   const arrhenius=mode==='arrhenius',thermo=mode==='vanthoff',thermal=arrhenius||thermo;
   const title=arrhenius?'Ajustement d’Arrhenius':thermo?'Ajustement de Van ’t Hoff':'Droite d’étalonnage';
@@ -2516,6 +2660,85 @@ function yieldDialog() {
     $('dialogBody').append(p);return false;
   },'Calculer');
 }
+function applyContourSelection(polygon,add) {
+  const ids=add?new Set(selection):new Set();
+  if(polygon.length>=3) {
+    const contains=(x,y)=>polygonContains({x,y},polygon);
+    const hidden=doc.atoms.some(a=>a.abbreviation)?abbreviationView(doc).hidden:null;
+    const enclosed=new Set(doc.atoms.filter(a=>!hidden?.has(a.id)&&contains(a.x,a.y)).map(a=>a.id));
+    for(const id of enclosed) ids.add(id);
+    for(const b of doc.bonds) if(enclosed.has(b.a)&&enclosed.has(b.b)) ids.add(b.id);
+    for(const i of doc.items) {const b=itemBounds(i);if(contains(b.x+b.w/2,b.y+b.h/2)) ids.add(i.id);}
+    const groups=new Set(doc.items.filter(i=>ids.has(i.id)&&i.group).map(i=>i.group));
+    for(const i of doc.items) if(i.group&&groups.has(i.group)) ids.add(i.id);
+  }
+  select(ids);setStatus(`${selection.size} objet(s) sélectionné(s)`);
+}
+function finishSelectionContour(add) {
+  if(contour.length<3) {setStatus('Place au moins trois sommets.');return;}
+  applyContourSelection(contour,add);contour=[];draftEnd=null;setTool('select');
+}
+function pickSimilar() {
+  if(selection.size!==1) throw Error('Sélectionne un seul objet de référence.');
+  const id=[...selection][0],a=doc.atoms.find(x=>x.id===id),b=doc.bonds.find(x=>x.id===id),i=doc.items.find(x=>x.id===id);
+  const items=a?doc.atoms.filter(x=>x.el===a.el&&x.charge===a.charge&&(x.isotope??null)===(a.isotope??null)):
+    b?doc.bonds.filter(x=>x.order===b.order&&x.stereo===b.stereo):doc.items.filter(x=>x.type===i.type&&x.style===i.style&&x.contactKind===i.contactKind);
+  select(new Set(items.map(x=>x.id)));
+  setStatus(`${items.length} objet(s) similaire(s)`);
+}
+function selectSubstructureDialog() {
+  modal('Sélection par sous-structure','<label>Motif SMILES connexe<input name="pattern" required maxlength="2000" placeholder="C=O"></label><p class="muted">Les correspondances conservent les éléments, les charges, les isotopes et les ordres des liaisons du motif. La sélection réunit les occurrences sur la page active.</p>',data=>{
+    const ids=substructureSelection(fromSmiles(data.get('pattern')),doc);
+    select(ids);setTool('select');setStatus(ids.size?`${ids.size} objet(s) correspondant au motif`:'Aucune correspondance sur cette page');
+  },'Sélectionner');
+}
+function selectReactionSide(side) {
+  const arrows=doc.items.filter(i=>i.type==='arrow'&&['forward','equilibrium','reverse'].includes(i.style)&&selection.has(i.id));
+  const result=splitReactionDrawing(doc,arrows.length===1?arrows[0].id:null);
+  const ids=new Set();
+  for(const [index,species] of result.sides.entries()) if(side===null||side===index) for(const {document} of species) {
+    for(const a of document.atoms) ids.add(a.id);
+    for(const b of document.bonds) ids.add(b.id);
+  }
+  if(side===null) {ids.add(result.arrow.id);for(const i of doc.items) if(i.type==='plus') ids.add(i.id);}
+  select(ids);setTool('select');setStatus(`${ids.size} objet(s) sélectionné(s)`);
+}
+function fusionCommand(kind) {
+  const ids=[...selection];
+  if(ids.length!==2) throw Error('Sélectionne exactement deux objets de référence.');
+  const first=doc.atoms.find(a=>a.id===ids[0]),second=doc.atoms.find(a=>a.id===ids[1]);
+  if(kind!=='bonds'&&(!first||!second)) throw Error('Sélectionne deux atomes.');
+  const apply=pairs=>{
+    const merged=fuseAtoms(doc,pairs);
+    commit(()=>{doc=merged;selection=new Set(pairs.map(([keep])=>keep));});
+    setTool('select');setStatus(`${pairs.length} paire(s) fusionnée(s)`);
+  };
+  if(kind==='atoms') {apply([[first.id,second.id]]);return;}
+  if(kind==='overlap') {
+    modal('Fusion par superposition','<label>Tolérance du dessin<input name="distance" type="number" step="any" min="0.1" max="60" value="8" required></label><p class="muted">Chaque nœud du premier fragment conserve sa position. Les correspondances doivent être uniques.</p>',data=>
+      apply(overlapPairs(doc,first.id,second.id,Number(data.get('distance')))),'Fusionner');
+    return;
+  }
+  const bonds=ids.map(id=>doc.bonds.find(b=>b.id===id));
+  if(bonds.some(b=>!b)||new Set(bonds.flatMap(b=>[b.a,b.b])).size!==4||bonds[0].order!==bonds[1].order) {
+    throw Error('Sélectionne deux liaisons de même ordre aux quatre extrémités distinctes.');
+  }
+  const [a,b]=bonds;
+  modal('Fusion de deux liaisons','<label>Correspondance des extrémités<select name="direction"><option value="same">Même sens</option><option value="reverse">Sens opposés</option></select></label><p class="muted">Le premier trait sélectionné fixe les deux points conservés.</p>',data=>{
+    const end=data.get('direction')==='reverse'?[b.b,b.a]:[b.a,b.b];
+    apply([[a.a,end[0]],[a.b,end[1]]]);
+  },'Fusionner');
+}
+function reflectThroughSelection() {
+  const ids=[...selection],g=graph(doc);
+  const axis=ids.length===1?doc.bonds.find(b=>b.id===ids[0]):null;
+  const [first,second]=(axis?[axis.a,axis.b]:ids).map(id=>g.atoms.get(id));
+  if((!axis&&ids.length!==2)||!first||!second) throw Error('Sélectionne une liaison ou deux atomes pour définir l’axe.');
+  const chosen=components(doc,g).filter(p=>p.atoms.some(a=>a.id===first.id||a.id===second.id));
+  const part={atoms:chosen.flatMap(p=>p.atoms),bonds:chosen.flatMap(p=>p.bonds),items:[]};
+  commit(()=>reflectDrawing(part,first,second));
+  setStatus('Dessin réfléchi autour de l’axe choisi');
+}
 function chemicalSelectionDialog() {
   const elements=Object.keys(periodicBySymbol),groups=[...functionalGroups(doc).keys()].sort();
   const options=[['charged','','Atomes chargés'],['aromatic','','Atomes du système aromatique représenté'],['stereo','','Sites stéréogènes détectés'],
@@ -2639,6 +2862,8 @@ function huckelDialog() {
 
 function commandPalette() {
   const commands=[
+    ['Sélection polygonale','Structure',()=>setTool('contour')],['Sélection par sous-structure','Structure',selectSubstructureDialog],
+    ['Fusionner deux atomes','Structure',()=>fusionCommand('atoms')],['Fusion par superposition','Structure',()=>fusionCommand('overlap')],
     ['Sélection au lasso','Structure',()=>setTool('lasso')],['Sélection chimique','Structure',chemicalSelectionDialog],
     ['Transformation numérique','Structure',numericTransformDialog],['Dupliquer avec décalage','Édition',duplicateOffset],
     ['Interaction entre deux atomes','Structure',contactDialog],['Orbitales π · calcul de Hückel','Analyse',huckelDialog],
@@ -3129,25 +3354,12 @@ function installDrawMode() {
   $('drawImageInput').onchange=async e=>{
     const file=e.target.files[0];e.target.value='';
     if(!file) return;
-    if(!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type)||file.size>2e6) {
-      setStatus('Choisis une image PNG, JPEG, GIF ou WebP de moins de 2 Mo.');return;
-    }
     const request=++imageRequest;
-    const reader=new FileReader();
-    reader.onerror=()=>{if(request===imageRequest) setStatus('Lecture de l’image impossible.');};
-    reader.onload=async()=>{
-      if(request!==imageRequest||!safeImage(reader.result)) return;
-      const image=new Image();image.src=reader.result;
-      try {
-        await image.decode();
-        if(request!==imageRequest) return;
-        drawImage={data:reader.result,w:image.naturalWidth,h:image.naturalHeight};
-        setStatus('Image prête à placer sur le dessin.');
-      } catch {
-        if(request===imageRequest) setStatus('Image illisible.');
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const picture=await decodeLocalRaster(file);
+      if(request!==imageRequest) return;
+      drawImage=picture;setStatus('Image prête à placer sur le dessin.');
+    } catch(error) {if(request===imageRequest) setStatus(error.message);}
   };
 }
 
@@ -3509,7 +3721,8 @@ function studioMenuGroups() {
       ['Couper',()=>copySelection(true),'Ctrl+X'],['Copier',()=>copySelection(),'Ctrl+C'],
       ['Coller',pasteFromMenu,'Ctrl+V'],['Copier dans un format chimique…',copyAsDialog],null,
       ['Tout sélectionner',()=>selectAll(),'Ctrl+A'],['Inverser la sélection',()=>selectAll(true)],
-      ['Sélection au lasso',use('lasso')],['Sélection chimique…',chemicalSelectionDialog],['Dupliquer avec décalage',duplicateOffset],
+      ['Sélection au lasso',use('lasso')],['Sélection polygonale',use('contour')],['Sélection par sous-structure…',selectSubstructureDialog],
+      ['Sélectionner les objets similaires',pickSimilar],['Sélection chimique…',chemicalSelectionDialog],['Dupliquer avec décalage',duplicateOffset],
       ['Désélectionner',()=>select(new Set())],['Supprimer la sélection',removeSelection,'Suppr']
     ]],
     ['Pages',[
@@ -3524,6 +3737,8 @@ function studioMenuGroups() {
         ['Sélection / déplacement',use('select'),'V'],['Déplacement du plan',use('pan'),'H'],['Gomme',use('erase'),'E']
       ]],
       ['Structures',[
+        ['Fusionner deux atomes',()=>fusionCommand('atoms')],['Fusionner deux liaisons…',()=>fusionCommand('bonds')],
+        ['Fusion par superposition…',()=>fusionCommand('overlap')],['Réfléchir autour de l’axe sélectionné',reflectThroughSelection],
         ['Transformation numérique…',numericTransformDialog],['Orienter une liaison à l’horizontale',()=>alignSelectedBond(false)],
         ['Orienter une liaison à la verticale',()=>alignSelectedBond(true)],['Interaction entre deux atomes…',contactDialog],
         ['Harmoniser les longueurs',transform('clean')],['Nettoyage 2D avec contrôle stéréo',cleanDrawingAction],['Vérifier le dessin…',checkDrawingDialog],['Tourner de 90°',transform('rotate')],
@@ -3534,6 +3749,8 @@ function studioMenuGroups() {
         ['Replier en abréviation…',foldSelectionDialog],['Déplier les abréviations',unfoldSelection],['Formes mésomères…',()=>resonanceDialog()],['Tautomères carbonyle / énol…',()=>resonanceDialog(true)]
       ]],
       ['Réactions',[
+        ['Sélectionner l’étape',()=>selectReactionSide(null)],['Sélectionner les réactifs',()=>selectReactionSide(0)],
+        ['Sélectionner les produits',()=>selectReactionSide(1)],
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
         ['Correspondance atomique',use('map')],['Comparer réactifs et produits…',reactionChangesDialog],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],['Rendement cumulé…',yieldDialog],
         ['Prédire une réaction et son mécanisme…',predictionDialog],['Calculer une étape de mécanisme…',mechanismDialog]
@@ -3550,7 +3767,7 @@ function studioMenuGroups() {
       ]],
       ['Calculer',[
         ['Propriétés et RMN',showAnalysis],['Descripteurs topologiques…',topologicalDialog],['Nomenclature assistée…',workbench.names],['Charges partielles et polarité…',polarityDialog],['Nombres d’oxydation…',oxidationDialog],['Spectre IR…',infraredDialog],['Mesure dans le plan',use('measure')],
-        ['Masses après coupure…',fragmentSpectrum],['Calculs de laboratoire…',labDialog],['Aperçu spatial et VSEPR…',spatialDialog]
+        ['Masses après coupure…',fragmentSpectrum],['Calculs de laboratoire…',labDialog],['Force ionique…',ionicStrengthDialog],['Incertitudes de mesure…',uncertaintyDialog],['Aperçu spatial et VSEPR…',spatialDialog]
       ]],
       ['Générer',[
         ['Notation SMILES…',()=>copyAsDialog('smi')],['Structure depuis un SMILES…',openDialog],
@@ -3566,6 +3783,7 @@ function studioMenuGroups() {
     ]]]:[]),
     ['Modèles',[
       ['Plaque de CCM paramétrable…',()=>lanePlateDialog('tlc')],['Gel d’électrophorèse…',()=>lanePlateDialog('gel')],
+      ['Mesurer sur une photo de CCM…',()=>photoMigrationDialog(false)],['Mesurer sur une photo de gel…',()=>photoMigrationDialog(true)],
       ['Recherche structurale du catalogue…',structureSearchDialog],['Importer une collection SDF…',importSdfCatalog],
       ['Éditeur de peptide…',workbench.peptide],['Motif polymère…',workbench.polymer],
       ['Catalogue de molécules…',referenceDialog],['Abréviations de groupes…',()=>referenceDialog('groups')],

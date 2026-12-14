@@ -1,4 +1,4 @@
-import {graph,validateDoc,uid,valence} from './model.js';
+import {components,graph,validateDoc,uid,valence} from './model.js';
 
 export function catalogEntry(name,tags,doc) {
   const clean=name.trim(),labels=tags.split(',').map(s=>s.trim()).filter(Boolean).slice(0,12);
@@ -22,7 +22,7 @@ export function validateCatalog(input) {
     return {id:entry.id,name:entry.name,tags:entry.tags,document:validateDoc(entry.document),...(fields?{fields}:{})};
   });
 }
-export function matchGraph(pattern,target,exact=false,acceptAtom=null,acceptBond=null) {
+export function matchGraph(pattern,target,exact=false,acceptAtom=null,acceptBond=null,onMatch=null) {
   if(!pattern.atoms.length||pattern.atoms.length>target.atoms.length||pattern.bonds.length>target.bonds.length) return false;
   if(exact&&(pattern.atoms.length!==target.atoms.length||pattern.bonds.length!==target.bonds.length)) return false;
   if(pattern.atoms.length>60||target.atoms.length>350) throw Error('La recherche structurale est limitée à 60 atomes pour la requête et 350 par modèle.');
@@ -46,7 +46,7 @@ export function matchGraph(pattern,target,exact=false,acceptAtom=null,acceptBond
   const mapping=new Map(),used=new Set();
   let visited=0;
   function search(index) {
-    if(index===order.length) return true;
+    if(index===order.length) return onMatch?onMatch(mapping):true;
     const a=order[index];
     for(const b of candidates.get(a.id)) {
       if(++visited>18000) throw Error('Recherche trop ambiguë pour cette paire de graphes.');
@@ -66,4 +66,32 @@ export function matchGraph(pattern,target,exact=false,acceptAtom=null,acceptBond
     return false;
   }
   return search(0);
+}
+
+export function substructureSelection(pattern,target) {
+  const atoms=new Set(),bonds=new Set();
+  if(!pattern.bonds.length&&pattern.atoms.length>1) throw Error('Le motif doit être connexe.');
+  const p=graph(pattern),seen=new Set(),pending=[pattern.atoms[0]?.id];
+  while(pending.length) {
+    const id=pending.pop();
+    if(seen.has(id)||!p.atoms.has(id)) continue;
+    seen.add(id);
+    for(const {other} of p.adj.get(id)) pending.push(other);
+  }
+  if(seen.size!==pattern.atoms.length) throw Error('Le motif doit être connexe.');
+  let count=0;
+  // Match each component separately to reuse the existing graph-search limits.
+  for(const part of components(target)) {
+    const g=graph(part);
+    matchGraph(pattern,part,false,null,null,mapping=>{
+      for(const id of mapping.values()) atoms.add(id);
+      for(const {a,b} of pattern.bonds) {
+        const adjacent=g.adj.get(mapping.get(a)).find(link=>link.other===mapping.get(b));
+        bonds.add(adjacent.b.id);
+      }
+      if(++count>2000) throw Error('Le motif produit trop de correspondances. Utilise un motif plus précis.');
+      return false;
+    });
+  }
+  return new Set([...atoms,...bonds]);
 }

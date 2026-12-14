@@ -90,7 +90,7 @@ export function textReaction(text) {
   if(sides.length!==2) throw Error('Sépare les deux côtés par →, -> ou =, et les espèces par « espace + espace ».');
   return sides.map(side=>side.split(/\s+\+\s+/).map(formulaSpecies));
 }
-export function reactionFromDrawing(doc,arrowId=null) {
+export function splitReactionDrawing(doc,arrowId=null) {
   const arrows=doc.items.filter(i=>i.type==='arrow'&&['forward','equilibrium','reverse'].includes(i.style));
   const a=arrowId?arrows.find(i=>i.id===arrowId):arrows.length===1?arrows[0]:null;
   if(!a) throw Error('Sélectionne la flèche d’une étape de réaction, ou utilise une seule flèche sur la page.');
@@ -103,12 +103,16 @@ export function reactionFromDrawing(doc,arrowId=null) {
     const distances=molecule.atoms.map(p=>((p.x-midX)*dx+(p.y-midY)*dy)/length);
     const side=distances.every(v=>v<0)?0:distances.every(v=>v>0)?1:null;
     if(side==null) throw Error('Une molécule chevauche le milieu de la flèche. Place chaque réactif et produit d’un seul côté.');
-    const analysis=detailedAnalysis(molecule);
-    if(analysis.issues.length) throw Error('Vérifie les valences des espèces avant de calculer le bilan.');
-    sides[side].push({label:analysis.formula,charge:analysis.charge,counts:composition(molecule,true),mass:analysis.mass,
-      position:distances.reduce((x,y)=>x+y,0)/distances.length,document:molecule});
+    sides[side].push({position:distances.reduce((x,y)=>x+y,0)/distances.length,document:molecule});
   }
-  return sides.map(side=>side.sort((a,b)=>a.position-b.position));
+  return {arrow:a,sides:sides.map(side=>side.sort((a,b)=>a.position-b.position))};
+}
+export function reactionFromDrawing(doc,arrowId=null) {
+  return splitReactionDrawing(doc,arrowId).sides.map(side=>side.map(({document,position})=>{
+    const analysis=detailedAnalysis(document);
+    if(analysis.issues.length) throw Error('Vérifie les valences des espèces avant de calculer le bilan.');
+    return {label:analysis.formula,charge:analysis.charge,counts:composition(document,true),mass:analysis.mass,position,document};
+  }));
 }
 export function reactionTable(sides,coefficients,molAmounts) {
   const [reactants,products]=sides;

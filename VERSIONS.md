@@ -20,3 +20,4 @@
 | [mimosa v16](https://github.com/ForEntasia/mimosa/tree/v16) | Orbital Studio 16 |
 | [mimosa v17](https://github.com/ForEntasia/mimosa/tree/v17) | Orbital Studio 17 |
 | [mimosa v18](https://github.com/ForEntasia/mimosa/tree/v18) | Orbital Studio 18 |
+| [mimosa v19](https://github.com/ForEntasia/mimosa/tree/v19) | Orbital Studio 19 |

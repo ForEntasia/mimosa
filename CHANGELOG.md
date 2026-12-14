@@ -2,6 +2,35 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v19
+
+Ancienne version **Orbital Studio 19**. Évolution depuis **mimosa v18**.
+
+Outils d’édition supplémentaires et amélioration du catalogue, des réactions et de la chromatographie.
+Instantané de travail conservé dans les sources locales.
+
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/editing.js`
+- `test/v19.test.js`
+
+**Modifiés**
+
+- `dist/app.js`
+- `dist/catalog.js`
+- `dist/chromatography.js`
+- `dist/lab.js`
+- `dist/reactions.js`
+- `scripts/offline.py`
+- `test/offline.test.js`
+
+[Comparer les sources v18 et v19](https://github.com/ForEntasia/mimosa/compare/v18...v19)
+
+</details>
+
 ## mimosa v18
 
 Ancienne version **Orbital Studio 18**. Évolution depuis **mimosa v17**.

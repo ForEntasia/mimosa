@@ -110,3 +110,17 @@ export function chromatogram(points,{minimum,deadTime=null,baseline='linear'}={}
   }
   return {peaks,baseline:[[x0,base(x0)],[x1,base(x1)]]};
 }
+
+export function migrationFromPhoto(start,front,points,distance=null) {
+  if(![start,front,...points].every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y))||points.length>160) {
+    throw Error('Les points de calibration sont invalides.');
+  }
+  const dx=front.x-start.x,dy=front.y-start.y,length=Math.hypot(dx,dy);
+  if(length<8||!Number.isFinite(length)) throw Error('Le départ et le front doivent être suffisamment éloignés.');
+  if(distance!==null) distance=number(distance,'Distance de migration mesurée (mm)',.1,1000);
+  const position=p=>(p.x-start.x)*(dx/length)+(p.y-start.y)*(dy/length);
+  return points.map(p=>{
+    const pixels=position(p),ratio=pixels/length;
+    return {pixels,ratio,millimeters:distance===null?null:ratio*distance,inRange:ratio>=0&&ratio<=1};
+  });
+}

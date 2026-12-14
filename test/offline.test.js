@@ -72,14 +72,18 @@ function createHarness(html,initialDocument) {
   const handlers={},frames=[];
   let hit=ids.get('stage');
   document.elementFromPoint=()=>hit;
-  const context={document,TextEncoder,Blob,atob,FormData:class {constructor(form){return form.testValues;}},innerWidth:1280,localStorage:storage,window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
+  const context={document,TextEncoder,Blob,atob,FileReader:class {
+      readAsDataURL(file){this.result=file.sample;this.onload();}
+    },Image:class {
+      async decode(){this.naturalWidth=400;this.naturalHeight=300;}
+    },FormData:class {constructor(form){return form.testValues;}},innerWidth:1280,localStorage:storage,window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
     ResizeObserver:class {observe(){}},structuredClone,clearTimeout(){},setTimeout(){},
     requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
   vm.runInNewContext(html.match(/<script>([\s\S]+)<\/script>/)[1],context);
   function paint() { while(frames.length) frames.shift()(); }
-  function pointer(name,target,x,y,shift=false) {
+  function pointer(name,target,x,y,shift=false,alt=false) {
     hit=target;
-    ids.get('stage').events[name]({target,clientX:x,clientY:y,pointerId:1,button:0,altKey:false,shiftKey:shift});
+    ids.get('stage').events[name]({target,clientX:x,clientY:y,pointerId:1,button:0,altKey:alt,shiftKey:shift});
     paint();
   }
   function key(key) {
@@ -619,5 +623,75 @@ test('the autonomous menus insert a TLC plate and compute the peak table from pa
     assert.equal(ui.ids.get('dialogBody').querySelectorAll('svg').length,1);
     const row=ui.ids.get('dialogBody').querySelector('tbody').querySelector('tr');
     assert.deepEqual(row.querySelectorAll('td').slice(0,5).map(x=>x.textContent),['2','4','4','1','1']);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('the offline polygon command selects a fragment and Alt-drag copies its graph before fusion',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-editing-'));
+  try {
+    const file=path.join(directory,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'V19',atoms:[
+      {id:'a',el:'C',x:0,y:0,charge:0},{id:'b',el:'C',x:50,y:0,charge:0},{id:'z',el:'O',x:90,y:70,charge:0}],
+      bonds:[{id:'ab',a:'a',b:'b',order:1,stereo:''}],items:[]});
+    const stage=ui.ids.get('stage');
+    ui.menu('Édition','Sélection polygonale');
+    const [tx,ty,k]=ui.ids.get('view').getAttribute('transform').match(/-?[0-9.]+/g).map(Number);
+    const event=(type,target,x,y,shift=false,alt=false)=>ui.pointer(type,target,tx+x*k,ty+y*k,shift,alt);
+    for(const [x,y] of [[-15,-15],[65,-15],[65,15],[-15,15]]) {
+      event('pointerdown',stage,x,y);event('pointerup',stage,x,y);
+    }
+    ui.key('Enter');
+    const original=ui.findAtom('a');
+    event('pointerdown',original,0,0,false,true);
+    event('pointermove',stage,0,28,false,true);
+    event('pointerup',stage,0,28,false,true);
+    const copied=ui.save();
+    assert.equal(copied.atoms.length,5);
+    assert.equal(copied.bonds.length,2);
+    assert.ok(copied.atoms.slice(3).every(a=>a.y!==0));
+    const retained=ui.findAtom('a'),duplicate=ui.findAtom(copied.atoms[3].id);
+    event('pointerdown',stage,-80,-80);event('pointerup',stage,-80,-80);
+    event('pointerdown',retained,0,0);event('pointerup',retained,0,0);
+    event('pointerdown',duplicate,0,copied.atoms[3].y,true);
+    event('pointerup',duplicate,0,copied.atoms[3].y,true);
+    ui.menu('Outils','Structures','Fusionner deux atomes');
+    const merged=ui.save();
+    assert.equal(merged.atoms.length,4);
+    assert.equal(merged.bonds.filter(b=>b.a==='a'||b.b==='a').length,2);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('the offline photo workflow projects clicks and inserts a grouped image and annotations',async()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-photo-'));
+  try {
+    const file=path.join(directory,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'));
+    for(const id of ['migrationPhoto','migrationPreview','migrationDistance','migrationStatus','migrationTable','migrationUndo','migrationCsv']) {
+      ui.ids.set(id,Object.assign(new Element(),{isConnected:true}));
+    }
+    const input=ui.ids.get('migrationPhoto');
+    input.files=[{type:'image/png',size:68,sample:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6qQAAAAASUVORK5CYII='}];
+    ui.menu('Modèles','Mesurer sur une photo de CCM…');
+    await input.onchange();
+    const preview=ui.ids.get('migrationPreview');
+    const point=(clientX,clientY)=>{
+      const svg=preview.querySelector('svg');
+      svg.getBoundingClientRect=()=>({left:0,top:0,width:400,height:300});
+      svg.onclick({clientX,clientY});
+    };
+    point(100,250);
+    point(100,50);
+    point(140,150);
+    const distance=ui.ids.get('migrationDistance');distance.value='80';distance.oninput();
+    const result=ui.ids.get('migrationTable').querySelectorAll('tr')[1];
+    assert.deepEqual(result.querySelectorAll('td').slice(0,4).map(td=>td.textContent),['1','100.00','0.5000','40.00']);
+    ui.submit({});
+    const items=ui.save().items.slice(-4);
+    assert.deepEqual(items.map(i=>i.type==='text'?i.type:i.style),['image','line','ellipse','text']);
+    assert.ok(items[0].group&&items.every(i=>i.group===items[0].group));
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
