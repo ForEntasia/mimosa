@@ -28,6 +28,7 @@ class Element {
     this.attributes[key]=String(value);
     if(key.startsWith('data-')) this.dataset[key.slice(5)]=String(value);
   }
+  getAttribute(key) { return this.attributes[key]??null; }
   append(...children) { for(const child of children) { this.children.push(child);child.parent=this; } }
   prepend(...children) { this.children.unshift(...children);for(const child of children) child.parent=this; }
   insertBefore(child) { this.prepend(child); }
@@ -76,10 +77,11 @@ function createHarness(html) {
     document.events.keydown({target:ids.get('stage'),key,preventDefault(){}});
     paint();
   }
-  function save() { handlers.pagehide();return JSON.parse(storage.getItem('orbital-studio-v1')); }
+  function saveProject() { handlers.pagehide();return JSON.parse(storage.getItem('orbital-studio-project-v3')); }
+  function save() { const project=saveProject();return project.pages.find(page=>page.id===project.active).document; }
   function findAtom(id) { return ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===id); }
   paint();
-  return {ids,pointer,key,save,findAtom,paint};
+  return {ids,pointer,key,save,saveProject,findAtom,paint};
 }
 
 test('standalone page boots without an imported script and edits the document',()=>{
@@ -134,5 +136,29 @@ test('standalone page boots without an imported script and edits the document',(
     doc=ui.save();
     assert.equal(doc.bonds.length,13);
     assert.equal(doc.atoms.length,14);
+
+    ui.key('f');
+    const curved=ui.ids.get('options').children.find(button=>button.textContent==='Courbe');
+    curved.onclick();
+    ui.ids.get('pairs').onclick();ui.paint();
+    const pair=ui.findAtom(newAtom.id).querySelectorAll('[data-electrons]')[0];
+    const target=ui.findAtom(firstO.id);
+    ui.pointer('pointerdown',pair,55,195);
+    ui.pointer('pointermove',target,190,200);
+    ui.pointer('pointerup',target,190,200);
+    const arrow=ui.save().items.at(-1);
+    assert.equal(arrow.style,'curved');
+    assert.equal(arrow.startRef.kind,'pair');
+    assert.equal(arrow.startRef.id,newAtom.id);
+    assert.equal(arrow.endRef.id,firstO.id);
+
+    ui.ids.get('addPage').onclick();ui.paint();
+    const project=ui.saveProject();
+    assert.equal(project.pages.length,2);
+    assert.equal(ui.save().atoms.length,0);
+    ui.ids.get('pageTabs').children[0].onclick();ui.paint();
+    assert.equal(ui.save().items.at(-1).startRef.id,newAtom.id);
+    ui.ids.get('undo').onclick();ui.paint();
+    assert.equal(ui.save().items.length,0);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

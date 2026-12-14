@@ -31,6 +31,31 @@ function reaction() {
   d.items.push(item('arrow',-58,0,{x2:58,y2:0,style:'forward'}),item('text',-45,-25,{text:'Oxydation'}));
   return d;
 }
+function tlcPlate() {
+  const d=blank('Plaque de CCM');
+  const shape=(style,x,y,x2,y2)=>d.items.push(item('shape',x,y,{style,x2,y2}));
+  const text=(x,y,label)=>d.items.push(item('text',x,y,{text:label}));
+  shape('rectangle',-105,-145,115,137);shape('line',-105,102,115,102);shape('line',-105,-118,115,-118);
+  for(const [x,y] of [[-60,42],[-60,-49],[-4,-52],[62,38],[62,-47],[62,-92]]) shape('ellipse',x-11,y-6,x+11,y+6);
+  text(127,-118,'Front du solvant');text(127,102,'Ligne de dépôt');
+  text(-72,120,'A');text(-15,120,'B');text(48,120,'A+B');
+  return d;
+}
+function reflux() {
+  const d=blank('Montage à reflux');
+  const shape=(style,x,y,x2,y2)=>d.items.push(item('shape',x,y,{style,x2,y2}));
+  const line=(x,y,x2,y2)=>shape('line',x,y,x2,y2);
+  const text=(x,y,label)=>d.items.push(item('text',x,y,{text:label}));
+  shape('rectangle',-20,-128,20,45);line(-7,-139,-7,65);line(7,-139,7,65);
+  shape('ellipse',-47,53,47,146);line(-35,111,35,111);
+  shape('rectangle',-57,152,57,177);
+  line(-20,-103,-55,-103);line(20,25,55,25);
+  d.items.push(item('arrow',-54,-103,{x2:-120,y2:-103,style:'forward'}),
+    item('arrow',108,25,{x2:57,y2:25,style:'forward'}));
+  text(-213,-123,'Sortie d’eau');text(75,5,'Entrée d’eau');text(42,-67,'Réfrigérant');
+  text(72,106,'Ballon');text(72,166,'Chauffage');
+  return d;
+}
 export const templates=[
   ['Benzène','Cycle aromatique',()=>ring(6,true,0,0,36)],
   ['Cyclohexane','Cycle saturé',()=>ring(6,false,0,0,36)],
@@ -58,6 +83,8 @@ export const templates=[
   ['Alanine','Acide aminé, stéréochimie non spécifiée',()=>fromSmiles('CC(N)C(=O)O')],
   ['Cyclopentadiène','Diène conjugué',()=>fromSmiles('C1C=CC=C1')],
   ['Anhydride maléique','Anhydride cyclique',()=>fromSmiles('O=C1OC(=O)C=C1')],
+  ['Plaque de CCM','Schéma de chromatographie',tlcPlate],
+  ['Montage à reflux','Verrerie et circulation de l’eau',reflux],
   ['Réaction','Schéma avec flèche',reaction],
   ['Voie métabolique','Glucose, pyruvate et lactate',pathway]
 ];

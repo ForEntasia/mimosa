@@ -1,4 +1,4 @@
-import {blank,atom,bond,item,elements,components,graph,getBounds,merge,validateDoc} from './model.js';
+import {blank,atom,bond,item,elements,atomicNumbers,components,graph,getBounds,merge,validateDoc} from './model.js';
 
 const symbols={'-':1,'=':2,'#':3,':':1.5};
 const orders={1:'',2:'=',3:'#',1.5:':'};
@@ -354,7 +354,6 @@ export function importText(text,ext='') {
   return arrange(rows.map(row=>fromSmiles(row.split(/\s+/)[0])),'Collection SMILES');
 }
 
-const atomicNumbers={H:1,Li:3,B:5,C:6,N:7,O:8,F:9,Na:11,Mg:12,Al:13,Si:14,P:15,S:16,Cl:17,K:19,Ca:20,Fe:26,Cu:29,Zn:30,Se:34,Br:35,Pd:46,Ag:47,I:53,Pt:78};
 const chemicalSymbols=new Map(Object.entries(atomicNumbers).map(([el,n])=>[n,el]));
 const cdxmlDisplay={WedgeBegin:'up',WedgeEnd:'up',WedgedHashBegin:'down',WedgedHashEnd:'down',Wavy:'either',Solid:''};
 const xmlEscape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'})[char]);

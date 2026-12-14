@@ -3,8 +3,15 @@ export const elements = {
   S:[32.06,2,4,6], Cl:[35.45,1], Br:[79.904,1], I:[126.904,1], B:[10.81,3],
   Si:[28.085,4], Na:[22.990,0,1], K:[39.098,0,1], Li:[6.94,0,1], Mg:[24.305,0,2],
   Ca:[40.078,0,2], Fe:[55.845,0,2,3], Zn:[65.38,0,2], Cu:[63.546,0,1,2], Se:[78.971,2,4,6],
-  Al:[26.982,0,3], Ag:[107.868,0,1], Pt:[195.084,0,2,4], Pd:[106.42,0,2,4]
+  Al:[26.982,0,3], Ag:[107.868,0,1], Pt:[195.084,0,2,4], Pd:[106.42,0,2,4],
+  Be:[9.0122,0,2], Sr:[87.62,0,2], Ba:[137.327,0,2], Ti:[47.867,0,2,3,4], V:[50.942,0,2,3,4,5],
+  Cr:[51.996,0,2,3,6], Mn:[54.938,0,2,3,4,6,7], Co:[58.933,0,2,3], Ni:[58.693,0,2,3], Cd:[112.414,0,2],
+  Hg:[200.592,0,1,2], Sn:[118.710,0,2,4], Pb:[207.2,0,2,4], Mo:[95.95,0,2,3,4,5,6], W:[183.84,0,4,5,6],
+  Au:[196.967,0,1,3], As:[74.922,3,5], Bi:[208.980,0,3,5], He:[4.003,0], Ne:[20.180,0], Ar:[39.948,0],
+  Kr:[83.798,0,2], Xe:[131.293,0,2,4,6,8]
 };
+export const atomicNumbers={H:1,Li:3,B:5,C:6,N:7,O:8,F:9,Na:11,Mg:12,Al:13,Si:14,P:15,S:16,Cl:17,K:19,Ca:20,Fe:26,Cu:29,Zn:30,Se:34,Br:35,Pd:46,Ag:47,I:53,Pt:78,Be:4,Sr:38,Ba:56,Ti:22,V:23,Cr:24,Mn:25,Co:27,Ni:28,Cd:48,Hg:80,Sn:50,
+  Pb:82,Mo:42,W:74,Au:79,As:33,Bi:83,He:2,Ne:10,Ar:18,Kr:36,Xe:54};
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+Math.random().toString(36).slice(2));
 export const blank = (title='Sans titre') => ({version:1,title,atoms:[],bonds:[],items:[]});
 export const atom = (x,y,el='C',extra={}) => ({id:uid(),x,y,el,charge:0,...extra});
@@ -34,9 +41,11 @@ export function validateDoc(input) {
     assert(finite(a.x) && finite(a.y) && Object.hasOwn(elements,a.el) && Number.isInteger(a.charge) && Math.abs(a.charge)<=15);
     assert(a.h==null || (Number.isInteger(a.h) && a.h>=0 && a.h<10));
     assert(a.isotope==null || (Number.isInteger(a.isotope) && a.isotope>0 && a.isotope<=999));
+    assert(a.xyz==null || Array.isArray(a.xyz) && a.xyz.length===3 && a.xyz.every(finite));
+    assert(a.pairAngles==null || Array.isArray(a.pairAngles) && a.pairAngles.length<=6 && a.pairAngles.every(t=>t==null||finite(t)));
     assert(optionalInteger(a.lonePairs,0,6) && optionalInteger(a.radical,0,2) && optionalInteger(a.map,1,999));
     doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
-      lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null});
+      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null});
   }
   const graphIds=new Set(doc.atoms.map(a=>a.id));
   const pairs=new Set();
@@ -46,16 +55,25 @@ export function validateDoc(input) {
     pairs.add(key);
     doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??''});
   }
+  const edgeIds=new Set(doc.bonds.map(b=>b.id));
   for(const i of input.items) {
     assert(['text','node','arrow','plus','shape'].includes(i.type) && finite(i.x) && finite(i.y));
     if(i.type==='arrow') {
       assert(finite(i.x2) && finite(i.y2) && arrowStyles.includes(i.style));
       assert(i.text==null || typeof i.text==='string' && i.text.length<=240);
+      for(const ref of [i.startRef,i.endRef]) if(ref!=null) {
+        assert(['atom','bond','pair','radical'].includes(ref.kind) && typeof ref.id==='string' &&
+          (ref.kind==='bond'?edgeIds:graphIds).has(ref.id) &&
+          finite(ref.dx??0) && finite(ref.dy??0) &&
+          (ref.kind==='pair'||ref.kind==='radical'?optionalInteger(ref.index,0,7)&&ref.index!=null:true));
+      }
+      assert(i.curve==null||finite(i.curve)&&Math.abs(i.curve)<=2);
       assert(i.textBelow==null || typeof i.textBelow==='string' && i.textBelow.length<=240);
     }
     else if(i.type==='shape') assert(finite(i.x2) && finite(i.y2) && shapeStyles.includes(i.style));
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=240);
-    doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow});
+    doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
+      curve:i.curve,startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined});
   }
   return doc;
 }
@@ -86,7 +104,7 @@ export function components(doc,g=graph(doc)) {
   }
   return groups;
 }
-const metal=new Set(['Na','Li','K','Mg','Ca','Fe','Zn','Cu','Al','Ag','Pt','Pd']);
+const noImplicitH=new Set(Object.entries(elements).filter(([,data])=>data[1]===0).map(([el])=>el));
 export function valence(a,adj) {
   const used=adj.reduce((n,{b})=>n+b.order,0);
   let allowed=elements[a.el].slice(1);
@@ -100,7 +118,7 @@ export function valence(a,adj) {
   if(aromatic && ['N','O','S','Se'].includes(a.el)) allowed=[3+(a.h??0)+Math.max(0,a.charge)];
   const occupied=used+(a.radical??0);
   const target=allowed.find(n=>n>=occupied+(a.h??0));
-  const implicit=a.h==null && !metal.has(a.el) && a.el!=='H' && !(aromatic && a.el!=='C');
+  const implicit=a.h==null && !noImplicitH.has(a.el) && a.el!=='H' && !(aromatic && a.el!=='C');
   return {h:a.h??(implicit && target!==undefined?Math.floor(target-occupied):0),over:target===undefined};
 }
 export function automaticLonePairs(a,adj) {
@@ -180,11 +198,15 @@ export function analyze(doc) {
 export function merge(doc,source,x,y) {
   const copy=structuredClone(source), bounds=getBounds(copy,0);
   const dx=x-(bounds.x+bounds.w/2), dy=y-(bounds.y+bounds.h/2);
-  const ids=new Map(copy.atoms.map(a=>[a.id,uid()]));
+  const ids=new Map([...copy.atoms,...copy.bonds].map(a=>[a.id,uid()]));
   for(const a of copy.atoms) { a.id=ids.get(a.id); a.x+=dx; a.y+=dy; }
-  for(const b of copy.bonds) { b.id=uid(); b.a=ids.get(b.a); b.b=ids.get(b.b); }
+  for(const b of copy.bonds) { b.id=ids.get(b.id); b.a=ids.get(b.a); b.b=ids.get(b.b); }
   for(const i of copy.items) {
     i.id=uid(); i.x+=dx; i.y+=dy;
+    for(const key of ['startRef','endRef']) if(i[key]) {
+      const id=ids.get(i[key].id);
+      i[key]=id?{...i[key],id}:undefined;
+    }
     if(i.type==='arrow'||i.type==='shape') { i.x2+=dx; i.y2+=dy; }
   }
   doc.atoms.push(...copy.atoms); doc.bonds.push(...copy.bonds); doc.items.push(...copy.items);
@@ -205,8 +227,9 @@ export function getBounds(doc,pad=34) {
       if(i.text) { point(mx-i.text.length*4.5,my-29); point(mx+i.text.length*4.5,my-9); }
       if(i.textBelow) { point(mx-i.textBelow.length*4.5,my+9); point(mx+i.textBelow.length*4.5,my+29); }
       if(['curved','fishhook'].includes(i.style)) {
-        const h=Math.min(Math.hypot(i.x2-i.x,i.y2-i.y)*.45,85);
-        point((i.x+i.x2)/2,(i.y+i.y2)/2-h);
+        const h=Math.min(Math.hypot(i.x2-i.x,i.y2-i.y),190)*(i.curve??.45);
+        const d=Math.hypot(i.x2-i.x,i.y2-i.y)||1;
+        point(mx+(i.y2-i.y)/d*h,my-(i.x2-i.x)/d*h);
       }
     } else if(i.type==='shape') { point(i.x,i.y);point(i.x2,i.y2); }
     else {

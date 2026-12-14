@@ -1,51 +1,59 @@
-# mimosa v2
+# mimosa v3
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v2.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v3.html` dans ton navigateur pour lancer cette version hors ligne.
 
-Éditeur chimique en français, exécuté dans le navigateur sans dépendances ni service de calcul. Le format Orbital est un document JSON versionné compatible avec les fichiers de la première version. Le document courant et les préférences sont enregistrés dans le navigateur lorsque le stockage local est disponible.
+Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
-## Lancer
+## Démarrer
 
-Ouvrir `mimosa-v2.html` dans Chrome ou Firefox. Le fichier contient l’application complète sous forme de script intégré. Pour modifier et servir les modules séparément, lancer `python3 -m http.server 8000 --directory dist` depuis la racine du projet, puis ouvrir [localhost:8000](http://localhost:8000). Pour reconstruire le fichier autonome, lancer `python3 scripts/offline.py mimosa-v2.html`.
+Ouvre `mimosa-v3.html` dans Chrome ou Firefox. Pour reprendre un document de V1 ou V2, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
-Pour reprendre un dessin créé dans la première version, télécharger un document **Orbital** avec le bouton **Enregistrer** de l’ancienne version, puis l’ouvrir avec **Importer**. Selon le navigateur, le stockage associé à deux fichiers HTML locaux peut être distinct.
+Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
-## Dessiner
+## Dessiner et analyser
 
-- **Atome et liaison rapide** (`A`). Choisir un élément et cliquer pour poser un atome ou remplacer celui sous le pointeur. Glisser depuis un atome pour le prolonger avec l’élément choisi. Les éléments courants sont aussi accessibles avec `C`, `N`, `O`, `S` et `I`.
-- **Liaison** (`B`, `1`, `2`, `3`). Glisser entre deux atomes pour les relier. En terminant dans le vide, le tracé utilise une longueur standard et un angle par pas de 30°. Maintenir Alt pour un tracé libre. Cliquer sur un atome ouvre une liaison dans une direction dégagée. L’outil `G` trace directement une chaîne carbonée en zigzag.
-- **Cycle** (`R`). Poser un cycle sur le plan, sur un atome ou le fusionner à une liaison. Le côté du clic choisit le côté de placement.
-- **Doublets et radicaux** (`L`). Choisir l’ajout, le retrait, le masquage, le retour au calcul automatique ou l’outil radical, puis cliquer sur un atome. Le bouton **Doublets** commande la visibilité des estimations. Les valeurs manuelles restent visibles. Le panneau Analyse permet de saisir un nombre de doublets précis.
-- **Charge formelle** (`Q`). Choisir l’action puis cliquer sur un atome. Sur un atome sélectionné, `+` et `−` ajustent aussi directement la charge. Elle est affichée dans un cercle.
-- **Réactions et annotations**. Choisir une flèche directe, d’équilibre, de rétrosynthèse ou de mécanisme. Double-cliquer sur la flèche pour ajouter ses conditions. Le nœud sert aux voies biologiques. L’outil Objet trace des rectangles, ellipses, lignes et crochets.
-- **Structure**. Harmoniser les longueurs de liaison, tourner, retourner, matérialiser ou replier les hydrogènes et numéroter les atomes. L’inspecteur accepte aussi un numéro de correspondance par atome.
-
-## Interopérabilité et limites
-
-| Fonction | Périmètre |
+| Outil | Utilisation |
 | --- | --- |
-| Orbital | Conserve le dessin, les annotations électroniques manuelles, les conditions, les objets graphiques et les identifiants. |
-| SMILES | Sous-ensemble avec liaisons, cycles, branches, aromaticité, charges et isotopes. Sortie non canonique. Les notations chirales et directionnelles SMILES sont rejetées. |
-| MOL / SDF | MOL V2000 et V3000 pour les graphes simples. Les fichiers SDF V2000 ou V3000 s’importent en collection. L’export SDF écrit un enregistrement V2000 par composant sans métadonnées additionnelles. |
-| RXN | V2000, une étape avec réactifs et produits. À l’export, la flèche sépare spatialement les molécules. Les agents séparés et la cartographie structurée des étapes demandent une extension. |
-| CDXML | Import et export d’un sous-ensemble chimique 2D comprenant les atomes simples, leurs charges et isotopes, les ordres de liaison et les coins stéréochimiques. Certains types de nœuds et de liaisons sont rejetés. Les flèches, les boîtes et les annotations avancées ChemDraw ne sont pas sérialisées. |
-| SVG / PNG / PDF | Images cadrées au contenu avec fond blanc ou transparent pour SVG et PNG. PDF vectoriel via l’impression du navigateur. Les doublets visibles et les charges cerclées sont repris dans les images. |
-| Valence et doublets | Règles locales sur des éléments courants. Les calculs donnent une notation Lewis indicative, en particulier pour les espèces délocalisées ou les valences inhabituelles. |
-| RMN | Repères ¹H et ¹³C par familles d’environnements. Solvant, couplages et effets fins ne sont pas calculés. |
+| Atomes, liaisons et cycles | `A` ou élément rapide `C/N/O/S/I`, `1/2/3` pour l’ordre de liaison, `G` pour les chaînes, `R` pour les cycles. Maintenir Alt pendant le glisser pour une liaison à angle et longueur libres. |
+| Groupements | `U` pour poser un fragment ou le greffer à un atome. Méthyle, éthyle, hydroxyle, méthoxy, amino, cyano, nitro et carboxyle. |
+| Représentation | Choisir Lewis, topologique ou semi-développée dans les préférences ou dans la palette. Remplacer les points par des traits, régler l’écart et le recul des doublets, afficher les charges cerclées ou en exposant. |
+| Doublets et charges | `L` pour modifier les doublets ou radicaux. Choisir **Orienter** puis faire glisser le doublet depuis ses points. `Q` pour ajouter une charge ou utiliser `+` et `−` sur un atome sélectionné. |
+| Flèches électroniques | `F`, choisir **Courbe** ou **Demi-flèche**, puis glisser d’un atome, doublet, radical ou liaison vers une autre cible. L’attache suit l’objet. Alt libère l’extrémité. Dans l’inspecteur, **Courbure et attaches** règle ou détache la flèche. |
+| Mécanisme local | Dans la palette, **Calculer une étape de mécanisme** traduit des flèches à deux électrons prises ensemble en modifications du graphe. Les règles couvrent le doublet vers un atome, une liaison vers son extrémité et le transfert entre liaisons adjacentes. Le résultat doit conserver les atomes et la charge et passer la vérification des valences usuelles. La prévisualisation peut être insérée à côté du dessin. |
+| Mésomérie et tautomérie | Générer les formes simples de carboxylates et groupes nitro, ou transformer des aldéhydes/cétones et des énols compatibles. Le programme conserve les hydrogènes et expose les formes avant insertion. |
+| Stéréochimie | Dessiner les coins avec `W`. Afficher les descripteurs R/S et E/Z déductibles pour les environnements simples. Le calcul se limite aux priorités résolues par l’atome directement lié ou la première sphère de voisins. |
+| Analyse moléculaire | Formule, masse molaire, somme des masses isotopiques, pourcentages massiques, charge, cycles, indice d’insaturation lorsque le calcul s’applique et repérage de fonctions courantes. Les masses isotopiques correspondent aux atomes. Elles n’incluent ni correction de masse électronique ni adduit. |
+| Coupure et mesure | Sélectionner une liaison puis **Masses après coupure** pour obtenir les deux formules d’une coupure acyclique. `M` calcule distances dans le plan du dessin et angles à deux ou trois atomes. |
+| Réaction | `J` associe deux atomes correspondants. **Réaction** équilibre une étape dessinée ou saisie et calcule les quantités théoriques à partir des quantités initiales. Exemple de saisie : `Fe2O3 + CO → Fe + CO2`. Pour les ions : `Fe^3+`. Les espèces sont séparées par une espace, un signe plus et une espace. |
+| Calculs de laboratoire | Dilution, préparation à partir d’un solide, titrage à l’équivalence, Beer–Lambert, rapport frontal et rendement. Les unités sont indiquées à côté des champs. |
+| Aperçu spatial | Rotation de coordonnées CML ou XYZ. Sept modèles VSEPR idéalisés sont insérables et exportables. Un dessin dépourvu de coordonnées spatiales reste une projection plane. |
+| Modèles et dessins scientifiques | Modèles chimiques et réactionnels, plaque de CCM et montage de reflux éditables. Enregistrer ses propres modèles et les retrouver par nom, étiquette, formule, graphe exact ou sous-structure. Le filtre de graphe compare connectivité, ordre des liaisons, éléments, charges et isotopes. |
+| Presse-papiers | Ctrl+C/X/V pour les objets Orbital. **Copier sous un format chimique** propose une représentation textuelle. Coller un texte SMILES sur le plan permet de l’insérer. |
 
-Les formats binaires **CDX** et **SK2**, la nomenclature IUPAC automatique, la construction et l’optimisation 3D, la stéréochimie CIP complète, les analyses spectroscopiques avancées et les recherches de structures restent à intégrer. Cette version ne revendique pas la parité avec ChemDraw ou ChemSketch.
+## Échanges et sorties
 
-## Organisation
+- **Orbital** `.orbital` conserve le dessin et la chimie. **Projet** `.orbproj` conserve toutes les pages. **Bibliothèque** `.orbcat` conserve les modèles et les étiquettes.
+- **SMILES** couvre un sous-ensemble de graphes simples. L’écriture est non canonique. Les marqueurs chiraux ou directionnels restent en dehors du sous-ensemble pris en charge.
+- **MOL** V2000 et V3000, **SDF** pour des collections, **RXN** V2000 pour une étape. Les champs SDF additionnels, les requêtes avancées et les agents RXN séparés requièrent un convertisseur plus complet.
+- **CDXML** et **CML** assurent des échanges pour un sous-ensemble de structures simples. CML peut conserver les coordonnées spatiales. La mise en page Orbital, les flèches et les styles électroniques ne sont pas inclus dans ces représentations chimiques.
+- **XYZ** lit ou exporte les coordonnées cartésiennes d’une seule géométrie. Le format n’encode pas les liaisons. Une importation XYZ seule crée des atomes et ne déduit aucun ordre de liaison.
+- **SVG**, **PNG**, impression vectorielle **PDF**, et **CSV** des propriétés ou du bilan stœchiométrique. L’impression multipage utilise les paramètres du navigateur, dont la gestion des formats par page peut varier.
 
-- `dist/model.js` définit le document, le graphe et les règles de valence, de doublets et d’estimation.
-- `dist/geometry.js` traite le tracé rapide, les transformations et les hydrogènes.
-- `dist/formats.js` contient les lecteurs et rédacteurs.
-- `dist/render.js` dessine le document en SVG et produit les images.
-- `dist/app.js` gère les outils, l’historique, les interactions et la persistance.
-- `dist/templates.js` définit la bibliothèque de modèles.
+## Périmètre scientifique de la V3
 
-Tests avec Node.js 20 ou ultérieur et Python 3 : `npm test`. Le test de démarrage du HTML utilise un DOM simulé. Il couvre la pose d’un atome, la charge, les doublets, le tracé et l’annulation.
+Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et de mécanismes ont un domaine explicite. Une flèche électroniquement cohérente ne démontre ni mécanisme ni faisabilité expérimentale. Le rendu 3D affiche des coordonnées fournies ou des modèles idéaux. Le moteur ne calcule pas de conformères optimisés. Les repères RMN existants restent indicatifs. La nomenclature générale, les formats binaires propriétaires CDX et SK2 et une interprétation spectroscopique avancée sont hors du périmètre livré.
 
-Références de formats : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/languages/smiles/) · [Spécification CDXML](https://iupac.github.io/IUPAC-FAIRSpec/cdx_sdk/).
+Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/languages/smiles/) · [CDXML](https://iupac.github.io/IUPAC-FAIRSpec/cdx_sdk/) · [CML](https://openbabel.org/docs/FileFormats/Chemical_Markup_Language.html) · [XYZ](https://openbabel.org/docs/FileFormats/XYZ_cartesian_coordinates_format.html) · [Masses et abondances isotopiques CIAAW](https://www.ciaaw.org/atomic-masses.htm).
+
+## Développement
+
+- `model.js`, `geometry.js`, `anchors.js` et `stereo.js` définissent le document et son édition.
+- `chemistry.js`, `reactions.js`, `mechanism.js` et `lab.js` contiennent les calculs.
+- `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
+- `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
+
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v3.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+
+Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.

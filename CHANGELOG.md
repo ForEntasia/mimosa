@@ -2,6 +2,83 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v3
+
+Ancienne version **Orbital Studio 3**. Évolution depuis **mimosa v2**.
+
+Ajout des projets multipages, de l’historique par page et d’outils d’analyse et d’annotation.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
+Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
+| Outil | Utilisation |
+| Atomes, liaisons et cycles | `A` ou élément rapide `C/N/O/S/I`, `1/2/3` pour l’ordre de liaison, `G` pour les chaînes, `R` pour les cycles. Maintenir Alt pendant le glisser pour une liaison à angle et longueur libres. |
+| Groupements | `U` pour poser un fragment ou le greffer à un atome. Méthyle, éthyle, hydroxyle, méthoxy, amino, cyano, nitro et carboxyle. |
+| Représentation | Choisir Lewis, topologique ou semi-développée dans les préférences ou dans la palette. Remplacer les points par des traits, régler l’écart et le recul des doublets, afficher les charges cerclées ou en exposant. |
+| Doublets et charges | `L` pour modifier les doublets ou radicaux. Choisir **Orienter** puis faire glisser le doublet depuis ses points. `Q` pour ajouter une charge ou utiliser `+` et `−` sur un atome sélectionné. |
+| Flèches électroniques | `F`, choisir **Courbe** ou **Demi-flèche**, puis glisser d’un atome, doublet, radical ou liaison vers une autre cible. L’attache suit l’objet. Alt libère l’extrémité. Dans l’inspecteur, **Courbure et attaches** règle ou détache la flèche. |
+| Mécanisme local | Dans la palette, **Calculer une étape de mécanisme** traduit des flèches à deux électrons prises ensemble en modifications du graphe. Les règles couvrent le doublet vers un atome, une liaison vers son extrémité et le transfert entre liaisons adjacentes. Le résultat doit conserver les atomes et la charge et passer la vérification des valences usuelles. La prévisualisation peut être insérée à côté du dessin. |
+| Mésomérie et tautomérie | Générer les formes simples de carboxylates et groupes nitro, ou transformer des aldéhydes/cétones et des énols compatibles. Le programme conserve les hydrogènes et expose les formes avant insertion. |
+| Stéréochimie | Dessiner les coins avec `W`. Afficher les descripteurs R/S et E/Z déductibles pour les environnements simples. Le calcul se limite aux priorités résolues par l’atome directement lié ou la première sphère de voisins. |
+| Analyse moléculaire | Formule, masse molaire, somme des masses isotopiques, pourcentages massiques, charge, cycles, indice d’insaturation lorsque le calcul s’applique et repérage de fonctions courantes. Les masses isotopiques correspondent aux atomes. Elles n’incluent ni correction de masse électronique ni adduit. |
+| Coupure et mesure | Sélectionner une liaison puis **Masses après coupure** pour obtenir les deux formules d’une coupure acyclique. `M` calcule distances dans le plan du dessin et angles à deux ou trois atomes. |
+| Réaction | `J` associe deux atomes correspondants. **Réaction** équilibre une étape dessinée ou saisie et calcule les quantités théoriques à partir des quantités initiales. Exemple de saisie : `Fe2O3 + CO → Fe + CO2`. Pour les ions : `Fe^3+`. Les espèces sont séparées par une espace, un signe plus et une espace. |
+| Calculs de laboratoire | Dilution, préparation à partir d’un solide, titrage à l’équivalence, Beer–Lambert, rapport frontal et rendement. Les unités sont indiquées à côté des champs. |
+| Aperçu spatial | Rotation de coordonnées CML ou XYZ. Sept modèles VSEPR idéalisés sont insérables et exportables. Un dessin dépourvu de coordonnées spatiales reste une projection plane. |
+| Modèles et dessins scientifiques | Modèles chimiques et réactionnels, plaque de CCM et montage de reflux éditables. Enregistrer ses propres modèles et les retrouver par nom, étiquette, formule, graphe exact ou sous-structure. Le filtre de graphe compare connectivité, ordre des liaisons, éléments, charges et isotopes. |
+| Presse-papiers | Ctrl+C/X/V pour les objets Orbital. **Copier sous un format chimique** propose une représentation textuelle. Coller un texte SMILES sur le plan permet de l’insérer. |
+- **Orbital** `.orbital` conserve le dessin et la chimie. **Projet** `.orbproj` conserve toutes les pages. **Bibliothèque** `.orbcat` conserve les modèles et les étiquettes.
+- **SMILES** couvre un sous-ensemble de graphes simples. L’écriture est non canonique. Les marqueurs chiraux ou directionnels restent en dehors du sous-ensemble pris en charge.
+- **MOL** V2000 et V3000, **SDF** pour des collections, **RXN** V2000 pour une étape. Les champs SDF additionnels, les requêtes avancées et les agents RXN séparés requièrent un convertisseur plus complet.
+- **CDXML** et **CML** assurent des échanges pour un sous-ensemble de structures simples. CML peut conserver les coordonnées spatiales. La mise en page Orbital, les flèches et les styles électroniques ne sont pas inclus dans ces représentations chimiques.
+- **XYZ** lit ou exporte les coordonnées cartésiennes d’une seule géométrie. Le format n’encode pas les liaisons. Une importation XYZ seule crée des atomes et ne déduit aucun ordre de liaison.
+- **SVG**, **PNG**, impression vectorielle **PDF**, et **CSV** des propriétés ou du bilan stœchiométrique. L’impression multipage utilise les paramètres du navigateur, dont la gestion des formats par page peut varier.
+Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et de mécanismes ont un domaine explicite. Une flèche électroniquement cohérente ne démontre ni mécanisme ni faisabilité expérimentale. Le rendu 3D affiche des coordonnées fournies ou des modèles idéaux. Le moteur ne calcule pas de conformères optimisés. Les repères RMN existants restent indicatifs. La nomenclature générale, les formats binaires propriétaires CDX et SK2 et une interprétation spectroscopique avancée sont hors du périmètre livré.
+Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/languages/smiles/) · [CDXML](https://iupac.github.io/IUPAC-FAIRSpec/cdx_sdk/) · [CML](https://openbabel.org/docs/FileFormats/Chemical_Markup_Language.html) · [XYZ](https://openbabel.org/docs/FileFormats/XYZ_cartesian_coordinates_format.html) · [Masses et abondances isotopiques CIAAW](https://www.ciaaw.org/atomic-masses.htm).
+- `model.js`, `geometry.js`, `anchors.js` et `stereo.js` définissent le document et son édition.
+- `chemistry.js`, `reactions.js`, `mechanism.js` et `lab.js` contiennent les calculs.
+- `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
+- `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
+Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/anchors.js`
+- `dist/catalog.js`
+- `dist/chemistry.js`
+- `dist/extras.js`
+- `dist/lab.js`
+- `dist/mechanism.js`
+- `dist/project.js`
+- `dist/reactions.js`
+- `dist/spatial.js`
+- `dist/stereo.js`
+- `test/v3.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/formats.js`
+- `dist/icons.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/render.js`
+- `dist/style.css`
+- `dist/templates.js`
+- `package.json`
+- `scripts/offline.py`
+- `test/offline.test.js`
+
+[Comparer les sources v2 et v3](https://github.com/ForEntasia/mimosa/compare/v2...v3)
+
+</details>
+
 ## mimosa v2
 
 Ancienne version **Orbital Studio 2**. Évolution depuis **mimosa v1**.
