@@ -274,7 +274,11 @@ test('mechanical drawings export native curves, scientific text and live Orbital
   assert.match(svg,/>A\/B<\/text>/);
   assert.match(svg,/x²<\/text>/);
   assert.doesNotMatch(svg,/NaN|undefined|<pattern|data-mount-|data-mechanical-curve/);
-  if(output) writeFileSync(join(output,'mecanique-19.13.svg'),svg);
+  if(output) {
+    writeFileSync(join(output,'mecanique-19.13.svg'),svg);
+    for(const [name,title] of [['pente','Bloc sur pente ·'],['pendule','Pendule simple ·'],['coordonnees','Repère sphérique ·']])
+      writeFileSync(join(output,name+'.svg'),new XMLSerializer().serializeToString(mountSvgExport(find(title))));
+  }
   const doc=validateDoc({version:1,title:'Mécanique – Atwood et oscillateur',atoms:[],bonds:[],
     items:[item('shape',0,0,{x2:760,y2:340,style:'physics',mount})]});
   for(const format of ['odg','odt']) {
@@ -311,6 +315,10 @@ test('TikZ exports mechanical shapes, Bézier paths, scientific labels and safe 
   const rope=make('Atwood ·'),coordinates=make('Repère sphérique ·');
   rope.links[0].mechanical.label='T_{A/B} · x^{2} · 100% & '+String.fromCharCode(92)+'alpha';
   const tikz=exportMountTikz(rope),spatial=exportMountTikz(coordinates,{mono:true});
+  const slope=new XMLSerializer().serializeToString(mountSvgExport(make('Bloc sur pente ·')));
+  assert.ok(slope.indexOf('fill="#f1f5f4"')<slope.indexOf('stroke="#ad4537"'),'force vectors appear in front of solid fills');
+  assert.match(slope,/>P<\/text>/);
+  assert.match(slope,/>N<\/text>/);
   assert.match(tikz,/\\begin\{tikzpicture\}/);
   assert.match(tikz,/\.\. controls/);
   assert.match(tikz,/\\path\[.*\] \(/);

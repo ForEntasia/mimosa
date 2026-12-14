@@ -1,4 +1,4 @@
-import {guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
+import {guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
 import {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} from './optics.js';
 import {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
 export const mountGrid=12;
@@ -103,9 +103,11 @@ add('transformer',1,'Transformateur',[[-36,-12,'electric'],[-36,12,'electric'],[
 const mechanical=(key,name,glyph,label='')=>add(key,2,name,axial('support'),glyph,label);
 mechanical('block','Solide / masse',[box(-22,-17,44,34),line(-36,0,-22,0),line(22,0,36,0)],'m');
 mountSymbols.get('block').ports.push([0,0,'support'],[0,-17,'support'],[0,17,'support'],
-  [-22,-17,'support'],[22,-17,'support'],[-22,17,'support'],[22,17,'support']);
+  [-22,-17,'support'],[22,-17,'support'],[-22,17,'support'],[22,17,'support'],[-22,0,'support'],[22,0,'support']);
 add('mechanicalPoint',2,'Point matériel',[[0,0,'support']],[ellipse(0,0,3)],'M');
 add('mechanicalEnd',2,'Extrémité libre',[[0,0,'support']],[]);
+add('mechanicalGround',2,'Surface fixe',[[-30,0,'support',-90],[0,0,'support',-90],[30,0,'support',-90]],
+  [line(-36,0,36,0),...[-27,-17,-7,3,13,23,33].map(x=>line(x,0,x-6,7))]);
 mechanical('spring','Ressort',[line(-36,0,-24,0,-19,-10,-12,10,-5,-10,2,10,9,-10,16,10,23,0,36,0)],'k');
 mechanical('damper','Amortisseur',[line(-36,0,-7,0),line(-7,-12,-7,12),line(-13,-12,14,-12,14,12,-13,12),line(14,0,36,0)],'α');
 mechanical('rod','Tige rigide',[line(-36,-3,36,-3),line(-36,3,36,3)]);
@@ -524,7 +526,10 @@ export function connectMount(data,a,b,id,{rigid=null}={}) {
 export function chooseMountConnection(data,from,to,{flexibleSupport=false}={}) {
   const first=data.nodes.find(n=>n.id===from.id),second=data.nodes.find(n=>n.id===to.id);
   if(!first||!second||first===second) throw Error('Choisis deux objets distincts.');
-  const candidates=(node,ref)=>mountSymbols.get(node.key).ports.flatMap((_,i)=>ref.port==null||ref.port===i?[mountPort(node,i)]:[]);
+  const candidates=(node,ref)=>mountSymbols.get(node.key).ports.flatMap((_,i)=>{
+    const allowed=ref.port!=null?ref.port===i:!flexibleSupport||node.key!=='block'||i>=2;
+    return allowed?[mountPort(node,i)]:[];
+  });
   let best=null,score=Infinity;
   for(const a of candidates(first,from)) for(const b of candidates(second,to)) {
     if(a.kind!==b.kind||(rigidKind(a.kind)&&!(a.kind==='support'&&flexibleSupport)&&(portIsOccupied(data,a)||portIsOccupied(data,b)))) continue;
@@ -738,8 +743,9 @@ export function mountBounds(data) {
     if(l.mechanical?.label||l.mechanical?.style==='dimension') {
       const path=mountMechanicalPaths(l,known)[0],a=path[0],b=path.at(-1);
       const mid=['arc','trajectory'].includes(l.mechanical.style)?path[Math.floor(path.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      const width=(l.mechanical.label?.length??12)*3.5+5;
-      include(mid[0]-width,mid[1]-26);include(mid[0]+width,mid[1]+3);
+      const {x,y,anchor}=mechanicalCaption(a,b,mid,l.mechanical.style),width=(l.mechanical.label?.length??12)*7;
+      const start=anchor==='middle'?x-width/2:x;
+      include(start-4,y-13);include(start+width+4,y+13);
     }
     if(l.simulated) for(const segment of traceMountLink(l,data,known).segments) {
       const [a,b]=segment.to;include(a-8,b-8);include(a+8,b+8);

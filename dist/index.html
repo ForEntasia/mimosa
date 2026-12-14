@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v37</title>
+<title>mimosa v38</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v37</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v38</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -126,6 +126,7 @@
       <div class="mount-actions">
         <button id="mountSelect" aria-pressed="true" data-icon="scan">Sélection</button>
         <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
+        <select id="mountQuickLink" hidden aria-label="Type de liaison à tracer"></select>
         <button id="mountJunction" title="Insérer une jonction (J)" hidden>Jonction</button>
         <button id="mountAxis" aria-pressed="false" hidden>Axe optique</button>
         <button id="mountBeam" aria-pressed="false" hidden>Faisceau parallèle</button>
@@ -169,7 +170,7 @@
       <output id="mountOpticalStatus" class="optical-status" hidden></output>
       <span id="mountHint" aria-live="polite"></span>
       <label id="mountPortTypeRow" hidden>Type de borne <select id="mountPortType" aria-label="Type de borne du bloc"></select></label>
-      <div class="mount-properties">
+      <div class="mount-properties" id="mountProperties">
         <label><span id="mountLabelCaption">Nom</span><input id="mountLabel" maxlength="100" placeholder="R₁, A, uₛ…" disabled></label>
         <label id="mountValueRow">Valeur <input id="mountValue" maxlength="100" placeholder="10 kΩ, 2,5 V…" disabled></label>
         <label id="mountPositionRow">Légende <select id="mountLabelSide" disabled><option value="auto">Auto</option><option value="haut">En haut</option><option value="droite">À droite</option><option value="bas">En bas</option><option value="gauche">À gauche</option></select></label>
@@ -178,7 +179,27 @@
       <pre id="mountCircuitReport" hidden aria-live="polite"></pre>
     </div>
   </section>
-  <aside class="mount-models" aria-label="Modèles et aide">
+  <aside class="mount-models" aria-label="Propriétés et modèles">
+    <div id="mountMechanicsTabs" class="mechanics-tabs" hidden aria-label="Panneau de mécanique">
+      <button id="mountInspectTab" type="button" aria-pressed="false">Sélection</button>
+      <button id="mountModelsTab" type="button" aria-pressed="true">Modèles</button>
+    </div>
+    <section id="mountMechanicsInspector" class="mechanics-inspector" hidden aria-label="Propriétés de la sélection">
+      <h2 id="mountInspectTitle">Sélection</h2>
+      <p id="mountInspectHelp">Sélectionne un objet, une liaison ou une construction sur la feuille.</p>
+      <div id="mountInspectCoordinates" class="mechanics-fields" hidden>
+        <label>X <input id="mountInspectX" type="number" step="any"></label>
+        <label>Y <input id="mountInspectY" type="number" step="any"></label>
+        <label>Angle (°) <input id="mountInspectAngle" type="number" step="any"></label>
+        <label>Échelle <input id="mountInspectScale" type="number" step="0.05" min="0.25" max="4"></label>
+      </div>
+      <div id="mountInspectLink" hidden>
+        <label>Légende <input id="mountInspectLinkLabel" maxlength="100"></label>
+        <output id="mountInspectLinkLength"></output>
+      </div>
+      <div id="mountInspectActions" class="mechanics-field-actions"></div>
+    </section>
+    <div id="mountModelsPane" class="mount-models-pane">
     <section id="opticalTools" class="optical-tools" hidden aria-label="Études d’optique">
       <h2>Études et calculs</h2>
       <select id="opticsStudyType" aria-label="Choisir le type d’étude"></select>
@@ -195,7 +216,8 @@
     <select id="mountTemplate" aria-label="Choisir un montage prêt à poser"></select>
     <button id="mountUseTemplate" class="primary" data-icon="plus">Insérer le modèle</button>
     <section id="mountTemplateDetails" class="mount-template-details" aria-label="Explication du montage"></section>
-    <section class="mount-guide">
+    </div>
+    <section class="mount-guide" id="mountKindsHelp">
       <h3>Bornes compatibles</h3>
       <ul id="mountKindsLegend"></ul>
       <p>Les rodages et attaches mécaniques s’emboîtent. Les tuyaux, fils et rayons restent des tracés. Alt désactive l’aimant pendant la pose.</p>

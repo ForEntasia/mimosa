@@ -1321,7 +1321,7 @@ test('mechanics creates an anchored spring and edits a curved arrow with the mid
     const target=(node,port)=>scene.querySelectorAll('[data-mount-port]').find(e=>
       e.getAttribute('data-mount-node')===node.id&&e.getAttribute('data-mount-port')===String(port));
     const [a,b]=model().nodes;
-    pointer('down',target(a,1),216,250);pointer('down',target(b,0),344,250);
+    pointer('down',target(a,10),202,250);pointer('down',target(b,9),358,250);
     assert.equal(id('dialogTitle').textContent,'Liaison mécanique');
     ui.submit({style:'spring',label:'L_{0}',coils:'6',amp:'8'});
     assert.deepEqual(model().links.map(l=>l.mechanical),[{style:'spring',label:'L_{0}',coils:6,amplitude:8}]);
@@ -1433,5 +1433,42 @@ test('a spherical model edits the angular convention and moves M vertically with
     assert.equal(id('dialogTitle').textContent,'Repère sphérique');
     ui.submit({ref0:guide.refs[0],ref1:guide.refs[1],height:'-35',angularMode:'elevation',topView:'on'});
     assert.deepEqual(model().guides[0],{...guide,height:-35,angularMode:'elevation'});
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('mechanics draws a force by dragging from a visible anchor and edits its free tip and caption',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-direct-force-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();id('mountMechanics').click();
+    const scene=id('mountScene'),model=()=>ui.save().items[0].mount;
+    const pointer=(type,target,x,y)=>canvas['onpointer'+type]({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
+    id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='block').click();
+    pointer('down',canvas,240,240);
+    const block=model().nodes[0];
+    const xField=id('mountInspectX');xField.value='245';xField.onchange();
+    assert.equal(model().nodes[0].x,245);
+    const chooser=id('mountQuickLink');chooser.value='force';chooser.onchange();
+    const start=scene.querySelectorAll('[data-mount-port]').find(e=>e.getAttribute('data-mount-node')===block.id&&e.getAttribute('data-mount-port')==='10');
+    assert.ok(start);
+    pointer('down',start,267,240);pointer('move',canvas,408,181);pointer('up',canvas,408,181);
+    const [force]=model().links;
+    assert.equal(force.mechanical.style,'force');
+    assert.equal(force.a.port,10);
+    assert.deepEqual(model().nodes.find(n=>n.id===force.b.id),{id:force.b.id,key:'mechanicalEnd',x:408,y:181,turn:0,label:''});
+    const caption=id('mountInspectLinkLabel');caption.value='F_{T}';caption.onchange({target:caption});
+    assert.equal(model().links[0].mechanical.label,'F_{T}');
+    const tip=scene.querySelector('[data-mechanical-endpoint]');
+    pointer('down',tip,408,181);pointer('move',canvas,375,309);pointer('up',canvas,375,309);
+    assert.equal(model().nodes.find(n=>n.id===force.b.id).x,375);
+    assert.equal(model().nodes.find(n=>n.id===force.b.id).y,309);
+    assert.equal(id('mountMechanicsInspector').hidden,false);
+    id('mountOptics').click();
+    assert.equal(id('mountMechanicsInspector').hidden,true);
+    assert.equal(id('mountQuickLink').hidden,true);
+    assert.equal(id('mountModelsPane').hidden,false);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

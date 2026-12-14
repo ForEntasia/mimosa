@@ -570,3 +570,52 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 @media(max-width:850px) {
   .optical-tools { grid-column:1/-1; margin:0; padding:0 0 4px }
 }
+
+/* Mechanics sheet and its contextual controls. */
+#mountsWorkspace[data-subject="mechanics"] {
+  grid-template-columns:clamp(174px,17vw,224px) minmax(0,1fr) clamp(220px,20vw,285px);
+  --mechanics-paper:#fff;
+  --mechanics-tool:#e8f4f3;
+}
+[data-subject="mechanics"] .mount-work { background:var(--mechanics-paper) }
+[data-subject="mechanics"] .mount-sidebar,[data-subject="mechanics"] .mount-models { padding:15px 13px }
+[data-subject="mechanics"] .mount-symbol-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px }
+[data-subject="mechanics"] .mount-symbol-grid button { min-height:69px; padding:6px; border-radius:8px }
+[data-subject="mechanics"] .mount-symbol-grid button svg { width:43px; height:37px }
+[data-subject="mechanics"] .mount-symbol-group h3 { margin:12px 0 5px; font-size:.75rem; color:var(--muted) }
+[data-subject="mechanics"] .mount-toolbar { padding:8px; gap:5px }
+[data-subject="mechanics"] .mount-actions:first-child button:disabled:not([aria-pressed]) { display:none }
+[data-subject="mechanics"] #mountQuickLink { max-width:142px; font-size:.76rem; border:1px solid var(--edge);
+  border-radius:6px; background:var(--raised); padding:4px; color:var(--text) }
+[data-subject="mechanics"] #mountHint { min-height:18px }
+[data-subject="mechanics"] #mountPattern circle { r:.63px; fill:#c4cbd0 }
+[data-subject="mechanics"] #mountStage[data-tool="place"],[data-subject="mechanics"] #mountStage[data-tool="link"] { cursor:crosshair }
+.mechanics-tabs { display:grid; grid-template-columns:1fr 1fr; background:var(--bg); border:1px solid var(--edge); border-radius:8px; gap:3px; padding:3px; margin-bottom:13px }
+.mechanics-tabs button { font-size:.78rem; min-width:0; justify-content:center }
+.mechanics-tabs button[aria-pressed="true"] { color:var(--accent); background:var(--active); border-color:var(--edge) }
+.mechanics-inspector p { font-size:.81rem; color:var(--muted); line-height:1.55; margin:4px 0 10px }
+.mechanics-fields,.mechanics-inspector .mount-properties { display:grid; grid-template-columns:1fr 1fr; column-gap:7px; row-gap:8px; margin:10px 0 }
+.mechanics-inspector label { display:grid; gap:3px; min-width:0; font-size:.73rem; color:var(--muted) }
+.mechanics-inspector input,.mechanics-inspector select { min-width:0; max-width:100%; width:100%; margin:0; background:var(--raised);
+  padding:6px; border-radius:6px; border:1px solid var(--edge); color:var(--text); font-size:.83rem }
+.mechanics-inspector output { display:block; margin-top:8px; color:var(--muted); font-size:.75rem }
+.mechanics-field-actions { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0 }
+.mechanics-field-actions button { font-size:.75rem; padding:5px 8px }
+[data-subject="mechanics"] .mount-models-pane>h2 { display:none }
+[data-subject="mechanics"] .mount-template-details svg { background:#fff; border:1px solid var(--edge); border-radius:8px }
+[data-subject="mechanics"] #mountStage [data-mechanical-endpoint] { cursor:grab }
+@media(max-width:850px) {
+  #mountsWorkspace[data-subject="mechanics"] { grid-template-columns:145px minmax(0,1fr) }
+  [data-subject="mechanics"] .mount-models { display:block; overflow:auto; max-height:190px }
+  [data-subject="mechanics"] .mechanics-tabs { max-width:280px }
+  [data-subject="mechanics"] .mount-models-pane { max-width:500px }
+}
+@media(max-width:480px) {
+  #mountsWorkspace[data-subject="mechanics"] { grid-template-columns:106px minmax(0,1fr) }
+  [data-subject="mechanics"] .mount-sidebar { padding:6px }
+  [data-subject="mechanics"] .mount-symbol-grid { grid-template-columns:1fr }
+}
+@media(max-width:850px) {
+  #mountsWorkspace:not([data-subject="mechanics"]) .mount-models-pane { display:contents }
+}
+[data-subject="mechanics"] label[for="mountTemplate"] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }

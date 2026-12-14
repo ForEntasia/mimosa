@@ -476,3 +476,33 @@ function reflectGlass(shapes) {
 glassArt.set('chemRefluxLeft',reflectGlass(condenser('bulbs')));
 glassArt.set('chemColdFeedLeft',reflectGlass(teachingArt.chemColdFeed));
 glassArt.set('chemColdDrainLeft',reflectGlass(teachingArt.chemColdDrain));
+
+// Planar conventions from the TikZPhysics and Physketch manuals.
+// Coordinates match the shared anchors so displayed contacts remain exact.
+export function mechanicalSchematic(key,spec,{sideLeads=false,routedRope=false}={}) {
+  const hatch=(a,b,c,d)=>P('detail',null,M(a,b),L(c,d));
+  switch(key) {
+    case 'block':
+      return [P('outline','panel',M(-22,-17),L(22,-17),L(22,17),L(-22,17),Z),
+        ...(sideLeads?[edge(-36,0,-22,0),edge(22,0,36,0)]:[])];
+    case 'incline':
+      return [P('outline','panel',M(-30,20),L(30,-21),L(30,20),Z),edge(0,20,0,24),
+        ...[-25,-15,-5,5,15,25].map(x=>hatch(x,21,x-5,28))];
+    case 'fulcrum':
+      return [edge(0,-36,0,36),...[-32,-22,-12,-2,8,18,28,36].map(y=>hatch(0,y,-8,y+7)),
+        ...(sideLeads?[edge(-36,0,36,0)]:[])];
+    case 'mechanicalPoint': return [E('outline','outline',0,0,2.4,2.4)];
+    case 'pulley':
+      return [E('outline','paper',0,0,22,22),E('detail',null,0,0,16.5,16.5),
+        edge(0,-36,0,-3),E('outline','panel',0,0,3.8,3.8),
+        ...(sideLeads&&!routedRope?[edge(-24,0,-24,36),edge(24,0,24,36)]:[])];
+    case 'pivot':
+      return [edge(0,-36,0,-5),P('outline','panel',M(0,1),L(-13,24),L(13,24),Z),
+        E('outline','paper',0,0,5,5),edge(-17,24,17,24),edge(0,24,0,36),
+        ...[-11,-2,7,16].map(x=>hatch(x,24,x-5,30))];
+    case 'rod': return [P('outline','panel',M(-36,-3),L(36,-3),L(36,3),L(-36,3),Z)];
+    case 'spring': case 'damper': case 'rope': case 'lever': case 'axis':
+    case 'weight': case 'force': case 'velocity': case 'gear': case 'mechanicalEnd': return spec.glyph;
+    default: return null;
+  }
+}

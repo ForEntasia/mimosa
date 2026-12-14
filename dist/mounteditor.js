@@ -1,5 +1,5 @@
 import {exportMountTikz} from './tikz.js';
-import {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
+import {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
@@ -18,6 +18,10 @@ export function initMountEditor(api) {
   const drawingSelect=byId('mountDrawing'),check=byId('mountCircuitCheck'),report=byId('mountCircuitReport');
   const template=byId('mountTemplate'),templateSearch=byId('mountTemplateSearch'),templateDetails=byId('mountTemplateDetails'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
   let libraryGroups=[],drawingOptions='';
+  const quickLink=byId('mountQuickLink'),inspector=byId('mountMechanicsInspector'),props=byId('mountProperties');
+  const inspectFields={x:byId('mountInspectX'),y:byId('mountInspectY'),angle:byId('mountInspectAngle'),scale:byId('mountInspectScale')};
+  let mechanicsTab='models',inspectSignature='';
+
   const opticsSelect=byId('opticsStudyType');
   const defaultGrid=()=>({type:'points',step:12,angle:15,snap:true});
   let opticalGrid=defaultGrid(),mechanicalGrid=defaultGrid(),lastPointer=null;
@@ -102,7 +106,7 @@ export function initMountEditor(api) {
       y:camera.y+(event.clientY-r.top-(r.height-camera.h*scale)/2)/scale};
   }
   function pick(newMode) {
-    mode=newMode;anchor=null;ghost=null;hover=null;bends=[];staged=null;bodyFrom=null;opticalStart=null;
+    mode=newMode;canvas.setAttribute('data-tool',mode);anchor=null;ghost=null;hover=null;bends=[];staged=null;bodyFrom=null;opticalStart=null;
     if(mode!=='place') chosen=null;
     byId('mountSelect').setAttribute('aria-pressed',String(mode==='select'));
     byId('mountConnect').setAttribute('aria-pressed',String(mode==='link'));
@@ -149,7 +153,7 @@ export function initMountEditor(api) {
     const drawing=drag?.preview??staged??d;
     scene.replaceChildren(paintMount(cleanView()?d:drawing,{interactive:!cleanView(),
       selected:cleanView()?null:selection,from:anchor,rotationPoint:drag?.rotationPoint,
-      opticPorts:opticalTool()||mode==='link',mechanicalPorts:mode==='link',transformHandles:mode==='select',controlScale:handleScale(),mono:appearance.value==='print'}));
+      mechanic:mechanicalMode(),opticPorts:opticalTool()||mode==='link',mechanicalPorts:mode==='link',transformHandles:mode==='select',controlScale:handleScale(),mono:appearance.value==='print'}));
     if(!cleanView()) renderMountInteraction(drawing);
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
@@ -182,13 +186,70 @@ export function initMountEditor(api) {
     byId('mountExport').disabled=byId('mountTikz').disabled=!d.nodes.length;
     byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
     byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
+    if(mechanicalMode()) renderMechanicsInspector(d,selected,link,guide);
     updateHint();
   }
+  function renderMechanicsInspector(d,node,link,guide) {
+    const active=mechanicsTab==='inspect',target=node??link??guide;
+    inspector.hidden=!active;
+    byId('mountModelsPane').hidden=active;
+    byId('mountInspectTab').setAttribute('aria-pressed',String(active));
+    byId('mountModelsTab').setAttribute('aria-pressed',String(!active));
+    byId('mountInspectTitle').textContent=node?mountSymbols.get(node.key).name:link?
+      mechanicalStyles[link.mechanical?.style]??'Liaison':guide?guideTypes[guide.type].name:'Sélection';
+    byId('mountInspectHelp').textContent=node?'Position et orientation dans la feuille.':
+      link?'Les extrémités libres se déplacent par glissement.':
+      guide?'Les points et tracés associés pilotent la construction.':'Clique sur un objet, une liaison ou une construction.';
+    byId('mountInspectCoordinates').hidden=!node;
+    byId('mountInspectLink').hidden=!link?.mechanical;
+    props.hidden=!node;
+    if(node) for(const [key,input] of Object.entries(inspectFields)) {
+      if(document.activeElement!==input) input.value=String(Number((key==='angle'?mountAngle(node):node[key]??1).toFixed(2)));
+    }
+    if(link?.mechanical) {
+      const field=byId('mountInspectLinkLabel');
+      if(document.activeElement!==field) field.value=link.mechanical.label??'';
+      const path=mountLinkPath(link,d),a=path[0],b=path.at(-1);
+      const distance=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(Math.hypot(b[0]-a[0],b[1]-a[1]));
+      byId('mountInspectLinkLength').textContent='Distance entre les ancres · '+distance+' u.';
+    }
+    const signature=String(target?.id??'')+':'+String(!!link?.mechanical)+':'+String(node?.key??'');
+    if(signature===inspectSignature) return;
+    inspectSignature=signature;
+    const actions=byId('mountInspectActions');actions.replaceChildren();
+    function action(text,run) {
+      const button=el('button',text);button.type='button';button.onclick=()=>safely(run);actions.append(button);
+    }
+    if(link?.mechanical) action('Paramètres…',()=>byId('mountMechanicalConnection').onclick());
+    if(guide) action('Paramètres…',()=>byId('mountMechanicalGuide').onclick());
+    if(node?.key==='pendulum') action('Angle du pendule…',editPendulum);
+    if(node) action('Dupliquer',duplicate);
+    if(target) action('Supprimer',remove);
+  }
+  function openInspector() {if(mechanicalMode()) mechanicsTab='inspect';}
+  byId('mountInspectTab').onclick=()=>{mechanicsTab='inspect';refresh();};
+  byId('mountModelsTab').onclick=()=>{mechanicsTab='models';refresh();};
+  for(const [key,input] of Object.entries(inspectFields)) input.onchange=()=>safely(()=>{
+    const value=Number(input.value);
+    alterNode(()=>key==='angle'?mountOrientation(value):{[key]:value});
+  });
+  byId('mountInspectLinkLabel').onchange=event=>safely(()=>{
+    const d=current(),label=event.target.value.trim();
+    commit({...d,links:d.links.map(l=>l.id===selection&&l.mechanical?{...l,mechanical:{...l.mechanical,label}}:l)});
+  });
+  quickLink.onchange=()=>pick('link');
   function renderMountInteraction(drawing) {
     if(anchor&&hover) {
       const first=drawing.nodes.find(n=>n.id===anchor.id);
       if(first) {
         const a=mountPort(first,anchor.port),b={x:gridCoordinate(hover.x),y:gridCoordinate(hover.y),dx:0,dy:0};
+        if(mechanicalMode()&&a.kind==='support'&&quickLink.value) {
+          const start=[a.x,a.y],end=[hover.x,hover.y],style=quickLink.value;
+          const generated=mechanicalStroke(start,end,style);
+          for(const path of generated) scene.append(svg('polyline',{points:path.map(p=>p.join(',')).join(' '),
+            stroke:'#148477','stroke-width':1.7,'stroke-dasharray':'5 3',fill:'none','pointer-events':'none'}));
+          return;
+        }
         const points=(mechanicalMode()&&a.kind==='support'?[[a.x,a.y],[hover.x,hover.y]]:bends.length?orthogonalWire(a,b,bends):routeMount(a,b,drawing.nodes.filter(n=>n.id!==anchor.id))).map(p=>p.join(',')).join(' ');
         scene.append(svg('polyline',{points,stroke:'#2677bd','stroke-width':1.7,'stroke-dasharray':'5 3',fill:'none','pointer-events':'none'}));
       }
@@ -216,7 +277,7 @@ export function initMountEditor(api) {
       button.draggable=!['opticImported','opticStudy'].includes(key);
       button.ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-orbital-symbol',key);};
       const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
-      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false}));
+      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,mechanic:mechanicalMode()}));
       if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
       button.append(thumb,el('span',s.name));
       button.onclick=()=>{if(key==='opticStudy') {editStudy();return;}if(key==='opticImported') {importOpticSvg();return;}chosen=key;pick('place');canvas.focus();};
@@ -252,7 +313,8 @@ export function initMountEditor(api) {
     const d=current();
     if(!d.nodes.length) {camera={x:0,y:0,w:960,h:600};refresh();return;}
     const b=mountBounds(d),r=canvas.getBoundingClientRect(),aspect=r.height?r.width/r.height:1.6;
-    const w=Math.max(480,b.w+90,(b.h+90)*aspect),h=w/Math.max(.35,aspect);
+    const margin=mechanicalMode()?72:90,minWidth=mechanicalMode()?280:480;
+    const w=Math.max(minWidth,b.w+margin,(b.h+margin)*aspect),h=w/Math.max(.35,aspect);
     camera={x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h};refresh();
   }
   function zoom(factor) {
@@ -298,11 +360,35 @@ export function initMountEditor(api) {
   }
   function connectTargets(d,from,to) {
     const {a,b,kind}=chooseMountConnection(d,from,to,{flexibleSupport:mechanicalMode()});
-    if(mechanicalMode()&&kind==='support') {editMechanicalLink(d,a,b);return;}
+    if(mechanicalMode()&&kind==='support') {
+      const style=quickLink.value;
+      if(!style) {editMechanicalLink(d,a,b);return;}
+      const next=connectMount(d,a,b,newId(),{rigid:false});
+      if(next===d) throw Error('Ces ancres sont déjà reliées.');
+      const link=next.links.at(-1);
+      link.mechanical={style,...(style==='force'?{label:'F'}:style==='vector'?{label:'v'}:{})};
+      pick('select');selection=link.id;openInspector();commit(next);
+      return;
+    }
     let next=connectMount(d,a,b,newId());
     if(bends.length&&kind==='electric') next.links.at(-1).bends=bends;
     anchor=null;bends=[];staged=null;bodyFrom=null;
     commit(next);status('Liaison créée · '+mountKinds[kind]);
+  }
+  function quickEnd(d,from,p,magnet) {
+    let candidate=null,limit=9*handleScale();
+    for(const node of d.nodes) {
+      if(node.id===from.id) continue;
+      for(const [port] of mountSymbols.get(node.key).ports.entries()) {
+        if(node.key==='block'&&port<2) continue;
+        const pt=mountPort(node,port),distance=Math.hypot(pt.x-p.x,pt.y-p.y);
+        if(pt.kind!=='support'||distance>=limit) continue;
+        limit=distance;candidate={id:node.id,port};
+      }
+    }
+    if(candidate) return {d,ref:candidate};
+    const target=snapGrid(p,magnet,false,mechanicalGrid),node={id:newId(),key:'mechanicalEnd',...target,turn:0,label:''};
+    return {d:{...d,nodes:[...d.nodes,node]},ref:{id:node.id,port:0}};
   }
   function portClick(nodeId,p) {
     const d=staged??current(),ref={id:nodeId,port:p};
@@ -360,7 +446,8 @@ export function initMountEditor(api) {
     }
     const previous=template.value;
     template.replaceChildren(...groups.values());
-    template.value=values.includes(previous)?previous:values[0]??'';
+    const starter=mechanicalMode()?String(templateLists.physics.findIndex(t=>t.name==='Bloc sur pente · poids et normale')):'';
+    template.value=values.includes(previous)?previous:values.includes(starter)?starter:values[0]??'';
     showTemplate();
   }
   templateSearch.oninput=buildTemplateList;
@@ -375,6 +462,23 @@ export function initMountEditor(api) {
     byId('mountPattern').setAttribute('width',12);byId('mountPattern').setAttribute('height',12);
     byId('mountMechanicalGrid').hidden=byId('mountTikz').hidden=!mechanicalMode();
     byId('mountMechanicalGuide').hidden=!mechanicalMode();
+    panel.setAttribute('data-subject',mechanicalMode()?'mechanics':subject);
+    for(const id of ['mountMechanicsTabs','mountQuickLink']) byId(id).hidden=!mechanicalMode();
+    byId('mountKindsHelp').hidden=mechanicalMode();
+    mechanicsTab=current().nodes.length?'inspect':'models';
+    inspectSignature='';
+    if(mechanicalMode()) {
+      if(props.parentElement!==inspector) inspector.append(props);
+      quickLink.replaceChildren(...[['','Liaison à la carte'],...Object.entries(mechanicalStyles)].map(([key,title])=>{
+        const option=el('option',title);option.value=key;return option;
+      }));
+      quickLink.value='';
+    } else {
+      byId('mountModelsPane').hidden=false;inspector.hidden=true;props.hidden=false;
+      const bottom=byId('mountHint').parentElement;
+      if(bottom&&props.parentElement!==bottom) bottom.append(props);
+    }
+
     byId('mountOpticDuplicate').hidden=!(opticalMode()||mechanicalMode());
     byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
@@ -639,7 +743,7 @@ export function initMountEditor(api) {
       }
       const guides=existing?d.guides.map(g=>g.id===existing.id?guide:g):[...(d.guides??[]),guide];
       pick('select');
-      selection=guide.id;commit({...d,guides});
+      selection=guide.id;openInspector();commit({...d,guides});
     });
   }
   byId('mountMechanicalGuide').onclick=()=>safely(()=>{
@@ -713,7 +817,7 @@ export function initMountEditor(api) {
           if(next.links.some(l=>l.id!==id&&l.mechanical?.follow&&l.b.id===connection.b.id)) throw Error('Cette extrémité libre est déjà pilotée par un autre vecteur.');
           connection.mechanical.follow=follow;
         }
-        anchor=null;bodyFrom=null;staged=null;mode='select';selection=id;
+        anchor=null;bodyFrom=null;staged=null;mode='select';selection=id;openInspector();
         const guides=reverse&&d.guides?.map(g=>g.type==='frenet'&&g.refs[0]===id?{...g,t:1-g.t}:g);
         commit({...next,nodes,links:next.links.map(l=>l.id===id?connection:l),...(guides?{guides}:{})});
         byId('mountSelect').setAttribute('aria-pressed','true');
@@ -955,7 +1059,7 @@ export function initMountEditor(api) {
     if(opticalTool()) {finishOptical(d,opticalPoint(d,p,port,e));return;}
     const guideTarget=e.target.closest('[data-mount-guide]');
     if(guideTarget&&mode==='select') {
-      selection=guideTarget.getAttribute('data-mount-guide');
+      selection=guideTarget.getAttribute('data-mount-guide');openInspector();
       const marker=e.target.closest('[data-guide-point]'),guide=d.guides?.find(g=>g.id===selection);
       if(marker&&guide?.type==='frenet') {
         const [trajectory]=mountGuideInputs(guide,new Map(d.nodes.map(n=>[n.id,n])),new Map(d.links.map(l=>[l.id,l])));
@@ -965,6 +1069,12 @@ export function initMountEditor(api) {
         canvas.setPointerCapture(e.pointerId);
       }
       refresh();return;
+    }
+    const endpoint=e.target.closest('[data-mechanical-endpoint]');
+    if(endpoint&&mode==='select') {
+      const id=endpoint.getAttribute('data-mechanical-endpoint'),node=d.nodes.find(n=>n.id===id);
+      if(node) {drag={id:e.pointerId,endpoint:node,source:d,p};canvas.setPointerCapture(e.pointerId);}
+      return;
     }
     const curve=e.target.closest('[data-mechanical-curve]');
     if(curve&&mode==='select') {
@@ -1016,9 +1126,20 @@ export function initMountEditor(api) {
       }
       const node=makeNode(chosen,p,d);
       const next=place(d,node,!e.altKey);
-      selection=node.id;commit(next);pick('select');return;
+      selection=node.id;openInspector();commit(next);pick('select');return;
     }
-    if(port) {portClick(port.getAttribute('data-mount-node'),Number(port.getAttribute('data-mount-port')));return;}
+    if(port) {
+      const id=port.getAttribute('data-mount-node'),index=Number(port.getAttribute('data-mount-port'));
+      if(mechanicalMode()&&mode==='link'&&quickLink.value&&!anchor&&!bodyFrom) {
+        const node=d.nodes.find(n=>n.id===id);
+        if(node&&mountPort(node,index).kind==='support') {
+          anchor={id,port:index};
+          drag={id:e.pointerId,linkFrom:anchor,source:d,p};
+          canvas.setPointerCapture(e.pointerId);refresh();return;
+        }
+      }
+      portClick(id,index);return;
+    }
     if(mode==='link') {
       if(nodeId) {
         const ref={id:nodeId};
@@ -1052,9 +1173,13 @@ export function initMountEditor(api) {
     }
     if(obj) {
       selection=obj.getAttribute('data-mount-node');
+      openInspector();
       const n=d.nodes.find(n=>n.id===selection);
       drag={id:e.pointerId,p,n,source:d};canvas.setPointerCapture(e.pointerId);
-    } else selection=link?.getAttribute('data-mount-link')??null;
+    } else {
+      selection=link?.getAttribute('data-mount-link')??null;
+      if(selection) openInspector();
+    }
     refresh();
   });
   canvas.ondblclick=e=>{
@@ -1084,6 +1209,7 @@ export function initMountEditor(api) {
     const p=coords(e),d=current();
     lastPointer=p;if(opticalMode()) opticalStatus();
     if(opticalTool()&&opticalStart&&!drag) {hover=opticalPoint(d,p,e.target?.closest?.('[data-mount-port]'),e);refresh();return;}
+    if(drag?.linkFrom) {hover=p;refresh();return;}
     if(drag?.pan) {
       const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
       camera.x=drag.pan.x-(e.clientX-drag.screen.x)/scale;camera.y=drag.pan.y-(e.clientY-drag.screen.y)/scale;refresh();return;
@@ -1108,6 +1234,11 @@ export function initMountEditor(api) {
       drag.preview={...source,links:source.links.map(l=>l===curve?
         {...l,mechanical:{...l.mechanical,curve:Math.max(-2,Math.min(2,offset))}}:l)};
       refresh();return;
+    }
+    if(drag?.endpoint&&drag.id===e.pointerId) {
+      const {endpoint,source,p:start}=drag;
+      const target=snapGrid({x:endpoint.x+p.x-start.x,y:endpoint.y+p.y-start.y},!e.altKey,false,mechanicalGrid);
+      drag.preview=moveMountNode(source,endpoint.id,target);refresh();return;
     }
     if(drag?.guide&&drag.id===e.pointerId) {
       const {guide,source,trajectory,initialY}=drag;
@@ -1137,13 +1268,21 @@ export function initMountEditor(api) {
   canvas.onpointerup=e=>safely(()=>{
     if(drag?.id!==e.pointerId) return;
     const state=drag;drag=null;
+    if(state.linkFrom) {
+      const p=coords(e);
+      if(Math.hypot(p.x-state.p.x,p.y-state.p.y)>=4*handleScale()) {
+        const end=quickEnd(state.source,state.linkFrom,p,!e.altKey);
+        connectTargets(end.d,state.linkFrom,end.ref);
+      } else refresh();
+      return;
+    }
     if(state.preview) {
-      if(state.wire||state.curve||state.guide||state.rotating||state.resizing) {commit(state.preview);return;}
+      if(state.wire||state.curve||state.guide||state.endpoint||state.rotating||state.resizing) {commit(state.preview);return;}
       const {a,b}=state.plan;
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
     } else refresh();
   });
-  canvas.onpointercancel=()=>{drag=null;refresh();};
+  canvas.onpointercancel=()=>{if(drag?.linkFrom) anchor=null;drag=null;hover=null;refresh();};
   canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;refresh();}};
   canvas.onkeydown=e=>{
     if(e.ctrlKey||e.metaKey||e.altKey) return;

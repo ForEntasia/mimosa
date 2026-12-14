@@ -2,6 +2,44 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v38
+
+Ancienne version **Orbital Studio 19.16**. Évolution depuis **mimosa v37**.
+
+Refonte de l’atelier mécanique, tracé direct, inspecteur et nouveaux schémas de base.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Dans **Physique → Mécanique**, **Construction…** crée des repères cylindrique ou sphérique liés à O et à la projection horizontale H. Déplace H pour modifier la position dans le plan horizontal, ou glisse M verticalement pour changer son altitude. Le bouton **TikZ** exporte les primitives vectorielles du montage courant dans un fichier à inclure dans un document LaTeX qui charge TikZ. Voir `docs/Refonte-Mecanique-19.16.md`.
+**Physique → Mécanique** propose un panneau de sélection à droite et un menu de tracé à côté de **Relier**. Pour tracer sans ouvrir de dialogue, choisis un type et glisse d’une ancre vers une autre ancre ou vers la feuille. Une fois la liaison sélectionnée, déplace les extrémités libres directement à la souris. Voir `docs/Refonte-Mecanique-19.16.md`.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `docs/Refonte-Mecanique-19.16.md`
+
+**Modifiés**
+
+- `README.md`
+- `dist/index.html`
+- `dist/mechanics.js`
+- `dist/mountart.js`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/style.css`
+- `package.json`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v37 et v38](https://github.com/ForEntasia/mimosa/compare/v37...v38)
+
+</details>
+
 ## mimosa v37
 
 Ancienne version **Orbital Studio 19.15**. Évolution depuis **mimosa v36**.

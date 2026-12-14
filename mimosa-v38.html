@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v37</title>
+<title>mimosa v38</title>
 <style>
 :root {
   color-scheme: dark;
@@ -578,13 +578,62 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
   .optical-tools { grid-column:1/-1; margin:0; padding:0 0 4px }
 }
 
+/* Mechanics sheet and its contextual controls. */
+#mountsWorkspace[data-subject="mechanics"] {
+  grid-template-columns:clamp(174px,17vw,224px) minmax(0,1fr) clamp(220px,20vw,285px);
+  --mechanics-paper:#fff;
+  --mechanics-tool:#e8f4f3;
+}
+[data-subject="mechanics"] .mount-work { background:var(--mechanics-paper) }
+[data-subject="mechanics"] .mount-sidebar,[data-subject="mechanics"] .mount-models { padding:15px 13px }
+[data-subject="mechanics"] .mount-symbol-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px }
+[data-subject="mechanics"] .mount-symbol-grid button { min-height:69px; padding:6px; border-radius:8px }
+[data-subject="mechanics"] .mount-symbol-grid button svg { width:43px; height:37px }
+[data-subject="mechanics"] .mount-symbol-group h3 { margin:12px 0 5px; font-size:.75rem; color:var(--muted) }
+[data-subject="mechanics"] .mount-toolbar { padding:8px; gap:5px }
+[data-subject="mechanics"] .mount-actions:first-child button:disabled:not([aria-pressed]) { display:none }
+[data-subject="mechanics"] #mountQuickLink { max-width:142px; font-size:.76rem; border:1px solid var(--edge);
+  border-radius:6px; background:var(--raised); padding:4px; color:var(--text) }
+[data-subject="mechanics"] #mountHint { min-height:18px }
+[data-subject="mechanics"] #mountPattern circle { r:.63px; fill:#c4cbd0 }
+[data-subject="mechanics"] #mountStage[data-tool="place"],[data-subject="mechanics"] #mountStage[data-tool="link"] { cursor:crosshair }
+.mechanics-tabs { display:grid; grid-template-columns:1fr 1fr; background:var(--bg); border:1px solid var(--edge); border-radius:8px; gap:3px; padding:3px; margin-bottom:13px }
+.mechanics-tabs button { font-size:.78rem; min-width:0; justify-content:center }
+.mechanics-tabs button[aria-pressed="true"] { color:var(--accent); background:var(--active); border-color:var(--edge) }
+.mechanics-inspector p { font-size:.81rem; color:var(--muted); line-height:1.55; margin:4px 0 10px }
+.mechanics-fields,.mechanics-inspector .mount-properties { display:grid; grid-template-columns:1fr 1fr; column-gap:7px; row-gap:8px; margin:10px 0 }
+.mechanics-inspector label { display:grid; gap:3px; min-width:0; font-size:.73rem; color:var(--muted) }
+.mechanics-inspector input,.mechanics-inspector select { min-width:0; max-width:100%; width:100%; margin:0; background:var(--raised);
+  padding:6px; border-radius:6px; border:1px solid var(--edge); color:var(--text); font-size:.83rem }
+.mechanics-inspector output { display:block; margin-top:8px; color:var(--muted); font-size:.75rem }
+.mechanics-field-actions { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0 }
+.mechanics-field-actions button { font-size:.75rem; padding:5px 8px }
+[data-subject="mechanics"] .mount-models-pane>h2 { display:none }
+[data-subject="mechanics"] .mount-template-details svg { background:#fff; border:1px solid var(--edge); border-radius:8px }
+[data-subject="mechanics"] #mountStage [data-mechanical-endpoint] { cursor:grab }
+@media(max-width:850px) {
+  #mountsWorkspace[data-subject="mechanics"] { grid-template-columns:145px minmax(0,1fr) }
+  [data-subject="mechanics"] .mount-models { display:block; overflow:auto; max-height:190px }
+  [data-subject="mechanics"] .mechanics-tabs { max-width:280px }
+  [data-subject="mechanics"] .mount-models-pane { max-width:500px }
+}
+@media(max-width:480px) {
+  #mountsWorkspace[data-subject="mechanics"] { grid-template-columns:106px minmax(0,1fr) }
+  [data-subject="mechanics"] .mount-sidebar { padding:6px }
+  [data-subject="mechanics"] .mount-symbol-grid { grid-template-columns:1fr }
+}
+@media(max-width:850px) {
+  #mountsWorkspace:not([data-subject="mechanics"]) .mount-models-pane { display:contents }
+}
+[data-subject="mechanics"] label[for="mountTemplate"] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+
 </style>
 
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v37</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v38</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -700,6 +749,7 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
       <div class="mount-actions">
         <button id="mountSelect" aria-pressed="true" data-icon="scan">Sélection</button>
         <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
+        <select id="mountQuickLink" hidden aria-label="Type de liaison à tracer"></select>
         <button id="mountJunction" title="Insérer une jonction (J)" hidden>Jonction</button>
         <button id="mountAxis" aria-pressed="false" hidden>Axe optique</button>
         <button id="mountBeam" aria-pressed="false" hidden>Faisceau parallèle</button>
@@ -743,7 +793,7 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
       <output id="mountOpticalStatus" class="optical-status" hidden></output>
       <span id="mountHint" aria-live="polite"></span>
       <label id="mountPortTypeRow" hidden>Type de borne <select id="mountPortType" aria-label="Type de borne du bloc"></select></label>
-      <div class="mount-properties">
+      <div class="mount-properties" id="mountProperties">
         <label><span id="mountLabelCaption">Nom</span><input id="mountLabel" maxlength="100" placeholder="R₁, A, uₛ…" disabled></label>
         <label id="mountValueRow">Valeur <input id="mountValue" maxlength="100" placeholder="10 kΩ, 2,5 V…" disabled></label>
         <label id="mountPositionRow">Légende <select id="mountLabelSide" disabled><option value="auto">Auto</option><option value="haut">En haut</option><option value="droite">À droite</option><option value="bas">En bas</option><option value="gauche">À gauche</option></select></label>
@@ -752,7 +802,27 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
       <pre id="mountCircuitReport" hidden aria-live="polite"></pre>
     </div>
   </section>
-  <aside class="mount-models" aria-label="Modèles et aide">
+  <aside class="mount-models" aria-label="Propriétés et modèles">
+    <div id="mountMechanicsTabs" class="mechanics-tabs" hidden aria-label="Panneau de mécanique">
+      <button id="mountInspectTab" type="button" aria-pressed="false">Sélection</button>
+      <button id="mountModelsTab" type="button" aria-pressed="true">Modèles</button>
+    </div>
+    <section id="mountMechanicsInspector" class="mechanics-inspector" hidden aria-label="Propriétés de la sélection">
+      <h2 id="mountInspectTitle">Sélection</h2>
+      <p id="mountInspectHelp">Sélectionne un objet, une liaison ou une construction sur la feuille.</p>
+      <div id="mountInspectCoordinates" class="mechanics-fields" hidden>
+        <label>X <input id="mountInspectX" type="number" step="any"></label>
+        <label>Y <input id="mountInspectY" type="number" step="any"></label>
+        <label>Angle (°) <input id="mountInspectAngle" type="number" step="any"></label>
+        <label>Échelle <input id="mountInspectScale" type="number" step="0.05" min="0.25" max="4"></label>
+      </div>
+      <div id="mountInspectLink" hidden>
+        <label>Légende <input id="mountInspectLinkLabel" maxlength="100"></label>
+        <output id="mountInspectLinkLength"></output>
+      </div>
+      <div id="mountInspectActions" class="mechanics-field-actions"></div>
+    </section>
+    <div id="mountModelsPane" class="mount-models-pane">
     <section id="opticalTools" class="optical-tools" hidden aria-label="Études d’optique">
       <h2>Études et calculs</h2>
       <select id="opticsStudyType" aria-label="Choisir le type d’étude"></select>
@@ -769,7 +839,8 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
     <select id="mountTemplate" aria-label="Choisir un montage prêt à poser"></select>
     <button id="mountUseTemplate" class="primary" data-icon="plus">Insérer le modèle</button>
     <section id="mountTemplateDetails" class="mount-template-details" aria-label="Explication du montage"></section>
-    <section class="mount-guide">
+    </div>
+    <section class="mount-guide" id="mountKindsHelp">
       <h3>Bornes compatibles</h3>
       <ul id="mountKindsLegend"></ul>
       <p>Les rodages et attaches mécaniques s’emboîtent. Les tuyaux, fils et rayons restent des tracés. Alt désactive l’aimant pendant la pose.</p>
@@ -2105,6 +2176,13 @@ const mechanicalStyles={
   force:'Force',vector:'Vecteur',dimension:'Cotation',arc:'Flèche courbe',trajectory:'Trajectoire'
 };
 
+function mechanicalCaption(start,end,middle,style) {
+  const dx=end[0]-start[0],dy=end[1]-start[1],vertical=Math.abs(dy)>1.2*Math.abs(dx);
+  const fraction=['force','vector'].includes(style) ? .17 : 0;
+  return {x:middle[0]+fraction*dx+(vertical?11:0),y:middle[1]+fraction*dy-(vertical?0:12),
+    anchor:vertical?'start':'middle'};
+}
+
 const TAU=2*Math.PI;
 const wrap=angle=>((angle%TAU)+TAU)%TAU;
 
@@ -2227,7 +2305,7 @@ function spatialGuide(guide,[o,h],{line,arrow,labels,circles}) {
   const {x,y,z,r,rho,theta,colatitude,elevation:altitude}=spatialCoordinates(o,h,guide.height);
   const marker=add(o,spatialProjection([x,y,z])),axisLength=55;
   const caption=(point,text)=>labels.push({point,text});
-  const axis=(at,v,text)=>arrow(at,scale(spatialProjection(v),axisLength),text);
+  const axis=(at,v,text,labelOffset)=>arrow(at,scale(spatialProjection(v),axisLength),text,labelOffset);
   for(const [text,v] of [['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]]) axis(o,v,text);
   line(o,h,{dashed:true});line(h,marker,{dashed:true});
   if(spherical) line(o,marker,{dashed:true});
@@ -2251,9 +2329,9 @@ function spatialGuide(guide,[o,h],{line,arrow,labels,circles}) {
       axis(marker,angularVector,'e_{φ}');
       arc(a=>atFloor(elevation?[30*Math.cos(a)*c,30*Math.cos(a)*s,30*Math.sin(a)]:
         [30*Math.sin(a)*c,30*Math.sin(a)*s,30*Math.cos(a)]),angle,'φ');
-      caption(add(scale(add(o,marker),.5),[-10,-10]),'ρ');
+      caption(add(o,add(scale(sub(marker,o),.51),[6,-22])),'ρ');
     } else axis(marker,[c,s,0],'e_{r}');
-    axis(marker,[-s,c,0],'e_{θ}');
+    axis(marker,[-s,c,0],'e_{θ}',[-11,12]);
   } else if(spherical&&rho>1e-8) {
     axis(marker,[0,0,Math.sign(z)],'e_{ρ}');
   }
@@ -2275,11 +2353,11 @@ function guideGeometry(guide,refs) {
   const {type}=guide,paths=[],labels=[],circles=[];
   let marker=null;
   const line=(a,b,opts={})=>paths.push({a,b,...opts});
-  const arrow=(a,delta,label)=>{
+  const arrow=(a,delta,label,labelOffset=[9,-10])=>{
     const b=add(a,delta);
     if(length(delta)<1e-8) return;
     line(a,b,{arrow:true});
-    if(label) labels.push({point:add(b,[9,-10]),text:label});
+    if(label) labels.push({point:add(b,labelOffset),text:label});
   };
   const basis=(o,axis,first,second)=>{
     arrow(o,scale(axis,54),first);arrow(o,scale(ccw(axis),54),second);
@@ -2334,10 +2412,10 @@ function guideGeometry(guide,refs) {
   return {paths,labels,circles,marker};
 }
 
-return {mechanicalStyles, mechanicalStroke, pulleyStroke, atwoodPulley, guideTypes, isMechanicalVector, isMechanicalTrajectory, trajectoryFrame, nearestTrajectoryParameter, isSpatialGuide, spatialCoordinates, guideGeometry};
+return {mechanicalStyles, mechanicalCaption, mechanicalStroke, pulleyStroke, atwoodPulley, guideTypes, isMechanicalVector, isMechanicalTrajectory, trajectoryFrame, nearestTrajectoryParameter, isSpatialGuide, spatialCoordinates, guideGeometry};
 })();
 modules.mounts = (() => {
-const {guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalStyles,mechanicalStroke,pulleyStroke} = modules.mechanics;
+const {guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} = modules.mechanics;
 const {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} = modules.optics;
 const {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} = modules.opticassets;
 const mountGrid=12;
@@ -2442,9 +2520,11 @@ add('transformer',1,'Transformateur',[[-36,-12,'electric'],[-36,12,'electric'],[
 const mechanical=(key,name,glyph,label='')=>add(key,2,name,axial('support'),glyph,label);
 mechanical('block','Solide / masse',[box(-22,-17,44,34),line(-36,0,-22,0),line(22,0,36,0)],'m');
 mountSymbols.get('block').ports.push([0,0,'support'],[0,-17,'support'],[0,17,'support'],
-  [-22,-17,'support'],[22,-17,'support'],[-22,17,'support'],[22,17,'support']);
+  [-22,-17,'support'],[22,-17,'support'],[-22,17,'support'],[22,17,'support'],[-22,0,'support'],[22,0,'support']);
 add('mechanicalPoint',2,'Point matériel',[[0,0,'support']],[ellipse(0,0,3)],'M');
 add('mechanicalEnd',2,'Extrémité libre',[[0,0,'support']],[]);
+add('mechanicalGround',2,'Surface fixe',[[-30,0,'support',-90],[0,0,'support',-90],[30,0,'support',-90]],
+  [line(-36,0,36,0),...[-27,-17,-7,3,13,23,33].map(x=>line(x,0,x-6,7))]);
 mechanical('spring','Ressort',[line(-36,0,-24,0,-19,-10,-12,10,-5,-10,2,10,9,-10,16,10,23,0,36,0)],'k');
 mechanical('damper','Amortisseur',[line(-36,0,-7,0),line(-7,-12,-7,12),line(-13,-12,14,-12,14,12,-13,12),line(14,0,36,0)],'α');
 mechanical('rod','Tige rigide',[line(-36,-3,36,-3),line(-36,3,36,3)]);
@@ -2863,7 +2943,10 @@ function connectMount(data,a,b,id,{rigid=null}={}) {
 function chooseMountConnection(data,from,to,{flexibleSupport=false}={}) {
   const first=data.nodes.find(n=>n.id===from.id),second=data.nodes.find(n=>n.id===to.id);
   if(!first||!second||first===second) throw Error('Choisis deux objets distincts.');
-  const candidates=(node,ref)=>mountSymbols.get(node.key).ports.flatMap((_,i)=>ref.port==null||ref.port===i?[mountPort(node,i)]:[]);
+  const candidates=(node,ref)=>mountSymbols.get(node.key).ports.flatMap((_,i)=>{
+    const allowed=ref.port!=null?ref.port===i:!flexibleSupport||node.key!=='block'||i>=2;
+    return allowed?[mountPort(node,i)]:[];
+  });
   let best=null,score=Infinity;
   for(const a of candidates(first,from)) for(const b of candidates(second,to)) {
     if(a.kind!==b.kind||(rigidKind(a.kind)&&!(a.kind==='support'&&flexibleSupport)&&(portIsOccupied(data,a)||portIsOccupied(data,b)))) continue;
@@ -3077,8 +3160,9 @@ function mountBounds(data) {
     if(l.mechanical?.label||l.mechanical?.style==='dimension') {
       const path=mountMechanicalPaths(l,known)[0],a=path[0],b=path.at(-1);
       const mid=['arc','trajectory'].includes(l.mechanical.style)?path[Math.floor(path.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      const width=(l.mechanical.label?.length??12)*3.5+5;
-      include(mid[0]-width,mid[1]-26);include(mid[0]+width,mid[1]+3);
+      const {x,y,anchor}=mechanicalCaption(a,b,mid,l.mechanical.style),width=(l.mechanical.label?.length??12)*7;
+      const start=anchor==='middle'?x-width/2:x;
+      include(start-4,y-13);include(start+width+4,y+13);
     }
     if(l.simulated) for(const segment of traceMountLink(l,data,known).segments) {
       const [a,b]=segment.to;include(a-8,b-8);include(a+8,b+8);
@@ -4944,38 +5028,41 @@ const experiments=[
     'Sélectionne le pendule et modifie son angle.'),
 
   montage('Oscillateur mécanique vertical','Mécanique',
-    [['fulcrum',300,96,0,'Appui'],['spring',300,240,1,'k'],['block',300,384,1,'m'],['weight',396,384,0,'P']],
-    [[0,3,1,0,true],[1,1,2,0,true]],
-    'La masse se déplace verticalement. Le poids change la position d’équilibre sans changer la raideur du ressort.',
-    'Autour de l’équilibre, ω₀=√(k/m) si le ressort est linéaire et sans frottements.',
-    'Pour l’équation en déplacement relatif, mesure l’élongation depuis l’équilibre chargé.'),
+    [['mechanicalGround',300,112,2,''],['block',300,290,0,'m'],['mechanicalEnd',300,354,0,'']],
+    [join(0,1,1,3,'spring',{label:'k'}),join(1,2,2,0,'force',{label:'P',follow:'fixed'})],
+    'Ressort vertical et poids de la masse.','La force du ressort s’exerce le long du ressort.',
+    'Déplace la masse pour étirer le ressort. Le poids garde sa direction verticale.'),
   montage('Oscillateur mécanique forcé et amorti','Mécanique',
-    [['force',132,204,0,'F(t)'],['block',312,204,0,'m'],['spring',504,132,0,'k'],['damper',504,276,0,'α'],['fulcrum',660,204,0,'Bâti']],
-    [[1,1,2,0],[1,1,3,0],[2,1,4,2],[3,1,4,3]],
-    'Une force variable excite une masse reliée au bâti par un ressort et un amortisseur.',
-    'mẍ + αẋ + kx = F(t).',
-    'La résonance du déplacement dépend de l’amortissement, contrairement à la pulsation propre non amortie √(k/m).'),
+    [['mechanicalGround',154,220,1,'',{scale:2}],['block',369,220,0,'m',{scale:1.55}],['mechanicalEnd',460,220,0,'']],
+    [join(0,0,1,5,'spring',{label:'k'}),join(0,2,1,7,'damper',{label:'c'}),join(1,10,2,0,'force',{label:'F(t)',follow:'fixed'})],
+    'Le ressort et l’amortisseur sont raccordés entre la masse et le bâti.', 'La force extérieure F(t) est appliquée à droite de la masse.',
+    'Glisse le bloc pour vérifier que les deux liaisons suivent.'),
   montage('Machine d’Atwood','Mécanique',
-    [['pulley',300,132,0,'Poulie'],['block',204,312,1,'m₁'],['block',396,312,1,'m₂'],['fulcrum',300,48,0,'Appui']],
-    [[0,0,1,0],[0,1,2,0],[3,3,0,2,true]],
-    'Deux masses sont reliées par un fil passant sur une poulie. La longueur du fil impose des accélérations de même norme.',
-    'Si la poulie et le fil sont idéaux, |a|=g|m₂−m₁|/(m₁+m₂).',
-    'Fais un bilan des forces sur chacune des masses. Une poulie inertielle peut avoir deux tensions différentes.'),
+    [['mechanicalGround',300,103,2,''],['pulley',300,139,0,''],['block',278,299,0,'m_{1}'],['block',322,252,0,'m_{2}']],
+    [[0,1,1,2,true],join(2,3,3,3,'rope',{pulley:1,clockwise:true})],
+    'Les deux masses sont reliées par un seul fil passant sur la poulie.', 'Le fil est tangent au bord de la poulie.',
+    'Les masses, la poulie et le fil restent éditables séparément.'),
   montage('Plan incliné avec traction','Mécanique',
-    [['incline',300,252,0,'α'],['block',300,192,0,'m'],['force',420,168,0,'Traction'],['weight',252,192,0,'Poids']],
-    [],'Le solide repose sur un plan incliné. Décompose le poids dans la direction du plan et sa normale.',
-    'Composante tangentielle de norme mg sin α ; composante normale de norme mg cos α.',
-    'Les vecteurs sont des annotations à orienter selon le problème. La réaction comprend une composante tangentielle s’il y a frottement.'),
+    [['incline',300,290,0,'α',{scale:2.4}],['block',300,247,0,'m'],
+     ['mechanicalEnd',300-17*41/Math.hypot(41,60),356,0,''],
+     ['mechanicalEnd',300+54*60/Math.hypot(41,60)-17*41/Math.hypot(41,60),288.8-54*41/Math.hypot(41,60)-17*60/Math.hypot(41,60),0,'']],
+    [[0,1,1,4,true],join(1,2,2,0,'force',{label:'P',follow:'fixed'}),join(1,2,3,0,'force',{label:'T',follow:'local'})],
+    'Le solide repose sur la pente. La traction est orientée le long de la pente.',
+    'Le poids est vertical. La traction suit l’orientation du solide.',
+    'Tourne le support pour comparer les deux comportements.'),
   montage('Pendule simple et repère de mesure','Mécanique',
-    [['pendulum',300,156,0,'ℓ'],['weight',348,204,0,'mg'],['axes',192,252,0,'']],
-    [],'La tension du fil est radiale ; la composante tangentielle du poids ramène la masse vers l’équilibre.',
-    'Pour petites oscillations, T≈2π√(ℓ/g).',
-    'La période dépend de l’amplitude lorsque l’approximation sin θ≈θ cesse d’être valable.'),
+    [['mechanicalGround',280,151,2,''],['pendulum',280,223,0,'ℓ',{pendulumAngle:30,scale:2}],
+     ['mechanicalEnd',280+Math.hypot(20,44),335,0,''],['axes',174,276,0,'']],
+    [[0,1,1,0,true],join(1,2,2,0,'force',{label:'P',follow:'fixed'})],
+    'Le pendule est accroché au support. Le poids part du centre de la masse.',
+    'Modifier l’angle déplace la masse le long d’un arc de cercle.',
+    'Double-clique sur le pendule pour modifier sa position.'),
   montage('Pour un levier en équilibre','Mécanique',
-    [['lever',324,204,0,'Levier'],['pivot',324,324,0,'Pivot'],['weight',180,132,0,'F₁'],['weight',468,132,0,'F₂']],
-    [],'Pour un solide en équilibre, la résultante des forces et la somme de leurs moments s’annulent.',
-    'Pour deux forces perpendiculaires au levier et des sens de moments opposés, F₁d₁=F₂d₂.',
-    'Le bras de levier est la distance à la droite d’action de la force, pas toujours la distance au point d’application.'),
+    [['lever',300,223,0,''],['mechanicalGround',300,241,0,''],
+     ['mechanicalEnd',264,157,0,''],['mechanicalEnd',336,275,0,'']],
+    [join(0,0,2,0,'force',{label:'F_{1}',follow:'fixed'}),join(0,1,3,0,'force',{label:'F_{2}',follow:'fixed'})],
+    'Deux forces sont appliquées aux extrémités d’un levier.', 'Les bras de levier sont mesurés à partir de l’appui.',
+    'Déplace les extrémités des flèches pour modifier le bilan illustré.'),
   montage('Doublet de lentilles sur banc','Optique',
     [['rayObject',96,216,0,'AB'],['converge',264,216,0,'L₁'],['converge',420,216,0,'L₂'],['screen',636,216,0,'Écran']],
     [[0,0,1,0],[1,1,2,0],[2,1,3,0]],
@@ -5308,7 +5395,7 @@ const symbolGroups={
   ],
   mechanics:[
     ['Points matériels','mechanicalPoint'],
-    ['Corps et supports','fulcrum block bench incline projectile'],
+    ['Corps et supports','mechanicalGround fulcrum block bench incline projectile'],
     ['Liaisons et transmissions','spring damper rod rope lever pivot pulley pendulum gear'],
     ['Vecteurs et repères','axis force velocity weight']
   ],
@@ -5980,7 +6067,37 @@ glassArt.set('chemRefluxLeft',reflectGlass(condenser('bulbs')));
 glassArt.set('chemColdFeedLeft',reflectGlass(teachingArt.chemColdFeed));
 glassArt.set('chemColdDrainLeft',reflectGlass(teachingArt.chemColdDrain));
 
-return {schematicArt};
+// Planar conventions from the TikZPhysics and Physketch manuals.
+// Coordinates match the shared anchors so displayed contacts remain exact.
+function mechanicalSchematic(key,spec,{sideLeads=false,routedRope=false}={}) {
+  const hatch=(a,b,c,d)=>P('detail',null,M(a,b),L(c,d));
+  switch(key) {
+    case 'block':
+      return [P('outline','panel',M(-22,-17),L(22,-17),L(22,17),L(-22,17),Z),
+        ...(sideLeads?[edge(-36,0,-22,0),edge(22,0,36,0)]:[])];
+    case 'incline':
+      return [P('outline','panel',M(-30,20),L(30,-21),L(30,20),Z),edge(0,20,0,24),
+        ...[-25,-15,-5,5,15,25].map(x=>hatch(x,21,x-5,28))];
+    case 'fulcrum':
+      return [edge(0,-36,0,36),...[-32,-22,-12,-2,8,18,28,36].map(y=>hatch(0,y,-8,y+7)),
+        ...(sideLeads?[edge(-36,0,36,0)]:[])];
+    case 'mechanicalPoint': return [E('outline','outline',0,0,2.4,2.4)];
+    case 'pulley':
+      return [E('outline','paper',0,0,22,22),E('detail',null,0,0,16.5,16.5),
+        edge(0,-36,0,-3),E('outline','panel',0,0,3.8,3.8),
+        ...(sideLeads&&!routedRope?[edge(-24,0,-24,36),edge(24,0,24,36)]:[])];
+    case 'pivot':
+      return [edge(0,-36,0,-5),P('outline','panel',M(0,1),L(-13,24),L(13,24),Z),
+        E('outline','paper',0,0,5,5),edge(-17,24,17,24),edge(0,24,0,36),
+        ...[-11,-2,7,16].map(x=>hatch(x,24,x-5,30))];
+    case 'rod': return [P('outline','panel',M(-36,-3),L(36,-3),L(36,3),L(-36,3),Z)];
+    case 'spring': case 'damper': case 'rope': case 'lever': case 'axis':
+    case 'weight': case 'force': case 'velocity': case 'gear': case 'mechanicalEnd': return spec.glyph;
+    default: return null;
+  }
+}
+
+return {schematicArt, mechanicalSchematic};
 })();
 modules.model = (() => {
 const {validateMount} = modules.mounts;
@@ -10717,12 +10834,12 @@ function uncertaintyBudget(samples,components,k=2) {
 return {labTools, ionicStrength, labResult, uncertaintyBudget};
 })();
 modules.mountview = (() => {
-const {atwoodPulley} = modules.mechanics;
+const {atwoodPulley,mechanicalCaption} = modules.mechanics;
 const {catalogOptic,catalogProvenance,opticSources,opticVectors} = modules.opticassets;
 const {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} = modules.optics;
 const {paintOpticLines,studySvg} = modules.opticsview;
 const {numberCircuit,circuitPinKey} = modules.electric;
-const {schematicArt} = modules.mountart;
+const {mechanicalSchematic,schematicArt} = modules.mountart;
 const {mountSymbols,mountPort,mountKinds,mountNotation,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} = modules.mounts;
 
 const ns='http://www.w3.org/2000/svg';
@@ -10761,7 +10878,7 @@ function mechanicalLabel(target,text,x,y,st,color,anchor='middle',heavy=false) {
   }
 }
 
-function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false}={}) {
+function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false,mechanic=false}={}) {
   const size=mountSize(node),spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   if(node.note) g.append(vector('title',{},node.note));
   if(node.key==='opticStudy') {
@@ -10778,7 +10895,8 @@ function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interac
     return p(node.x+a,node.y+b);
   };
   let declared=node.key==='pendulum'&&node.pendulumAngle!=null?pendulumGlyph(node):schematicArt(node.key,spec);
-  if(node.key==='block'&&node.shortBlock) declared=declared.filter((_,index)=>index!==2&&index!==3);
+  if(mechanic) declared=mechanicalSchematic(node.key,spec,{sideLeads:node.mechLeads||thumbnail,routedRope:node.routedRope})??declared;
+  else if(node.key==='block'&&node.shortBlock) declared=declared.filter((_,index)=>index!==2&&index!==3);
   if(node.key==='pulley'&&node.routedRope) {
     declared=[
       {type:'line',points:[0,-36,0,-26]},
@@ -10795,7 +10913,8 @@ function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interac
     const h=-node.optics.height,d=Math.sign(h)*6;
     declared=[{type:'line',points:[0,0,0,h,-4,h-d]},{type:'line',points:[0,h,4,h-d]}];
   }
-  const theme=styles[spec.domain],ink=stroke??(!mono&&node.paint?.color||theme.outline);
+  const theme=mechanic&&spec.family===2?{...styles.physics,outline:'#202c32',detail:'#758990',panel:'#f1f5f4',label:'#253640'}:styles[spec.domain];
+  const ink=stroke??(!mono&&node.paint?.color||theme.outline);
   const color=key=>!key?'none':mono?ink:key==='outline'?ink:theme[key]??ink;
   const tint=key=>!key?'none':mono?(key==='detail'||key==='accent'||key==='outline'?ink:key==='liquid'?'#ddd':'none'):theme[key]??'none';
   const base={stroke:ink,'stroke-width':1.65*st*(node.paint?.weight??1),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
@@ -10848,7 +10967,13 @@ function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interac
   }
   const caption=mountLabelText(node);
   if(label&&caption) {
-    const position=labelPosition??mountLabelPosition(node),[x,y]=p(position.x,position.y);
+    const inside=mechanic&&node.key==='block'&&caption.length<=8&&(!node.labelSide||node.labelSide==='auto');
+    let position=inside?{x:node.x-(node.mechCenterForce?10*size:0),y:node.y,anchor:'middle'}:labelPosition??mountLabelPosition(node);
+    if(mechanic&&node.key==='pendulum'&&caption.length<=5&&(!node.labelSide||node.labelSide==='auto')) {
+      const pivot=mountPort(node,1),bob=mountPort(node,2),dx=bob.x-pivot.x,dy=bob.y-pivot.y,n=Math.hypot(dx,dy)||1;
+      position={x:(pivot.x+bob.x)/2-12*dy/n,y:(pivot.y+bob.y)/2+12*dx/n,anchor:'middle'};
+    }
+    const [x,y]=p(position.x,position.y);
     if(spec.domain==='physics'&&spec.family===2)
       mechanicalLabel(g,caption,x,y,st,mono?ink:theme.label,position.anchor,true);
     else g.append(vector('text',{x,y,fill:mono?ink:theme.label,'font-family':'Arial, sans-serif','font-size':12*st,'font-weight':600,
@@ -10993,9 +11118,10 @@ function drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono) {
   }
 }
 
-function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,controls,controlScale}) {
-  const {style,label}=link.mechanical,color=selected?'#076dd0':ink;
-  const paths=mountMechanicalPaths(link,known).map(path=>path.map(point=>p(...point)));
+function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,controls,controlScale,mono}) {
+  const {style,label}=link.mechanical;
+  const color=selected?'#076dd0':mono?ink:style==='force'?'#ad4537':style==='vector'?'#147064':ink;
+  const sourcePaths=mountMechanicalPaths(link,known),paths=sourcePaths.map(path=>path.map(point=>p(...point)));
   const main=paths[0],start=main[0],end=main.at(-1);
   const draw=(coordinates,stroke,width,attrs={})=>root.append(vector('polyline',{
     points:coordinates.map(point=>point.join(',')).join(' '),fill:'none',stroke,'stroke-width':width*st,
@@ -11006,7 +11132,8 @@ function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,contr
     const size=Math.min(9*st,Math.hypot(end[0]-start[0],end[1]-start[1])*.3);
     if(size<1) return;
     const side=sign=>[point[0]-size*Math.cos(theta+sign*.44),point[1]-size*Math.sin(theta+sign*.44)];
-    draw([side(-1),point,side(1)],color,1.55);
+    if(style==='force'||style==='vector') root.append(vector('polygon',{points:[side(-1),point,side(1)].map(q=>q.join(',')).join(' '),fill:color}));
+    else draw([side(-1),point,side(1)],color,1.55);
   }
   for(const path of paths) {
     draw(path,color,selected?2.45:1.55);
@@ -11021,7 +11148,21 @@ function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,contr
       'stroke-width':1.5*controlScale,'data-mechanical-curve':link.id,style:'cursor:grab'}));
   }
   const text=label||(style==='dimension'?Math.hypot(end[0]-start[0],end[1]-start[1]).toFixed(1)+' u.':'');
-  if(text) mechanicalLabel(root,text,middle[0],middle[1]-12*st,st,color);
+  if(text) {
+    const source=sourcePaths[0],a=source[0],b=source.at(-1);
+    const mid=curved?source[Math.floor(source.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const label=mechanicalCaption(a,b,mid,style);
+    mechanicalLabel(root,text,...p(label.x,label.y),st,color,label.anchor);
+  }
+  if(interactive&&selected) {
+    for(const ref of [link.a,link.b]) {
+      const node=known.get(ref.id);
+      if(node.key!=='mechanicalEnd') continue;
+      const [cx,cy]=p(node.x,node.y);
+      controls.append(vector('circle',{cx,cy,r:5*controlScale,fill:'#fff',stroke:color,
+        'stroke-width':1.5*controlScale,'data-mechanical-endpoint':node.id}));
+    }
+  }
 }
 
 function drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected}) {
@@ -11060,7 +11201,8 @@ function drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected}) {
 
 function paintMount(data,map={}) {
   const {p=(x,y)=>[x,y],st=1,ink='#26384d',mono=false,interactive=false,selected=null,from=null,rotationPoint=null}=map;
-  const root=vector('g'),ports=vector('g'),controls=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
+  const mechanic=map.mechanic??(data.subject==='mechanics'||data.nodes.some(n=>mountSymbols.get(n.key).family===2));
+  const root=vector('g'),forces=vector('g'),ports=vector('g'),controls=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
   const traces=data.links.filter(link=>!link.rigid).map(link=>({
     link,start:mountPort(known.get(link.a.id),link.a.port),path:mountLinkPath(link,data,known)
   }));
@@ -11071,7 +11213,8 @@ function paintMount(data,map={}) {
   const joined=new Set(data.nodes.filter(n=>n.key==='junction').map(n=>n.x+','+n.y));
   for(const {link,start,path} of traces) {
     if(link.mechanical) {
-      drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected:selected===link.id,controls,controlScale:map.controlScale??1});
+      const layer=['force','vector'].includes(link.mechanical.style)?forces:root;
+      drawMechanicalLink(layer,link,known,{p,st,ink,interactive,selected:selected===link.id,controls,controlScale:map.controlScale??1,mono});
       continue;
     }
     const clr=mono?ink:mountColors[start.kind];
@@ -11166,16 +11309,17 @@ function paintMount(data,map={}) {
   const labels=mountLabels(data),routed=new Set(data.links.map(link=>link.mechanical?.pulley));
   const mechanicalBodies=new Set(data.links.filter(l=>l.mechanical).flatMap(l=>[l.a.id,l.b.id]));
   const sideLeads=new Set(data.links.flatMap(l=>[l.a,l.b]).filter(ref=>ref.port<2).map(ref=>ref.id));
+  const centerForces=new Set(data.links.filter(l=>l.mechanical?.style==='force'&&l.a.port===2).map(l=>l.a.id));
   for(const n of data.nodes) {
-    let displayed=n;
-    if(routed.has(n.id)) displayed={...n,routedRope:true};
+    let displayed=mechanic?{...n,mechLeads:sideLeads.has(n.id),mechCenterForce:centerForces.has(n.id)}:n;
+    if(routed.has(n.id)) displayed={...displayed,routedRope:true};
     else if(n.key==='block'&&mechanicalBodies.has(n.id)&&!sideLeads.has(n.id)&&!map.mechanicalPorts)
-      displayed={...n,shortBlock:true};
+      displayed={...displayed,shortBlock:true};
     if(n.study?.refs||n.study?.diffractionRefs) {
       try {displayed={...n,study:resolveOpticalStudy(n.study,data.nodes)};}
       catch(e) {displayed={...n,studyError:e.message};}
     }
-    const g=mountSymbolSvg(displayed,{stroke:selected===n.id?'#076dd0':mono?ink:null,st,p,interactive,mono,labelPosition:labels.get(n.id)});
+    const g=mountSymbolSvg(displayed,{stroke:selected===n.id?'#076dd0':mono?ink:null,st,p,interactive,mono,mechanic,labelPosition:labels.get(n.id)});
     if(interactive) {
       const [x,y]=p(n.x,n.y);
       const [w,h]=mountExtent(n),extentX=Math.max(7,w),extentY=Math.max(7,h);
@@ -11184,18 +11328,19 @@ function paintMount(data,map={}) {
       if(n.key!=='opticStudy') g.prepend(hit);
       else if(n.id===selected) g.querySelector('rect')?.setAttribute('stroke','#076dd0');
       for(const [i] of mountSymbols.get(n.key).ports.entries()) {
-        if(data.subject==='mechanics'&&mountSymbols.get(n.key).family===2&&!map.mechanicalPorts) continue;
+        if(mechanic&&mountSymbols.get(n.key).family===2&&!map.mechanicalPorts) continue;
         if(n.key==='block'&&i>=2&&!map.mechanicalPorts) continue;
+        if(mechanic&&n.key==='block'&&i<2&&!sideLeads.has(n.id)) continue;
         if(i>=2&&['converge','diverge','objective','thickConverge','thickDiverge','planoConvex','planoConcave','meniscusPlus','meniscusMinus','cylinderLens','customLens'].includes(n.key)&&selected!==n.id&&!map.opticPorts) continue;
         if(i>=5&&mountSymbols.get(n.key).family===3&&n.optics?.focal==null) continue;
         const a=mountPort(n,i),[cx,cy]=p(a.x,a.y),active=from?.id===n.id&&from.port===i;
         const origin=from&&known.get(from.id),compatible=!origin||origin.id===n.id||mountPort(origin,from.port).kind===a.kind;
         const joined=data.links.some(l=>l.rigid&&(l.a.id===n.id&&l.a.port===i||l.b.id===n.id&&l.b.port===i));
-        const port=vector('circle',{cx,cy,r:(active?5.7:joined?3.7:4.7)*st,opacity:compatible?1:.27,
+        const port=vector('circle',{cx,cy,r:(active?5.7:joined?3.7:mechanic?3.3:4.7)*st,opacity:compatible?1:.27,
           fill:active||joined?mountColors[a.kind]:'#fff',stroke:mountColors[a.kind],'stroke-width':1.4*st,
           'data-mount-port':i,'data-mount-node':n.id});
         const name=n.key==='block'?['Gauche','Droite','Centre G','Milieu supérieur','Milieu inférieur',
-          'Sommet haut gauche','Sommet haut droit','Sommet bas gauche','Sommet bas droit'][i]:
+          'Sommet haut gauche','Sommet haut droit','Sommet bas gauche','Sommet bas droit','Milieu gauche','Milieu droit'][i]:
           mountSymbols.get(n.key).ports.length===7?['Entrée','Sortie','Centre O','Sommet haut','Sommet bas','Foyer objet F','Foyer image F′'][i]:null;
         port.append(vector('title',{},name??'Borne '+mountKinds[a.kind].toLowerCase()));
         ports.append(port);
@@ -11239,6 +11384,7 @@ function paintMount(data,map={}) {
     grip.append(vector('title',{},'Glisser pour faire pivoter · Maj par pas de 15°'));
     controls.append(grip);
   }
+  root.append(forces);
   drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected});
   drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
   drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono);
@@ -13196,7 +13342,7 @@ return {plot, workbenchViews};
 })();
 modules.mounteditor = (() => {
 const {exportMountTikz} = modules.tikz;
-const {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStyles,nearestTrajectoryParameter} = modules.mechanics;
+const {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} = modules.mechanics;
 const {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} = modules.opticassets;
 const {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} = modules.optics;
 const {solveCircuit,circuitSolutionText} = modules.circuitsolve;
@@ -13215,6 +13361,10 @@ function initMountEditor(api) {
   const drawingSelect=byId('mountDrawing'),check=byId('mountCircuitCheck'),report=byId('mountCircuitReport');
   const template=byId('mountTemplate'),templateSearch=byId('mountTemplateSearch'),templateDetails=byId('mountTemplateDetails'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
   let libraryGroups=[],drawingOptions='';
+  const quickLink=byId('mountQuickLink'),inspector=byId('mountMechanicsInspector'),props=byId('mountProperties');
+  const inspectFields={x:byId('mountInspectX'),y:byId('mountInspectY'),angle:byId('mountInspectAngle'),scale:byId('mountInspectScale')};
+  let mechanicsTab='models',inspectSignature='';
+
   const opticsSelect=byId('opticsStudyType');
   const defaultGrid=()=>({type:'points',step:12,angle:15,snap:true});
   let opticalGrid=defaultGrid(),mechanicalGrid=defaultGrid(),lastPointer=null;
@@ -13299,7 +13449,7 @@ function initMountEditor(api) {
       y:camera.y+(event.clientY-r.top-(r.height-camera.h*scale)/2)/scale};
   }
   function pick(newMode) {
-    mode=newMode;anchor=null;ghost=null;hover=null;bends=[];staged=null;bodyFrom=null;opticalStart=null;
+    mode=newMode;canvas.setAttribute('data-tool',mode);anchor=null;ghost=null;hover=null;bends=[];staged=null;bodyFrom=null;opticalStart=null;
     if(mode!=='place') chosen=null;
     byId('mountSelect').setAttribute('aria-pressed',String(mode==='select'));
     byId('mountConnect').setAttribute('aria-pressed',String(mode==='link'));
@@ -13346,7 +13496,7 @@ function initMountEditor(api) {
     const drawing=drag?.preview??staged??d;
     scene.replaceChildren(paintMount(cleanView()?d:drawing,{interactive:!cleanView(),
       selected:cleanView()?null:selection,from:anchor,rotationPoint:drag?.rotationPoint,
-      opticPorts:opticalTool()||mode==='link',mechanicalPorts:mode==='link',transformHandles:mode==='select',controlScale:handleScale(),mono:appearance.value==='print'}));
+      mechanic:mechanicalMode(),opticPorts:opticalTool()||mode==='link',mechanicalPorts:mode==='link',transformHandles:mode==='select',controlScale:handleScale(),mono:appearance.value==='print'}));
     if(!cleanView()) renderMountInteraction(drawing);
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
@@ -13379,13 +13529,70 @@ function initMountEditor(api) {
     byId('mountExport').disabled=byId('mountTikz').disabled=!d.nodes.length;
     byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
     byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
+    if(mechanicalMode()) renderMechanicsInspector(d,selected,link,guide);
     updateHint();
   }
+  function renderMechanicsInspector(d,node,link,guide) {
+    const active=mechanicsTab==='inspect',target=node??link??guide;
+    inspector.hidden=!active;
+    byId('mountModelsPane').hidden=active;
+    byId('mountInspectTab').setAttribute('aria-pressed',String(active));
+    byId('mountModelsTab').setAttribute('aria-pressed',String(!active));
+    byId('mountInspectTitle').textContent=node?mountSymbols.get(node.key).name:link?
+      mechanicalStyles[link.mechanical?.style]??'Liaison':guide?guideTypes[guide.type].name:'Sélection';
+    byId('mountInspectHelp').textContent=node?'Position et orientation dans la feuille.':
+      link?'Les extrémités libres se déplacent par glissement.':
+      guide?'Les points et tracés associés pilotent la construction.':'Clique sur un objet, une liaison ou une construction.';
+    byId('mountInspectCoordinates').hidden=!node;
+    byId('mountInspectLink').hidden=!link?.mechanical;
+    props.hidden=!node;
+    if(node) for(const [key,input] of Object.entries(inspectFields)) {
+      if(document.activeElement!==input) input.value=String(Number((key==='angle'?mountAngle(node):node[key]??1).toFixed(2)));
+    }
+    if(link?.mechanical) {
+      const field=byId('mountInspectLinkLabel');
+      if(document.activeElement!==field) field.value=link.mechanical.label??'';
+      const path=mountLinkPath(link,d),a=path[0],b=path.at(-1);
+      const distance=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(Math.hypot(b[0]-a[0],b[1]-a[1]));
+      byId('mountInspectLinkLength').textContent='Distance entre les ancres · '+distance+' u.';
+    }
+    const signature=String(target?.id??'')+':'+String(!!link?.mechanical)+':'+String(node?.key??'');
+    if(signature===inspectSignature) return;
+    inspectSignature=signature;
+    const actions=byId('mountInspectActions');actions.replaceChildren();
+    function action(text,run) {
+      const button=el('button',text);button.type='button';button.onclick=()=>safely(run);actions.append(button);
+    }
+    if(link?.mechanical) action('Paramètres…',()=>byId('mountMechanicalConnection').onclick());
+    if(guide) action('Paramètres…',()=>byId('mountMechanicalGuide').onclick());
+    if(node?.key==='pendulum') action('Angle du pendule…',editPendulum);
+    if(node) action('Dupliquer',duplicate);
+    if(target) action('Supprimer',remove);
+  }
+  function openInspector() {if(mechanicalMode()) mechanicsTab='inspect';}
+  byId('mountInspectTab').onclick=()=>{mechanicsTab='inspect';refresh();};
+  byId('mountModelsTab').onclick=()=>{mechanicsTab='models';refresh();};
+  for(const [key,input] of Object.entries(inspectFields)) input.onchange=()=>safely(()=>{
+    const value=Number(input.value);
+    alterNode(()=>key==='angle'?mountOrientation(value):{[key]:value});
+  });
+  byId('mountInspectLinkLabel').onchange=event=>safely(()=>{
+    const d=current(),label=event.target.value.trim();
+    commit({...d,links:d.links.map(l=>l.id===selection&&l.mechanical?{...l,mechanical:{...l.mechanical,label}}:l)});
+  });
+  quickLink.onchange=()=>pick('link');
   function renderMountInteraction(drawing) {
     if(anchor&&hover) {
       const first=drawing.nodes.find(n=>n.id===anchor.id);
       if(first) {
         const a=mountPort(first,anchor.port),b={x:gridCoordinate(hover.x),y:gridCoordinate(hover.y),dx:0,dy:0};
+        if(mechanicalMode()&&a.kind==='support'&&quickLink.value) {
+          const start=[a.x,a.y],end=[hover.x,hover.y],style=quickLink.value;
+          const generated=mechanicalStroke(start,end,style);
+          for(const path of generated) scene.append(svg('polyline',{points:path.map(p=>p.join(',')).join(' '),
+            stroke:'#148477','stroke-width':1.7,'stroke-dasharray':'5 3',fill:'none','pointer-events':'none'}));
+          return;
+        }
         const points=(mechanicalMode()&&a.kind==='support'?[[a.x,a.y],[hover.x,hover.y]]:bends.length?orthogonalWire(a,b,bends):routeMount(a,b,drawing.nodes.filter(n=>n.id!==anchor.id))).map(p=>p.join(',')).join(' ');
         scene.append(svg('polyline',{points,stroke:'#2677bd','stroke-width':1.7,'stroke-dasharray':'5 3',fill:'none','pointer-events':'none'}));
       }
@@ -13413,7 +13620,7 @@ function initMountEditor(api) {
       button.draggable=!['opticImported','opticStudy'].includes(key);
       button.ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-orbital-symbol',key);};
       const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
-      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false}));
+      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,mechanic:mechanicalMode()}));
       if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
       button.append(thumb,el('span',s.name));
       button.onclick=()=>{if(key==='opticStudy') {editStudy();return;}if(key==='opticImported') {importOpticSvg();return;}chosen=key;pick('place');canvas.focus();};
@@ -13449,7 +13656,8 @@ function initMountEditor(api) {
     const d=current();
     if(!d.nodes.length) {camera={x:0,y:0,w:960,h:600};refresh();return;}
     const b=mountBounds(d),r=canvas.getBoundingClientRect(),aspect=r.height?r.width/r.height:1.6;
-    const w=Math.max(480,b.w+90,(b.h+90)*aspect),h=w/Math.max(.35,aspect);
+    const margin=mechanicalMode()?72:90,minWidth=mechanicalMode()?280:480;
+    const w=Math.max(minWidth,b.w+margin,(b.h+margin)*aspect),h=w/Math.max(.35,aspect);
     camera={x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h};refresh();
   }
   function zoom(factor) {
@@ -13495,11 +13703,35 @@ function initMountEditor(api) {
   }
   function connectTargets(d,from,to) {
     const {a,b,kind}=chooseMountConnection(d,from,to,{flexibleSupport:mechanicalMode()});
-    if(mechanicalMode()&&kind==='support') {editMechanicalLink(d,a,b);return;}
+    if(mechanicalMode()&&kind==='support') {
+      const style=quickLink.value;
+      if(!style) {editMechanicalLink(d,a,b);return;}
+      const next=connectMount(d,a,b,newId(),{rigid:false});
+      if(next===d) throw Error('Ces ancres sont déjà reliées.');
+      const link=next.links.at(-1);
+      link.mechanical={style,...(style==='force'?{label:'F'}:style==='vector'?{label:'v'}:{})};
+      pick('select');selection=link.id;openInspector();commit(next);
+      return;
+    }
     let next=connectMount(d,a,b,newId());
     if(bends.length&&kind==='electric') next.links.at(-1).bends=bends;
     anchor=null;bends=[];staged=null;bodyFrom=null;
     commit(next);status('Liaison créée · '+mountKinds[kind]);
+  }
+  function quickEnd(d,from,p,magnet) {
+    let candidate=null,limit=9*handleScale();
+    for(const node of d.nodes) {
+      if(node.id===from.id) continue;
+      for(const [port] of mountSymbols.get(node.key).ports.entries()) {
+        if(node.key==='block'&&port<2) continue;
+        const pt=mountPort(node,port),distance=Math.hypot(pt.x-p.x,pt.y-p.y);
+        if(pt.kind!=='support'||distance>=limit) continue;
+        limit=distance;candidate={id:node.id,port};
+      }
+    }
+    if(candidate) return {d,ref:candidate};
+    const target=snapGrid(p,magnet,false,mechanicalGrid),node={id:newId(),key:'mechanicalEnd',...target,turn:0,label:''};
+    return {d:{...d,nodes:[...d.nodes,node]},ref:{id:node.id,port:0}};
   }
   function portClick(nodeId,p) {
     const d=staged??current(),ref={id:nodeId,port:p};
@@ -13557,7 +13789,8 @@ function initMountEditor(api) {
     }
     const previous=template.value;
     template.replaceChildren(...groups.values());
-    template.value=values.includes(previous)?previous:values[0]??'';
+    const starter=mechanicalMode()?String(templateLists.physics.findIndex(t=>t.name==='Bloc sur pente · poids et normale')):'';
+    template.value=values.includes(previous)?previous:values.includes(starter)?starter:values[0]??'';
     showTemplate();
   }
   templateSearch.oninput=buildTemplateList;
@@ -13572,6 +13805,23 @@ function initMountEditor(api) {
     byId('mountPattern').setAttribute('width',12);byId('mountPattern').setAttribute('height',12);
     byId('mountMechanicalGrid').hidden=byId('mountTikz').hidden=!mechanicalMode();
     byId('mountMechanicalGuide').hidden=!mechanicalMode();
+    panel.setAttribute('data-subject',mechanicalMode()?'mechanics':subject);
+    for(const id of ['mountMechanicsTabs','mountQuickLink']) byId(id).hidden=!mechanicalMode();
+    byId('mountKindsHelp').hidden=mechanicalMode();
+    mechanicsTab=current().nodes.length?'inspect':'models';
+    inspectSignature='';
+    if(mechanicalMode()) {
+      if(props.parentElement!==inspector) inspector.append(props);
+      quickLink.replaceChildren(...[['','Liaison à la carte'],...Object.entries(mechanicalStyles)].map(([key,title])=>{
+        const option=el('option',title);option.value=key;return option;
+      }));
+      quickLink.value='';
+    } else {
+      byId('mountModelsPane').hidden=false;inspector.hidden=true;props.hidden=false;
+      const bottom=byId('mountHint').parentElement;
+      if(bottom&&props.parentElement!==bottom) bottom.append(props);
+    }
+
     byId('mountOpticDuplicate').hidden=!(opticalMode()||mechanicalMode());
     byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
@@ -13836,7 +14086,7 @@ function initMountEditor(api) {
       }
       const guides=existing?d.guides.map(g=>g.id===existing.id?guide:g):[...(d.guides??[]),guide];
       pick('select');
-      selection=guide.id;commit({...d,guides});
+      selection=guide.id;openInspector();commit({...d,guides});
     });
   }
   byId('mountMechanicalGuide').onclick=()=>safely(()=>{
@@ -13910,7 +14160,7 @@ function initMountEditor(api) {
           if(next.links.some(l=>l.id!==id&&l.mechanical?.follow&&l.b.id===connection.b.id)) throw Error('Cette extrémité libre est déjà pilotée par un autre vecteur.');
           connection.mechanical.follow=follow;
         }
-        anchor=null;bodyFrom=null;staged=null;mode='select';selection=id;
+        anchor=null;bodyFrom=null;staged=null;mode='select';selection=id;openInspector();
         const guides=reverse&&d.guides?.map(g=>g.type==='frenet'&&g.refs[0]===id?{...g,t:1-g.t}:g);
         commit({...next,nodes,links:next.links.map(l=>l.id===id?connection:l),...(guides?{guides}:{})});
         byId('mountSelect').setAttribute('aria-pressed','true');
@@ -14152,7 +14402,7 @@ function initMountEditor(api) {
     if(opticalTool()) {finishOptical(d,opticalPoint(d,p,port,e));return;}
     const guideTarget=e.target.closest('[data-mount-guide]');
     if(guideTarget&&mode==='select') {
-      selection=guideTarget.getAttribute('data-mount-guide');
+      selection=guideTarget.getAttribute('data-mount-guide');openInspector();
       const marker=e.target.closest('[data-guide-point]'),guide=d.guides?.find(g=>g.id===selection);
       if(marker&&guide?.type==='frenet') {
         const [trajectory]=mountGuideInputs(guide,new Map(d.nodes.map(n=>[n.id,n])),new Map(d.links.map(l=>[l.id,l])));
@@ -14162,6 +14412,12 @@ function initMountEditor(api) {
         canvas.setPointerCapture(e.pointerId);
       }
       refresh();return;
+    }
+    const endpoint=e.target.closest('[data-mechanical-endpoint]');
+    if(endpoint&&mode==='select') {
+      const id=endpoint.getAttribute('data-mechanical-endpoint'),node=d.nodes.find(n=>n.id===id);
+      if(node) {drag={id:e.pointerId,endpoint:node,source:d,p};canvas.setPointerCapture(e.pointerId);}
+      return;
     }
     const curve=e.target.closest('[data-mechanical-curve]');
     if(curve&&mode==='select') {
@@ -14213,9 +14469,20 @@ function initMountEditor(api) {
       }
       const node=makeNode(chosen,p,d);
       const next=place(d,node,!e.altKey);
-      selection=node.id;commit(next);pick('select');return;
+      selection=node.id;openInspector();commit(next);pick('select');return;
     }
-    if(port) {portClick(port.getAttribute('data-mount-node'),Number(port.getAttribute('data-mount-port')));return;}
+    if(port) {
+      const id=port.getAttribute('data-mount-node'),index=Number(port.getAttribute('data-mount-port'));
+      if(mechanicalMode()&&mode==='link'&&quickLink.value&&!anchor&&!bodyFrom) {
+        const node=d.nodes.find(n=>n.id===id);
+        if(node&&mountPort(node,index).kind==='support') {
+          anchor={id,port:index};
+          drag={id:e.pointerId,linkFrom:anchor,source:d,p};
+          canvas.setPointerCapture(e.pointerId);refresh();return;
+        }
+      }
+      portClick(id,index);return;
+    }
     if(mode==='link') {
       if(nodeId) {
         const ref={id:nodeId};
@@ -14249,9 +14516,13 @@ function initMountEditor(api) {
     }
     if(obj) {
       selection=obj.getAttribute('data-mount-node');
+      openInspector();
       const n=d.nodes.find(n=>n.id===selection);
       drag={id:e.pointerId,p,n,source:d};canvas.setPointerCapture(e.pointerId);
-    } else selection=link?.getAttribute('data-mount-link')??null;
+    } else {
+      selection=link?.getAttribute('data-mount-link')??null;
+      if(selection) openInspector();
+    }
     refresh();
   });
   canvas.ondblclick=e=>{
@@ -14281,6 +14552,7 @@ function initMountEditor(api) {
     const p=coords(e),d=current();
     lastPointer=p;if(opticalMode()) opticalStatus();
     if(opticalTool()&&opticalStart&&!drag) {hover=opticalPoint(d,p,e.target?.closest?.('[data-mount-port]'),e);refresh();return;}
+    if(drag?.linkFrom) {hover=p;refresh();return;}
     if(drag?.pan) {
       const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
       camera.x=drag.pan.x-(e.clientX-drag.screen.x)/scale;camera.y=drag.pan.y-(e.clientY-drag.screen.y)/scale;refresh();return;
@@ -14305,6 +14577,11 @@ function initMountEditor(api) {
       drag.preview={...source,links:source.links.map(l=>l===curve?
         {...l,mechanical:{...l.mechanical,curve:Math.max(-2,Math.min(2,offset))}}:l)};
       refresh();return;
+    }
+    if(drag?.endpoint&&drag.id===e.pointerId) {
+      const {endpoint,source,p:start}=drag;
+      const target=snapGrid({x:endpoint.x+p.x-start.x,y:endpoint.y+p.y-start.y},!e.altKey,false,mechanicalGrid);
+      drag.preview=moveMountNode(source,endpoint.id,target);refresh();return;
     }
     if(drag?.guide&&drag.id===e.pointerId) {
       const {guide,source,trajectory,initialY}=drag;
@@ -14334,13 +14611,21 @@ function initMountEditor(api) {
   canvas.onpointerup=e=>safely(()=>{
     if(drag?.id!==e.pointerId) return;
     const state=drag;drag=null;
+    if(state.linkFrom) {
+      const p=coords(e);
+      if(Math.hypot(p.x-state.p.x,p.y-state.p.y)>=4*handleScale()) {
+        const end=quickEnd(state.source,state.linkFrom,p,!e.altKey);
+        connectTargets(end.d,state.linkFrom,end.ref);
+      } else refresh();
+      return;
+    }
     if(state.preview) {
-      if(state.wire||state.curve||state.guide||state.rotating||state.resizing) {commit(state.preview);return;}
+      if(state.wire||state.curve||state.guide||state.endpoint||state.rotating||state.resizing) {commit(state.preview);return;}
       const {a,b}=state.plan;
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
     } else refresh();
   });
-  canvas.onpointercancel=()=>{drag=null;refresh();};
+  canvas.onpointercancel=()=>{if(drag?.linkFrom) anchor=null;drag=null;hover=null;refresh();};
   canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;refresh();}};
   canvas.onkeydown=e=>{
     if(e.ctrlKey||e.metaKey||e.altKey) return;

@@ -3,6 +3,13 @@ export const mechanicalStyles={
   force:'Force',vector:'Vecteur',dimension:'Cotation',arc:'Flèche courbe',trajectory:'Trajectoire'
 };
 
+export function mechanicalCaption(start,end,middle,style) {
+  const dx=end[0]-start[0],dy=end[1]-start[1],vertical=Math.abs(dy)>1.2*Math.abs(dx);
+  const fraction=['force','vector'].includes(style) ? .17 : 0;
+  return {x:middle[0]+fraction*dx+(vertical?11:0),y:middle[1]+fraction*dy-(vertical?0:12),
+    anchor:vertical?'start':'middle'};
+}
+
 const TAU=2*Math.PI;
 const wrap=angle=>((angle%TAU)+TAU)%TAU;
 
@@ -125,7 +132,7 @@ function spatialGuide(guide,[o,h],{line,arrow,labels,circles}) {
   const {x,y,z,r,rho,theta,colatitude,elevation:altitude}=spatialCoordinates(o,h,guide.height);
   const marker=add(o,spatialProjection([x,y,z])),axisLength=55;
   const caption=(point,text)=>labels.push({point,text});
-  const axis=(at,v,text)=>arrow(at,scale(spatialProjection(v),axisLength),text);
+  const axis=(at,v,text,labelOffset)=>arrow(at,scale(spatialProjection(v),axisLength),text,labelOffset);
   for(const [text,v] of [['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]]) axis(o,v,text);
   line(o,h,{dashed:true});line(h,marker,{dashed:true});
   if(spherical) line(o,marker,{dashed:true});
@@ -149,9 +156,9 @@ function spatialGuide(guide,[o,h],{line,arrow,labels,circles}) {
       axis(marker,angularVector,'e_{φ}');
       arc(a=>atFloor(elevation?[30*Math.cos(a)*c,30*Math.cos(a)*s,30*Math.sin(a)]:
         [30*Math.sin(a)*c,30*Math.sin(a)*s,30*Math.cos(a)]),angle,'φ');
-      caption(add(scale(add(o,marker),.5),[-10,-10]),'ρ');
+      caption(add(o,add(scale(sub(marker,o),.51),[6,-22])),'ρ');
     } else axis(marker,[c,s,0],'e_{r}');
-    axis(marker,[-s,c,0],'e_{θ}');
+    axis(marker,[-s,c,0],'e_{θ}',[-11,12]);
   } else if(spherical&&rho>1e-8) {
     axis(marker,[0,0,Math.sign(z)],'e_{ρ}');
   }
@@ -173,11 +180,11 @@ export function guideGeometry(guide,refs) {
   const {type}=guide,paths=[],labels=[],circles=[];
   let marker=null;
   const line=(a,b,opts={})=>paths.push({a,b,...opts});
-  const arrow=(a,delta,label)=>{
+  const arrow=(a,delta,label,labelOffset=[9,-10])=>{
     const b=add(a,delta);
     if(length(delta)<1e-8) return;
     line(a,b,{arrow:true});
-    if(label) labels.push({point:add(b,[9,-10]),text:label});
+    if(label) labels.push({point:add(b,labelOffset),text:label});
   };
   const basis=(o,axis,first,second)=>{
     arrow(o,scale(axis,54),first);arrow(o,scale(ccw(axis),54),second);
