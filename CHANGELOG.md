@@ -2,6 +2,46 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v9
+
+Ancienne version **Orbital Studio 9**. Évolution depuis **mimosa v8**.
+
+Ajout du spectre IR indicatif, des formes mésomères et de l’énumération des stéréoisomères.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Le bouton **IR** trace des bandes indicatives pour les fonctions reconnues. **Stéréoisomères** énumère les configurations R/S et E/Z indépendantes prises en charge. **Mésomérie** propose les déplacements de doublets et de liaisons π pris en charge, avec une option d’insertion groupée. La recherche est limitée à 64 configurations ou formes. Les cas pris en charge dépendent de la topologie, de la représentation et des règles du moteur.
+Les flèches courbes générées par **Mésomérie** ont des arcs plus larges. Leur côté est choisi en comparant la proximité des atomes, des liaisons et des autres flèches. Les extrémités suivent leurs attaches électroniques et les flèches restent éditables.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/stereoisomers.js`
+- `test/analysis.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/anchors.js`
+- `dist/app.js`
+- `dist/geometry.js`
+- `dist/index.html`
+- `dist/infrared.js`
+- `dist/model.js`
+- `dist/render.js`
+- `dist/resonance.js`
+- `dist/style.css`
+- `package.json`
+- `scripts/offline.py`
+- `test/offline.test.js`
+
+[Comparer les sources v8 et v9](https://github.com/ForEntasia/mimosa/compare/v8...v9)
+
+</details>
+
 ## mimosa v8
 
 Ancienne version **Orbital Studio 8**. Évolution depuis **mimosa v7**.

@@ -94,9 +94,15 @@ export function transformObjects(doc,kind) {
   const coords=points.flatMap(p=>['arrow','shape'].includes(p.type)?[p,{x:p.x2,y:p.y2}]:[p]);
   const cx=coords.reduce((s,p)=>s+p.x,0)/coords.length,cy=coords.reduce((s,p)=>s+p.y,0)/coords.length;
   const apply=(x,y)=>kind==='flipX'?[2*cx-x,y]:kind==='flipY'?[x,2*cy-y]:[cx-(y-cy),cy+(x-cx)];
+  const [ox,oy]=apply(0,0);
   for(const p of points) {
     if(p.type) mapItemGeometry(p,apply);
-    else [p.x,p.y]=apply(p.x,p.y);
+    if(p.type==='arrow') for(const ref of [p.startRef,p.endRef]) {
+      if(!ref||ref.dx==null&&ref.dy==null) continue;
+      const [x,y]=apply(ref.dx??0,ref.dy??0);
+      ref.dx=x-ox;ref.dy=y-oy;
+    }
+    if(!p.type) [p.x,p.y]=apply(p.x,p.y);
   }
   if(kind==='flipX'||kind==='flipY') for(const i of doc.items) {
     if(i.type==='arrow'&&['curved','fishhook'].includes(i.style)) i.curve=-(i.curve??.45);

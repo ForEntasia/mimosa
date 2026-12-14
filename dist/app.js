@@ -1,9 +1,12 @@
+import {generateResonance} from './resonance.js';
+import {infraredBands} from './infrared.js';
+import {generateStereoisomers} from './stereoisomers.js';
 import {blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,itemBounds,mapItemGeometry,moveItem,graphicsFonts,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence} from './model.js';
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
 import {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,transformObjects} from './geometry.js';
-import {detailedAnalysis,geometryValues,cutBond,resonanceAlternatives,tautomerAlternatives,fragmentNames,insertFragment} from './chemistry.js';
+import {detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} from './chemistry.js';
 import {electronProduct} from './mechanism.js';
 import {balance,textReaction,reactionFromDrawing,reactionTable} from './reactions.js';
 import {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} from './anchors.js';
@@ -77,7 +80,7 @@ const instructions={
   node:'Cliquer pour placer un métabolite ou une étape',plus:'Cliquer pour placer un séparateur',
   erase:'Cliquer sur un objet pour le supprimer',template:'Cliquer pour insérer le modèle sélectionné'
 };
-const names={forward:'Directe',equilibrium:'Équilibre',reverse:'Inverse',retro:'Rétrosynthèse',curved:'Courbe',fishhook:'Demi-flèche'};
+const names={forward:'Directe',equilibrium:'Équilibre',reverse:'Inverse',retro:'Rétrosynthèse',curved:'Courbe',fishhook:'Demi-flèche',resonance:'Mésomérie ↔'};
 
 for(const el of document.querySelectorAll('[data-icon]')) el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));
 for(const entry of toolDefs) {
@@ -525,7 +528,7 @@ function renderCards() {
 $('templateSearch').addEventListener('input',renderCards);
 function modal(title,body,action,confirm='Valider') {
   const dialog=$('dialog');
-  dialog.classList.remove('periodic-dialog','stereo-dialog');
+  dialog.classList.remove('periodic-dialog','stereo-dialog','chemistry-dialog');
   $('dialogTitle').textContent=title; $('dialogBody').innerHTML=body;
   $('confirm').textContent=confirm; $('confirm').hidden=!action;
   $('dialogForm').onsubmit=e=>{
@@ -1721,9 +1724,10 @@ function chemistryPreview(title,forms,source) {
   $('resonanceForm').onchange=redraw;redraw();
 }
 function resonanceDialog(tautomer=false) {
-  const source=activeMolecule(),forms=tautomer?tautomerAlternatives(source):resonanceAlternatives(source);
-  if(!forms.length) throw Error(tautomer?'Aucun motif carbonyle/énol compatible.':'Aucun motif carboxylate ou nitro compatible sur la sélection.');
-  chemistryPreview(tautomer?'Tautomères cétone/énol':'Formes mésomères',forms,source);
+  if(!tautomer) return allResonanceDialog();
+  const source=activeMolecule(),forms=tautomerAlternatives(source);
+  if(!forms.length) throw Error('Aucun motif carbonyle/énol compatible.');
+  chemistryPreview('Tautomères cétone/énol',forms,source);
 }
 function mechanismDialog() {
   const curves=doc.items.filter(i=>i.type==='arrow'&&i.style==='curved');
@@ -1752,6 +1756,7 @@ function commandPalette() {
   const commands=[
     ['Bilan stœchiométrique','Réaction',reactionDialog],['Aperçu spatial et VSEPR','Structure',spatialDialog],
     ['Calculs de laboratoire','Analyse',labDialog],['Masses après coupure','Analyse',fragmentSpectrum],
+    ['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
     ['Formes mésomères','Structure',()=>resonanceDialog()],
     ['Tautomères carbonyle et énol','Structure',()=>resonanceDialog(true)],
     ['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
@@ -2207,6 +2212,149 @@ function installDrawMode() {
   };
 }
 
+function analysisSource() {
+  const part=activeMolecule();
+  if(!part.atoms.length||selection.size&&part===doc) {
+    setStatus('Sélectionne un atome ou une liaison de la molécule.');
+    return null;
+  }
+  return {...part,items:[]};
+}
+function moleculePreview(d,withPairs=false) {
+  const b=getBounds(d,17);
+  const surface=svg('svg',{viewBox:`${b.x} ${b.y} ${b.w} ${b.h}`,width:'100%',height:245,role:'img','aria-label':'Structure moléculaire'});
+  paint(surface,d,{ink:'#203344',paper:'#fff',dark:false,autoPairs:withPairs,
+    representation:withPairs?'lewis':'topological',stereoLabels:!withPairs});
+  return surface;
+}
+function infraredDialog() {
+  const source=analysisSource();
+  if(!source) return;
+  const bands=infraredBands(source);
+  modal('Spectre infrarouge indicatif',`<div id="irPlot" class="chemistry-plot"></div>
+    <p class="muted">Bandes caractéristiques estimées. Les intensités sont schématiques et la zone d’empreinte est partielle.</p>
+    <table class="dialog-table"><thead><tr><th>Attribution</th><th>Plage (cm⁻¹)</th></tr></thead><tbody>
+    ${bands.map(b=>`<tr><td>${b.label}</td><td>${b.lo}–${b.hi}</td></tr>`).join('')}</tbody></table>
+    ${bands.length?'':'<p>Aucune bande caractéristique reconnue.</p>'}`,null);
+  $('dialog').classList.add('chemistry-dialog');
+  if(!bands.length) return;
+  const w=680,h=250,x=n=>48+(4000-n)/3500*595,y=t=>16+(1-t)*180;
+  const scope=svg('svg',{viewBox:`0 0 ${w} ${h}`,width:'100%',role:'img','aria-label':'Spectre IR. Transmittance relative en fonction du nombre d’onde.'});
+  scope.append(svg('rect',{width:w,height:h,fill:'#fff'}));
+  for(let n=4000;n>=500;n-=500) {
+    scope.append(drawLine(x(n),16,x(n),196,{stroke:'#dbe3eb'}),svg('text',{x:x(n),y:216,'text-anchor':'middle',fill:'#33465a','font-size':11},String(n)));
+  }
+  for(const p of [0,.25,.5,.75,1]) {
+    const Y=y(p);
+    scope.append(drawLine(48,Y,643,Y,{stroke:'#dbe3eb'}),svg('text',{x:43,y:Y+4,'text-anchor':'end',fill:'#33465a','font-size':11},String(p*100)));
+  }
+  const points=[];
+  for(let n=4000;n>=500;n-=5) {
+    const absorption=bands.reduce((sum,b)=>{
+      const center=(b.hi+b.lo)/2,width=Math.max(9,(b.hi-b.lo)/2.5);
+      return sum+b.strength*Math.exp(-.5*((n-center)/width)**2);
+    },0);
+    points.push(x(n)+','+y(Math.exp(-absorption*1.65)));
+  }
+  scope.append(svg('polyline',{points:points.join(' '),fill:'none',stroke:'#166477','stroke-width':2.4}),
+    svg('text',{x:345,y:239,'text-anchor':'middle',fill:'#33465a','font-size':12},'Nombre d’onde (cm⁻¹)'),
+    svg('text',{x:13,y:111,transform:'rotate(-90 13 111)','text-anchor':'middle',fill:'#33465a','font-size':11},'Transmittance (%)'));
+  $('irPlot').replaceChildren(scope);
+}
+function insertAnalysisResults(source,rows) {
+  for(const key of ['atoms','bonds','items']) {
+    const total=rows.reduce((n,r)=>n+r.pictures.reduce((s,d)=>s+d[key].length,0),doc[key].length);
+    if(total+(key==='items'?rows.length*2:0)>50000) throw Error('Cet ajout dépasserait la capacité de la page.');
+  }
+  const box=getBounds(source),start=box.x+box.w+60;
+  let y=box.y;
+  commit(()=>{
+    selection=new Set();
+    for(const {pictures,label} of rows) {
+      const boxes=pictures.map(d=>getBounds(d)),height=Math.max(...boxes.map(b=>b.h));
+      const cy=y+height/2;
+      for(const [i,d] of pictures.entries()) {
+        const x=i===0?start:start+boxes[0].w+90;
+        for(const id of merge(doc,d,x+boxes[i].w/2,cy)) selection.add(id);
+      }
+      if(pictures.length===2) {
+        const x=start+boxes[0].w+12;
+        const sign=item('arrow',x,cy,{style:'resonance',x2:x+66,y2:cy});
+        selection.add(sign.id);doc.items.push(sign);
+      }
+      const note=item('text',start,y+height+4,{text:label,textSize:12});
+      selection.add(note.id);doc.items.push(note);
+      y+=height+46;
+    }
+  });
+  setTool('select');
+}
+function analysisGallery(title,summary,messages,options,source,withPairs=false) {
+  modal(title,`<p>${summary}</p>${messages.filter(Boolean).map(s=>`<p class="muted">${s}</p>`).join('')}
+    <label>Afficher<select name="view" id="analysisChoice">${options.map((o,i)=>`<option value="${i}">${o.label}</option>`).join('')}</select></label>
+    <div id="analysisGallery" class="resonance-gallery"></div>
+    <button type="button" class="secondary-analysis" id="insertAllAnalysis">${withPairs?'Insérer toutes les transitions trouvées':'Insérer toutes les configurations obtenues'}</button>`,data=>{
+    insertAnalysisResults(source,[options[Number(data.get('view'))]]);
+  },'Insérer la vue');
+  $('dialog').classList.add('chemistry-dialog');
+  const menu=$('analysisChoice'),gallery=$('analysisGallery');menu.value='0';
+  const refresh=()=>{
+    const pictures=options[Number(menu.value)].pictures;
+    const views=pictures.map(d=>moleculePreview(d,withPairs));
+    if(views.length===2) {
+      const arrow=document.createElement('span');arrow.textContent='↔';arrow.className='resonance-sign';
+      views.splice(1,0,arrow);
+    }
+    gallery.replaceChildren(...views);
+  };
+  menu.onchange=refresh;refresh();
+  $('insertAllAnalysis').onclick=()=>{
+    try {
+      insertAnalysisResults(source,withPairs?options.filter(o=>o.pictures.length===2):options);
+      $('dialog').close();
+    } catch(error) {
+      let warning=$('dialogBody').querySelector('.analysis-error');
+      if(!warning) {
+        warning=document.createElement('p');warning.className='analysis-error';warning.setAttribute('role','alert');$('dialogBody').append(warning);
+      }
+      warning.textContent=error.message;
+    }
+  };
+}
+function stereoVariantsDialog() {
+  const source=analysisSource();
+  if(!source) return;
+  const result=generateStereoisomers(source),forms=result.forms;
+  if(!forms.length) {
+    modal('Stéréoisomères',`<p>${result.limited?'La molécule dépasse la limite de calcul.':'Aucune combinaison R/S ou E/Z indépendante n’a pu être représentée pour ce dessin.'}</p>`,null);
+    return;
+  }
+  analysisGallery('Stéréoisomères',`${forms.length} configuration(s) obtenue(s) pour ${result.count} unité(s) stéréogène(s).`,[
+    result.limited?'Les 64 premières combinaisons ont été examinées.':'',
+    result.unresolved?'Certains centres ou certaines doubles liaisons cycliques restent hors de l’énumération.':'',
+    result.failed?`${result.failed} combinaison(s) n’ont pas pu être représentées avec cette géométrie.`:'',
+    result.symmetryLimited?'Limite de vérification des symétries atteinte. Des doublons peuvent subsister.':''
+  ],forms.map((f,i)=>({label:`${i+1} · ${f.label}`,pictures:[f.document]})),source);
+}
+function allResonanceDialog() {
+  const source=analysisSource();
+  if(!source) return;
+  const {forms,steps,limited,localized,unsupported}=generateResonance(source);
+  if(!steps.length) {
+    modal('Formes mésomères',`<p>Aucun déplacement électronique compatible trouvé.</p>
+      ${unsupported?'<p class="muted">Ce système aromatique, radicalaire ou trop grand dépasse le domaine du moteur.</p>':''}`,null);
+    return;
+  }
+  const views=steps.map(s=>({label:`${s.from+1} → ${s.to+1} · ${s.label}`,
+    pictures:[{...forms[s.from].document,items:s.arrows},forms[s.to].document]}));
+  views.push(...forms.map(f=>({label:f.label,pictures:[f.document]})));
+  analysisGallery('Formes mésomères',`${forms.length} forme(s) et ${steps.length} transition(s) trouvées.`,[
+    localized?'Les cycles aromatiques simples sont représentés en formes de Kekulé.':'',
+    unsupported?'Une partie du système électronique est hors des règles prises en charge.':'',
+    limited?'Limite de recherche atteinte. La liste est partielle.':''
+  ],views,source,true);
+}
+
 function studioMenuGroups() {
   const open=id=>()=>$(id).click();
   const use=id=>()=>setTool(id);
@@ -2252,12 +2400,12 @@ function studioMenuGroups() {
         ['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Calculer',[
-        ['Propriétés et RMN',showAnalysis],['Mesure dans le plan',use('measure')],
+        ['Propriétés et RMN',showAnalysis],['Spectre IR…',infraredDialog],['Mesure dans le plan',use('measure')],
         ['Masses après coupure…',fragmentSpectrum],['Calculs de laboratoire…',labDialog],['Aperçu spatial et VSEPR…',spatialDialog]
       ]],
       ['Générer',[
         ['Notation SMILES…',()=>copyAsDialog('smi')],['Structure depuis un SMILES…',openDialog],
-        ['Descripteurs R/S et E/Z',pref('stereoLabels')],['Stéréodescripteurs justifiés…',stereoReportDialog]
+        ['Descripteurs R/S et E/Z',pref('stereoLabels')],['Stéréodescripteurs justifiés…',stereoReportDialog],['Générer les stéréoisomères…',stereoVariantsDialog]
       ]]
     ]],
     ...(workMode==='draw'?[['Objets',[
@@ -2382,6 +2530,9 @@ $('addPage').onclick=()=>appendPage();
 $('pageSettings').onclick=pageDialog;
 $('palette').onclick=commandPalette;
 $('reaction').onclick=reactionDialog;
+$('infrared').onclick=infraredDialog;
+$('stereoVariants').onclick=stereoVariantsDialog;
+$('allResonance').onclick=allResonanceDialog;
 $('stereoReport').onclick=stereoReportDialog;
 $('stereoOverlay').onclick=()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();};
 $('spatial').onclick=spatialDialog;

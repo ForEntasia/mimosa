@@ -125,7 +125,7 @@ export function drawItem(i,options) {
     const ux=dx/d,uy=dy/d,vx=-uy,vy=ux;
     const body=svg('g',{stroke:ink,'stroke-width':i.strokeSize??2,'stroke-linejoin':'round','stroke-linecap':'round',fill:'none',...(i.dash?{'stroke-dasharray':i.dash==='dash'?'7 4':'1 4'}:{})});
     const head=(x,y,u,v,s=0)=>{
-      const size=Math.min(11,d*.38),side=size*.45;
+      const size=i.curveScale?12:Math.min(11,d*.38),side=size*.45;
       if(s>=0) body.append(drawLine(x,y,x-u*size-v*side,y-v*size+u*side));
       if(s<=0) body.append(drawLine(x,y,x-u*size+v*side,y-v*size-u*side));
     };
@@ -133,6 +133,7 @@ export function drawItem(i,options) {
     if(i.style==='curved'||i.style==='fishhook') {
       const {cx,cy}=arrowGeometry(i);
       const path=`M ${i.x} ${i.y} Q ${cx} ${cy} ${i.x2} ${i.y2}`;
+      if(i.curveScale&&options.paper&&options.paper!=='transparent') body.append(svg('path',{d:path,stroke:options.paper,'stroke-width':(i.strokeSize??2)+2.5}));
       body.append(svg('path',{d:path}));
       const h=Math.hypot(i.x2-cx,i.y2-cy)||1;
       head(i.x2,i.y2,(i.x2-cx)/h,(i.y2-cy)/h,i.style==='fishhook'?1:0);
@@ -145,8 +146,8 @@ export function drawItem(i,options) {
         body.append(line(-3),line(3)); head(i.x2,i.y2,ux,uy);
       } else {
         body.append(line());
-        if(i.style==='reverse') head(i.x,i.y,-ux,-uy);
-        else head(i.x2,i.y2,ux,uy);
+        if(i.style!=='reverse') head(i.x2,i.y2,ux,uy);
+        if(i.style==='reverse'||i.style==='resonance') head(i.x,i.y,-ux,-uy);
       }
       if(options.interactive) body.append(drawLine(i.x,i.y,i.x2,i.y2,{stroke:'transparent','stroke-width':16,'pointer-events':'stroke'}));
     }

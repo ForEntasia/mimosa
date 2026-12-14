@@ -380,3 +380,26 @@ test('Draw mode creates, edits, groups and saves vector shapes',()=>{
     assert.equal(ui.ids.get('atomPalette').hidden,false);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('the resonance gallery and inserted view retain wide, editable arcs',()=>{
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-resonance-'));
+  try {
+    const out=path.join(folder,'app.html'),bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,out]).status,0);
+    const atom=(id,x,y,el='C',charge=0)=>({id,x,y,el,charge});
+    const edge=(id,a,b,order)=>({id,a,b,order,stereo:''});
+    const mol={version:1,title:'Acétate',items:[],atoms:[
+      atom('m',-42,0),atom('a',0,0),atom('o',32,28,'O'),atom('z',32,-28,'O',-1)],
+      bonds:[edge('l','m','a',1),edge('pi','a','o',2),edge('r','a','z',1)]};
+    const ui=createHarness(fs.readFileSync(out,'utf8'),mol);
+    ui.ids.get('allResonance').click();
+    const [left,sign,right]=ui.ids.get('analysisGallery').children;
+    assert.equal(sign.textContent,'↔');
+    assert.equal(left.tag,'svg');assert.equal(right.tag,'svg');
+    assert.equal(left.querySelectorAll('path').length,4);
+    ui.ids.get('insertAllAnalysis').click();ui.paint();
+    const saved=ui.save();
+    assert.equal(saved.items.filter(i=>i.style==='curved'&&i.curveScale===86&&i.startRef&&i.endRef).length,2);
+    assert.equal(saved.items.filter(i=>i.style==='resonance').length,1);
+  } finally {fs.rmSync(folder,{recursive:true,force:true});}
+});

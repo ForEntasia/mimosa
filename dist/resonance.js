@@ -1,4 +1,4 @@
-import {graph,valence,automaticLonePairs,item} from './model.js';
+import {graph,valence,automaticLonePairs,item,arrowGeometry} from './model.js';
 import {electronProduct} from './mechanism.js';
 
 const pairsElectrons={B:3,C:4,N:5,O:6,F:7,Si:4,P:5,S:6,Cl:7,Br:7,I:7,Se:6};
@@ -34,15 +34,50 @@ function localized(doc,g,cycles) {
   }
   return {copy,localized:unresolved.size<aromaticCount,unsupported:unresolved.size>0};
 }
-function electronArrow(doc,g,from,to,curve) {
-  const edges=new Map(doc.bonds.map(b=>[b.id,b]));
+function pointOnSegment(p,a,b) {
+  const x=b.x-a.x,y=b.y-a.y,d=x*x+y*y;
+  const t=d?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/d)):0;
+  return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);
+}
+function curveSample(arrow,{cx,cy},t) {
+  const u=1-t;
+  return {x:u*u*arrow.x+2*u*t*cx+t*t*arrow.x2,y:u*u*arrow.y+2*u*t*cy+t*t*arrow.y2};
+}
+function routeArrow(doc,g,edges,from,to,previous) {
   const point=ref=>{
     if(ref.kind!=='bond') return g.atoms.get(ref.id);
     const b=edges.get(ref.id),a=g.atoms.get(b.a),z=g.atoms.get(b.b);
     return {x:(a.x+z.x)/2,y:(a.y+z.y)/2};
   };
-  const a=point(from),b=point(to);
-  return item('arrow',a.x,a.y,{x2:b.x,y2:b.y,style:'curved',curve,startRef:from,endRef:to});
+  const a=point(from),b=point(to),origin={x:a.x,y:a.y,x2:b.x,y2:b.y,curveScale:86};
+  const near=doc.atoms.filter(p=>Math.hypot(p.x-(a.x+b.x)/2,p.y-(a.y+b.y)/2)<135);
+  const links=doc.bonds.filter(e=>near.includes(g.atoms.get(e.a))||near.includes(g.atoms.get(e.b)));
+  const samples=[.18,.27,.39,.5,.61,.73,.82];
+  const occupied=previous.flatMap(i=>samples.map(t=>curveSample(i,arrowGeometry(i),t)));
+  let best=null,lowest=Infinity;
+  for(const curve of [1,-1,1.3,-1.3,1.65,-1.65]) {
+    const candidate={...origin,curve},geometry=arrowGeometry(candidate);
+    let cost=(Math.abs(curve)-1)*2.5;
+    for(const t of samples) {
+      const p=curveSample(candidate,geometry,t);
+      for(const q of near) {
+        const radius=q.el==='C'&&!q.charge?14:23;
+        cost+=Math.max(0,radius-Math.hypot(p.x-q.x,p.y-q.y))*.65;
+      }
+      for(const e of links) cost+=Math.max(0,9-pointOnSegment(p,g.atoms.get(e.a),g.atoms.get(e.b)))*.32;
+      for(const q of occupied) cost+=Math.max(0,12-Math.hypot(p.x-q.x,p.y-q.y))*.3;
+    }
+    if(cost<lowest) {lowest=cost;best=candidate;}
+  }
+  const {nx,ny}=arrowGeometry(best),sign=Math.sign(best.curve);
+  // Trim the visual endpoints, keeping their chemical attachments intact.
+  const shift=(ref,distance)=>({...ref,dx:nx*sign*distance,dy:ny*sign*distance});
+  const startRef=from.kind==='pair'?from:shift(from,5);
+  const endRef=shift(to,to.kind==='atom'?10:5);
+  return item('arrow',a.x+(startRef.dx??0),a.y+(startRef.dy??0),{
+    x2:b.x+endRef.dx,y2:b.y+endRef.dy,style:'curved',curve:best.curve,curveScale:best.curveScale,
+    strokeSize:3,color:'#086d86',startRef,endRef
+  });
 }
 export function generateResonance(source,{limit=64}={}) {
   const base={...source,items:[]},original=graph(base),count=base.atoms.length;
@@ -58,7 +93,7 @@ export function generateResonance(source,{limit=64}={}) {
     const doc=forms[n].document,g=graph(doc),edges=new Map(doc.bonds.map(b=>[b.id,b]));
     const connect=(label,edits)=>{
       if(--budget<0) {limited=true;return;}
-      const arrows=edits.map(([from,to],i)=>electronArrow(doc,g,from,to,i%2?-.62:.62));
+      const arrows=edits.map(([startRef,endRef])=>item('arrow',0,0,{style:'curved',startRef,endRef}));
       let next;
       try {next=electronProduct({...doc,items:arrows},new Set(arrows.map(a=>a.id)));} catch {return;}
       if(next.bonds.length!==seed.bonds.length||next.atoms.reduce((sum,a)=>sum+Math.abs(a.charge),0)>baseCharges+2) return;
@@ -81,7 +116,11 @@ export function generateResonance(source,{limit=64}={}) {
         to=forms.length;known.set(key,to);forms.push({label:'Forme '+(to+1),document:next});
       }
       const pair=n<to?n+':'+to:to+':'+n;
-      if(to!==n&&!knownSteps.has(pair)) {knownSteps.add(pair);steps.push({from:n,to,label,arrows});}
+      if(to!==n&&!knownSteps.has(pair)) {
+        const routed=[];
+        for(const [from,to] of edits) routed.push(routeArrow(doc,g,edges,from,to,routed));
+        knownSteps.add(pair);steps.push({from:n,to,label,arrows:routed});
+      }
     };
     const br=b=>({kind:'bond',id:b.id}),ar=a=>({kind:'atom',id:a.id}),lp=a=>({kind:'pair',id:a.id,index:0});
     for(const a of doc.atoms) {
@@ -98,7 +137,7 @@ export function generateResonance(source,{limit=64}={}) {
             }
           }
         }
-        if(b.order===2&&a.el==='C'&&['N','O','S'].includes(center.el)&&!a.charge&&!center.charge) {
+        if(b.order===2&&a.el==='C'&&['N','O','S'].includes(center.el)&&!a.charge&&!center.charge&&g.adj.get(a.id).every(e=>g.atoms.get(e.other).charge>=0)) {
           connect('Polarisation de la liaison π',[[br(b),ar(center)]]);
         }
         if(b.order===2&&!b.stereo) {

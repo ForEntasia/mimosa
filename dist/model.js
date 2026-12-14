@@ -52,7 +52,7 @@ export function itemBounds(i) {
 export function safeImage(value) {
   return typeof value==='string'&&value.length<=2800000&&/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }
-export const arrowStyles = ['forward','equilibrium','reverse','retro','curved','fishhook'];
+export const arrowStyles = ['forward','equilibrium','reverse','retro','curved','fishhook','resonance'];
 const valenceElectrons = {H:1, B:3, C:4, Si:4, N:5, P:5, O:6, S:6, Se:6, F:7, Cl:7, Br:7, I:7};
 const optionalInteger = (value,min,max) => value==null || Number.isInteger(value) && value>=min && value<=max;
 const finite = n => typeof n==='number' && Number.isFinite(n) && Math.abs(n)<1e8;
@@ -100,6 +100,7 @@ export function validateDoc(input) {
           (ref.kind==='pair'||ref.kind==='radical'?optionalInteger(ref.index,0,7)&&ref.index!=null:true));
       }
       assert(i.curve==null||finite(i.curve)&&Math.abs(i.curve)<=2);
+      assert(i.curveScale==null||finite(i.curveScale)&&i.curveScale>=25&&i.curveScale<=190);
       assert(i.textBelow==null || typeof i.textBelow==='string' && i.textBelow.length<=240);
     }
     else if(i.type==='shape') {
@@ -117,7 +118,7 @@ export function validateDoc(input) {
     }
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=240);
     doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
-      curve:i.curve,startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
+      curve:i.curve,...(i.type==='arrow'&&i.curveScale?{curveScale:i.curveScale}:{}),startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
       ...(typeof i.group==='string'&&i.group.length<=96&&i.group?{group:i.group}:{}),
       ...(i.type==='shape'&&pathStyles.includes(i.style)?{points:i.points.map(p=>[...p])}:{}),
       ...(i.type==='shape'&&i.style==='table'?{rows:i.rows.map(r=>[...r])}:{}),
@@ -190,7 +191,7 @@ export function automaticLonePairs(a,adj) {
 export function displayedLonePairs(a,adj,auto=true) {
   return a.lonePairs??(auto?automaticLonePairs(a,adj):0);
 }
-function benzeneLike(a,g) {
+export function benzeneLike(a,g) {
   function walk(id,depth,last,seen) {
     for(const {other,b} of g.adj.get(id)) {
       if(b.order!==1 && b.order!==2 || b.order===last) continue;
@@ -274,7 +275,7 @@ export function merge(doc,source,x,y) {
 export function arrowGeometry(i) {
   const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy);
   const x=(i.x+i.x2)/2,y=(i.y+i.y2)/2;
-  const nx=d?dy/d:0,ny=d?-dx/d:0,scale=Math.min(d,190);
+  const nx=d?dy/d:0,ny=d?-dx/d:0,scale=Math.min(Math.max(d,i.curveScale??0),190);
   const bend=scale*(i.curve??.45);
   return {x,y,nx,ny,scale,cx:x+nx*bend,cy:y+ny*bend,mx:x+nx*bend/2,my:y+ny*bend/2};
 }
@@ -294,8 +295,15 @@ export function getBounds(doc,pad=34) {
       if(i.text) { point(mx-i.text.length*4.5,my-29); point(mx+i.text.length*4.5,my-9); }
       if(i.textBelow) { point(mx-i.textBelow.length*4.5,my+9); point(mx+i.textBelow.length*4.5,my+29); }
       if(['curved','fishhook'].includes(i.style)) {
-        const bend=arrowGeometry(i);
-        point(bend.cx,bend.cy);
+        const {cx,cy}=arrowGeometry(i);
+        // Keep the visible curve in frame without budgeting space for the off-curve control point.
+        for(const [a,b,z] of [[i.x,cx,i.x2],[i.y,cy,i.y2]]) {
+          const t=(a-b)/(a-2*b+z);
+          if(t>0&&t<1) {
+            const u=1-t,x=u*u*i.x+2*u*t*cx+t*t*i.x2,y=u*u*i.y+2*u*t*cy+t*t*i.y2;
+            point(x,y);
+          }
+        }
       }
     } else {
       const b=itemBounds(i);

@@ -1,9 +1,9 @@
 {
   "name": "mimosa",
-  "version": "8.0.0",
+  "version": "9.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test/chemistry.test.js && node test/v3.test.js && node test/stereo.test.js && node test/offline.test.js"
+    "test": "node test/chemistry.test.js && node test/v3.test.js && node test/stereo.test.js && node test/analysis.test.js && node test/offline.test.js"
   }
 }

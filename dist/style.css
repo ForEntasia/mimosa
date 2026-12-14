@@ -356,3 +356,17 @@ body[data-compact="true"] .tool { height:31px }
   .stereo-visuals .cip-figure { grid-column:1;grid-row:2 }
   .stereo-projection-card { grid-column:1;grid-row:3 }
 }
+
+.chemistry-dialog { width:min(940px,calc(100% - 24px)); max-height:93dvh }
+.chemistry-plot,.resonance-gallery { margin-block:10px; padding:8px; border:1px solid var(--edge);
+  border-radius:8px; background:#fff; color:#203344 }
+.chemistry-plot svg,.resonance-gallery svg { display:block }
+.resonance-gallery { display:grid; grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr); align-items:center; gap:9px }
+.resonance-gallery > svg:only-child { grid-column:1/-1 }
+.resonance-sign { font-size:1.75rem; text-align:center }
+.secondary-analysis { border-color:var(--edge); background:var(--raised); white-space:normal }
+.analysis-error { color:var(--text); font-weight:650 }
+@media(max-width:520px) {
+  .resonance-gallery {grid-template-columns:1fr}
+  .resonance-gallery > svg {height:175px}
+}

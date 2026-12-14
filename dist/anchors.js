@@ -6,7 +6,7 @@ export function pointForAnchor(ref,g,positions=null) {
     const b=g.edges.get(ref.id);
     if(!b) return null;
     const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
-    return {x:(a.x+z.x)/2,y:(a.y+z.y)/2};
+    return {x:(a.x+z.x)/2+(ref.dx??0),y:(a.y+z.y)/2+(ref.dy??0)};
   }
   const a=g.atoms.get(ref.id);
   if(!a) return null;
