@@ -1,0 +1,194 @@
+export const elements = {
+  C:[12.011,4], H:[1.008,1], N:[14.007,3], O:[15.999,2], F:[18.998,1], P:[30.974,3,5],
+  S:[32.06,2,4,6], Cl:[35.45,1], Br:[79.904,1], I:[126.904,1], B:[10.81,3],
+  Si:[28.085,4], Na:[22.990,0,1], K:[39.098,0,1], Li:[6.94,0,1], Mg:[24.305,0,2],
+  Ca:[40.078,0,2], Fe:[55.845,0,2,3], Zn:[65.38,0,2], Cu:[63.546,0,1,2], Se:[78.971,2,4,6],
+  Al:[26.982,0,3], Ag:[107.868,0,1], Pt:[195.084,0,2,4], Pd:[106.42,0,2,4]
+};
+export const uid = () => globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+Math.random().toString(36).slice(2));
+export const blank = (title='Sans titre') => ({version:1,title,atoms:[],bonds:[],items:[]});
+export const atom = (x,y,el='C',extra={}) => ({id:uid(),x,y,el,charge:0,...extra});
+export const bond = (a,b,order=1,stereo='') => ({id:uid(),a:a.id??a,b:b.id??b,order,stereo});
+export const item = (type,x,y,extra={}) => ({id:uid(),type,x,y,...extra});
+export const round = (x,d=0) => Number(x.toFixed(d));
+export const orders = [1,2,3,1.5];
+export const wedges = ['','up','down','either'];
+export const arrowStyles = ['forward','equilibrium','reverse','retro','curved','fishhook'];
+const finite = n => typeof n==='number' && Number.isFinite(n) && Math.abs(n)<1e8;
+export function validateDoc(input) {
+  function assert(value) { if(!value) throw Error('Document Orbital invalide ou version non prise en charge.'); }
+  assert(input?.version===1 && typeof input.title==='string');
+  const doc=blank(input.title.slice(0,96));
+  const ids=new Set();
+  for(const name of ['atoms','bonds','items']) {
+    assert(Array.isArray(input[name]) && input[name].length<=50000);
+    for(const entry of input[name]) {
+      assert(entry && typeof entry.id==='string' && entry.id.length<=96 && !ids.has(entry.id));
+      ids.add(entry.id);
+    }
+  }
+  for(const a of input.atoms) {
+    assert(finite(a.x) && finite(a.y) && Object.hasOwn(elements,a.el) && Number.isInteger(a.charge) && Math.abs(a.charge)<=15);
+    assert(a.h==null || (Number.isInteger(a.h) && a.h>=0 && a.h<10));
+    assert(a.isotope==null || (Number.isInteger(a.isotope) && a.isotope>0 && a.isotope<=999));
+    doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null});
+  }
+  const graphIds=new Set(doc.atoms.map(a=>a.id));
+  const pairs=new Set();
+  for(const b of input.bonds) {
+    const key=JSON.stringify([b.a,b.b].sort());
+    assert(graphIds.has(b.a) && graphIds.has(b.b) && b.a!==b.b && !pairs.has(key) && orders.includes(b.order) && wedges.includes(b.stereo??''));
+    pairs.add(key);
+    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??''});
+  }
+  for(const i of input.items) {
+    assert(['text','node','arrow','plus'].includes(i.type) && finite(i.x) && finite(i.y));
+    if(i.type==='arrow') assert(finite(i.x2) && finite(i.y2) && arrowStyles.includes(i.style));
+    else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=240);
+    doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text});
+  }
+  return doc;
+}
+
+export function graph(doc) {
+  const atoms=new Map(doc.atoms.map(a=>[a.id,a]));
+  const adj=new Map(doc.atoms.map(a=>[a.id,[]]));
+  for(const b of doc.bonds) {
+    if(!atoms.has(b.a) || !atoms.has(b.b)) continue;
+    adj.get(b.a).push({other:b.b,b});
+    adj.get(b.b).push({other:b.a,b});
+  }
+  return {atoms,adj};
+}
+export function components(doc,g=graph(doc)) {
+  const seen=new Set(), groups=[];
+  for(const a of doc.atoms) {
+    if(seen.has(a.id)) continue;
+    const queue=[a.id], edges=new Set();
+    seen.add(a.id);
+    for(let i=0;i<queue.length;i++) {
+      for(const {other,b} of g.adj.get(queue[i])) {
+        edges.add(b);
+        if(!seen.has(other)) { seen.add(other); queue.push(other); }
+      }
+    }
+    groups.push({atoms:queue.map(id=>g.atoms.get(id)),bonds:[...edges],items:[]});
+  }
+  return groups;
+}
+const metal=new Set(['Na','Li','K','Mg','Ca','Fe','Zn','Cu','Al','Ag','Pt','Pd']);
+export function valence(a,adj) {
+  const used=adj.reduce((n,{b})=>n+b.order,0);
+  let allowed=elements[a.el].slice(1);
+  if(a.el==='N' && a.charge===1) allowed=[4];
+  if(a.el==='N' && a.charge===-1) allowed=[2];
+  if(a.el==='O' && a.charge) allowed=[2+a.charge];
+  if(a.el==='C' && Math.abs(a.charge)===1) allowed=[3];
+  if(a.el==='B' && a.charge===-1) allowed=[4];
+  if(['F','Cl','Br','I'].includes(a.el) && a.charge===-1) allowed=[0];
+  const aromatic=adj.some(({b})=>b.order===1.5);
+  if(aromatic && ['N','O','S','Se'].includes(a.el)) allowed=[3+(a.h??0)+Math.max(0,a.charge)];
+  const target=allowed.find(n=>n>=used+(a.h??0));
+  const implicit=a.h==null && !metal.has(a.el) && a.el!=='H' && !(aromatic && a.el!=='C');
+  return {h:a.h??(implicit && target!==undefined?Math.floor(target-used):0),over:target===undefined};
+}
+function benzeneLike(a,g) {
+  function walk(id,depth,last,seen) {
+    for(const {other,b} of g.adj.get(id)) {
+      if(b.order!==1 && b.order!==2 || b.order===last) continue;
+      if(other===a.id) { if(depth===5 && b.order!==seen.first) return true; continue; }
+      if(depth===5 || seen.ids.has(other) || g.atoms.get(other).el!=='C') continue;
+      seen.ids.add(other);
+      if(walk(other,depth+1,b.order,{ids:seen.ids,first:seen.first??b.order})) return true;
+      seen.ids.delete(other);
+    }
+    return false;
+  }
+  return walk(a.id,0,0,{ids:new Set([a.id]),first:null});
+}
+function nmrShift(a,neighbors,g) {
+  if(neighbors.some(({b})=>b.order===1.5) || neighbors.some(({b})=>b.order===2)&&benzeneLike(a,g)) return [7.05,125];
+  const double=neighbors.find(({b})=>b.order===2);
+  if(double && g.atoms.get(double.other).el==='O') {
+    const derivative=neighbors.some(({other,b})=>b.order===1 && ['O','N'].includes(g.atoms.get(other).el));
+    return derivative?[8.1,172]:[9.65,197];
+  }
+  if(double) return [5.45,125];
+  if(neighbors.some(({b})=>b.order===3)) return [2.4,78];
+  const attached=neighbors.map(({other})=>g.atoms.get(other));
+  if(attached.some(b=>['F','O','Cl','Br','I'].includes(b.el))) return [3.65,62];
+  if(attached.some(b=>b.el==='N')) return [2.75,43];
+  if(neighbors.some(({other})=>g.adj.get(other).some(e=>e.b.order>=1.5))) return [2.35,30];
+  return neighbors.length<=1?[0.92,16]:neighbors.length===2?[1.32,28]:[1.65,37];
+}
+export function analyze(doc) {
+  const g=graph(doc), counts=new Map(), hPeaks=[], cPeaks=[], issues=[];
+  let mass=0,charge=0,hetero=0,hCount=0;
+  const add=(el,n)=>counts.set(el,(counts.get(el)??0)+n);
+  for(const a of doc.atoms) {
+    const adj=g.adj.get(a.id), v=valence(a,adj);
+    if(v.over) issues.push(`${a.el} · valence apparente dépassée`);
+    if(a.charge) charge+=a.charge;
+    if(!['H','C'].includes(a.el)) hetero++;
+    add(a.el,1);
+    if(v.h) add('H',v.h);
+    hCount+=v.h+(a.el==='H'?1:0);
+    mass+=(a.isotope??elements[a.el][0])+v.h*elements.H[0];
+    if(a.el==='C') {
+      const [hp,cp]=nmrShift(a,adj,g);
+      const attachedH=v.h+adj.filter(({other})=>g.atoms.get(other).el==='H').length;
+      if(attachedH) hPeaks.push([hp,attachedH]);
+      cPeaks.push([cp,1]);
+    } else if(v.h && ['O','N','S'].includes(a.el)) {
+      const acid=a.el==='O'&&adj.some(({other})=>g.adj.get(other).some(e=>e.b.order===2&&g.atoms.get(e.other).el==='O'));
+      hPeaks.push([acid?11.2:a.el==='O'?3.2:2.1,v.h]);
+    }
+  }
+  const ordered=[...counts.keys()].sort();
+  if(counts.has('C')) { ordered.splice(ordered.indexOf('C'),1); if(counts.has('H')) ordered.splice(ordered.indexOf('H'),1); ordered.unshift('C','H'); }
+  const groups=components(doc,g).length;
+  return {formula:ordered.filter(k=>counts.has(k)).map(k=>k+(counts.get(k)>1?counts.get(k):'')).join(''),
+    mass,charge,groups,hetero,hCount,cycles:Math.max(0,doc.bonds.length-doc.atoms.length+groups),issues,hPeaks,cPeaks};
+}
+
+export function merge(doc,source,x,y) {
+  const copy=structuredClone(source), bounds=getBounds(copy,0);
+  const dx=x-(bounds.x+bounds.w/2), dy=y-(bounds.y+bounds.h/2);
+  const ids=new Map(copy.atoms.map(a=>[a.id,uid()]));
+  for(const a of copy.atoms) { a.id=ids.get(a.id); a.x+=dx; a.y+=dy; }
+  for(const b of copy.bonds) { b.id=uid(); b.a=ids.get(b.a); b.b=ids.get(b.b); }
+  for(const i of copy.items) {
+    i.id=uid(); i.x+=dx; i.y+=dy;
+    if(i.type==='arrow') { i.x2+=dx; i.y2+=dy; }
+  }
+  doc.atoms.push(...copy.atoms); doc.bonds.push(...copy.bonds); doc.items.push(...copy.items);
+  return new Set([...copy.atoms,...copy.bonds,...copy.items].map(x=>x.id));
+}
+export function getBounds(doc,pad=34) {
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  function point(x,y) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
+  for(const a of doc.atoms) { point(a.x-10,a.y-12); point(a.x+(a.el==='C'&&!a.charge&&!a.isotope?10:25),a.y+12); }
+  for(const i of doc.items) {
+    if(i.type==='arrow') {
+      point(i.x,i.y); point(i.x2,i.y2);
+      if(['curved','fishhook'].includes(i.style)) {
+        const h=Math.min(Math.hypot(i.x2-i.x,i.y2-i.y)*.45,85);
+        point((i.x+i.x2)/2,(i.y+i.y2)/2-h);
+      }
+    } else {
+      const w=i.type==='node'?Math.max(52,i.text.length*8.6+24)/2:i.type==='text'?i.text.length*8.6+3:9;
+      point(i.x-(i.type==='text'?2:w),i.y-16); point(i.x+w,i.y+16);
+    }
+  }
+  if(minX===Infinity) return {x:-100,y:-70,w:200,h:140};
+  return {x:minX-pad,y:minY-pad,w:Math.max(1,maxX-minX+pad*2),h:Math.max(1,maxY-minY+pad*2)};
+}
+export function ring(n=6,aromatic=false,x=0,y=0,r=48,angle=-Math.PI/2) {
+  const doc=blank();
+  for(let i=0;i<n;i++) {
+    const t=angle+i*Math.PI*2/n;
+    doc.atoms.push(atom(x+r*Math.cos(t),y+r*Math.sin(t),'C',{aromatic}));
+  }
+  for(let i=0;i<n;i++) doc.bonds.push(bond(doc.atoms[i],doc.atoms[(i+1)%n],aromatic?1.5:1));
+  return doc;
+}

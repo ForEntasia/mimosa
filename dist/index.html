@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
+<title>mimosa v1</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="mark" data-icon="hex"></div><div>Orbital<span> Studio</span><small>ÉDITEUR MOLÉCULAIRE</small></div></div>
+  <div class="top-actions">
+    <button id="new" data-icon="file">Nouveau</button><button id="open" data-icon="folder">Importer</button><button id="save" data-icon="save">Enregistrer</button>
+    <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
+    <button id="export" data-icon="download" class="primary">Exporter</button>
+  </div>
+</header>
+<div class="workbar">
+  <div class="doc" data-icon="file"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
+  <div class="work-actions">
+    <button id="undo" class="icon" data-icon="undo" aria-label="Annuler" title="Annuler (Ctrl+Z)"></button><button id="redo" class="icon" data-icon="redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)"></button><span class="divider"></span>
+    <button id="grid" data-icon="grid" aria-pressed="true" title="Afficher la grille">Grille</button><button id="fit" data-icon="fit" title="Cadrer le document">Cadrer</button><button id="settings" class="icon" data-icon="sliders" aria-label="Préférences" title="Préférences"></button><button id="panel" class="icon" data-icon="panel" aria-label="Afficher ou masquer l’inspecteur" title="Inspecteur"></button>
+  </div>
+</div>
+<main id="workspace">
+  <aside class="tools" aria-label="Outils de dessin">
+    <div id="tools"></div>
+    <button class="tool" id="help" data-icon="help" title="Aide et raccourcis" aria-label="Aide et raccourcis"></button>
+  </aside>
+  <section class="drawing" aria-label="Plan de travail">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="Zone de dessin moléculaire">
+      <defs><pattern id="gridPattern" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" class="dot"/></pattern></defs>
+      <rect id="paperGrid" width="100%" height="100%" fill="url(#gridPattern)"/>
+      <g id="view"><g id="scene"></g><g id="overlay" pointer-events="none"></g></g>
+    </svg>
+    <div class="tool-options" id="options" hidden></div>
+    <div class="canvas-badge"><span></span> Plan de travail</div>
+    <div class="canvas-tip" id="hint"></div>
+    <div class="zoom"><button id="minus" data-icon="minus" title="Zoom arrière" aria-label="Zoom arrière"></button><button id="zoomLevel" title="Réinitialiser le zoom">100 %</button><button id="plus" data-icon="plus" title="Zoom avant" aria-label="Zoom avant"></button></div>
+  </section>
+  <aside class="inspector" id="inspector" aria-label="Inspecteur">
+    <div class="tabs" role="group" aria-label="Panneaux">
+      <button data-tab="analysis" class="active" data-icon="scan">Analyse</button><button data-tab="templates" data-icon="layers">Modèles</button>
+    </div>
+    <div class="inspector-body" id="analysis">
+      <h2>Structure</h2><div id="summary"></div>
+      <section class="side-section"><h3>Propriétés <span>ESTIMATIONS</span></h3><div id="properties"></div></section>
+      <section class="side-section"><h3>RMN <span>INDICATIVE</span></h3><div class="segmented" aria-label="Noyau RMN"><button data-nmr="H" class="active">¹H</button><button data-nmr="C">¹³C</button></div><div id="spectrum"></div></section>
+      <section id="selection" class="side-section" hidden></section>
+    </div>
+    <div class="inspector-body" id="templates" hidden><h2>Bibliothèque</h2><p class="muted">Choisis un modèle, puis clique sur le plan de travail.</p><input id="templateSearch" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"><div id="cards"></div></div>
+  </aside>
+</main>
+<footer class="status"><div><span class="live"></span><span id="statusText" role="status">Prêt</span></div><div id="counts"></div></footer>
+<dialog id="dialog"><form method="dialog" id="dialogForm"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon" data-icon="close" value="cancel" aria-label="Fermer" formnovalidate></button></div><div id="dialogBody"></div><footer><button value="cancel" formnovalidate>Annuler</button><button id="confirm" class="primary" value="ok">Valider</button></footer></form></dialog>
+<input id="fileInput" type="file" accept=".orbital,.json,.mol,.sdf,.smi,.smiles,.txt,.rxn" hidden>
+</body></html>
