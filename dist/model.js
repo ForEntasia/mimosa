@@ -48,6 +48,13 @@ export function mapItemGeometry(item,apply) {
 export function moveItem(item,dx,dy) {
   mapItemGeometry(item,(x,y)=>[x+dx,y+dy]);
 }
+export const atomLabelLimit=16;
+export const atomLabelHalf=label=>Math.max(6,Array.from(label).length*5.2);
+export function textItemLayout(i) {
+  const size=i.textSize??15,lines=i.text.split(/\r\n?|\n/),spacing=size*1.25;
+  const width=Math.max(9,...lines.map(line=>Array.from(line).length*size*.78));
+  return {size,lines,spacing,width,height:size*1.3+(lines.length-1)*spacing};
+}
 export function itemBounds(i) {
   if(i.type==='shape'&&i.points?.length) {
     const xs=i.points.map(p=>p[0]),ys=i.points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
@@ -57,8 +64,12 @@ export function itemBounds(i) {
     const x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2);
     return {x,y,w:Math.abs(i.x2-i.x),h:Math.abs(i.y2-i.y)+(i.style==='callout'?15:0)};
   }
-  const w=i.type==='node'?Math.max(52,i.text.length*8.6+24):i.type==='text'?Math.max(9,i.text.length*(i.textSize??15)*.57):18;
-  return {x:i.type==='text'?i.x:i.x-w/2,y:i.y-16,w,h:32};
+  if(i.type==='text') {
+    const {size,width,height}=textItemLayout(i);
+    return {x:i.x,y:i.y-size*.65,w:width,h:height};
+  }
+  const w=i.type==='node'?Math.max(52,i.text.length*8.6+24):18;
+  return {x:i.x-w/2,y:i.y-16,w,h:32};
 }
 export function safeImage(value) {
   return typeof value==='string'&&value.length<=2800000&&/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
@@ -98,8 +109,9 @@ export function validateDoc(input) {
     assert(a.xyz==null || Array.isArray(a.xyz) && a.xyz.length===3 && a.xyz.every(finite));
     assert(a.pairAngles==null || Array.isArray(a.pairAngles) && a.pairAngles.length<=6 && a.pairAngles.every(t=>t==null||finite(t)));
     assert(optionalInteger(a.lonePairs,0,6) && optionalInteger(a.radical,0,2) && optionalInteger(a.map,1,999));
+    assert(a.displayLabel==null||typeof a.displayLabel==='string'&&a.displayLabel.length<=atomLabelLimit&&!/[\x00-\x1f]/.test(a.displayLabel));
     doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
-      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...colorOf(a.color),...(typeof a.abbreviation?.label==='string'&&Array.isArray(a.abbreviation.members)&&a.abbreviation.members.length<=150?{abbreviation:{label:a.abbreviation.label,members:[...a.abbreviation.members]}}:{})});
+      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...(a.displayLabel?.trim()?{displayLabel:a.displayLabel.trim()}:{}),...colorOf(a.color),...(typeof a.abbreviation?.label==='string'&&Array.isArray(a.abbreviation.members)&&a.abbreviation.members.length<=150?{abbreviation:{label:a.abbreviation.label,members:[...a.abbreviation.members]}}:{})});
   }
   const graphIds=new Set(doc.atoms.map(a=>a.id));
   const pairs=new Set();
@@ -146,7 +158,7 @@ export function validateDoc(input) {
         i.rows.every(r=>Array.isArray(r)&&r.length===i.rows[0].length&&r.length>0&&r.length<=12&&r.every(v=>typeof v==='string'&&v.length<=120)));
       if(i.style==='image') assert(safeImage(i.image));
     }
-    else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=240);
+    else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=(i.type==='text'?2400:240));
     doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
       curve:i.curve,...(i.type==='arrow'&&i.curveScale?{curveScale:i.curveScale}:{}),startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
       ...(typeof i.group==='string'&&i.group.length<=96&&i.group?{group:i.group}:{}),
@@ -161,7 +173,7 @@ export function validateDoc(input) {
       ...(['dash','dot'].includes(i.dash)?{dash:i.dash}:{}),
       ...(finite(i.textSize)&&i.textSize>=8&&i.textSize<=60?{textSize:i.textSize}:{}),
       ...(graphicsFonts.includes(i.font)?{font:i.font}:{}),
-      ...(['middle','end'].includes(i.align)?{align:i.align}:{}),...(i.bold===true?{bold:true}:{})});
+      ...(['middle','end'].includes(i.align)?{align:i.align}:{}),...(i.bold===true?{bold:true}:{}),...(i.italic===true?{italic:true}:{}),...(i.underline===true?{underline:true}:{})});
   }
   reconcileAbbreviations(doc);
   return doc;
@@ -382,7 +394,8 @@ export function getBounds(doc,pad=34) {
   for(const a of doc.atoms) {
     const decorated=a.el!=='C'||a.charge||a.isotope||a.h||a.radical||a.map||a.lonePairs;
     const distance=decorated?36:12;
-    point(a.x-distance,a.y-distance); point(a.x+distance,a.y+distance);
+    const half=a.displayLabel?Math.max(distance,atomLabelHalf(a.displayLabel)+18):distance;
+    point(a.x-half,a.y-distance); point(a.x+half,a.y+distance);
   }
   for(const i of doc.items) {
     if(i.type==='arrow') {

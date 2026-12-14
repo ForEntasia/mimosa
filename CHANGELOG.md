@@ -2,6 +2,40 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v26
+
+Ancienne version **Orbital Studio 19.7**. Évolution depuis **mimosa v25**.
+
+Outils de texte, symboles et annotations en mode Structure.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Les outils **T** et **A** sont en bas de la barre d’atomes. **T** place une annotation multiligne avec choix de police, taille, gras, italique et soulignement. Clique sur un texte existant avec **T** pour l’éditer. **A** remplace l’étiquette graphique d’un atome. Efface le champ pour rétablir l’affichage habituel. Le fichier Orbital conserve ces annotations. Les formats chimiques continuent à utiliser les éléments réels.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/opendocument.js`
+- `dist/render.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v25 et v26](https://github.com/ForEntasia/mimosa/compare/v25...v26)
+
+</details>
+
 ## mimosa v25
 
 Ancienne version **Orbital Studio 19.6**. Évolution depuis **mimosa v24**.

@@ -859,3 +859,48 @@ test('electric workspace edits dipole fields and joins an existing wire through 
     assert.equal(byId('mountCircuitCheck').hidden,true);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('structure text and atom lettering stay in Structure and reopen after saving',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-structure-text-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const html=fs.readFileSync(file,'utf8');
+    const ui=createHarness(html,{version:1,title:'Acétaldéhyde',atoms:[
+      {id:'a',el:'C',x:0,y:0,charge:0},{id:'b',el:'O',x:54,y:0,charge:0}
+    ],bonds:[{id:'ab',a:'a',b:'b',order:2,stereo:''}],items:[]});
+    const tap=(target,x,y)=>{
+      ui.pointer('pointerdown',target,x,y);
+      ui.pointer('pointerup',target,x,y);
+    };
+    ui.ids.get('structureAtomLabel').click();
+    tap(ui.findAtom('a'),200,200);
+    ui.submit({label:'Cα'});
+    const carbon=ui.save().atoms[0];
+    assert.equal(carbon.displayLabel,'Cα');
+    assert.equal(carbon.el,'C');
+    assert.equal(ui.save().bonds[0].order,2);
+    assert.ok(ui.findAtom('a').querySelectorAll('text').some(n=>n.textContent==='Cα'));
+    ui.ids.get('structureText').click();
+    assert.equal(ui.ids.get('structureMode').getAttribute('aria-pressed'),'true');
+    const stage=ui.ids.get('stage');
+    tap(stage,230,260);
+    ui.submit({text:'Produit attendu\nMilieu aqueux',font:'Georgia',size:'18',italic:'on',underline:'on'});
+    const saved=ui.save(),note=saved.items.find(i=>i.type==='text');
+    assert.deepEqual([note.text,note.font,note.textSize,note.italic,note.underline],['Produit attendu\nMilieu aqueux','Georgia',18,true,true]);
+    const reopened=createHarness(html,saved);
+    assert.ok(reopened.findAtom('a').querySelectorAll('text').some(n=>n.textContent==='Cα'));
+    assert.equal(reopened.findAtom(note.id).querySelectorAll('text').length,2);
+    assert.equal(reopened.findAtom(note.id).querySelector('text').getAttribute('font-style'),'italic');
+    ui.ids.get('structureText').click();
+    tap(ui.findAtom(note.id),230,260);
+    ui.submit({text:'Produit corrigé',font:'Arial',size:'15',bold:'on'});
+    assert.equal(ui.save().items.filter(i=>i.type==='text').length,1);
+    assert.equal(ui.save().items.find(i=>i.id===note.id).text,'Produit corrigé');
+    ui.ids.get('structureAtomLabel').click();
+    tap(ui.findAtom('a'),200,200);
+    ui.submit({label:''});
+    assert.equal(ui.save().atoms[0].displayLabel,undefined);
+    assert.equal(ui.save().atoms[0].el,'C');
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

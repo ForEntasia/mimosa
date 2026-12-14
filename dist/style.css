@@ -515,3 +515,13 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 .mount-properties label[hidden],.mount-scope[hidden] { display:none }
 #mountCircuitReport { margin:2px 0; width:100%; padding:10px; white-space:pre-wrap; max-height:145px; overflow:auto;
   border:1px solid var(--edge); border-radius:6px; background:var(--raised); color:var(--text); font:inherit }
+
+#structureTextTools { display:flex; flex-direction:column; gap:3px; margin-top:auto }
+#structureTextTools[hidden] { display:none }
+#structureTextTools:not([hidden]) ~ #help { margin-top:0 }
+#structureTextTools button { min-height:28px; width:100%; padding:0; border-radius:4px;
+  color:var(--accent); background:var(--raised); border-color:var(--edge); font-size:1rem; font-weight:650 }
+#structureTextTools button[aria-pressed=true],#structureTextTools button:hover { border-color:var(--accent); background:var(--active) }
+.text-editor-style { display:flex; flex-wrap:wrap; gap:6px 12px }
+.text-editor-style .toggle { display:flex; align-items:center; gap:6px }
+.text-editor-style input { width:auto }

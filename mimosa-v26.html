@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v25</title>
+<title>mimosa v26</title>
 <style>
 :root {
   color-scheme: dark;
@@ -523,13 +523,23 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 #mountCircuitReport { margin:2px 0; width:100%; padding:10px; white-space:pre-wrap; max-height:145px; overflow:auto;
   border:1px solid var(--edge); border-radius:6px; background:var(--raised); color:var(--text); font:inherit }
 
+#structureTextTools { display:flex; flex-direction:column; gap:3px; margin-top:auto }
+#structureTextTools[hidden] { display:none }
+#structureTextTools:not([hidden]) ~ #help { margin-top:0 }
+#structureTextTools button { min-height:28px; width:100%; padding:0; border-radius:4px;
+  color:var(--accent); background:var(--raised); border-color:var(--edge); font-size:1rem; font-weight:650 }
+#structureTextTools button[aria-pressed=true],#structureTextTools button:hover { border-color:var(--accent); background:var(--active) }
+.text-editor-style { display:flex; flex-wrap:wrap; gap:6px 12px }
+.text-editor-style .toggle { display:flex; align-items:center; gap:6px }
+.text-editor-style input { width:auto }
+
 </style>
 
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v25</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v26</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -583,6 +593,10 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
   <aside class="atom-rail" aria-label="Palette des atomes">
     <button type="button" id="periodicButton" data-icon="grid" aria-label="Tableau périodique" title="Tableau périodique" aria-haspopup="dialog"></button>
     <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
+    <div id="structureTextTools" role="group" aria-label="Texte et symboles d’atomes">
+      <button type="button" id="structureText" aria-pressed="false" aria-label="Ajouter du texte (T)" title="Texte libre (T)">T</button>
+      <button type="button" id="structureAtomLabel" aria-pressed="false" aria-label="Remplacer le symbole affiché d’un atome" title="Symbole affiché de l’atome">A</button>
+    </div>
     <div id="drawRail" role="group" aria-label="Outils du mode Dessin" hidden></div>
     <button class="tool" id="help" data-icon="help" title="Aide et raccourcis" aria-label="Aide et raccourcis"></button>
   </aside>
@@ -3604,6 +3618,13 @@ function mapItemGeometry(item,apply) {
 function moveItem(item,dx,dy) {
   mapItemGeometry(item,(x,y)=>[x+dx,y+dy]);
 }
+const atomLabelLimit=16;
+const atomLabelHalf=label=>Math.max(6,Array.from(label).length*5.2);
+function textItemLayout(i) {
+  const size=i.textSize??15,lines=i.text.split(/\r\n?|\n/),spacing=size*1.25;
+  const width=Math.max(9,...lines.map(line=>Array.from(line).length*size*.78));
+  return {size,lines,spacing,width,height:size*1.3+(lines.length-1)*spacing};
+}
 function itemBounds(i) {
   if(i.type==='shape'&&i.points?.length) {
     const xs=i.points.map(p=>p[0]),ys=i.points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
@@ -3613,8 +3634,12 @@ function itemBounds(i) {
     const x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2);
     return {x,y,w:Math.abs(i.x2-i.x),h:Math.abs(i.y2-i.y)+(i.style==='callout'?15:0)};
   }
-  const w=i.type==='node'?Math.max(52,i.text.length*8.6+24):i.type==='text'?Math.max(9,i.text.length*(i.textSize??15)*.57):18;
-  return {x:i.type==='text'?i.x:i.x-w/2,y:i.y-16,w,h:32};
+  if(i.type==='text') {
+    const {size,width,height}=textItemLayout(i);
+    return {x:i.x,y:i.y-size*.65,w:width,h:height};
+  }
+  const w=i.type==='node'?Math.max(52,i.text.length*8.6+24):18;
+  return {x:i.x-w/2,y:i.y-16,w,h:32};
 }
 function safeImage(value) {
   return typeof value==='string'&&value.length<=2800000&&/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
@@ -3654,8 +3679,9 @@ function validateDoc(input) {
     assert(a.xyz==null || Array.isArray(a.xyz) && a.xyz.length===3 && a.xyz.every(finite));
     assert(a.pairAngles==null || Array.isArray(a.pairAngles) && a.pairAngles.length<=6 && a.pairAngles.every(t=>t==null||finite(t)));
     assert(optionalInteger(a.lonePairs,0,6) && optionalInteger(a.radical,0,2) && optionalInteger(a.map,1,999));
+    assert(a.displayLabel==null||typeof a.displayLabel==='string'&&a.displayLabel.length<=atomLabelLimit&&!/[\x00-\x1f]/.test(a.displayLabel));
     doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
-      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...colorOf(a.color),...(typeof a.abbreviation?.label==='string'&&Array.isArray(a.abbreviation.members)&&a.abbreviation.members.length<=150?{abbreviation:{label:a.abbreviation.label,members:[...a.abbreviation.members]}}:{})});
+      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...(a.displayLabel?.trim()?{displayLabel:a.displayLabel.trim()}:{}),...colorOf(a.color),...(typeof a.abbreviation?.label==='string'&&Array.isArray(a.abbreviation.members)&&a.abbreviation.members.length<=150?{abbreviation:{label:a.abbreviation.label,members:[...a.abbreviation.members]}}:{})});
   }
   const graphIds=new Set(doc.atoms.map(a=>a.id));
   const pairs=new Set();
@@ -3702,7 +3728,7 @@ function validateDoc(input) {
         i.rows.every(r=>Array.isArray(r)&&r.length===i.rows[0].length&&r.length>0&&r.length<=12&&r.every(v=>typeof v==='string'&&v.length<=120)));
       if(i.style==='image') assert(safeImage(i.image));
     }
-    else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=240);
+    else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=(i.type==='text'?2400:240));
     doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
       curve:i.curve,...(i.type==='arrow'&&i.curveScale?{curveScale:i.curveScale}:{}),startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
       ...(typeof i.group==='string'&&i.group.length<=96&&i.group?{group:i.group}:{}),
@@ -3717,7 +3743,7 @@ function validateDoc(input) {
       ...(['dash','dot'].includes(i.dash)?{dash:i.dash}:{}),
       ...(finite(i.textSize)&&i.textSize>=8&&i.textSize<=60?{textSize:i.textSize}:{}),
       ...(graphicsFonts.includes(i.font)?{font:i.font}:{}),
-      ...(['middle','end'].includes(i.align)?{align:i.align}:{}),...(i.bold===true?{bold:true}:{})});
+      ...(['middle','end'].includes(i.align)?{align:i.align}:{}),...(i.bold===true?{bold:true}:{}),...(i.italic===true?{italic:true}:{}),...(i.underline===true?{underline:true}:{})});
   }
   reconcileAbbreviations(doc);
   return doc;
@@ -3938,7 +3964,8 @@ function getBounds(doc,pad=34) {
   for(const a of doc.atoms) {
     const decorated=a.el!=='C'||a.charge||a.isotope||a.h||a.radical||a.map||a.lonePairs;
     const distance=decorated?36:12;
-    point(a.x-distance,a.y-distance); point(a.x+distance,a.y+distance);
+    const half=a.displayLabel?Math.max(distance,atomLabelHalf(a.displayLabel)+18):distance;
+    point(a.x-half,a.y-distance); point(a.x+half,a.y+distance);
   }
   for(const i of doc.items) {
     if(i.type==='arrow') {
@@ -3975,7 +4002,7 @@ function ring(n=6,aromatic=false,x=0,y=0,r=48,angle=-Math.PI/2) {
   return doc;
 }
 
-return {elements, atomicNumbers, uid, blank, atom, bond, item, round, orders, contactKinds, wedges, shapeStyles, pathStyles, shapeNames, graphicsFonts, mapItemGeometry, moveItem, itemBounds, safeImage, arrowStyles, bondAppearance, validateDoc, graph, abbreviationView, reconcileAbbreviations, foldAbbreviation, components, valence, automaticLonePairs, displayedLonePairs, benzeneLike, analyze, merge, arrowGeometry, getBounds, ring};
+return {elements, atomicNumbers, uid, blank, atom, bond, item, round, orders, contactKinds, wedges, shapeStyles, pathStyles, shapeNames, graphicsFonts, mapItemGeometry, moveItem, atomLabelLimit, atomLabelHalf, textItemLayout, itemBounds, safeImage, arrowStyles, bondAppearance, validateDoc, graph, abbreviationView, reconcileAbbreviations, foldAbbreviation, components, valence, automaticLonePairs, displayedLonePairs, benzeneLike, analyze, merge, arrowGeometry, getBounds, ring};
 })();
 modules.oxidation = (() => {
 const {graph,valence} = modules.model;
@@ -8465,7 +8492,7 @@ return {mountColors, mountSymbolSvg, firstBranch, paintMount, renderMountItem, m
 modules.render = (() => {
 const {renderMountItem} = modules.mountview;
 const {plateRows} = modules.chromatography;
-const {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView} = modules.model;
+const {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout} = modules.model;
 const {electronPositions} = modules.geometry;
 const {anchoredGraph,anchoredItem} = modules.anchors;
 const {stereoDescriptors} = modules.stereo;
@@ -8488,9 +8515,11 @@ const show=(a,adj)=>a.el!=='C'||a.charge||a.isotope||a.h>0||a.radical||a.lonePai
 function labelInfo(a,g,options) {
   const folded=options.folded?.get(a.id);
   if(folded) return {visible:true,core:folded,hydrogen:'',side:0,half:Math.max(6,folded.length*4.3)};
-  const adj=g.adj.get(a.id),h=valence(a,adj).h;
-  const visible=options.representation==='semi'||show(a,adj), core=(a.isotope?sup(a.isotope):'')+a.el;
+  const adj=g.adj.get(a.id);
   const neighbors=adj.map(({other})=>g.atoms.get(other));
+  if(a.displayLabel) return {visible:true,core:a.displayLabel,hydrogen:'',neighbors,side:0,half:atomLabelHalf(a.displayLabel)};
+  const h=valence(a,adj).h;
+  const visible=options.representation==='semi'||show(a,adj), core=(a.isotope?sup(a.isotope):'')+a.el;
   const hydrogen=visible&&a.el!=='H'&&h?'H'+(h===1?'':sub(h)):'';
   const balance=neighbors.reduce((sum,z)=>sum+Math.sign(z.x-a.x),0);
   return {visible,core,hydrogen,neighbors,side:hydrogen?(balance>0?-1:1):0,half:visible?Math.max(6,core.length*4.3):0};
@@ -8542,7 +8571,12 @@ function drawAtom(a,g,options) {
     if(options.interactive) mark.append(svg('circle',{cx:x,cy:y,r:6,fill:'transparent','pointer-events':'all'}));
     group.append(mark);
   }
-  if(options.interactive) group.insertBefore(svg('circle',{cx:a.x,cy:a.y,r:11,fill:'transparent','pointer-events':'all'}),group.firstChild);
+  if(options.interactive) {
+    const hit=a.displayLabel?
+      svg('rect',{x:a.x-label.half-3,y:a.y-10,width:2*label.half+6,height:20,fill:'transparent','pointer-events':'all'}):
+      svg('circle',{cx:a.x,cy:a.y,r:11,fill:'transparent','pointer-events':'all'});
+    group.insertBefore(hit,group.firstChild);
+  }
   return group;
 }
 function drawBond(b,g,options) {
@@ -8693,6 +8727,16 @@ function drawItem(i,options) {
       'text-anchor':'middle','dominant-baseline':'central',fill:ink,stroke:options.paper,'stroke-width':3,'paint-order':'stroke'},text));
   } else if(i.type==='shape') {
     group.append(drawGraphic(i,ink,options));
+  } else if(i.type==='text') {
+    const {size,lines,spacing,width,height}=textItemLayout(i);
+    if(options.interactive) group.append(svg('rect',{x:i.x,y:i.y-size*.65,width,height,fill:'transparent','pointer-events':'all'}));
+    lines.forEach((line,index)=>{
+      if(!line) return;
+      group.append(svg('text',{x:i.x,y:i.y+index*spacing,'text-anchor':'start','dominant-baseline':'central',
+        'font-size':size,'font-weight':i.bold?700:500,'font-family':i.font??'Arial',
+        'font-style':i.italic?'italic':'normal','text-decoration':i.underline?'underline':'none',
+        'xml:space':'preserve',fill:ink},line));
+    });
   } else {
     if(i.type==='node') {
       const w=Math.max(52,i.text.length*8.6+24);
@@ -9029,7 +9073,7 @@ function drawingParts(doc,options) {
       point:([a,b])=>[rounded((a-x)*k*100),rounded((b-y)*k*100)]
     };
   }
-  const paintKeys=['fill','stroke','stroke-width','stroke-dasharray','fill-opacity','font-size','font-weight','font-family','text-anchor','dominant-baseline'];
+  const paintKeys=['fill','stroke','stroke-width','stroke-dasharray','fill-opacity','font-size','font-weight','font-family','font-style','text-decoration','text-anchor','dominant-baseline'];
   function traverse(node,parent={}) {
     const kind=node.localName??node.tag,style={...parent};
     for(const key of paintKeys) {
@@ -9050,7 +9094,9 @@ function drawingParts(doc,options) {
       const ts=register('paragraph',{
         'style:paragraph-properties':{'fo:text-align':anchor==='middle'?'center':anchor==='end'?'end':'start','fo:margin':'0mm'},
         'style:text-properties':{'fo:color':style.fill??'#172620','fo:font-size':pt(font*k*72/25.4),
-          'fo:font-family':(style['font-family']??'Arial').split(',')[0],'fo:font-weight':Number(style['font-weight'])>=600?'bold':'normal'}
+          'fo:font-family':(style['font-family']??'Arial').split(',')[0],'fo:font-weight':Number(style['font-weight'])>=600?'bold':'normal',
+          ...(style['font-style']==='italic'?{'fo:font-style':'italic'}:{}),
+          ...(style['text-decoration']==='underline'?{'style:text-underline-style':'solid'}:{})}
       });
       const gs=register('graphic',{'style:graphic-properties':{'draw:stroke':'none','draw:fill':'none',
         'draw:auto-grow-width':'false','draw:auto-grow-height':'true','fo:padding':'0mm'}});
@@ -10497,7 +10543,7 @@ const {calculateOxidation} = modules.oxidation;
 const {generateResonance} = modules.resonance;
 const {infraredBands} = modules.infrared;
 const {generateStereoisomers} = modules.stereoisomers;
-const {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,itemBounds,mapItemGeometry,moveItem,graphicsFonts,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} = modules.model;
+const {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} = modules.model;
 const {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} = modules.formats;
 const {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} = modules.render;
 const {aspirin,templates} = modules.templates;
@@ -10553,8 +10599,8 @@ let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
 let workMode='structure',continuousAtom=null,mountEditor=null,mountMode=false,mountDomain='physics',chemistryView='structure';
 const activeMountIds=new Map();
-const drawTools=new Set(['text','node','shape','nodes']);
-const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus']);
+const drawTools=new Set(['node','shape','nodes']);
+const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus','text']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
 let oxygenWithCharge=false;
 let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',fragmentFold=false,mappingStart=null;
@@ -10566,7 +10612,7 @@ const toolDefs=[
   ['select','select','Sélectionner','V'],['lasso','select','Sélection au lasso libre',''],['pan','hand','Déplacer le plan','H'],null,
   ['atom','bond','Dessin normal · poser et prolonger','A'],['continuous','continuous','Dessin continu · relier à chaque clic',''],['bond','double','Tracer une liaison','B'],['chain','chain','Tracer une chaîne carbonée','G'],
   ['stereo','stereo','Liaison stéréochimique','W'],['ring','ring','Insérer un cycle','R'],['fragment','fragment','Insérer un groupement','U'],['pairs','pairs','Doublets et radicaux','L'],['charge','charge','Charge formelle','Q'],null,
-  ['arrow','arrow','Tracer une flèche de réaction ou de mécanisme','F'],['text','text','Ajouter une étiquette','T'],
+  ['arrow','arrow','Tracer une flèche de réaction ou de mécanisme','F'],['text','text','Ajouter ou modifier du texte','T'],
   ['node','node','Ajouter un nœud biologique','P'],['shape','shape','Tracer un objet graphique','D'],['plus','plus','Ajouter un signe +',''],null,
   ['measure','measure','Mesurer le dessin 2D','M'],['map','map','Associer deux atomes','J'],
   ['erase','erase','Gommer','E']
@@ -10585,7 +10631,8 @@ const instructions={
   stereo:'Glisser du sommet étroit vers l’extrémité large · Cliquer sur une liaison pour la modifier',
   ring:'Cliquer à vide ou sur un atome · Cliquer sur une liaison pour fusionner un cycle',
   shape:'Glisser pour tracer la forme choisie',nodes:'Sélectionne un objet, puis déplace ses nœuds ou ses poignées',
-  arrow:'Glisser de l’origine à la pointe de la flèche',text:'Cliquer pour placer une étiquette',
+  arrow:'Glisser de l’origine à la pointe de la flèche',text:'Clique pour placer du texte ou sur un texte existant pour le modifier',
+  atomLabel:'Clique sur un atome pour modifier son symbole affiché',
   node:'Cliquer pour placer un métabolite ou une étape',plus:'Cliquer pour placer un séparateur',
   erase:'Cliquer sur un objet pour le supprimer',template:'Cliquer pour insérer le modèle sélectionné'
 };
@@ -10692,6 +10739,9 @@ function setTool(next) {
   $('drawRail').hidden=!drawMode;
   $('objectTools').hidden=!drawMode;
   $('atomPalette').hidden=drawMode;
+  $('structureTextTools').hidden=drawMode;
+  $('structureText').setAttribute('aria-pressed',String(tool==='text'));
+  $('structureAtomLabel').setAttribute('aria-pressed',String(tool==='atomLabel'));
   $('periodicButton').hidden=drawMode;
   $('referenceTools').hidden=drawMode;
   for(const button of $('drawRail').querySelectorAll('button')) {
@@ -11124,7 +11174,51 @@ function editArrow(target) {
   form.elements.top.value=target.text??'';
   form.elements.below.value=target.textBelow??'';
 }
+function editAtomLabel(a) {
+  if(a.abbreviation) {setStatus('Déplie le groupe pour modifier le symbole de cet atome.');return;}
+  modal('Symbole affiché de l’atome',`<label>Texte à afficher<input name="label" maxlength="${atomLabelLimit}" placeholder="${a.el}"></label>
+    <p class="muted">L’élément chimique reste ${a.el}. Efface le texte pour rétablir son affichage habituel.</p>`,data=>{
+    const label=String(data.get('label')??'').trim();
+    if(label.length>atomLabelLimit||/[\x00-\x1f]/.test(label)) throw Error('Saisis un texte court sur une seule ligne.');
+    if(label===(a.displayLabel??'')) return;
+    commit(()=>{if(label) a.displayLabel=label;else delete a.displayLabel;});
+  },'Appliquer');
+  const input=$('dialogBody').querySelector('input');
+  if(input) {input.value=a.displayLabel??'';input.select();}
+}
+function editFreeText(target,p) {
+  modal(target?'Modifier le texte':'Ajouter du texte',`<label>Texte<textarea name="text" rows="5" maxlength="2400" required></textarea></label>
+    <div class="text-editor-style">
+      <label>Police<select name="font">${graphicsFonts.map(font=>`<option value="${font}">${font==='monospace'?'Chasse fixe':font}</option>`).join('')}</select></label>
+      <label>Taille<input name="size" type="number" min="8" max="60" step="any" value="15" required></label>
+    </div>
+    <div class="text-editor-style">
+      <label class="toggle"><input name="bold" type="checkbox"> Gras</label>
+      <label class="toggle"><input name="italic" type="checkbox"> Italique</label>
+      <label class="toggle"><input name="underline" type="checkbox"> Souligné</label>
+    </div>`,data=>{
+    const text=String(data.get('text')??'').trim(),textSize=Number(data.get('size'));
+    const font=data.get('font');
+    if(!text||text.length>2400) throw Error('Saisis un texte de 1 à 2 400 caractères.');
+    if(!Number.isFinite(textSize)||textSize<8||textSize>60||!graphicsFonts.includes(font)) throw Error('Vérifie la police et la taille (8 à 60).');
+    const changes={text,textSize,font,bold:data.has('bold'),italic:data.has('italic'),underline:data.has('underline')};
+    commit(()=>{
+      if(target) Object.assign(target,changes);
+      else {
+        const annotation=item('text',p.x,p.y,changes);
+        doc.items.push(annotation);selection=new Set([annotation.id]);
+      }
+    });
+  },target?'Appliquer':'Insérer');
+  const body=$('dialogBody'),text=body.querySelector('textarea'),controls=$('dialogForm').elements;
+  if(text) {text.value=target?.text??'';text.focus();}
+  if(controls&&target) {
+    controls.font.value=target.font??'Arial';controls.size.value=target.textSize??15;
+    for(const style of ['bold','italic','underline']) controls[style].checked=!!target[style];
+  }
+}
 function editLabels(target,type,p) {
+  if(type==='text') {editFreeText(target,p);return;}
   modal(type==='node'?'Nœud biologique':'Étiquette','<label>Texte<input name="text" maxlength="240" required></label>',data=>{
     const text=data.get('text').trim();
     if(!text) throw Error('Saisis un texte.');
@@ -11141,6 +11235,9 @@ function renderSelection() {
   panel.innerHTML='<h3>Objet sélectionné</h3>';
   if(a) {
     panel.insertAdjacentHTML('beforeend',`<label>Élément<button type="button" id="selectedEl"></button></label><label>Charge formelle<input id="selectedCharge" type="number" step="1" min="-15" max="15"></label><label>Isotope (nombre de masse)<input id="selectedIsotope" type="number" min="1" max="999" placeholder="Naturel"></label><label>Hydrogènes associés<input id="selectedH" type="number" min="0" max="9" placeholder="Automatique"></label><label>Doublets non liants<input id="selectedPairs" type="number" min="0" max="6" placeholder="Automatique"></label><div class="small-actions"><button type="button" id="resetPairs">Rétablir le calcul des doublets</button></div><label>Électrons célibataires<input id="selectedRadical" type="number" min="0" max="2"></label><label>Numéro de correspondance<input id="selectedMap" type="number" min="1" max="999" placeholder="Aucun"></label>`);
+    const labelButton=document.createElement('button');
+    labelButton.type='button';labelButton.textContent=a.displayLabel?'Symbole affiché · '+a.displayLabel:'Modifier le symbole affiché';
+    labelButton.onclick=()=>editAtomLabel(a);panel.append(labelButton);
     $('selectedEl').textContent=`${a.el} · ${periodicBySymbol[a.el].name}`; $('selectedCharge').value=a.charge; $('selectedIsotope').value=a.isotope??''; $('selectedH').value=a.h??'';
     $('selectedPairs').value=a.lonePairs??'';
     $('selectedPairs').placeholder='Auto · '+automaticLonePairs(a,graph(doc).adj.get(a.id));
@@ -11305,6 +11402,7 @@ function changeElectrons(a,action) {
   }
 }
 function replaceElement(a,symbol,isotope=null) {
+  if(a.el!==symbol) delete a.displayLabel;
   Object.assign(a,{el:symbol,h:null,isotope,lonePairs:null,pairAngles:null,aromatic:false});
 }
 function changeCharge(a,action,coupleOxygen=false) {
@@ -11775,7 +11873,15 @@ stage.addEventListener('pointerup',e=>{
       }
     });
   }
-  if((d.mode==='text'||d.mode==='node')&&!d.moved) editLabels(null,d.mode,p);
+  if(d.mode==='text'&&!d.moved) {
+    const target=d.hit?.kind==='item'?itemByHit(d.hit):null;
+    editFreeText(target?.type==='text'?target:null,p);
+  }
+  if(d.mode==='node'&&!d.moved) editLabels(null,'node',p);
+  if(d.mode==='atomLabel'&&!d.moved) {
+    if(d.hit?.kind==='atom') editAtomLabel(itemByHit(d.hit));
+    else setStatus('Choisis un atome de la structure.');
+  }
   if(d.mode==='plus'&&!d.moved) commit(()=>{doc.items.push(item('plus',p.x,p.y));});
   schedule();
 });
@@ -14466,6 +14572,8 @@ $('drawMode').onclick=()=>setWorkMode('draw');
 for(const button of $('bondOrders').querySelectorAll('button')) {
   button.onclick=()=>chooseBondOrder(Number(button.getAttribute('data-bond-order')));
 }
+$('structureText').onclick=()=>setTool('text');
+$('structureAtomLabel').onclick=()=>setTool('atomLabel');
 installDrawMode();applyPreferences();setTool('atom');switchTab('analysis');renderCards();renderPageTabs();installStudioMenus();renderReferences();renderColorPalette();
 let oldBounds={w:stage.clientWidth,h:stage.clientHeight};
 fit(1.08);

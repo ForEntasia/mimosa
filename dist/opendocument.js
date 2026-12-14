@@ -128,7 +128,7 @@ function drawingParts(doc,options) {
       point:([a,b])=>[rounded((a-x)*k*100),rounded((b-y)*k*100)]
     };
   }
-  const paintKeys=['fill','stroke','stroke-width','stroke-dasharray','fill-opacity','font-size','font-weight','font-family','text-anchor','dominant-baseline'];
+  const paintKeys=['fill','stroke','stroke-width','stroke-dasharray','fill-opacity','font-size','font-weight','font-family','font-style','text-decoration','text-anchor','dominant-baseline'];
   function traverse(node,parent={}) {
     const kind=node.localName??node.tag,style={...parent};
     for(const key of paintKeys) {
@@ -149,7 +149,9 @@ function drawingParts(doc,options) {
       const ts=register('paragraph',{
         'style:paragraph-properties':{'fo:text-align':anchor==='middle'?'center':anchor==='end'?'end':'start','fo:margin':'0mm'},
         'style:text-properties':{'fo:color':style.fill??'#172620','fo:font-size':pt(font*k*72/25.4),
-          'fo:font-family':(style['font-family']??'Arial').split(',')[0],'fo:font-weight':Number(style['font-weight'])>=600?'bold':'normal'}
+          'fo:font-family':(style['font-family']??'Arial').split(',')[0],'fo:font-weight':Number(style['font-weight'])>=600?'bold':'normal',
+          ...(style['font-style']==='italic'?{'fo:font-style':'italic'}:{}),
+          ...(style['text-decoration']==='underline'?{'style:text-underline-style':'solid'}:{})}
       });
       const gs=register('graphic',{'style:graphic-properties':{'draw:stroke':'none','draw:fill':'none',
         'draw:auto-grow-width':'false','draw:auto-grow-height':'true','fo:padding':'0mm'}});

@@ -1,6 +1,6 @@
 import {renderMountItem} from './mountview.js';
 import {plateRows} from './chromatography.js';
-import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView} from './model.js';
+import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout} from './model.js';
 import {electronPositions} from './geometry.js';
 import {anchoredGraph,anchoredItem} from './anchors.js';
 import {stereoDescriptors} from './stereo.js';
@@ -23,9 +23,11 @@ const show=(a,adj)=>a.el!=='C'||a.charge||a.isotope||a.h>0||a.radical||a.lonePai
 function labelInfo(a,g,options) {
   const folded=options.folded?.get(a.id);
   if(folded) return {visible:true,core:folded,hydrogen:'',side:0,half:Math.max(6,folded.length*4.3)};
-  const adj=g.adj.get(a.id),h=valence(a,adj).h;
-  const visible=options.representation==='semi'||show(a,adj), core=(a.isotope?sup(a.isotope):'')+a.el;
+  const adj=g.adj.get(a.id);
   const neighbors=adj.map(({other})=>g.atoms.get(other));
+  if(a.displayLabel) return {visible:true,core:a.displayLabel,hydrogen:'',neighbors,side:0,half:atomLabelHalf(a.displayLabel)};
+  const h=valence(a,adj).h;
+  const visible=options.representation==='semi'||show(a,adj), core=(a.isotope?sup(a.isotope):'')+a.el;
   const hydrogen=visible&&a.el!=='H'&&h?'H'+(h===1?'':sub(h)):'';
   const balance=neighbors.reduce((sum,z)=>sum+Math.sign(z.x-a.x),0);
   return {visible,core,hydrogen,neighbors,side:hydrogen?(balance>0?-1:1):0,half:visible?Math.max(6,core.length*4.3):0};
@@ -77,7 +79,12 @@ function drawAtom(a,g,options) {
     if(options.interactive) mark.append(svg('circle',{cx:x,cy:y,r:6,fill:'transparent','pointer-events':'all'}));
     group.append(mark);
   }
-  if(options.interactive) group.insertBefore(svg('circle',{cx:a.x,cy:a.y,r:11,fill:'transparent','pointer-events':'all'}),group.firstChild);
+  if(options.interactive) {
+    const hit=a.displayLabel?
+      svg('rect',{x:a.x-label.half-3,y:a.y-10,width:2*label.half+6,height:20,fill:'transparent','pointer-events':'all'}):
+      svg('circle',{cx:a.x,cy:a.y,r:11,fill:'transparent','pointer-events':'all'});
+    group.insertBefore(hit,group.firstChild);
+  }
   return group;
 }
 function drawBond(b,g,options) {
@@ -228,6 +235,16 @@ export function drawItem(i,options) {
       'text-anchor':'middle','dominant-baseline':'central',fill:ink,stroke:options.paper,'stroke-width':3,'paint-order':'stroke'},text));
   } else if(i.type==='shape') {
     group.append(drawGraphic(i,ink,options));
+  } else if(i.type==='text') {
+    const {size,lines,spacing,width,height}=textItemLayout(i);
+    if(options.interactive) group.append(svg('rect',{x:i.x,y:i.y-size*.65,width,height,fill:'transparent','pointer-events':'all'}));
+    lines.forEach((line,index)=>{
+      if(!line) return;
+      group.append(svg('text',{x:i.x,y:i.y+index*spacing,'text-anchor':'start','dominant-baseline':'central',
+        'font-size':size,'font-weight':i.bold?700:500,'font-family':i.font??'Arial',
+        'font-style':i.italic?'italic':'normal','text-decoration':i.underline?'underline':'none',
+        'xml:space':'preserve',fill:ink},line));
+    });
   } else {
     if(i.type==='node') {
       const w=Math.max(52,i.text.length*8.6+24);

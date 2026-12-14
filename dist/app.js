@@ -17,7 +17,7 @@ import {calculateOxidation} from './oxidation.js';
 import {generateResonance} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
-import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,itemBounds,mapItemGeometry,moveItem,graphicsFonts,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
+import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
@@ -73,8 +73,8 @@ let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
 let workMode='structure',continuousAtom=null,mountEditor=null,mountMode=false,mountDomain='physics',chemistryView='structure';
 const activeMountIds=new Map();
-const drawTools=new Set(['text','node','shape','nodes']);
-const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus']);
+const drawTools=new Set(['node','shape','nodes']);
+const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus','text']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
 let oxygenWithCharge=false;
 let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',fragmentFold=false,mappingStart=null;
@@ -86,7 +86,7 @@ const toolDefs=[
   ['select','select','Sélectionner','V'],['lasso','select','Sélection au lasso libre',''],['pan','hand','Déplacer le plan','H'],null,
   ['atom','bond','Dessin normal · poser et prolonger','A'],['continuous','continuous','Dessin continu · relier à chaque clic',''],['bond','double','Tracer une liaison','B'],['chain','chain','Tracer une chaîne carbonée','G'],
   ['stereo','stereo','Liaison stéréochimique','W'],['ring','ring','Insérer un cycle','R'],['fragment','fragment','Insérer un groupement','U'],['pairs','pairs','Doublets et radicaux','L'],['charge','charge','Charge formelle','Q'],null,
-  ['arrow','arrow','Tracer une flèche de réaction ou de mécanisme','F'],['text','text','Ajouter une étiquette','T'],
+  ['arrow','arrow','Tracer une flèche de réaction ou de mécanisme','F'],['text','text','Ajouter ou modifier du texte','T'],
   ['node','node','Ajouter un nœud biologique','P'],['shape','shape','Tracer un objet graphique','D'],['plus','plus','Ajouter un signe +',''],null,
   ['measure','measure','Mesurer le dessin 2D','M'],['map','map','Associer deux atomes','J'],
   ['erase','erase','Gommer','E']
@@ -105,7 +105,8 @@ const instructions={
   stereo:'Glisser du sommet étroit vers l’extrémité large · Cliquer sur une liaison pour la modifier',
   ring:'Cliquer à vide ou sur un atome · Cliquer sur une liaison pour fusionner un cycle',
   shape:'Glisser pour tracer la forme choisie',nodes:'Sélectionne un objet, puis déplace ses nœuds ou ses poignées',
-  arrow:'Glisser de l’origine à la pointe de la flèche',text:'Cliquer pour placer une étiquette',
+  arrow:'Glisser de l’origine à la pointe de la flèche',text:'Clique pour placer du texte ou sur un texte existant pour le modifier',
+  atomLabel:'Clique sur un atome pour modifier son symbole affiché',
   node:'Cliquer pour placer un métabolite ou une étape',plus:'Cliquer pour placer un séparateur',
   erase:'Cliquer sur un objet pour le supprimer',template:'Cliquer pour insérer le modèle sélectionné'
 };
@@ -212,6 +213,9 @@ function setTool(next) {
   $('drawRail').hidden=!drawMode;
   $('objectTools').hidden=!drawMode;
   $('atomPalette').hidden=drawMode;
+  $('structureTextTools').hidden=drawMode;
+  $('structureText').setAttribute('aria-pressed',String(tool==='text'));
+  $('structureAtomLabel').setAttribute('aria-pressed',String(tool==='atomLabel'));
   $('periodicButton').hidden=drawMode;
   $('referenceTools').hidden=drawMode;
   for(const button of $('drawRail').querySelectorAll('button')) {
@@ -644,7 +648,51 @@ function editArrow(target) {
   form.elements.top.value=target.text??'';
   form.elements.below.value=target.textBelow??'';
 }
+function editAtomLabel(a) {
+  if(a.abbreviation) {setStatus('Déplie le groupe pour modifier le symbole de cet atome.');return;}
+  modal('Symbole affiché de l’atome',`<label>Texte à afficher<input name="label" maxlength="${atomLabelLimit}" placeholder="${a.el}"></label>
+    <p class="muted">L’élément chimique reste ${a.el}. Efface le texte pour rétablir son affichage habituel.</p>`,data=>{
+    const label=String(data.get('label')??'').trim();
+    if(label.length>atomLabelLimit||/[\x00-\x1f]/.test(label)) throw Error('Saisis un texte court sur une seule ligne.');
+    if(label===(a.displayLabel??'')) return;
+    commit(()=>{if(label) a.displayLabel=label;else delete a.displayLabel;});
+  },'Appliquer');
+  const input=$('dialogBody').querySelector('input');
+  if(input) {input.value=a.displayLabel??'';input.select();}
+}
+function editFreeText(target,p) {
+  modal(target?'Modifier le texte':'Ajouter du texte',`<label>Texte<textarea name="text" rows="5" maxlength="2400" required></textarea></label>
+    <div class="text-editor-style">
+      <label>Police<select name="font">${graphicsFonts.map(font=>`<option value="${font}">${font==='monospace'?'Chasse fixe':font}</option>`).join('')}</select></label>
+      <label>Taille<input name="size" type="number" min="8" max="60" step="any" value="15" required></label>
+    </div>
+    <div class="text-editor-style">
+      <label class="toggle"><input name="bold" type="checkbox"> Gras</label>
+      <label class="toggle"><input name="italic" type="checkbox"> Italique</label>
+      <label class="toggle"><input name="underline" type="checkbox"> Souligné</label>
+    </div>`,data=>{
+    const text=String(data.get('text')??'').trim(),textSize=Number(data.get('size'));
+    const font=data.get('font');
+    if(!text||text.length>2400) throw Error('Saisis un texte de 1 à 2 400 caractères.');
+    if(!Number.isFinite(textSize)||textSize<8||textSize>60||!graphicsFonts.includes(font)) throw Error('Vérifie la police et la taille (8 à 60).');
+    const changes={text,textSize,font,bold:data.has('bold'),italic:data.has('italic'),underline:data.has('underline')};
+    commit(()=>{
+      if(target) Object.assign(target,changes);
+      else {
+        const annotation=item('text',p.x,p.y,changes);
+        doc.items.push(annotation);selection=new Set([annotation.id]);
+      }
+    });
+  },target?'Appliquer':'Insérer');
+  const body=$('dialogBody'),text=body.querySelector('textarea'),controls=$('dialogForm').elements;
+  if(text) {text.value=target?.text??'';text.focus();}
+  if(controls&&target) {
+    controls.font.value=target.font??'Arial';controls.size.value=target.textSize??15;
+    for(const style of ['bold','italic','underline']) controls[style].checked=!!target[style];
+  }
+}
 function editLabels(target,type,p) {
+  if(type==='text') {editFreeText(target,p);return;}
   modal(type==='node'?'Nœud biologique':'Étiquette','<label>Texte<input name="text" maxlength="240" required></label>',data=>{
     const text=data.get('text').trim();
     if(!text) throw Error('Saisis un texte.');
@@ -661,6 +709,9 @@ function renderSelection() {
   panel.innerHTML='<h3>Objet sélectionné</h3>';
   if(a) {
     panel.insertAdjacentHTML('beforeend',`<label>Élément<button type="button" id="selectedEl"></button></label><label>Charge formelle<input id="selectedCharge" type="number" step="1" min="-15" max="15"></label><label>Isotope (nombre de masse)<input id="selectedIsotope" type="number" min="1" max="999" placeholder="Naturel"></label><label>Hydrogènes associés<input id="selectedH" type="number" min="0" max="9" placeholder="Automatique"></label><label>Doublets non liants<input id="selectedPairs" type="number" min="0" max="6" placeholder="Automatique"></label><div class="small-actions"><button type="button" id="resetPairs">Rétablir le calcul des doublets</button></div><label>Électrons célibataires<input id="selectedRadical" type="number" min="0" max="2"></label><label>Numéro de correspondance<input id="selectedMap" type="number" min="1" max="999" placeholder="Aucun"></label>`);
+    const labelButton=document.createElement('button');
+    labelButton.type='button';labelButton.textContent=a.displayLabel?'Symbole affiché · '+a.displayLabel:'Modifier le symbole affiché';
+    labelButton.onclick=()=>editAtomLabel(a);panel.append(labelButton);
     $('selectedEl').textContent=`${a.el} · ${periodicBySymbol[a.el].name}`; $('selectedCharge').value=a.charge; $('selectedIsotope').value=a.isotope??''; $('selectedH').value=a.h??'';
     $('selectedPairs').value=a.lonePairs??'';
     $('selectedPairs').placeholder='Auto · '+automaticLonePairs(a,graph(doc).adj.get(a.id));
@@ -825,6 +876,7 @@ function changeElectrons(a,action) {
   }
 }
 function replaceElement(a,symbol,isotope=null) {
+  if(a.el!==symbol) delete a.displayLabel;
   Object.assign(a,{el:symbol,h:null,isotope,lonePairs:null,pairAngles:null,aromatic:false});
 }
 function changeCharge(a,action,coupleOxygen=false) {
@@ -1295,7 +1347,15 @@ stage.addEventListener('pointerup',e=>{
       }
     });
   }
-  if((d.mode==='text'||d.mode==='node')&&!d.moved) editLabels(null,d.mode,p);
+  if(d.mode==='text'&&!d.moved) {
+    const target=d.hit?.kind==='item'?itemByHit(d.hit):null;
+    editFreeText(target?.type==='text'?target:null,p);
+  }
+  if(d.mode==='node'&&!d.moved) editLabels(null,'node',p);
+  if(d.mode==='atomLabel'&&!d.moved) {
+    if(d.hit?.kind==='atom') editAtomLabel(itemByHit(d.hit));
+    else setStatus('Choisis un atome de la structure.');
+  }
   if(d.mode==='plus'&&!d.moved) commit(()=>{doc.items.push(item('plus',p.x,p.y));});
   schedule();
 });
@@ -3986,6 +4046,8 @@ $('drawMode').onclick=()=>setWorkMode('draw');
 for(const button of $('bondOrders').querySelectorAll('button')) {
   button.onclick=()=>chooseBondOrder(Number(button.getAttribute('data-bond-order')));
 }
+$('structureText').onclick=()=>setTool('text');
+$('structureAtomLabel').onclick=()=>setTool('atomLabel');
 installDrawMode();applyPreferences();setTool('atom');switchTab('analysis');renderCards();renderPageTabs();installStudioMenus();renderReferences();renderColorPalette();
 let oldBounds={w:stage.clientWidth,h:stage.clientHeight};
 fit(1.08);
