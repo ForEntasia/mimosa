@@ -260,3 +260,30 @@ with ZipFile(sys.argv[1]) as z:
     }
   } finally {if(!process.env.ORBITAL_OPTICAL_EXPORTS) rmSync(directory,{recursive:true,force:true});}
 });
+
+test('mechanical drawings export native curves, scientific text and live Orbital connections',async()=>{
+  const output=process.env.ORBITAL_MECHANICAL_EXPORTS;
+  let count=0;
+  const find=name=>instantiateMount(explainedMountTemplates('physics').find(t=>t.name.startsWith(name)),()=>String(++count));
+  const rope=find('Atwood ·'),spring=find('Ressort et amortisseur en parallèle');
+  rope.links[0].mechanical.label='T_{A/B} · x^{2}';
+  const mount={subject:'mechanics',nodes:[...rope.nodes,...spring.nodes.map(n=>({...n,x:n.x+370}))],links:[...rope.links,...spring.links]};
+  const svg=new XMLSerializer().serializeToString(mountSvgExport(mount));
+  assert.match(svg,/Carultch/);
+  assert.match(svg,/>A\/B<\/text>/);
+  assert.match(svg,/x²<\/text>/);
+  assert.doesNotMatch(svg,/NaN|undefined|<pattern|data-mount-|data-mechanical-curve/);
+  if(output) writeFileSync(join(output,'mecanique-19.13.svg'),svg);
+  const doc=validateDoc({version:1,title:'Mécanique – Atwood et oscillateur',atoms:[],bonds:[],
+    items:[item('shape',0,0,{x2:760,y2:340,style:'physics',mount})]});
+  for(const format of ['odg','odt']) {
+    const bytes=Buffer.from(await exportOpenDocument(doc,format).arrayBuffer());
+    assert.match(bytes.toString('utf8'),/<draw:polyline/);
+    assert.match(bytes.toString('utf8'),/<draw:path/);
+    assert.match(bytes.toString('utf8'),/>A\/B<\/text:p>/);
+    assert.doesNotMatch(bytes.toString('utf8'),/mountGridOverlay|data-mechanical-curve/);
+    const restored=await importOpenDocument(bytes);
+    assert.deepEqual(restored.items[0].mount,mount);
+    if(output) writeFileSync(join(output,'mecanique-19.13.'+format),bytes);
+  }
+});

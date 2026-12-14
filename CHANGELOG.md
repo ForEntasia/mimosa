@@ -2,6 +2,47 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v35
+
+Ancienne version **Orbital Studio 19.13**. Évolution depuis **mimosa v34**.
+
+Liaisons mécaniques, ressorts, amortisseurs, poulies, pendules et modèles de départ.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Dans l’atelier de montages, choisis **Physique → Mécanique**. Avec **Relier**, clique sur deux ancres, ou clique dans le vide pour placer une extrémité libre. Choisis ensuite le tracé et sa légende. Un double-clic sur une liaison permet de modifier son style et ses paramètres. Une flèche courbe sélectionnée a une poignée centrale.
+Le menu des modèles comprend notamment un bloc sur pente, une machine d’Atwood à fil tangent, un oscillateur à ressort et amortisseur et un pendule à angle réglable. Les quatre utilisent des objets et des liaisons éditables. **Grille mécanique…** règle l’accrochage et le type de grille. Maintiens **Alt** pour placer librement et **Maj** pendant une rotation pour l’accrocher au pas angulaire.
+Le suivi détaillé des 66 sections figure dans `docs/Bilan-Mecanique-19.13.md`.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `data/mechanics/Atwood.svg`
+- `dist/mechanics.js`
+- `docs/Bilan-Mecanique-19.13.md`
+- `test/mechanics.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `data/SOURCES.md`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `package.json`
+- `scripts/offline.py`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v34 et v35](https://github.com/ForEntasia/mimosa/compare/v34...v35)
+
+</details>
+
 ## mimosa v34
 
 Ancienne version **Orbital Studio 19.12**. Évolution depuis **mimosa v33**.

@@ -1,3 +1,4 @@
+import {mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
 import {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} from './optics.js';
 import {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
 export const mountGrid=12;
@@ -101,6 +102,10 @@ add('transformer',1,'Transformateur',[[-36,-12,'electric'],[-36,12,'electric'],[
   [line(-36,-12,-9,-12,-4,-8,-9,-4,-4,0,-9,4,-4,8,-9,12,-36,12),line(36,-12,9,-12,4,-8,9,-4,4,0,9,4,4,8,9,12,36,12),line(-1,-18,-1,18),line(1,-18,1,18)],'T');
 const mechanical=(key,name,glyph,label='')=>add(key,2,name,axial('support'),glyph,label);
 mechanical('block','Solide / masse',[box(-22,-17,44,34),line(-36,0,-22,0),line(22,0,36,0)],'m');
+mountSymbols.get('block').ports.push([0,0,'support'],[0,-17,'support'],[0,17,'support'],
+  [-22,-17,'support'],[22,-17,'support'],[-22,17,'support'],[22,17,'support']);
+add('mechanicalPoint',2,'Point matériel',[[0,0,'support']],[ellipse(0,0,3)],'M');
+add('mechanicalEnd',2,'Extrémité libre',[[0,0,'support']],[]);
 mechanical('spring','Ressort',[line(-36,0,-24,0,-19,-10,-12,10,-5,-10,2,10,9,-10,16,10,23,0,36,0)],'k');
 mechanical('damper','Amortisseur',[line(-36,0,-7,0),line(-7,-12,-7,12),line(-13,-12,14,-12,14,12,-13,12),line(14,0,36,0)],'α');
 mechanical('rod','Tige rigide',[line(-36,-3,36,-3),line(-36,3,36,3)]);
@@ -113,8 +118,10 @@ add('weight',2,'Poids',[[0,-36,'support']],[line(0,-36,0,22,-5,13),line(0,22,5,1
 add('pivot',2,'Pivot / palier',vertical(),[line(0,-36,0,-7),ellipse(0,0,7),polygon(0,7,-13,25,13,25),line(-16,25,16,25),line(0,25,0,36)]);
 add('pulley',2,'Poulie',[[-24,36,'support'],[24,36,'support'],[0,-36,'support']],
   [ellipse(0,0,22),ellipse(0,0,4),line(0,-36,0,-22),line(-24,0,-24,36),line(24,0,24,36)]);
-add('pendulum',2,'Pendule simple',[[0,-36,'support']],[line(-15,-24,15,-24),line(0,-36,0,-24,17,14),ellipse(20,20,8)]);
-add('incline',2,'Plan incliné',[[0,24,'support']],[polygon(-30,20,30,20,30,-21),line(-15,20,-7,26),line(0,20,8,26),line(15,20,23,26)]);
+add('pendulum',2,'Pendule simple',[[0,-36,'support'],[0,-24,'support'],[20,20,'support']],[line(-15,-24,15,-24),line(0,-36,0,-24,17,14),ellipse(20,20,8)]);
+const slopeNormal=Math.atan2(-60,-41)*180/Math.PI;
+add('incline',2,'Plan incliné',[[0,24,'support'],[0,-.5,'support',slopeNormal],
+  [-15,9.75,'support',slopeNormal],[15,-10.75,'support',slopeNormal]],[polygon(-30,20,30,20,30,-21),line(-15,20,-7,26),line(0,20,8,26),line(15,20,23,26)]);
 add('gear',2,'Engrenage',axial('support'),[ellipse(0,0,19),ellipse(0,0,6),...Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return line(19*Math.cos(a),19*Math.sin(a),24*Math.cos(a),24*Math.sin(a));})]);
 const optical=(key,name,glyph,label='',ports=axial('optical'))=>add(key,3,name,ports,glyph,label);
 const lensPorts=[...axial('optical'),[0,0,'optical'],[0,-28,'optical'],[0,28,'optical'],[-48,0,'optical'],[48,0,'optical']];
@@ -300,6 +307,7 @@ export function validateMount(data) {
       typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
     assert(n.optics==null||typeof n.optics==='object'&&!Array.isArray(n.optics)&&Object.entries(n.optics).every(([field,value])=>
       opticalProperties[n.key]?.includes(field)&&validOptical(field,value)));
+    assert(n.pendulumAngle==null||n.key==='pendulum'&&Number.isFinite(n.pendulumAngle)&&Math.abs(n.pendulumAngle)<=180);
     const study=n.study===undefined?null:normalizeStudy(n.study);
     assert(study===null||n.key==='opticStudy');
     const vector=n.vector===undefined?null:cleanOpticVector(n.vector);
@@ -312,7 +320,7 @@ export function validateMount(data) {
       Number.isFinite(paint.scale)&&paint.scale>=.25&&paint.scale<=4&&Number.isFinite(paint.weight)&&paint.weight>=.4&&paint.weight<=5);
     assert(n.scale==null||Number.isFinite(n.scale)&&n.scale>=.25&&n.scale<=4);
     const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
-      ...(n.angle?{angle:n.angle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
+      ...(n.angle?{angle:n.angle}:{}),...(n.pendulumAngle!=null?{pendulumAngle:n.pendulumAngle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
       ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text})=>({x,y,side,text}))}:{}),...(n.portType?{portType:n.portType}:{})};
@@ -324,6 +332,7 @@ export function validateMount(data) {
     return {id:ref.id,port:ref.port};
   };
   const occupied=new Set();
+  const nodeRefs=new Map(known);
   const links=data.links.map(l=>{
     assert(l&&goodId(l.id)&&!known.has(l.id));known.set(l.id,null);
     const a=point(l.a),b=point(l.b),key=edgeKey(a,b),p=mountPort(known.get(a.id),a.port),q=mountPort(known.get(b.id),b.port);
@@ -333,6 +342,18 @@ export function validateMount(data) {
         !occupied.has(portKey(a))&&!occupied.has(portKey(b)));
       occupied.add(portKey(a));occupied.add(portKey(b));
     }
+    const mechanical=l.mechanical;
+    if(mechanical!=null) {
+      assert(!l.rigid&&domain==='physics'&&p.kind==='support'&&Object.hasOwn(mechanicalStyles,mechanical.style));
+      assert(mechanical.label==null||field(mechanical.label));
+      assert(mechanical.coils==null||Number.isInteger(mechanical.coils)&&mechanical.coils>=2&&mechanical.coils<=30);
+      assert(mechanical.amplitude==null||Number.isFinite(mechanical.amplitude)&&mechanical.amplitude>=1&&mechanical.amplitude<=50);
+      assert(mechanical.curve==null||Number.isFinite(mechanical.curve)&&Math.abs(mechanical.curve)<=2);
+      assert(mechanical.pulley==null||mechanical.style==='rope'&&nodeRefs.get(mechanical.pulley)?.key==='pulley'&&
+        mechanical.pulley!==a.id&&mechanical.pulley!==b.id);
+      assert(mechanical.clockwise==null||typeof mechanical.clockwise==='boolean');
+      assert(mechanical.follow==null||['fixed','local'].includes(mechanical.follow)&&['force','vector'].includes(mechanical.style)&&nodeRefs.get(b.id).key==='mechanicalEnd');
+    }
     const bends=l.bends;
     assert(bends===undefined||!l.rigid&&p.kind==='electric'&&
       Array.isArray(bends)&&bends.length<=48&&bends.every(v=>Array.isArray(v)&&v.length===2&&v.every(bounded)));
@@ -340,7 +361,9 @@ export function validateMount(data) {
     assert(l.opticStyle==null||p.kind==='optical'&&Object.hasOwn(opticConnectionStyles,l.opticStyle));
     assert(l.simulated==null||p.kind==='optical'&&l.simulated===true);
     edges.add(key);
-    return {id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
+    return {id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
+      ...(mechanical?{mechanical:Object.fromEntries(['style','label','coils','amplitude','curve','pulley','clockwise','follow']
+        .filter(key=>mechanical[key]!=null).map(key=>[key,mechanical[key]]))}:{})};
   });
   return {...blankMount(domain),nodes,links,...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
     ...(data.subject?{subject:data.subject}:{})};
@@ -365,8 +388,18 @@ export function mountOrientation(degrees) {
 }
 const orthogonalDirection=({dx,dy})=>Math.abs(dx)<1e-10&&Math.abs(dy)<1e-10?[0,0]:
   Math.abs(dx)+1e-10>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];
+function pendulumBob(node) {
+  if(node.pendulumAngle==null) return [20,20];
+  const theta=node.pendulumAngle*Math.PI/180,radius=Math.hypot(20,44);
+  return [radius*Math.sin(theta),-24+radius*Math.cos(theta)];
+}
+export function pendulumGlyph(node) {
+  const [x,y]=pendulumBob(node);
+  return [line(-15,-24,15,-24),line(0,-36,0,-24,x,y),ellipse(x,y,8)];
+}
 export function mountPort(n,index) {
   let [x,y,nominal,direction]=mountSymbols.get(n.key).ports[index];
+  if(n.key==='pendulum'&&index===2) [x,y]=pendulumBob(n);
   if(focalLenses.includes(n.key)&&index>=5) {
     const focal=n.optics?.focal;
     if(typeof focal==='number') x=(index===5?-1:1)*focal;
@@ -375,7 +408,9 @@ export function mountPort(n,index) {
   const kind=n.portType??nominal;
   const [a,b]=rotateCoordinates(x,y,mountAngle(n));
   const horizontal=direction==='horizontal'||(direction!=='vertical'&&Math.abs(x)>=Math.abs(y));
-  const [dx,dy]=rotateCoordinates(horizontal?Math.sign(x):0,horizontal?0:Math.sign(y),mountAngle(n));
+  const explicit=typeof direction==='number';
+  const [dx,dy]=explicit?rotateCoordinates(1,0,mountAngle(n)+direction):
+    rotateCoordinates(horizontal?Math.sign(x):0,horizontal?0:Math.sign(y),mountAngle(n));
   return {x:n.x+a,y:n.y+b,dx,dy,kind,id:n.id,port:index};
 }
 const portKey=ref=>ref.id+':'+ref.port;
@@ -403,7 +438,7 @@ export function moveMountNode(data,id,changes) {
   const next={...old,...changes};
   if(!next.angle) delete next.angle;
   const group=rigidMembers(data,id),delta=mountAngle(next)-mountAngle(old),ratio=mountSize(next)/mountSize(old);
-  return {...data,nodes:data.nodes.map(n=>{
+  const updated=data.nodes.map(n=>{
     if(n===old) return next;
     if(!group.has(n.id)) return n;
     const [x,y]=rotateCoordinates(n.x-old.x,n.y-old.y,delta);
@@ -411,7 +446,17 @@ export function moveMountNode(data,id,changes) {
     if(ratio!==1) moved.scale=Math.max(.25,Math.min(4,(n.scale??1)*ratio));
     if(!moved.angle) delete moved.angle;
     return moved;
-  })};
+  });
+  const before=new Map(data.nodes.map(n=>[n.id,n])),after=new Map(updated.map(n=>[n.id,n]));
+  for(const link of data.links) {
+    if(!link.mechanical?.follow||!group.has(link.a.id)||group.has(link.b.id)) continue;
+    const source=before.get(link.a.id),target=after.get(link.a.id),end=before.get(link.b.id);
+    const a=mountPort(source,link.a.port),b=mountPort(target,link.a.port);
+    const angle=link.mechanical.follow==='local'?mountAngle(target)-mountAngle(source):0;
+    const [dx,dy]=rotateCoordinates(end.x-a.x,end.y-a.y,angle);
+    after.set(end.id,{...end,x:b.x+dx,y:b.y+dy});
+  }
+  return {...data,nodes:[...after.values()]};
 }
 export function connectMount(data,a,b,id,{rigid=null}={}) {
   const first=data.nodes.find(n=>n.id===a.id),next=data.nodes.find(n=>n.id===b.id);
@@ -438,13 +483,13 @@ export function connectMount(data,a,b,id,{rigid=null}={}) {
   const link={id,a:{id:a.id,port:a.port},b:{id:b.id,port:b.port},...(attach?{rigid:true}:{})};
   return {...positioned,links:[...positioned.links.filter(l=>l!==existing),link]};
 }
-export function chooseMountConnection(data,from,to) {
+export function chooseMountConnection(data,from,to,{flexibleSupport=false}={}) {
   const first=data.nodes.find(n=>n.id===from.id),second=data.nodes.find(n=>n.id===to.id);
   if(!first||!second||first===second) throw Error('Choisis deux objets distincts.');
   const candidates=(node,ref)=>mountSymbols.get(node.key).ports.flatMap((_,i)=>ref.port==null||ref.port===i?[mountPort(node,i)]:[]);
   let best=null,score=Infinity;
   for(const a of candidates(first,from)) for(const b of candidates(second,to)) {
-    if(a.kind!==b.kind||(rigidKind(a.kind)&&(portIsOccupied(data,a)||portIsOccupied(data,b)))) continue;
+    if(a.kind!==b.kind||(rigidKind(a.kind)&&!(a.kind==='support'&&flexibleSupport)&&(portIsOccupied(data,a)||portIsOccupied(data,b)))) continue;
     if(data.links.some(link=>edgeKey(link.a,link.b)===edgeKey(a,b))) continue;
     const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
     const penalty=distance?(Math.max(0,-(a.dx*dx+a.dy*dy))+Math.max(0,b.dx*dx+b.dy*dy))/distance*18:0;
@@ -532,7 +577,7 @@ export function mountExtent(n) {
   }
   for(const stroke of n.vector??[]) for(const [x,y] of stroke) {w=Math.max(w,Math.abs(x));h=Math.max(h,Math.abs(y));}
   if(n.key==='rayObject'&&typeof n.optics?.height==='number') h=Math.abs(n.optics.height);
-  for(const shape of glyph) {
+  for(const shape of (n.pendulumAngle!=null?pendulumGlyph(n):glyph)) {
     if(shape.points) for(let i=0;i<shape.points.length;i+=2) {
       w=Math.max(w,Math.abs(shape.points[i]));h=Math.max(h,Math.abs(shape.points[i+1]));
     }
@@ -622,7 +667,13 @@ export function mountBounds(data) {
     for(const line of construction?.lines??[]) for(const [a,b] of line.points) {include(a-12,b-12);include(a+12,b+12);}
   }
   for(const l of data.links) {
-    for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}
+    for(const [a,b] of (l.mechanical?mountMechanicalPaths(l,known).flat():mountLinkPath(l,data,known))) {include(a-8,b-8);include(a+8,b+8);}
+    if(l.mechanical?.label||l.mechanical?.style==='dimension') {
+      const path=mountMechanicalPaths(l,known)[0],a=path[0],b=path.at(-1);
+      const mid=l.mechanical.style==='arc'?path[Math.floor(path.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      const width=(l.mechanical.label?.length??12)*3.5+5;
+      include(mid[0]-width,mid[1]-26);include(mid[0]+width,mid[1]+3);
+    }
     if(l.simulated) for(const segment of traceMountLink(l,data,known).segments) {
       const [a,b]=segment.to;include(a-8,b-8);include(a+8,b+8);
     }
@@ -634,9 +685,17 @@ export function traceMountLink(link,data,known=new Map(data.nodes.map(n=>[n.id,n
   const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
   return traceOpticalRay({start:[a.x,a.y],end:[b.x,b.y],nodes:data.nodes.filter(node=>node.id!==link.a.id)});
 }
+export function mountMechanicalPaths(link,known) {
+  const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
+  const {style,pulley,clockwise}=link.mechanical,start=[a.x,a.y],end=[b.x,b.y];
+  const wheel=known.get(pulley);
+  if(style==='rope'&&wheel) return [pulleyStroke(start,end,[wheel.x,wheel.y],22*mountSize(wheel),!!clockwise)];
+  return mechanicalStroke(start,end,style,link.mechanical);
+}
 export function mountLinkPath(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
   const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
   if(link.rigid) return [[a.x,a.y]];
+  if(link.mechanical) return mountMechanicalPaths(link,known)[0];
   return link.bends?orthogonalWire(a,b,link.bends):routeMount(a,b,data.nodes.filter(n=>![a.id,b.id].includes(n.id)));
 }
 export function orthogonalWire(a,b,bends=[]) {
@@ -787,12 +846,16 @@ export function instantiateMount(template,makeId,domain='physics') {
       Object.fromEntries(Object.entries(node.study.diffractionRefs).map(([role,index])=>[role,nodes[index].id]))};
   }
   let drawing={...blankMount(domain),nodes};
-  for(const [n,port,m,target,attach,bends,simulate] of template.links) {
+  for(const [n,port,m,target,attach,bends,simulate,mechanical] of template.links) {
     const a={id:nodes[n].id,port},b={id:nodes[m].id,port:target};
     const kind=mountPort(nodes[n],port).kind;
     const next=connectMount(drawing,a,b,makeId(),{rigid:attach??(domain==='chemistry'&&kind==='joint')});
     if(bends&&next!==drawing) next.links.at(-1).bends=bends;
     if(simulate&&next!==drawing) Object.assign(next.links.at(-1),{ray:true,simulated:true});
+    if(mechanical&&next!==drawing) {
+      const {pulley,...style}=mechanical;
+      next.links.at(-1).mechanical={...style,...(pulley==null?{}:{pulley:nodes[pulley].id})};
+    }
     drawing=next;
   }
   return validateMount(drawing);

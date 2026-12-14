@@ -1299,3 +1299,40 @@ test('parallel beam tool places a band of editable simulated rays',()=>{
     assert.match(id('dialogBody').innerHTML,/Somme|Fin du tracé/);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('mechanics creates an anchored spring and edits a curved arrow with the middle handle',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-mechanics-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();id('mountMechanics').click();
+    const scene=id('mountScene');
+    function pointer(type,target,x,y) {
+      canvas['onpointer'+type]({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
+    }
+    for(const x of [180,380]) {
+      id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='block').click();
+      pointer('down',canvas,x,250);
+    }
+    id('mountConnect').click();
+    const model=()=>ui.save().items[0].mount;
+    const target=(node,port)=>scene.querySelectorAll('[data-mount-port]').find(e=>
+      e.getAttribute('data-mount-node')===node.id&&e.getAttribute('data-mount-port')===String(port));
+    const [a,b]=model().nodes;
+    pointer('down',target(a,1),216,250);pointer('down',target(b,0),344,250);
+    assert.equal(id('dialogTitle').textContent,'Liaison mécanique');
+    ui.submit({style:'spring',label:'L_{0}',coils:'6',amp:'8'});
+    assert.deepEqual(model().links.map(l=>l.mechanical),[{style:'spring',label:'L_{0}',coils:6,amplitude:8}]);
+    id('mountMechanicalConnection').click();
+    ui.submit({style:'arc',label:'F_{A/B}',curve:'.3',reverse:'on'});
+    assert.equal(model().links[0].a.id,b.id);
+    assert.ok(scene.querySelectorAll('text').some(node=>node.textContent==='A/B'));
+    const control=scene.querySelector('[data-mechanical-curve]');
+    assert.ok(control);
+    const x=Number(control.getAttribute('cx')),y=Number(control.getAttribute('cy'));
+    pointer('down',control,x,y);pointer('move',canvas,x,y-25);pointer('up',canvas,x,y-25);
+    assert.ok(Math.abs(model().links[0].mechanical.curve-.3)>.02);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

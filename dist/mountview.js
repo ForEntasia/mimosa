@@ -1,9 +1,10 @@
+import {atwoodPulley} from './mechanics.js';
 import {catalogOptic,catalogProvenance,opticSources,opticVectors} from './opticassets.js';
 import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from './optics.js';
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {schematicArt} from './mountart.js';
-import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {mountSymbols,mountPort,mountKinds,mountNotation,pendulumGlyph,mountMechanicalPaths,mountBounds,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -23,6 +24,24 @@ const styles={
     screen:'#e7f2f8',warm:'#fff0c9',amberglass:'#edd3a4',paper:'#ffffff',highlight:'#ffffff'}
 };
 
+function mechanicalLabel(target,text,x,y,st,color,anchor='middle',heavy=false) {
+  const size=12,weight=heavy?600:400;
+  if(!/[_^]/.test(text)) {
+    target.append(vector('text',{x,y,fill:color,'text-anchor':anchor,'font-family':'Arial, sans-serif',
+      'font-size':size*st,'font-weight':weight,'dominant-baseline':'central'},text));
+    return;
+  }
+  const runs=mountNotation(text).map(run=>({...run,size:run.script?9:size,
+    width:Array.from(run.text).length*(run.script?5:7)*st}));
+  const width=runs.reduce((total,run)=>total+run.width,0);
+  let left=x-(anchor==='middle'?width/2:anchor==='end'?width:0);
+  for(const run of runs) {
+    target.append(vector('text',{x:left,y:y-run.script*4*st,fill:color,'font-family':'Arial, sans-serif',
+      'font-size':run.size*st,'font-weight':weight,'dominant-baseline':'central','xml:space':'preserve'},run.text));
+    left+=run.width;
+  }
+}
+
 export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false}={}) {
   const size=mountSize(node),spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   if(node.note) g.append(vector('title',{},node.note));
@@ -39,7 +58,15 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     const [a,b]=rotateCoordinates(x*size,y*size,mountAngle(node));
     return p(node.x+a,node.y+b);
   };
-  let declared=schematicArt(node.key,spec);
+  let declared=node.key==='pendulum'&&node.pendulumAngle!=null?pendulumGlyph(node):schematicArt(node.key,spec);
+  if(node.key==='block'&&node.shortBlock) declared=declared.filter((_,index)=>index!==2&&index!==3);
+  if(node.key==='pulley'&&node.routedRope) {
+    declared=[
+      {type:'line',points:[0,-36,0,-26]},
+      ...atwoodPulley.map((commands,i)=>({commands,color:'outline',fill:['panel','paper','outline'][i]}))
+    ];
+    g.append(vector('desc',{},'Carultch · Atwood.svg · Domaine public · https://commons.wikimedia.org/wiki/File:Atwood.svg · roue, axe et étrier normalisés.'));
+  }
   if(opticVectors[node.key]||node.vector) {
     const strokes=node.vector??opticVectors[node.key];
     declared=[...(node.key==='beam'?[{type:'polygon',points:[-20,-20,20,-20,20,20,-20,20]}]:[]),
@@ -103,7 +130,9 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
   const caption=mountLabelText(node);
   if(label&&caption) {
     const position=labelPosition??mountLabelPosition(node),[x,y]=p(position.x,position.y);
-    g.append(vector('text',{x,y,fill:mono?ink:theme.label,'font-family':'Arial, sans-serif','font-size':12*st,'font-weight':600,
+    if(spec.domain==='physics'&&spec.family===2)
+      mechanicalLabel(g,caption,x,y,st,mono?ink:theme.label,position.anchor,true);
+    else g.append(vector('text',{x,y,fill:mono?ink:theme.label,'font-family':'Arial, sans-serif','font-size':12*st,'font-weight':600,
       'text-anchor':position.anchor,'dominant-baseline':'central'},caption));
   }
   return g;
@@ -245,6 +274,36 @@ function drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono) {
   }
 }
 
+function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,controls,controlScale}) {
+  const {style,label}=link.mechanical,color=selected?'#076dd0':ink;
+  const paths=mountMechanicalPaths(link,known).map(path=>path.map(point=>p(...point)));
+  const main=paths[0],start=main[0],end=main.at(-1);
+  const draw=(coordinates,stroke,width,attrs={})=>root.append(vector('polyline',{
+    points:coordinates.map(point=>point.join(',')).join(' '),fill:'none',stroke,'stroke-width':width*st,
+    'stroke-linecap':'round','stroke-linejoin':'round',...attrs
+  }));
+  function tip(point,towards) {
+    const theta=Math.atan2(point[1]-towards[1],point[0]-towards[0]);
+    const size=Math.min(9*st,Math.hypot(end[0]-start[0],end[1]-start[1])*.3);
+    if(size<1) return;
+    const side=sign=>[point[0]-size*Math.cos(theta+sign*.44),point[1]-size*Math.sin(theta+sign*.44)];
+    draw([side(-1),point,side(1)],color,1.55);
+  }
+  for(const path of paths) {
+    draw(path,color,selected?2.45:1.55);
+    if(interactive) draw(path,'transparent',12,{'pointer-events':'stroke','data-mount-link':link.id});
+  }
+  if(['vector','force','arc','dimension'].includes(style)) tip(end,main.at(-2));
+  if(style==='dimension') tip(start,main[1]);
+  const middle=style==='arc'?main[Math.floor(main.length/2)]:[(start[0]+end[0])/2,(start[1]+end[1])/2];
+  if(interactive&&selected&&style==='arc'&&Math.hypot(end[0]-start[0],end[1]-start[1])>1) {
+    controls.append(vector('circle',{cx:middle[0],cy:middle[1],r:5*controlScale,fill:'#fff',stroke:color,
+      'stroke-width':1.5*controlScale,'data-mechanical-curve':link.id,style:'cursor:grab'}));
+  }
+  const text=label||(style==='dimension'?Math.hypot(end[0]-start[0],end[1]-start[1]).toFixed(1)+' u.':'');
+  if(text) mechanicalLabel(root,text,middle[0],middle[1]-12*st,st,color);
+}
+
 export function paintMount(data,map={}) {
   const {p=(x,y)=>[x,y],st=1,ink='#26384d',mono=false,interactive=false,selected=null,from=null,rotationPoint=null}=map;
   const root=vector('g'),ports=vector('g'),controls=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
@@ -257,6 +316,10 @@ export function paintMount(data,map={}) {
   }));
   const joined=new Set(data.nodes.filter(n=>n.key==='junction').map(n=>n.x+','+n.y));
   for(const {link,start,path} of traces) {
+    if(link.mechanical) {
+      drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected:selected===link.id,controls,controlScale:map.controlScale??1});
+      continue;
+    }
     const clr=mono?ink:mountColors[start.kind];
     if(link.simulated) {
       const result=traceMountLink(link,data,known);
@@ -346,9 +409,14 @@ export function paintMount(data,map={}) {
       root.append(vector('text',{x:x+6*st,y:y+12*st,fill:ink,'font-size':11*st},'A′B′ · '+construction.nature.toLowerCase()));
     }
   }
-  const labels=mountLabels(data);
+  const labels=mountLabels(data),routed=new Set(data.links.map(link=>link.mechanical?.pulley));
+  const mechanicalBodies=new Set(data.links.filter(l=>l.mechanical).flatMap(l=>[l.a.id,l.b.id]));
+  const sideLeads=new Set(data.links.flatMap(l=>[l.a,l.b]).filter(ref=>ref.port<2).map(ref=>ref.id));
   for(const n of data.nodes) {
     let displayed=n;
+    if(routed.has(n.id)) displayed={...n,routedRope:true};
+    else if(n.key==='block'&&mechanicalBodies.has(n.id)&&!sideLeads.has(n.id)&&!map.mechanicalPorts)
+      displayed={...n,shortBlock:true};
     if(n.study?.refs||n.study?.diffractionRefs) {
       try {displayed={...n,study:resolveOpticalStudy(n.study,data.nodes)};}
       catch(e) {displayed={...n,studyError:e.message};}
@@ -362,6 +430,7 @@ export function paintMount(data,map={}) {
       if(n.key!=='opticStudy') g.prepend(hit);
       else if(n.id===selected) g.querySelector('rect')?.setAttribute('stroke','#076dd0');
       for(const [i] of mountSymbols.get(n.key).ports.entries()) {
+        if(n.key==='block'&&i>=2&&!map.mechanicalPorts) continue;
         if(i>=2&&['converge','diverge','objective','thickConverge','thickDiverge','planoConvex','planoConcave','meniscusPlus','meniscusMinus','cylinderLens','customLens'].includes(n.key)&&selected!==n.id&&!map.opticPorts) continue;
         if(i>=5&&mountSymbols.get(n.key).family===3&&n.optics?.focal==null) continue;
         const a=mountPort(n,i),[cx,cy]=p(a.x,a.y),active=from?.id===n.id&&from.port===i;
@@ -370,7 +439,9 @@ export function paintMount(data,map={}) {
         const port=vector('circle',{cx,cy,r:(active?5.7:joined?3.7:4.7)*st,opacity:compatible?1:.27,
           fill:active||joined?mountColors[a.kind]:'#fff',stroke:mountColors[a.kind],'stroke-width':1.4*st,
           'data-mount-port':i,'data-mount-node':n.id});
-        const name=mountSymbols.get(n.key).ports.length===7?['Entrée','Sortie','Centre O','Sommet haut','Sommet bas','Foyer objet F','Foyer image F′'][i]:null;
+        const name=n.key==='block'?['Gauche','Droite','Centre G','Milieu supérieur','Milieu inférieur',
+          'Sommet haut gauche','Sommet haut droit','Sommet bas gauche','Sommet bas droit'][i]:
+          mountSymbols.get(n.key).ports.length===7?['Entrée','Sortie','Centre O','Sommet haut','Sommet bas','Foyer objet F','Foyer image F′'][i]:null;
         port.append(vector('title',{},name??'Borne '+mountKinds[a.kind].toLowerCase()));
         ports.append(port);
       }

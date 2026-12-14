@@ -273,7 +273,30 @@ const passive=[
     'Une charge de résistance finie réduit la tension à certains réglages et modifie la loi de variation.')
 ];
 
+const join=(a,from,b,to,style,settings={})=>[a,from,b,to,false,null,false,{style,...settings}];
 const experiments=[
+  montage('Atwood · fil tangent éditable','Mécanique',
+    [['pulley',300,132,0,'O'],['block',278,312,0,'m_{1}'],['block',322,260,0,'m_{2}']],
+    [join(1,3,2,3,'rope',{pulley:0,clockwise:true})],
+    'Schéma qualitatif pour isoler chaque masse.','Deux segments tangents et un arc suivent la poulie.',
+    'Déplace la poulie ou une masse pour adapter la géométrie.'),
+  montage('Bloc sur pente · poids et normale','Mécanique',
+    [['incline',300,280,0,'α',{scale:2}],['block',300,230,0,'m'],['mechanicalEnd',300-17*41/Math.hypot(41,60),336,0,''],
+      ['mechanicalEnd',300-72*41/Math.hypot(41,60),279-72*60/Math.hypot(41,60),0,'']],
+    [[0,1,1,4,true],join(1,2,2,0,'force',{label:'P',follow:'fixed'}),join(1,2,3,0,'force',{label:'N',follow:'local'})],
+    'Bilan de forces illustratif sur un support incliné.','Le poids reste vertical et la normale suit la pente.',
+    'Tourne le support pour vérifier que les deux directions restent distinctes.'),
+  montage('Ressort et amortisseur en parallèle','Mécanique',
+    [['fulcrum',170,220,0,'Bâti'],['block',440,220,0,'m']],
+    [join(0,2,1,5,'spring',{label:'k',coils:8}),join(0,3,1,7,'damper',{label:'c'})],
+    'Deux connexions extensibles illustrent un oscillateur amorti.','Les valeurs de k et c restent des annotations.',
+    'Déplace le bloc pour étirer les deux symboles.'),
+  montage('Pendule simple · angle réglable','Mécanique',
+    [['pendulum',280,220,0,'ℓ',{pendulumAngle:32,scale:2}],['mechanicalEnd',280+2*Math.hypot(20,44)*Math.sin(32*Math.PI/180),345,0,'']],
+    [join(0,2,1,0,'force',{follow:'fixed',label:'P'})],
+    'La masse se déplace sur un cercle centré au point de suspension.','La longueur du pendule reste constante.',
+    'Sélectionne le pendule et modifie son angle.'),
+
   montage('Oscillateur mécanique vertical','Mécanique',
     [['fulcrum',300,96,0,'Appui'],['spring',300,240,1,'k'],['block',300,384,1,'m'],['weight',396,384,0,'P']],
     [[0,3,1,0,true],[1,1,2,0,true]],
@@ -638,6 +661,7 @@ const symbolGroups={
     ['Études et graphiques','opticStudy'],['Bibliothèque personnelle','opticImported']
   ],
   mechanics:[
+    ['Points matériels','mechanicalPoint'],
     ['Corps et supports','fulcrum block bench incline projectile'],
     ['Liaisons et transmissions','spring damper rod rope lever pivot pulley pendulum gear'],
     ['Vecteurs et repères','axis force velocity weight']

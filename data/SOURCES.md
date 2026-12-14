@@ -49,3 +49,9 @@ python3 scripts/offline.py Orbital-Studio-16.html
 ## Tracé des rayons — 19.12
 
 - OpenStax, *University Physics Volume 3*, 2.2 *Spherical Mirrors*. Référence pour la construction autour de la normale locale à la surface et la limite paraxiale. https://openstax.org/books/university-physics-volume-3/pages/2-2-spherical-mirrors
+
+## Dessin mécanique — 19.13
+
+- **Atwood.svg**, Carultch, Wikimedia Commons, domaine public (PD-self). Les courbes de la roue, de l’axe et de l’étrier ont été extraites du fichier conservé sous `mechanics/Atwood.svg`. Les coordonnées sont recentrées sur l’axe, le rayon est normalisé à 22 unités et les couleurs suivent le thème Orbital. La corde, les forces et les textes d’origine sont remplacés par des éléments éditables. La référence figure dans la description des SVG exportés. L’auteur autorise tout usage, sous réserve de la loi applicable. https://commons.wikimedia.org/wiki/File:Atwood.svg
+- **TikZPhysics**, Vaibhav Blayer, LPPL 1.3c. Son manuel, notamment les chapitres « Blocks, springs, and pulleys », « Mechanics primitives » et les entrées « pendulum » et « damper », a servi de référence graphique et géométrique. Les tracés paramétriques JavaScript reprennent les conventions illustrées. L’application n’embarque aucun code TeX. https://ctan.org/pkg/tikzphysics
+- **Physketch**, Azamat Gimaev, LPPL 1.3c. Référence secondaire pour les symboles de ressort, d’amortisseur et les cotations. Les tracés sont calculés dans le moteur SVG partagé. https://ctan.org/pkg/physketch

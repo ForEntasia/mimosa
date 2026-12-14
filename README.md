@@ -1,14 +1,14 @@
-# mimosa v34
+# mimosa v35
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v34.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v35.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v34.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v35.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -147,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v34.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v35.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
@@ -267,3 +267,11 @@ Le fichier `docs/Bilan-Optique-19.12.md` détaille les fonctions vérifiées et 
 Dans **Physique → Optique**, utilise **Faisceau parallèle**, puis clique sur le départ et sur la direction. Choisis 2 à 15 rayons et la largeur du faisceau. L’option de propagation utilise les éléments optiques déjà en place. Chaque rayon reste sélectionnable et modifiable séparément. Clique sur l’un d’eux puis sur **Tracé…** pour lire les distances, les indices et les interactions rencontrées.
 
 Pour un miroir concave ou convexe, renseigne le rayon de courbure et, si nécessaire, le diamètre. Sur un dioptre sphérique, un rayon positif place le centre de courbure vers l’aval de l’axe local et un rayon négatif vers l’amont. Renseigne aussi les indices n₁ et n₂. La simulation trace alors la surface calculée. Les modèles du miroir concave, du miroir convexe et du dioptre air–verre illustrent ces réglages.
+
+## Physique → Mécanique — 19.13
+
+Dans l’atelier de montages, choisis **Physique → Mécanique**. Avec **Relier**, clique sur deux ancres, ou clique dans le vide pour placer une extrémité libre. Choisis ensuite le tracé et sa légende. Un double-clic sur une liaison permet de modifier son style et ses paramètres. Une flèche courbe sélectionnée a une poignée centrale.
+
+Le menu des modèles comprend notamment un bloc sur pente, une machine d’Atwood à fil tangent, un oscillateur à ressort et amortisseur et un pendule à angle réglable. Les quatre utilisent des objets et des liaisons éditables. **Grille mécanique…** règle l’accrochage et le type de grille. Maintiens **Alt** pour placer librement et **Maj** pendant une rotation pour l’accrocher au pas angulaire.
+
+Le suivi détaillé des 66 sections figure dans `docs/Bilan-Mecanique-19.13.md`.
