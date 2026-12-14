@@ -25,3 +25,11 @@
 - Risques de conflit, dépendances et responsable attendu
 - Prochaine action précise, fichier et test à lancer
 - Procédure de retour arrière et état de la revue
+
+## Point de reprise vérifiable
+
+- Identifiant du lot, lien vers la fiche et critères restant ouverts
+- SHA du dernier commit de code testé, branche distante, PR, issue et dernier résultat reproduit
+- Changements intervenus après ce test et éléments locaux non publiés éventuels
+- État de la réservation, transfert explicite ou attente de revue
+- Première commande à exécuter et résultat attendu
