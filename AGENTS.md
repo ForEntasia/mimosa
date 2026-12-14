@@ -1,5 +1,7 @@
 # Participer à Mimosa
 
+[Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
 Lire [la passation](HANDOFF.md), [le contexte](CONTEXT.md), [l’architecture](ARCHITECTURE.md), [la feuille de route](ROADMAP.md) puis les [rapports](reports/). La v44 est suspendue jusqu’à reprise explicite. Ce dépôt public ne donne aucun droit d’écriture supplémentaire.
 
 ## Prendre une tâche

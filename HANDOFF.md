@@ -1,5 +1,7 @@
 # Passation · 14 décembre 2026
 
+[Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
 **Dernière base vérifiée : mimosa v43. Développement v44 arrêté sur demande.** Aucun changement d’interface v44 intégré. Les v41 à v43 ont été développées localement puis regroupées pour ce transfert. Le journal en distingue les évolutions.
 
 1. Lire [AGENTS.md](AGENTS.md), [CONTEXT.md](CONTEXT.md) et [ARCHITECTURE.md](ARCHITECTURE.md).

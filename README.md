@@ -10,6 +10,8 @@ Ouvre `mimosa-v43.html` dans ton navigateur pour lancer cette version hors ligne
 
 ## Développement partagé
 
+[Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
 **Référence fonctionnelle · v43. Refonte v44 en pause.** Commencer par [la passation](HANDOFF.md) et [les règles de collaboration](AGENTS.md).
 
 - [Feuille de route v44 à v100](ROADMAP.md) · [Tâches structurées](TASKS.json) · [État courant](STATUS.json)
