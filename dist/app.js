@@ -1,12 +1,12 @@
 import {inspectorPanel} from './inspectorpanel.js';
 import {bindCanvasMenus,contextIds} from './contextmenu.js';
-import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
+import {selectionArea,bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
 import {blankMount,mountBounds} from './mounts.js';
 import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
 import {migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
-import {polygonContains,selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
+import {selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
 import {huckel} from './huckel.js';
 import {checkDrawing,cleanDrawing} from './inspection.js';
 import {equationText,moleculeReport} from './reporting.js';
@@ -111,9 +111,9 @@ const toolDefs=[
   ['erase','erase','Gommer','E']
 ];
 const instructions={
-  contour:'Clique pour placer les sommets · Entrée termine · Maj ajoute à la sélection',
-  box:'Glisse pour tracer un rectangle · Maj ajoute à la sélection',
-  lasso:'Glisse pour entourer les objets · Maj ajoute à la sélection',
+  contour:'Clique pour placer les sommets · Entrée termine · Maj ajoute ou retire',
+  box:'Glisse pour tracer un rectangle · Maj ajoute ou retire',
+  lasso:'Glisse pour entourer les objets · Maj ajoute ou retire',
   select:'Cliquer pour sélectionner · Glisser la poignée d’une flèche pour régler sa courbure',pan:'Glisser pour déplacer le plan de travail',
   atom:'Clic sur C avec C actif pour prolonger la chaîne · Un autre élément remplace l’atome',bond:'Glisser pour tracer · Cliquer sur une liaison pour parcourir simple, double et triple',
   fragment:'Cliquer dans le vide ou sur un atome pour attacher le groupement',
@@ -1629,21 +1629,8 @@ stage.addEventListener('pointerup',e=>{
     applyContourSelection(polygon,d.shift);
   }
   if(d.mode==='box') {
-    const next=d.shift?new Set(selection):new Set();
-    if(d.moved) {
-      d.end=world(stagePoint(e));
-      const xmin=Math.min(d.start.x,d.end.x),xmax=Math.max(d.start.x,d.end.x),ymin=Math.min(d.start.y,d.end.y),ymax=Math.max(d.start.y,d.end.y);
-      const contains=(x,y)=>x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
-      for(const a of doc.atoms) if(contains(a.x,a.y)) next.add(a.id);
-      for(const b of doc.bonds) if(next.has(b.a)&&next.has(b.b)) next.add(b.id);
-      for(const i of doc.items) {
-        const b=itemBounds(i);
-        if(b.x<=xmax&&b.x+b.w>=xmin&&b.y<=ymax&&b.y+b.h>=ymin) next.add(i.id);
-      }
-      const groups=new Set(doc.items.filter(i=>next.has(i.id)&&i.group).map(i=>i.group));
-      for(const i of doc.items) if(groups.has(i.group)) next.add(i.id);
-    }
-    select(next);
+    const {x,y}=d.start,end=world(stagePoint(e));
+    applyContourSelection(d.moved?[d.start,{x:end.x,y},end,{x,y:end.y}]:[],d.shift);
   }
   if(d.mode==='erase'&&d.hit) { select(new Set([d.hit.id]));removeSelection(); }
   if(d.mode==='continuous'&&!d.moved) placeContinuous(d.hit,p,e.altKey);
@@ -3229,16 +3216,22 @@ function yieldDialog() {
   },'Calculer');
 }
 function applyContourSelection(polygon,add) {
-  const ids=add?new Set(selection):new Set();
-  if(polygon.length>=3) {
-    const contains=(x,y)=>polygonContains({x,y},polygon);
+  const area=selectionArea(polygon.map(p=>[p.x,p.y]),$('selectionRule').value);
+  const ids=add?new Set(selection):new Set(),hits=new Set();
+  if(area.valid) {
     const hidden=doc.atoms.some(a=>a.abbreviation)?abbreviationView(doc).hidden:null;
-    const enclosed=new Set(doc.atoms.filter(a=>!hidden?.has(a.id)&&contains(a.x,a.y)).map(a=>a.id));
-    for(const id of enclosed) ids.add(id);
-    for(const b of doc.bonds) if(enclosed.has(b.a)&&enclosed.has(b.b)) ids.add(b.id);
-    for(const i of doc.items) {const b=itemBounds(i);if(contains(b.x+b.w/2,b.y+b.h/2)) ids.add(i.id);}
-    const groups=new Set(doc.items.filter(i=>ids.has(i.id)&&i.group).map(i=>i.group));
-    for(const i of doc.items) if(i.group&&groups.has(i.group)) ids.add(i.id);
+    const atoms=new Map(doc.atoms.filter(a=>!hidden?.has(a.id)).map(a=>[a.id,[a.x,a.y]]));
+    for(const [id,p] of atoms) if(area.contains(p)) hits.add(id);
+    for(const b of doc.bonds) if(atoms.has(b.a)&&atoms.has(b.b)&&area.segment(atoms.get(b.a),atoms.get(b.b))) hits.add(b.id);
+    for(const i of doc.items) {
+      const b=itemBounds(i);
+      if(area.box(b.x,b.y,b.w,b.h)) hits.add(i.id);
+    }
+    const groups=new Set(doc.items.filter(i=>hits.has(i.id)&&i.group).map(i=>i.group));
+    for(const i of doc.items) if(i.group&&groups.has(i.group)) hits.add(i.id);
+  }
+  for(const id of hits) {
+    if(ids.has(id)) ids.delete(id);else ids.add(id);
   }
   select(ids);setStatus(`${selection.size} objet(s) sélectionné(s)`);
 }

@@ -1,4 +1,5 @@
-import {mountAngle,mountExtent,mountLayers,mountLayerState,mountLinkPath,mountMechanicalPaths,mountOrientation,mountPort,mountGuides,rigidMembers} from './mounts.js';
+import {selectionArea} from './canvascontrols.js';
+import {mountLabels,mountLabelText,mountLocal,mountAngle,mountExtent,mountLayers,mountLayerState,mountLinkPath,mountMechanicalPaths,mountOrientation,mountPort,mountGuides,rigidMembers} from './mounts.js';
 
 export function mountItems(data) {
   return [...data.nodes,...data.links,...(data.guides??[])];
@@ -32,24 +33,37 @@ export function connectedSelection(data,ids) {
     !['mechanicalEnd','opticalRayPoint','opticalAxisPoint'].includes(item.key)).map(item=>item.id);
 }
 
-export function selectionInArea(data,polygon) {
-  if(polygon.length<3) return [];
+export function selectionInArea(data,polygon,mode='touch') {
+  const area=selectionArea(polygon,mode);
+  if(!area.valid) return [];
   const layer=mountLayerState(data),usable=item=>!layer(item).locked&&!layer(item).hidden;
   const known=new Map(data.nodes.map(node=>[node.id,node]));
-  function inside([x,y]) {
-    let found=false;
-    for(let i=0,j=polygon.length-1;i<polygon.length;j=i++) {
-      const [a,b]=polygon[i],[c,d]=polygon[j];
-      if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a) found=!found;
+  const labels=mountLabels({...data,nodes:data.nodes.filter(n=>!layer(n).hidden)});
+  const nodes=data.nodes.filter(n=>{
+    if(!usable(n)||['mechanicalEnd','opticalRayPoint','opticalAxisPoint'].includes(n.key)) return false;
+    const [w,h]=mountExtent({...n,turn:0,angle:0});
+    const corners=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([u,v])=>{
+      const [x,y]=mountLocal(n,u,v);
+      return [n.x+x,n.y+y];
+    });
+    const parts=[area.path(corners,true)],label=labels.get(n.id);
+    if(label) {
+      const width=mountLabelText(n).length*7.6;
+      const left=label.x-(label.anchor==='middle'?width/2:label.anchor==='end'?width:0);
+      parts.push(area.box(left,label.y-8,width,16));
     }
-    return found;
-  }
-  const nodes=data.nodes.filter(n=>!['mechanicalEnd','opticalRayPoint','opticalAxisPoint'].includes(n.key)&&usable(n)&&inside([n.x,n.y]));
-  const links=data.links.filter(l=>!l.rigid&&usable(l)&&
-    (l.mechanical?mountMechanicalPaths(l,known).flat():mountLinkPath(l,data,known)).every(inside));
+    return area.matches(parts);
+  });
+  const links=data.links.filter(l=>{
+    if(l.rigid||!usable(l)||[l.a,l.b].some(ref=>layer(known.get(ref.id)).hidden)) return false;
+    const paths=l.mechanical?mountMechanicalPaths(l,known):[mountLinkPath(l,data,known)];
+    return area.matches(paths.map(points=>area.path(points)));
+  });
   const guides=mountGuides(data,known).filter(({guide,marker,paths,circles,labels})=>usable(guide)&&
-    [...(marker?[marker]:[]),...paths.flatMap(({a,b})=>[a,b]),...labels.map(({point})=>point),
-      ...circles.flatMap(({point:[x,y],radius:r})=>[[x-r,y],[x+r,y],[x,y-r],[x,y+r]])].every(inside)).map(v=>v.guide);
+    area.matches([...(marker?[area.contains(marker)]:[]),...paths.map(({a,b})=>area.segment(a,b)),
+      ...labels.map(({point})=>area.contains(point)),...circles.map(({point:[x,y],radius:r})=>
+        area.path(Array.from({length:32},(_,i)=>[x+r*Math.cos(i*Math.PI/16),y+r*Math.sin(i*Math.PI/16)]),true))]))
+    .map(v=>v.guide);
   return [...nodes,...links,...guides].map(item=>item.id);
 }
 

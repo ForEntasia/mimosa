@@ -1797,7 +1797,7 @@ export function initMountEditor(api) {
       else if(state.path.length>1) state.path.push([p.x,p.y]);
       const [x,y]=state.path[0];
       const moved=state.path.some(([a,b])=>Math.hypot(a-x,b-y)>=3*handleScale());
-      const ids=moved?selectionInArea(state.source,areaPolygon(state)):[];
+      const ids=moved?selectionInArea(state.source,areaPolygon(state),byId('selectionRule').value):[];
       const result=state.additive?selectedIds():new Set();
       for(const id of ids) {
         if(state.additive&&result.has(id)) result.delete(id);else result.add(id);
