@@ -1,8 +1,10 @@
 """python3 -B test/navigation48.py mimosa-v48.html [dossier-captures]"""
+import json
 import os
+from xml.etree import ElementTree as ET
 import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 measure = """async canvas=>{
   const root=canvas.id==='stage'?document.querySelector('#view'):canvas;
@@ -45,26 +47,131 @@ def check(page, engine, width):
         drift=page.locator(selector).evaluate(measure)
         print(engine,width,selector,round(drift,6),flush=True)
         assert drift<=1
+    def settle():
+        page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+    def drawing():
+        settle()
+        return page.locator('#view').get_attribute('transform')
+    def download(selector):
+        with page.expect_download() as result:
+            click(selector)
+        return result.value.path().read_bytes()
+    def save():
+        return json.loads(download('#save'))
+    def capture(name):
+        if len(sys.argv)>2:
+            folder=Path(sys.argv[2])
+            folder.mkdir(parents=True,exist_ok=True)
+            page.screenshot(path=folder/f'{engine}-{width}-{name}.png')
+
+    assert page.title()=='mimosa v48'
+    # Le validateur complète les champs optionnels au premier chargement.
+    legacy=page.context.browser.new_page(offline=True)
+    legacy.goto(Path(__file__).resolve().parents[1].joinpath('mimosa-v47.html').as_uri())
+    legacy.locator('#addPage').evaluate('b=>b.click()')
+    legacy.locator('#pageTabs button:first-child').evaluate('b=>b.click()')
+    legacy.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    legacy.reload()
+    with legacy.expect_download() as result:
+        legacy.locator('#save').evaluate('b=>b.click()')
+    data=result.value.path().read_bytes()
+    legacy.close()
+    def reopen(payload):
+        page.locator('#fileInput').set_input_files({
+            'name':'controle.orbproj','mimeType':'application/json','buffer':payload})
+        expect(page.locator('#statusText')).to_have_text('Projet importé')
+        assert save()==json.loads(payload)
+    reopen(data)
     run('#stage')
+    click('#plus')
+    original=drawing()
+    capture('structure')
+    click('#help')
+    dialog=page.locator('#dialog')
+    expect(dialog).to_be_visible()
+    dialog.hover()
+    page.mouse.wheel(0,320)
+    page.wait_for_function("document.querySelector('#dialog').scrollTop>0")
+    page.keyboard.press('Escape')
+    expect(dialog).to_be_hidden()
+    assert drawing()==original
+
     click('#chemMountMode')
     run('#mountStage')
+    canvas=page.locator('#mountStage')
     initial=camera()
+    canvas.press('f')
+    expect(page.locator('#statusText')).to_have_text('Sélectionne les objets à cadrer.')
+    assert camera()==initial
     click('#mountPlus')
     before=camera()
     assert initial!=before
-    click('#addPage')
+    click('#pageTabs button:nth-child(2)')
+    settle()
     assert camera()!=before
+    click('#structureMode')
+    click('#plus')
+    second=drawing()
+    click('#chemMountMode')
     click('#pageTabs button:first-child')
     assert camera()==before,(before,camera())
-    click('#mountMode')
+    click('#structureMode')
+    assert drawing()==original
+    click('#pageTabs button:nth-child(2)')
+    assert drawing()==second
+    click('#pageTabs button:first-child')
     click('#chemMountMode')
-    assert camera()==before
+    for button in page.locator('#mountScope button').all():
+        click('#mountMode')
+        button.evaluate('b=>b.click()')
+        assert button.get_attribute('aria-pressed')=='true'
+        click('#chemMountMode')
+        assert camera()==before
+
+    empty=save()
+    page.locator('#mountSearch').evaluate("""s=>{
+      s.value='beaker';
+      s.dispatchEvent(new Event('input'));
+      s.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+    }""")
+    expect(page.locator('#mountDelete')).to_be_enabled()
+    filled=save()
+    assert filled!=empty
+    svg=download('#mountExport')
+    assert ET.fromstring(svg).tag=='{http://www.w3.org/2000/svg}svg'
+    start=camera()
+    box=canvas.bounding_box()
+    x,y=box['x']+box['width']/2,box['y']+box['height']/2
+    page.mouse.move(x,y)
+    page.mouse.down(button='middle')
+    page.mouse.move(x+30,y+20,steps=4)
+    page.mouse.up(button='middle')
+    assert camera()!=start
+    expect(page.locator('#mountDelete')).to_be_enabled()
+    assert save()==filled
+    assert download('#mountExport')==svg
+    capture('montage')
+    click('#undo')
+    assert save()==empty
+    run('#mountStage')
+    click('#redo')
+    assert save()==filled
+    run('#mountStage')
+    page.reload()
+    assert save()==filled
+    reopen(json.dumps(filled,ensure_ascii=False).encode())
+    click('#chemMountMode')
+    run('#mountStage')
+    assert download('#mountExport')==svg
+    click('#structureMode')
+    run('#stage')
     assert not errors,errors
 
 
 with sync_playwright() as api:
-    for engine in ['chromium','firefox']:
-        browser=getattr(api,engine).launch(executable_path=os.getenv('CHROMIUM') if engine=='chromium' else None)
+    for engine in os.getenv('BROWSERS','chromium firefox').split():
+        browser=getattr(api,engine).launch(executable_path=os.getenv(engine.upper()))
+        print(engine,browser.version)
         for width,height in [(1366,768),(390,700)]:
             page=browser.new_page(offline=True,viewport=dict(width=width,height=height))
             check(page,engine,width)
