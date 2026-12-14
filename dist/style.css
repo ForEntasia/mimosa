@@ -240,6 +240,7 @@ body[data-compact="true"] .tool { height:31px }
 .menu-panel kbd { color:var(--muted); font:inherit; font-size:.66rem; white-space:nowrap; margin-left:auto }
 .utility-bar,.drawing-tools { display:flex; align-items:center; gap:5px; padding:3px 9px; min-height:35px; border-bottom:1px solid var(--edge); overflow-x:auto; scrollbar-width:thin }
 .utility-bar .icon,.utility-bar button,.drawing-tools button { min-height:26px;height:26px;border-radius:4px;padding:2px 6px;font-size:.73rem }
+#selectionRule { width:auto; flex:none; height:26px; padding:2px 6px; border-radius:4px; font-size:.75rem }
 .utility-bar .icon { width:27px;padding:0;flex:none }
 .utility-bar .ico,.drawing-tools .ico { width:16px;height:16px }
 .mode-switch { display:flex; background:var(--raised); border:1px solid var(--edge); border-radius:5px; flex:none }
