@@ -430,3 +430,51 @@ body[data-compact="true"] .tool { height:31px }
 
 .workbench-legend { display:flex; flex-wrap:wrap; gap:5px 13px; font-size:.82rem }
 .workbench-legend i { width:9px; height:9px; margin-right:4px; display:inline-block; border-radius:50% }
+
+/* The physics sheet keeps fixed, high-contrast ink for screen and export. */
+#mountsWorkspace { flex:1; min-height:0; display:grid; grid-template-columns:clamp(190px,19vw,268px) minmax(0,1fr) clamp(155px,15vw,220px); background:var(--panel) }
+body[data-mount-mode="true"] .drawing-tools { display:none }
+body[data-mount-mode="true"] #objectColors { display:none }
+.mount-sidebar,.mount-models { padding:16px 13px; overflow:auto; min-width:0 }
+.mount-sidebar { border-right:1px solid var(--edge) }
+.mount-models { border-left:1px solid var(--edge) }
+.mount-sidebar h2,.mount-models h2 { font-size:1.04rem; margin:0 0 13px; letter-spacing:-.02em }
+.mount-sidebar input,.mount-sidebar select,.mount-models select,.mount-bottom input { width:100%; min-width:0; padding:7px 8px; border:1px solid var(--edge); border-radius:6px; background:var(--raised); font-size:.84rem }
+.mount-sidebar select,.mount-models select { margin:7px 0 12px }
+.mount-models .primary { width:100%; font-size:.76rem; padding:7px 3px }
+.mount-symbols { display:grid; grid-template-columns:1fr 1fr; gap:5px }
+.mount-symbols button { min-width:0; min-height:61px; padding:3px 2px 6px; display:flex; flex-direction:column; gap:2px; border-color:var(--edge); white-space:normal; background:var(--bg); color:var(--text); font-size:.72rem; line-height:1.18 }
+.mount-symbols button:hover,.mount-symbols button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--active) }
+.mount-symbols button svg { flex:none }
+.mount-work { min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; background:#f4f8fc; color:#21354e }
+.mount-toolbar,.mount-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:7px 11px; background:var(--panel); color:var(--text); border-bottom:1px solid var(--edge) }
+.mount-bottom { border:0; border-top:1px solid var(--edge); font-size:.77rem; color:var(--muted) }
+.mount-bottom label { display:flex; align-items:center; gap:6px }
+.mount-bottom input { max-width:145px }
+.mount-actions { display:flex; align-items:center; flex-wrap:wrap; gap:3px }
+.mount-toolbar button { font-size:.75rem; padding:5px 7px; gap:4px }
+.mount-toolbar button[aria-pressed=true] { color:var(--accent); background:var(--active) }
+#mountStage { width:100%; height:100%; min-height:0; display:block; touch-action:none; user-select:none }
+#mountStage:focus-visible { outline:2px solid #3475bb; outline-offset:-2px }
+#mountStage [data-mount-node],#mountStage [data-mount-port],#mountStage [data-mount-link] { cursor:pointer }
+.mount-guide { margin-top:23px; padding-top:14px; border-top:1px solid var(--edge); font-size:.78rem; color:var(--muted) }
+.mount-guide h3 { margin:0; color:var(--text); font-size:.83rem }
+.mount-guide ul { padding:0; list-style:none }
+.mount-guide li { display:flex; align-items:center; gap:7px; margin:5px 0 }
+.mount-guide li::before { content:''; width:8px; height:8px; flex:none; border-radius:50%; background:var(--port-color) }
+.mount-guide .electric { --port-color:#637ca2 }.mount-guide .signal { --port-color:#a88bdd }.mount-guide .support { --port-color:#8399b9 }.mount-guide .optical { --port-color:#ed7966 }.mount-guide .tube { --port-color:#4bc4c8 }.mount-guide .thermal { --port-color:#ef9c5e }
+@media(max-width:850px) {
+  #mountsWorkspace { grid-template-columns:170px minmax(0,1fr) }
+  .mount-models { grid-column:1/-1; display:flex; align-items:center; gap:8px; border:0; border-top:1px solid var(--edge); padding:4px 8px }
+  .mount-models select,.mount-models .primary { width:auto; margin:0 }
+  .mount-models h2 { margin:0 }
+  .mount-guide { display:none }
+}
+@media(max-width:480px) {
+  #mountsWorkspace { grid-template-columns:116px minmax(0,1fr) }
+  .mount-sidebar { padding:8px 5px }
+  .mount-symbols { grid-template-columns:1fr }
+  .mount-toolbar { padding:3px }
+}
+body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[data-mount-mode="true"] #panel { display:none }
+.mount-bottom select { color:var(--text); background:var(--raised); border:1px solid var(--edge); border-radius:5px; padding:4px }

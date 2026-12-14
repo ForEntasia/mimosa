@@ -7,6 +7,8 @@ import {join} from 'node:path';
 import {fromSmiles} from '../dist/formats.js';
 import {bondAppearance,item,validateDoc} from '../dist/model.js';
 import {parseLanePlate} from '../dist/chromatography.js';
+import {instantiateMount,mountTemplates} from '../dist/mounts.js';
+import {mountSvgExport} from '../dist/mountview.js';
 import {exportOpenDocument,importOpenDocument} from '../dist/opendocument.js';
 
 class Element {
@@ -23,7 +25,7 @@ globalThis.XMLSerializer=class {
   serializeToString(node) {
     if(node.localName==='#fragment') return node.children.map(child=>this.serializeToString(child)).join('');
     const attrs=Object.entries(node.attributes).map(([k,v])=>` ${k}="${escape(v)}"`).join('');
-    return `<${node.localName}${node.localName==='svg'?' xmlns="http://www.w3.org/2000/svg"':''}${attrs}>${escape(node.textContent)}${node.children.map(child=>this.serializeToString(child)).join('')}</${node.localName}>`;
+    return `<${node.localName}${node.localName==='svg'&&!node.attributes.xmlns?' xmlns="http://www.w3.org/2000/svg"':''}${attrs}>${escape(node.textContent)}${node.children.map(child=>this.serializeToString(child)).join('')}</${node.localName}>`;
   }
 };
 
@@ -38,6 +40,21 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
     const plate=parseLanePlate({width:75,height:100,start:84,end:12,lanes:'Référence',
       marks:'1;0,58;5;4;0,8;#8045a1'},'tlc');
     doc.items.push(item('shape',170,10,{x2:280,y2:160,style:'laneplate',plate}));
+    let count=0;
+    const mount=instantiateMount(mountTemplates[1],()=>`mount${++count}`);
+    doc.items.push(item('shape',10,190,{x2:350,y2:480,style:'physics',mount}));
+    const exportSvg=new XMLSerializer().serializeToString(mountSvgExport(mount));
+    const svgPath=join(directory,'montage.svg');
+    writeFileSync(svgPath,exportSvg);
+    const parsed=spawnSync('python3',['-c',`import sys
+import xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1]).getroot()
+assert root.tag=='{http://www.w3.org/2000/svg}svg'
+assert root.findall('.//{http://www.w3.org/2000/svg}polyline')
+assert 'u(t)' in ''.join(root.itertext())
+assert all('data-mount-port' not in node.attrib for node in root.iter())
+`,svgPath],{encoding:'utf8'});
+    assert.equal(parsed.status,0,parsed.stderr);
     for(const format of ['odg','odt']) {
       const file=join(directory,'schema.'+format);
       const blob=exportOpenDocument(doc,format,{representation:'topological',autoPairs:true});
@@ -59,6 +76,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert '<draw:line' in drawing and '<draw:ellipse' in drawing
     assert '<draw:path' in drawing and ' C ' in drawing and '<draw:text-box>' in drawing
     assert 'draw:opacity="80%"' in drawing and 'Référence' in drawing
+    assert 'u(t)' in drawing and '<draw:polyline' in drawing
     assert 'Mécanisme &amp; schéma' in drawing and 'Réactif → produit' in drawing
     if embedded:
         assert '<draw:object xlink:href="./Object 1"' in z.read('content.xml').decode()

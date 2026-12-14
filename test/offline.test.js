@@ -695,3 +695,41 @@ test('the offline photo workflow projects clicks and inserts a grouped image and
     assert.ok(items[0].group&&items.every(i=>i.group===items[0].group));
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('the standalone Montages tab places symbols and reconnects a moved component',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-montages-'));
+  try {
+    const file=path.join(directory,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'));
+    const canvas=ui.ids.get('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    ui.ids.get('mountMode').click();
+    assert.equal(ui.ids.get('workspace').hidden,true);
+    assert.equal(ui.ids.get('mountsWorkspace').hidden,false);
+    const button=key=>ui.ids.get('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')===key);
+    const p=(target,clientX,clientY)=>({target,clientX,clientY,button:0,pointerId:1,preventDefault(){}});
+    button('resistor').click();canvas.onpointerdown(p(canvas,240,240));
+    button('capacitor').click();canvas.onpointerdown(p(canvas,317,240));
+    const assembly=()=>ui.save().items.find(i=>i.style==='physics').mount;
+    assert.equal(assembly().nodes.length,2);
+    assert.equal(assembly().links.length,1);
+    assert.deepEqual(assembly().nodes.map(n=>n.x),[240,312]);
+    ui.ids.get('mountSelect').click();
+    const id=assembly().nodes[1].id;
+    const target=ui.ids.get('mountScene').querySelectorAll('[data-mount-node]').find(n=>n.getAttribute('data-mount-node')===id);
+    canvas.onpointerdown(p(target,312,240));
+    canvas.onpointermove(p(canvas,420,288));
+    canvas.onpointerup(p(canvas,420,288));
+    assert.equal(assembly().nodes[1].x,420);
+    assert.equal(assembly().links[0].a.id,id);
+    ui.ids.get('drawMode').click();
+    assert.equal(ui.ids.get('mountsWorkspace').hidden,true);
+    const artifact=ui.ids.get('scene').querySelectorAll('polyline');
+    ui.paint();
+    assert.ok(artifact.length||ui.ids.get('scene').querySelectorAll('polyline').length);
+    ui.ids.get('mountMode').click();
+    assert.equal(assembly().links.length,1);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

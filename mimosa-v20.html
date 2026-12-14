@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v19</title>
+<title>mimosa v20</title>
 <style>
 :root {
   color-scheme: dark;
@@ -438,13 +438,61 @@ body[data-compact="true"] .tool { height:31px }
 .workbench-legend { display:flex; flex-wrap:wrap; gap:5px 13px; font-size:.82rem }
 .workbench-legend i { width:9px; height:9px; margin-right:4px; display:inline-block; border-radius:50% }
 
+/* The physics sheet keeps fixed, high-contrast ink for screen and export. */
+#mountsWorkspace { flex:1; min-height:0; display:grid; grid-template-columns:clamp(190px,19vw,268px) minmax(0,1fr) clamp(155px,15vw,220px); background:var(--panel) }
+body[data-mount-mode="true"] .drawing-tools { display:none }
+body[data-mount-mode="true"] #objectColors { display:none }
+.mount-sidebar,.mount-models { padding:16px 13px; overflow:auto; min-width:0 }
+.mount-sidebar { border-right:1px solid var(--edge) }
+.mount-models { border-left:1px solid var(--edge) }
+.mount-sidebar h2,.mount-models h2 { font-size:1.04rem; margin:0 0 13px; letter-spacing:-.02em }
+.mount-sidebar input,.mount-sidebar select,.mount-models select,.mount-bottom input { width:100%; min-width:0; padding:7px 8px; border:1px solid var(--edge); border-radius:6px; background:var(--raised); font-size:.84rem }
+.mount-sidebar select,.mount-models select { margin:7px 0 12px }
+.mount-models .primary { width:100%; font-size:.76rem; padding:7px 3px }
+.mount-symbols { display:grid; grid-template-columns:1fr 1fr; gap:5px }
+.mount-symbols button { min-width:0; min-height:61px; padding:3px 2px 6px; display:flex; flex-direction:column; gap:2px; border-color:var(--edge); white-space:normal; background:var(--bg); color:var(--text); font-size:.72rem; line-height:1.18 }
+.mount-symbols button:hover,.mount-symbols button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--active) }
+.mount-symbols button svg { flex:none }
+.mount-work { min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; background:#f4f8fc; color:#21354e }
+.mount-toolbar,.mount-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:7px 11px; background:var(--panel); color:var(--text); border-bottom:1px solid var(--edge) }
+.mount-bottom { border:0; border-top:1px solid var(--edge); font-size:.77rem; color:var(--muted) }
+.mount-bottom label { display:flex; align-items:center; gap:6px }
+.mount-bottom input { max-width:145px }
+.mount-actions { display:flex; align-items:center; flex-wrap:wrap; gap:3px }
+.mount-toolbar button { font-size:.75rem; padding:5px 7px; gap:4px }
+.mount-toolbar button[aria-pressed=true] { color:var(--accent); background:var(--active) }
+#mountStage { width:100%; height:100%; min-height:0; display:block; touch-action:none; user-select:none }
+#mountStage:focus-visible { outline:2px solid #3475bb; outline-offset:-2px }
+#mountStage [data-mount-node],#mountStage [data-mount-port],#mountStage [data-mount-link] { cursor:pointer }
+.mount-guide { margin-top:23px; padding-top:14px; border-top:1px solid var(--edge); font-size:.78rem; color:var(--muted) }
+.mount-guide h3 { margin:0; color:var(--text); font-size:.83rem }
+.mount-guide ul { padding:0; list-style:none }
+.mount-guide li { display:flex; align-items:center; gap:7px; margin:5px 0 }
+.mount-guide li::before { content:''; width:8px; height:8px; flex:none; border-radius:50%; background:var(--port-color) }
+.mount-guide .electric { --port-color:#637ca2 }.mount-guide .signal { --port-color:#a88bdd }.mount-guide .support { --port-color:#8399b9 }.mount-guide .optical { --port-color:#ed7966 }.mount-guide .tube { --port-color:#4bc4c8 }.mount-guide .thermal { --port-color:#ef9c5e }
+@media(max-width:850px) {
+  #mountsWorkspace { grid-template-columns:170px minmax(0,1fr) }
+  .mount-models { grid-column:1/-1; display:flex; align-items:center; gap:8px; border:0; border-top:1px solid var(--edge); padding:4px 8px }
+  .mount-models select,.mount-models .primary { width:auto; margin:0 }
+  .mount-models h2 { margin:0 }
+  .mount-guide { display:none }
+}
+@media(max-width:480px) {
+  #mountsWorkspace { grid-template-columns:116px minmax(0,1fr) }
+  .mount-sidebar { padding:8px 5px }
+  .mount-symbols { grid-template-columns:1fr }
+  .mount-toolbar { padding:3px }
+}
+body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[data-mount-mode="true"] #panel { display:none }
+.mount-bottom select { color:var(--text); background:var(--raised); border:1px solid var(--edge); border-radius:5px; padding:4px }
+
 </style>
 
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v19</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v20</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -453,6 +501,7 @@ body[data-compact="true"] .tool { height:31px }
     <div class="mode-switch" role="group" aria-label="Mode de travail">
       <button id="structureMode" type="button" aria-pressed="true" data-icon="hex">Structure</button>
       <button id="drawMode" type="button" aria-pressed="false" data-icon="shape">Dessin</button>
+      <button id="mountMode" type="button" aria-pressed="false" data-icon="grid">Montages</button>
     </div>
     <span class="divider"></span>
     <button id="new" data-icon="file" title="Nouveau document">Nouveau</button>
@@ -522,6 +571,51 @@ body[data-compact="true"] .tool { height:31px }
       <section id="selection" class="side-section" hidden></section>
     </div>
     <div class="inspector-body" id="templates" hidden><h2>Bibliothèque</h2><div class="small-actions"><button id="moleculeCatalog" type="button">Molécules</button><button id="groupCatalog" type="button">Abréviations</button></div><div class="small-actions"><button id="catalogSave">Enregistrer la sélection</button><button id="catalogMore">Rechercher / gérer</button></div><input id="templateSearch" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"><div id="cards"></div></div>
+  </aside>
+</main>
+<main id="mountsWorkspace" aria-label="Atelier de montages" hidden>
+  <aside class="mount-sidebar" aria-label="Bibliothèque de symboles">
+    <h2>Bibliothèque</h2>
+    <input id="mountSearch" type="search" placeholder="Rechercher un symbole" aria-label="Rechercher un symbole">
+    <select id="mountFamily" aria-label="Famille de symboles"></select>
+    <div id="mountSymbols" class="mount-symbols"></div>
+  </aside>
+  <section class="mount-work">
+    <div class="mount-toolbar" aria-label="Outils du montage">
+      <div class="mount-actions">
+        <button id="mountSelect" aria-pressed="true" data-icon="scan">Sélection</button>
+        <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
+        <button id="mountRotate" title="Rotation à 90° (R)" disabled>Tourner</button>
+        <button id="mountDelete" title="Supprimer l’objet sélectionné" disabled>Supprimer</button>
+      </div>
+      <div class="mount-actions">
+        <button id="mountMinus" aria-label="Zoom arrière" data-icon="minus"></button>
+        <button id="mountFit" data-icon="fit">Cadrer</button>
+        <button id="mountPlus" aria-label="Zoom avant" data-icon="plus"></button>
+        <button id="mountExport" data-icon="download" disabled>SVG</button>
+      </div>
+    </div>
+    <svg id="mountStage" xmlns="http://www.w3.org/2000/svg" aria-label="Grille de montage" tabindex="0" viewBox="0 0 960 600">
+      <defs><pattern id="mountPattern" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r=".72" fill="#b9c9dc"/></pattern></defs>
+      <rect id="mountGridOverlay" width="960" height="600" fill="url(#mountPattern)"/>
+      <g id="mountScene"></g>
+    </svg>
+    <div class="mount-bottom">
+      <span id="mountHint" aria-live="polite"></span>
+      <label id="mountPortTypeRow" hidden>Type de borne <select id="mountPortType" aria-label="Type de borne du bloc"></select></label>
+      <label>Étiquette <input id="mountLabel" maxlength="100" placeholder="Valeur ou nom" disabled></label>
+    </div>
+  </section>
+  <aside class="mount-models" aria-label="Modèles et aide">
+    <h2>Modèles</h2>
+    <label class="sr-only" for="mountTemplate">Choisir un exemple</label>
+    <select id="mountTemplate" aria-label="Choisir un montage prêt à poser"></select>
+    <button id="mountUseTemplate" class="primary" data-icon="plus">Insérer le modèle</button>
+    <section class="mount-guide">
+      <h3>Bornes compatibles</h3>
+      <ul><li class="electric">Électrique</li><li class="signal">Signal logique</li><li class="support">Mécanique</li><li class="optical">Optique</li><li class="tube">Fluide</li><li class="thermal">Thermique</li></ul>
+      <p>Approche deux bornes opposées du même type pour les emboîter. Maintiens Alt pour poser sans aimant.</p>
+    </section>
   </aside>
 </main>
 <div id="objectColors" class="object-colors" role="group" aria-label="Couleur des objets sélectionnés"></div>
@@ -900,7 +994,330 @@ function migrationFromPhoto(start,front,points,distance=null) {
 
 return {validateLanePlate, parseLanePlate, plateRows, chromatogram, migrationFromPhoto};
 })();
+modules.mounts = (() => {
+const mountGrid=12;
+
+const line=(...points)=>({type:'line',points});
+const polygon=(...points)=>({type:'polygon',points});
+const ellipse=(x,y,rx,ry=rx)=>({type:'ellipse',x,y,rx,ry});
+const text=(x,y,value,size=12)=>({type:'text',x,y,value,size});
+const box=(x,y,w,h)=>polygon(x,y,x+w,y,x+w,y+h,x,y+h);
+const lead=[line(-36,0,-18,0),line(18,0,36,0)];
+const axial=(kind='electric')=>[[-36,0,kind],[36,0,kind]];
+const vertical=(kind='support')=>[[0,-36,kind],[0,36,kind]];
+const branches=(kind='electric')=>[[-36,0,kind],[36,0,kind],[0,-36,kind],[0,36,kind]];
+const axialBody=(glyph,kind)=>[...lead,...glyph];
+const ringMeter=label=>axialBody([ellipse(0,0,18),text(0,0,label,15)]);
+const force=(x,y)=>[line(-28,0,x,y),line(x-9,y-5,x,y,x-9,y+5)];
+
+const mountFamilies=['Électricité','Électronique','Mécanique','Optique','Fluides','Thermique et laboratoire','Annotations'];
+const mountSymbols=new Map();
+function add(key,family,name,ports,glyph,label='') {mountSymbols.set(key,{family,name,ports,glyph,label});}
+const e=(key,name,glyph,label='')=>add(key,0,name,axial(),axialBody(glyph),label);
+e('resistor','Résistance',[box(-18,-7,36,14)],'R');
+e('variable','Résistance variable',[box(-18,-7,36,14),line(-11,13,11,-13,4,-12),line(11,-13,11,-6)],'R');
+add('pot',0,'Potentiomètre',[...axial(),[0,-36,'electric']],[...lead,box(-18,-7,36,14),line(0,-36,0,-8,-4,-14),line(0,-8,4,-14)],'P');
+e('capacitor','Condensateur',[line(-18,0,-5,0),line(5,0,18,0),line(-5,-13,-5,13),line(5,-13,5,13)],'C');
+e('polarcap','Condensateur polarisé',[line(-18,0,-5,0),line(5,0,18,0),line(-5,-13,-5,13),line(5,-13,8,0,5,13),text(-12,-12,'+',9)],'C');
+e('inductor','Bobine',[line(-18,0,-16,-7,-13,-10,-10,-7,-9,0,-7,-7,-4,-10,-1,-7,0,0,2,-7,5,-10,8,-7,9,0,11,-7,14,-10,17,-7,18,0)],'L');
+e('battery','Pile',[line(-18,0,-6,0),line(6,0,18,0),line(-6,-14,-6,14),line(6,-8,6,8),text(-12,-14,'+',10)],'E');
+e('cellpack','Batterie de piles',[line(-18,0,-14,0),line(13,0,18,0),line(-14,-13,-14,13),line(-5,-7,-5,7),line(4,-13,4,13),line(13,-7,13,7)]);
+for(const [key,name,label] of [['dc','Source continue','±'],['ac','Générateur sinusoïdal','∿'],['current','Source de courant','→'],['ammeter','Ampèremètre','A'],['voltmeter','Voltmètre','V'],['ohmmeter','Ohmmètre','Ω'],['motor','Moteur','M'],['generator','Alternateur','G']]) add(key,0,name,axial(),ringMeter(label));
+e('bulb','Lampe',[ellipse(0,0,17),line(-12,-12,12,12),line(-12,12,12,-12)]);
+e('fuse','Fusible',[box(-18,-6,36,12),line(-18,0,18,0)],'F');
+e('open','Interrupteur ouvert',[ellipse(-15,0,2),ellipse(15,0,2),line(-18,0,-15,0,12,-14),line(15,0,18,0)]);
+e('closed','Interrupteur fermé',[line(-18,0,18,0),ellipse(-15,0,2),ellipse(15,0,2)]);
+add('earth',0,'Masse électrique',[[0,-24,'electric']],[line(0,-24,0,0),line(-13,0,13,0),line(-8,5,8,5),line(-4,10,4,10)]);
+for(const [key,name,kind] of [['node','Jonction électrique','electric'],['tee','Raccord en T','tube'],['bus','Nœud de signal','signal'],['fulcrum','Raccord mécanique','support']]) {
+  add(key,kind==='electric'?0:kind==='tube'?4:kind==='signal'?1:2,name,branches(kind),[line(-36,0,36,0),line(0,-36,0,36),ellipse(0,0,3)]);
+}
+add('meter',0,'Oscilloscope',[[-36,0,'electric'],[36,0,'electric']],[...lead,box(-18,-14,36,28),line(-13,4,-7,4,-7,-5,0,-5,0,4,8,4,8,-5,13,-5)],'CH1');
+const diodeGlyph=[line(-18,0,-10,0),polygon(-10,-10,-10,10,9,0),line(9,-11,9,11),line(9,0,18,0)];
+add('diode',1,'Diode',axial(),axialBody(diodeGlyph),'D');
+add('led',1,'LED',axial(),axialBody([...diodeGlyph,line(3,-11,15,-23,10,-22),line(12,-10,24,-22,19,-21)]),'DEL');
+add('zener',1,'Diode Zener',axial(),axialBody([...diodeGlyph,line(5,-14,9,-11),line(9,11,13,14)]),'Z');
+add('photo',1,'Photodiode',axial(),axialBody([...diodeGlyph,line(11,-23,-1,-12,4,-12),line(20,-22,8,-11,13,-11)]),'D');
+add('opamp',1,'Amplificateur opérationnel',[[-36,-12,'electric'],[-36,12,'electric'],[36,0,'electric']],
+  [polygon(-18,-24,-18,24,24,0),line(-36,-12,-18,-12),line(-36,12,-18,12),line(24,0,36,0),text(-11,-12,'−'),text(-11,12,'+')],'ALI');
+for(const [key,name,label] of [['and','Porte ET','&'],['or','Porte OU','≥1'],['xor','Porte OU exclusif','=1'],['nand','Porte NON-ET','&○'],['nor','Porte NON-OU','≥1○']]) {
+  add(key,1,name,[[-36,-12,'signal'],[-36,12,'signal'],[36,0,'signal']],[box(-18,-20,36,40),line(-36,-12,-18,-12),line(-36,12,-18,12),line(18,0,36,0),text(0,0,label)]);
+}
+for(const [key,name,label] of [['integrator','Intégrateur','∫'],['derivator','Dérivateur','d/dt'],['gain','Amplification','K'],['filter','Filtre','H(s)'],['transfer','Bloc de transfert','G(s)'],['sum','Somme','Σ'],['not','Porte NON','1○']]) {
+  add(key,1,name,axial('signal'),axialBody([box(-18,-15,36,30),text(0,0,label)]));
+}
+for(const [key,name,arrow] of [['npn','Transistor NPN',true],['pnp','Transistor PNP',false],['mos','MOSFET',null]]) {
+  const edge=arrow===null?[]:arrow?[line(14,9,20,16,13,15),line(20,16,18,9)]:[line(18,15,12,9,19,10),line(12,9,14,16)];
+  add(key,1,name,[[-36,0,'electric'],[24,-36,'electric'],[24,36,'electric']],
+    [ellipse(6,0,21),line(-36,0,-4,0),line(-4,-13,-4,13),line(2,-13,2,13),line(2,-8,24,-19,24,-36),line(2,8,24,19,24,36),...edge],'Q');
+}
+add('transformer',1,'Transformateur',[[-36,-12,'electric'],[-36,12,'electric'],[36,-12,'electric'],[36,12,'electric']],
+  [line(-36,-12,-9,-12,-4,-8,-9,-4,-4,0,-9,4,-4,8,-9,12,-36,12),line(36,-12,9,-12,4,-8,9,-4,4,0,9,4,4,8,9,12,36,12),line(-1,-18,-1,18),line(1,-18,1,18)],'T');
+const mechanical=(key,name,glyph,label='')=>add(key,2,name,axial('support'),glyph,label);
+mechanical('block','Solide / masse',[box(-22,-17,44,34),line(-36,0,-22,0),line(22,0,36,0)],'m');
+mechanical('spring','Ressort',[line(-36,0,-24,0,-19,-10,-12,10,-5,-10,2,10,9,-10,16,10,23,0,36,0)],'k');
+mechanical('damper','Amortisseur',[line(-36,0,-7,0),line(-7,-12,-7,12),line(-13,-12,14,-12,14,12,-13,12),line(14,0,36,0)],'α');
+mechanical('rod','Tige rigide',[line(-36,-3,36,-3),line(-36,3,36,3)]);
+mechanical('rope','Corde',[line(-36,0,36,0)]);
+mechanical('lever','Levier',[line(-36,0,36,0),polygon(0,1,-10,18,10,18)]);
+mechanical('axis','Glissière',[box(-18,-10,36,20),line(-36,0,36,0),line(-25,13,25,13)]);
+add('force',2,'Vecteur force',[[ -36,0,'support']],[line(-36,0,-28,0),...force(31,0)],'F⃗');
+add('velocity',2,'Vecteur vitesse',[[-36,0,'support']],[line(-36,0,-28,0),...force(31,0)],'v⃗');
+add('weight',2,'Poids',[[0,-36,'support']],[line(0,-36,0,22,-5,13),line(0,22,5,13)],'P⃗');
+add('pivot',2,'Pivot / palier',vertical(),[line(0,-36,0,-7),ellipse(0,0,7),polygon(0,7,-13,25,13,25),line(-16,25,16,25),line(0,25,0,36)]);
+add('pulley',2,'Poulie',[[-24,36,'support'],[24,36,'support'],[0,-36,'support']],
+  [ellipse(0,0,22),ellipse(0,0,4),line(0,-36,0,-22),line(-24,0,-24,36),line(24,0,24,36)]);
+add('pendulum',2,'Pendule simple',[[0,-36,'support']],[line(-15,-24,15,-24),line(0,-36,0,-24,17,14),ellipse(20,20,8)]);
+add('incline',2,'Plan incliné',[[0,24,'support']],[polygon(-30,20,30,20,30,-21),line(-15,20,-7,26),line(0,20,8,26),line(15,20,23,26)]);
+add('gear',2,'Engrenage',axial('support'),[ellipse(0,0,19),ellipse(0,0,6),...Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return line(19*Math.cos(a),19*Math.sin(a),24*Math.cos(a),24*Math.sin(a));})]);
+const optical=(key,name,glyph,label='')=>add(key,3,name,axial('optical'),glyph,label);
+optical('converge','Lentille convergente',[line(0,-28,0,28),line(-5,-21,0,-28,5,-21),line(-5,21,0,28,5,21)],'L');
+optical('diverge','Lentille divergente',[line(0,-28,0,28),line(-5,-28,0,-21,5,-28),line(-5,28,0,21,5,28)],'L');
+optical('mirror','Miroir plan',[line(0,-25,0,25),...[-19,-10,-1,8,17].map(y=>line(0,y,8,y-6))]);
+optical('concave','Miroir concave',[line(8,-27,1,-18,-3,-9,-4,0,-3,9,1,18,8,27),line(1,-16,11,-20),line(-3,0,7,-4),line(1,16,11,12)]);
+optical('screen','Écran',[line(0,-25,0,25),line(5,-25,5,25),line(6,-18,12,-22),line(6,-7,12,-11),line(6,4,12,0)]);
+optical('slit','Fente',[line(0,-26,0,-5),line(0,5,0,26),line(5,-26,5,-5),line(5,5,5,26)]);
+optical('doubleSlit','Fentes de Young',[line(0,-26,0,-10),line(0,-6,0,6),line(0,10,0,26),line(5,-26,5,-10),line(5,-6,5,6),line(5,10,5,26)]);
+optical('grating','Réseau de diffraction',[line(0,-25,0,25),...[-20,-12,-4,4,12,20].map(y=>line(-5,y,5,y))],'N');
+optical('prism','Prisme',[polygon(-20,17,20,17,0,-22)]);
+optical('polarizer','Polariseur',[ellipse(0,0,17,23),line(-12,11,11,-11),line(-12,1,3,-14),line(-1,15,13,1)],'P');
+optical('fiber','Fibre optique',[line(-36,-5,-14,-5,4,5,36,5),line(-36,5,-14,5,4,15,36,15)]);
+add('laser',3,'Laser',[[36,0,'optical']],[box(-25,-11,42,22),line(17,0,31,0,26,-4),line(31,0,26,4)],'LASER');
+add('beam',3,'Séparatrice',[[-36,0,'optical'],[36,0,'optical'],[0,-36,'optical'],[0,36,'optical']],[box(-16,-16,32,32),line(-16,16,16,-16)]);
+const fluid=(key,name,glyph,label='')=>add(key,4,name,axial('tube'),[...lead,...glyph],label);
+fluid('pipe','Conduite',[line(-18,0,18,0)]);
+fluid('valve','Vanne',[polygon(-18,-10,-18,10,18,-10,18,10),line(0,0,0,-20),line(-7,-20,7,-20)]);
+fluid('pump','Pompe',[ellipse(0,0,18),polygon(-7,-8,-7,8,9,0)],'P');
+fluid('turbine','Turbine',[ellipse(0,0,18),line(0,-13,0,13),line(-10,-7,10,7),line(-10,7,10,-7)],'T');
+fluid('manometer','Manomètre',[ellipse(0,0,18),text(0,0,'p')]);
+fluid('filterfluid','Filtre / membrane',[box(-18,-11,36,22),line(-6,-10,-6,10),line(0,-10,0,10),line(6,-10,6,10)]);
+fluid('nozzle','Tuyère',[line(-18,-14,0,-5,18,-14),line(-18,14,0,5,18,14)]);
+fluid('piston','Piston',[box(-18,-15,36,30),line(-5,-15,-5,15),line(-5,0,18,0)],'S');
+add('tank',4,'Réservoir',[[0,36,'tube']], [line(-24,-20,-24,25,24,25,24,-20),line(-24,2,24,2),line(0,25,0,36)]);
+add('utube',4,'Tube en U',[[-24,-36,'tube'],[24,-36,'tube']],
+  [line(-24,-36,-24,16,-16,24,16,24,24,16,24,-36),line(-17,-31,-17,14,-12,17,12,17,17,14,17,-31)]);
+add('beaker',5,'Bécher',[],[line(-25,-21,-21,24,21,24,25,-21),line(-23,4,23,4),line(11,-12,20,-12),line(12,-4,20,-4)]);
+add('flask',5,'Erlenmeyer',[[0,-36,'tube']],[line(0,-36,0,-26),line(-8,-26,-8,-8,-25,23,25,23,8,-8,8,-26,-8,-26),line(-17,10,17,10)]);
+add('burette',5,'Burette',[[0,36,'tube']],[box(-6,-28,12,42),line(0,14,0,36),line(-12,19,12,19),...[-19,-12,-5,2].map(y=>line(-6,y,0,y))]);
+add('thermometer',5,'Thermomètre',[[0,36,'thermal']],[box(-5,-24,10,36),ellipse(0,17,8),line(0,-18,0,17),line(0,25,0,36)],'T');
+add('heater',5,'Plaque chauffante',[[0,-36,'thermal']],[box(-24,-9,48,18),line(-16,0,16,0),line(0,-36,0,-9)],'P');
+add('bath',5,'Bain thermostaté',vertical('thermal'),[box(-26,-13,52,30),line(-26,-2,26,-2),line(0,-36,0,-13),line(0,17,0,36)],'T');
+add('thermalres',5,'Résistance thermique',axial('thermal'),axialBody([box(-18,-8,36,16)]),'Rth');
+add('wall',5,'Paroi',axial('thermal'),[box(-10,-24,20,48),line(-36,0,-10,0),line(10,0,36,0),line(-10,16,10,-4),line(-10,3,10,-17)]);
+add('exchanger',5,'Échangeur',[...axial('tube'),[0,-36,'thermal'],[0,36,'thermal']],
+  [...lead,box(-20,-20,40,40),line(-13,10,-5,-10,5,10,13,-10),line(0,-36,0,-20),line(0,20,0,36)]);
+add('arrow',6,'Flèche',[],force(32,0));
+add('axes',6,'Repère x, y',[],[line(-19,16,24,16,18,12),line(24,16,18,20),line(-19,16,-19,-22,-23,-16),line(-19,-22,-15,-16),text(24,5,'x'),text(-9,-19,'y')]);
+add('annotation',6,'Texte',[],[],'Légende');
+add('custom',6,'Bloc générique à quatre ports',branches('signal'),
+  [box(-23,-21,46,42),line(-36,0,-23,0),line(23,0,36,0),line(0,-36,0,-21),line(0,21,0,36)],'Système');
+
+add('switcher',0,'Inverseur électrique',[[-36,0,'electric'],[36,-12,'electric'],[36,12,'electric']],
+  [line(-36,0,-12,0,14,-12),line(17,-12,36,-12),line(17,12,36,12),ellipse(16,-12,2),ellipse(16,12,2)]);
+add('wattmeter',0,'Wattmètre',axial(),ringMeter('W'));
+add('charge',2,'Charge ponctuelle',[],[ellipse(0,0,10),text(0,0,'+',14)],'q');
+add('field',2,'Champ uniforme',[],[-13,0,13].flatMap(y=>[line(-28,y,28,y,20,y-5),line(28,y,20,y+5)]),'E⃗');
+add('magnet',2,'Aimant N–S',[],[box(-25,-13,50,26),line(0,-13,0,13),text(-12,0,'N'),text(12,0,'S')]);
+add('bench',2,'Rail / banc horizontal',[],[line(-32,-2,32,-2),line(-32,4,32,4),...[-24,-12,0,12,24].map(x=>line(x,4,x-5,10))]);
+add('projectile',2,'Trajectoire parabolique',[],[line(-30,20,-21,6,-13,-4,-4,-11,5,-12,14,-9,24,1,32,16)]);
+add('wave',6,'Onde sinusoïdale',[],[line(-32,0,-26,-8,-20,-12,-14,-8,-8,0,-2,8,4,12,10,8,16,0,22,-8,28,-12,34,-8)]);
+optical('iris','Diaphragme iris',[ellipse(0,0,16,25),ellipse(0,0,5)]);
+optical('objective','Objectif optique',[box(-15,-20,30,40),line(-6,-20,-6,20),line(6,-20,6,20)],'Obj.');
+add('detectorLight',3,'Capteur optique',[[-36,0,'optical'],[36,0,'signal']],[...lead,box(-18,-16,36,32),text(0,0,'I')]);
+add('pressureTap',4,'Prise de pression',[[-36,0,'tube'],[36,0,'tube'],[0,-36,'tube']],[line(-36,0,36,0),line(0,0,0,-36),ellipse(0,0,3)]);
+add('stirrer',5,'Agitateur magnétique',[[0,-36,'thermal']],[box(-24,-8,48,20),ellipse(16,2,3),line(0,-36,0,-8),ellipse(0,-16,8,2)]);
+add('condenser',5,'Réfrigérant',[...vertical('tube'),[36,-12,'tube'],[36,12,'tube']],
+  [line(0,-36,0,36),box(-11,-22,22,44),line(11,-12,36,-12),line(11,12,36,12)]);
+add('retort',5,'Ballon à distiller',[[0,-36,'tube'],[36,-12,'tube']],[ellipse(0,5,21),line(-6,-15,-6,-30,6,-30,6,-15),line(0,-36,0,-30),line(6,-12,36,-12)]);
+add('probe',6,'Point de mesure',[],[ellipse(0,0,7),line(-11,0,11,0),line(0,-11,0,11)],'A');
+
+const mountKinds={electric:'Électrique',tube:'Fluide',optical:'Optique',support:'Mécanique',thermal:'Thermique',signal:'Signal'};
+const blankMount=()=>({nodes:[],links:[]});
+const bounded=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<100000;
+const goodId=s=>typeof s==='string'&&/^[\w-]{1,96}$/.test(s);
+const gridCoordinate=n=>Math.round(n/mountGrid)*mountGrid;
+function validateMount(data) {
+  function assert(test) {if(!test) throw Error('Montage invalide.');}
+  assert(Array.isArray(data?.nodes)&&Array.isArray(data?.links)&&data.nodes.length<=400&&data.links.length<=900);
+  const known=new Map(),edges=new Set();
+  const nodes=data.nodes.map(n=>{
+    assert(n&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.has(n.key)&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
+      typeof n.label==='string'&&n.label.length<=100&&
+      (n.portType==null||n.key==='custom'&&Object.hasOwn(mountKinds,n.portType)));
+    const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,...(n.portType?{portType:n.portType}:{})};
+    known.set(n.id,copy);return copy;
+  });
+  const point=ref=>{
+    const n=known.get(ref?.id);
+    assert(n&&Number.isInteger(ref.port)&&mountSymbols.get(n.key).ports[ref.port]);
+    return {id:ref.id,port:ref.port};
+  };
+  const links=data.links.map(l=>{
+    assert(l&&goodId(l.id)&&!known.has(l.id));known.set(l.id,null);
+    const a=point(l.a),b=point(l.b),key=edgeKey(a,b);
+    assert(a.id!==b.id&&!edges.has(key)&&portKind(known.get(a.id),a.port)===portKind(known.get(b.id),b.port));
+    edges.add(key);
+    return {id:l.id,a,b};
+  });
+  return {nodes,links};
+}
+function quarter(x,y,turn) {
+  switch(turn) {case 1:return [-y,x];case 2:return [-x,-y];case 3:return [y,-x];default:return [x,y];}
+}
+function portKind(n,i) {return n.portType??mountSymbols.get(n.key).ports[i]?.[2];}
+function mountPort(n,index) {
+  const [x,y,nominal]=mountSymbols.get(n.key).ports[index];
+  const kind=n.portType??nominal;
+  const [a,b]=quarter(x,y,n.turn);
+  return {x:n.x+a,y:n.y+b,dx:Math.sign(a),dy:Math.sign(b),kind,id:n.id,port:index};
+}
+const edgeKey=(a,b)=>[`${a.id}:${a.port}`,`${b.id}:${b.port}`].sort().join('|');
+function connectMount(data,a,b,id) {
+  const first=data.nodes.find(n=>n.id===a.id),next=data.nodes.find(n=>n.id===b.id);
+  if(!first||!next||first===next) throw Error('Choisis deux bornes de composants distincts.');
+  if(!mountSymbols.get(first.key).ports[a.port]||!mountSymbols.get(next.key).ports[b.port]||portKind(first,a.port)!==portKind(next,b.port)) throw Error('Ces deux bornes ne transportent pas le même type de liaison.');
+  const newLink={id,a:{id:a.id,port:a.port},b:{id:b.id,port:b.port}},key=edgeKey(a,b);
+  if(data.links.some(link=>edgeKey(link.a,link.b)===key)) return data;
+  return {...data,links:[...data.links,newLink]};
+}
+function snapMount(data,node,magnet=true) {
+  const draft={...node,x:gridCoordinate(node.x),y:gridCoordinate(node.y)};
+  let best=null,smallest=18;
+  if(magnet) for(const [index] of mountSymbols.get(node.key).ports.entries()) {
+    const a=mountPort(draft,index);
+    for(const n of data.nodes) {
+      if(n.id===node.id) continue;
+      for(const [i] of mountSymbols.get(n.key).ports.entries()) {
+        const b=mountPort(n,i);
+        if(a.kind!==b.kind||a.dx!==-b.dx||a.dy!==-b.dy) continue;
+        const distance=Math.hypot(a.x-b.x,a.y-b.y);
+        if(distance>=smallest) continue;
+        smallest=distance;
+        best={a,b,node:{...draft,x:draft.x+b.x-a.x,y:draft.y+b.y-a.y}};
+      }
+    }
+  }
+  return best??{node:draft,a:null,b:null};
+}
+function routeMount(a,b,obstacles=[]) {
+  if(a.x===b.x&&a.y===b.y) return [[a.x,a.y]];
+  if(a.kind==='optical') return [[a.x,a.y],[b.x,b.y]];
+  const start=[a.x,a.y],finish=[b.x,b.y],p=[a.x+12*a.dx,a.y+12*a.dy],q=[b.x+12*b.dx,b.y+12*b.dy];
+  const lines=[[p,[q[0],p[1]],q],[p,[p[0],q[1]],q]];
+  const mids=[gridCoordinate((p[0]+q[0])/2),gridCoordinate((p[1]+q[1])/2)];
+  const xs=[mids[0],Math.min(p[0],q[0])-36,Math.max(p[0],q[0])+36];
+  const ys=[mids[1],Math.min(p[1],q[1])-36,Math.max(p[1],q[1])+36];
+  const minX=Math.min(p[0],q[0])-130,maxX=Math.max(p[0],q[0])+130;
+  const minY=Math.min(p[1],q[1])-130,maxY=Math.max(p[1],q[1])+130;
+  const walls=obstacles.filter(n=>n.x>minX&&n.x<maxX&&n.y>minY&&n.y<maxY)
+    .map(n=>({x:n.x,y:n.y,ext:mountExtent(n)}));
+  for(const n of walls.slice(0,24)) {
+    const [rx,ry]=n.ext;
+    xs.push(gridCoordinate(n.x-rx-14),gridCoordinate(n.x+rx+14));
+    ys.push(gridCoordinate(n.y-ry-14),gridCoordinate(n.y+ry+14));
+  }
+  for(const x of new Set(xs)) lines.push([p,[x,p[1]],[x,q[1]],q]);
+  for(const y of new Set(ys)) lines.push([p,[p[0],y],[q[0],y],q]);
+  const obstaclePenalty=(u,v)=>{
+    const x0=Math.min(u[0],v[0]),x1=Math.max(u[0],v[0]),y0=Math.min(u[1],v[1]),y1=Math.max(u[1],v[1]);
+    return walls.reduce((sum,n)=>{
+      const [rx,ry]=n.ext,margin=4;
+      return sum+(x0<n.x+rx+margin&&x1>n.x-rx-margin&&y0<n.y+ry+margin&&y1>n.y-ry-margin?1500:0);
+    },0);
+  };
+  const score=points=>points.slice(1).reduce((s,v,i)=>{
+    const u=points[i];
+    return s+Math.abs(v[0]-u[0])+Math.abs(v[1]-u[1])+obstaclePenalty(u,v);
+  },points.length*2);
+  let best=null,penalty=Infinity;
+  for(const route of lines) {
+    const distinct=[start,...route,finish].filter((v,i,seq)=>!i||v[0]!==seq[i-1][0]||v[1]!==seq[i-1][1]);
+    const path=distinct.filter((q,i,seq)=>{
+      if(!i||i===seq.length-1) return true;
+      const p=seq[i-1],r=seq[i+1];
+      return !((p[0]===q[0]&&q[0]===r[0]&&(q[1]-p[1])*(r[1]-q[1])>0)||
+        (p[1]===q[1]&&q[1]===r[1]&&(q[0]-p[0])*(r[0]-q[0])>0));
+    });
+    const value=score(path);
+    if(value<penalty) {best=path;penalty=value;}
+  }
+  return best;
+}
+function mountExtent(n) {
+  const {glyph}=mountSymbols.get(n.key);
+  let w=16,h=10;
+  for(const shape of glyph) {
+    if(shape.points) for(let i=0;i<shape.points.length;i+=2) {
+      w=Math.max(w,Math.abs(shape.points[i]));h=Math.max(h,Math.abs(shape.points[i+1]));
+    }
+    else if(shape.type==='ellipse') {w=Math.max(w,Math.abs(shape.x)+shape.rx);h=Math.max(h,Math.abs(shape.y)+shape.ry);}
+  }
+  return n.turn%2?[h,w]:[w,h];
+}
+function mountBounds(data) {
+  if(!data.nodes.length) return {x:0,y:0,w:1,h:1};
+  let x=Infinity,y=Infinity,x2=-Infinity,y2=-Infinity;
+  const include=(a,b)=>{x=Math.min(x,a);y=Math.min(y,b);x2=Math.max(x2,a);y2=Math.max(y2,b);};
+  for(const n of data.nodes) {
+    const [w,h]=mountExtent(n),label=n.label.length*3.8;
+    include(n.x-w-10,n.y-h-14);include(n.x+w+10,n.y+h+14);
+    if(n.label) {
+      const t=mountLabelPosition(n);
+      include(t.x-(t.anchor==='middle'?label:0)-8,t.y-12);
+      include(t.x+(t.anchor==='middle'?label:label*2)+8,t.y+12);
+    }
+    for(const [index] of mountSymbols.get(n.key).ports.entries()) {
+      const p=mountPort(n,index);include(p.x-10,p.y-10);include(p.x+10,p.y+10);
+    }
+  }
+  const known=new Map(data.nodes.map(n=>[n.id,n]));
+  for(const l of data.links) for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}
+  return {x,y,w:x2-x,h:y2-y};
+}
+function mountLinkPath(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
+  const a=mountPort(known.get(link.a.id),link.a.port),b=mountPort(known.get(link.b.id),link.b.port);
+  return routeMount(a,b,data.nodes.filter(n=>![a.id,b.id].includes(n.id)));
+}
+function mountLabelPosition(node) {
+  const [w,h]=mountExtent(node);
+  const inline=mountSymbols.get(node.key).ports.some(([x,y])=>{const [a,b]=quarter(x,y,node.turn);return Math.abs(a)<9&&b>0;});
+  return inline&&node.key!=='annotation'?{x:node.x+w*.62+10,y:node.y,anchor:'start'}:
+    {x:node.x,y:node.y+(node.key==='annotation'?0:h+15),anchor:'middle'};
+}
+
+const mountTemplates=[
+  {name:'Diviseur de tension',nodes:[['dc',192,180,3,'E'],['resistor',312,108,0,'R₁'],['resistor',432,180,1,'R₂'],['earth',312,300,0,'']],
+    links:[[0,1,1,0],[1,1,2,0],[2,1,3,0],[0,0,3,0]]},
+  {name:'Circuit RLC série',nodes:[['ac',180,204,3,'u(t)'],['resistor',300,108,0,'R'],['inductor',432,108,0,'L'],['capacitor',540,204,1,'C'],['earth',360,336,0,'']],
+    links:[[0,1,1,0],[1,1,2,0],[2,1,3,0],[3,1,4,0],[4,0,0,0]]},
+  {name:'Masse–ressort–amortisseur',nodes:[['spring',240,132,0,'k'],['damper',240,252,0,'α'],['block',408,192,0,'m'],['fulcrum',132,192,0,'']],
+    links:[[3,2,0,0],[3,3,1,0],[0,1,2,0],[1,1,2,0]]},
+  {name:'Banc avec lentille',nodes:[['laser',144,192,0,''],['slit',264,192,0,'Fente'],['converge',408,192,0,'L'],['screen',552,192,0,'Écran']],
+    links:[[0,0,1,0],[1,1,2,0],[2,1,3,0]]},
+  {name:'Boucle hydraulique',nodes:[['tank',240,108,0,'Cuve'],['pump',240,228,0,'Pompe'],['valve',408,228,0,'Vanne'],['manometer',480,108,0,'p']],
+    links:[[0,0,1,0],[1,1,2,0],[2,1,3,1],[3,0,0,0]]},
+  {name:'Chaîne de traitement',nodes:[['custom',144,180,0,'Capteur'],['gain',276,180,0,'Gain'],['filter',408,180,0,'Filtre'],['custom',540,180,0,'Acquisition']],
+    links:[[0,1,1,0],[1,1,2,0],[2,1,3,0]]},
+  {name:'Filtre RC passe-bas',nodes:[['ac',132,180,3,'uₑ'],['resistor',276,96,0,'R'],['capacitor',432,180,1,'C'],['earth',276,288,0,''],['voltmeter',564,180,1,'uₛ']],
+    links:[[0,1,1,0],[1,1,2,0],[2,1,3,0],[0,0,3,0],[4,0,2,0],[4,1,3,0]]},
+  {name:'Montage inverseur à ALI',nodes:[['resistor',156,216,0,'R₁'],['opamp',312,228,0,'ALI'],['resistor',300,96,0,'R₂'],['earth',204,324,0,'']],
+    links:[[0,1,1,0],[1,0,2,0],[2,1,1,2],[1,1,3,0]]},
+  {name:'Diffraction par une fente',nodes:[['laser',120,192,0,''],['slit',264,192,0,'a'],['screen',540,192,0,'Écran']],
+    links:[[0,0,1,0],[1,1,2,0]]},
+  {name:'Distillation de laboratoire',nodes:[['heater',144,240,0,'Chauffage'],['retort',144,156,0,'Ballon'],['condenser',288,144,1,'Eau'],['flask',444,204,0,'Collecteur']],
+    links:[[1,1,2,1],[2,0,3,0]]},
+  {name:'Chaîne thermique',nodes:[['heater',180,204,1,'Source'],['thermalres',312,204,0,'Rth'],['bath',468,204,3,'Bain'],['thermometer',600,204,1,'T']],
+    links:[[0,0,1,0],[1,1,2,0],[2,1,3,0]]}
+];
+function instantiateMount(template,makeId) {
+  const nodes=template.nodes.map(([key,x,y,turn,label])=>({id:makeId(),key,x,y,turn,label}));
+  const links=template.links.map(([n,port,m,target])=>({id:makeId(),a:{id:nodes[n].id,port},b:{id:nodes[m].id,port:target}}));
+  return validateMount({nodes,links});
+}
+
+return {mountGrid, mountFamilies, mountSymbols, mountKinds, blankMount, gridCoordinate, validateMount, quarter, mountPort, connectMount, snapMount, routeMount, mountBounds, mountLinkPath, mountLabelPosition, mountTemplates, instantiateMount};
+})();
 modules.model = (() => {
+const {validateMount} = modules.mounts;
 const {validateLanePlate} = modules.chromatography;
 const {periodicElements} = modules.periodic;
 
@@ -935,7 +1352,7 @@ const pathStyles=['arc','curve','polyline','polygon','pencil'];
 const shapeNames={line:'Ligne',arc:'Arc',curve:'Courbe libre',polyline:'Polyligne',arrowLine:'Flèche',rectangle:'Rectangle',rounded:'Rectangle arrondi',ellipse:'Ellipse',polygon:'Polygone',pencil:'Crayon',textbox:'Bloc de texte',table:'Tableau',bracket:'Crochets',callout:'Bulle',image:'Image'};
 const graphicsFonts=['Arial','Georgia','monospace'];
 function mapItemGeometry(item,apply) {
-  if(item.style==='laneplate'&&item.type==='shape') {
+  if(['laneplate','physics'].includes(item.style)&&item.type==='shape') {
     // Preserve the vertical migration axis when a larger selection is rotated.
     const [cx,cy]=apply((item.x+item.x2)/2,(item.y+item.y2)/2);
     const [x0,y0]=apply(item.x,item.y),[x1,y1]=apply(item.x2,item.y),[x2,y2]=apply(item.x,item.y2);
@@ -1029,7 +1446,7 @@ function validateDoc(input) {
       assert(i.textBelow==null || typeof i.textBelow==='string' && i.textBelow.length<=240);
     }
     else if(i.type==='shape') {
-      assert(finite(i.x2)&&finite(i.y2)&&(shapeStyles.includes(i.style)||['contact','laneplate'].includes(i.style)));
+      assert(finite(i.x2)&&finite(i.y2)&&(shapeStyles.includes(i.style)||['contact','laneplate','physics'].includes(i.style)));
       if(i.style==='contact') {
         assert(Object.hasOwn(contactKinds,i.contactKind));
         for(const ref of [i.startRef,i.endRef]) if(ref!=null) {
@@ -1057,6 +1474,7 @@ function validateDoc(input) {
       ...(i.type==='shape'&&i.style==='image'?{image:i.image}:{}),
       ...(i.type==='shape'&&i.style==='contact'?{contactKind:i.contactKind}:{}),
       ...(i.type==='shape'&&i.style==='laneplate'?{plate:validateLanePlate(i.plate)}:{}),
+      ...(i.type==='shape'&&i.style==='physics'?{mount:validateMount(i.mount)}:{}),
       ...(/^#[0-9a-f]{6}$/i.test(i.fill??'')?{fill:i.fill}:{}),
       ...(finite(i.strokeSize)&&i.strokeSize>=.5&&i.strokeSize<=12?{strokeSize:i.strokeSize}:{}),
       ...(['dash','dot'].includes(i.dash)?{dash:i.dash}:{}),
@@ -5579,7 +5997,104 @@ function uncertaintyBudget(samples,components,k=2) {
 
 return {labTools, ionicStrength, labResult, uncertaintyBudget};
 })();
+modules.mountview = (() => {
+const {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabelPosition} = modules.mounts;
+
+const ns='http://www.w3.org/2000/svg';
+function vector(name,attrs={},value) {
+  const el=document.createElementNS(ns,name);
+  for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  if(value!==undefined) el.textContent=value;
+  return el;
+}
+const colors={electric:'#283b58',tube:'#167c89',optical:'#d14d38',support:'#475975',thermal:'#b66022',signal:'#7352a3'};
+
+function mountSymbolSvg(node,{stroke='#23354e',st=1,p=(x,y)=>[x,y],label=true,interactive=false}={}) {
+  const spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
+  const xy=(x,y)=>{
+    const [a,b]=quarter(x,y,node.turn);
+    return p(node.x+a,node.y+b);
+  };
+  const pathAttrs={stroke,'stroke-width':1.8*st,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
+  for(const glyph of spec.glyph) {
+    if(glyph.points) {
+      const points=[];
+      for(let i=0;i<glyph.points.length;i+=2) points.push(xy(glyph.points[i],glyph.points[i+1]).join(','));
+      g.append(vector(glyph.type==='polygon'?'polygon':'polyline',{...pathAttrs,points:points.join(' ')}));
+    } else if(glyph.type==='ellipse') {
+      const [cx,cy]=xy(glyph.x,glyph.y),odd=node.turn%2;
+      g.append(vector('ellipse',{...pathAttrs,cx,cy,rx:(odd?glyph.ry:glyph.rx)*st,ry:(odd?glyph.rx:glyph.ry)*st}));
+    } else {
+      const [x,y]=xy(glyph.x,glyph.y);
+      g.append(vector('text',{x,y,fill:stroke,'font-family':'Arial, sans-serif','font-size':glyph.size*st,
+        'text-anchor':'middle','dominant-baseline':'central'},glyph.value));
+    }
+  }
+  if(label&&node.label) {
+    const position=mountLabelPosition(node),[x,y]=p(position.x,position.y);
+    g.append(vector('text',{x,y,fill:stroke,'font-family':'Arial, sans-serif','font-size':13*st,'font-weight':600,
+      'text-anchor':position.anchor,'dominant-baseline':'central'},node.label));
+  }
+  return g;
+}
+
+function paintMount(data,map={}) {
+  const {p=(x,y)=>[x,y],st=1,ink='#23354e',mono=false,interactive=false,selected=null,from=null}=map;
+  const root=vector('g'),ports=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n]));
+  for(const link of data.links) {
+    const start=mountPort(known.get(link.a.id),link.a.port),path=mountLinkPath(link,data,known);
+    const clr=mono?ink:colors[start.kind];
+    if(path.length<2) {
+      const [cx,cy]=p(start.x,start.y);
+      root.append(vector('circle',{cx,cy,r:2.5*st,fill:clr}));
+      continue;
+    }
+    const points=path.map(([x,y])=>p(x,y).join(',')).join(' ');
+    const style={points,fill:'none',stroke:selected===link.id?'#076dd0':clr,
+      'stroke-width':(selected===link.id?3.5:start.kind==='tube'?3:1.9)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
+    if(['thermal','signal'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
+    root.append(vector('polyline',style));
+    if(interactive) root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
+      'pointer-events':'stroke','data-mount-link':link.id}));
+  }
+  for(const n of data.nodes) {
+    const g=mountSymbolSvg(n,{stroke:selected===n.id?'#076dd0':ink,st,p,interactive});
+    if(interactive) {
+      const [x,y]=p(n.x,n.y);
+      const hit=vector('rect',{x:x-22*st,y:y-20*st,width:44*st,height:40*st,rx:5*st,
+        fill:selected===n.id?'#1672ca10':'transparent',stroke:selected===n.id?'#1672ca80':'none',
+        'stroke-width':st,'pointer-events':'all'});
+      g.prepend(hit);
+      for(const [i] of mountSymbols.get(n.key).ports.entries()) {
+        const a=mountPort(n,i),[cx,cy]=p(a.x,a.y),active=from?.id===n.id&&from.port===i;
+        const origin=from&&known.get(from.id),compatible=!origin||origin.id===n.id||mountPort(origin,from.port).kind===a.kind;
+        const port=vector('circle',{cx,cy,r:(active?5.7:4.7)*st,opacity:compatible?1:.27,
+          fill:active?colors[a.kind]:'#fff',stroke:colors[a.kind],'stroke-width':1.4*st,
+          'data-mount-port':i,'data-mount-node':n.id});
+        port.append(vector('title',{},'Borne '+mountKinds[a.kind].toLowerCase()));
+        ports.append(port);
+      }
+    }
+    root.append(g);
+  }
+  root.append(ports);
+  return root;
+}
+function renderMountItem(item,options={}) {
+  const b=mountBounds(item.mount),s=Math.max(.0001,Math.min(Math.abs(item.x2-item.x)/b.w,Math.abs(item.y2-item.y)/b.h));
+  const x=Math.min(item.x,item.x2),y=Math.min(item.y,item.y2);
+  return paintMount(item.mount,{p:(a,c)=>[x+(a-b.x)*s,y+(c-b.y)*s],st:s,ink:options.ink,mono:options.monochrome});
+}
+function mountSvgExport(data) {
+  const b=mountBounds(data);
+  const root=vector('svg',{xmlns:ns,viewBox:`${b.x} ${b.y} ${b.w} ${b.h}`,width:b.w,height:b.h,role:'img','aria-label':'Schéma de montage'});
+  root.append(paintMount(data));return root;
+}
+
+return {mountSymbolSvg, paintMount, renderMountItem, mountSvgExport};
+})();
 modules.render = (() => {
+const {renderMountItem} = modules.mountview;
 const {plateRows} = modules.chromatography;
 const {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView} = modules.model;
 const {electronPositions} = modules.geometry;
@@ -5715,6 +6230,12 @@ function drawBond(b,g,options) {
 }
 function drawItem(i,options) {
   const ink=options.monochrome?options.ink:i.color??options.ink,group=svg('g',{'data-id':i.id,'data-kind':'item'});
+  if(i.type==='shape'&&i.style==='physics') {
+    group.append(renderMountItem(i,options));
+    if(options.interactive) group.append(svg('rect',{x:Math.min(i.x,i.x2),y:Math.min(i.y,i.y2),
+      width:Math.abs(i.x2-i.x),height:Math.abs(i.y2-i.y),fill:'transparent','pointer-events':'all'}));
+    return group;
+  }
   if(i.type==='shape'&&i.style==='laneplate') {
     const p=i.plate,gel=p.kind==='gel',x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2);
     const w=Math.abs(i.x2-i.x),h=Math.abs(i.y2-i.y),kx=w/p.width,ky=h/p.height;
@@ -7202,7 +7723,252 @@ function workbenchViews(api) {
 
 return {plot, workbenchViews};
 })();
+modules.mounteditor = (() => {
+const {blankMount,connectMount,gridCoordinate,instantiateMount,mountBounds,mountFamilies,mountKinds,mountPort,mountSymbols,mountTemplates,routeMount,snapMount,validateMount} = modules.mounts;
+const {mountSvgExport,mountSymbolSvg,paintMount} = modules.mountview;
+
+function initMountEditor(api) {
+  const {byId,svg,read,write,status,saveSvg,newId}=api;
+  const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
+  const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
+  const template=byId('mountTemplate'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
+  let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
+  let camera={x:0,y:0,w:960,h:600},hover=null;
+  function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
+  function safely(action) {try {action();}catch(e){status(e.message);}}
+  function current() {return read()??blankMount();}
+  function place(data,node,magnet=true) {
+    const plan=snapMount(data,node,magnet);
+    const exists=data.nodes.some(n=>n.id===node.id),nodes=exists?data.nodes.map(n=>n.id===node.id?plan.node:n):[...data.nodes,plan.node];
+    const draft={...data,nodes};
+    return plan.a?connectMount(draft,plan.a,plan.b,newId()):draft;
+  }
+  function commit(data) {write(validateMount(data));refresh();}
+  function coords(event) {
+    const r=canvas.getBoundingClientRect();
+    const scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
+    return {x:camera.x+(event.clientX-r.left-(r.width-camera.w*scale)/2)/scale,
+      y:camera.y+(event.clientY-r.top-(r.height-camera.h*scale)/2)/scale};
+  }
+  function pick(newMode) {
+    mode=newMode;anchor=null;ghost=null;hover=null;
+    if(mode!=='place') chosen=null;
+    byId('mountSelect').setAttribute('aria-pressed',String(mode==='select'));
+    byId('mountConnect').setAttribute('aria-pressed',String(mode==='link'));
+    for(const button of palette.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.getAttribute('data-mount-choice')===chosen));
+    refresh();
+  }
+  function updateHint() {
+    if(mode==='place') hint.textContent='Clique dans la grille pour poser '+mountSymbols.get(chosen).name.toLowerCase()+'.';
+    else if(anchor) hint.textContent='Clique sur la deuxième borne compatible.';
+    else if(mode==='link') hint.textContent='Choisis deux bornes du même type.';
+    else hint.textContent='Glisse un composant pour le déplacer. Deux clics sur des bornes créent une liaison.';
+  }
+  function refresh() {
+    if(!opened) return;
+    const d=current();
+    if(selection&&!d.nodes.some(n=>n.id===selection)&&!d.links.some(l=>l.id===selection)) selection=null;
+    if(anchor&&!d.nodes.some(n=>n.id===anchor.id)) anchor=null;
+    canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);
+    grid.style.display=showGrid?'':'none';
+    grid.setAttribute('x',camera.x);grid.setAttribute('y',camera.y);
+    grid.setAttribute('width',camera.w);grid.setAttribute('height',camera.h);
+    const drawing=drag?.preview??d;
+    scene.replaceChildren(paintMount(drawing,{interactive:true,selected:selection,from:anchor}));
+    if(anchor&&hover) {
+      const first=drawing.nodes.find(n=>n.id===anchor.id);
+      if(first) {
+        const a=mountPort(first,anchor.port),b={x:gridCoordinate(hover.x),y:gridCoordinate(hover.y),dx:0,dy:0};
+        const points=routeMount(a,b,drawing.nodes.filter(n=>n.id!==anchor.id)).map(p=>p.join(',')).join(' ');
+        scene.append(svg('polyline',{points,stroke:'#2677bd','stroke-width':1.7,'stroke-dasharray':'5 3',fill:'none','pointer-events':'none'}));
+      }
+    }
+    if(ghost) {
+      const cursor=svg('g',{opacity:.56,'pointer-events':'none'});
+      cursor.append(mountSymbolSvg(ghost.node));
+      if(ghost.a) cursor.append(svg('circle',{cx:ghost.b.x,cy:ghost.b.y,r:8,fill:'none',stroke:'#078868','stroke-width':2.4}));
+      scene.append(cursor);
+    }
+    const selected=d.nodes.find(n=>n.id===selection);
+    label.disabled=!selected;
+    byId('mountPortTypeRow').hidden=selected?.key!=='custom';
+    if(selected?.key==='custom') {
+      portType.value=selected.portType??'signal';
+      portType.disabled=d.links.some(l=>l.a.id===selected.id||l.b.id===selected.id);
+    }
+    if(document.activeElement!==label) label.value=selected?.label??'';
+    byId('mountRotate').disabled=!selected;
+    byId('mountDelete').disabled=!selection;
+    byId('mountExport').disabled=!d.nodes.length;
+    updateHint();
+  }
+  function buildPalette() {
+    const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const term=normalize(search.value??'');
+    const choices=[];
+    for(const [key,s] of mountSymbols) {
+      if(family.value&&family.value!=='all'&&Number(family.value)!==s.family||term&&!normalize(s.name+' '+key).includes(term)) continue;
+      const button=el('button','');button.type='button';
+      button.setAttribute('data-mount-choice',key);
+      button.setAttribute('aria-pressed',String(chosen===key));
+      button.setAttribute('title',s.name);
+      button.draggable=true;
+      button.ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-orbital-symbol',key);};
+      const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
+      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,stroke:'currentColor'}));
+      if(key==='annotation') thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
+      button.append(thumb,el('span',s.name));
+      button.onclick=()=>{chosen=key;pick('place');canvas.focus();};
+      choices.push(button);
+    }
+    palette.replaceChildren(...choices);
+    if(!choices.length) palette.append(el('p','Aucun symbole trouvé.'));
+  }
+  function fit() {
+    const d=current();
+    if(!d.nodes.length) {camera={x:0,y:0,w:960,h:600};refresh();return;}
+    const b=mountBounds(d),r=canvas.getBoundingClientRect(),aspect=r.height?r.width/r.height:1.6;
+    const w=Math.max(480,b.w+90,(b.h+90)*aspect),h=w/Math.max(.35,aspect);
+    camera={x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h};refresh();
+  }
+  function zoom(factor) {
+    const w=Math.min(7000,Math.max(180,camera.w*factor)),h=camera.h*(w/camera.w);
+    camera={x:camera.x+(camera.w-w)/2,y:camera.y+(camera.h-h)/2,w,h};refresh();
+  }
+  function alterNode(action) {
+    const d=current(),n=d.nodes.find(n=>n.id===selection);
+    if(n) commit({...d,nodes:d.nodes.map(p=>p===n?{...p,...action(p)}:p)});
+  }
+  function remove() {
+    if(!selection) return;
+    const d=current(),id=selection;selection=null;anchor=null;
+    commit({nodes:d.nodes.filter(n=>n.id!==id),links:d.links.filter(l=>l.id!==id&&l.a.id!==id&&l.b.id!==id)});
+  }
+  function portClick(nodeId,p) {
+    const d=current(),ref={id:nodeId,port:p};
+    if(anchor?.id===ref.id&&anchor.port===ref.port) {anchor=null;refresh();return;}
+    if(!anchor) {anchor=ref;refresh();return;}
+    const next=connectMount(d,anchor,ref,newId());
+    anchor=null;
+    if(next!==d) {commit(next);status('Liaison créée.');}
+    else {refresh();status('Ces bornes sont déjà reliées.');}
+  }
+  function newTemplate() {
+    const t=mountTemplates[Number(template.value)];
+    if(!t) return;
+    const fresh=instantiateMount(t,newId),d=current();
+    if(d.nodes.length) {
+      const a=mountBounds(d),b=mountBounds(fresh);
+      const dx=gridCoordinate(a.x+a.w+120-b.x),dy=gridCoordinate(a.y-b.y);
+      for(const node of fresh.nodes) {node.x+=dx;node.y+=dy;}
+    }
+    commit({nodes:[...d.nodes,...fresh.nodes],links:[...d.links,...fresh.links]});
+    pick('select');fit();
+  }
+  family.append(...['Toutes les familles',...mountFamilies].map((name,i)=>{
+    const option=el('option',name);option.value=i?String(i-1):'all';return option;
+  }));
+  portType.append(...Object.entries(mountKinds).map(([key,name])=>{
+    const option=el('option',name);option.value=key;return option;
+  }));
+  portType.onchange=()=>safely(()=>alterNode(()=>({portType:portType.value})));
+  template.append(...mountTemplates.map((t,i)=>{const option=el('option',t.name);option.value=String(i);return option;}));
+  search.oninput=family.onchange=buildPalette;
+  byId('mountSelect').onclick=()=>pick('select');
+  byId('mountConnect').onclick=()=>pick('link');
+  byId('mountRotate').onclick=()=>safely(()=>alterNode(n=>({turn:(n.turn+1)%4})));
+  byId('mountDelete').onclick=()=>safely(remove);
+  byId('mountFit').onclick=fit;
+  byId('mountMinus').onclick=()=>zoom(1.2);
+  byId('mountPlus').onclick=()=>zoom(1/1.2);
+  byId('mountUseTemplate').onclick=()=>safely(newTemplate);
+  byId('mountExport').onclick=()=>safely(()=>saveSvg(new XMLSerializer().serializeToString(mountSvgExport(current()))));
+  label.onchange=()=>safely(()=>alterNode(()=>({label:label.value.trim().slice(0,100)})));
+  canvas.ondragover=e=>{
+    if(!Array.from(e.dataTransfer.types).includes('application/x-orbital-symbol')) return;
+    e.preventDefault();e.dataTransfer.dropEffect='copy';
+  };
+  canvas.ondrop=e=>safely(()=>{
+    const key=e.dataTransfer.getData('application/x-orbital-symbol');
+    if(!mountSymbols.has(key)) return;
+    e.preventDefault();
+    const node={id:newId(),key,...coords(e),turn:0,label:mountSymbols.get(key).label};
+    const next=place(current(),node,!e.altKey);
+    selection=node.id;commit(next);pick('select');canvas.focus();
+  });
+  canvas.onpointerdown=e=>safely(()=>{
+    if(e.button!==0&&e.button!==1) return;
+    canvas.focus();
+    if(e.button===1) {
+      e.preventDefault();drag={pan:{...camera},p:coords(e),screen:{x:e.clientX,y:e.clientY},id:e.pointerId};
+      canvas.setPointerCapture(e.pointerId);return;
+    }
+    const p=coords(e),d=current(),port=e.target.closest('[data-mount-port]'),obj=e.target.closest('[data-mount-node]');
+    const link=e.target.closest('[data-mount-link]');
+    if(mode==='place') {
+      const node={id:newId(),key:chosen,x:p.x,y:p.y,turn:0,label:mountSymbols.get(chosen).label};
+      const next=place(d,node,!e.altKey);
+      selection=node.id;commit(next);ghost=null;refresh();return;
+    }
+    if(port) {portClick(port.getAttribute('data-mount-node'),Number(port.getAttribute('data-mount-port')));return;}
+    if(mode==='link') return;
+    if(obj) {
+      selection=obj.getAttribute('data-mount-node');
+      const n=d.nodes.find(n=>n.id===selection);
+      drag={id:e.pointerId,p,n,source:d};canvas.setPointerCapture(e.pointerId);
+    } else selection=link?.getAttribute('data-mount-link')??null;
+    refresh();
+  });
+  canvas.onpointermove=e=>safely(()=>{
+    const p=coords(e),d=current();
+    if(drag?.pan) {
+      const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
+      camera.x=drag.pan.x-(e.clientX-drag.screen.x)/scale;camera.y=drag.pan.y-(e.clientY-drag.screen.y)/scale;refresh();return;
+    }
+    if(anchor) {hover=p;refresh();}
+    if(mode==='place') {
+      ghost=snapMount(d,{id:'ghost-preview',key:chosen,x:p.x,y:p.y,turn:0,label:''},!e.altKey);refresh();
+    } else if(drag?.n&&drag.id===e.pointerId) {
+      const dx=p.x-drag.p.x,dy=p.y-drag.p.y;
+      if(!drag.preview&&Math.hypot(dx,dy)<4) return;
+      const node={...drag.n,x:drag.n.x+dx,y:drag.n.y+dy};
+      const plan=snapMount(drag.source,node,!e.altKey);
+      drag.preview={...drag.source,nodes:drag.source.nodes.map(n=>n.id===node.id?plan.node:n)};
+      drag.plan=plan;refresh();
+    }
+  });
+  canvas.onpointerup=e=>safely(()=>{
+    if(drag?.id!==e.pointerId) return;
+    const state=drag;drag=null;
+    if(state.preview) {
+      const {a,b}=state.plan;
+      commit(a?connectMount(state.preview,a,b,newId()):state.preview);
+    } else refresh();
+  });
+  canvas.onpointercancel=()=>{drag=null;refresh();};
+  canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;refresh();}};
+  canvas.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey) return;
+    const moves={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]};
+    const action=e.key==='Delete'||e.key==='Backspace'?remove:e.key.toLowerCase()==='r'?()=>alterNode(n=>({turn:(n.turn+1)%4})):
+      e.key==='Escape'?()=>{selection=null;pick('select');}:moves[e.key]?()=>alterNode(n=>({x:n.x+moves[e.key][0],y:n.y+moves[e.key][1]})):null;
+    if(action) {e.preventDefault();e.stopPropagation();safely(action);}
+  };
+  return {
+    show() {opened=true;panel.hidden=false;buildPalette();pick('select');fit();},
+    hide() {opened=false;panel.hidden=true;drag=null;anchor=null;ghost=null;},
+    refresh,fit,
+    gridVisible:()=>showGrid,
+    toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},
+    page() {selection=null;anchor=null;drag=null;ghost=null;if(opened) fit();}
+  };
+}
+
+return {initMountEditor};
+})();
 modules.app = (() => {
+const {initMountEditor} = modules.mounteditor;
+const {blankMount,mountBounds} = modules.mounts;
 const {fuseAtoms,overlapPairs,reflectDrawing} = modules.editing;
 const {migrationFromPhoto,parseLanePlate,plateRows} = modules.chromatography;
 const {polygonContains,selectChemical,transformPrecisely,alignBond,topologicalDescriptors} = modules.editorplus;
@@ -7274,7 +8040,7 @@ const pageSessions=new Map();
 let queryPattern=null;
 let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
-let workMode='structure',continuousAtom=null;
+let workMode='structure',continuousAtom=null,mountEditor=null,mountMode=false,activeMountId=null;
 const drawTools=new Set(['text','node','shape','nodes']);
 const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
@@ -7336,17 +8102,58 @@ function applyPreferences() {
   $('workspace').classList.toggle('expanded',!preferences.panel);
   $('pairs').setAttribute('aria-pressed',String(preferences.autoPairs));
   $('stereoOverlay').setAttribute('aria-pressed',String(preferences.stereoLabels));
-  $('grid').setAttribute('aria-pressed',String(preferences.grid));
+  $('grid').setAttribute('aria-pressed',String(mountMode?mountEditor.gridVisible():preferences.grid));
   $('paperGrid').style.display=preferences.grid?'':'none';
   try { localStorage.setItem(preferencesKey,JSON.stringify(preferences)); } catch {}
   analysisCache=null;
   schedule(true,true);
 }
 function setWorkMode(mode) {
+  if(mode==='mounts') {openMountMode();return;}
+  leaveMountMode();
   workMode=mode;
   setTool(mode==='structure'?'atom':'select');
 }
+function openMountMode() {
+  if(mountMode) return;
+  mountMode=true;
+  $('workspace').hidden=true;document.body.dataset.mountMode='true';
+  $('structureMode').setAttribute('aria-pressed','false');
+  $('drawMode').setAttribute('aria-pressed','false');
+  $('mountMode').setAttribute('aria-pressed','true');
+  mountEditor.show();$('grid').setAttribute('aria-pressed',String(mountEditor.gridVisible()));
+}
+function leaveMountMode() {
+  if(!mountMode) return;
+  mountMode=false;mountEditor.hide();
+  $('workspace').hidden=false;document.body.dataset.mountMode='false';
+  $('grid').setAttribute('aria-pressed',String(preferences.grid));
+  $('mountMode').setAttribute('aria-pressed','false');
+}
+function currentMount() {
+  return doc.items.find(i=>i.style==='physics'&&i.id===activeMountId)??doc.items.find(i=>i.style==='physics')??null;
+}
+function writeMount(data) {
+  const prior=currentMount(),box=mountBounds(data);
+  if(!prior&&!data.nodes.length) return;
+  commit(()=>{
+    if(!data.nodes.length) {
+      doc.items=doc.items.filter(i=>i!==prior);activeMountId=null;return;
+    }
+    const before=prior?mountBounds(prior.mount):{x:0,y:0,w:1,h:1};
+    const scale=prior?Math.max(.0001,Math.min(Math.abs(prior.x2-prior.x)/before.w,Math.abs(prior.y2-prior.y)/before.h)):1;
+    const origin=prior?{x:Math.min(prior.x,prior.x2)-before.x*scale,y:Math.min(prior.y,prior.y2)-before.y*scale}:{x:-300,y:-140};
+    const x=origin.x+box.x*scale,y=origin.y+box.y*scale;
+    const next={x,y,x2:x+box.w*scale,y2:y+box.h*scale,mount:data};
+    if(prior) Object.assign(prior,next);
+    else {
+      const made=item('shape',x,y,{style:'physics',...next});
+      doc.items.push(made);activeMountId=made.id;
+    }
+  });
+}
 function setTool(next) {
+  leaveMountMode();
   if(next!==tool) { mappingStart=null;measurement=[];continuousAtom=null;draftPath=[];draftEnd=null;contour=[];if(next!=='shape') ++imageRequest; }
   if(!sharedTools.has(next)) workMode=drawTools.has(next)?'draw':'structure';
   tool=next;
@@ -7844,7 +8651,8 @@ function renderSelection() {
         if(i.plate.kind==='gel') add('Étalonner le gel',()=>gelCalibrationDialog(i.plate));
       }
       if(['textbox','callout','table'].includes(i.style)) add('Modifier le contenu',()=>editGraphicContent(i));
-      if(i.style!=='laneplate') add('Style graphique',graphicStyle);
+      if(i.style==='physics') add('Ouvrir dans Montages',()=>{activeMountId=i.id;openMountMode();});
+      else if(i.style!=='laneplate') add('Style graphique',graphicStyle);
     }
     if(i?.type==='arrow') {
       if(['curved','fishhook'].includes(i.style)) {
@@ -7875,6 +8683,7 @@ function changed() {
   renderPageTabs();
   clearTimeout(saveTimer); saveTimer=setTimeout(autosave,260);
   schedule(true,true);
+  mountEditor?.refresh();
 }
 function pushHistory(before) {
   history.push(before);
@@ -8452,6 +9261,7 @@ stage.addEventListener('dblclick',e=>{
   if(t.kind==='item') {
     if(value.type==='shape'&&['textbox','callout','table'].includes(value.style)) editGraphicContent(value);
     if(value.type==='shape'&&value.style==='laneplate') lanePlateDialog(value.plate.kind,value);
+    if(value.type==='shape'&&value.style==='physics') {activeMountId=value.id;openMountMode();}
     if(['node','text'].includes(value.type)) editLabels(value,value.type);
     if(value.type==='arrow') editArrow(value);
     return;
@@ -8723,8 +9533,8 @@ $('theme').onclick=()=>{
 $('panel').onclick=()=>{preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
 $('pairs').onclick=()=>{preferences.autoPairs=!preferences.autoPairs;applyPreferences();};
 $('commands').onclick=structureCommands;
-$('grid').onclick=()=>{preferences.grid=!preferences.grid;applyPreferences();};
-$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('fit').onclick=()=>fit();
+$('grid').onclick=()=>{if(mountMode) {$('grid').setAttribute('aria-pressed',String(mountEditor.toggleGrid()));return;}preferences.grid=!preferences.grid;applyPreferences();};
+$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('fit').onclick=()=>mountMode?mountEditor.fit():fit();
 $('minus').onclick=()=>zoom(1/1.2);$('plus').onclick=()=>zoom(1.2);
 $('zoomLevel').onclick=()=>zoom(1/view.k);$('settings').onclick=settings;
 $('help').onclick=()=>modal('Outils et raccourcis',`<p class="muted">Glisse pour poser une liaison ou une flèche. Double-clique sur une molécule pour la sélectionner, ou sur une étiquette pour la modifier.</p>
@@ -8745,13 +9555,13 @@ document.addEventListener('keydown',e=>{
   if(mod) {
     const action={
       s:saveFile,o:openDialog,k:commandPalette,z:()=>undo(e.shiftKey),y:()=>undo(true),
-      a:()=>select(new Set([...doc.atoms,...doc.bonds,...doc.items].map(x=>x.id))),
+      a:mountMode?null:()=>select(new Set([...doc.atoms,...doc.bonds,...doc.items].map(x=>x.id))),
       
     }[char];
     if(action) {e.preventDefault();action();}
     return;
   }
-  if(e.altKey) return;
+  if(e.altKey||mountMode) return;
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(e.target===stage&&selection.size&&['select','lasso'].includes(tool)&&arrows[e.key]) {
     const [x,y]=arrows[e.key],distance=e.shiftKey?10:1;
@@ -8818,7 +9628,7 @@ function changePage(id,force=false) {
   project.active=id;
   const session=pageSessions.get(id);
   history=session?.history??[];future=session?.future??[];
-  doc=activePage().document;
+  doc=activePage().document;activeMountId=null;mountEditor?.page();
   selection=new Set();measurement=[];mappingStart=null;continuousAtom=null;drag=null;draftPath=[];draftEnd=null;
   changed();
   if(session?.view) { view={...session.view};schedule(); }
@@ -10077,7 +10887,7 @@ function commandPalette() {
     ['Ajustement de Van ’t Hoff','Analyse',()=>experimentalFitDialog('vanthoff')],
     ['Analyser un chromatogramme CSV','Analyse',workbench.chromatography],
     ['Créer une plaque de CCM','Dessin',()=>lanePlateDialog('tlc')],['Créer un gel d’électrophorèse','Dessin',()=>lanePlateDialog('gel')],
-    ['Atelier','Analyse',atelierDialog],['Exercice de nombres d’oxydation','Analyse',oxidationPractice],['Rendement cumulé','Réaction',yieldDialog],
+    ['Montages de physique','Dessin',openMountMode],['Atelier','Analyse',atelierDialog],['Exercice de nombres d’oxydation','Analyse',oxidationPractice],['Rendement cumulé','Réaction',yieldDialog],
     ['Vérifier le dessin','Structure',checkDrawingDialog],['Nettoyer la géométrie 2D','Structure',cleanDrawingAction],['Versions du projet','Fichier',snapshotsDialog],
     ['Recherche structurale du catalogue','Bibliothèque',structureSearchDialog],
     ['Comparer deux structures','Structure',compareDialog],['Importer une collection SDF','Bibliothèque',importSdfCatalog],
@@ -11017,7 +11827,7 @@ function studioMenuGroups() {
       ['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
     ]],
     ['Modules',[
-      ['Éditeur de structures',()=>setWorkMode('structure')],['Dessin graphique',()=>setWorkMode('draw')],
+      ['Éditeur de structures',()=>setWorkMode('structure')],['Dessin graphique',()=>setWorkMode('draw')],['Montages de physique',openMountMode],
       ['Analyse moléculaire',showAnalysis],['Bibliothèque de modèles',showTemplates],
       ['Visualisation 3D…',spatialDialog]
     ]],
@@ -11137,6 +11947,10 @@ new ResizeObserver(()=>{
   view.x+=(w-oldBounds.w)/2;view.y+=(h-oldBounds.h)/2;
   oldBounds={w,h};schedule();
 }).observe(stage);
+
+mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMount(),write:writeMount,
+  status:setStatus,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
+$('mountMode').onclick=openMountMode;
 
 return {};
 })();

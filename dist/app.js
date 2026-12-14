@@ -1,3 +1,5 @@
+import {initMountEditor} from './mounteditor.js';
+import {blankMount,mountBounds} from './mounts.js';
 import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
 import {migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
 import {polygonContains,selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
@@ -69,7 +71,7 @@ const pageSessions=new Map();
 let queryPattern=null;
 let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
-let workMode='structure',continuousAtom=null;
+let workMode='structure',continuousAtom=null,mountEditor=null,mountMode=false,activeMountId=null;
 const drawTools=new Set(['text','node','shape','nodes']);
 const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
@@ -131,17 +133,58 @@ function applyPreferences() {
   $('workspace').classList.toggle('expanded',!preferences.panel);
   $('pairs').setAttribute('aria-pressed',String(preferences.autoPairs));
   $('stereoOverlay').setAttribute('aria-pressed',String(preferences.stereoLabels));
-  $('grid').setAttribute('aria-pressed',String(preferences.grid));
+  $('grid').setAttribute('aria-pressed',String(mountMode?mountEditor.gridVisible():preferences.grid));
   $('paperGrid').style.display=preferences.grid?'':'none';
   try { localStorage.setItem(preferencesKey,JSON.stringify(preferences)); } catch {}
   analysisCache=null;
   schedule(true,true);
 }
 function setWorkMode(mode) {
+  if(mode==='mounts') {openMountMode();return;}
+  leaveMountMode();
   workMode=mode;
   setTool(mode==='structure'?'atom':'select');
 }
+function openMountMode() {
+  if(mountMode) return;
+  mountMode=true;
+  $('workspace').hidden=true;document.body.dataset.mountMode='true';
+  $('structureMode').setAttribute('aria-pressed','false');
+  $('drawMode').setAttribute('aria-pressed','false');
+  $('mountMode').setAttribute('aria-pressed','true');
+  mountEditor.show();$('grid').setAttribute('aria-pressed',String(mountEditor.gridVisible()));
+}
+function leaveMountMode() {
+  if(!mountMode) return;
+  mountMode=false;mountEditor.hide();
+  $('workspace').hidden=false;document.body.dataset.mountMode='false';
+  $('grid').setAttribute('aria-pressed',String(preferences.grid));
+  $('mountMode').setAttribute('aria-pressed','false');
+}
+function currentMount() {
+  return doc.items.find(i=>i.style==='physics'&&i.id===activeMountId)??doc.items.find(i=>i.style==='physics')??null;
+}
+function writeMount(data) {
+  const prior=currentMount(),box=mountBounds(data);
+  if(!prior&&!data.nodes.length) return;
+  commit(()=>{
+    if(!data.nodes.length) {
+      doc.items=doc.items.filter(i=>i!==prior);activeMountId=null;return;
+    }
+    const before=prior?mountBounds(prior.mount):{x:0,y:0,w:1,h:1};
+    const scale=prior?Math.max(.0001,Math.min(Math.abs(prior.x2-prior.x)/before.w,Math.abs(prior.y2-prior.y)/before.h)):1;
+    const origin=prior?{x:Math.min(prior.x,prior.x2)-before.x*scale,y:Math.min(prior.y,prior.y2)-before.y*scale}:{x:-300,y:-140};
+    const x=origin.x+box.x*scale,y=origin.y+box.y*scale;
+    const next={x,y,x2:x+box.w*scale,y2:y+box.h*scale,mount:data};
+    if(prior) Object.assign(prior,next);
+    else {
+      const made=item('shape',x,y,{style:'physics',...next});
+      doc.items.push(made);activeMountId=made.id;
+    }
+  });
+}
 function setTool(next) {
+  leaveMountMode();
   if(next!==tool) { mappingStart=null;measurement=[];continuousAtom=null;draftPath=[];draftEnd=null;contour=[];if(next!=='shape') ++imageRequest; }
   if(!sharedTools.has(next)) workMode=drawTools.has(next)?'draw':'structure';
   tool=next;
@@ -639,7 +682,8 @@ function renderSelection() {
         if(i.plate.kind==='gel') add('Étalonner le gel',()=>gelCalibrationDialog(i.plate));
       }
       if(['textbox','callout','table'].includes(i.style)) add('Modifier le contenu',()=>editGraphicContent(i));
-      if(i.style!=='laneplate') add('Style graphique',graphicStyle);
+      if(i.style==='physics') add('Ouvrir dans Montages',()=>{activeMountId=i.id;openMountMode();});
+      else if(i.style!=='laneplate') add('Style graphique',graphicStyle);
     }
     if(i?.type==='arrow') {
       if(['curved','fishhook'].includes(i.style)) {
@@ -670,6 +714,7 @@ function changed() {
   renderPageTabs();
   clearTimeout(saveTimer); saveTimer=setTimeout(autosave,260);
   schedule(true,true);
+  mountEditor?.refresh();
 }
 function pushHistory(before) {
   history.push(before);
@@ -1247,6 +1292,7 @@ stage.addEventListener('dblclick',e=>{
   if(t.kind==='item') {
     if(value.type==='shape'&&['textbox','callout','table'].includes(value.style)) editGraphicContent(value);
     if(value.type==='shape'&&value.style==='laneplate') lanePlateDialog(value.plate.kind,value);
+    if(value.type==='shape'&&value.style==='physics') {activeMountId=value.id;openMountMode();}
     if(['node','text'].includes(value.type)) editLabels(value,value.type);
     if(value.type==='arrow') editArrow(value);
     return;
@@ -1518,8 +1564,8 @@ $('theme').onclick=()=>{
 $('panel').onclick=()=>{preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
 $('pairs').onclick=()=>{preferences.autoPairs=!preferences.autoPairs;applyPreferences();};
 $('commands').onclick=structureCommands;
-$('grid').onclick=()=>{preferences.grid=!preferences.grid;applyPreferences();};
-$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('fit').onclick=()=>fit();
+$('grid').onclick=()=>{if(mountMode) {$('grid').setAttribute('aria-pressed',String(mountEditor.toggleGrid()));return;}preferences.grid=!preferences.grid;applyPreferences();};
+$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('fit').onclick=()=>mountMode?mountEditor.fit():fit();
 $('minus').onclick=()=>zoom(1/1.2);$('plus').onclick=()=>zoom(1.2);
 $('zoomLevel').onclick=()=>zoom(1/view.k);$('settings').onclick=settings;
 $('help').onclick=()=>modal('Outils et raccourcis',`<p class="muted">Glisse pour poser une liaison ou une flèche. Double-clique sur une molécule pour la sélectionner, ou sur une étiquette pour la modifier.</p>
@@ -1540,13 +1586,13 @@ document.addEventListener('keydown',e=>{
   if(mod) {
     const action={
       s:saveFile,o:openDialog,k:commandPalette,z:()=>undo(e.shiftKey),y:()=>undo(true),
-      a:()=>select(new Set([...doc.atoms,...doc.bonds,...doc.items].map(x=>x.id))),
+      a:mountMode?null:()=>select(new Set([...doc.atoms,...doc.bonds,...doc.items].map(x=>x.id))),
       
     }[char];
     if(action) {e.preventDefault();action();}
     return;
   }
-  if(e.altKey) return;
+  if(e.altKey||mountMode) return;
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(e.target===stage&&selection.size&&['select','lasso'].includes(tool)&&arrows[e.key]) {
     const [x,y]=arrows[e.key],distance=e.shiftKey?10:1;
@@ -1613,7 +1659,7 @@ function changePage(id,force=false) {
   project.active=id;
   const session=pageSessions.get(id);
   history=session?.history??[];future=session?.future??[];
-  doc=activePage().document;
+  doc=activePage().document;activeMountId=null;mountEditor?.page();
   selection=new Set();measurement=[];mappingStart=null;continuousAtom=null;drag=null;draftPath=[];draftEnd=null;
   changed();
   if(session?.view) { view={...session.view};schedule(); }
@@ -2872,7 +2918,7 @@ function commandPalette() {
     ['Ajustement de Van ’t Hoff','Analyse',()=>experimentalFitDialog('vanthoff')],
     ['Analyser un chromatogramme CSV','Analyse',workbench.chromatography],
     ['Créer une plaque de CCM','Dessin',()=>lanePlateDialog('tlc')],['Créer un gel d’électrophorèse','Dessin',()=>lanePlateDialog('gel')],
-    ['Atelier','Analyse',atelierDialog],['Exercice de nombres d’oxydation','Analyse',oxidationPractice],['Rendement cumulé','Réaction',yieldDialog],
+    ['Montages de physique','Dessin',openMountMode],['Atelier','Analyse',atelierDialog],['Exercice de nombres d’oxydation','Analyse',oxidationPractice],['Rendement cumulé','Réaction',yieldDialog],
     ['Vérifier le dessin','Structure',checkDrawingDialog],['Nettoyer la géométrie 2D','Structure',cleanDrawingAction],['Versions du projet','Fichier',snapshotsDialog],
     ['Recherche structurale du catalogue','Bibliothèque',structureSearchDialog],
     ['Comparer deux structures','Structure',compareDialog],['Importer une collection SDF','Bibliothèque',importSdfCatalog],
@@ -3812,7 +3858,7 @@ function studioMenuGroups() {
       ['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
     ]],
     ['Modules',[
-      ['Éditeur de structures',()=>setWorkMode('structure')],['Dessin graphique',()=>setWorkMode('draw')],
+      ['Éditeur de structures',()=>setWorkMode('structure')],['Dessin graphique',()=>setWorkMode('draw')],['Montages de physique',openMountMode],
       ['Analyse moléculaire',showAnalysis],['Bibliothèque de modèles',showTemplates],
       ['Visualisation 3D…',spatialDialog]
     ]],
@@ -3932,3 +3978,7 @@ new ResizeObserver(()=>{
   view.x+=(w-oldBounds.w)/2;view.y+=(h-oldBounds.h)/2;
   oldBounds={w,h};schedule();
 }).observe(stage);
+
+mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMount(),write:writeMount,
+  status:setStatus,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
+$('mountMode').onclick=openMountMode;

@@ -1,3 +1,4 @@
+import {renderMountItem} from './mountview.js';
 import {plateRows} from './chromatography.js';
 import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView} from './model.js';
 import {electronPositions} from './geometry.js';
@@ -133,6 +134,12 @@ function drawBond(b,g,options) {
 }
 export function drawItem(i,options) {
   const ink=options.monochrome?options.ink:i.color??options.ink,group=svg('g',{'data-id':i.id,'data-kind':'item'});
+  if(i.type==='shape'&&i.style==='physics') {
+    group.append(renderMountItem(i,options));
+    if(options.interactive) group.append(svg('rect',{x:Math.min(i.x,i.x2),y:Math.min(i.y,i.y2),
+      width:Math.abs(i.x2-i.x),height:Math.abs(i.y2-i.y),fill:'transparent','pointer-events':'all'}));
+    return group;
+  }
   if(i.type==='shape'&&i.style==='laneplate') {
     const p=i.plate,gel=p.kind==='gel',x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2);
     const w=Math.abs(i.x2-i.x),h=Math.abs(i.y2-i.y),kx=w/p.width,ky=h/p.height;

@@ -2,6 +2,50 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v20
+
+Ancienne version **Orbital Studio 19.1**. Évolution depuis **mimosa v19**.
+
+Premier atelier de montages avec symboles, connexions et modèles.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+**Montages** ouvre la bibliothèque de physique. Sélectionne un symbole puis clique sur la grille, ou fais un glisser-déposer. Les bornes compatibles opposées s’aimantent à proximité et créent une liaison. Deux clics sur des bornes compatibles permettent de tracer une connexion plus longue. Le schéma reste éditable dans le document Orbital.
+[Guide de l’atelier Montages](docs/Montages.md)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/mounteditor.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `docs/Checklist-V19.md`
+- `docs/Montages.md`
+- `test/mounts.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/render.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `scripts/offline.py`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v19 et v20](https://github.com/ForEntasia/mimosa/compare/v19...v20)
+
+</details>
+
 ## mimosa v19
 
 Ancienne version **Orbital Studio 19**. Évolution depuis **mimosa v18**.
