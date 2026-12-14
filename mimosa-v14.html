@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v13</title>
+<title>mimosa v14</title>
 <style>
 :root {
   color-scheme: dark;
@@ -433,13 +433,15 @@ body[data-compact="true"] .tool { height:31px }
 .oxidation-averages { margin-bottom:18px }
 .oxidation-averages td:last-child { font-variant-numeric:tabular-nums }
 
+.redox-equation { font-variant-numeric:tabular-nums; background:var(--raised); padding:6px 8px; border-radius:4px; overflow-wrap:anywhere }
+
 </style>
 
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v13</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v14</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -1789,7 +1791,79 @@ function reactionTable(sides,coefficients,molAmounts) {
   })};
 }
 
-return {balance, formulaSpecies, textReaction, reactionFromDrawing, reactionTable};
+const redoxWater='H2O',redoxProton='H+',redoxHydroxide='OH-',redoxElectron='e-';
+
+function redoxEquation(terms) {
+  const formatSide=sign=>[...terms].filter(([,n])=>n*sign>0n).map(([label,n])=>{
+    const magnitude=abs(n);
+    return (magnitude===1n?'':magnitude+' ')+label;
+  }).join(' + ')||'∅';
+  return formatSide(1n)+' → '+formatSide(-1n);
+}
+
+function redoxKey(species) {
+  return JSON.stringify([species.charge,[...species.counts].sort(([a],[b])=>a.localeCompare(b))]);
+}
+
+function redoxHalf(text,medium='acid') {
+  const [left,right]=textReaction(text);
+  if(left.length!==1||right.length!==1) throw Error('Saisis une espèce de chaque côté, par exemple MnO4^- → Mn^2+.');
+  const [a,b]=[left[0],right[0]];
+  if([a,b].some(s=>!s.counts.size)) throw Error('Saisis le couple sans électrons. Les e⁻ sont ajoutés automatiquement.');
+  if(redoxKey(a)===redoxKey(b)) throw Error('Choisis deux espèces différentes.');
+  const elements=new Set([...a.counts.keys(),...b.counts.keys()]);
+  elements.delete('O');elements.delete('H');
+  const reference=[...elements][0]??['O','H'].find(el=>a.counts.has(el)&&b.counts.has(el));
+  let n=1n,m=1n;
+  if(reference) {
+    m=BigInt(a.counts.get(reference)??0);n=BigInt(b.counts.get(reference)??0);
+    if(!n||!m||[...elements].some(el=>n*BigInt(a.counts.get(el)??0)!==m*BigInt(b.counts.get(el)??0))) {
+      throw Error('Les éléments autres que O et H doivent se conserver avec les mêmes proportions des deux côtés.');
+    }
+    const divisor=gcd(n,m);n/=divisor;m/=divisor;
+  }
+  const terms=new Map(),normalLabel=species=>[redoxWater,redoxProton,redoxHydroxide].find(label=>
+    redoxKey(formulaSpecies(label))===redoxKey(species))??species.label;
+  const add=(label,value)=>terms.set(label,(terms.get(label)??0n)+value);
+  add(normalLabel(a),n);add(normalLabel(b),-m);
+  const steps=[{label:elements.size?'Conserver les éléments autres que O et H':'Poser les coefficients du couple',equation:redoxEquation(terms)}];
+  const water=m*BigInt(b.counts.get('O')??0)-n*BigInt(a.counts.get('O')??0);
+  add(redoxWater,water);
+  steps.push({label:'Équilibrer les O avec H₂O',equation:redoxEquation(terms)});
+  const proton=m*BigInt(b.counts.get('H')??0)-n*BigInt(a.counts.get('H')??0)-2n*water;
+  add(redoxProton,proton);
+  steps.push({label:'Équilibrer les H avec H⁺',equation:redoxEquation(terms)});
+  const electrons=n*BigInt(a.charge)-m*BigInt(b.charge)+proton;
+  if(!electrons) throw Error('Aucun électron échangé pour ce couple dans la transformation saisie.');
+  add(redoxElectron,electrons);
+  steps.push({label:'Équilibrer les charges avec e⁻',equation:redoxEquation(terms)});
+  if(medium==='base') {
+    const acid=terms.get(redoxProton)??0n;
+    add(redoxProton,-acid);
+    add(redoxWater,acid);
+    add(redoxHydroxide,-acid);
+    steps.push({label:'Ajouter OH⁻ pour neutraliser H⁺, puis simplifier H₂O',equation:redoxEquation(terms)});
+  }
+  return {terms,steps,electrons,equation:redoxEquation(terms)};
+}
+
+function redoxCombine(first,second) {
+  if(first.electrons*second.electrons>=0n) throw Error('Indique une oxydation et une réduction, en orientant chaque demi-équation dans le sens souhaité.');
+  const divisor=gcd(first.electrons,second.electrons);
+  const a=abs(second.electrons)/divisor,b=abs(first.electrons)/divisor;
+  const combined=new Map();
+  for(const [half,factor] of [[first,a],[second,b]]) for(const [label,n] of half.terms) {
+    if(!n) continue;
+    const key=redoxKey(formulaSpecies(label)),entry=combined.get(key)??{label,n:0n};
+    entry.n+=factor*n;combined.set(key,entry);
+  }
+  const divisorTotal=[...combined.values()].reduce((d,entry)=>gcd(d,entry.n),0n);
+  if(!divisorTotal) throw Error('Les deux demi-équations se compensent entièrement.');
+  const terms=new Map([...combined.values()].map(({label,n})=>[label,n/divisorTotal]));
+  return {factors:[a,b],electrons:abs(first.electrons*a),equation:redoxEquation(terms)};
+}
+
+return {balance, formulaSpecies, textReaction, reactionFromDrawing, reactionTable, redoxHalf, redoxCombine};
 })();
 modules.mechanism = (() => {
 const {analyze,automaticLonePairs,bond,graph,valence} = modules.model;
@@ -3997,6 +4071,242 @@ function spatialSvg(doc,pitch,yaw) {
 
 return {svg, electronLayout, drawItem, paint, imageSvg, spatialSvg};
 })();
+modules.opendocument = (() => {
+const {getBounds} = modules.model;
+const {paint,svg} = modules.render;
+
+const drawingMime='application/vnd.oasis.opendocument.graphics';
+const writerMime='application/vnd.oasis.opendocument.text';
+const namespaces={
+  office:'urn:oasis:names:tc:opendocument:xmlns:office:1.0',
+  draw:'urn:oasis:names:tc:opendocument:xmlns:drawing:1.0',
+  style:'urn:oasis:names:tc:opendocument:xmlns:style:1.0',
+  text:'urn:oasis:names:tc:opendocument:xmlns:text:1.0',
+  fo:'urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0',
+  svg:'urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0',
+  xlink:'http://www.w3.org/1999/xlink'
+};
+const header='<?xml version="1.0" encoding="UTF-8"?>';
+const esc=value=>String(value).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'})[c]);
+const attrs=values=>Object.entries(values).map(([k,v])=>` ${k}="${esc(v)}"`).join('');
+const tag=(name,values={},body='')=>body?`<${name}${attrs(values)}>${body}</${name}>`:`<${name}${attrs(values)}/>`;
+const docXml=(root,body)=>header+tag('office:'+root,{'office:version':'1.3',...Object.fromEntries(Object.entries(namespaces).map(([k,v])=>['xmlns:'+k,v]))},body);
+
+const encoder=new TextEncoder();
+const crcTable=Uint32Array.from({length:256},(_,i)=>{
+  for(let n=0;n<8;n++) i=i&1?0xedb88320^(i>>>1):i>>>1;
+  return i;
+});
+function crc32(bytes) {
+  let n=0xffffffff;
+  for(const byte of bytes) n=crcTable[(n^byte)&255]^(n>>>8);
+  return (n^0xffffffff)>>>0;
+}
+
+// OpenDocument uses an uncompressed mimetype as the first entry.
+function zip(files) {
+  const local=[],central=[];
+  let offset=0,centralSize=0;
+  for(const [name,value] of files) {
+    const path=encoder.encode(name),data=typeof value==='string'?encoder.encode(value):value;
+    const crc=crc32(data);
+    const head=new Uint8Array(30+path.length),h=new DataView(head.buffer);
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,33,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
+    h.setUint16(26,path.length,true);head.set(path,30);
+    const dir=new Uint8Array(46+path.length),d=new DataView(dir.buffer);
+    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(14,33,true);
+    d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);
+    d.setUint16(28,path.length,true);d.setUint32(42,offset,true);dir.set(path,46);
+    local.push(head,data);central.push(dir);offset+=head.length+data.length;centralSize+=dir.length;
+  }
+  const end=new Uint8Array(22),e=new DataView(end.buffer);
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);
+  e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+  return [...local,...central,end];
+}
+
+function manifest(mime,files) {
+  const root='urn:oasis:names:tc:opendocument:xmlns:manifest:1.0';
+  const entries=[['/',mime],...files].map(([path,type])=>tag('manifest:file-entry',{
+    'manifest:full-path':path,'manifest:media-type':type,...(path==='/'||type===drawingMime?{'manifest:version':'1.3'}:{})
+  })).join('');
+  return header+tag('manifest:manifest',{'xmlns:manifest':root,'manifest:version':'1.3'},entries);
+}
+const xmlMime='text/xml';
+const xlink=href=>({'xlink:href':href,'xlink:type':'simple','xlink:show':'embed','xlink:actuate':'onLoad'});
+const num=value=>Number(value??0);
+const rounded=n=>Math.round(n*1000)/1000;
+const length=25.4/96;
+const mm=n=>`${rounded(n)}mm`;
+const pt=n=>`${rounded(n)}pt`;
+const noPaint=value=>!value||value==='none'||value==='transparent';
+const pathTokens=/[MLHVQCZmlhvqcz]|[+-]?(?:\d*\.\d+|\d+\.?)(?:e[+-]?\d+)?/gi;
+
+// Convert the renderer's quadratic curves to cubic curves used by Draw.
+function nativePath(path) {
+  const tokens=path.match(pathTokens)??[],result=[];
+  let i=0,x=0,y=0,startX=0,startY=0;
+  const segment=(command,...points)=>result.push({command,points});
+  while(i<tokens.length) {
+    const command=tokens[i++],relative=command===command.toLowerCase();
+    const nx=()=>num(tokens[i++])+(relative?x:0),ny=()=>num(tokens[i++])+(relative?y:0);
+    switch(command.toUpperCase()) {
+      case 'M': case 'L': {
+        const a=nx(),b=ny();x=a;y=b;
+        if(command.toUpperCase()==='M') {startX=x;startY=y;}
+        segment(command.toUpperCase(),[x,y]);break;
+      }
+      case 'H': x=nx();segment('L',[x,y]);break;
+      case 'V': y=ny();segment('L',[x,y]);break;
+      case 'Q': {
+        const a=nx(),b=ny(),c=nx(),d=ny();
+        segment('C',[(x+2*a)/3,(y+2*b)/3],[(c+2*a)/3,(d+2*b)/3],[c,d]);
+        x=c;y=d;break;
+      }
+      case 'C': {
+        const a=nx(),b=ny(),c=nx(),d=ny(),e=nx(),f=ny();
+        segment('C',[a,b],[c,d],[e,f]);x=e;y=f;break;
+      }
+      case 'Z': x=startX;y=startY;segment('Z');break;
+      default: throw Error('Tracé vectoriel LibreOffice non reconnu.');
+    }
+  }
+  return result;
+}
+
+function drawingParts(doc,options) {
+  if(!doc.atoms.length&&!doc.items.length) throw Error('Le document est vide.');
+  const b=getBounds(doc,20),k=Math.min(length,170/b.w,245/b.h);
+  const width=Math.max(2,b.w*k),height=Math.max(2,b.h*k);
+  const root=svg('svg',{viewBox:`${b.x} ${b.y} ${b.w} ${b.h}`,width:Math.ceil(b.w),height:Math.ceil(b.h),'font-family':'Arial, sans-serif'});
+  paint(root,doc,{...options,interactive:false,ink:'#172620',paper:'#ffffff',dark:false});
+  const styles=new Map(),assets=[];
+  function register(family,properties) {
+    const key=family+JSON.stringify(properties);
+    if(!styles.has(key)) styles.set(key,{name:'S'+(styles.size+1),family,properties});
+    return styles.get(key).name;
+  }
+  const box=(x,y,w,h)=>({'svg:x':mm((x-b.x)*k),'svg:y':mm((y-b.y)*k),'svg:width':mm(Math.max(.01,w*k)),'svg:height':mm(Math.max(.01,h*k))});
+  const geom=(name,style,coords,body='')=>tag('draw:'+name,{'draw:style-name':style,...coords},body);
+  function pointGeometry(points) {
+    let x=Infinity,y=Infinity,right=-Infinity,bottom=-Infinity;
+    for(const [a,b] of points) {
+      x=Math.min(x,a);y=Math.min(y,b);right=Math.max(right,a);bottom=Math.max(bottom,b);
+    }
+    const w=right-x,h=bottom-y;
+    return {
+      coords:{...box(x,y,w,h),'svg:viewBox':`0 0 ${Math.max(1,rounded(w*k*100))} ${Math.max(1,rounded(h*k*100))}`},
+      point:([a,b])=>[rounded((a-x)*k*100),rounded((b-y)*k*100)]
+    };
+  }
+  const paintKeys=['fill','stroke','stroke-width','stroke-dasharray','font-size','font-weight','font-family','text-anchor','dominant-baseline'];
+  function traverse(node,parent={}) {
+    const kind=node.localName??node.tag,style={...parent};
+    for(const key of paintKeys) {
+      const value=node.getAttribute(key);
+      if(value!==null) style[key]=value;
+    }
+    const a=key=>num(node.getAttribute(key));
+    if(kind==='g'||kind==='svg'||kind==='#fragment') {
+      const contents=[...(node.childNodes??node.children)].map(c=>c.getAttribute?traverse(c,style):'').join('');
+      return kind==='g'&&contents?tag('draw:g',{},contents):contents;
+    }
+    if(kind==='text') {
+      const text=node.textContent;
+      if(!text) return '';
+      const font=Number(style['font-size']??16),anchor=style['text-anchor']??'start';
+      const w=Math.max(font*1.1,text.length*font*.82+5),x=a('x')-(anchor==='middle'?w/2:anchor==='end'?w:0);
+      const y=a('y')-font*(style['dominant-baseline']==='central'?.61:1);
+      const ts=register('paragraph',{
+        'style:paragraph-properties':{'fo:text-align':anchor==='middle'?'center':anchor==='end'?'end':'start','fo:margin':'0mm'},
+        'style:text-properties':{'fo:color':style.fill??'#172620','fo:font-size':pt(font*k*72/25.4),
+          'fo:font-family':(style['font-family']??'Arial').split(',')[0],'fo:font-weight':Number(style['font-weight'])>=600?'bold':'normal'}
+      });
+      const gs=register('graphic',{'style:graphic-properties':{'draw:stroke':'none','draw:fill':'none',
+        'draw:auto-grow-width':'false','draw:auto-grow-height':'true','fo:padding':'0mm'}});
+      return geom('frame',gs,box(x,y,w,font*1.4),tag('draw:text-box',{},tag('text:p',{'text:style-name':ts},esc(text))));
+    }
+    if(kind==='image') {
+      const href=node.getAttribute('href')??'';
+      const match=/^data:(image\/(?:png|jpeg|gif|webp));base64,([A-Za-z0-9+/=\s]+)$/i.exec(href);
+      if(!match) throw Error('Image incorporée dans un format non pris en charge.');
+      const mime=match[1].toLowerCase(),path=`Pictures/image-${assets.length+1}.${mime.split('/')[1]}`;
+      assets.push([path,Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0)),mime]);
+      return tag('draw:frame',box(a('x'),a('y'),a('width'),a('height')),tag('draw:image',xlink(path)));
+    }
+    if(!['line','rect','circle','ellipse','path','polygon','polyline'].includes(kind)) return '';
+    const stroked=!noPaint(style.stroke),filled=kind!=='line'&&!noPaint(style.fill);
+    if(!stroked&&!filled) return '';
+    const gs=register('graphic',{'style:graphic-properties':{
+      'draw:stroke':stroked?(style['stroke-dasharray']?'dash':'solid'):'none',
+      ...(stroked?{'svg:stroke-color':style.stroke,'svg:stroke-width':mm(num(style['stroke-width']??1)*k),'svg:stroke-linecap':'round'}:{}),
+      ...(stroked&&style['stroke-dasharray']?{'draw:stroke-dash':'Dashed'}:{}),
+      'draw:fill':filled?'solid':'none',...(filled?{'draw:fill-color':style.fill}:{})
+    }});
+    if(kind==='line') return geom('line',gs,Object.fromEntries(['x1','y1','x2','y2'].map(key=>['svg:'+key,mm((a(key)-(key[0]==='x'?b.x:b.y))*k)])));
+    if(kind==='rect') return geom('rect',gs,{...box(a('x'),a('y'),a('width'),a('height')),...(a('rx')?{'draw:corner-radius':mm(a('rx')*k)}:{})});
+    if(kind==='circle'||kind==='ellipse') {
+      const rx=a(kind==='circle'?'r':'rx'),ry=a(kind==='circle'?'r':'ry');
+      return geom('ellipse',gs,box(a('cx')-rx,a('cy')-ry,2*rx,2*ry));
+    }
+    if(kind==='path') {
+      const segments=nativePath(node.getAttribute('d'));
+      const {coords,point}=pointGeometry(segments.flatMap(s=>s.points));
+      const d=segments.map(segment=>[segment.command,...segment.points.flatMap(point)].join(' ')).join(' ');
+      return geom('path',gs,{...coords,'svg:d':d});
+    }
+    const values=node.getAttribute('points').trim().split(/[ ,]+/).map(Number);
+    const points=[];
+    for(let i=0;i<values.length;i+=2) points.push([values[i],values[i+1]]);
+    const {coords,point}=pointGeometry(points);
+    return geom(kind,gs,{...coords,'draw:points':points.map(p=>point(p).join(',')).join(' ')});
+  }
+  const content=[...(root.childNodes??root.children)].filter(n=>n.getAttribute).map(n=>traverse(n)).join('');
+  const automatic=[...styles.values()].map(({name,family,properties})=>tag('style:style',{'style:name':name,'style:family':family},
+    Object.entries(properties).map(([n,p])=>tag(n,p)).join(''))).join('');
+  const page=tag('draw:page',{'draw:name':doc.title,'draw:master-page-name':'Page'},content);
+  const layout=tag('style:page-layout',{'style:name':'Layout'},tag('style:page-layout-properties',
+    {'fo:page-width':mm(width),'fo:page-height':mm(height),'fo:margin':'0mm','style:print-orientation':width>height?'landscape':'portrait'}));
+  const embeddedSvg=new XMLSerializer().serializeToString(root);
+  return {
+    width,height,assets,embeddedSvg,
+    content:docXml('document-content',tag('office:automatic-styles',{},automatic)+tag('office:body',{},tag('office:drawing',{},page))),
+    styles:docXml('document-styles',tag('office:styles',{},tag('draw:stroke-dash',{'draw:name':'Dashed','draw:style':'rect',
+      'draw:dots1':'1','draw:dots1-length':'1mm','draw:distance':'.8mm'}))+tag('office:automatic-styles',{},layout)+
+      tag('office:master-styles',{},tag('style:master-page',{'style:name':'Page','style:page-layout-name':'Layout'})))
+  };
+}
+
+function exportOpenDocument(doc,format,options={}) {
+  const draw=drawingParts(doc,options);
+  const writer=format==='odt',mime=writer?writerMime:drawingMime,prefix=writer?'Object 1/':'';
+  const files=[['mimetype',mime]];
+  const manifestEntries=[];
+  const add=(path,data,type)=>{
+    files.push([path,data]);manifestEntries.push([path,type]);
+  };
+  if(writer) {
+    manifestEntries.push([prefix,drawingMime]);
+    const preview='ObjectReplacements/orbital.svg';
+    const frame=tag('draw:frame',{'draw:name':'Schéma Orbital Studio','draw:style-name':'ObjectFrame','text:anchor-type':'as-char',
+      'svg:width':mm(draw.width),'svg:height':mm(draw.height)},tag('draw:object',xlink('./Object 1'))+tag('draw:image',xlink(preview)));
+    const frameStyle=tag('style:style',{'style:name':'ObjectFrame','style:family':'graphic'},tag('style:graphic-properties',
+      {'style:vertical-pos':'top','style:vertical-rel':'baseline','draw:ole-draw-aspect':'1',
+        'draw:visible-area-left':'0mm','draw:visible-area-top':'0mm','draw:visible-area-width':mm(draw.width),'draw:visible-area-height':mm(draw.height)}));
+    add('content.xml',docXml('document-content',tag('office:automatic-styles',{},frameStyle)+
+      tag('office:body',{},tag('office:text',{},tag('text:p',{},frame)))),xmlMime);
+    add(preview,draw.embeddedSvg,'image/svg+xml');
+  }
+  add(prefix+'content.xml',draw.content,xmlMime);
+  add(prefix+'styles.xml',draw.styles,xmlMime);
+  for(const [path,data,type] of draw.assets) add(prefix+path,data,type);
+  files.push(['META-INF/manifest.xml',manifest(mime,manifestEntries)]);
+  return new Blob(zip(files),{type:mime});
+}
+
+return {drawingMime, writerMime, exportOpenDocument};
+})();
 modules.templates = (() => {
 const {atom,bond,item,ring,blank,merge} = modules.model;
 const {fromSmiles} = modules.formats;
@@ -4445,6 +4755,7 @@ function populateStereoReport(container,doc,reports,options,saveProjection) {
 return {stereoProjection, populateStereoReport};
 })();
 modules.app = (() => {
+const {exportOpenDocument} = modules.opendocument;
 const {referenceCount,referenceSources,foldReference,searchReference} = modules.referenceview;
 const {abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviation} = modules.fragments;
 const {predictReactions,reactionMedia} = modules.prediction;
@@ -4460,7 +4771,7 @@ const {aspirin,templates} = modules.templates;
 const {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,transformObjects} = modules.geometry;
 const {detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} = modules.chemistry;
 const {electronProduct} = modules.mechanism;
-const {balance,textReaction,reactionFromDrawing,reactionTable} = modules.reactions;
+const {balance,textReaction,reactionFromDrawing,reactionTable,redoxHalf,redoxCombine} = modules.reactions;
 const {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} = modules.anchors;
 const {newProject,newPage,validateProject,pageSize} = modules.project;
 const {fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} = modules.extras;
@@ -5645,8 +5956,9 @@ $('fileInput').onchange=async e=>{
     setStatus(error.message);
   }
 };
-function exportDialog() {
+function exportDialog(initial='svg') {
   modal('Exporter le document',`<label>Format<select name="format" id="format">
+    <option value="odt">LibreOffice Writer · objet Draw incorporé</option><option value="odg">LibreOffice Draw · dessin modifiable</option>
     <option value="svg">SVG · image vectorielle</option><option value="pdf">PDF · impression vectorielle</option><option value="png">PNG · image haute résolution</option>
     <option value="orbital">Orbital · page active</option><option value="orbproj">Orbital · toutes les pages</option><option value="csv">CSV · propriétés des molécules</option><option value="smi">SMILES · structures simples</option>
     <option value="mol">MOL · structure V2000</option><option value="v3000">MOL · structure V3000</option><option value="sdf">SDF · collection V2000</option>
@@ -5662,6 +5974,7 @@ function exportDialog() {
       activePage().document=doc;
       download(JSON.stringify(project,null,2),fmt,'application/json');
     } else if(fmt==='orbital') download(JSON.stringify(source,null,2),fmt,'application/json');
+    else if(['odg','odt'].includes(fmt)) download(exportOpenDocument(source,fmt,paintOpts()),fmt);
     else if(encoder) download(encoder(source),fmt==='v3000'?'mol':fmt,fmt==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8');
     else {
       if(!source.atoms.length&&!source.items.length) throw Error('Le document est vide.');
@@ -5679,7 +5992,9 @@ function exportDialog() {
     }
     setStatus('Export '+fmt.toUpperCase()+' téléchargé');
   },'Exporter');
-  const hints={orbproj:'Inclut toutes les pages, les annotations et la mise en page.',
+  const hints={odt:'Crée un document Writer avec un dessin Draw incorporé. Double-clique sur le dessin pour modifier ses éléments.',
+    odg:'Crée un dessin vectoriel modifiable dans Draw, insérable dans Writer comme objet OLE depuis un fichier.',
+    orbproj:'Inclut toutes les pages, les annotations et la mise en page.',
     csv:'Une ligne par molécule, avec les principales propriétés calculées.',
     cml:'Conserve les coordonnées, charges, isotopes et coins stéréochimiques pris en charge.',
     xyz:'Exige des coordonnées 3D déjà disponibles. XYZ conserve les éléments et positions, sans liaisons ni charges.',
@@ -5695,6 +6010,9 @@ function exportDialog() {
     $('formatLoss').hidden=!['smi','mol','v3000','sdf','rxn','cdxml','cml','xyz'].includes(fmt)||
       !doc.items.length&&!doc.atoms.some(a=>a.lonePairs!=null||a.pairAngles);
   };
+  const format=$('format');
+  format.value=typeof initial==='string'?initial:'svg';
+  format.onchange({target:format});
 }
 function printPages(pages) {
   const page=document.createElement('div'),css=document.createElement('style');
@@ -6003,6 +6321,35 @@ function mapAt(id) {
 }
 function shortNumber(n) { return Number(n.toPrecision(6)).toLocaleString('fr-FR',{maximumFractionDigits:9}); }
 function showError(error) { setStatus(error.message); }
+function redoxDialog() {
+  modal('Équilibrer une réaction rédox',`<label>Première demi-équation<input name="first" required placeholder="MnO4^- → Mn^2+"></label>
+    <label>Deuxième demi-équation (facultative)<input name="second" placeholder="Fe^2+ → Fe^3+"></label>
+    <label>Milieu<select name="medium"><option value="acid">Acide</option><option value="base">Basique</option></select></label>`,data=>{
+    const medium=data.get('medium'),first=redoxHalf(data.get('first'),medium),secondText=data.get('second').trim();
+    const second=secondText?redoxHalf(secondText,medium):null;
+    const combined=second?redoxCombine(first,second):null;
+    modal('Bilan rédox justifié','',null);
+    const body=$('dialogBody');
+    for(const half of [first,second].filter(Boolean)) {
+      const title=document.createElement('h3');
+      title.textContent=`${half.electrons>0n?'Réduction':'Oxydation'} · ${half.electrons>0n?half.electrons:-half.electrons} e⁻`;
+      const steps=document.createElement('ol');
+      for(const {label,equation} of half.steps) {
+        const li=document.createElement('li'),p=document.createElement('p');
+        li.textContent=label;p.textContent=equation;p.className='redox-equation';li.append(p);steps.append(li);
+      }
+      body.append(title,steps);
+    }
+    if(combined) {
+      const title=document.createElement('h3'),note=document.createElement('p'),equation=document.createElement('p');
+      title.textContent='Équation globale';
+      note.textContent=`On multiplie les demi-équations par ${combined.factors[0]} et ${combined.factors[1]}. Les ${combined.electrons} e⁻ échangés se simplifient.`;
+      equation.textContent=combined.equation;equation.className='redox-equation';
+      body.append(title,note,equation);
+    }
+    return false;
+  },'Équilibrer');
+}
 function reactionDialog() {
   modal('Bilan stœchiométrique',`<label>Source<select name="mode" id="reactionMode"><option value="drawing">Dessin de la page</option><option value="text">Équation saisie</option></select></label>
     <p class="muted" id="reactionDrawingHelp">Sélectionne la flèche d’une étape ou utilise une seule flèche sur la page.</p>
@@ -6440,7 +6787,8 @@ function representation(kind) {
 }
 function commandPalette() {
   const commands=[
-    ['Bilan stœchiométrique','Réaction',reactionDialog],['Aperçu spatial et VSEPR','Structure',spatialDialog],
+    ['Exporter vers LibreOffice','Fichier',()=>exportDialog('odt')],
+    ['Équilibrage rédox justifié','Réaction',redoxDialog],['Bilan stœchiométrique','Réaction',reactionDialog],['Aperçu spatial et VSEPR','Structure',spatialDialog],
     ['Catalogue de molécules','Bibliothèque',referenceDialog],['Abréviations de groupes','Bibliothèque',()=>referenceDialog('groups')],
     ['Calculs de laboratoire','Analyse',labDialog],['Masses après coupure','Analyse',fragmentSpectrum],
     ['Charges partielles et polarité','Analyse',polarityDialog],['Nombres d’oxydation','Analyse',oxidationDialog],['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
@@ -7249,7 +7597,7 @@ function studioMenuGroups() {
   return [
     ['Fichier',[
       ['Nouveau…',newDialog],['Ouvrir / Importer…',openDialog,'Ctrl+O'],
-      ['Enregistrer',saveFile,'Ctrl+S'],['Exporter…',exportDialog],null,
+      ['Enregistrer',saveFile,'Ctrl+S'],['Exporter…',()=>exportDialog()],['Exporter vers LibreOffice…',()=>exportDialog('odt')],null,
       ['Format de page…',pageDialog],['Imprimer le projet…',()=>printPages(project.pages)]
     ]],
     ['Édition',[
@@ -7279,7 +7627,7 @@ function studioMenuGroups() {
       ]],
       ['Réactions',[
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
-        ['Correspondance atomique',use('map')],['Bilan et réactif limitant…',reactionDialog],
+        ['Correspondance atomique',use('map')],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],
         ['Prédire une réaction et son mécanisme…',predictionDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Calculer',[
@@ -7473,7 +7821,7 @@ Reconstruction depuis la racine du dossier
 
 ```sh
 python3 scripts/catalog_input.py | node scripts/build_catalog.mjs
-python3 scripts/offline.py Orbital-Studio-13.html
+python3 scripts/offline.py Orbital-Studio-14.html
 ```
 
 

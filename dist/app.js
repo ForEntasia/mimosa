@@ -1,3 +1,4 @@
+import {exportOpenDocument} from './opendocument.js';
 import {referenceCount,referenceSources,foldReference,searchReference} from './referenceview.js';
 import {abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviation} from './fragments.js';
 import {predictReactions,reactionMedia} from './prediction.js';
@@ -13,7 +14,7 @@ import {aspirin,templates} from './templates.js';
 import {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,transformObjects} from './geometry.js';
 import {detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} from './chemistry.js';
 import {electronProduct} from './mechanism.js';
-import {balance,textReaction,reactionFromDrawing,reactionTable} from './reactions.js';
+import {balance,textReaction,reactionFromDrawing,reactionTable,redoxHalf,redoxCombine} from './reactions.js';
 import {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} from './anchors.js';
 import {newProject,newPage,validateProject,pageSize} from './project.js';
 import {fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
@@ -1198,8 +1199,9 @@ $('fileInput').onchange=async e=>{
     setStatus(error.message);
   }
 };
-function exportDialog() {
+function exportDialog(initial='svg') {
   modal('Exporter le document',`<label>Format<select name="format" id="format">
+    <option value="odt">LibreOffice Writer · objet Draw incorporé</option><option value="odg">LibreOffice Draw · dessin modifiable</option>
     <option value="svg">SVG · image vectorielle</option><option value="pdf">PDF · impression vectorielle</option><option value="png">PNG · image haute résolution</option>
     <option value="orbital">Orbital · page active</option><option value="orbproj">Orbital · toutes les pages</option><option value="csv">CSV · propriétés des molécules</option><option value="smi">SMILES · structures simples</option>
     <option value="mol">MOL · structure V2000</option><option value="v3000">MOL · structure V3000</option><option value="sdf">SDF · collection V2000</option>
@@ -1215,6 +1217,7 @@ function exportDialog() {
       activePage().document=doc;
       download(JSON.stringify(project,null,2),fmt,'application/json');
     } else if(fmt==='orbital') download(JSON.stringify(source,null,2),fmt,'application/json');
+    else if(['odg','odt'].includes(fmt)) download(exportOpenDocument(source,fmt,paintOpts()),fmt);
     else if(encoder) download(encoder(source),fmt==='v3000'?'mol':fmt,fmt==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8');
     else {
       if(!source.atoms.length&&!source.items.length) throw Error('Le document est vide.');
@@ -1232,7 +1235,9 @@ function exportDialog() {
     }
     setStatus('Export '+fmt.toUpperCase()+' téléchargé');
   },'Exporter');
-  const hints={orbproj:'Inclut toutes les pages, les annotations et la mise en page.',
+  const hints={odt:'Crée un document Writer avec un dessin Draw incorporé. Double-clique sur le dessin pour modifier ses éléments.',
+    odg:'Crée un dessin vectoriel modifiable dans Draw, insérable dans Writer comme objet OLE depuis un fichier.',
+    orbproj:'Inclut toutes les pages, les annotations et la mise en page.',
     csv:'Une ligne par molécule, avec les principales propriétés calculées.',
     cml:'Conserve les coordonnées, charges, isotopes et coins stéréochimiques pris en charge.',
     xyz:'Exige des coordonnées 3D déjà disponibles. XYZ conserve les éléments et positions, sans liaisons ni charges.',
@@ -1248,6 +1253,9 @@ function exportDialog() {
     $('formatLoss').hidden=!['smi','mol','v3000','sdf','rxn','cdxml','cml','xyz'].includes(fmt)||
       !doc.items.length&&!doc.atoms.some(a=>a.lonePairs!=null||a.pairAngles);
   };
+  const format=$('format');
+  format.value=typeof initial==='string'?initial:'svg';
+  format.onchange({target:format});
 }
 function printPages(pages) {
   const page=document.createElement('div'),css=document.createElement('style');
@@ -1556,6 +1564,35 @@ function mapAt(id) {
 }
 function shortNumber(n) { return Number(n.toPrecision(6)).toLocaleString('fr-FR',{maximumFractionDigits:9}); }
 function showError(error) { setStatus(error.message); }
+function redoxDialog() {
+  modal('Équilibrer une réaction rédox',`<label>Première demi-équation<input name="first" required placeholder="MnO4^- → Mn^2+"></label>
+    <label>Deuxième demi-équation (facultative)<input name="second" placeholder="Fe^2+ → Fe^3+"></label>
+    <label>Milieu<select name="medium"><option value="acid">Acide</option><option value="base">Basique</option></select></label>`,data=>{
+    const medium=data.get('medium'),first=redoxHalf(data.get('first'),medium),secondText=data.get('second').trim();
+    const second=secondText?redoxHalf(secondText,medium):null;
+    const combined=second?redoxCombine(first,second):null;
+    modal('Bilan rédox justifié','',null);
+    const body=$('dialogBody');
+    for(const half of [first,second].filter(Boolean)) {
+      const title=document.createElement('h3');
+      title.textContent=`${half.electrons>0n?'Réduction':'Oxydation'} · ${half.electrons>0n?half.electrons:-half.electrons} e⁻`;
+      const steps=document.createElement('ol');
+      for(const {label,equation} of half.steps) {
+        const li=document.createElement('li'),p=document.createElement('p');
+        li.textContent=label;p.textContent=equation;p.className='redox-equation';li.append(p);steps.append(li);
+      }
+      body.append(title,steps);
+    }
+    if(combined) {
+      const title=document.createElement('h3'),note=document.createElement('p'),equation=document.createElement('p');
+      title.textContent='Équation globale';
+      note.textContent=`On multiplie les demi-équations par ${combined.factors[0]} et ${combined.factors[1]}. Les ${combined.electrons} e⁻ échangés se simplifient.`;
+      equation.textContent=combined.equation;equation.className='redox-equation';
+      body.append(title,note,equation);
+    }
+    return false;
+  },'Équilibrer');
+}
 function reactionDialog() {
   modal('Bilan stœchiométrique',`<label>Source<select name="mode" id="reactionMode"><option value="drawing">Dessin de la page</option><option value="text">Équation saisie</option></select></label>
     <p class="muted" id="reactionDrawingHelp">Sélectionne la flèche d’une étape ou utilise une seule flèche sur la page.</p>
@@ -1993,7 +2030,8 @@ function representation(kind) {
 }
 function commandPalette() {
   const commands=[
-    ['Bilan stœchiométrique','Réaction',reactionDialog],['Aperçu spatial et VSEPR','Structure',spatialDialog],
+    ['Exporter vers LibreOffice','Fichier',()=>exportDialog('odt')],
+    ['Équilibrage rédox justifié','Réaction',redoxDialog],['Bilan stœchiométrique','Réaction',reactionDialog],['Aperçu spatial et VSEPR','Structure',spatialDialog],
     ['Catalogue de molécules','Bibliothèque',referenceDialog],['Abréviations de groupes','Bibliothèque',()=>referenceDialog('groups')],
     ['Calculs de laboratoire','Analyse',labDialog],['Masses après coupure','Analyse',fragmentSpectrum],
     ['Charges partielles et polarité','Analyse',polarityDialog],['Nombres d’oxydation','Analyse',oxidationDialog],['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
@@ -2802,7 +2840,7 @@ function studioMenuGroups() {
   return [
     ['Fichier',[
       ['Nouveau…',newDialog],['Ouvrir / Importer…',openDialog,'Ctrl+O'],
-      ['Enregistrer',saveFile,'Ctrl+S'],['Exporter…',exportDialog],null,
+      ['Enregistrer',saveFile,'Ctrl+S'],['Exporter…',()=>exportDialog()],['Exporter vers LibreOffice…',()=>exportDialog('odt')],null,
       ['Format de page…',pageDialog],['Imprimer le projet…',()=>printPages(project.pages)]
     ]],
     ['Édition',[
@@ -2832,7 +2870,7 @@ function studioMenuGroups() {
       ]],
       ['Réactions',[
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
-        ['Correspondance atomique',use('map')],['Bilan et réactif limitant…',reactionDialog],
+        ['Correspondance atomique',use('map')],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],
         ['Prédire une réaction et son mécanisme…',predictionDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Calculer',[

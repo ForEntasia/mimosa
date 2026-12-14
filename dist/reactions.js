@@ -122,3 +122,75 @@ export function reactionTable(sides,coefficients,molAmounts) {
     return {moles,grams:a.mass==null?null:moles*a.mass};
   })};
 }
+
+const redoxWater='H2O',redoxProton='H+',redoxHydroxide='OH-',redoxElectron='e-';
+
+function redoxEquation(terms) {
+  const formatSide=sign=>[...terms].filter(([,n])=>n*sign>0n).map(([label,n])=>{
+    const magnitude=abs(n);
+    return (magnitude===1n?'':magnitude+' ')+label;
+  }).join(' + ')||'∅';
+  return formatSide(1n)+' → '+formatSide(-1n);
+}
+
+function redoxKey(species) {
+  return JSON.stringify([species.charge,[...species.counts].sort(([a],[b])=>a.localeCompare(b))]);
+}
+
+export function redoxHalf(text,medium='acid') {
+  const [left,right]=textReaction(text);
+  if(left.length!==1||right.length!==1) throw Error('Saisis une espèce de chaque côté, par exemple MnO4^- → Mn^2+.');
+  const [a,b]=[left[0],right[0]];
+  if([a,b].some(s=>!s.counts.size)) throw Error('Saisis le couple sans électrons. Les e⁻ sont ajoutés automatiquement.');
+  if(redoxKey(a)===redoxKey(b)) throw Error('Choisis deux espèces différentes.');
+  const elements=new Set([...a.counts.keys(),...b.counts.keys()]);
+  elements.delete('O');elements.delete('H');
+  const reference=[...elements][0]??['O','H'].find(el=>a.counts.has(el)&&b.counts.has(el));
+  let n=1n,m=1n;
+  if(reference) {
+    m=BigInt(a.counts.get(reference)??0);n=BigInt(b.counts.get(reference)??0);
+    if(!n||!m||[...elements].some(el=>n*BigInt(a.counts.get(el)??0)!==m*BigInt(b.counts.get(el)??0))) {
+      throw Error('Les éléments autres que O et H doivent se conserver avec les mêmes proportions des deux côtés.');
+    }
+    const divisor=gcd(n,m);n/=divisor;m/=divisor;
+  }
+  const terms=new Map(),normalLabel=species=>[redoxWater,redoxProton,redoxHydroxide].find(label=>
+    redoxKey(formulaSpecies(label))===redoxKey(species))??species.label;
+  const add=(label,value)=>terms.set(label,(terms.get(label)??0n)+value);
+  add(normalLabel(a),n);add(normalLabel(b),-m);
+  const steps=[{label:elements.size?'Conserver les éléments autres que O et H':'Poser les coefficients du couple',equation:redoxEquation(terms)}];
+  const water=m*BigInt(b.counts.get('O')??0)-n*BigInt(a.counts.get('O')??0);
+  add(redoxWater,water);
+  steps.push({label:'Équilibrer les O avec H₂O',equation:redoxEquation(terms)});
+  const proton=m*BigInt(b.counts.get('H')??0)-n*BigInt(a.counts.get('H')??0)-2n*water;
+  add(redoxProton,proton);
+  steps.push({label:'Équilibrer les H avec H⁺',equation:redoxEquation(terms)});
+  const electrons=n*BigInt(a.charge)-m*BigInt(b.charge)+proton;
+  if(!electrons) throw Error('Aucun électron échangé pour ce couple dans la transformation saisie.');
+  add(redoxElectron,electrons);
+  steps.push({label:'Équilibrer les charges avec e⁻',equation:redoxEquation(terms)});
+  if(medium==='base') {
+    const acid=terms.get(redoxProton)??0n;
+    add(redoxProton,-acid);
+    add(redoxWater,acid);
+    add(redoxHydroxide,-acid);
+    steps.push({label:'Ajouter OH⁻ pour neutraliser H⁺, puis simplifier H₂O',equation:redoxEquation(terms)});
+  }
+  return {terms,steps,electrons,equation:redoxEquation(terms)};
+}
+
+export function redoxCombine(first,second) {
+  if(first.electrons*second.electrons>=0n) throw Error('Indique une oxydation et une réduction, en orientant chaque demi-équation dans le sens souhaité.');
+  const divisor=gcd(first.electrons,second.electrons);
+  const a=abs(second.electrons)/divisor,b=abs(first.electrons)/divisor;
+  const combined=new Map();
+  for(const [half,factor] of [[first,a],[second,b]]) for(const [label,n] of half.terms) {
+    if(!n) continue;
+    const key=redoxKey(formulaSpecies(label)),entry=combined.get(key)??{label,n:0n};
+    entry.n+=factor*n;combined.set(key,entry);
+  }
+  const divisorTotal=[...combined.values()].reduce((d,entry)=>gcd(d,entry.n),0n);
+  if(!divisorTotal) throw Error('Les deux demi-équations se compensent entièrement.');
+  const terms=new Map([...combined.values()].map(({label,n})=>[label,n/divisorTotal]));
+  return {factors:[a,b],electrons:abs(first.electrons*a),equation:redoxEquation(terms)};
+}

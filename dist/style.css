@@ -425,3 +425,5 @@ body[data-compact="true"] .tool { height:31px }
 .oxidation-method ol { padding-inline-start:20px }
 .oxidation-averages { margin-bottom:18px }
 .oxidation-averages td:last-child { font-variant-numeric:tabular-nums }
+
+.redox-equation { font-variant-numeric:tabular-nums; background:var(--raised); padding:6px 8px; border-radius:4px; overflow-wrap:anywhere }

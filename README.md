@@ -1,14 +1,14 @@
-# mimosa v13
+# mimosa v14
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v13.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v14.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v13.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v14.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -97,6 +97,14 @@ Passe à **Dessin** pour afficher la palette vectorielle à gauche. Les formes f
 
 [Manuel de référence ACD/ChemSketch 12.0, mode Draw](https://manualzz.com/doc/o/oltz4/acd-labs-acd-chemsketch-12.0-software-reference-manual-objectives)
 
+## LibreOffice et équilibrage rédox
+
+**Fichier → Exporter vers LibreOffice** crée un document Writer `.odt` avec un dessin Draw incorporé. Le paquet ODF contient les éléments vectoriels et les textes dans un sous-document Draw éditable, ainsi qu’un aperçu SVG. Depuis Writer, double-clique sur l’objet pour activer son édition. Pour insérer le dessin dans un document Writer existant, exporte en `.odg`, puis utilise **Insertion → Objet OLE → Créer à partir d’un fichier**. Laisse la liaison au fichier décochée pour une incorporation. Choisis **Sélection uniquement** pour ne transférer qu’une partie du schéma.
+
+Les objets Draw restent des éléments graphiques. Pour modifier la structure chimique et relancer ses analyses, garde le fichier `.orbital` d’origine. Les positions et dimensions des textes sont estimées selon les métriques du rendu. [Aide LibreOffice](https://help.libreoffice.org/latest/fr/text/shared/01/04150100.html)
+
+**Outils → Réactions → Équilibrage rédox justifié** détaille l’équilibrage des demi-équations fournies, y compris les ajouts de H₂O, H⁺, OH⁻ et e⁻. Avec les deux demi-équations, il calcule les multiplicateurs pour éliminer les électrons et affiche le bilan global.
+
 ## Échanges et sorties
 
 - **Orbital** `.orbital` conserve le dessin et la chimie. **Projet** `.orbproj` conserve toutes les pages. **Bibliothèque** `.orbcat` conserve les modèles et les étiquettes.
@@ -125,7 +133,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v13.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v14.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 

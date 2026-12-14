@@ -72,7 +72,7 @@ function createHarness(html,initialDocument) {
   const handlers={},frames=[];
   let hit=ids.get('stage');
   document.elementFromPoint=()=>hit;
-  const context={document,innerWidth:1280,localStorage:storage,window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
+  const context={document,TextEncoder,Blob,atob,innerWidth:1280,localStorage:storage,window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
     ResizeObserver:class {observe(){}},structuredClone,clearTimeout(){},setTimeout(){},
     requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
   vm.runInNewContext(html.match(/<script>([\s\S]+)<\/script>/)[1],context);

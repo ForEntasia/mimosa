@@ -2,6 +2,44 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v14
+
+Ancienne version **Orbital Studio 14**. Évolution depuis **mimosa v13**.
+
+Exports LibreOffice Writer et Draw et équilibrage rédox en milieu acide ou basique.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+**Fichier → Exporter vers LibreOffice** crée un document Writer `.odt` avec un dessin Draw incorporé. Le paquet ODF contient les éléments vectoriels et les textes dans un sous-document Draw éditable, ainsi qu’un aperçu SVG. Depuis Writer, double-clique sur l’objet pour activer son édition. Pour insérer le dessin dans un document Writer existant, exporte en `.odg`, puis utilise **Insertion → Objet OLE → Créer à partir d’un fichier**. Laisse la liaison au fichier décochée pour une incorporation. Choisis **Sélection uniquement** pour ne transférer qu’une partie du schéma.
+Les objets Draw restent des éléments graphiques. Pour modifier la structure chimique et relancer ses analyses, garde le fichier `.orbital` d’origine. Les positions et dimensions des textes sont estimées selon les métriques du rendu. [Aide LibreOffice](https://help.libreoffice.org/latest/fr/text/shared/01/04150100.html)
+**Outils → Réactions → Équilibrage rédox justifié** détaille l’équilibrage des demi-équations fournies, y compris les ajouts de H₂O, H⁺, OH⁻ et e⁻. Avec les deux demi-équations, il calcule les multiplicateurs pour éliminer les électrons et affiche le bilan global.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/opendocument.js`
+- `test/opendocument.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `data/SOURCES.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/reactions.js`
+- `dist/style.css`
+- `package.json`
+- `scripts/offline.py`
+- `test/offline.test.js`
+- `test/v3.test.js`
+
+[Comparer les sources v13 et v14](https://github.com/ForEntasia/mimosa/compare/v13...v14)
+
+</details>
+
 ## mimosa v13
 
 Ancienne version **Orbital Studio 13**. Évolution depuis **mimosa v12**.

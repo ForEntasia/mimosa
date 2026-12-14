@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {analyze,blank,atom,bond,item,graph,merge,validateDoc} from '../dist/model.js';
 import {fromSmiles} from '../dist/formats.js';
 import {detailedAnalysis,composition,resonanceAlternatives,tautomerAlternatives,insertFragment,geometryValues,cutBond} from '../dist/chemistry.js';
-import {balance,textReaction,reactionFromDrawing,reactionTable,formulaSpecies} from '../dist/reactions.js';
+import {balance,textReaction,reactionFromDrawing,reactionTable,formulaSpecies,redoxHalf,redoxCombine} from '../dist/reactions.js';
 import {electronProduct} from '../dist/mechanism.js';
 import {anchoredGraph,anchoredItem,syncAnchors} from '../dist/anchors.js';
 import {stereoDescriptors} from '../dist/stereo.js';
@@ -162,4 +162,19 @@ test('laboratory calculators accept decimal commas and enforce input domains',()
   assert.equal(labResult('tlc',{spot:'25',front:'50'})[1],.5);
   assert.throws(()=>labResult('tlc',{spot:'55',front:'50'}));
   assert.throws(()=>labResult('beer',{absorbance:'1',epsilon:'0',length:'1'}));
+});
+
+test('redox balances both media, explains the steps and cancels electrons in the total',()=>{
+  const reduction=redoxHalf('MnO4^- → Mn^2+');
+  assert.equal(reduction.equation,'MnO4^- + 8 H+ + 5 e- → Mn^2+ + 4 H2O');
+  assert.equal(reduction.steps.length,4);
+  const overall=redoxCombine(reduction,redoxHalf('Fe^2+ → Fe^3+'));
+  assert.deepEqual(overall.factors,[1n,5n]);
+  assert.equal(overall.equation,'MnO4^- + 8 H+ + 5 Fe^2+ → Mn^2+ + 4 H2O + 5 Fe^3+');
+  const basic=redoxHalf('MnO4^- → MnO2','base');
+  assert.equal(basic.equation,'MnO4^- + 2 H2O + 3 e- → MnO2 + 4 OH-');
+  assert.equal(basic.steps.length,5);
+  assert.equal(redoxHalf('O2 → H2O','base').equation,'O2 + 2 H2O + 4 e- → 4 OH-');
+  assert.throws(()=>redoxHalf('Fe^2+ → Cu^2+'),/conserver/);
+  assert.throws(()=>redoxCombine(basic,reduction),/oxydation et une réduction/);
 });
