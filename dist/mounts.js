@@ -781,7 +781,7 @@ export const chemistryTemplates=[
     links:[[0,0,1,0]]},
   {name:'Titrage pH-métrique',nodes:[['chemBurette',300,108,0,'Titrant'],['chemBeaker',300,252,0,'Prélèvement'],['chemProbePH',372,216,0,'Électrode'],['chemPhMeter',528,156,2,''],['chemStirrer',300,336,0,'']],
     links:[[0,0,1,0],[2,0,3,0]]},
-  {name:'Chauffage à reflux',nodes:[['chemStirrer',300,384,0,'Chauffage'],['chemRound',300,312,0,'Ballon'],['chemReflux',300,216,0,'Réfrigérant'],['chemWaterTap',480,252,2,'Entrée eau'],['chemDrain',480,132,0,'Sortie eau']],
+  {name:'Chauffage à reflux',nodes:[['chemMantle',300,384,0,'Chauffe-ballon'],['chemRound',300,312,0,'Ballon'],['chemReflux',300,216,0,'Réfrigérant'],['chemWaterTap',480,252,2,'Entrée eau'],['chemDrain',480,132,0,'Sortie eau']],
     links:[[0,0,1,1],[1,0,2,1],[3,0,2,3],[2,2,4,0]]},
   {name:'Distillation simple',nodes:[['chemMantle',168,384,0,''],['chemRound',168,312,0,'Mélange'],['chemStillhead',168,216,0,'Tête'],['chemProbeTemp',168,132,2,'T'],['chemVaporCond',324,216,0,'Réfrigérant'],['chemVaporElbow',468,216,0,'Allonge'],['chemErlen',468,324,0,'Distillat']],
     links:[[0,0,1,1],[1,0,2,1],[2,0,3,0],[2,2,4,0],[4,1,5,0],[5,1,6,0]]},

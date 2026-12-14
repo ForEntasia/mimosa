@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v22</title>
+<title>mimosa v23</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v22</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v23</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -115,6 +115,7 @@
         <button id="mountMinus" aria-label="Zoom arrière" data-icon="minus"></button>
         <button id="mountFit" data-icon="fit">Cadrer</button>
         <button id="mountPlus" aria-label="Zoom avant" data-icon="plus"></button>
+        <select id="mountAppearance" aria-label="Style du schéma"><option value="color">Couleurs</option><option value="print">Impression noir et blanc</option></select>
         <button id="mountExport" data-icon="download" disabled>SVG</button>
       </div>
     </div>

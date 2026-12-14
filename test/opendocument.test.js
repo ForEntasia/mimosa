@@ -51,6 +51,10 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
     const inverse=instantiateMount(explainedMountTemplates('physics').find(t=>t.name==='ALI · inverseur'),()=>'ali'+(++count));
     writeFileSync(join(directory,'ballon.svg'),new XMLSerializer().serializeToString(mountSvgExport(lab)));
     writeFileSync(join(directory,'ali.svg'),new XMLSerializer().serializeToString(mountSvgExport(inverse)));
+    for(const [name,title] of [['optique','Banc avec lentille'],['mecanique','Masse–ressort–amortisseur']]) {
+      const model=instantiateMount(explainedMountTemplates('physics').find(t=>t.name===title),()=>name+(++count));
+      writeFileSync(join(directory,name+'.svg'),new XMLSerializer().serializeToString(mountSvgExport(model)));
+    }
     doc.items.push(item('shape',730,190,{x2:910,y2:550,style:'physics',mount:lab}));
     const exportSvg=new XMLSerializer().serializeToString(mountSvgExport(mount));
     const svgPath=join(directory,'montage.svg');
@@ -133,4 +137,18 @@ with zipfile.ZipFile(root / 'schema.odt') as source:
     await assert.rejects(importOpenDocument(bytes),/endommagée/);
     await assert.rejects(importOpenDocument(bytes.subarray(0,20)),/endommagée/);
   } finally { rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('the illustrated SVG keeps chemical glass curves and the print preset removes coloured fills',()=>{
+  let id=0;
+  const lab=instantiateMount(explainedMountTemplates('chemistry').find(t=>t.name==='Ballon bicol et deux embouts'),
+    ()=>'glass'+(++id),'chemistry');
+  const xml=new XMLSerializer();
+  const color=xml.serializeToString(mountSvgExport(lab));
+  const mono=xml.serializeToString(mountSvgExport(lab,{mono:true}));
+  assert.match(color,/fill="#e8f7f8"/);
+  assert.match(color,/<path[^>]+d="[^"]+ C /);
+  assert.doesNotMatch(mono,/#e8f7f8|#b8dfe3|#cce9ed/);
+  assert.match(mono,/Ballon bicol/);
+  assert.deepEqual(validateDoc({...fromSmiles('C'),items:[item('shape',0,0,{x2:320,y2:160,style:'physics',mount:lab})]}).items[0].mount,lab);
 });

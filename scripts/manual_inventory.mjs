@@ -28,7 +28,7 @@ const print=(branch,depth=0)=>{
   for(const entry of branch.children) print(entry,depth+1);
 };
 
-console.log("\n## 15. Index des menus de la version 19.3\n");
+console.log("\n## 15. Index des menus de la version 19.4\n");
 console.log("Index extrait de l’interface de la version livrée. Les commandes de changement de page reflètent le projet ouvert. Le menu Objets apparaît en mode Dessin.");
 for(const branch of structure) print(branch);
 print(draw);

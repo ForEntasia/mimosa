@@ -2,6 +2,46 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v23
+
+Ancienne version **Orbital Studio 19.4**. Évolution depuis **mimosa v22**.
+
+Refonte du rendu des montages et styles de diagrammes.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Le rendu par défaut illustre la verrerie, la plupart des appareils de laboratoire et les composants usuels de physique en SVG natif. Dans la barre du montage, **Couleurs** et **Impression noir et blanc** s’appliquent à l’aperçu et à l’export SVG de l’atelier.
+[Notes de la refonte graphique](docs/Rendu-Montages-19.4.md)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/mountart.js`
+- `docs/Rendu-Montages-19.4.md`
+
+**Modifiés**
+
+- `README.md`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `scripts/offline.py`
+- `test/mounts.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v22 et v23](https://github.com/ForEntasia/mimosa/compare/v22...v23)
+
+</details>
+
 ## mimosa v22
 
 Ancienne version **Orbital Studio 19.3**. Évolution depuis **mimosa v21**.

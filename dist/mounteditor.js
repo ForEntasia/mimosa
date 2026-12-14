@@ -6,6 +6,7 @@ export function initMountEditor(api) {
   const {byId,svg,read,write,status,saveSvg,newId}=api;
   const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
+  const appearance=byId('mountAppearance');
   const template=byId('mountTemplate'),templateSearch=byId('mountTemplateSearch'),templateDetails=byId('mountTemplateDetails'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
   let camera={x:0,y:0,w:960,h:600},hover=null,domain='physics';
@@ -51,7 +52,7 @@ export function initMountEditor(api) {
     grid.setAttribute('x',camera.x);grid.setAttribute('y',camera.y);
     grid.setAttribute('width',camera.w);grid.setAttribute('height',camera.h);
     const drawing=drag?.preview??d;
-    scene.replaceChildren(paintMount(drawing,{interactive:true,selected:selection,from:anchor}));
+    scene.replaceChildren(paintMount(drawing,{interactive:true,selected:selection,from:anchor,mono:appearance.value==='print'}));
     if(anchor&&hover) {
       const first=drawing.nodes.find(n=>n.id===anchor.id);
       if(first) {
@@ -62,7 +63,7 @@ export function initMountEditor(api) {
     }
     if(ghost) {
       const cursor=svg('g',{opacity:.56,'pointer-events':'none'});
-      cursor.append(mountSymbolSvg(ghost.node));
+      cursor.append(mountSymbolSvg(ghost.node,{mono:appearance.value==='print'}));
       if(ghost.a) cursor.append(svg('circle',{cx:ghost.b.x,cy:ghost.b.y,r:8,fill:'none',stroke:'#078868','stroke-width':2.4}));
       scene.append(cursor);
     }
@@ -94,7 +95,7 @@ export function initMountEditor(api) {
       button.draggable=true;
       button.ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-orbital-symbol',key);};
       const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
-      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,stroke:'currentColor'}));
+      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false}));
       if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
       button.append(thumb,el('span',s.name));
       button.onclick=()=>{chosen=key;pick('place');canvas.focus();};
@@ -150,7 +151,7 @@ export function initMountEditor(api) {
     byId('mountUseTemplate').disabled=!t;
     if(!t) {templateDetails.append(el('p','Aucun montage trouvé.'));return;}
     let id=0;
-    const diagram=instantiateMount(t,()=>String(++id),domain),sample=mountSvgExport(diagram);
+    const diagram=instantiateMount(t,()=>String(++id),domain),sample=mountSvgExport(diagram,{mono:appearance.value==='print'});
     sample.setAttribute('class','mount-template-preview');
     sample.setAttribute('width','100%');
     sample.setAttribute('height','115');
@@ -202,8 +203,9 @@ export function initMountEditor(api) {
   byId('mountMinus').onclick=()=>zoom(1.2);
   byId('mountPlus').onclick=()=>zoom(1/1.2);
   byId('mountUseTemplate').onclick=()=>safely(newTemplate);
-  byId('mountExport').onclick=()=>safely(()=>saveSvg(new XMLSerializer().serializeToString(mountSvgExport(current()))));
+  byId('mountExport').onclick=()=>safely(()=>saveSvg(new XMLSerializer().serializeToString(mountSvgExport(current(),{mono:appearance.value==='print'}))));
   label.onchange=()=>safely(()=>alterNode(()=>({label:label.value.trim().slice(0,100)})));
+  appearance.onchange=()=>{showTemplate();refresh();};
   canvas.ondragover=e=>{
     if(!Array.from(e.dataTransfer.types).includes('application/x-orbital-symbol')) return;
     e.preventDefault();e.dataTransfer.dropEffect='copy';

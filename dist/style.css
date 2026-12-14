@@ -497,3 +497,13 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
   .mount-template-details { grid-column:1/-1; margin:0; max-height:89px; overflow:auto }
   .mount-template-preview { display:none }
 }
+
+/* Quiet paper and consistent contrast in the two diagram workshops. */
+.mount-work { background:#fcfdff; color:#26384d }
+.mount-toolbar,.mount-bottom { padding-inline:12px }
+.mount-toolbar select { max-width:142px; padding:4px 6px; border:1px solid var(--edge);
+  border-radius:6px; background:var(--raised); color:var(--text); font-size:.72rem }
+.mount-symbols button { min-height:67px; border-radius:7px; color:var(--text) }
+.mount-symbols button svg { box-sizing:content-box; width:35px; height:30px; padding:2px 6px;
+  background:#f7fafb; border:1px solid #e1eaef; border-radius:5px }
+.mount-template-preview { background:#fff; border-color:#dbe5ed; border-radius:8px; padding:9px }

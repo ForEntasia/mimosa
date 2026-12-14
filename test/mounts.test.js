@@ -150,3 +150,9 @@ test('all explained templates produce validated assemblies, including every op a
     }
   }
 });
+
+test('junction markers are located at the actual split of a shared wire',async()=>{
+  const {firstBranch}=await import('../dist/mountview.js');
+  assert.deepEqual(firstBranch([[0,0],[24,0],[24,24]],[[0,0],[40,0],[40,-12]]),[24,0]);
+  assert.deepEqual(firstBranch([[24,0],[12,0],[12,36]],[[24,0],[24,-18]]),[24,0]);
+});
