@@ -1761,3 +1761,48 @@ test('mount editing reconnects one endpoint, selects only the connected network 
     assert.equal(lab().links.filter(l=>l.rigid).length,4);
   } finally {fs.rmSync(directory,{recursive:true,force:true});}
 });
+
+test('v46 · groupe électrique, aperçu sans écriture, Échap, Entrée puis une annulation',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-inspector-'));
+  try {
+    const file=path.join(dir,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file]).status,0);
+    const html=fs.readFileSync(file,'utf8'),ui=createHarness(html),id=k=>ui.ids.get(k);
+    const canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();
+    const assembly=()=>ui.save().items.find(i=>i.style==='physics').mount;
+    const point=(target,clientX,shiftKey=false)=>({target,clientX,clientY:240,button:0,pointerId:1,shiftKey,preventDefault(){}});
+    for(const [x,v] of [[240,'1 kΩ'],[480,'4,7 kΩ']]) {
+      id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='resistor').click();
+      canvas.onpointerdown(point(canvas,x));
+      id('mountValue').value=v;id('mountValue').onchange();
+    }
+    id('mountSelect').click();
+    const [a,b]=assembly().nodes;
+    assert.deepEqual([a.value,b.value],['1 kΩ','4,7 kΩ']);
+    const target=n=>id('mountScene').querySelectorAll('[data-mount-node]').find(el=>el.getAttribute('data-mount-node')===n.id);
+    canvas.onpointerdown(point(target(a),a.x));
+    canvas.onpointerup(point(canvas,a.x));
+    canvas.onpointerdown(point(target(b),b.x,true));
+    const input=key=>id('mountGroupInspector').querySelectorAll('input').find(i=>i.dataset.field===key);
+    assert.equal(input('value').placeholder,'valeurs multiples');
+    const before=assembly(),type=(el,v)=>{el.value=v;el.oninput();};
+    const key=(el,key)=>el.onkeydown({key,preventDefault(){},stopPropagation(){}});
+    const color=input('color');
+    type(color,'#008866');
+    assert.deepEqual(assembly(),before);
+    key(color,'Escape');color.onblur();
+    assert.deepEqual(assembly(),before);
+    const again=input('color');
+    type(again,'#aa0000');type(again,'#008866');key(again,'Enter');again.onblur();
+    const after=assembly();
+    assert.deepEqual(after.nodes.map(n=>n.paint.color),['#008866','#008866']);
+    assert.deepEqual(after.nodes.map(n=>n.value),[a.value,b.value]);
+    id('undo').click();ui.paint();assert.deepEqual(assembly(),before);
+    id('redo').click();ui.paint();assert.deepEqual(assembly(),after);
+    const reopened=createHarness(html,ui.save());
+    assert.deepEqual(reopened.save().items.find(i=>i.style==='physics').mount,after);
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
