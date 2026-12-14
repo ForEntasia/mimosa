@@ -14,18 +14,6 @@ export const opticSources={converge:source('IdealLens.svg'),beam:source('BeamSpl
 export const lensVector=[[[0,-28],[0,28]],[[0,-32],[5,-23],[-5,-23],[0,-32]],[[0,32],[5,23],[-5,23],[0,32]]];
 export const splitterVector=[[[-20,20],[20,-20]]];
 export const opticVectors={converge:lensVector,beam:splitterVector};
-const photonicsRepo='https://github.com/itgall/photonics-component-library';
-export function catalogOptic(key) {
-  const name=photonicsKeys[key];
-  return name?photonicsArt[name]:null;
-}
-export function catalogProvenance(key) {
-  const asset=catalogOptic(key);
-  if(!asset) return null;
-  return {title:asset.path.split('/').at(-1),author:'Photonics Component Library Contributors (2025)',license:'CC-BY-4.0',
-    licenseUrl:'https://creativecommons.org/licenses/by/4.0/',page:photonicsRepo+'/blob/'+photonicsRevision+'/'+asset.path,
-    version:photonicsRevision,changes:'Vue 2D du SVG source. Recentrage, normalisation d’échelle et retrait des rayons indicatifs et du titre source.'};
-}
 export function cleanOpticVector(strokes) {
   if(!Array.isArray(strokes)||!strokes.length||strokes.length>40||
     strokes.some(s=>!Array.isArray(s)||s.length<2||s.length>80||s.some(p=>
@@ -116,4 +104,16 @@ export function localOpticSvg(source) {
   const W=Math.max(...xs)-X,H=Math.max(...ys)-Y,f=60/Math.max(W,H);
   if(!Number.isFinite(f)||points.some(p=>p.some(n=>!Number.isFinite(n)))) throw Error('Dimensions SVG invalides.');
   return cleanOpticVector(strokes.map(s=>s.map(([x,y])=>[(x-X-W/2)*f,(y-Y-H/2)*f])));
+}
+
+export function catalogOptic(key) {
+  return photonicsArt[photonicsKeys[key]]??null;
+}
+export function catalogProvenance(key) {
+  const asset=catalogOptic(key);
+  if(!asset) return null;
+  return {title:asset.path.split('/').at(-1),author:'Photonics Component Library Contributors (2025)',license:'CC-BY-4.0',
+    licenseUrl:'https://creativecommons.org/licenses/by/4.0/',
+    page:'https://github.com/itgall/photonics-component-library/blob/'+photonicsRevision+'/'+asset.path,
+    version:photonicsRevision,changes:'Vue 2D adaptée : centrage et mise à l’échelle. Rayons indicatifs et légendes d’origine retirés.'};
 }

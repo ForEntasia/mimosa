@@ -1,14 +1,14 @@
-# mimosa v32
+# mimosa v33
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v32.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v33.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v32.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v33.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -147,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v32.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v33.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
@@ -239,7 +239,7 @@ Sélectionne un objet, puis tire la poignée ronde. **Maj** donne des pas de 15�
 Dans les exports Draw et Writer, les formes et textes dont le cadre a pivoté sont incorporés sous forme de SVG. Ils restent modifiables comme objets Orbital après réimport.
 
 
-## Atelier Optique et captures — 19.10
+## Atelier Optique et captures — 19.11
 
 Ouvre **Physique → Optique**. Choisis un modèle ou dispose tes composants. Un double-clic donne accès aux propriétés optiques, à la présentation du symbole et aux tracés éditables des SVG du catalogue ou importés.
 
@@ -250,4 +250,13 @@ Ouvre **Physique → Optique**. Choisis un modèle ou dispose tes composants. Un
 - **Vue propre**, en haut, masque la grille et les repères d’édition pour la capture. Les vrais nœuds électriques, textes, rayons et éléments chimiques restent affichés.
 - Les flèches chimiques gardent un espace autour des symboles atomiques. Le dessin et les exports utilisent la même géométrie d’affichage.
 
-Le fichier `docs/Bilan-Optique-19.10.md` détaille les fonctions vérifiées et la couverture du cahier d’exigences.
+Le fichier `docs/Bilan-Optique-19.11.md` détaille les fonctions vérifiées et la couverture du cahier d’exigences.
+
+## Prise en main — 19.11
+
+- Dans les ateliers de montages, survole la grille après avoir choisi un composant. La silhouette grise indique la position de pose. Clique sur l’objet, tire un coin du cadre pour le redimensionner ou sa poignée ronde pour le tourner. Tire l’objet lui-même pour le déplacer. La taille modifie le dessin. Elle conserve les valeurs physiques saisies.
+- **Physique → Optique → Diffraction…** affiche une figure calculée et son profil. Le modèle **Diffraction par une fente** inclut directement les deux. Si le laser et l’ouverture sont liés à l’étude, les paramètres se synchronisent. La distance d’observation est réglée dans l’étude.
+- Le bouton **Numéroter les nœuds** donne un nom aux conducteurs qui relient au moins trois composants électriques distincts. La résolution du circuit tient aussi compte des liaisons en série.
+- En **Structure**, le bouton **Doublets** ou **L** parcourt les nombres de doublets d’un atome. Le menu **Options → Représentation → Doublets automatiques** active le calcul à partir des liaisons, hydrogènes et charges. Les doublets sont représentés par des traits.
+- La commande **Formes mésomères** propose chaque forme une seule fois dans la série. Les flèches indiquent la transition sélectionnée et leur cible est indiquée dans la légende. Les doublets et les lacunes des centres trivalents concernés sont visibles.
+- **Chimie → Montages → Modèles** donne accès aux nouveaux TP PC et PC*, dont le Dean–Stark, l’hydrodistillation, l’iodométrie, le titrage conductimétrique et le suivi cinétique par absorption.

@@ -172,7 +172,7 @@ test('teaching diagrams distinguish free-falling liquids, closed tubing and seat
     return !!l.rigid===rigid&&ends.some(p=>p.id===get(d,a)?.id&&p.port===ap)&&
       ends.some(p=>p.id===get(d,b)?.id&&p.port===bp);
   });
-  assert.equal(templates.length,26);
+  assert.equal(templates.length,38);
   for(const name of ['Titrage à la burette','Filtration gravitaire','Extraction liquide-liquide','Chromatographie sur colonne']) {
     const d=build(name);
     assert.ok(get(d,'chemDrops'),name);
@@ -224,4 +224,14 @@ test('free-angle mounting rotates the assembled group, and a right-angle wire st
   const rotated=validateMount(moveMountNode(d,'a',mountOrientation(27)));
   const path=mountLinkPath(rotated.links[0],rotated);
   assert.ok(path.slice(1).every(([x,y],i)=>path[i][0]===x||path[i][1]===y));
+});
+
+test('Dean–Stark model has a continuous glass stack and separately connected cooling water',async()=>{
+  const {explainedMountTemplates}=await import('../dist/mountlibrary.js');
+  const template=explainedMountTemplates('chemistry').find(t=>t.name.startsWith('Dean–Stark'));
+  let i=0;
+  const mount=instantiateMount(template,()=>String(++i),'chemistry');
+  const trap=mount.nodes.find(n=>n.key==='chemDean');
+  assert.equal(mount.links.filter(l=>l.rigid&&(l.a.id===trap.id||l.b.id===trap.id)).length,2);
+  assert.equal(mount.links.filter(l=>!l.rigid).length,2);
 });

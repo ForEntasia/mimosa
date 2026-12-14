@@ -81,10 +81,10 @@ function routeArrow(doc,g,edges,from,to,previous) {
 }
 export function generateResonance(source,{limit=64}={}) {
   const base={...source,items:[]},original=graph(base),count=base.atoms.length;
-  if(count>240||base.atoms.some(a=>a.radical)) return {forms:[],steps:[],limited:false,unsupported:true,localized:false};
+  if(count>240||base.atoms.some(a=>a.radical)) return {forms:[],steps:[],directedSteps:[],limited:false,unsupported:true,localized:false};
   const {cycles,limited:cycleLimit}=cyclesOf(base,original);
   const initial=localized(base,original,cycles);
-  const seed=initial.copy,forms=[{document:seed,label:'Forme 1'}],steps=[];
+  const seed=initial.copy,forms=[{document:seed,label:'Forme 1'}],steps=[],directedSteps=[],knownDirections=new Set();
   const baseCharges=seed.atoms.reduce((n,a)=>n+Math.abs(a.charge),0);
   const stateKey=d=>d.atoms.map(a=>a.charge).join(',')+'|'+d.bonds.map(b=>b.order).join(',');
   const known=new Map([[stateKey(seed),0]]),knownSteps=new Set();
@@ -116,10 +116,13 @@ export function generateResonance(source,{limit=64}={}) {
         to=forms.length;known.set(key,to);forms.push({label:'Forme '+(to+1),document:next});
       }
       const pair=n<to?n+':'+to:to+':'+n;
-      if(to!==n&&!knownSteps.has(pair)) {
+      const direction=n+':'+to;
+      if(to!==n&&!knownDirections.has(direction)) {
         const routed=[];
         for(const [from,to] of edits) routed.push(routeArrow(doc,g,edges,from,to,routed));
-        knownSteps.add(pair);steps.push({from:n,to,label,arrows:routed});
+        knownDirections.add(direction);
+        const step={from:n,to,label,arrows:routed};directedSteps.push(step);
+        if(!knownSteps.has(pair)) {knownSteps.add(pair);steps.push(step);}
       }
     };
     const br=b=>({kind:'bond',id:b.id}),ar=a=>({kind:'atom',id:a.id}),lp=a=>({kind:'pair',id:a.id,index:0});
@@ -156,5 +159,5 @@ export function generateResonance(source,{limit=64}={}) {
     }
     if(budget<0) break;
   }
-  return {forms,steps,limited,localized:initial.localized,unsupported:initial.unsupported};
+  return {forms,steps,directedSteps,limited,localized:initial.localized,unsupported:initial.unsupported};
 }

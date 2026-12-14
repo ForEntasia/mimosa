@@ -70,8 +70,11 @@ export function inspectCircuit(drawing,{includeOpen=false}={}) {
 export function numberCircuit(drawing) {
   const {networks}=inspectCircuit(drawing,{includeOpen:true});
   const byPin=new Map();
-  let next=1;
+  let next=1,branch=1;
   for(const net of networks) {
+    const equipment=new Set(net.pins.filter(({node})=>
+      mountSymbols.get(node.key).ports.filter(port=>port[2]==='electric').length>=2).map(({node})=>node.id));
+    net.branchName=equipment.size>2?(net.names.join(' / ')||'N'+branch++):null;
     net.number=net.names.includes('0')?'0':'N'+next++;
     for(const {node,port} of net.contacts) byPin.set(circuitPinKey({id:node.id,port}),net);
   }
@@ -87,10 +90,10 @@ export function circuitReport(drawing) {
   const {networks,open}=inspectCircuit(drawing);
   const {byPin}=numberCircuit(drawing);
   const rows=networks.map(net=>{
-    const {node,port}=net.contacts[0],number=byPin.get(circuitPinKey({id:node.id,port})).number;
-    const title=net.names.join(' / ')||number;
+    const {node,port}=net.contacts[0],number=byPin.get(circuitPinKey({id:node.id,port})).branchName;
+    const title=net.names.join(' / ')||number||'Liaison';
     const pins=net.pins.map(pinName).join(', ');
-    return title+(net.names.length>1?' (plusieurs noms)':'')+' — '+(pins||'liaisons de réseau')+(title===number?'':' · '+number);
+    return title+(net.names.length>1?' (plusieurs noms)':'')+' — '+(pins||'liaisons de réseau')+(!number||title===number?'':' · '+number);
   });
   const free=open.map(pinName);
   return [networks.length+' réseau'+(networks.length===1?'':'x')+' câblé'+(networks.length===1?'':'s'),

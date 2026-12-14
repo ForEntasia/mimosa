@@ -2,6 +2,157 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v33
+
+Ancienne version **Orbital Studio 19.11**. Évolution depuis **mimosa v32**.
+
+Catalogue photonique, montage Dean–Stark, doublets non liants et corrections de rendu et de circuits.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Le fichier `docs/Bilan-Optique-19.11.md` détaille les fonctions vérifiées et la couverture du cahier d’exigences.
+- Dans les ateliers de montages, survole la grille après avoir choisi un composant. La silhouette grise indique la position de pose. Clique sur l’objet, tire un coin du cadre pour le redimensionner ou sa poignée ronde pour le tourner. Tire l’objet lui-même pour le déplacer. La taille modifie le dessin. Elle conserve les valeurs physiques saisies.
+- **Physique → Optique → Diffraction…** affiche une figure calculée et son profil. Le modèle **Diffraction par une fente** inclut directement les deux. Si le laser et l’ouverture sont liés à l’étude, les paramètres se synchronisent. La distance d’observation est réglée dans l’étude.
+- Le bouton **Numéroter les nœuds** donne un nom aux conducteurs qui relient au moins trois composants électriques distincts. La résolution du circuit tient aussi compte des liaisons en série.
+- En **Structure**, le bouton **Doublets** ou **L** parcourt les nombres de doublets d’un atome. Le menu **Options → Représentation → Doublets automatiques** active le calcul à partir des liaisons, hydrogènes et charges. Les doublets sont représentés par des traits.
+- La commande **Formes mésomères** propose chaque forme une seule fois dans la série. Les flèches indiquent la transition sélectionnée et leur cible est indiquée dans la légende. Les doublets et les lacunes des centres trivalents concernés sont visibles.
+- **Chimie → Montages → Modèles** donne accès aux nouveaux TP PC et PC*, dont le Dean–Stark, l’hydrodistillation, l’iodométrie, le titrage conductimétrique et le suivi cinétique par absorption.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `docs/Bilan-Optique-19.11.md`
+- `exports-electricite/electricite-01.svg`
+- `exports-electricite/electricite-02.svg`
+- `exports-electricite/electricite-03.svg`
+- `exports-electricite/electricite-04.svg`
+- `exports-electricite/electricite-05.svg`
+- `exports-electricite/electricite-06.svg`
+- `exports-electricite/electricite-07.svg`
+- `exports-electricite/electricite-08.svg`
+- `exports-electricite/electricite-09.svg`
+- `exports-electricite/electricite-10.svg`
+- `exports-electricite/electricite-11.svg`
+- `exports-electricite/electricite-12.svg`
+- `exports-electricite/electricite-13.svg`
+- `exports-electricite/electricite-14.svg`
+- `exports-electricite/electricite-15.svg`
+- `exports-electricite/electricite-16.svg`
+- `exports-electricite/electricite-17.svg`
+- `exports-electricite/electricite-18.svg`
+- `exports-electricite/electricite-19.svg`
+- `exports-electricite/electricite-20.svg`
+- `exports-electricite/electricite-21.svg`
+- `exports-electricite/electricite-22.svg`
+- `exports-electricite/electricite-23.svg`
+- `exports-electricite/electricite-24.svg`
+- `exports-electricite/electricite-25.svg`
+- `exports-electricite/electricite-26.svg`
+- `exports-electricite/electricite-27.svg`
+- `exports-electricite/electricite-28.svg`
+- `exports-electricite/electricite-29.svg`
+- `exports-electricite/electricite-30.svg`
+- `exports-electricite/electricite-31.svg`
+- `exports-electricite/electricite-32.svg`
+- `exports-electricite/electricite-33.svg`
+- `exports-electricite/electricite-34.svg`
+- `exports-electricite/electricite-35.svg`
+- `exports-electricite/electricite-36.svg`
+- `exports-electricite/electricite-37.svg`
+- `exports-electricite/electricite-38.svg`
+- `exports-electricite/electricite-39.svg`
+- `exports-electricite/electricite-40.svg`
+- `exports-electricite/electricite-41.svg`
+- `exports-electricite/electricite-42.svg`
+- `exports-electricite/electricite-43.svg`
+- `exports-electricite/electricite-44.svg`
+- `exports-electricite/electricite-45.svg`
+- `exports-electricite/electricite-46.svg`
+- `exports-electricite/electricite-47.svg`
+- `exports-electricite/electricite-48.svg`
+- `exports-electricite/electricite-49.svg`
+- `exports-electricite/electricite-50.svg`
+- `exports-electricite/electricite-51.svg`
+- `exports-electricite/electricite-52.svg`
+- `exports-electricite/electricite-53.svg`
+- `exports-electricite/electricite-54.svg`
+- `exports-electricite/electricite-55.svg`
+- `exports-electricite/electricite-56.svg`
+- `exports-electricite/electricite-57.svg`
+- `exports-electricite/electricite-58.svg`
+- `exports-electricite/electricite-59.svg`
+- `exports-electricite/electricite-60.svg`
+- `exports-electricite/electricite-61.svg`
+- `exports-electricite/electricite-62.svg`
+- `exports-electricite/electricite-63.svg`
+- `exports-electricite/electricite-64.svg`
+- `exports-electricite/electricite-65.svg`
+- `exports-electricite/electricite-66.svg`
+- `exports-electricite/electricite-67.svg`
+- `exports-electricite/electricite-68.svg`
+- `exports-electricite/electricite-69.svg`
+- `exports-electricite/electricite-70.svg`
+- `exports-electricite/electricite-71.svg`
+- `exports-electricite/electricite-72.svg`
+- `exports-electricite/electricite-73.svg`
+- `exports-electricite/electricite-74.svg`
+- `exports-electricite/electricite-75.svg`
+- `exports-electricite/electricite-76.svg`
+- `exports-electricite/electricite-77.svg`
+- `exports-electricite/electricite-78.svg`
+- `exports-electricite/electricite-79.svg`
+- `exports-electricite/electricite-80.svg`
+- `exports-electricite/electricite-81.svg`
+- `exports-electricite/electricite-82.svg`
+- `exports-electricite/electricite-83.svg`
+- `exports-electricite/electricite-84.svg`
+- `exports-electricite/electricite-85.svg`
+- `exports-electricite/electricite-86.svg`
+- `exports-electricite/electricite-87.svg`
+- `exports-electricite/index.json`
+
+**Modifiés**
+
+- `README.md`
+- `data/SOURCES.md`
+- `data/optics/photonics/index.json`
+- `dist/app.js`
+- `dist/electric.js`
+- `dist/index.html`
+- `dist/mountart.js`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/opticassets.js`
+- `dist/opticcatalog.js`
+- `dist/optics.js`
+- `dist/opticsview.js`
+- `dist/render.js`
+- `dist/resonance.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `scripts/offline.py`
+- `scripts/optical_catalog.py`
+- `test/mounts.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+- `test/optics.test.js`
+
+**Retirés**
+
+- `docs/Bilan-Optique-19.10.md`
+
+[Comparer les sources v32 et v33](https://github.com/ForEntasia/mimosa/compare/v32...v33)
+
+</details>
+
 ## mimosa v32
 
 Ancienne version **Orbital Studio 19.10.1**. Évolution depuis **mimosa v31**.

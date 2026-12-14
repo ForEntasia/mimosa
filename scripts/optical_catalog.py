@@ -1,101 +1,70 @@
-"""Normalize the pinned Photonics Component Library SVG primitives for native drawing."""
-import hashlib
+"""Normalize the pinned library's SVG geometry into Orbital drawing primitives."""
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 from xml.etree import ElementTree
-
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.svgLib.path import parse_path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'data' / 'optics' / 'photonics'
-INDEX = json.loads((ASSETS / 'index.json').read_text())
-NUM = re.compile(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?')
-COLOR = re.compile(r'none|#[a-fA-F0-9]{3}(?:[a-fA-F0-9]{3})?')
-COMMANDS = {'moveTo': 'M', 'lineTo': 'L', 'curveTo': 'C', 'qCurveTo': 'Q', 'closePath': 'Z'}
-KAPPA = 0.552284749831
+ASSETS = ROOT / 'data/optics/photonics'
+index = json.loads((ASSETS / 'index.json').read_text())
+numbers = r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?'
+color = re.compile(r'none|#[a-fA-F0-9]{3}(?:[a-fA-F0-9]{3})?')
+ops = dict(moveTo='M', lineTo='L', curveTo='C', qCurveTo='Q', closePath='Z')
 
-
-def commands(name, element):
+def outline(kind, e):
     def n(key, default='0'):
-        return float(element.get(key, default))
-
-    if name == 'path':
-        pen = RecordingPen()
-        parse_path(element.get('d', ''), pen)
-        return [[COMMANDS[verb], *(v for point in points for v in point)]
-                for verb, points in pen.value if verb in COMMANDS]
-    if name in {'polygon', 'polyline'}:
-        values = list(map(float, NUM.findall(element.get('points', ''))))
-        result = [['M' if i == 0 else 'L', *values[i:i+2]] for i in range(0, len(values), 2)]
-        return result + ([['Z']] if name == 'polygon' else [])
-    if name == 'line':
-        return [['M', n('x1'), n('y1')], ['L', n('x2'), n('y2')]]
-    if name in {'circle', 'ellipse'}:
-        x, y = n('cx'), n('cy')
-        a, b = (n('r'), n('r')) if name == 'circle' else (n('rx'), n('ry'))
-        u, v = KAPPA*a, KAPPA*b
-        return [['M', x+a, y], ['C', x+a, y+v, x+u, y+b, x, y+b],
-                ['C', x-u, y+b, x-a, y+v, x-a, y], ['C', x-a, y-v, x-u, y-b, x, y-b],
-                ['C', x+u, y-b, x+a, y-v, x+a, y], ['Z']]
-    x, y, w, h = n('x'), n('y'), n('width'), n('height')
-    r = min(n('rx'), w/2, h/2)
+        return float(e.get(key, default))
+    if kind == 'path':
+        return e.get('d', '')
+    if kind == 'line':
+        return f'M {n("x1")} {n("y1")} L {n("x2")} {n("y2")}'
+    if kind in {'polygon', 'polyline'}:
+        data = re.findall(numbers,e.get('points',''))
+        return ' '.join(('M ' if i == 0 else 'L ')+' '.join(data[i:i+2]) for i in range(0,len(data),2)) + (' Z' if kind == 'polygon' else '')
+    if kind in {'ellipse', 'circle'}:
+        x,y=n('cx'),n('cy')
+        a,b=(n('r'),n('r')) if kind == 'circle' else (n('rx'),n('ry'))
+        return f'M {x-a} {y} A {a} {b} 0 1 1 {x+a} {y} A {a} {b} 0 1 1 {x-a} {y} Z'
+    x,y,w,h=n('x'),n('y'),n('width'),n('height')
+    r=min(n('rx'),w/2,h/2)
     if r:
-        return [['M', x+r, y], ['L', x+w-r, y], ['Q', x+w, y, x+w, y+r],
-                ['L', x+w, y+h-r], ['Q', x+w, y+h, x+w-r, y+h],
-                ['L', x+r, y+h], ['Q', x, y+h, x, y+h-r],
-                ['L', x, y+r], ['Q', x, y, x+r, y], ['Z']]
-    return [['M', x, y], ['L', x+w, y], ['L', x+w, y+h], ['L', x, y+h], ['Z']]
+        return (f'M {x+r} {y} L {x+w-r} {y} Q {x+w} {y} {x+w} {y+r} '
+                f'L {x+w} {y+h-r} Q {x+w} {y+h} {x+w-r} {y+h} L {x+r} {y+h} Q {x} {y+h} {x} {y+h-r} '
+                f'L {x} {y+r} Q {x} {y} {x+r} {y} Z')
+    return f'M {x} {y} L {x+w} {y} L {x+w} {y+h} L {x} {y+h} Z'
 
-
-def extract(entry):
-    source = (ASSETS / Path(entry['path']).name).read_bytes()
-    blob = hashlib.sha1(f'blob {len(source)}\0'.encode() + source).hexdigest()
-    if blob != entry['sha']:
-        raise ValueError(f'Empreinte Git différente pour {entry["path"]}')
-    root = ElementTree.fromstring(source)
-    parts = []
-    for element in root:
-        kind = element.tag.rsplit('}', 1)[-1]
-        if kind in {'defs', 'text', 'title', 'desc', 'metadata'}:
+def convert(path):
+    parts=[]
+    for e in ElementTree.parse(ASSETS / Path(path).name).getroot():
+        kind=e.tag.rsplit('}',1)[-1]
+        if kind in {'defs','text','title','desc','metadata'}:
             continue
-        if kind not in {'line','rect','circle','ellipse','path','polygon','polyline'} or 'transform' in element.attrib:
-            raise ValueError(f'Primitif SVG à traiter dans {entry["path"]} : {kind}')
-        stroke, fill = element.get('stroke', 'none'), element.get('fill', 'none' if kind == 'line' else '#000')
-        if not COLOR.fullmatch(stroke) or not COLOR.fullmatch(fill):
-            raise ValueError('Couleur SVG non prise en charge : '+entry['path'])
-        # The source artwork sometimes includes red guide rays. Orbital draws its own ray paths.
-        if kind in {'line', 'polyline'} and (stroke.lower() in {'#cc0000','#ff0000'} or 'marker-end' in element.attrib):
+        if kind not in {'line','rect','circle','ellipse','path','polygon','polyline'} or 'transform' in e.attrib:
+            raise ValueError(f'Unsupported primitive in {path}: {kind}')
+        stroke,fill=e.get('stroke','none'),e.get('fill','none' if kind=='line' else '#000')
+        if not color.fullmatch(stroke) or not color.fullmatch(fill):
+            raise ValueError('Unsupported paint in '+path)
+        if kind in {'line','polyline'} and (stroke.lower() in {'#cc0000','#ff0000'} or 'marker-end' in e.attrib):
             continue
-        opacity = float(element.get('opacity', '1'))
-        path = commands(kind,element)
-        if path:
-            parts.append({'path':path,'fill':fill,'stroke':stroke,'opacity':opacity,
-                          'width':float(element.get('stroke-width', '1'))})
-    xs, ys = [], []
-    for part in parts:
-        for _, *coords in part['path']:
-            xs.extend(coords[::2]); ys.extend(coords[1::2])
-    if not xs or not ys:
-        raise ValueError('Aucun tracé dans '+entry['path'])
-    cx, cy = (min(xs)+max(xs))/2, (min(ys)+max(ys))/2
-    w, h = max(xs)-min(xs), max(ys)-min(ys)
-    scale = min(66/max(w,.001), 55/max(h,.001))
-    for part in parts:
-        part['width'] = round(max(.6, part['width']*scale), 3)
-        part['path'] = [[verb, *(round((v-(cy if i%2 else cx))*scale,3) for i,v in enumerate(coords))]
-                        for verb, *coords in part['path']]
-    return {'size':[round(w*scale,3),round(h*scale,3)],'parts':parts,'path':entry['path']}
+        pen=RecordingPen()
+        parse_path(outline(kind,e),pen)
+        trace=[[ops[verb],*(v for point in pts for v in point)] for verb,pts in pen.value if verb in ops]
+        parts.append([trace,stroke,fill,float(e.get('stroke-width','1')),float(e.get('opacity','1'))])
+    pts=[p[1:] for trace,*_ in parts for p in trace if len(p)>1]
+    xs=[v for p in pts for v in p[::2]]
+    ys=[v for p in pts for v in p[1::2]]
+    x,y=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2
+    w,h=max(xs)-min(xs),max(ys)-min(ys)
+    f=min(66/max(w,.01),55/max(h,.01))
+    paths=[([[verb,*(round((v-(y if i%2 else x))*f,3) for i,v in enumerate(coords))]
+              for verb,*coords in trace],stroke,fill,round(max(.6,width*f),3),opacity)
+           for trace,stroke,fill,width,opacity in parts]
+    return {'size':[round(w*f,3),round(h*f,3)],'parts':paths,'path':path}
 
-
-def emit():
-    art={asset:extract(entry) for asset,entry in INDEX['files'].items()}
-    output = '// Generated by scripts/optical_catalog.py from pinned, attributed SVG assets.\n'
-    for name,value in [('photonicsRevision',INDEX['revision']),('photonicsKeys',INDEX['symbols']),('photonicsArt',art)]:
-        output+='export const '+name+'='+json.dumps(value,ensure_ascii=False,separators=(',',':'))+';\n'
-    (ROOT / 'dist' / 'opticcatalog.js').write_text(output)
-
-
-if __name__ == '__main__':
-    emit()
+art={name:convert(path) for name,path in index['files'].items()}
+out='// Generated from Photonics Component Library SVGs. See scripts/optical_catalog.py.\n'
+for key,value in dict(photonicsRevision=index['revision'],photonicsKeys=index['symbols'],photonicsArt=art).items():
+    out+='export const '+key+'='+json.dumps(value,separators=(',',':'))+';\n'
+(ROOT/'dist'/'opticcatalog.js').write_text(out)

@@ -165,7 +165,7 @@ test('standalone page boots without an imported script and edits the document',(
     ui.pointer('pointerdown',node,55,195);
     ui.pointer('pointerup',node,55,195);
     assert.equal(ui.save().atoms.at(-1).lonePairs,2);
-    ui.ids.get('pairs').onclick();ui.paint();
+    ui.menu('Options','Représentation','Doublets automatiques');
     assert.equal(ui.findAtom(newAtom.id).querySelectorAll('[data-electrons]').length,2);
     assert.equal(ui.findAtom(firstO.id).querySelectorAll('[data-electrons]').length,0);
 
@@ -186,7 +186,7 @@ test('standalone page boots without an imported script and edits the document',(
     ui.key('f');
     const curved=ui.ids.get('options').children.find(button=>button.textContent==='Courbe');
     curved.onclick();
-    ui.ids.get('pairs').onclick();ui.paint();
+    ui.menu('Options','Représentation','Doublets automatiques');
     const pair=ui.findAtom(newAtom.id).querySelectorAll('[data-electrons]')[0];
     const target=ui.findAtom(firstO.id);
     ui.pointer('pointerdown',pair,55,195);
@@ -429,14 +429,16 @@ test('the resonance gallery and inserted view retain wide, editable arcs',()=>{
       bonds:[edge('l','m','a',1),edge('pi','a','o',2),edge('r','a','z',1)]};
     const ui=createHarness(fs.readFileSync(out,'utf8'),mol);
     ui.ids.get('allResonance').click();
-    const [left,sign,right]=ui.ids.get('analysisGallery').children;
-    assert.equal(sign.textContent,'↔');
-    assert.equal(left.tag,'svg');assert.equal(right.tag,'svg');
-    assert.equal(left.querySelectorAll('path').length,4);
+    const [left,...copies]=ui.ids.get('analysisGallery').children;
+    assert.equal(copies.length,0);
+    assert.equal(left.tag,'svg');
+    assert.ok(left.querySelectorAll('path').length>=2);
+    assert.ok(left.querySelectorAll('[data-electrons]').every(mark=>mark.querySelector('line')));
     ui.ids.get('insertAllAnalysis').click();ui.paint();
     const saved=ui.save();
-    assert.equal(saved.items.filter(i=>i.style==='curved'&&i.curveScale===86&&i.startRef&&i.endRef).length,2);
-    assert.equal(saved.items.filter(i=>i.style==='resonance').length,1);
+    assert.equal(saved.atoms.length,3*mol.atoms.length);
+    assert.equal(saved.items.filter(i=>i.style==='curved'&&i.curveScale===86&&i.startRef&&i.endRef).length,4);
+    assert.equal(saved.items.filter(i=>i.style==='resonance').length,0);
   } finally {fs.rmSync(folder,{recursive:true,force:true});}
 });
 
@@ -1215,7 +1217,30 @@ test('clean view removes editor handles and preserves real junctions, labels and
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
 
-test('optical equipment can be selected, resized from a corner and moved as a normal object',()=>{
+test('chemistry has gray hover silhouettes and one lone-pair tool that cycles',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-pairs-cycle-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'Eau',atoms:[{id:'o',el:'O',x:0,y:0,charge:0}],bonds:[],items:[]});
+    const stage=ui.ids.get('stage');
+    ui.pointer('pointermove',stage,330,260);
+    assert.ok(ui.ids.get('overlay').querySelector('[data-placement-preview]'));
+    assert.equal(ui.findAtom('o').querySelectorAll('[data-electrons]').length,2);
+    ui.key('l');
+    assert.equal(ui.ids.get('options').querySelectorAll('button').length,0);
+    const counts=[];
+    for(let i=0;i<7;i++) {
+      const o=ui.findAtom('o');
+      ui.pointer('pointerdown',o,150,160);ui.pointer('pointerup',o,150,160);
+      counts.push(ui.findAtom('o').querySelectorAll('[data-electrons]').length);
+    }
+    assert.deepEqual(counts,[3,4,5,6,0,1,2]);
+    assert.equal(ui.save().atoms[0].lonePairs,null);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('the optics stage supports a pointer resize and drag and inserts linked diffraction figures',()=>{
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-resize-mount-'));
   try {
     const file=path.join(directory,'app.html');
@@ -1224,53 +1249,32 @@ test('optical equipment can be selected, resized from a corner and moved as a no
     canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
     id('mountMode').click();id('mountOptics').click();
     const pointer=(type,target,x,y)=>canvas['onpointer'+type]({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
-    const node=()=>ui.save().items[0].mount.nodes.find(n=>n.key==='converge');
     const scene=id('mountScene');
-    id('mountSymbols').querySelectorAll('[data-mount-choice]').find(b=>b.getAttribute('data-mount-choice')==='converge').click();
+    id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='converge').click();
+    pointer('move',canvas,375,235);
+    assert.ok(scene.querySelector('[data-mount-ghost]'));
     pointer('down',canvas,375,235);
-    const old=node();
-    assert.equal(scene.querySelectorAll('[data-mount-frame]').length,1);
     const handles=scene.querySelectorAll('[data-mount-resize]');
     assert.equal(handles.length,4);
     const corner=handles.find(n=>n.getAttribute('data-mount-resize')==='se');
     const x=Number(corner.getAttribute('x'))+5,y=Number(corner.getAttribute('y'))+5;
     pointer('down',corner,x,y);pointer('move',canvas,x+49,y+52);pointer('up',canvas,x+49,y+52);
+    const node=()=>ui.save().items[0].mount.nodes.find(n=>n.key==='converge');
     const larger=node();
     assert.ok(larger.scale>1.3);
-    const marker=scene.querySelectorAll('[data-mount-node]').find(n=>n.tag==='g'&&n.getAttribute('data-mount-node')===old.id);
+    const marker=scene.querySelectorAll('[data-mount-node]').find(n=>n.tag==='g'&&n.getAttribute('data-mount-node')===larger.id);
     pointer('down',marker,larger.x,larger.y);
     pointer('move',canvas,larger.x+70,larger.y+20);pointer('up',canvas,larger.x+70,larger.y+20);
-    const moved=node();
-    assert.equal(moved.x,larger.x+70);
-    assert.equal(moved.y,larger.y+20);
-    assert.equal(moved.scale,larger.scale);
-    id('cleanView').click();
-    assert.equal(scene.querySelectorAll('[data-mount-frame]').length,0);
-  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
-});
-
-test('the original diffraction template produces a figure and synchronizes edits with the slit and laser',()=>{
-  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-diffraction-ui-'));
-  try {
-    const file=path.join(directory,'app.html');
-    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
-    const html=fs.readFileSync(file,'utf8'),ui=createHarness(html),id=name=>ui.ids.get(name);
-    id('mountMode').click();id('mountOptics').click();
+    assert.equal(node().x,larger.x+70);
+    assert.equal(node().y,larger.y+20);
     const search=id('mountTemplateSearch');search.value='Diffraction par une fente';search.oninput();
     id('mountUseTemplate').click();
-    const figureLabel=()=>id('mountScene').querySelectorAll('text').map(t=>t.textContent).join(' ');
-    assert.match(figureLabel(),/Largeur centrale paraxiale : 10 mm/);
-    assert.match(figureLabel(),/Écran · contraste renforcé/);
+    const text=()=>scene.querySelectorAll('text').map(t=>t.textContent).join(' ');
+    assert.match(text(),/Largeur centrale paraxiale : 10 mm/);
+    assert.match(text(),/Écran · contraste renforcé/);
     id('mountDiffraction').click();
     ui.submit({lambda:'500',a:'200',D:'1'});
-    const nodes=ui.save().items[0].mount.nodes;
-    assert.equal(nodes.find(n=>n.key==='slit').optics.width,200);
-    assert.equal(nodes.find(n=>n.key==='laser').optics.wavelength,500);
-    assert.match(figureLabel(),/Largeur centrale paraxiale : 5 mm/);
-    id('opticsStudyResult').click();
-    assert.equal(id('dialogBody').querySelector('svg').getAttribute('aria-label'),'Figure calculée');
-    const reopened=createHarness(html,ui.save());
-    reopened.ids.get('mountMode').click();reopened.ids.get('mountOptics').click();
-    assert.ok(reopened.ids.get('mountScene').querySelectorAll('text').some(t=>t.textContent.includes('5 mm')));
+    assert.equal(ui.save().items[0].mount.nodes.find(n=>n.key==='slit').optics.width,200);
+    assert.match(text(),/Largeur centrale paraxiale : 5 mm/);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

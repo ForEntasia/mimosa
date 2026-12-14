@@ -52,16 +52,14 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
   const color=key=>!key?'none':mono?ink:key==='outline'?ink:theme[key]??ink;
   const tint=key=>!key?'none':mono?(key==='detail'||key==='accent'||key==='outline'?ink:key==='liquid'?'#ddd':'none'):theme[key]??'none';
   const base={stroke:ink,'stroke-width':1.65*st*(node.paint?.weight??1),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
-  if(art) for(const part of art.parts) {
-    const d=part.path.map(([verb,...coords])=>{
+  if(art) for(const [path,stroke,fill,width,opacity] of art.parts) {
+    const d=path.map(([verb,...coords])=>{
       const values=[];
       for(let i=0;i<coords.length;i+=2) values.push(...xy(coords[i],coords[i+1]));
       return [verb,...values].join(' ');
     }).join(' ');
-    const fill=mono&&part.fill!=='none'?'#f3f3f3':part.fill;
-    const line=part.stroke==='none'?'none':mono?ink:node.paint?.color??part.stroke;
-    g.append(vector('path',{...base,d,fill,stroke:line,'stroke-width':part.width*st*(node.paint?.weight??1),
-      'fill-opacity':part.opacity}));
+    g.append(vector('path',{...base,d,fill:mono&&fill!=='none'?'#ddd':fill,
+      stroke:stroke==='none'?'none':mono?ink:node.paint?.color??stroke,'stroke-width':width*st*(node.paint?.weight??1),'fill-opacity':opacity}));
   }
   for(const glyph of art?[]:declared??spec.glyph) {
     if(mono&&glyph.color==='highlight'||mono&&!glyph.color&&glyph.commands&&tint(glyph.fill)==='none') continue;
@@ -222,13 +220,14 @@ function drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono) {
   const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
   const connected=new Set(data.links.flatMap(link=>[circuitPinKey(link.a),circuitPinKey(link.b)]));
   for(const net of networks) {
+    if(!net.branchName) continue;
     if(!spots.has(net)) {
       const {node,port}=net.contacts.find(({node,port})=>connected.has(circuitPinKey({id:node.id,port})))??net.contacts[0];
       const q=mountPort(node,port);
       locate(net,q.x,q.y);
     }
-    for(const point of spots.get(net).values()) {
-      const w=net.number.length*6.3;
+    for(const point of [spots.get(net).values().next().value]) {
+      const w=net.branchName.length*6.3;
       const candidates=[[7,-16],[-w-7,-16],[7,4],[-w-7,4],[-w/2,-20],[-w/2,8]];
       const options=candidates.map(([dx,dy])=>({x:point.x+dx,y:point.y+dy,w,h:11}));
       const box=options.find(b=>!occupied.some(o=>overlap(o,b)))??options[0];
@@ -236,7 +235,7 @@ function drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono) {
       const [x,y]=p(box.x,box.y+5);
       root.append(vector('text',{x,y,'text-anchor':'start','dominant-baseline':'central','font-size':10*st,
         'font-family':'Arial, sans-serif','font-weight':700,fill:mono?ink:'#17649d',
-        stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.number));
+        stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.branchName));
     }
   }
 }
@@ -317,8 +316,9 @@ export function paintMount(data,map={}) {
   const faces=new Set();
   for(const link of data.links) for(const end of [link.a,link.b]) {
     const n=known.get(end.id),point=mountPort(n,end.port),art=catalogOptic(n.key);
-    const [dx,dy]=rotateCoordinates(point.dx,point.dy,-mountAngle(n));
-    const face=art?(Math.abs(dx)>.5?art.size[0]:art.size[1])*.5*mountSize(n):opticalFace[n.key];
+    const [dx]=rotateCoordinates(point.dx,point.dy,-mountAngle(n));
+    const opening=['slit','doubleSlit','apertureRect','apertureRound','iris'].includes(n.key);
+    const face=opening?0:art?(Math.abs(dx)>.5?art.size[0]:art.size[1])*.5*mountSize(n):opticalFace[n.key];
     const key=end.id+':'+end.port;
     if(face===undefined||point.kind!=='optical'||faces.has(key)||Math.hypot(point.x-n.x,point.y-n.y)<face+.5||end.port>=2&&mountSymbols.get(n.key).ports.length===7) continue;
     faces.add(key);
@@ -345,7 +345,7 @@ export function paintMount(data,map={}) {
     if(interactive) {
       const [x,y]=p(n.x,n.y);
       const [w,h]=mountExtent(n),extentX=Math.max(7,w),extentY=Math.max(7,h);
-      const hit=vector('rect',{x:x-extentX*st,y:y-extentY*st,width:2*extentX*st,height:2*extentY*st,rx:4*st,
+      const hit=vector('rect',{x:x-extentX*st,y:y-extentY*st,width:2*extentX*st,height:2*extentY*st,
         fill:'transparent',stroke:'none','pointer-events':'all',style:'cursor:move'});
       if(n.key!=='opticStudy') g.prepend(hit);
       else if(n.id===selected) g.querySelector('rect')?.setAttribute('stroke','#076dd0');

@@ -1,5 +1,5 @@
 
-## 15. Index des menus de la version 19.10
+## 15. Index des menus de la version 19.11
 
 Index extrait de l’interface. Les commandes de changement de page reflètent le projet ouvert.
 
@@ -78,7 +78,7 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
     - Replier les hydrogènes
     - Numéroter les atomes
     - Effacer la numérotation
-    - Doublets et radicaux
+    - Doublets
     - Charges formelles
     - Replier en abréviation…
     - Déplier les abréviations
@@ -492,6 +492,7 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
 
 - Tracer un axe optique
 - Tracer un rayon lumineux
+- Diffraction…
 - Caractéristiques optiques…
 - Construire l’image
 - Type de tracé et attaches…

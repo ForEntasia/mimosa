@@ -543,13 +543,10 @@ export function mountResize(data,id,corner,dx,dy,padding=6) {
   const node=data.nodes.find(n=>n.id===id);
   if(!node) throw Error('Composant introuvable.');
   const [w,h]=mountExtent(node),sx=corner.includes('e')?1:-1,sy=corner.includes('s')?1:-1;
-  const x=sx*w,y=sy*h,prev=node.scale??1;
-  const group=rigidMembers(data,id);
-  const sizes=data.nodes.filter(n=>group.has(n.id)).map(n=>n.scale??1);
-  const min=.25/Math.min(...sizes),max=4/Math.max(...sizes);
+  const connected=rigidMembers(data,id),sizes=data.nodes.filter(n=>connected.has(n.id)).map(n=>n.scale??1);
   const a=2*sx*(w+padding),b=2*sy*(h+padding);
-  const ratio=Math.max(min,Math.min(max,1+(a*dx+b*dy)/(a*a+b*b)));
-  return moveMountNode(data,id,{x:node.x+x*(ratio-1),y:node.y+y*(ratio-1),scale:Math.max(.25,Math.min(4,prev*ratio))});
+  const ratio=Math.max(.25/Math.min(...sizes),Math.min(4/Math.max(...sizes),1+(a*dx+b*dy)/(a*a+b*b)));
+  return moveMountNode(data,id,{x:node.x+sx*w*(ratio-1),y:node.y+sy*h*(ratio-1),scale:Math.max(.25,Math.min(4,(node.scale??1)*ratio))});
 }
 const superscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾'[i]]));
 const subscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎'[i]]));
@@ -697,7 +694,7 @@ export function mountLabelText(node) {
   const props=[
     show('focal','f′ = ',' mm'),typeof focal==='number'?'C = '+formatOptical(1000/focal)+' D':'',
     show('radius','R = ',' mm'),show('wavelength','λ = ',' nm'),show('width','a = ',' µm'),
-    show('spacing','e = ',' µm'),show('density','',' traits/mm'),show('index','n = '),show('angle','A = ','°')
+    show('spacing','e = ',' µm'),show('apertureHeight','b = ',' µm'),show('density','',' traits/mm'),show('index','n = '),show('angle','A = ','°')
   ];
   return [node.label,node.value,...props].filter(Boolean).join('  ·  ');
 }
@@ -714,7 +711,7 @@ export function mountLabelPosition(node) {
     chemSlopedHead:[23,-53,'start'],chemInsetThermometer:[-34,0,'end'],
     chemReceivingBend:[30,30,'start'],chemDADLiquid:[0,-43,'middle'],
     chemSlopedCondenser:[32,-25,'start'],chemProbeTemp:[47,5,'start'],chemColdFeed:[13,32,'middle'],
-    chemColdFeedLeft:[-16,31,'middle'],chemColdDrainLeft:[-16,-23,'middle'],chemRefluxLeft:[0,-55,'middle'],chemCrystallizingFlask:[0,-46,'middle']
+    chemColdFeedLeft:[-16,31,'middle'],chemColdDrainLeft:[-16,-23,'middle'],chemRefluxLeft:[0,-55,'middle'],chemCrystallizingFlask:[0,-46,'middle'],chemDean:[48,0,'start']
   };
   if(chemistryLabels[node.key]) {
     const [dx,dy,anchor]=chemistryLabels[node.key];

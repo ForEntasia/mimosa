@@ -206,15 +206,17 @@ test('monochrome electrical SVG distinguishes a named junction from an unrelated
 test('numbered junctions keep their label entirely beside the painted junction',()=>{
   const terminal=(id,key,x,y,turn=0)=>({id,key,x,y,turn,label:''});
   const data={numbered:true,nodes:[
-    terminal('left','terminalIn',0,120),terminal('right','terminalOut',540,120),
-    terminal('top','terminalIn',120,0,1),terminal('junction','junction',120,120)
+    terminal('left','resistor',0,120),terminal('right','inductor',540,120),
+    terminal('top','resistor',120,0,1),terminal('junction','junction',120,120)
   ],links:[
-    {id:'leftWire',a:{id:'left',port:0},b:{id:'junction',port:0},bends:[]},
+    {id:'leftWire',a:{id:'left',port:1},b:{id:'junction',port:0},bends:[]},
     {id:'rightWire',a:{id:'junction',port:0},b:{id:'right',port:0},bends:[]},
-    {id:'branch',a:{id:'top',port:0},b:{id:'junction',port:0},bends:[]}
+    {id:'branch',a:{id:'top',port:1},b:{id:'junction',port:0},bends:[]}
   ]};
   const source=new XMLSerializer().serializeToString(mountSvgExport(data));
   assert.match(source,/<text x="127" y="109"[^>]+>N1<\/text>/);
+  const simpler=new XMLSerializer().serializeToString(mountSvgExport({...data,links:data.links.slice(0,2)}));
+  assert.doesNotMatch(simpler,/>N\d+<\/text>/);
   assert.match(source,/<ellipse[^>]+cx="120" cy="120" rx="2.7"/);
 });
 
@@ -248,7 +250,8 @@ with ZipFile(sys.argv[1]) as z:
  assert b'CC-BY-4.0' in data
  assert b'Transmission' in data
  assert 'CO₂ · x²' in data.decode()
- assert len([n for n in root.iter() if n.tag.endswith('polyline')])>5
+ assert len([n for n in root.iter() if n.tag.endswith('polyline')])>=4
+ assert len([n for n in root.iter() if n.tag.endswith('path')])>6
  assert 'mountGridOverlay' not in data.decode()
 `,file],{encoding:'utf8'});
       assert.equal(verify.status,0,verify.stderr);

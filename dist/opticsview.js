@@ -1,7 +1,7 @@
 import {evaluateStudy,opticalStudies} from './optics.js';
 
 const colors=['#1558a1','#b13d31','#146956','#6748a2','#9a590d','#495b70'];
-const fmt=x=>(Math.abs(x)<1e-10?'0':Number(x.toPrecision(3)).toString().replace('.',','));
+const fmt=x=>Number(x.toPrecision(4)).toString().replace('.',',');
 export const studyBox=[360,236];
 
 const studyCache=new Map();
@@ -36,51 +36,37 @@ export function paintOpticLines(group,svg,lines,map,mono,width=1) {
     if(line.arrow) drawArrow(group,svg,points,stroke,width);
   }
 }
-function diffractionTone(lambda,strength,mono) {
-  let rgb;
-  if(mono||lambda<380||lambda>780) rgb=[1,1,1];
-  else if(lambda<440) rgb=[(440-lambda)/60,0,1];
-  else if(lambda<490) rgb=[0,(lambda-440)/50,1];
-  else if(lambda<510) rgb=[0,1,(510-lambda)/20];
-  else if(lambda<580) rgb=[(lambda-510)/70,1,0];
-  else if(lambda<645) rgb=[1,(645-lambda)/65,0];
-  else rgb=[1,0,0];
-  return '#'+rgb.map(ch=>Math.round(ch*strength*245+8).toString(16).padStart(2,'0')).join('');
-}
-
 function diffractionImage(group,svg,screen,mono) {
-  const x=246,y=55,w=94,h=screen.square?94:60,levels=21;
-  const table=screen.pixels,cols=table[0].length,dx=w/cols,dy=h/table.length;
-  const paths=Array.from({length:levels},()=>[]);
-  const pathLevel=value=>Math.round(Math.pow(value,.36)*(levels-1));
-  group.append(svg('rect',{x,y,width:w,height:h,fill:'#080808'}));
-  table.forEach((row,j)=>{
-    for(let i=0;i<row.length;) {
-      const level=pathLevel(row[i]);
-      let n=i+1;
-      while(n<row.length&&pathLevel(row[n])===level) n++;
-      const xx=x+i*dx,yy=y+j*dy,xx2=x+n*dx,yy2=yy+dy;
-      if(level) paths[level].push([xx,yy,xx2,yy2]);
-      i=n;
+  const {pixels,lambda,square}=screen,x=245,y=55,w=94,h=square?94:60,levels=20;
+  const dx=w/pixels[0].length,dy=h/pixels.length,paths=Array.from({length:levels+1},()=>[]);
+  const level=value=>Math.round(value**.36*levels);
+  const tone=mono||lambda<380||lambda>780?[1,1,1]:lambda<490?[.22,.5,1]:lambda<575?[.25,1,.33]:lambda<620?[1,.6,.11]:[1,.12,.08];
+  group.append(svg('rect',{x,y,width:w,height:h,fill:'#090a0d'}));
+  pixels.forEach((row,j)=>{
+    for(let start=0;start<row.length;) {
+      const l=level(row[start]);
+      let end=start+1;
+      while(end<row.length&&level(row[end])===l) end++;
+      const a=x+start*dx,b=y+j*dy,c=x+end*dx+.01,d=b+dy+.01;
+      if(l) paths[l].push('M '+a+' '+b+' L '+c+' '+b+' L '+c+' '+d+' L '+a+' '+d+' Z');
+      start=end;
     }
   });
-  for(const [level,rects] of paths.entries()) {
-    if(!rects.length) continue;
-    const d=rects.map(([x,y,a,b])=>'M '+x+' '+y+' L '+a+' '+y+' L '+a+' '+b+' L '+x+' '+b+' Z').join(' ');
-    group.append(svg('path',{d,fill:diffractionTone(screen.lambda,level/(levels-1),mono),stroke:'none'}));
+  for(const [l,parts] of paths.entries()) if(parts.length) {
+    const fill='#'+tone.map(ch=>Math.round(9+ch*l/levels*246).toString(16).padStart(2,'0')).join('');
+    group.append(svg('path',{d:parts.join(' '),fill,stroke:'none'}));
   }
   group.append(svg('text',{x:x+w/2,y:y+h+12,fill:'#35465a','text-anchor':'middle','font-size':8,'font-family':'sans-serif'},'Écran · contraste renforcé'));
 }
-
 function graphBox(result,group,svg,mono) {
-  const left=42,top=47,w=result.screen?184:294,h=result.screen?107:123;
+  const left=45,top=47,w=result.screen?181:290,h=result.screen?105:123;
   let xmin=Infinity,ymin=Infinity,xmax=-Infinity,ymax=-Infinity;
   for(const {points} of result.lines) for(const [x,y] of points) {
     xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
   }
   if(![xmin,xmax,ymin,ymax].every(Number.isFinite)) return;
-  if(result.unitIntensity) {ymin=0;ymax=1;}
-  const px=(xmax-xmin||1)*.025,py=result.unitIntensity?0:(ymax-ymin||1)*.065;
+  if(result.screen) {ymin=0;ymax=Math.max(1,ymax);}
+  const px=(xmax-xmin||1)*.025,py=result.screen?0:(ymax-ymin||1)*.065;
   xmin-=px;xmax+=px;ymin-=py;ymax+=py;
   let sx=w/(xmax-xmin),sy=h/(ymax-ymin);
   if(result.equal) sx=sy=Math.min(sx,sy);
@@ -92,7 +78,7 @@ function graphBox(result,group,svg,mono) {
     const [x]=coord([X,0]),[,y]=coord([0,Y]);
     group.append(svg('line',{x1:x,x2:x,y1:top,y2:top+h,stroke:guides}),
       svg('line',{x1:left,x2:left+w,y1:y,y2:y,stroke:guides}),text(x,top+h+12,fmt(X),{'text-anchor':'middle'}),
-      text(left-5,y+3,fmt(Y),{'text-anchor':'end'}));
+      text(42,y+3,fmt(Y),{'text-anchor':'end'}));
   }
   if(ymin<=0&&ymax>=0) {
     const [,y]=coord([0,0]);group.append(svg('line',{x1:left,x2:left+w,y1:y,y2:y,stroke:'#77869a'}));

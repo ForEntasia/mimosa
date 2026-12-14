@@ -35,3 +35,13 @@ python3 scripts/offline.py Orbital-Studio-16.html
   - https://openstax.org/books/university-physics-volume-3/pages/4-2-intensity-in-single-slit-diffraction
 - **ComponentLibrary**, Alexander Franzen, collection consultée. Les dessins sous licence non commerciale n’ont pas été incorporés. https://www.gwoptics.de/ComponentLibrary/
 - **BeamSplitter.svg**, HHahn, Wikimedia Commons, référence comparée et non incorporée. https://commons.wikimedia.org/wiki/File:BeamSplitter.svg
+
+## Catalogue Photonics Component Library — 19.11
+
+- Photonics Component Library Contributors (2025), CC BY 4.0. Les 44 SVG sources viennent de la vue 2D et ont été épinglés à la révision Git 7e44e14341489b067d7c8e1390af87b9c423103e. Les fichiers sources et la licence figurent dans \`optics/photonics/\`. Les 51 entrées de palette réutilisent ces tracés. Les adaptations recentrent et mettent à l’échelle les composants, puis retirent les légendes anglaises et rayons indicatifs. Les crédits sont intégrés aux objets et aux exports vectoriels.
+  - https://github.com/itgall/photonics-component-library
+  - https://creativecommons.org/licenses/by/4.0/
+- Le montage Dean–Stark reprend le principe et la disposition de la verrerie décrits par les Chemistry Teaching Labs de l’University of York. Le dessin du récepteur est un schéma éditable d’Orbital.
+  - https://chemtl.york.ac.uk/techniques/specialist/deanstark/trap
+- Les exemples de TP mobilisent les familles de techniques de la formation expérimentale PC. Les dénominations des exemples sont celles du catalogue Orbital.
+  - https://prepas.org/index.php?document=90

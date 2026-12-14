@@ -18,7 +18,7 @@ import {calculateOxidation} from './oxidation.js';
 import {generateResonance} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
-import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
+import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
@@ -53,7 +53,7 @@ try {
 const abbreviationFor=key=>abbreviationByKey.get(key)??personalAbbreviations.get(key);
 const allAbbreviations=()=>[...abbreviationGroups,...personalAbbreviations.values()];
 const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,snap:false,autoPairs:true,
-  representation:'topological',chargeStyle:'circle',electronStyle:'dots',electronSize:1.55,electronGap:2.5,
+  representation:'topological',chargeStyle:'circle',electronStyle:'line',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
 let preferences={...defaults},doc=aspirin(),project=null,catalog=[];
 try {
@@ -78,7 +78,7 @@ const drawTools=new Set(['node','shape','nodes']);
 const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus','text']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
 let oxygenWithCharge=false;
-let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',fragmentFold=false,mappingStart=null;
+let placementCursor=null,chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',fragmentFold=false,mappingStart=null;
 let measureMode=2,measurement=[];
 let draftPath=[],draftEnd=null,contour=[],drawImage=null,imageRequest=0;
 let pathArrowTarget=null,pathArrowHover=null,pathArrowTimer=0;
@@ -87,7 +87,7 @@ let drag=null,space=false,history=[],future=[],frame=0,dirtyScene=true,dirtyDeta
 const toolDefs=[
   ['select','select','Sélectionner','V'],['lasso','select','Sélection au lasso libre',''],['pan','hand','Déplacer le plan','H'],null,
   ['atom','bond','Dessin normal · poser et prolonger','A'],['continuous','continuous','Dessin continu · relier à chaque clic',''],['bond','double','Tracer une liaison','B'],['chain','chain','Tracer une chaîne carbonée','G'],
-  ['stereo','stereo','Liaison stéréochimique','W'],['ring','ring','Insérer un cycle','R'],['fragment','fragment','Insérer un groupement','U'],['pairs','pairs','Doublets et radicaux','L'],['charge','charge','Charge formelle','Q'],null,
+  ['stereo','stereo','Liaison stéréochimique','W'],['ring','ring','Insérer un cycle','R'],['fragment','fragment','Insérer un groupement','U'],['pairs','pairs','Doublets','L'],['charge','charge','Charge formelle','Q'],null,
   ['arrow','arrow','Tracer une flèche de réaction ou de mécanisme','F'],['text','text','Ajouter ou modifier du texte','T'],
   ['node','node','Ajouter un nœud biologique','P'],['shape','shape','Tracer un objet graphique','D'],['plus','plus','Ajouter un signe +',''],null,
   ['measure','measure','Mesurer le dessin 2D','M'],['map','map','Associer deux atomes','J'],
@@ -102,7 +102,7 @@ const instructions={
   measure:'Cliquer sur les atomes dans l’ordre de mesure',
   map:'Cliquer sur un atome, puis sur son correspondant dans le produit',
   chain:'Glisser pour tracer une chaîne en zigzag de longueur réglable',
-  pairs:'Cliquer sur un atome pour ajuster ses doublets ou radicaux',
+  pairs:'Clique sur un atome pour ajouter un doublet. Après le maximum, le cycle revient à zéro, puis au calcul automatique.',
   charge:'Cliquer sur un atome pour modifier sa charge formelle',
   stereo:'Glisser du sommet étroit vers l’extrémité large · Cliquer sur une liaison pour la modifier',
   ring:'Cliquer à vide ou sur un atome · Cliquer sur une liaison pour fusionner un cycle',
@@ -135,7 +135,6 @@ function applyPreferences() {
   $('inspector').hidden=!preferences.panel;
   $('panel').setAttribute('aria-pressed',String(preferences.panel));
   $('workspace').classList.toggle('expanded',!preferences.panel);
-  $('pairs').setAttribute('aria-pressed',String(preferences.autoPairs));
   $('stereoOverlay').setAttribute('aria-pressed',String(preferences.stereoLabels));
   $('grid').setAttribute('aria-pressed',String(mountMode?mountEditor.gridVisible():preferences.grid));
   $('paperGrid').style.display=preferences.grid?'':'none';
@@ -155,7 +154,7 @@ function refreshWorkspace() {
   $('chemistryMode').setAttribute('aria-pressed',String(!physics));
   const tabs={structure:'structureMode',draw:'drawMode',chemistryMounts:'chemMountMode',mounts:'mountMode'};
   for(const [name,id] of Object.entries(tabs)) $(id).setAttribute('aria-pressed',String(name===mode));
-  $('commands').hidden=$('pairs').hidden=$('stereoTools').hidden=$('representationBadge').hidden=!structure;
+  $('commands').hidden=$('stereoTools').hidden=$('representationBadge').hidden=!structure;
   $('panel').hidden=mountMode;
   $('objectColors').hidden=mountMode;
   $('analysisTab').hidden=!structure;
@@ -235,6 +234,7 @@ function writeMount(data) {
   });
 }
 function setTool(next) {
+  placementCursor=null;
   leaveMountMode();
   closePathArrows();
   if(next!==tool) { mappingStart=null;measurement=[];continuousAtom=null;draftPath=[];draftEnd=null;contour=[];if(next!=='shape') ++imageRequest; }
@@ -272,13 +272,13 @@ function setTool(next) {
 }
 function renderOptions() {
   const values={
-    pairs:['add','subtract','auto','hide','radical','rotatePair'],charge:['increase','decrease','neutral'],stereo:['up','down','either'],ring:[3,4,5,6,7,8,'aromatic'],
+    charge:['increase','decrease','neutral'],stereo:['up','down','either'],ring:[3,4,5,6,7,8,'aromatic'],
     arrow:arrowStyles,fragment:Object.keys(fragmentNames),measure:['distance','angle']
   }[tool];
   const options=$('options');
   options.hidden=!values; options.replaceChildren();
   if(!values) return;
-  const selected={bond:order,stereo,pairs:pairAction,charge:chargeAction,ring:aromatic?'aromatic':ringSize,arrow,shape:shapeStyle,fragment:fragmentStyle,measure:measureMode===2?'distance':'angle'}[tool];
+  const selected={bond:order,stereo,charge:chargeAction,ring:aromatic?'aromatic':ringSize,arrow,shape:shapeStyle,fragment:fragmentStyle,measure:measureMode===2?'distance':'angle'}[tool];
   if(tool==='fragment'&&abbreviationFor(selected)) values.push(selected);
   const display={...fragmentNames,distance:'Distance',angle:'Angle',rectangle:'Rectangle',ellipse:'Ellipse',line:'Ligne',bracket:'Crochets',add:'+ Doublet',subtract:'− Doublet',auto:'Automatique',hide:'Masquer',radical:'Radical •',rotatePair:'Orienter',increase:'⊕ Augmenter',decrease:'⊖ Diminuer',neutral:'Neutre',1:'Simple',2:'Double',3:'Triple',1.5:'Aromatique',up:'Coin plein',down:'Coin hachuré',either:'Ondulée',aromatic:'Aromatique',...names};
   for(const value of values) {
@@ -289,7 +289,6 @@ function renderOptions() {
     if(tool==='ring'&&typeof value==='number') button.title=`Cycle à ${value} atomes`;
     button.onclick=()=>{
       if(tool==='stereo') stereo=value;
-      if(tool==='pairs') pairAction=value;
       if(tool==='charge') chargeAction=value;
       if(tool==='ring') { aromatic=value==='aromatic'; ringSize=aromatic?6:value; }
       if(tool==='arrow') arrow=value;
@@ -516,8 +515,8 @@ function schedule(sceneChanged=false,details=false) {
 function paintOpts() {
   const dark=preferences.paper==='dark';
   return {ink:dark?'#e7f5ee':'#19293b',paper:dark?'#182522':'#ffffff',dark,interactive:true,
-    autoPairs:preferences.autoPairs&&preferences.representation==='lewis',representation:preferences.representation,
-    chargeStyle:preferences.chargeStyle,electronStyle:preferences.electronStyle,electronSize:preferences.electronSize,
+    autoPairs:preferences.autoPairs,representation:preferences.representation,
+    chargeStyle:preferences.chargeStyle,electronStyle:'line',electronSize:preferences.electronSize,
     electronGap:preferences.electronGap,electronDistance:preferences.electronDistance,stereoLabels:workMode==='structure'&&preferences.stereoLabels,
     monochrome:preferences.monochrome};
 }
@@ -931,15 +930,13 @@ function hit(target) {
 function atomNeighbors(a,g=graph(doc)) {
   return (g.adj.get(a.id)??[]).map(({other})=>g.atoms.get(other));
 }
-function changeElectrons(a,action) {
-  const adjacency=graph(doc).adj.get(a.id);
-  if(action==='auto') { a.lonePairs=null;a.pairAngles=null; }
-  else if(action==='hide') a.lonePairs=0;
-  else if(action==='radical') a.radical=((a.radical??0)+1)%3;
-  else {
-    const current=displayedLonePairs(a,adjacency,preferences.autoPairs);
-    a.lonePairs=Math.max(0,Math.min(6,current+(action==='add'?1:-1)));
-  }
+function cycleLonePairs(a) {
+  const adjacency=graph(doc).adj.get(a.id),automatic=automaticLonePairs(a,adjacency);
+  const current=a.lonePairs??(preferences.autoPairs?automatic:0);
+  const next=(current+1)%7;
+  a.lonePairs=preferences.autoPairs&&next===automatic?null:next;
+  a.pairAngles=null;
+  return next;
 }
 function replaceElement(a,symbol,isotope=null) {
   if(a.el!==symbol) delete a.displayLabel;
@@ -1055,6 +1052,37 @@ function rotateGraphicDrag(state,p,shift) {
   const atoms=restored.filter(item=>!item.type),items=restored.filter(item=>item.type);
   transformPrecisely({atoms,items},{angle:degrees,pivot:center});
 }
+function placementGhost() {
+  if(!placementCursor||drag||mountMode) return null;
+  const {p,target}=placementCursor,ink='#6a7583';
+  const ghost=svg('g',{opacity:.65,'pointer-events':'none','data-placement-preview':tool});
+  if(tool==='atom'||tool==='continuous') {
+    ghost.append(svg('text',{x:p.x,y:p.y,fill:ink,'text-anchor':'middle','dominant-baseline':'central','font-size':16},element));
+  } else if(tool==='ring'||tool==='fragment'||tool==='template') {
+    const preview=blank('Aperçu');
+    try {
+      if(tool==='ring') {
+        const part=ring(ringSize,aromatic,p.x,p.y);
+        preview.atoms=part.atoms;preview.bonds=part.bonds;
+      } else if(tool==='template'&&template) merge(preview,template(),p.x,p.y);
+      else if(tool==='fragment') {
+        const entry=abbreviationFor(fragmentStyle);
+        if(entry) graftAbbreviation(preview,null,p,entry);else insertFragment(preview,null,p,fragmentStyle);
+      } else return null;
+      paint(ghost,preview,{ink,paper:'transparent',monochrome:true,representation:'topological'});
+    } catch {return null;}
+  } else if(tool==='shape') {
+    if(target&&arrowableHit(target)) return null;
+    const shape=previewGraphic({start:p}, {x:p.x+64,y:p.y+42});
+    if(!shape) return null;
+    ghost.append(drawItem(shape,{ink}));
+  } else if(tool==='arrow') {
+    ghost.append(drawItem({id:'arrow-preview',type:'arrow',x:p.x,y:p.y,x2:p.x+92,y2:p.y,style:arrow},{ink}));
+  } else if(tool==='plus'||tool==='text') {
+    ghost.append(svg('text',{x:p.x,y:p.y,fill:ink,'font-size':17},tool==='plus'?'+':'T'));
+  } else return null;
+  return ghost;
+}
 function renderOverlay() {
   if(cleanView) {overlay.replaceChildren();return;}
   const f=document.createDocumentFragment(),stroke=preferences.paper==='dark'?'#9ae9bf':'#2366ac';
@@ -1139,6 +1167,7 @@ function renderOverlay() {
   }
   const guide=doc.atoms.filter(a=>measurement.includes(a.id)||a.id===mappingStart||a.id===continuousAtom);
   for(const a of guide) f.append(svg('circle',{cx:a.x,cy:a.y,r:16,fill:'none',stroke,'stroke-width':1.4}));
+  const ghost=placementGhost();if(ghost) f.append(ghost);
   overlay.replaceChildren(f);
 }
 function drawingAtom(point,symbol=element) {
@@ -1341,15 +1370,15 @@ stage.addEventListener('pointerdown',e=>{
       drag.duplicate=true;
     }
   }
-  if(mode==='pairs'&&pairAction==='rotatePair'&&t?.electron==='pair') {
-    drag.pairIndex=t.index;
-  }
   if(['bond','stereo','chain','atom'].includes(mode)) drag.startAtom=t?.kind==='atom'?itemByHit(t):!t&&!e.altKey?nearbyAtom(w):null;
   if(mode==='arrow'&&['curved','fishhook'].includes(arrow)&&!e.altKey) drag.startRef=arrowAnchor(t,w);
   stage.setPointerCapture(e.pointerId);
 });
+stage.addEventListener('pointerleave',()=>{placementCursor=null;schedule();});
 stage.addEventListener('pointermove',e=>{
   if(!drag) {
+    placementCursor={p:snap(world(stagePoint(e))),target:hit(e.target)};
+    if(['atom','continuous','ring','fragment','template','shape','arrow','plus','text'].includes(tool)) schedule();
     const target=arrowableHit(hit(e.target)),id=target?.id??null;
     if(pathArrowHover!==id) {
       clearTimeout(pathArrowTimer);pathArrowHover=id;
@@ -1468,21 +1497,10 @@ stage.addEventListener('pointerup',e=>{
     else if(!existing&&!d.hit) commit(()=>{doc.atoms.push(drawingAtom(p));});
   }
   if(['bond','stereo','chain'].includes(d.mode)||d.mode==='atom'&&(d.moved||d.hit?.kind==='bond')) placementBond(d,e);
-  if(d.mode==='pairs'&&pairAction==='rotatePair'&&d.hit?.kind==='atom') {
-    const a=itemByHit(d.hit);
-    if(d.pairIndex==null) setStatus('Prends le doublet par ses points, puis glisse autour de l’atome.');
-    else if(d.moved) {
-      commit(()=>{
-        const angles=[...(a.pairAngles??[])];
-        angles[d.pairIndex]=Math.atan2(p.y-a.y,p.x-a.x);
-        a.pairAngles=Array.from(angles,angle=>angle??null);
-      });
-      setStatus('Orientation du doublet enregistrée');
-    }
-  } else if(['pairs','charge'].includes(d.mode)&&d.hit?.kind==='atom'&&!d.moved) {
+  if(['pairs','charge'].includes(d.mode)&&d.hit?.kind==='atom'&&!d.moved) {
     const a=itemByHit(d.hit);
     commit(()=>{
-      if(d.mode==='pairs') {changeElectrons(a,pairAction);setStatus('Notation électronique mise à jour');}
+      if(d.mode==='pairs') {const count=cycleLonePairs(a);setStatus(count+' doublet(s) non liant(s)'+(a.lonePairs==null?' · automatique':''));}
       else setStatus(changeCharge(a,chargeAction,oxygenWithCharge));
     });
   }
@@ -1795,18 +1813,17 @@ function settings() {
     <label class="toggle"><input type="checkbox" name="grid"> Afficher la grille</label>
     <label>Représentation<select name="representation"><option value="lewis">Lewis</option><option value="topological">Topologique</option><option value="semi">Semi-développée</option></select></label>
     <label>Charges<select name="chargeStyle"><option value="circle">Cerclées</option><option value="superscript">En exposant</option></select></label>
-    <label>Doublets<select name="electronStyle"><option value="dots">Deux points</option><option value="line">Trait</option></select></label>
     <label>Taille des points<input type="number" step=".1" min="1" max="3" name="electronSize" required></label>
     <label>Écart entre les points (demi-distance)<input type="number" step=".1" min="1.5" max="5" name="electronGap" required></label>
     <label>Recul additionnel des doublets<input type="number" step="1" min="0" max="14" name="electronDistance" required></label>
-    <label class="toggle"><input type="checkbox" name="autoPairs"> Afficher les doublets calculés en mode Lewis</label>
+    <label class="toggle"><input type="checkbox" name="autoPairs"> Afficher les doublets calculés en Structure</label>
     <label class="toggle"><input type="checkbox" name="stereoLabels"> Afficher les descripteurs stéréo déductibles</label>
     <label class="toggle"><input type="checkbox" name="monochrome"> Dessiner en monochrome</label>
     <label class="toggle"><input type="checkbox" name="snap"> Aligner sur la grille (pas de 12 unités)</label>
     <label class="toggle"><input type="checkbox" name="compact"> Barre d’outils compacte</label>
     <label class="toggle"><input type="checkbox" name="panel"> Afficher l’inspecteur</label>`,data=>{
     preferences={...preferences,theme:data.get('theme'),paper:data.get('paper'),grid:data.has('grid'),snap:data.has('snap'),compact:data.has('compact'),panel:data.has('panel'),autoPairs:data.has('autoPairs'),
-      representation:data.get('representation'),chargeStyle:data.get('chargeStyle'),electronStyle:data.get('electronStyle'),
+      representation:data.get('representation'),chargeStyle:data.get('chargeStyle'),electronStyle:'line',
       electronSize:Number(data.get('electronSize')),electronGap:Number(data.get('electronGap')),
       electronDistance:Number(data.get('electronDistance')),stereoLabels:data.has('stereoLabels'),monochrome:data.has('monochrome')};
     applyPreferences();renderCards();schedule(false,true);
@@ -1841,7 +1858,6 @@ $('theme').onclick=()=>{
   applyPreferences();renderCards();
 };
 $('panel').onclick=()=>{preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
-$('pairs').onclick=()=>{preferences.autoPairs=!preferences.autoPairs;applyPreferences();};
 $('commands').onclick=structureCommands;
 $('cleanView').onclick=()=>{
   cleanView=!cleanView;
@@ -2798,6 +2814,7 @@ function chemistryPreview(title,forms,source) {
   $('resonanceForm').onchange=redraw;redraw();
 }
 function resonanceDialog(tautomer=false) {
+  if(!tautomer) return allResonanceDialog();
   if(!tautomer) return allResonanceDialog();
   const source=activeMolecule(),forms=tautomerAlternatives(source);
   if(!forms.length) throw Error('Aucun motif carbonyle/énol compatible.');
@@ -4002,7 +4019,7 @@ function analysisGallery(title,summary,messages,options,source,withPairs=false) 
   modal(title,`<p>${summary}</p>${messages.filter(Boolean).map(s=>`<p class="muted">${s}</p>`).join('')}
     <label>Afficher<select name="view" id="analysisChoice">${options.map((o,i)=>`<option value="${i}">${o.label}</option>`).join('')}</select></label>
     <div id="analysisGallery" class="resonance-gallery"></div>
-    <button type="button" class="secondary-analysis" id="insertAllAnalysis">${withPairs?'Insérer toutes les transitions trouvées':'Insérer toutes les configurations obtenues'}</button>`,data=>{
+    <button type="button" class="secondary-analysis" id="insertAllAnalysis">${withPairs?'Insérer toutes les formes':'Insérer toutes les configurations obtenues'}</button>`,data=>{
     insertAnalysisResults(source,[options[Number(data.get('view'))]]);
   },'Insérer la vue');
   $('dialog').classList.add('chemistry-dialog');
@@ -4019,7 +4036,7 @@ function analysisGallery(title,summary,messages,options,source,withPairs=false) 
   menu.onchange=refresh;refresh();
   $('insertAllAnalysis').onclick=()=>{
     try {
-      insertAnalysisResults(source,withPairs?options.filter(o=>o.pictures.length===2):options);
+      insertAnalysisResults(source,options);
       $('dialog').close();
     } catch(error) {
       let warning=$('dialogBody').querySelector('.analysis-error');
@@ -4048,15 +4065,20 @@ function stereoVariantsDialog() {
 function allResonanceDialog() {
   const source=analysisSource();
   if(!source) return;
-  const {forms,steps,limited,localized,unsupported}=generateResonance(source);
+  const {forms,steps,directedSteps,limited,localized,unsupported}=generateResonance(source);
   if(!steps.length) {
     modal('Formes mésomères',`<p>Aucun déplacement électronique compatible trouvé.</p>
       ${unsupported?'<p class="muted">Ce système aromatique, radicalaire ou trop grand dépasse le domaine du moteur.</p>':''}`,null);
     return;
   }
-  const views=steps.map(s=>({label:`${s.from+1} → ${s.to+1} · ${s.label}`,
-    pictures:[{...forms[s.from].document,items:s.arrows},forms[s.to].document]}));
-  views.push(...forms.map(f=>({label:f.label,pictures:[f.document]})));
+  const views=forms.map((form,index)=>{
+    const outgoing=directedSteps.filter(step=>step.from===index);
+    const step=outgoing.find(s=>s.to===index+1)??outgoing.find(s=>s.to>index)??outgoing[0];
+    const g=graph(form.document);
+    const atoms=form.document.atoms.map(a=>({...a,lonePairs:automaticLonePairs(a,g.adj.get(a.id))}));
+    const label=step?form.label+' → forme '+(step.to+1)+' · '+step.label:form.label;
+    return {label,pictures:[{...form.document,atoms,items:step?.arrows??[]}]};
+  });
   analysisGallery('Formes mésomères',`${forms.length} forme(s) et ${steps.length} transition(s) trouvées.`,[
     localized?'Les cycles aromatiques simples sont représentés en formes de Kekulé.':'',
     unsupported?'Une partie du système électronique est hors des règles prises en charge.':'',
@@ -4170,7 +4192,7 @@ function studioMenuGroups() {
         ['Retournement horizontal',transform('flipX')],['Retournement vertical',transform('flipY')],
         ['Afficher les hydrogènes explicites',transform('addH')],['Replier les hydrogènes',transform('hideH')],
         ['Numéroter les atomes',transform('number')],['Effacer la numérotation',transform('clearMap')],
-        ['Doublets et radicaux',use('pairs')],['Charges formelles',use('charge')],
+        ['Doublets',use('pairs')],['Charges formelles',use('charge')],
         ['Replier en abréviation…',foldSelectionDialog],['Déplier les abréviations',unfoldSelection],['Formes mésomères…',()=>resonanceDialog()],['Tautomères carbonyle / énol…',()=>resonanceDialog(true)]
       ]],
       ['Réactions',[
@@ -4214,7 +4236,7 @@ function studioMenuGroups() {
       ['Guide de mise en page',pref('pageGuide')],['Inspecteur',open('panel')],
       ['Représentation',[
         ['Topologique',()=>representation('topological')],['Lewis',()=>representation('lewis')],
-        ['Semi-développée',()=>representation('semi')],['Doublets automatiques',open('pairs')]
+        ['Semi-développée',()=>representation('semi')],['Doublets automatiques',pref('autoPairs')]
       ]],
       ['Zoom',[
         ['Avant',open('plus')],['Arrière',open('minus')],['100 %',()=>zoom(1/view.k)],

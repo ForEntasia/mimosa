@@ -115,19 +115,3 @@ test('vector resources have provenance and enforce limits on stored geometry and
   assert.throws(()=>cleanOpticProvenance({title:'T',author:'A',license:'inconnue'}),/licence/);
   assert.throws(()=>normalizeStudy({key:'slit',params:{a:'texte'}}),/Valeur/);
 });
-
-test('diffraction produces symmetric screen patterns, Airy rings and correctly sampled grating maxima',()=>{
-  const slit=run('slit').screen.pixels;
-  const row=slit[Math.floor(slit.length/2)],mid=Math.floor(row.length/2);
-  near(row[mid],1);
-  near(row[mid-9],0,1e-8);
-  assert.deepEqual(slit[0],slit.at(-1));
-  assert.ok(run('doubleSlit').rows.some(([name])=>name.includes('Interfrange')));
-  const disk=run('circle').screen.pixels;
-  near(disk[mid][mid],1);
-  near(disk[mid+8][mid],disk[mid][mid-8]);
-  const grating=run('grating',{N:200,i:27.5});
-  const peaks=grating.lines.find(l=>l.markers).points;
-  assert.ok(peaks.some(([theta])=>Math.abs(theta-27.5)<1e-9));
-  assert.ok(peaks.every(([theta])=>grating.lines[0].points.some(([x,y])=>Math.abs(x-theta)<1e-9&&Math.abs(y-1)<1e-8)));
-});

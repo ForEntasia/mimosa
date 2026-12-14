@@ -70,14 +70,22 @@ function drawAtom(a,g,options) {
     const gap=options.electronGap??2.5,size=options.electronSize??1.55;
     const dx=Math.cos(angle+Math.PI/2)*gap,dy=Math.sin(angle+Math.PI/2)*gap;
     const mark=svg('g',{'data-electrons':kind,'data-electron-index':index,'aria-hidden':'true'});
-    if(kind==='pair'&&options.electronStyle==='line') mark.append(drawLine(x-dx,y-dy,x+dx,y+dy,{
-      stroke:options.ink,'stroke-width':size*1.35,'stroke-linecap':'round'}));
+    if(kind==='pair') mark.append(drawLine(x-dx,y-dy,x+dx,y+dy,{
+      stroke:options.ink,'stroke-width':size*1.38,'stroke-linecap':'round'}));
     else {
       const dots=kind==='pair'?[{x:x-dx,y:y-dy},{x:x+dx,y:y+dy}]:[{x,y}];
       for(const dot of dots) mark.append(svg('circle',{cx:dot.x,cy:dot.y,r:size,fill:options.ink}));
     }
     if(options.interactive) mark.append(svg('circle',{cx:x,cy:y,r:6,fill:'transparent','pointer-events':'all'}));
     group.append(mark);
+  }
+  const adjacency=g.adj.get(a.id);
+  if(['B','C'].includes(a.el)&&a.charge===(a.el==='C'?1:0)&&
+    adjacency.reduce((sum,{b})=>sum+b.order,0)+valence(a,adjacency).h===3&&
+    (options.autoPairs||a.lonePairs!=null)) {
+    const [vacancy]=electronPositions(a,label.neighbors,label.side,1,label.half);
+    group.append(svg('rect',{x:vacancy.x-3.6,y:vacancy.y-3.6,width:7.2,height:7.2,
+      stroke:options.ink,'stroke-width':1.4,fill:'none','data-electron-vacancy':'true'}));
   }
   if(options.interactive) {
     const hit=a.displayLabel?

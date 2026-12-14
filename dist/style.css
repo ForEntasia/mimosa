@@ -2,7 +2,7 @@
   color-scheme: dark;
   --bg:#131719; --panel:#191e21; --raised:#20272a; --edge:#2b3438;
   --text:#edf3f0; --muted:#a3b0ad; --dim:#85928f; --accent:#91e7bd;
-  --active:#253d33; --highlight:#102e21; --paper:#f6faf8; --dots:#d9e3df;
+  --active:#253d33; --highlight:#102e21; --paper:#f6faf8; --dots:#99aaa8;
   --ink:#1c302a; --canvas-control:#fff; --canvas-border:#dfe9e4; --canvas-muted:#587068;
   font: 15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
@@ -11,7 +11,7 @@
   --text:#192f26; --muted:#50665c; --dim:#6a7c73; --accent:#17694a; --active:#ddf0e5; --highlight:#102e21;
 }
 :root[data-paper="dark"] {
-  --paper:#182522; --dots:#354642; --ink:#e7f5ee; --canvas-control:#22332e; --canvas-border:#3b4e47; --canvas-muted:#a8c3b9;
+  --paper:#182522; --dots:#66817b; --ink:#e7f5ee; --canvas-control:#22332e; --canvas-border:#3b4e47; --canvas-muted:#a8c3b9;
 }
 * { box-sizing:border-box }
 [hidden] { display:none !important }
@@ -161,7 +161,7 @@ body[data-compact="true"] .tool { height:31px }
   --text:#19293b; --muted:#4a6078; --dim:#5b7088; --accent:#17589a; --active:#ddeafa;
 }
 :root[data-paper="light"] {
-  --paper:#fff; --dots:#dbe4ed; --ink:#19293b; --canvas-control:#f9fbfe;
+  --paper:#fff; --dots:#8da2b5; --ink:#19293b; --canvas-control:#f9fbfe;
   --canvas-border:#d4dfeb; --canvas-muted:#405b77;
 }
 :root[data-theme="light"] button.primary { background:#235e9c;color:#fff;border-color:#235e9c }
@@ -570,5 +570,3 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 @media(max-width:850px) {
   .optical-tools { grid-column:1/-1; margin:0; padding:0 0 4px }
 }
-
-.optical-result-preview { display:block; border:1px solid var(--edge); border-radius:8px; background:#fff; margin:0 0 12px }
