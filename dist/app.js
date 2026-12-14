@@ -25,7 +25,7 @@ import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,g
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
-import {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,transformObjects} from './geometry.js';
+import {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,selectionPivot,transformObjects} from './geometry.js';
 import {functionalGroups,detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} from './chemistry.js';
 import {electronProduct} from './mechanism.js';
 import {balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
@@ -1100,7 +1100,8 @@ function selectionRotation() {
   const part=subset();
   if(!part.atoms.length&&!part.items.length) return null;
   const box=getBounds(part,0);
-  return {part,center:{x:box.x+box.w/2,y:box.y+box.h/2},height:box.h};
+  const center=selectionPivot(part);
+  return {part,center,height:2*(center.y-box.y)};
 }
 function rotateSelectionDialog() {
   const geometry=selectionRotation();
@@ -1927,7 +1928,7 @@ function applyStructureCommand(action,scoped) {
       }
     } else if(action==='clearMap') { for(const a of target.atoms) a.map=null; }
     else if(action==='autoPairs') { for(const a of target.atoms) a.lonePairs=null; }
-    else if(action==='rotate') transformPrecisely(target,{angle:rotationStep});
+    else if(action==='rotate') transformPrecisely(target,{angle:rotationStep,pivot:selectionPivot(target)});
     else transformObjects(target,action);
   });
   setStatus('Modification appliquée');
@@ -3319,7 +3320,7 @@ function numericTransformDialog() {
     field('Rotation (degrés, sens horaire)','angle',0,-3600,3600,rotationStep)+
     field('Facteur de redimensionnement','factor',1,.05,10)+
     '<label>Pivot<select name="pivot"><option value="center">Centre moyen des objets</option><option value="atom">Premier atome sélectionné</option></select></label>',data=>{
-      const part=subset(),pivot=data.get('pivot')==='atom'?part.atoms.find(a=>selection.has(a.id)):null;
+      const part=subset(),pivot=data.get('pivot')==='atom'?part.atoms.find(a=>selection.has(a.id)):selectionPivot(part);
       if(data.get('pivot')==='atom'&&!pivot) throw Error('Choisis un atome pour définir le pivot.');
       commit(()=>transformPrecisely(part,{dx:Number(data.get('dx')),dy:Number(data.get('dy')),angle:readRotation(data.get('angle')),factor:Number(data.get('factor')),pivot}));
     });

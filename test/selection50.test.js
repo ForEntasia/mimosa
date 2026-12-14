@@ -37,3 +37,42 @@ test('Un contour plat ne sélectionne rien, une encoche exclut le fil',()=>{
   assert.deepEqual(selectionInArea(circuit,path,'inside'),['a','b']);
   assert.deepEqual(selectionInArea(circuit,path,'touch'),['a','b','ab']);
 });
+
+import {groupFrame,transformGroup} from '../dist/mountselection.js';
+import {mountPort,mountAngle,validateMount} from '../dist/mounts.js';
+
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} ≠ ${b}`);
+const group={...circuit,nodes:[...circuit.nodes,node('c',90,110,{angle:30})],
+  links:[{...circuit.links[0],bends:[[12,15],[24,15]]}]};
+const ids=new Set(['a','b','c','ab']);
+
+test('Douze rotations de groupe restituent les ports, les orientations et les coudes',()=>{
+  let d=group;
+  for(let i=0;i<12;i++) d=validateMount(transformGroup(d,groupFrame(d,ids),30,1));
+  d.nodes.forEach((n,i)=>{
+    const original=group.nodes[i];
+    close(n.x,original.x);close(n.y,original.y);close(mountAngle(n),mountAngle(original));
+    for(const port of [0,1]) {
+      const a=mountPort(n,port),b=mountPort(original,port);
+      close(a.x,b.x);close(a.y,b.y);
+    }
+  });
+  d.links[0].bends.forEach((p,i)=>p.forEach((v,j)=>close(v,group.links[0].bends[i][j])));
+});
+
+test('Le groupe garde ses proportions et ses références avec une borne commune',()=>{
+  const d={...group,nodes:group.nodes.map((n,i)=>i? n : {...n,scale:2})};
+  const frame=groupFrame(d,ids),scaled=transformGroup(d,frame,0,3);
+  assert.deepEqual(scaled.nodes.map(n=>n.scale),[4,2,2]);
+  assert.deepEqual(scaled.links[0].a,group.links[0].a);
+  close(scaled.nodes[1].x-scaled.nodes[0].x,400);
+  close(scaled.links[0].bends[0][0],24-frame.x);
+  assert.equal(d.nodes[0].scale,2);
+  assert.throws(()=>transformGroup(d,frame,15,1));
+  assert.throws(()=>transformGroup(d,frame,0,NaN));
+});
+
+test('Un calque protégé ne peut pas être entraîné dans une rotation',()=>{
+  const d={...group,layers:[{id:'objects',locked:true}]};
+  assert.throws(()=>transformGroup(d,groupFrame(d,ids),30,1),/protégé/);
+});

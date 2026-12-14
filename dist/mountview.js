@@ -562,24 +562,30 @@ export function paintMount(data,map={}) {
       root.append(handle);
     });
   }
-  if(interactive&&selected&&known.has(selected)&&!layerState(known.get(selected)).locked&&!layerState(known.get(selected)).hidden&&map.transformHandles!==false) {
-    const node=known.get(selected),[w,h]=mountExtent(node),size=map.controlScale??1,pad=6*size;
+  const single=known.get(selected),group=map.groupFrame;
+  if(interactive&&map.transformHandles!==false&&(group||single&&!layerState(single).locked&&!layerState(single).hidden)) {
+    const node=group??single,[w,h]=group?[group.w,group.h]:mountExtent(node),size=map.controlScale??1,pad=6*size;
     const [left,top]=p(node.x-w-pad,node.y-h-pad),[right,bottom]=p(node.x+w+pad,node.y+h+pad);
     controls.append(vector('rect',{x:left,y:top,width:right-left,height:bottom-top,rx:2*size,fill:'none',
-      stroke:'#076dd0','stroke-width':size,'pointer-events':'none','data-mount-frame':node.id}));
+      stroke:'#076dd0','stroke-width':size,'pointer-events':'none',[group?'data-group-frame':'data-mount-frame']:node.id??'true'}));
     for(const [corner,x,y,cursor] of [['nw',left,top,'nwse'],['ne',right,top,'nesw'],
       ['sw',left,bottom,'nesw'],['se',right,bottom,'nwse']]) {
       const grip=vector('rect',{x:x-4.5*size,y:y-4.5*size,width:9*size,height:9*size,rx:size,
-        fill:'#fff',stroke:'#076dd0','stroke-width':1.4*size,'data-mount-resize':corner,'data-resize-node':node.id,
+        fill:'#fff',stroke:'#076dd0','stroke-width':1.4*size,'data-mount-resize':corner,'data-resize-node':group?'group':node.id,
         style:'cursor:'+cursor+'-resize'});
       grip.append(vector('title',{},'Tirer le coin pour redimensionner'));
       controls.append(grip);
+    }
+    if(group) {
+      const [cx,cy]=p(group.x,group.y);
+      controls.append(vector('circle',{cx,cy,r:3*size,stroke:'#076dd0',fill:'#fff',
+        'stroke-width':size,'pointer-events':'none','data-group-pivot':'true'}));
     }
     const point=rotationPoint??{x:node.x,y:node.y-h-24*size};
     const [x1,y1]=p(node.x,node.y-h-pad),[x2,y2]=p(point.x,point.y);
     controls.append(vector('line',{x1,y1,x2,y2,stroke:'#076dd0','stroke-width':size,'pointer-events':'none'}));
     const grip=vector('circle',{cx:x2,cy:y2,r:6*size,fill:'#fff',stroke:'#076dd0','stroke-width':1.5*size,
-      'data-mount-rotate':node.id,style:'cursor:grab'});
+      'data-mount-rotate':group?'group':node.id,style:'cursor:grab'});
     grip.append(vector('title',{},'Glisser pour faire pivoter · pas de 30°'));
     controls.append(grip);
   }

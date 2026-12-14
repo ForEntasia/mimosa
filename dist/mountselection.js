@@ -1,5 +1,5 @@
 import {selectionArea} from './canvascontrols.js';
-import {mountLabels,mountLabelText,mountLocal,mountAngle,mountExtent,mountLayers,mountLayerState,mountLinkPath,mountMechanicalPaths,mountOrientation,mountPort,mountGuides,rigidMembers} from './mounts.js';
+import {rotateCoordinates,mountLabels,mountLabelText,mountLocal,mountAngle,mountExtent,mountLayers,mountLayerState,mountLinkPath,mountMechanicalPaths,mountOrientation,mountPort,mountGuides,rigidMembers} from './mounts.js';
 
 export function mountItems(data) {
   return [...data.nodes,...data.links,...(data.guides??[])];
@@ -81,6 +81,58 @@ export function geometryBounds(data,ids) {
   const boxes=nodes.map(n=>{const [w,h]=mountExtent(n);return [n.x-w,n.y-h,n.x+w,n.y+h];});
   return [Math.min(...boxes.map(b=>b[0])),Math.min(...boxes.map(b=>b[1])),
     Math.max(...boxes.map(b=>b[2])),Math.max(...boxes.map(b=>b[3]))];
+}
+
+// Le barycentre reste fixe sous rotation, même pour un groupe asymétrique.
+export function groupFrame(data,selection) {
+  const ids=new Set(selectedNodeIds(data,selection));
+  if(!ids.size) return null;
+  const rigid=new Set(data.links.filter(l=>l.rigid).flatMap(l=>[l.a.id,l.b.id]));
+  for(const id of ids) if(rigid.has(id)) for(const member of rigidMembers(data,id)) ids.add(member);
+  const nodes=data.nodes.filter(n=>ids.has(n.id));
+  const x=nodes.reduce((sum,n)=>sum+n.x,0)/nodes.length,y=nodes.reduce((sum,n)=>sum+n.y,0)/nodes.length;
+  const [l,t,r,b]=geometryBounds(data,[...ids]);
+  return {x,y,w:Math.max(x-l,r-x),h:Math.max(y-t,b-y),ids};
+}
+
+export function transformGroup(data,frame,degrees=0,ratio=1) {
+  if(!frame||!Number.isFinite(degrees)||degrees%30||!Number.isFinite(ratio)||ratio<=0)
+    throw Error('Choisis un angle multiple de 30° et une échelle positive.');
+  const {x,y,ids}=frame,layer=mountLayerState(data);
+  const check=item=>{
+    if(layer(item).locked||layer(item).hidden) throw Error('Le groupe contient un élément protégé.');
+  };
+  const scales=data.nodes.filter(n=>ids.has(n.id)).map(n=>n.scale??1);
+  const k=Math.max(.25/Math.min(...scales),Math.min(4/Math.max(...scales),ratio));
+  if(!degrees&&k===1) return data;
+  function point(u,v) {
+    const [dx,dy]=rotateCoordinates(u-x,v-y,degrees);
+    return [x+k*dx,y+k*dy];
+  }
+  const before=new Map(data.nodes.map(n=>[n.id,n])),after=new Map(before);
+  for(const id of ids) {
+    const n=before.get(id);
+    check(n);
+    const [u,v]=point(n.x,n.y);
+    const next={...n,x:u,y:v,...mountOrientation(mountAngle(n)+degrees)};
+    if(!next.angle) delete next.angle;
+    if(k!==1) next.scale=Math.max(.25,Math.min(4,(n.scale??1)*k));
+    after.set(id,next);
+  }
+  const links=data.links.map(link=>{
+    const a=ids.has(link.a.id),b=ids.has(link.b.id);
+    if(!a&&!b) return link;
+    check(link);
+    if(a&&link.mechanical?.follow&&(!b||link.mechanical.follow!=='local')) {
+      const end=before.get(link.b.id);
+      check(end);
+      const old=mountPort(before.get(link.a.id),link.a.port),port=mountPort(after.get(link.a.id),link.a.port);
+      const [dx,dy]=rotateCoordinates(end.x-old.x,end.y-old.y,link.mechanical.follow==='local'?degrees:0);
+      after.set(end.id,{...end,x:port.x+k*dx,y:port.y+k*dy});
+    }
+    return a&&b&&link.bends?{...link,bends:link.bends.map(([u,v])=>point(u,v))}:link;
+  });
+  return {...data,nodes:[...after.values()],links};
 }
 
 export function transformMountSelection(data,targets,{mirror=null}={}) {

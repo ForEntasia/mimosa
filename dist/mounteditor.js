@@ -3,7 +3,7 @@ import {inspectorPanel} from './inspectorpanel.js';
 import {contextIds} from './contextmenu.js';
 import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {scientificArt} from './scientificcatalog.js';
-import {connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
+import {groupFrame,transformGroup,connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
 import {exportMountTikz} from './tikz.js';
 import {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
@@ -208,6 +208,7 @@ export function initMountEditor(api) {
   function paintWorkspace(d) {
     const drawing=drag?.preview??staged??d;
     scene.replaceChildren(paintMount(cleanView()?d:drawing,{interactive:!cleanView(),
+      groupFrame:!cleanView()&&multi.size?groupFrame(drawing,multi):null,
       selected:cleanView()?null:selection,multi:cleanView()?null:multi,from:anchor,rotationPoint:drag?.rotationPoint,
       mechanic:mechanicalMode(),opticPorts:opticalTool()||mode==='link'||!!anchor,mechanicalPorts:mode==='link'||!!anchor,transformHandles:mode==='select',controlScale:handleScale(),mono:appearance.value==='print'}));
     if(!cleanView()) renderMountInteraction(drawing);
@@ -272,7 +273,7 @@ export function initMountEditor(api) {
       portType.disabled=d.links.some(l=>l.a.id===selected.id||l.b.id===selected.id);
     }
     if(document.activeElement!==label) label.value=selected?.label??'';
-    byId('mountRotate').disabled=byId('mountAngle').disabled=!selected;
+    byId('mountRotate').disabled=byId('mountAngle').disabled=!selected&&!(multi.size&&selectedNodeIds(d,multi).length);
     byId('mountFocus').disabled=byId('mountOpticDuplicate').disabled=!selection&&!multi.size;
     byId('mountConnected').disabled=!multi.size&&!selected&&!link;
     byId('mountCopySelection').disabled=!selection&&!multi.size;
@@ -432,8 +433,8 @@ export function initMountEditor(api) {
       '<option value="'+id+'">'+name+'</option>').join('')+'</select></label>',input=>{
       const operation=input.get('operation'),[l,t,r,b]=geometryBounds(d,ids),centerX=(l+r)/2,centerY=(t+b)/2;
       if(operation==='mirrorX'||operation==='mirrorY') {
-        const x=operation==='mirrorX';
-        commit(transformMountSelection(d,new Map(nodes.map(n=>[n.id,n])),{mirror:{axis:x?'x':'y',value:x?centerX:centerY}}));return;
+        const x=operation==='mirrorX',pivot=groupFrame(d,selectedIds());
+        commit(transformMountSelection(d,new Map(nodes.map(n=>[n.id,n])),{mirror:{axis:x?'x':'y',value:x?pivot.x:pivot.y}}));return;
       }
       const horizontal=['left','right','centerX','spaceX'].includes(operation),axis=horizontal?'x':'y';
       const sorted=[...nodes].sort((a,b)=>a[axis]-b[axis]),min=sorted[0][axis],max=sorted.at(-1)[axis];
@@ -681,8 +682,14 @@ export function initMountEditor(api) {
     selectMany(mountItems(d).filter(item=>!freeEndpoints.has(item.key)&&!item.rigid&&!layer(item).hidden&&!layer(item).locked).map(item=>item.id));
     openInspector();pick('select');
   }
-  function rotateStep() {
-    alterNode(n=>mountOrientation(mountAngle(n)+rotationStep));
+  function rotateStep(angle=rotationStep) {
+    if(!angle) return;
+    if(multi.size) {
+      const d=current(),frame=groupFrame(d,multi);
+      if(frame) commit(transformGroup(d,frame,angle));
+      return;
+    }
+    alterNode(n=>mountOrientation(mountAngle(n)+angle));
   }
   function alterNode(action) {
     const d=current(),n=d.nodes.find(n=>n.id===selection);
@@ -1406,6 +1413,11 @@ export function initMountEditor(api) {
   byId('mountConnect').onclick=()=>pick(mode==='link'?'select':'link');
   byId('mountAngle').onclick=()=>safely(()=>{
     const node=current().nodes.find(n=>n.id===selection);
+    if(multi.size) {
+      modal('Faire pivoter la sélection','<label>Rotation autour du pivot (°)<input name="angle" type="number" step="30" value="30" required></label>',
+        data=>rotateStep(readRotation(data.get('angle'))),'Faire pivoter');
+      return;
+    }
     if(!node) return;
     modal('Faire pivoter le montage',
       '<label>Angle (°)<input name="angle" type="number" step="'+rotationStep+'" value="0" required></label>'+
@@ -1546,15 +1558,17 @@ export function initMountEditor(api) {
     }
     const resize=e.target.closest('[data-mount-resize]');
     if(resize&&mode==='select') {
-      selection=resize.getAttribute('data-resize-node');
-      drag={id:e.pointerId,resizing:selection,corner:resize.getAttribute('data-mount-resize'),p,source:d,padding:6*handleScale()};
+      const frame=multi.size?groupFrame(d,multi):null;
+      if(!frame) selection=resize.getAttribute('data-resize-node');
+      drag={id:e.pointerId,frame,resizing:frame||selection,corner:resize.getAttribute('data-mount-resize'),p,source:d,padding:6*handleScale()};
       canvas.setPointerCapture(e.pointerId);return;
     }
     const grip=e.target.closest('[data-mount-rotate]');
     if(grip&&['select','place'].includes(mode)) {
       if(mode==='place') pick('select');
-      const n=d.nodes.find(node=>node.id===grip.getAttribute('data-mount-rotate'));
-      drag={id:e.pointerId,rotating:n,source:d,startAngle:Math.atan2(p.y-n.y,p.x-n.x),r:Math.hypot(p.y-n.y,p.x-n.x)};
+      const frame=multi.size?groupFrame(d,multi):null;
+      const n=frame??d.nodes.find(node=>node.id===grip.getAttribute('data-mount-rotate'));
+      drag={id:e.pointerId,frame,rotating:n,source:d,startAngle:Math.atan2(p.y-n.y,p.x-n.x),r:Math.hypot(p.y-n.y,p.x-n.x)};
       canvas.setPointerCapture(e.pointerId);return;
     }
     const callout=e.target.closest('[data-mount-callout]');
@@ -1718,7 +1732,12 @@ export function initMountEditor(api) {
     }
     if(drag?.resizing&&drag.id===e.pointerId) {
       const {resizing,corner,source,padding}=drag;
-      drag.preview=mountResize(source,resizing,corner,p.x-drag.p.x,p.y-drag.p.y,padding);
+      if(drag.frame) {
+        const {w,h}=drag.frame,dx=corner.includes('e')?w:-w,dy=corner.includes('s')?h:-h;
+        const ratio=Math.max(.01,1+((p.x-drag.p.x)*dx+(p.y-drag.p.y)*dy)/(w*w+h*h));
+        const next=transformGroup(source,drag.frame,0,ratio);
+        drag.preview=next===source?null:next;
+      } else drag.preview=mountResize(source,resizing,corner,p.x-drag.p.x,p.y-drag.p.y,padding);
       refresh();return;
     }
     if(drag?.rotating&&drag.id===e.pointerId) {
@@ -1726,7 +1745,8 @@ export function initMountEditor(api) {
       const degrees=snapRotation((Math.atan2(p.y-n.y,p.x-n.x)-startAngle)*180/Math.PI);
       const theta=startAngle+degrees*Math.PI/180;
       drag.rotationPoint={x:n.x+r*Math.cos(theta),y:n.y+r*Math.sin(theta)};
-      drag.preview=degrees?moveMountNode(source,n.id,mountOrientation(mountAngle(n)+degrees)):null;
+      drag.preview=!degrees?null:drag.frame?transformGroup(source,drag.frame,degrees):
+        moveMountNode(source,n.id,mountOrientation(mountAngle(n)+degrees));
       refresh();return;
     }
     if(drag?.curve&&drag.id===e.pointerId) {
