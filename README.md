@@ -1,18 +1,39 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v40
+# mimosa v43
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v40.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v43.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
+## Développement partagé
+
+**Référence fonctionnelle · v43. Refonte v44 en pause.** Commencer par [la passation](HANDOFF.md) et [les règles de collaboration](AGENTS.md).
+
+- [Feuille de route v44 à v100](ROADMAP.md) · [Tâches structurées](TASKS.json) · [État courant](STATUS.json)
+- [Contexte produit](CONTEXT.md) · [Architecture et fonctionnement](ARCHITECTURE.md) · [Décisions](DECISIONS.md)
+- [Rapports des contributeurs](reports/) · [Validation de la v43](reports/v43/transfert.md)
+- [Ouvrir une tâche](https://github.com/ForEntasia/mimosa/issues/new/choose) · [Voir les contributions en cours](https://github.com/ForEntasia/mimosa/pulls)
+
 ## Démarrer
 
-Ouvre `mimosa-v40.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v43.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
+
+## Manipuler un montage
+
+**Maj + double-clic** sur une pièce sélectionne son système. **F** cadre la sélection et **Ctrl+D** la duplique. Avec **Ctrl+C** puis **Ctrl+V**, tu peux aussi la transférer sur une autre page du même atelier. Dans **Édition**, choisis **Organiser la sélection** pour aligner ou répartir les pièces.
+
+Pour modifier un fil, un tuyau ou un ressort, sélectionne son tracé et tire une poignée carrée vers la nouvelle borne. Relâche dans le vide ou appuie sur **Échap** pour conserver le raccord d’origine.
+
+## Placer et relier
+
+Dans un montage, glisse depuis une borne vers un raccord compatible. Le cercle vert signale le point retenu. En électrocinétique, vise un fil existant pour y créer une jonction. En chimie, le fantôme montre la position de la verrerie après emboîtement. Le bouton **Relier** permet également de choisir deux bornes par clic et, en mécanique, de choisir un ressort, une corde ou un autre tracé. **Échap** annule un raccord en cours. Maintiens **Alt** pendant le placement pour suspendre l’accrochage.
+
+Dans un mécanisme moléculaire, sélectionne une flèche courbe. Glisse une extrémité vers un atome, un doublet ou une liaison pour changer son ancre. Maintiens **Alt** pour laisser l’extrémité libre. La poignée centrale règle la courbure.
 
 ## Interface et menus
 
@@ -149,7 +170,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v40.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v43.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 

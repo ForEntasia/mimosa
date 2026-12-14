@@ -1,0 +1,10 @@
+{
+  "baseline": 43,
+  "next": 44,
+  "state": "paused",
+  "active": [],
+  "roadmap": "ROADMAP.md",
+  "tasks": "TASKS.json",
+  "lastReport": "reports/v43/transfert.md",
+  "resume": "Attendre la reprise explicite de la v44, puis ouvrir M44-A."
+}

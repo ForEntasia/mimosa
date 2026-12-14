@@ -1,3 +1,4 @@
+import {bindCanvasZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
 import {blankMount,mountBounds} from './mounts.js';
@@ -75,7 +76,7 @@ let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='ana
 let workMode='structure',continuousAtom=null,mountEditor=null,mountMode=false,mountDomain='physics';
 const activeMountIds=new Map();
 const drawTools=new Set(['node','shape','nodes']);
-const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus','text']);
+const sharedTools=new Set(['select','box','lasso','contour','pan','erase','measure','template','arrow','plus','text']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
 let oxygenWithCharge=false;
 let placementCursor=null,chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',fragmentFold=false,mappingStart=null;
@@ -85,7 +86,7 @@ let pathArrowTarget=null,pathArrowHover=null,pathArrowTimer=0;
 const drawArrangement=['alignLeft','alignCenter','alignRight','alignTop','alignMiddle','alignBottom','spaceX','spaceY','fitX','fitY'];
 let drag=null,space=false,history=[],future=[],frame=0,dirtyScene=true,dirtyDetails=true,saveTimer=0,clipboard=null;
 const toolDefs=[
-  ['select','select','Sélectionner','V'],['lasso','select','Sélection au lasso libre',''],['pan','hand','Déplacer le plan','H'],null,
+  ['select','select','Sélectionner','V'],['box','selectRectangle','Sélection par rectangle',''],['lasso','selectLasso','Sélection au lasso libre',''],['pan','hand','Déplacer le plan','H'],null,
   ['atom','bond','Dessin normal · poser et prolonger','A'],['continuous','continuous','Dessin continu · relier à chaque clic',''],['bond','double','Tracer une liaison','B'],['chain','chain','Tracer une chaîne carbonée','G'],
   ['stereo','stereo','Liaison stéréochimique','W'],['ring','ring','Insérer un cycle','R'],['fragment','fragment','Insérer un groupement','U'],['pairs','pairs','Doublets','L'],['charge','charge','Charge formelle','Q'],null,
   ['arrow','arrow','Tracer une flèche de réaction ou de mécanisme','F'],['text','text','Ajouter ou modifier du texte','T'],
@@ -95,6 +96,7 @@ const toolDefs=[
 ];
 const instructions={
   contour:'Clique pour placer les sommets · Entrée termine · Maj ajoute à la sélection',
+  box:'Glisse pour tracer un rectangle · Maj ajoute à la sélection',
   lasso:'Glisse pour entourer les objets · Maj ajoute à la sélection',
   select:'Cliquer pour sélectionner · Glisser la poignée d’une flèche pour régler sa courbure',pan:'Glisser pour déplacer le plan de travail',
   atom:'Clic sur C avec C actif pour prolonger la chaîne · Un autre élément remplace l’atome',bond:'Glisser pour tracer · Cliquer sur une liaison pour parcourir simple, double et triple',
@@ -913,8 +915,12 @@ function fitPageWidth() {
   view.k=Math.max(.08,Math.min(8,(w-32)/(width*96/25.4)));
   view.x=w/2;view.y=stage.clientHeight/2;schedule();
 }
-function fit(max=2) {
-  const b=getBounds(doc,20),w=stage.clientWidth,h=stage.clientHeight;
+function fitSelection() {
+  if(!selection.size) {setStatus('Sélectionne les objets à cadrer.');return;}
+  fit(4,subset());
+}
+function fit(max=2,source=doc) {
+  const b=getBounds(source,20),w=stage.clientWidth,h=stage.clientHeight;
   const usableWidth=Math.max(50,w-50),usableHeight=Math.max(50,h-140);
   view.k=Math.max(.08,Math.min(max,usableWidth/b.w,usableHeight/b.h));
   view.x=w/2-(b.x+b.w/2)*view.k;
@@ -1016,6 +1022,17 @@ function resolvedArrow(i) {
   const a=anchorAt(i.startRef,i),b=anchorAt(i.endRef,{x:i.x2,y:i.y2});
   return {...i,x:a.x,y:a.y,x2:b.x,y2:b.y};
 }
+function moveArrowEnd(gesture,event,point) {
+  const {target,endpoint}=gesture,start=endpoint==='start';
+  const hits=document.elementsFromPoint?.(event.clientX,event.clientY)??[document.elementFromPoint(event.clientX,event.clientY)];
+  const targetHit=hits.map(hit).find(t=>t&&(t.kind==='atom'||t.kind==='bond'));
+  const ref=event.altKey?null:arrowAnchor(targetHit,point);
+  const position=anchorAt(ref,event.altKey?point:snap(point));
+  if(ref) target[start?'startRef':'endRef']=ref;
+  else delete target[start?'startRef':'endRef'];
+  target[start?'x':'x2']=position.x;
+  target[start?'y':'y2']=position.y;
+}
 function moveCurve(gesture,p) {
   const {nx,ny,scale}=gesture.curveBasis;
   const delta=2*(nx*(p.x-gesture.start.x)+ny*(p.y-gesture.start.y))/scale;
@@ -1032,17 +1049,15 @@ function rotateSelectionDialog() {
   const geometry=selectionRotation();
   if(!geometry) {setStatus('Sélectionne un objet à faire pivoter.');return;}
   modal('Faire pivoter la sélection',
-    '<label>Angle (°)<input name="angle" type="number" step="any" value="0" required></label>'+
+    '<label>Angle (°)<input name="angle" type="number" step="'+rotationStep+'" value="0" required></label>'+
     '<p class="muted">Un angle positif tourne dans le sens horaire. Tu peux aussi tirer la poignée ronde au-dessus de la sélection.</p>',data=>{
-      const angle=Number(data.get('angle'));
-      if(!Number.isFinite(angle)) throw Error('Saisis un angle valide.');
+      const angle=readRotation(data.get('angle'));
       commit(()=>transformPrecisely(geometry.part,{angle,pivot:geometry.center}));
     },'Faire pivoter');
 }
-function rotateGraphicDrag(state,p,shift) {
+function rotateGraphicDrag(state,p) {
   const center=state.center,angle=Math.atan2(p.y-center.y,p.x-center.x);
-  let degrees=(angle-state.startAngle)*180/Math.PI;
-  if(shift) degrees=Math.round(degrees/15)*15;
+  const degrees=snapRotation((angle-state.startAngle)*180/Math.PI);
   state.rotationAngle=state.startAngle+degrees*Math.PI/180;
   const restored=state.originals.map(([item,copy])=>{
     delete item.rotation;
@@ -1097,13 +1112,19 @@ function renderOverlay() {
     for(const a of selected.atoms) if(selection.has(a.id)&&!hidden?.has(a.id)) f.append(svg('circle',{cx:a.x,cy:a.y,r:12,fill:'none',stroke,'stroke-width':1.4,'stroke-dasharray':'3 2'}));
     for(const i of selected.items) {
       if(tool==='select'&&selection.size===1&&hasCurve(i)) {
-        const {x,y,mx,my,scale}=arrowGeometry(resolvedArrow(i));
+        const arrow=resolvedArrow(i),{x,y,mx,my,scale}=arrowGeometry(arrow);
         if(scale<1) continue;
         f.append(drawLine(x,y,mx,my,{stroke,'stroke-width':1/view.k,'stroke-dasharray':`${2/view.k} ${3/view.k}`}));
         const handle=svg('circle',{cx:mx,cy:my,r:6/view.k,class:'curve-handle',fill:'var(--canvas-control)',stroke,
           'stroke-width':2/view.k,'data-curve-id':i.id,'pointer-events':'all'});
         handle.append(svg('title',{},'Glisser pour modifier la courbure'));
         f.append(handle);
+        for(const [end,cx,cy,ref] of [['start',arrow.x,arrow.y,i.startRef],['end',arrow.x2,arrow.y2,i.endRef]]) {
+          const endpoint=svg('circle',{cx,cy,r:4.5/view.k,fill:ref?stroke:'var(--canvas-control)',stroke,
+            'stroke-width':1.5/view.k,'data-arrow-end':end,'data-arrow-item':i.id,'pointer-events':'all',style:'cursor:crosshair'});
+          endpoint.append(svg('title',{},'Glisser pour déplacer '+(end==='start'?'le départ':'l’arrivée')+' · Alt libère l’ancre'));
+          f.append(endpoint);
+        }
       } else {
         const b=getBounds({atoms:[],items:[i]},5);
         f.append(svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:4,fill:'none',stroke,'stroke-width':1.2,'stroke-dasharray':'4 3'}));
@@ -1120,6 +1141,10 @@ function renderOverlay() {
   }
   if(drag?.moved) {
     const p=drag.start,q=drag.end;
+    const endpoint=drag.mode==='arrowEnd'?drag.target[drag.endpoint+'Ref']:drag.endRef;
+    const magnet=drag.endAtom??(endpoint?anchorAt(endpoint,q):null);
+    if(magnet) f.append(svg('circle',{cx:magnet.x,cy:magnet.y,r:12/view.k,stroke:'#078868',
+      'stroke-width':2/view.k,fill:'none','pointer-events':'none','data-anchor-preview':'true'}));
     if(drag.mode==='box') {
       f.append(svg('rect',{x:Math.min(p.x,q.x),y:Math.min(p.y,q.y),width:Math.abs(p.x-q.x),height:Math.abs(p.y-q.y),stroke,fill:stroke,'fill-opacity':.12,'stroke-dasharray':'4 3','stroke-width':1/view.k}));
     } else if(['bond','stereo','atom','chain'].includes(drag.mode)) {
@@ -1161,7 +1186,7 @@ function renderOverlay() {
       f.append(drawLine(center.x,center.y,x,y,{stroke,'stroke-width':1/view.k,'stroke-dasharray':`${4/view.k} ${3/view.k}`}));
       const grip=svg('circle',{cx:x,cy:y,r:6/view.k,fill:'var(--canvas-control)',stroke,'stroke-width':1.5/view.k,
         'data-rotation-handle':'true','pointer-events':'all',style:'cursor:grab'});
-      grip.append(svg('title',{},'Glisser pour faire pivoter · Maj par pas de 15°'));
+      grip.append(svg('title',{},'Glisser pour faire pivoter · pas de 30°'));
       f.append(grip);
     }
   }
@@ -1319,9 +1344,10 @@ stage.addEventListener('pointerdown',e=>{
   if(!arrowableHit(t)) closePathArrows();
   const curveId=e.target.closest?.('[data-curve-id]')?.getAttribute('data-curve-id');
   const handle=e.target.closest?.('[data-draw-handle]');
+  const arrowEnd=e.target.closest?.('[data-arrow-end]');
   const rotation=e.target.closest?.('[data-rotation-handle]');
   const plateControl=['select','nodes'].includes(tool)&&!e.shiftKey?e.target.closest?.('[data-plate-control]'):null;
-  const mode=space||tool==='pan'||e.button===1?'pan':rotation?'rotate':handle?'drawHandle':plateControl?'plateControl':
+  const mode=space||tool==='pan'||e.button===1?'pan':arrowEnd?'arrowEnd':rotation?'rotate':handle?'drawHandle':plateControl?'plateControl':
     tool==='select'?(curveId?'curve':t?'move':'box'):tool==='nodes'?(t?.kind==='item'?'nodeSelect':'box'):tool;
 
   if(t?.kind==='atom'&&itemByHit(t)?.abbreviation&&['bond','atom','pairs','charge','stereo','chain','continuous','fragment'].includes(mode)) {
@@ -1344,6 +1370,11 @@ stage.addEventListener('pointerdown',e=>{
     const dx=w.x-drag.center.x,dy=w.y-drag.center.y;
     drag.startAngle=Math.atan2(dy,dx);drag.radius=Math.hypot(dx,dy);
     drag.originals=[...geometry.part.atoms,...geometry.part.items].map(item=>[item,structuredClone(item)]);
+  }
+  if(mode==='arrowEnd') {
+    drag.target=doc.items.find(i=>i.id===arrowEnd.getAttribute('data-arrow-item'));
+    if(!drag.target) {drag=null;return;}
+    drag.endpoint=arrowEnd.getAttribute('data-arrow-end');
   }
   if(mode==='drawHandle') {
     const target=doc.items.find(i=>selection.has(i.id));
@@ -1416,7 +1447,11 @@ stage.addEventListener('pointermove',e=>{
   }
   if(drag.mode==='rotate') {
     drag.before??=structuredClone(doc);
-    rotateGraphicDrag(drag,drag.end,e.shiftKey);
+    rotateGraphicDrag(drag,drag.end);
+  }
+  if(drag.mode==='arrowEnd') {
+    drag.before??=structuredClone(doc);
+    moveArrowEnd(drag,e,drag.end);
   }
   if(drag.mode==='drawHandle') {
     drag.before??=structuredClone(doc);
@@ -1435,6 +1470,7 @@ stage.addEventListener('pointermove',e=>{
       drag.positions=[...moving.atoms,...moving.items].map(x=>[x,x.x,x.y,x.x2,x.y2,x.points]);
     }
     const offset=snap({x:dx/view.k,y:dy/view.k});
+    if(e.shiftKey&&!drag.shift) offset[Math.abs(dx)>Math.abs(dy)?'y':'x']=0;
     for(const [a,x,y,x2,y2,points] of drag.positions) {
       a.x=x+offset.x;a.y=y+offset.y;
       if(a.type==='arrow'||a.type==='shape') { a.x2=x2+offset.x;a.y2=y2+offset.y; }
@@ -1443,15 +1479,18 @@ stage.addEventListener('pointermove',e=>{
   }
   schedule(!!drag.before);
 });
-stage.addEventListener('pointercancel',e=>{
-  if(drag?.id!==e.pointerId) return;
+function cancelGesture() {
+  if(!drag) return;
   if(drag.before) {doc=drag.before;if(drag.previousSelection) selection=drag.previousSelection;changed();}
+  if(drag.mode==='pan') view=drag.origin;
   drag=null;schedule();
-});
+}
+stage.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId) cancelGesture();});
 stage.addEventListener('pointerup',e=>{
   if(drag?.id!==e.pointerId) return;
+  if(drag.mode==='arrowEnd'&&drag.moved) moveArrowEnd(drag,e,world(stagePoint(e)));
   if(drag.mode==='curve'&&drag.moved) moveCurve(drag,world(stagePoint(e)));
-  if(drag.mode==='rotate'&&drag.moved) rotateGraphicDrag(drag,world(stagePoint(e)),e.shiftKey);
+  if(drag.mode==='rotate'&&drag.moved) rotateGraphicDrag(drag,world(stagePoint(e)));
   if(drag.mode==='drawHandle'&&drag.moved) updateDrawHandle(drag,snap(world(stagePoint(e))));
   if(drag.mode==='plateControl'&&drag.moved) movePlateControl(drag,world(stagePoint(e)));
   const d=drag; drag=null;
@@ -1475,6 +1514,7 @@ stage.addEventListener('pointerup',e=>{
   if(d.mode==='box') {
     const next=d.shift?new Set(selection):new Set();
     if(d.moved) {
+      d.end=world(stagePoint(e));
       const xmin=Math.min(d.start.x,d.end.x),xmax=Math.max(d.start.x,d.end.x),ymin=Math.min(d.start.y,d.end.y),ymax=Math.max(d.start.y,d.end.y);
       const contains=(x,y)=>x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
       for(const a of doc.atoms) if(contains(a.x,a.y)) next.add(a.id);
@@ -1570,11 +1610,10 @@ stage.addEventListener('dblclick',e=>{
   const component=compiledParts().find(p=>p.atoms.some(a=>a.id===id));
   if(component) select(new Set([...component.atoms,...component.bonds].map(a=>a.id)));
 });
-stage.addEventListener('wheel',e=>{
-  e.preventDefault();
-  if(e.shiftKey&&!e.ctrlKey) { view.x-=e.deltaY||e.deltaX;schedule(); }
-  else zoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.0025),stagePoint(e));
-},{passive:false});
+bindCanvasZoom(stage,{
+  zoom:(factor,event)=>{if(!drag) zoom(factor,Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?stagePoint(event):undefined);},
+  pan:delta=>{if(!drag&&delta) {view.x-=delta;schedule();}}
+});
 function filename(ext) {
   return (doc.title.trim().replace(/[^\p{L}\p{N}._-]+/gu,'-').replace(/^[.-]+|[.-]+$/g,'')||'orbital')+'.'+ext;
 }
@@ -1753,7 +1792,7 @@ function structureCommands() {
   const hasSelection=selection.size>0;
   modal('Modifier la structure',`<label>Action<select name="action">
     <option value="clean">Harmoniser les longueurs de liaison</option>
-    <option value="rotate">Tourner de 90°</option>
+    <option value="rotate">Tourner de 30°</option>
     <option value="flipX">Retourner horizontalement</option>
     <option value="flipY">Retourner verticalement</option>
     <option value="addH">Matérialiser les hydrogènes implicites</option>
@@ -1784,6 +1823,7 @@ function applyStructureCommand(action,scoped) {
       }
     } else if(action==='clearMap') { for(const a of target.atoms) a.map=null; }
     else if(action==='autoPairs') { for(const a of target.atoms) a.lonePairs=null; }
+    else if(action==='rotate') transformPrecisely(target,{angle:rotationStep});
     else transformObjects(target,action);
   });
   setStatus('Modification appliquée');
@@ -1882,6 +1922,8 @@ function workspaceHelp() {
   if(mountMode) {
     modal('Outils · '+workspaceNames[mode],
       '<p>Choisis un symbole dans la bibliothèque ou insère un modèle. Utilise Relier (W) pour raccorder deux éléments, et Légende fléchée pour annoter un point précis.</p>'+
+      '<p>Maj + double-clic sélectionne les objets reliés. F les cadre. Ctrl+D duplique le groupe avec ses raccords.</p>'+
+      '<p>Pour changer de borne, sélectionne la liaison et glisse une poignée carrée. Échap annule le geste.</p>'+
       '<p>R tourne l’élément sélectionné. Les réglages propres à la discipline se trouvent dans son menu et dans la barre du montage.</p>',null);
     return;
   }
@@ -1900,18 +1942,24 @@ function workspaceHelp() {
 $('help').onclick=workspaceHelp;
 
 document.addEventListener('keydown',e=>{
-  if($('dialog').open || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if($('dialog').open || e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')) return;
   const char=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(mod) {
+    if(mountMode&&['c','v','d'].includes(char)) {
+      e.preventDefault();
+      $({c:'mountCopySelection',v:'mountPasteSelection',d:'mountOpticDuplicate'}[char]).click();
+      return;
+    }
     const action={
       s:saveFile,o:openDialog,k:commandPalette,z:()=>undo(e.shiftKey),y:()=>undo(true),
-      a:mountMode?null:()=>select(new Set([...doc.atoms,...doc.bonds,...doc.items].map(x=>x.id))),
+      a:()=>mountMode?mountEditor.selectAll():selectAll()
 
     }[char];
     if(action) {e.preventDefault();action();}
     return;
   }
   if(e.altKey||mountMode) return;
+  if(e.key==='Escape'&&drag) {cancelGesture();e.preventDefault();return;}
   if(e.key==='Escape'&&pathArrowTarget) {closePathArrows();e.preventDefault();return;}
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(e.target===stage&&selection.size&&['select','lasso'].includes(tool)&&arrows[e.key]) {
@@ -3118,16 +3166,16 @@ function chemicalSelectionDialog() {
 }
 function numericTransformDialog() {
   if(!selection.size) throw Error('Sélectionne les objets à transformer.');
-  const field=(label,key,value,min,max)=>`<label>${label}<input type="number" name="${key}" value="${value}" min="${min}" max="${max}" step="any" required></label>`;
+  const field=(label,key,value,min,max,step='any')=>`<label>${label}<input type="number" name="${key}" value="${value}" min="${min}" max="${max}" step="${step}" required></label>`;
   modal('Transformation numérique',
     field('Déplacement horizontal (unités du dessin)','dx',0,-100000,100000)+
     field('Déplacement vertical (unités du dessin)','dy',0,-100000,100000)+
-    field('Rotation (degrés, sens horaire)','angle',0,-3600,3600)+
+    field('Rotation (degrés, sens horaire)','angle',0,-3600,3600,rotationStep)+
     field('Facteur de redimensionnement','factor',1,.05,10)+
     '<label>Pivot<select name="pivot"><option value="center">Centre moyen des objets</option><option value="atom">Premier atome sélectionné</option></select></label>',data=>{
       const part=subset(),pivot=data.get('pivot')==='atom'?part.atoms.find(a=>selection.has(a.id)):null;
       if(data.get('pivot')==='atom'&&!pivot) throw Error('Choisis un atome pour définir le pivot.');
-      commit(()=>transformPrecisely(part,{dx:Number(data.get('dx')),dy:Number(data.get('dy')),angle:Number(data.get('angle')),factor:Number(data.get('factor')),pivot}));
+      commit(()=>transformPrecisely(part,{dx:Number(data.get('dx')),dy:Number(data.get('dy')),angle:readRotation(data.get('angle')),factor:Number(data.get('factor')),pivot}));
     });
 }
 function alignSelectedBond(vertical) {
@@ -3327,7 +3375,7 @@ function openDrawClipboard(e,cut=false) {
 document.addEventListener('copy',e=>openDrawClipboard(e));
 document.addEventListener('cut',e=>openDrawClipboard(e,true));
 document.addEventListener('paste',e=>{
-  if($('dialog').open||e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+  if(mountMode||$('dialog').open||e.target.closest?.('input,textarea,select,[contenteditable]')) return;
   const text=e.clipboardData?.getData('text/plain')?.trim()??'';
   try { if(pasteDrawing(text)) e.preventDefault(); }
   catch(error) { setStatus('Collage impossible · '+error.message); }
@@ -4099,10 +4147,15 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
     ['Annuler',()=>undo(),'Ctrl+Z'],['Rétablir',()=>undo(true),'Ctrl+Maj+Z'],null,
     ...(draw?[
       ['Couper',()=>copySelection(true)],['Copier',()=>copySelection()],['Coller',pasteFromMenu],
-      ['Tout sélectionner',()=>selectAll()],['Sélection au lasso',use('lasso')],['Sélection polygonale',use('contour')],
+      ['Tout sélectionner',()=>selectAll(),'Ctrl+A'],['Sélection par rectangle',use('box')],['Sélection au lasso',use('lasso')],['Sélection polygonale',use('contour')],
       ['Dupliquer avec décalage',duplicateOffset],['Supprimer la sélection',removeSelection,'Suppr']
     ]:[
-      ['Sélectionner un élément',open('mountSelect')],['Tourner l’élément sélectionné',open('mountRotate'),'R'],
+      ['Copier',open('mountCopySelection'),'Ctrl+C'],['Coller',open('mountPasteSelection'),'Ctrl+V'],
+      ['Dupliquer',open('mountOpticDuplicate'),'Ctrl+D'],['Organiser la sélection…',open('mountArrangeSelection')],
+      ['Sélectionner le système relié',open('mountConnected')],['Cadrer la sélection',open('mountFocus'),'F'],null,
+      ['Sélectionner un élément',open('mountSelect')],['Tout sélectionner',()=>mountEditor.selectAll(),'Ctrl+A'],
+      ['Sélection par rectangle',open('mountRectangleSelect')],['Sélection au lasso',open('mountLassoSelect')],
+      ['Tourner l’élément de 30°',open('mountRotate'),'R'],
       ['Rotation par angle…',open('mountAngle')],['Supprimer l’élément sélectionné',open('mountDelete'),'Suppr']
     ])
   ]];
@@ -4111,7 +4164,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
     ['Page précédente',()=>shiftPage(-1)],['Page suivante',()=>shiftPage(1)],['Aller à la page',pageList()],['Disposition, ordre et suppression…',pageDialog]
   ]];
   const options=['Affichage',[
-    ['Grille',open('grid')],['Cadrer',open('fit')],['Zoom avant',open(draw?'plus':'mountPlus')],['Zoom arrière',open(draw?'minus':'mountMinus')],
+    ['Grille',open('grid')],['Cadrer',open('fit')],...(draw?[['Cadrer la sélection',fitSelection]]:[]),['Zoom avant',open(draw?'plus':'mountPlus')],['Zoom arrière',open(draw?'minus':'mountMinus')],
     ...(draw?[['Inspecteur d’objets',open('panel')],['Accrochage à la grille',pref('snap')],['Guide de mise en page',pref('pageGuide')]]:[]),
     ['Thème clair / sombre',open('theme')],['Préférences…',settings]
   ]];
@@ -4123,7 +4176,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
     ['Texte libre',use('text'),'T'],['Pointes de flèche',editPathArrowSelection],...drawObjectCommands(),null,
     ['Convertir en polyligne',()=>linearizeGraphics()],['Relier deux tracés',()=>linearizeGraphics(true)],
     ['Aligner, répartir et ajuster',drawArrangement.map((key,i)=>[arrangeLabels[i],()=>arrangeGraphics(key)])],
-    ['Rotation…',rotateSelectionDialog],['Rotation de 90°',transform('rotate')],['Symétrie horizontale',transform('flipX')],['Symétrie verticale',transform('flipY')]
+    ['Rotation…',rotateSelectionDialog],['Rotation de 30°',transform('rotate')],['Symétrie horizontale',transform('flipX')],['Symétrie verticale',transform('flipY')]
   ]],['Modèles',[
     ['Bibliothèque de dessins',showTemplates],['Plaque de CCM paramétrable…',()=>lanePlateDialog('tlc')],
     ['Gel d’électrophorèse…',()=>lanePlateDialog('gel')],['Mesurer sur une photo de CCM…',()=>photoMigrationDialog(false)],
@@ -4168,7 +4221,7 @@ function studioMenuGroups() {
       ['Couper',()=>copySelection(true),'Ctrl+X'],['Copier',()=>copySelection(),'Ctrl+C'],
       ['Coller',pasteFromMenu,'Ctrl+V'],['Copier dans un format chimique…',copyAsDialog],null,
       ['Tout sélectionner',()=>selectAll(),'Ctrl+A'],['Inverser la sélection',()=>selectAll(true)],
-      ['Sélection au lasso',use('lasso')],['Sélection polygonale',use('contour')],['Sélection par sous-structure…',selectSubstructureDialog],
+      ['Sélection par rectangle',use('box')],['Sélection au lasso',use('lasso')],['Sélection polygonale',use('contour')],['Sélection par sous-structure…',selectSubstructureDialog],
       ['Sélectionner les objets similaires',pickSimilar],['Sélection chimique…',chemicalSelectionDialog],['Dupliquer avec décalage',duplicateOffset],
       ['Désélectionner',()=>select(new Set())],['Supprimer la sélection',removeSelection,'Suppr']
     ]],
@@ -4188,7 +4241,7 @@ function studioMenuGroups() {
         ['Fusion par superposition…',()=>fusionCommand('overlap')],['Réfléchir autour de l’axe sélectionné',reflectThroughSelection],
         ['Transformation numérique…',numericTransformDialog],['Rotation…',rotateSelectionDialog],['Orienter une liaison à l’horizontale',()=>alignSelectedBond(false)],
         ['Orienter une liaison à la verticale',()=>alignSelectedBond(true)],['Interaction entre deux atomes…',contactDialog],
-        ['Harmoniser les longueurs',transform('clean')],['Nettoyage 2D avec contrôle stéréo',cleanDrawingAction],['Vérifier le dessin…',checkDrawingDialog],['Tourner de 90°',transform('rotate')],
+        ['Harmoniser les longueurs',transform('clean')],['Nettoyage 2D avec contrôle stéréo',cleanDrawingAction],['Vérifier le dessin…',checkDrawingDialog],['Tourner de 30°',transform('rotate')],
         ['Retournement horizontal',transform('flipX')],['Retournement vertical',transform('flipY')],
         ['Afficher les hydrogènes explicites',transform('addH')],['Replier les hydrogènes',transform('hideH')],
         ['Numéroter les atomes',transform('number')],['Effacer la numérotation',transform('clearMap')],
@@ -4240,7 +4293,7 @@ function studioMenuGroups() {
       ]],
       ['Zoom',[
         ['Avant',open('plus')],['Arrière',open('minus')],['100 %',()=>zoom(1/view.k)],
-        ['Cadrer le dessin',()=>fit()],['Largeur de page',()=>fitPageWidth()]
+        ['Cadrer le dessin',()=>fit()],['Cadrer la sélection',fitSelection],['Largeur de page',()=>fitPageWidth()]
       ]],
       ['Thème clair / sombre',open('theme')],['Tableau périodique…',open('periodicButton')]
     ]],

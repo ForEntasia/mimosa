@@ -1,0 +1,2549 @@
+[
+  {
+    "id": "M44-A",
+    "version": 44,
+    "title": "Refonte générale de l’interface",
+    "scope": [
+      "index.html",
+      "style.css",
+      "icons",
+      "app"
+    ],
+    "task": "Inventorier chaque commande et son atelier, relever la taille du dessin avant modification",
+    "status": "paused",
+    "requires": [
+      "v43"
+    ]
+  },
+  {
+    "id": "M44-B",
+    "version": 44,
+    "title": "Refonte générale de l’interface",
+    "scope": [
+      "index.html",
+      "style.css",
+      "icons",
+      "app"
+    ],
+    "task": "Regrouper fichier et navigation, harmoniser thèmes, icônes et bibliothèques, rendre les panneaux repliables",
+    "status": "paused",
+    "requires": [
+      "M44-A"
+    ]
+  },
+  {
+    "id": "M44-C",
+    "version": 44,
+    "title": "Refonte générale de l’interface",
+    "scope": [
+      "index.html",
+      "style.css",
+      "icons",
+      "app"
+    ],
+    "task": "À 1366 × 768 les onze ateliers restent accessibles sans défilement horizontal de la page, aucune commande perdue et surface utile mesurée avant/après",
+    "status": "paused",
+    "requires": [
+      "M44-B"
+    ]
+  },
+  {
+    "id": "M45-A",
+    "version": 45,
+    "title": "Menus contextuels",
+    "scope": [
+      "app",
+      "mounteditor",
+      "editing"
+    ],
+    "task": "Définir les actions par cible, sélection et verrouillage",
+    "status": "planned",
+    "requires": [
+      "v44"
+    ]
+  },
+  {
+    "id": "M45-B",
+    "version": 45,
+    "title": "Menus contextuels",
+    "scope": [
+      "app",
+      "mounteditor",
+      "editing"
+    ],
+    "task": "Partager les commandes avec les menus existants, gérer clic droit, clavier, focus et fermeture",
+    "status": "planned",
+    "requires": [
+      "M45-A"
+    ]
+  },
+  {
+    "id": "M45-C",
+    "version": 45,
+    "title": "Menus contextuels",
+    "scope": [
+      "app",
+      "mounteditor",
+      "editing"
+    ],
+    "task": "Tester cible vide, liaison et sélection multiple aux quatre coins, Échap restitue le focus sans mutation",
+    "status": "planned",
+    "requires": [
+      "M45-B"
+    ]
+  },
+  {
+    "id": "M46-A",
+    "version": 46,
+    "title": "Inspecteur universel",
+    "scope": [
+      "inspection",
+      "app",
+      "mounteditor"
+    ],
+    "task": "Décrire les champs communs et spécifiques, unités et valeurs mixtes",
+    "status": "planned",
+    "requires": [
+      "v45"
+    ]
+  },
+  {
+    "id": "M46-B",
+    "version": 46,
+    "title": "Inspecteur universel",
+    "scope": [
+      "inspection",
+      "app",
+      "mounteditor"
+    ],
+    "task": "Prévisualiser, valider ou annuler une saisie groupée dans une seule transaction",
+    "status": "planned",
+    "requires": [
+      "M46-A"
+    ]
+  },
+  {
+    "id": "M46-C",
+    "version": 46,
+    "title": "Inspecteur universel",
+    "scope": [
+      "inspection",
+      "app",
+      "mounteditor"
+    ],
+    "task": "Modifier deux objets, annuler, vérifier que les champs distincts non touchés sont intacts",
+    "status": "planned",
+    "requires": [
+      "M46-B"
+    ]
+  },
+  {
+    "id": "M47-A",
+    "version": 47,
+    "title": "Bibliothèques et recherche",
+    "scope": [
+      "discovery",
+      "mountlibrary",
+      "catalog",
+      "scientificcatalog"
+    ],
+    "task": "Indexer noms français et anglais, synonymes, catégories et provenance",
+    "status": "planned",
+    "requires": [
+      "v46"
+    ]
+  },
+  {
+    "id": "M47-B",
+    "version": 47,
+    "title": "Bibliothèques et recherche",
+    "scope": [
+      "discovery",
+      "mountlibrary",
+      "catalog",
+      "scientificcatalog"
+    ],
+    "task": "Présenter miniatures, favoris, récents et résultat vide, navigation au clavier",
+    "status": "planned",
+    "requires": [
+      "M47-A"
+    ]
+  },
+  {
+    "id": "M47-C",
+    "version": 47,
+    "title": "Bibliothèques et recherche",
+    "scope": [
+      "discovery",
+      "mountlibrary",
+      "catalog",
+      "scientificcatalog"
+    ],
+    "task": "Hors ligne retrouver bécher avec becher et beaker, insérer la même ressource par clic et glissement",
+    "status": "planned",
+    "requires": [
+      "M47-B"
+    ]
+  },
+  {
+    "id": "M48-A",
+    "version": 48,
+    "title": "Navigation",
+    "scope": [
+      "canvascontrols",
+      "app",
+      "mounteditor"
+    ],
+    "task": "Uniformiser zoom, déplacement, cadrage de page et sélection",
+    "status": "planned",
+    "requires": [
+      "v47"
+    ]
+  },
+  {
+    "id": "M48-B",
+    "version": 48,
+    "title": "Navigation",
+    "scope": [
+      "canvascontrols",
+      "app",
+      "mounteditor"
+    ],
+    "task": "Conserver la vue par page et filtrer les gestes dans les champs",
+    "status": "planned",
+    "requires": [
+      "M48-A"
+    ]
+  },
+  {
+    "id": "M48-C",
+    "version": 48,
+    "title": "Navigation",
+    "scope": [
+      "canvascontrols",
+      "app",
+      "mounteditor"
+    ],
+    "task": "Comparer la position sous le pointeur avant/après pincement et vérifier le retour à la page précédente",
+    "status": "planned",
+    "requires": [
+      "M48-B"
+    ]
+  },
+  {
+    "id": "M49-A",
+    "version": 49,
+    "title": "Documents et historique",
+    "scope": [
+      "project",
+      "model",
+      "app"
+    ],
+    "task": "Cartographier historique, sauvegarde automatique, reprise et erreurs de format",
+    "status": "planned",
+    "requires": [
+      "v48"
+    ]
+  },
+  {
+    "id": "M49-B",
+    "version": 49,
+    "title": "Documents et historique",
+    "scope": [
+      "project",
+      "model",
+      "app"
+    ],
+    "task": "Séparer les piles par page, proposer duplication et récupération après interruption",
+    "status": "planned",
+    "requires": [
+      "M49-A"
+    ]
+  },
+  {
+    "id": "M49-C",
+    "version": 49,
+    "title": "Documents et historique",
+    "scope": [
+      "project",
+      "model",
+      "app"
+    ],
+    "task": "Réouvrir un projet mixte, annuler seulement sur la deuxième page, refuser une entrée invalide sans perte",
+    "status": "planned",
+    "requires": [
+      "M49-B"
+    ]
+  },
+  {
+    "id": "M50-A",
+    "version": 50,
+    "title": "Sélection et transformations",
+    "scope": [
+      "mountselection",
+      "geometry",
+      "canvascontrols"
+    ],
+    "task": "Définir intersection et inclusion pour lasso et rectangle, exclusions et Ctrl+A",
+    "status": "planned",
+    "requires": [
+      "v49"
+    ]
+  },
+  {
+    "id": "M50-B",
+    "version": 50,
+    "title": "Sélection et transformations",
+    "scope": [
+      "mountselection",
+      "geometry",
+      "canvascontrols"
+    ],
+    "task": "Aligner poignées, pivot, miroir, proportions et pas de 30°",
+    "status": "planned",
+    "requires": [
+      "M50-A"
+    ]
+  },
+  {
+    "id": "M50-C",
+    "version": 50,
+    "title": "Sélection et transformations",
+    "scope": [
+      "mountselection",
+      "geometry",
+      "canvascontrols"
+    ],
+    "task": "Tourner puis redimensionner une sélection reliée, contrôler les ancres et annuler chaque geste",
+    "status": "planned",
+    "requires": [
+      "M50-B"
+    ]
+  },
+  {
+    "id": "M51-A",
+    "version": 51,
+    "title": "Groupes, calques et organisation",
+    "scope": [
+      "model",
+      "mountselection",
+      "project"
+    ],
+    "task": "Définir appartenance, ordre, visibilité et verrouillage hérités",
+    "status": "planned",
+    "requires": [
+      "v50"
+    ]
+  },
+  {
+    "id": "M51-B",
+    "version": 51,
+    "title": "Groupes, calques et organisation",
+    "scope": [
+      "model",
+      "mountselection",
+      "project"
+    ],
+    "task": "Grouper, entrer dans un groupe, répartir, dupliquer et déplacer entre calques",
+    "status": "planned",
+    "requires": [
+      "M51-A"
+    ]
+  },
+  {
+    "id": "M51-C",
+    "version": 51,
+    "title": "Groupes, calques et organisation",
+    "scope": [
+      "model",
+      "mountselection",
+      "project"
+    ],
+    "task": "Masquer un calque, exporter puis rouvrir le natif et récupérer tous ses éléments",
+    "status": "planned",
+    "requires": [
+      "M51-B"
+    ]
+  },
+  {
+    "id": "M52-A",
+    "version": 52,
+    "title": "Accrochage intelligent",
+    "scope": [
+      "geometry",
+      "anchors",
+      "mounteditor"
+    ],
+    "task": "Classer centres, coins, axes, pivots, surfaces et intersections par pertinence",
+    "status": "planned",
+    "requires": [
+      "v51"
+    ]
+  },
+  {
+    "id": "M52-B",
+    "version": 52,
+    "title": "Accrochage intelligent",
+    "scope": [
+      "geometry",
+      "anchors",
+      "mounteditor"
+    ],
+    "task": "Afficher cible et guides avec tolérance en pixels, proposer Alt et préférences",
+    "status": "planned",
+    "requires": [
+      "M52-A"
+    ]
+  },
+  {
+    "id": "M52-C",
+    "version": 52,
+    "title": "Accrochage intelligent",
+    "scope": [
+      "geometry",
+      "anchors",
+      "mounteditor"
+    ],
+    "task": "Comparer la même dépose à 50 et 200 %, Alt laisse la position libre",
+    "status": "planned",
+    "requires": [
+      "M52-B"
+    ]
+  },
+  {
+    "id": "M53-A",
+    "version": 53,
+    "title": "Refonte des connexions",
+    "scope": [
+      "mounts",
+      "anchors",
+      "mounteditor",
+      "mountview"
+    ],
+    "task": "Spécifier compatibilités et modes rigide, souple, électrique et géométrique",
+    "status": "planned",
+    "requires": [
+      "v52"
+    ]
+  },
+  {
+    "id": "M53-B",
+    "version": 53,
+    "title": "Refonte des connexions",
+    "scope": [
+      "mounts",
+      "anchors",
+      "mounteditor",
+      "mountview"
+    ],
+    "task": "Prévisualiser et réaffecter chaque extrémité indépendamment, conserver les réglages",
+    "status": "planned",
+    "requires": [
+      "M53-A"
+    ]
+  },
+  {
+    "id": "M53-C",
+    "version": 53,
+    "title": "Refonte des connexions",
+    "scope": [
+      "mounts",
+      "anchors",
+      "mounteditor",
+      "mountview"
+    ],
+    "task": "Déplacer, copier, supprimer puis annuler un assemblage à trois branches sans lien orphelin",
+    "status": "planned",
+    "requires": [
+      "M53-B"
+    ]
+  },
+  {
+    "id": "M54-A",
+    "version": 54,
+    "title": "Texte scientifique, flèches et cotations",
+    "scope": [
+      "model",
+      "render",
+      "mountview",
+      "opendocument"
+    ],
+    "task": "Partager le traitement des indices, exposants, grec et mesures symboliques",
+    "status": "planned",
+    "requires": [
+      "v53"
+    ]
+  },
+  {
+    "id": "M54-B",
+    "version": 54,
+    "title": "Texte scientifique, flèches et cotations",
+    "scope": [
+      "model",
+      "render",
+      "mountview",
+      "opendocument"
+    ],
+    "task": "Éditer pointe de début, milieu et fin, courbure, décalage et rappels",
+    "status": "planned",
+    "requires": [
+      "M54-A"
+    ]
+  },
+  {
+    "id": "M54-C",
+    "version": 54,
+    "title": "Texte scientifique, flèches et cotations",
+    "scope": [
+      "model",
+      "render",
+      "mountview",
+      "opendocument"
+    ],
+    "task": "Vérifier F_{A/B}, 10^{-3} et arc inversé en SVG et après réouverture",
+    "status": "planned",
+    "requires": [
+      "M54-B"
+    ]
+  },
+  {
+    "id": "M55-A",
+    "version": 55,
+    "title": "Géométrie moléculaire",
+    "scope": [
+      "editing",
+      "geometry",
+      "model"
+    ],
+    "task": "Définir angles préférés, encombrement et contraintes de cycles",
+    "status": "planned",
+    "requires": [
+      "v54"
+    ]
+  },
+  {
+    "id": "M55-B",
+    "version": 55,
+    "title": "Géométrie moléculaire",
+    "scope": [
+      "editing",
+      "geometry",
+      "model"
+    ],
+    "task": "Prolonger les chaînes, fusionner les cycles et nettoyer uniquement la sélection",
+    "status": "planned",
+    "requires": [
+      "M55-A"
+    ]
+  },
+  {
+    "id": "M55-C",
+    "version": 55,
+    "title": "Géométrie moléculaire",
+    "scope": [
+      "editing",
+      "geometry",
+      "model"
+    ],
+    "task": "Tracer un zigzag carboné et deux cycles fusionnés, conserver les centres stéréogènes",
+    "status": "planned",
+    "requires": [
+      "M55-B"
+    ]
+  },
+  {
+    "id": "M56-A",
+    "version": 56,
+    "title": "Représentations chimiques",
+    "scope": [
+      "render",
+      "fragments",
+      "model"
+    ],
+    "task": "Distinguer graphe, labels, abréviations, hydrogènes et affichages",
+    "status": "planned",
+    "requires": [
+      "v55"
+    ]
+  },
+  {
+    "id": "M56-B",
+    "version": 56,
+    "title": "Représentations chimiques",
+    "scope": [
+      "render",
+      "fragments",
+      "model"
+    ],
+    "task": "Basculer entre topologique, développée et semi-développée, déplier un groupe",
+    "status": "planned",
+    "requires": [
+      "M56-A"
+    ]
+  },
+  {
+    "id": "M56-C",
+    "version": 56,
+    "title": "Représentations chimiques",
+    "scope": [
+      "render",
+      "fragments",
+      "model"
+    ],
+    "task": "Vérifier la conservation de la formule et des liaisons après deux bascules",
+    "status": "planned",
+    "requires": [
+      "M56-B"
+    ]
+  },
+  {
+    "id": "M57-A",
+    "version": 57,
+    "title": "Électrons, valence et charges",
+    "scope": [
+      "chemistry",
+      "model",
+      "render"
+    ],
+    "task": "Distinguer charge formelle, radicaux, doublets, lacunes et cas non pris en charge",
+    "status": "planned",
+    "requires": [
+      "v56"
+    ]
+  },
+  {
+    "id": "M57-B",
+    "version": 57,
+    "title": "Électrons, valence et charges",
+    "scope": [
+      "chemistry",
+      "model",
+      "render"
+    ],
+    "task": "Placer les traits de Lewis sans chevauchement, cycler manuellement, expliquer les alertes",
+    "status": "planned",
+    "requires": [
+      "M57-A"
+    ]
+  },
+  {
+    "id": "M57-C",
+    "version": 57,
+    "title": "Électrons, valence et charges",
+    "scope": [
+      "chemistry",
+      "model",
+      "render"
+    ],
+    "task": "Contrôler eau, ammonium et carboxylate, aucune création silencieuse d’atomes lourds",
+    "status": "planned",
+    "requires": [
+      "M57-B"
+    ]
+  },
+  {
+    "id": "M58-A",
+    "version": 58,
+    "title": "Stéréochimie",
+    "scope": [
+      "stereo",
+      "stereoview",
+      "stereoisomers"
+    ],
+    "task": "Expliciter priorités CIP, égalités et géométrie indéterminée",
+    "status": "planned",
+    "requires": [
+      "v57"
+    ]
+  },
+  {
+    "id": "M58-B",
+    "version": 58,
+    "title": "Stéréochimie",
+    "scope": [
+      "stereo",
+      "stereoview",
+      "stereoisomers"
+    ],
+    "task": "Dessiner arbre, projection avec rang 4 arrière et rotation, comparer les deux côtés E/Z",
+    "status": "planned",
+    "requires": [
+      "M58-A"
+    ]
+  },
+  {
+    "id": "M58-C",
+    "version": 58,
+    "title": "Stéréochimie",
+    "scope": [
+      "stereo",
+      "stereoview",
+      "stereoisomers"
+    ],
+    "task": "Tester inversion d’un centre, alcènes E/Z, substituants égaux et dédoublonnage des formes méso",
+    "status": "planned",
+    "requires": [
+      "M58-B"
+    ]
+  },
+  {
+    "id": "M59-A",
+    "version": 59,
+    "title": "Conformations et visualisation 3D",
+    "scope": [
+      "spatial",
+      "conformations",
+      "stereoview"
+    ],
+    "task": "Lier l’axe choisi aux identifiants atomiques et angles dièdres",
+    "status": "planned",
+    "requires": [
+      "v58"
+    ]
+  },
+  {
+    "id": "M59-B",
+    "version": 59,
+    "title": "Conformations et visualisation 3D",
+    "scope": [
+      "spatial",
+      "conformations",
+      "stereoview"
+    ],
+    "task": "Synchroniser Newman, chaise et vue spatiale, signaler toute géométrie illustrative",
+    "status": "planned",
+    "requires": [
+      "M59-A"
+    ]
+  },
+  {
+    "id": "M59-C",
+    "version": 59,
+    "title": "Conformations et visualisation 3D",
+    "scope": [
+      "spatial",
+      "conformations",
+      "stereoview"
+    ],
+    "task": "Faire pivoter le butane puis basculer une chaise sans inverser la configuration des substituants",
+    "status": "planned",
+    "requires": [
+      "M59-B"
+    ]
+  },
+  {
+    "id": "M60-A",
+    "version": 60,
+    "title": "Mésomérie",
+    "scope": [
+      "resonance",
+      "mechanism",
+      "render"
+    ],
+    "task": "Définir transitions électroniques autorisées et clé de dédoublonnage",
+    "status": "planned",
+    "requires": [
+      "v59"
+    ]
+  },
+  {
+    "id": "M60-B",
+    "version": 60,
+    "title": "Mésomérie",
+    "scope": [
+      "resonance",
+      "mechanism",
+      "render"
+    ],
+    "task": "Espacer les formes et flèches, afficher doublets, charges et lacunes par étape",
+    "status": "planned",
+    "requires": [
+      "M60-A"
+    ]
+  },
+  {
+    "id": "M60-C",
+    "version": 60,
+    "title": "Mésomérie",
+    "scope": [
+      "resonance",
+      "mechanism",
+      "render"
+    ],
+    "task": "Comparer les deux formes étiquetées d’un carboxylate, vérifier squelette et charge totale",
+    "status": "planned",
+    "requires": [
+      "M60-B"
+    ]
+  },
+  {
+    "id": "M61-A",
+    "version": 61,
+    "title": "Mécanismes réactionnels",
+    "scope": [
+      "mechanism",
+      "reactions",
+      "anchors"
+    ],
+    "task": "Relier la source électronique au doublet ou à la liaison et définir la cible",
+    "status": "planned",
+    "requires": [
+      "v60"
+    ]
+  },
+  {
+    "id": "M61-B",
+    "version": 61,
+    "title": "Mécanismes réactionnels",
+    "scope": [
+      "mechanism",
+      "reactions",
+      "anchors"
+    ],
+    "task": "Créer une suite d’étapes éditables avec courbes décalées, conditions et bilan",
+    "status": "planned",
+    "requires": [
+      "M61-A"
+    ]
+  },
+  {
+    "id": "M61-C",
+    "version": 61,
+    "title": "Mécanismes réactionnels",
+    "scope": [
+      "mechanism",
+      "reactions",
+      "anchors"
+    ],
+    "task": "Rejouer une substitution simple, déplacer les réactifs, annuler sans casser les flèches",
+    "status": "planned",
+    "requires": [
+      "M61-B"
+    ]
+  },
+  {
+    "id": "M62-A",
+    "version": 62,
+    "title": "Bibliothèque de réactions organiques",
+    "scope": [
+      "reactions",
+      "prediction",
+      "templates"
+    ],
+    "task": "Classer par fonction, transformation, milieu et limites",
+    "status": "planned",
+    "requires": [
+      "v61"
+    ]
+  },
+  {
+    "id": "M62-B",
+    "version": 62,
+    "title": "Bibliothèque de réactions organiques",
+    "scope": [
+      "reactions",
+      "prediction",
+      "templates"
+    ],
+    "task": "Filtrer par contexte et distinguer exemples documentés, alternatives et inconnues",
+    "status": "planned",
+    "requires": [
+      "M62-A"
+    ]
+  },
+  {
+    "id": "M62-C",
+    "version": 62,
+    "title": "Bibliothèque de réactions organiques",
+    "scope": [
+      "reactions",
+      "prediction",
+      "templates"
+    ],
+    "task": "Comparer deux milieux et vérifier qu’un substrat non couvert ne donne pas une certitude artificielle",
+    "status": "planned",
+    "requires": [
+      "M62-B"
+    ]
+  },
+  {
+    "id": "M63-A",
+    "version": 63,
+    "title": "Propriétés moléculaires",
+    "scope": [
+      "oxidation",
+      "polarity",
+      "chemistry"
+    ],
+    "task": "Séparer nombres d’oxydation, charges partielles et estimation du dipôle",
+    "status": "planned",
+    "requires": [
+      "v57"
+    ]
+  },
+  {
+    "id": "M63-B",
+    "version": 63,
+    "title": "Propriétés moléculaires",
+    "scope": [
+      "oxidation",
+      "polarity",
+      "chemistry"
+    ],
+    "task": "Détailler contributions par liaison, moyennes par élément et hypothèses de géométrie",
+    "status": "planned",
+    "requires": [
+      "M63-A"
+    ]
+  },
+  {
+    "id": "M63-C",
+    "version": 63,
+    "title": "Propriétés moléculaires",
+    "scope": [
+      "oxidation",
+      "polarity",
+      "chemistry"
+    ],
+    "task": "Vérifier somme des nombres d’oxydation et opposer CO₂ linéaire et eau coudée",
+    "status": "planned",
+    "requires": [
+      "M63-B"
+    ]
+  },
+  {
+    "id": "M64-A",
+    "version": 64,
+    "title": "Spectroscopie IR et RMN",
+    "scope": [
+      "infrared",
+      "spectral",
+      "jcamp"
+    ],
+    "task": "Identifier provenance, unités, direction des axes et type de spectre",
+    "status": "planned",
+    "requires": [
+      "v63"
+    ]
+  },
+  {
+    "id": "M64-B",
+    "version": 64,
+    "title": "Spectroscopie IR et RMN",
+    "scope": [
+      "infrared",
+      "spectral",
+      "jcamp"
+    ],
+    "task": "Relier pics et groupes, annotations, intégrations et incertitudes",
+    "status": "planned",
+    "requires": [
+      "M64-A"
+    ]
+  },
+  {
+    "id": "M64-C",
+    "version": 64,
+    "title": "Spectroscopie IR et RMN",
+    "scope": [
+      "infrared",
+      "spectral",
+      "jcamp"
+    ],
+    "task": "Importer un témoin, vérifier position des pics et distinguer prédiction et mesure dans l’export",
+    "status": "planned",
+    "requires": [
+      "M64-B"
+    ]
+  },
+  {
+    "id": "M65-A",
+    "version": 65,
+    "title": "Analyses instrumentales",
+    "scope": [
+      "chromatography",
+      "isotopes",
+      "spectral"
+    ],
+    "task": "Définir étalonnage, ligne de base et séries de références",
+    "status": "planned",
+    "requires": [
+      "v64"
+    ]
+  },
+  {
+    "id": "M65-B",
+    "version": 65,
+    "title": "Analyses instrumentales",
+    "scope": [
+      "chromatography",
+      "isotopes",
+      "spectral"
+    ],
+    "task": "Annoter chromatogrammes, CCM et motifs isotopiques, conserver les données brutes",
+    "status": "planned",
+    "requires": [
+      "M65-A"
+    ]
+  },
+  {
+    "id": "M65-C",
+    "version": 65,
+    "title": "Analyses instrumentales",
+    "scope": [
+      "chromatography",
+      "isotopes",
+      "spectral"
+    ],
+    "task": "Contrôler un rapport frontal connu, une échelle vide et deux pics superposés",
+    "status": "planned",
+    "requires": [
+      "M65-B"
+    ]
+  },
+  {
+    "id": "M66-A",
+    "version": 66,
+    "title": "Orbitales atomiques et moléculaires",
+    "scope": [
+      "huckel",
+      "spatial",
+      "workbench"
+    ],
+    "task": "Documenter base, convention de phase, occupation et simplifications",
+    "status": "planned",
+    "requires": [
+      "v65"
+    ]
+  },
+  {
+    "id": "M66-B",
+    "version": 66,
+    "title": "Orbitales atomiques et moléculaires",
+    "scope": [
+      "huckel",
+      "spatial",
+      "workbench"
+    ],
+    "task": "Éditer lobes, nœuds, diagrammes énergétiques et niveaux dégénérés",
+    "status": "planned",
+    "requires": [
+      "M66-A"
+    ]
+  },
+  {
+    "id": "M66-C",
+    "version": 66,
+    "title": "Orbitales atomiques et moléculaires",
+    "scope": [
+      "huckel",
+      "spatial",
+      "workbench"
+    ],
+    "task": "Contrôler les orbitales π de l’éthène et l’invariance sous inversion globale de phase",
+    "status": "planned",
+    "requires": [
+      "M66-B"
+    ]
+  },
+  {
+    "id": "M67-A",
+    "version": 67,
+    "title": "Chimie des solutions et électrochimie",
+    "scope": [
+      "workbench",
+      "analysis.test.js"
+    ],
+    "task": "Définir espèces, unités, domaines de pH et hypothèses redox",
+    "status": "planned",
+    "requires": [
+      "v66"
+    ]
+  },
+  {
+    "id": "M67-B",
+    "version": 67,
+    "title": "Chimie des solutions et électrochimie",
+    "scope": [
+      "workbench",
+      "analysis.test.js"
+    ],
+    "task": "Tracer distributions, titrages et potentiels avec repères éditables",
+    "status": "planned",
+    "requires": [
+      "M67-A"
+    ]
+  },
+  {
+    "id": "M67-C",
+    "version": 67,
+    "title": "Chimie des solutions et électrochimie",
+    "scope": [
+      "workbench",
+      "analysis.test.js"
+    ],
+    "task": "Comparer un cas acide fort/base forte à l’équivalence et signaler les paramètres manquants",
+    "status": "planned",
+    "requires": [
+      "M67-B"
+    ]
+  },
+  {
+    "id": "M68-A",
+    "version": 68,
+    "title": "Thermodynamique et cinétique",
+    "scope": [
+      "workbench",
+      "workbenchview"
+    ],
+    "task": "Séparer valeurs mesurées, modèle choisi et paramètres ajustés",
+    "status": "planned",
+    "requires": [
+      "v67"
+    ]
+  },
+  {
+    "id": "M68-B",
+    "version": 68,
+    "title": "Thermodynamique et cinétique",
+    "scope": [
+      "workbench",
+      "workbenchview"
+    ],
+    "task": "Tracer lois intégrées, résidus et diagrammes thermodynamiques légendés",
+    "status": "planned",
+    "requires": [
+      "M68-A"
+    ]
+  },
+  {
+    "id": "M68-C",
+    "version": 68,
+    "title": "Thermodynamique et cinétique",
+    "scope": [
+      "workbench",
+      "workbenchview"
+    ],
+    "task": "Retrouver un jeu synthétique d’ordre 1, signaler données insuffisantes et conserver unités",
+    "status": "planned",
+    "requires": [
+      "M68-B"
+    ]
+  },
+  {
+    "id": "M69-A",
+    "version": 69,
+    "title": "Refonte de la verrerie",
+    "scope": [
+      "mountart",
+      "scientificcatalog",
+      "mountlibrary"
+    ],
+    "task": "Recenser pièces, proportions, joints, ouverture, graduations et licences",
+    "status": "planned",
+    "requires": [
+      "v54"
+    ]
+  },
+  {
+    "id": "M69-B",
+    "version": 69,
+    "title": "Refonte de la verrerie",
+    "scope": [
+      "mountart",
+      "scientificcatalog",
+      "mountlibrary"
+    ],
+    "task": "Normaliser les SVG en conservant couches éditables et ancrages réels",
+    "status": "planned",
+    "requires": [
+      "M69-A"
+    ]
+  },
+  {
+    "id": "M69-C",
+    "version": 69,
+    "title": "Refonte de la verrerie",
+    "scope": [
+      "mountart",
+      "scientificcatalog",
+      "mountlibrary"
+    ],
+    "task": "Contrôler ballon bicol, colonne, réfrigérant et ampoule après miroir et rotation",
+    "status": "planned",
+    "requires": [
+      "M69-B"
+    ]
+  },
+  {
+    "id": "M70-A",
+    "version": 70,
+    "title": "Assemblage intelligent",
+    "scope": [
+      "mounts",
+      "mounteditor",
+      "mountview"
+    ],
+    "task": "Décrire orientations compatibles et propagation des raccords rigides",
+    "status": "planned",
+    "requires": [
+      "v69"
+    ]
+  },
+  {
+    "id": "M70-B",
+    "version": 70,
+    "title": "Assemblage intelligent",
+    "scope": [
+      "mounts",
+      "mounteditor",
+      "mountview"
+    ],
+    "task": "Prévisualiser l’emboîtement, distinguer joint, pince et tuyau, permettre le détachement",
+    "status": "planned",
+    "requires": [
+      "M70-A"
+    ]
+  },
+  {
+    "id": "M70-C",
+    "version": 70,
+    "title": "Assemblage intelligent",
+    "scope": [
+      "mounts",
+      "mounteditor",
+      "mountview"
+    ],
+    "task": "Monter puis déplacer un reflux, détacher un seul col sans modifier les autres",
+    "status": "planned",
+    "requires": [
+      "M70-B"
+    ]
+  },
+  {
+    "id": "M71-A",
+    "version": 71,
+    "title": "Contenu des récipients",
+    "scope": [
+      "mountart",
+      "mountview",
+      "model"
+    ],
+    "task": "Séparer contour, intérieur, phases et annotations",
+    "status": "planned",
+    "requires": [
+      "v70"
+    ]
+  },
+  {
+    "id": "M71-B",
+    "version": 71,
+    "title": "Contenu des récipients",
+    "scope": [
+      "mountart",
+      "mountview",
+      "model"
+    ],
+    "task": "Découper le remplissage au profil du récipient, régler niveau, teinte et légendes multiples",
+    "status": "planned",
+    "requires": [
+      "M71-A"
+    ]
+  },
+  {
+    "id": "M71-C",
+    "version": 71,
+    "title": "Contenu des récipients",
+    "scope": [
+      "mountart",
+      "mountview",
+      "model"
+    ],
+    "task": "Incliner un erlenmeyer, contrôler limites du liquide et indépendance des légendes verre/contenu",
+    "status": "planned",
+    "requires": [
+      "M71-B"
+    ]
+  },
+  {
+    "id": "M72-A",
+    "version": 72,
+    "title": "Bibliothèque complète de TP",
+    "scope": [
+      "mountlibrary",
+      "lab",
+      "templates"
+    ],
+    "task": "Répertorier montages PCSI et PC* avec rôle des pièces et variantes",
+    "status": "planned",
+    "requires": [
+      "v71"
+    ]
+  },
+  {
+    "id": "M72-B",
+    "version": 72,
+    "title": "Bibliothèque complète de TP",
+    "scope": [
+      "mountlibrary",
+      "lab",
+      "templates"
+    ],
+    "task": "Assembler Dean-Stark, reflux, distillation, extraction, filtration et titrage en objets éditables",
+    "status": "planned",
+    "requires": [
+      "M72-A"
+    ]
+  },
+  {
+    "id": "M72-C",
+    "version": 72,
+    "title": "Bibliothèque complète de TP",
+    "scope": [
+      "mountlibrary",
+      "lab",
+      "templates"
+    ],
+    "task": "Ouvrir chaque modèle hors ligne, déplacer une pièce et exporter une planche lisible",
+    "status": "planned",
+    "requires": [
+      "M72-B"
+    ]
+  },
+  {
+    "id": "M73-A",
+    "version": 73,
+    "title": "Refonte du dessin électrique",
+    "scope": [
+      "electric",
+      "mounts",
+      "mountview"
+    ],
+    "task": "Séparer graphe électrique, tracé orthogonal et symboles européens",
+    "status": "planned",
+    "requires": [
+      "v54"
+    ]
+  },
+  {
+    "id": "M73-B",
+    "version": 73,
+    "title": "Refonte du dessin électrique",
+    "scope": [
+      "electric",
+      "mounts",
+      "mountview"
+    ],
+    "task": "Éditer coudes, insérer un dipôle sur un fil et différencier pont et jonction",
+    "status": "planned",
+    "requires": [
+      "M73-A"
+    ]
+  },
+  {
+    "id": "M73-C",
+    "version": 73,
+    "title": "Refonte du dessin électrique",
+    "scope": [
+      "electric",
+      "mounts",
+      "mountview"
+    ],
+    "task": "Déplacer une résistance sur une branche, comparer connectivité avant/après et tester un croisement isolé",
+    "status": "planned",
+    "requires": [
+      "M73-B"
+    ]
+  },
+  {
+    "id": "M74-A",
+    "version": 74,
+    "title": "Nœuds, tensions et courants",
+    "scope": [
+      "electric",
+      "circuits"
+    ],
+    "task": "Regrouper les bornes équipotentielles et compter les dipôles distincts",
+    "status": "planned",
+    "requires": [
+      "v73"
+    ]
+  },
+  {
+    "id": "M74-B",
+    "version": 74,
+    "title": "Nœuds, tensions et courants",
+    "scope": [
+      "electric",
+      "circuits"
+    ],
+    "task": "Nommer automatiquement à partir de trois dipôles, ancrer texte, polarités et sens choisis",
+    "status": "planned",
+    "requires": [
+      "M74-A"
+    ]
+  },
+  {
+    "id": "M74-C",
+    "version": 74,
+    "title": "Nœuds, tensions et courants",
+    "scope": [
+      "electric",
+      "circuits"
+    ],
+    "task": "Tester deux résistances en série puis ajouter une bobine en dérivation, vérifier un nom unique près du nœud",
+    "status": "planned",
+    "requires": [
+      "M74-B"
+    ]
+  },
+  {
+    "id": "M75-A",
+    "version": 75,
+    "title": "ALI et électronique analogique",
+    "scope": [
+      "electric",
+      "circuitsolve",
+      "mountart"
+    ],
+    "task": "Définir entrées, sortie, alimentations et modes de fonctionnement",
+    "status": "planned",
+    "requires": [
+      "v74"
+    ]
+  },
+  {
+    "id": "M75-B",
+    "version": 75,
+    "title": "ALI et électronique analogique",
+    "scope": [
+      "electric",
+      "circuitsolve",
+      "mountart"
+    ],
+    "task": "Proposer représentations européennes, inverseur, suiveur, comparateur et Schmitt",
+    "status": "planned",
+    "requires": [
+      "M75-A"
+    ]
+  },
+  {
+    "id": "M75-C",
+    "version": 75,
+    "title": "ALI et électronique analogique",
+    "scope": [
+      "electric",
+      "circuitsolve",
+      "mountart"
+    ],
+    "task": "Contrôler signes après miroir et ne pas imposer l’égalité des entrées en saturation",
+    "status": "planned",
+    "requires": [
+      "M75-B"
+    ]
+  },
+  {
+    "id": "M76-A",
+    "version": 76,
+    "title": "Bibliothèque électrique de prépa",
+    "scope": [
+      "mountlibrary",
+      "circuits",
+      "templates"
+    ],
+    "task": "Classer continu, transitoire, filtres, oscillateurs et instrumentation",
+    "status": "planned",
+    "requires": [
+      "v75"
+    ]
+  },
+  {
+    "id": "M76-B",
+    "version": 76,
+    "title": "Bibliothèque électrique de prépa",
+    "scope": [
+      "mountlibrary",
+      "circuits",
+      "templates"
+    ],
+    "task": "Créer exemples RC, RL, RLC, pont, Sallen-Key et acquisition avec commentaires",
+    "status": "planned",
+    "requires": [
+      "M76-A"
+    ]
+  },
+  {
+    "id": "M76-C",
+    "version": 76,
+    "title": "Bibliothèque électrique de prépa",
+    "scope": [
+      "mountlibrary",
+      "circuits",
+      "templates"
+    ],
+    "task": "Vérifier sur chaque montage références, bornes, masse, valeurs éditables et absence de branche accidentellement ouverte",
+    "status": "planned",
+    "requires": [
+      "M76-B"
+    ]
+  },
+  {
+    "id": "M77-A",
+    "version": 77,
+    "title": "Résolution symbolique",
+    "scope": [
+      "circuits",
+      "circuitalgebra",
+      "circuitsolve"
+    ],
+    "task": "Établir inconnues, hypothèses et référence de potentiel",
+    "status": "planned",
+    "requires": [
+      "v76"
+    ]
+  },
+  {
+    "id": "M77-B",
+    "version": 77,
+    "title": "Résolution symbolique",
+    "scope": [
+      "circuits",
+      "circuitalgebra",
+      "circuitsolve"
+    ],
+    "task": "Expliquer équations et expressions littérales de tensions et intensités, signaler les singularités",
+    "status": "planned",
+    "requires": [
+      "M77-A"
+    ]
+  },
+  {
+    "id": "M77-C",
+    "version": 77,
+    "title": "Résolution symbolique",
+    "scope": [
+      "circuits",
+      "circuitalgebra",
+      "circuitsolve"
+    ],
+    "task": "Comparer le diviseur à deux résistances au calcul manuel et refuser un réseau flottant indéterminé",
+    "status": "planned",
+    "requires": [
+      "M77-B"
+    ]
+  },
+  {
+    "id": "M78-A",
+    "version": 78,
+    "title": "Analyse fréquentielle et temporelle",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra",
+      "workbenchview"
+    ],
+    "task": "Définir entrée, sortie, conditions initiales et domaine de validité",
+    "status": "planned",
+    "requires": [
+      "v77"
+    ]
+  },
+  {
+    "id": "M78-B",
+    "version": 78,
+    "title": "Analyse fréquentielle et temporelle",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra",
+      "workbenchview"
+    ],
+    "task": "Tracer gain, phase, asymptotes, réponse indicielle et curseurs",
+    "status": "planned",
+    "requires": [
+      "M78-A"
+    ]
+  },
+  {
+    "id": "M78-C",
+    "version": 78,
+    "title": "Analyse fréquentielle et temporelle",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra",
+      "workbenchview"
+    ],
+    "task": "Pour un RC passe-bas contrôler le gain à la coupure et la réponse à une constante de temps",
+    "status": "planned",
+    "requires": [
+      "M78-B"
+    ]
+  },
+  {
+    "id": "M79-A",
+    "version": 79,
+    "title": "Banc optique",
+    "scope": [
+      "optics",
+      "opticsview",
+      "opticcatalog"
+    ],
+    "task": "Uniformiser axe orienté, origine, échelle, conventions de signe et unités",
+    "status": "planned",
+    "requires": [
+      "v54"
+    ]
+  },
+  {
+    "id": "M79-B",
+    "version": 79,
+    "title": "Banc optique",
+    "scope": [
+      "optics",
+      "opticsview",
+      "opticcatalog"
+    ],
+    "task": "Aligner lentilles, écrans et miroirs, éditer focale ou vergence",
+    "status": "planned",
+    "requires": [
+      "M79-A"
+    ]
+  },
+  {
+    "id": "M79-C",
+    "version": 79,
+    "title": "Banc optique",
+    "scope": [
+      "optics",
+      "opticsview",
+      "opticcatalog"
+    ],
+    "task": "Déplacer une lentille et vérifier axe, foyers, réciprocité focale/vergence et cas afocal",
+    "status": "planned",
+    "requires": [
+      "M79-B"
+    ]
+  },
+  {
+    "id": "M80-A",
+    "version": 80,
+    "title": "Tracé des rayons",
+    "scope": [
+      "optics",
+      "opticsview"
+    ],
+    "task": "Définir ordre des intersections et limites d’ouverture",
+    "status": "planned",
+    "requires": [
+      "v79"
+    ]
+  },
+  {
+    "id": "M80-B",
+    "version": 80,
+    "title": "Tracé des rayons",
+    "scope": [
+      "optics",
+      "opticsview"
+    ],
+    "task": "Tracer réflexion, réfraction, prolongements virtuels et arrêts aux obstacles",
+    "status": "planned",
+    "requires": [
+      "M80-A"
+    ]
+  },
+  {
+    "id": "M80-C",
+    "version": 80,
+    "title": "Tracé des rayons",
+    "scope": [
+      "optics",
+      "opticsview"
+    ],
+    "task": "Comparer incidence normale, miroir incliné et réflexion totale, éviter les boucles entre miroirs",
+    "status": "planned",
+    "requires": [
+      "M80-B"
+    ]
+  },
+  {
+    "id": "M81-A",
+    "version": 81,
+    "title": "Formation des images et instruments",
+    "scope": [
+      "optics",
+      "mountlibrary"
+    ],
+    "task": "Définir conjugaison, grandissement et image à l’infini",
+    "status": "planned",
+    "requires": [
+      "v80"
+    ]
+  },
+  {
+    "id": "M81-B",
+    "version": 81,
+    "title": "Formation des images et instruments",
+    "scope": [
+      "optics",
+      "mountlibrary"
+    ],
+    "task": "Construire rayons principaux, images intermédiaires, loupe, microscope et lunette",
+    "status": "planned",
+    "requires": [
+      "M81-A"
+    ]
+  },
+  {
+    "id": "M81-C",
+    "version": 81,
+    "title": "Formation des images et instruments",
+    "scope": [
+      "optics",
+      "mountlibrary"
+    ],
+    "task": "Déplacer l’objet de part et d’autre du foyer, contrôler le changement réel/virtuel et le cas limite",
+    "status": "planned",
+    "requires": [
+      "M81-B"
+    ]
+  },
+  {
+    "id": "M82-A",
+    "version": 82,
+    "title": "Interférences",
+    "scope": [
+      "optics",
+      "opticsview",
+      "workbench"
+    ],
+    "task": "Définir chemins optiques, cohérence, phase et conventions d’écran",
+    "status": "planned",
+    "requires": [
+      "v81"
+    ]
+  },
+  {
+    "id": "M82-B",
+    "version": 82,
+    "title": "Interférences",
+    "scope": [
+      "optics",
+      "opticsview",
+      "workbench"
+    ],
+    "task": "Proposer Young et Michelson avec figures et annotations distinctes du montage",
+    "status": "planned",
+    "requires": [
+      "M82-A"
+    ]
+  },
+  {
+    "id": "M82-C",
+    "version": 82,
+    "title": "Interférences",
+    "scope": [
+      "optics",
+      "opticsview",
+      "workbench"
+    ],
+    "task": "Vérifier la variation d’interfrange en doublant la distance écran et la cohérence des unités",
+    "status": "planned",
+    "requires": [
+      "M82-B"
+    ]
+  },
+  {
+    "id": "M83-A",
+    "version": 83,
+    "title": "Diffraction",
+    "scope": [
+      "optics",
+      "opticsview"
+    ],
+    "task": "Isoler ouverture, longueur d’onde, distance, échantillonnage et domaine de Fraunhofer",
+    "status": "planned",
+    "requires": [
+      "v82"
+    ]
+  },
+  {
+    "id": "M83-B",
+    "version": 83,
+    "title": "Diffraction",
+    "scope": [
+      "optics",
+      "opticsview"
+    ],
+    "task": "Relier fente, trou et réseau à leur profil, normaliser le maximum et traiter le centre",
+    "status": "planned",
+    "requires": [
+      "M83-A"
+    ]
+  },
+  {
+    "id": "M83-C",
+    "version": 83,
+    "title": "Diffraction",
+    "scope": [
+      "optics",
+      "opticsview"
+    ],
+    "task": "Tester intensité finie à zéro, symétrie et déplacement du premier minimum lorsque la fente double",
+    "status": "planned",
+    "requires": [
+      "M83-B"
+    ]
+  },
+  {
+    "id": "M84-A",
+    "version": 84,
+    "title": "Polarisation",
+    "scope": [
+      "optics",
+      "opticsview",
+      "mountlibrary"
+    ],
+    "task": "Définir orientation des axes, état incident et déphasage",
+    "status": "planned",
+    "requires": [
+      "v83"
+    ]
+  },
+  {
+    "id": "M84-B",
+    "version": 84,
+    "title": "Polarisation",
+    "scope": [
+      "optics",
+      "opticsview",
+      "mountlibrary"
+    ],
+    "task": "Éditer polariseurs, analyseurs, lames retardatrices et ellipse de polarisation",
+    "status": "planned",
+    "requires": [
+      "M84-A"
+    ]
+  },
+  {
+    "id": "M84-C",
+    "version": 84,
+    "title": "Polarisation",
+    "scope": [
+      "optics",
+      "opticsview",
+      "mountlibrary"
+    ],
+    "task": "Contrôler axes parallèles, croisés et à 45° pour une entrée linéaire et des polariseurs idéaux",
+    "status": "planned",
+    "requires": [
+      "M84-B"
+    ]
+  },
+  {
+    "id": "M85-A",
+    "version": 85,
+    "title": "Objets mécaniques et supports",
+    "scope": [
+      "mechanics",
+      "mountview",
+      "mountselection"
+    ],
+    "task": "Définir origine locale, G distinct du centre, surface matérielle et contact",
+    "status": "planned",
+    "requires": [
+      "v54"
+    ]
+  },
+  {
+    "id": "M85-B",
+    "version": 85,
+    "title": "Objets mécaniques et supports",
+    "scope": [
+      "mechanics",
+      "mountview",
+      "mountselection"
+    ],
+    "task": "Aligner bloc, roue et chariot sur un plan réglable, montrer tangente et normale",
+    "status": "planned",
+    "requires": [
+      "M85-A"
+    ]
+  },
+  {
+    "id": "M85-C",
+    "version": 85,
+    "title": "Objets mécaniques et supports",
+    "scope": [
+      "mechanics",
+      "mountview",
+      "mountselection"
+    ],
+    "task": "Changer la pente avec le bloc attaché, conserver poids vertical et normale perpendiculaire",
+    "status": "planned",
+    "requires": [
+      "M85-B"
+    ]
+  },
+  {
+    "id": "M86-A",
+    "version": 86,
+    "title": "Ressorts, amortisseurs et poulies",
+    "scope": [
+      "mechanics",
+      "mounts",
+      "mountview"
+    ],
+    "task": "Définir extrémités, spires, piston, rayons et côté d’enroulement",
+    "status": "planned",
+    "requires": [
+      "v85"
+    ]
+  },
+  {
+    "id": "M86-B",
+    "version": 86,
+    "title": "Ressorts, amortisseurs et poulies",
+    "scope": [
+      "mechanics",
+      "mounts",
+      "mountview"
+    ],
+    "task": "Adapter la longueur graphique et relier les poulies par tangentes et arcs",
+    "status": "planned",
+    "requires": [
+      "M86-A"
+    ]
+  },
+  {
+    "id": "M86-C",
+    "version": 86,
+    "title": "Ressorts, amortisseurs et poulies",
+    "scope": [
+      "mechanics",
+      "mounts",
+      "mountview"
+    ],
+    "task": "Déplacer chaque masse d’Atwood puis la poulie, vérifier les tangences et gérer les cas impossibles",
+    "status": "planned",
+    "requires": [
+      "M86-B"
+    ]
+  },
+  {
+    "id": "M87-A",
+    "version": 87,
+    "title": "Pendules et systèmes oscillants",
+    "scope": [
+      "mechanics",
+      "mountlibrary"
+    ],
+    "task": "Paramétrer pivot, masse, longueur graphique et positions manuelles",
+    "status": "planned",
+    "requires": [
+      "v86"
+    ]
+  },
+  {
+    "id": "M87-B",
+    "version": 87,
+    "title": "Pendules et systèmes oscillants",
+    "scope": [
+      "mechanics",
+      "mountlibrary"
+    ],
+    "task": "Assembler pendules simple, double et élastique, ressorts couplés et amortisseur",
+    "status": "planned",
+    "requires": [
+      "M87-A"
+    ]
+  },
+  {
+    "id": "M87-C",
+    "version": 87,
+    "title": "Pendules et systèmes oscillants",
+    "scope": [
+      "mechanics",
+      "mountlibrary"
+    ],
+    "task": "Modifier θ à longueur verrouillée, vérifier l’arc et les attaches sans calcul temporel",
+    "status": "planned",
+    "requires": [
+      "M87-B"
+    ]
+  },
+  {
+    "id": "M88-A",
+    "version": 88,
+    "title": "Forces et bilans",
+    "scope": [
+      "mechanics",
+      "mounteditor"
+    ],
+    "task": "Distinguer vecteurs libres et liés au document, au solide ou au support",
+    "status": "planned",
+    "requires": [
+      "v87"
+    ]
+  },
+  {
+    "id": "M88-B",
+    "version": 88,
+    "title": "Forces et bilans",
+    "scope": [
+      "mechanics",
+      "mounteditor"
+    ],
+    "task": "Isoler un corps, projeter, construire un polygone et associer deux actions réciproques",
+    "status": "planned",
+    "requires": [
+      "M88-A"
+    ]
+  },
+  {
+    "id": "M88-C",
+    "version": 88,
+    "title": "Forces et bilans",
+    "scope": [
+      "mechanics",
+      "mounteditor"
+    ],
+    "task": "Vérifier la décomposition dans un repère incliné, aucune force ajoutée implicitement",
+    "status": "planned",
+    "requires": [
+      "M88-B"
+    ]
+  },
+  {
+    "id": "M89-A",
+    "version": 89,
+    "title": "Repères et trajectoires",
+    "scope": [
+      "mechanics",
+      "geometry",
+      "mountview"
+    ],
+    "task": "Paramétrer courbes et repères cartésien, polaire, cylindrique, sphérique et Frenet",
+    "status": "planned",
+    "requires": [
+      "v88"
+    ]
+  },
+  {
+    "id": "M89-B",
+    "version": 89,
+    "title": "Repères et trajectoires",
+    "scope": [
+      "mechanics",
+      "geometry",
+      "mountview"
+    ],
+    "task": "Contraindre un point mobile, tracer tangente et normale principale si définies",
+    "status": "planned",
+    "requires": [
+      "M89-A"
+    ]
+  },
+  {
+    "id": "M89-C",
+    "version": 89,
+    "title": "Repères et trajectoires",
+    "scope": [
+      "mechanics",
+      "geometry",
+      "mountview"
+    ],
+    "task": "Sur cercle vérifier orthogonalité et orientation vers le centre, traiter droite et point singulier",
+    "status": "planned",
+    "requires": [
+      "M89-B"
+    ]
+  },
+  {
+    "id": "M90-A",
+    "version": 90,
+    "title": "Mécanique du solide et mécanique céleste",
+    "scope": [
+      "mechanics",
+      "mountlibrary",
+      "mountview"
+    ],
+    "task": "Distinguer géométrie des liaisons, axes, torseurs manuels et éléments différentiels",
+    "status": "planned",
+    "requires": [
+      "v89"
+    ]
+  },
+  {
+    "id": "M90-B",
+    "version": 90,
+    "title": "Mécanique du solide et mécanique céleste",
+    "scope": [
+      "mechanics",
+      "mountlibrary",
+      "mountview"
+    ],
+    "task": "Construire engrenages, roulement, ellipse à foyers, secteur balayé et schémas de choc",
+    "status": "planned",
+    "requires": [
+      "M90-A"
+    ]
+  },
+  {
+    "id": "M90-C",
+    "version": 90,
+    "title": "Mécanique du solide et mécanique céleste",
+    "scope": [
+      "mechanics",
+      "mountlibrary",
+      "mountview"
+    ],
+    "task": "Contrôler le contact des roues et les foyers après redimensionnement, aucun calcul dynamique",
+    "status": "planned",
+    "requires": [
+      "M90-B"
+    ]
+  },
+  {
+    "id": "M91-A",
+    "version": 91,
+    "title": "Graphiques scientifiques",
+    "scope": [
+      "workbench",
+      "workbenchview",
+      "reporting"
+    ],
+    "task": "Définir séries, axes, dimensions, légendes et transformations",
+    "status": "planned",
+    "requires": [
+      "v54"
+    ]
+  },
+  {
+    "id": "M91-B",
+    "version": 91,
+    "title": "Graphiques scientifiques",
+    "scope": [
+      "workbench",
+      "workbenchview",
+      "reporting"
+    ],
+    "task": "Tracer courbes, points, barres d’erreur et échelles logarithmiques",
+    "status": "planned",
+    "requires": [
+      "M91-A"
+    ]
+  },
+  {
+    "id": "M91-C",
+    "version": 91,
+    "title": "Graphiques scientifiques",
+    "scope": [
+      "workbench",
+      "workbenchview",
+      "reporting"
+    ],
+    "task": "Superposer deux séries, conserver les unités en SVG et signaler les valeurs non positives en log",
+    "status": "planned",
+    "requires": [
+      "M91-B"
+    ]
+  },
+  {
+    "id": "M92-A",
+    "version": 92,
+    "title": "Données expérimentales",
+    "scope": [
+      "formats",
+      "workbench"
+    ],
+    "task": "Prévisualiser séparateurs, virgules décimales, colonnes et valeurs manquantes",
+    "status": "planned",
+    "requires": [
+      "v91"
+    ]
+  },
+  {
+    "id": "M92-B",
+    "version": 92,
+    "title": "Données expérimentales",
+    "scope": [
+      "formats",
+      "workbench"
+    ],
+    "task": "Importer CSV et TSV, garder les données originales et tracer les transformations",
+    "status": "planned",
+    "requires": [
+      "M92-A"
+    ]
+  },
+  {
+    "id": "M92-C",
+    "version": 92,
+    "title": "Données expérimentales",
+    "scope": [
+      "formats",
+      "workbench"
+    ],
+    "task": "Réexporter un jeu français avec cellule vide et vérifier les valeurs après réimport",
+    "status": "planned",
+    "requires": [
+      "M92-B"
+    ]
+  },
+  {
+    "id": "M93-A",
+    "version": 93,
+    "title": "Bibliothèques personnelles",
+    "scope": [
+      "project",
+      "mountselection",
+      "mountlibrary"
+    ],
+    "task": "Spécifier format versionné, catégories et collisions de noms",
+    "status": "planned",
+    "requires": [
+      "v92"
+    ]
+  },
+  {
+    "id": "M93-B",
+    "version": 93,
+    "title": "Bibliothèques personnelles",
+    "scope": [
+      "project",
+      "mountselection",
+      "mountlibrary"
+    ],
+    "task": "Enregistrer et réinsérer objets et systèmes avec provenance et connexions internes",
+    "status": "planned",
+    "requires": [
+      "M93-A"
+    ]
+  },
+  {
+    "id": "M93-C",
+    "version": 93,
+    "title": "Bibliothèques personnelles",
+    "scope": [
+      "project",
+      "mountselection",
+      "mountlibrary"
+    ],
+    "task": "Insérer deux fois un même montage dans un autre document et modifier indépendamment les clones",
+    "status": "planned",
+    "requires": [
+      "M93-B"
+    ]
+  },
+  {
+    "id": "M94-A",
+    "version": 94,
+    "title": "Cahier scientifique",
+    "scope": [
+      "project",
+      "reporting",
+      "app"
+    ],
+    "task": "Organiser pages, sections, figures et références croisées",
+    "status": "planned",
+    "requires": [
+      "v93"
+    ]
+  },
+  {
+    "id": "M94-B",
+    "version": 94,
+    "title": "Cahier scientifique",
+    "scope": [
+      "project",
+      "reporting",
+      "app"
+    ],
+    "task": "Mélanger schémas, tableaux, texte et résultats avec numérotation",
+    "status": "planned",
+    "requires": [
+      "M94-A"
+    ]
+  },
+  {
+    "id": "M94-C",
+    "version": 94,
+    "title": "Cahier scientifique",
+    "scope": [
+      "project",
+      "reporting",
+      "app"
+    ],
+    "task": "Réordonner les pages, contrôler renvois et recharger un ancien projet",
+    "status": "planned",
+    "requires": [
+      "M94-B"
+    ]
+  },
+  {
+    "id": "M95-A",
+    "version": 95,
+    "title": "Mode exercices et corrections",
+    "scope": [
+      "project",
+      "reporting"
+    ],
+    "task": "Distinguer énoncé, indices, réponse et correction",
+    "status": "planned",
+    "requires": [
+      "v94"
+    ]
+  },
+  {
+    "id": "M95-B",
+    "version": 95,
+    "title": "Mode exercices et corrections",
+    "scope": [
+      "project",
+      "reporting"
+    ],
+    "task": "Offrir affichage progressif et exports séparés professeur/élève",
+    "status": "planned",
+    "requires": [
+      "M95-A"
+    ]
+  },
+  {
+    "id": "M95-C",
+    "version": 95,
+    "title": "Mode exercices et corrections",
+    "scope": [
+      "project",
+      "reporting"
+    ],
+    "task": "Vérifier que le fichier élève ne contient pas la correction cachée dans ses métadonnées",
+    "status": "planned",
+    "requires": [
+      "M95-B"
+    ]
+  },
+  {
+    "id": "M96-A",
+    "version": 96,
+    "title": "Exportation professionnelle",
+    "scope": [
+      "formats",
+      "reporting",
+      "render"
+    ],
+    "task": "Définir cadre page, groupe, calque ou sélection et fond",
+    "status": "planned",
+    "requires": [
+      "v95"
+    ]
+  },
+  {
+    "id": "M96-B",
+    "version": 96,
+    "title": "Exportation professionnelle",
+    "scope": [
+      "formats",
+      "reporting",
+      "render"
+    ],
+    "task": "Normaliser épaisseurs, marges, monochrome, SVG, PNG et impression PDF",
+    "status": "planned",
+    "requires": [
+      "M96-A"
+    ]
+  },
+  {
+    "id": "M96-C",
+    "version": 96,
+    "title": "Exportation professionnelle",
+    "scope": [
+      "formats",
+      "reporting",
+      "render"
+    ],
+    "task": "Comparer une sélection et la page, aucun guide ni texte rogné, SVG vectoriel",
+    "status": "planned",
+    "requires": [
+      "M96-B"
+    ]
+  },
+  {
+    "id": "M97-A",
+    "version": 97,
+    "title": "Intégration LibreOffice",
+    "scope": [
+      "opendocument",
+      "formats"
+    ],
+    "task": "Associer primitives et styles au format ODF, décrire les replis",
+    "status": "planned",
+    "requires": [
+      "v96"
+    ]
+  },
+  {
+    "id": "M97-B",
+    "version": 97,
+    "title": "Intégration LibreOffice",
+    "scope": [
+      "opendocument",
+      "formats"
+    ],
+    "task": "Préserver objets modifiables dans Draw et insertion dans Writer, étudier séparément la faisabilité OLE",
+    "status": "planned",
+    "requires": [
+      "M97-A"
+    ]
+  },
+  {
+    "id": "M97-C",
+    "version": 97,
+    "title": "Intégration LibreOffice",
+    "scope": [
+      "opendocument",
+      "formats"
+    ],
+    "task": "Ouvrir ODG et ODT dans LibreOffice, déplacer une seule forme, sauvegarder et rouvrir les indices",
+    "status": "planned",
+    "requires": [
+      "M97-B"
+    ]
+  },
+  {
+    "id": "M98-A",
+    "version": 98,
+    "title": "Optimisation générale",
+    "scope": [
+      "app",
+      "render",
+      "mountview"
+    ],
+    "task": "Fixer jeux de référence petits, denses et multipages, mesurer latence et mémoire",
+    "status": "planned",
+    "requires": [
+      "v97"
+    ]
+  },
+  {
+    "id": "M98-B",
+    "version": 98,
+    "title": "Optimisation générale",
+    "scope": [
+      "app",
+      "render",
+      "mountview"
+    ],
+    "task": "Limiter recalculs et rafraîchissements inutiles, nettoyer écouteurs et caches",
+    "status": "planned",
+    "requires": [
+      "M98-A"
+    ]
+  },
+  {
+    "id": "M98-C",
+    "version": 98,
+    "title": "Optimisation générale",
+    "scope": [
+      "app",
+      "render",
+      "mountview"
+    ],
+    "task": "Comparer médiane et p95 sur la même machine, répéter ouverture/fermeture et vérifier le rendu",
+    "status": "planned",
+    "requires": [
+      "M98-B"
+    ]
+  },
+  {
+    "id": "M99-A",
+    "version": 99,
+    "title": "Audit scientifique et graphique",
+    "scope": [
+      "test",
+      "docs",
+      "data"
+    ],
+    "task": "Établir une matrice par atelier, hypothèse, référence, navigateur et licence",
+    "status": "planned",
+    "requires": [
+      "v98"
+    ]
+  },
+  {
+    "id": "M99-B",
+    "version": 99,
+    "title": "Audit scientifique et graphique",
+    "scope": [
+      "test",
+      "docs",
+      "data"
+    ],
+    "task": "Comparer aux cas témoins, classer les anomalies et ajouter une régression par correction",
+    "status": "planned",
+    "requires": [
+      "M99-A"
+    ]
+  },
+  {
+    "id": "M99-C",
+    "version": 99,
+    "title": "Audit scientifique et graphique",
+    "scope": [
+      "test",
+      "docs",
+      "data"
+    ],
+    "task": "Publier résultats et écarts résiduels, traiter toute perte de données ou erreur scientifique bloquante",
+    "status": "planned",
+    "requires": [
+      "M99-B"
+    ]
+  },
+  {
+    "id": "M100-A",
+    "version": 100,
+    "title": "Première grande version stabilisée",
+    "scope": [
+      "dist",
+      "scripts",
+      "test",
+      "docs"
+    ],
+    "task": "Geler les ajouts et rejouer les parcours complets depuis un clone propre",
+    "status": "planned",
+    "requires": [
+      "v99"
+    ]
+  },
+  {
+    "id": "M100-B",
+    "version": 100,
+    "title": "Première grande version stabilisée",
+    "scope": [
+      "dist",
+      "scripts",
+      "test",
+      "docs"
+    ],
+    "task": "Vérifier compatibilité, documentation, archives, empreintes et procédure de retour arrière",
+    "status": "planned",
+    "requires": [
+      "M100-A"
+    ]
+  },
+  {
+    "id": "M100-C",
+    "version": 100,
+    "title": "Première grande version stabilisée",
+    "scope": [
+      "dist",
+      "scripts",
+      "test",
+      "docs"
+    ],
+    "task": "Deux relectures indépendantes, zéro bloquant ouvert, autonome reproductible et dossier de validation publié",
+    "status": "planned",
+    "requires": [
+      "M100-B"
+    ]
+  }
+]

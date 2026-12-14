@@ -4,6 +4,34 @@ export function mountItems(data) {
   return [...data.nodes,...data.links,...(data.guides??[])];
 }
 
+export function connectedSelection(data,ids) {
+  const layer=mountLayerState(data);
+  const usable=item=>!layer(item).locked&&!layer(item).hidden;
+  const nodes=new Set(data.nodes.filter(usable).map(n=>n.id));
+  const adjacency=new Map([...nodes].map(id=>[id,[]]));
+  const found=new Set(),pending=[];
+  for(const id of ids) if(nodes.has(id)) pending.push(id);
+  for(const link of data.links) {
+    const members=[link.a.id,link.b.id];
+    if(link.mechanical?.pulley) members.push(link.mechanical.pulley);
+    if(!usable(link)||!members.every(id=>nodes.has(id))) continue;
+    for(const id of members) adjacency.get(id).push({link,members});
+    if(ids.has(link.id)) pending.push(...members);
+  }
+  while(pending.length) {
+    const id=pending.pop();
+    if(found.has(id)) continue;
+    found.add(id);
+    for(const {link,members} of adjacency.get(id)) {
+      found.add(link.id);
+      pending.push(...members);
+    }
+  }
+  for(const guide of data.guides??[]) if(usable(guide)&&guide.refs.every(id=>found.has(id))) found.add(guide.id);
+  return mountItems(data).filter(item=>found.has(item.id)&&!item.rigid&&
+    !['mechanicalEnd','opticalRayPoint','opticalAxisPoint'].includes(item.key)).map(item=>item.id);
+}
+
 export function selectionInArea(data,polygon) {
   if(polygon.length<3) return [];
   const layer=mountLayerState(data),usable=item=>!layer(item).locked&&!layer(item).hidden;
@@ -16,7 +44,7 @@ export function selectionInArea(data,polygon) {
     }
     return found;
   }
-  const nodes=data.nodes.filter(n=>n.key!=='mechanicalEnd'&&usable(n)&&inside([n.x,n.y]));
+  const nodes=data.nodes.filter(n=>!['mechanicalEnd','opticalRayPoint','opticalAxisPoint'].includes(n.key)&&usable(n)&&inside([n.x,n.y]));
   const links=data.links.filter(l=>!l.rigid&&usable(l)&&
     (l.mechanical?mountMechanicalPaths(l,known).flat():mountLinkPath(l,data,known)).every(inside));
   const guides=mountGuides(data,known).filter(({guide,marker,paths,circles,labels})=>usable(guide)&&
@@ -28,7 +56,7 @@ export function selectionInArea(data,polygon) {
 export function selectedNodeIds(data,ids) {
   const known=new Map(data.nodes.map(node=>[node.id,node])),nodes=new Set([...ids].filter(id=>known.has(id)));
   for(const link of data.links.filter(link=>ids.has(link.id))) {
-    for(const ref of [link.a,link.b]) if(known.get(ref.id).key==='mechanicalEnd') nodes.add(ref.id);
+    for(const ref of [link.a,link.b]) if(['mechanicalEnd','opticalRayPoint','opticalAxisPoint'].includes(known.get(ref.id).key)) nodes.add(ref.id);
   }
   return [...nodes];
 }
@@ -141,6 +169,6 @@ export function pasteMountSelection(data,sample,newId,offset) {
     const {layer,...copy}=g;
     return {...copy,...keepLayer(layer),id:byId(g),refs:g.refs.map(id=>ids.get(id))};
   });
-  return {data:{...data,nodes:[...data.nodes,...nodes],links:[...data.links,...links],guides:[...(data.guides??[]),...guides]},
-    ids:[...nodes.filter(n=>n.key!=='mechanicalEnd'),...links,...guides].map(item=>item.id)};
+  return {data:{...data,nodes:[...data.nodes,...nodes],links:[...data.links,...links],...(guides.length?{guides:[...(data.guides??[]),...guides]}:{})},
+    ids:[...nodes.filter(n=>!['mechanicalEnd','opticalRayPoint','opticalAxisPoint'].includes(n.key)),...links.filter(l=>!l.rigid),...guides].map(item=>item.id)};
 }

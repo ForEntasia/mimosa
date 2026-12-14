@@ -9,6 +9,17 @@ const referencePrefixes={
   dc:'E',ac:'E',cellSupply:'E',battery:'E',current:'I',open:'K',closed:'K',switcher:'K',
   npn:'Q',pnp:'Q',mos:'Q',transformer:'T',netLabel:'N'
 };
+export function renewCircuitReferences(nodes,added) {
+  const existing=[...nodes];
+  for(const node of added) {
+    const prefix=referencePrefixes[node.key];
+    if(prefix&&node.key!=='netLabel'&&new RegExp('^'+prefix+'[0-9₀-₉]+$').test(node.label)) {
+      node.label=nextCircuitReference(node.key,existing);
+    }
+    existing.push(node);
+  }
+}
+
 export function nextCircuitReference(key,nodes) {
   const prefix=referencePrefixes[key];
   if(!prefix) return mountSymbols.get(key).label;

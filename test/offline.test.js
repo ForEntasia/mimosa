@@ -1094,10 +1094,10 @@ test('a drawn rectangle rotates by typed angle and by dragging its circular hand
     ui.ids.get('drawMode').click();ui.paint();
     const shape=ui.findAtom('rect');
     ui.pointer('pointerdown',shape,420,310);ui.pointer('pointerup',shape,420,310);
-    ui.menu('Objets','Rotation…');ui.submit({angle:'32'});
+    ui.menu('Objets','Rotation…');ui.submit({angle:'30'});
     const saved=()=>ui.save().items[0];
-    assert.equal(saved().rotation,32);
-    assert.ok(ui.findAtom('rect').getAttribute('transform').startsWith('rotate(32'));
+    assert.equal(saved().rotation,30);
+    assert.ok(ui.findAtom('rect').getAttribute('transform').startsWith('rotate(30'));
     const grip=ui.ids.get('overlay').querySelector('[data-rotation-handle]'),stage=ui.ids.get('stage');
     const [tx,ty,k]=ui.ids.get('view').getAttribute('transform').match(/-?[0-9.]+/g).map(Number);
     const [x,y]=['cx','cy'].map(key=>Number(grip.getAttribute(key)));
@@ -1105,7 +1105,7 @@ test('a drawn rectangle rotates by typed angle and by dragging its circular hand
     ui.pointer('pointerdown',grip,tx+x*k,ty+y*k);
     ui.pointer('pointermove',stage,tx+(65+radius)*k,ty+30*k);
     ui.pointer('pointerup',stage,tx+(65+radius)*k,ty+30*k);
-    assert.ok(Math.abs(saved().rotation-122)<1e-9);
+    assert.ok(Math.abs(saved().rotation-120)<1e-9);
     assert.equal(saved().x2-saved().x,130);
     assert.equal(saved().y2-saved().y,60);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
@@ -1565,4 +1565,199 @@ test('mechanical layers can be created, assigned, renamed, locked and hidden wit
     assert.equal(id('mountGridOverlay').style.display,'');
     assert.ok(scene.querySelector('[data-mount-node]'));
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('dragging mount ports previews and commits typed links and branches from an existing wire',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-port-gestures-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name);
+    const canvas=id('mountStage'),scene=id('mountScene');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    const p=(type,target,x,y)=>canvas['onpointer'+type]({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
+    const place=(key,x,y)=>{
+      id('mountSymbols').querySelectorAll('[data-mount-choice]').find(b=>b.getAttribute('data-mount-choice')===key).click();
+      p('down',canvas,x,y);
+    };
+    const model=domain=>{
+      const drawing=ui.save().items.find(i=>i.mount&&(i.mount.domain??'physics')===domain);
+      assert.ok(drawing,'Montage '+domain+' introuvable : '+id('statusText').textContent);
+      return drawing.mount;
+    };
+    const port=(node,index)=>scene.querySelectorAll('[data-mount-port]').find(e=>
+      e.getAttribute('data-mount-node')===node.id&&e.getAttribute('data-mount-port')===String(index));
+    const coords=element=>['cx','cy'].map(key=>Number(element.getAttribute(key)));
+    const from=(node,index)=>{const end=port(node,index);p('down',end,...coords(end));};
+
+    id('mountMode').click();
+    const resistor=id('mountSymbols').querySelectorAll('[data-mount-choice]').find(b=>b.getAttribute('data-mount-choice')==='resistor');
+    const dataTransfer={types:['application/x-orbital-symbol'],setData(_type,data){this.data=data;},getData(){return this.data;}};
+    const paletteDrop={dataTransfer,clientX:180,clientY:220,altKey:true,preventDefault(){}};
+    resistor.ondragstart(paletteDrop);canvas.ondragover(paletteDrop);
+    assert.ok(scene.querySelector('[data-mount-ghost]'));
+    canvas.ondrop(paletteDrop);resistor.ondragend();
+    assert.equal(scene.querySelector('[data-mount-ghost]'),null);
+    place('resistor',420,220);place('resistor',300,420);
+    const [a,b,c]=model('physics').nodes;
+    const destination=coords(port(b,0));
+    from(a,1);
+    p('move',canvas,destination[0]+5,destination[1]+4);
+    assert.ok(scene.querySelector('[data-mount-link-target]')?.getAttribute('data-mount-link-target')==='ready');
+    assert.equal(model('physics').links.length,0);
+    p('up',canvas,destination[0]+5,destination[1]+4);
+    const first=model('physics').links[0];
+    assert.deepEqual([first.a.id,first.b.id],[a.id,b.id]);
+
+    from(c,0);
+    const wire=scene.querySelector('[data-mount-link]');
+    p('move',wire,300,220);
+    assert.ok(scene.querySelector('[data-mount-link-target]')?.getAttribute('data-mount-link-target')==='ready');
+    p('up',wire,300,220);
+    const circuit=model('physics');
+    const junction=circuit.nodes.find(n=>n.key==='junction');
+    assert.ok(junction);
+    assert.equal(circuit.links.filter(l=>l.a.id===junction.id||l.b.id===junction.id).length,3);
+
+    from(c,1);p('move',canvas,540,470);p('up',canvas,540,470);
+    assert.equal(model('physics').links.length,3);
+    from(c,1);p('move',canvas,...coords(port(a,0)));
+    canvas.onpointercancel();
+    assert.equal(scene.querySelector('[data-mount-link-target]'),null);
+    assert.equal(model('physics').links.length,3);
+
+    id('chemMountMode').click();
+    place('chemTwoNeck',220,260);place('chemJointNeck',510,170);
+    const [ball,adapter]=model('chemistry').nodes;
+    from(adapter,1);
+    const blocked=coords(port(ball,2));
+    p('move',canvas,...blocked);
+    assert.ok(scene.querySelector('[data-mount-link-target]')?.getAttribute('data-mount-link-target')==='blocked');
+    p('up',canvas,...blocked);
+    assert.equal(model('chemistry').links.length,0);
+    from(ball,1);
+    const matching=coords(port(adapter,1));
+    p('move',canvas,...matching);
+    assert.ok(scene.querySelector('[data-mount-fit-preview]'));
+    assert.equal(model('chemistry').nodes.find(n=>n.id===adapter.id).x,adapter.x);
+    p('up',canvas,...matching);
+    const lab=model('chemistry');
+    assert.equal(lab.links[0].rigid,true);
+    assert.notEqual(lab.nodes.find(n=>n.id===adapter.id).x,adapter.x);
+    assert.deepEqual(coords(port(ball,1)),coords(port(adapter,1)));
+
+    id('mountMode').click();id('mountOptics').click();
+    place('laser',210,250);place('converge',470,250);
+    const optics=()=>ui.save().items.find(i=>i.mount?.subject==='optics').mount;
+    const [laser,lens]=optics().nodes;
+    id('mountConnect').click();
+    from(laser,0);
+    p('move',canvas,...coords(port(lens,0)));p('up',canvas,...coords(port(lens,0)));
+    assert.deepEqual([optics().links[0].a.id,optics().links[0].b.id],[laser.id,lens.id]);
+
+    id('mountMechanics').click();
+    place('block',190,250);place('block',440,250);
+    const mechanics=()=>ui.save().items.find(i=>i.mount?.subject==='mechanics').mount;
+    const [left,right]=mechanics().nodes;
+    const quick=id('mountQuickLink');quick.value='spring';quick.onchange();
+    from(left,10);
+    p('move',canvas,...coords(port(right,9)));p('up',canvas,...coords(port(right,9)));
+    assert.equal(mechanics().links[0].mechanical.style,'spring');
+    assert.deepEqual([mechanics().links[0].a.id,mechanics().links[0].b.id],[left.id,right.id]);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('mechanism arrow handles reattach, detach with Alt and undo independently',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-arrow-attachments-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const atoms=[['oxygen','O',0,0],['nitrogen','N',90,0],['chlorine','Cl',90,75]].map(([id,el,x,y])=>({id,el,x,y,charge:0}));
+    const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'Ancres',atoms,bonds:[],items:[
+      {id:'arrow',type:'arrow',style:'curved',x:0,y:0,x2:90,y2:0,curve:.55,startRef:{kind:'atom',id:'oxygen'},endRef:{kind:'atom',id:'nitrogen'}}
+    ]});
+    ui.ids.get('drawMode').click();ui.key('v');
+    const [tx,ty,k]=ui.ids.get('view').getAttribute('transform').match(/-?[0-9.]+/g).map(Number);
+    const screen=(x,y)=>[tx+x*k,ty+y*k];
+    const handle=()=>ui.ids.get('overlay').querySelectorAll('[data-arrow-end]').find(el=>el.getAttribute('data-arrow-end')==='end');
+    const pointer=(type,target,x,y,alt=false)=>ui.pointer('pointer'+type,target,...screen(x,y),false,alt);
+    pointer('down',ui.findAtom('arrow'),40,-14);
+    pointer('up',ui.findAtom('arrow'),40,-14);
+    assert.ok(handle());
+    pointer('down',handle(),90,0);
+    pointer('move',ui.findAtom('chlorine'),90,75);
+    assert.ok(ui.ids.get('overlay').querySelector('[data-anchor-preview]'));
+    ui.key('Escape');
+    pointer('up',ui.findAtom('chlorine'),90,75);
+    assert.equal(ui.save().items[0].endRef.id,'nitrogen');
+    pointer('down',handle(),90,0);
+    pointer('move',ui.findAtom('chlorine'),90,75);
+    pointer('up',ui.findAtom('chlorine'),90,75);
+    assert.equal(ui.save().items[0].endRef.id,'chlorine');
+    pointer('down',handle(),90,75);
+    pointer('move',ui.findAtom('nitrogen'),90,0,true);
+    pointer('up',ui.findAtom('nitrogen'),90,0,true);
+    assert.equal(ui.save().items[0].endRef,undefined);
+    assert.equal(ui.save().items[0].startRef.id,'oxygen');
+    ui.ids.get('undo').click();
+    assert.equal(ui.save().items[0].endRef.id,'chlorine');
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('mount editing reconnects one endpoint, selects only the connected network and duplicates its wiring',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-wiring-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name);
+    const canvas=id('mountStage'),scene=id('mountScene');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();
+    const model=()=>ui.save().items.find(i=>i.mount?.subject==='electric').mount;
+    const pointer=(type,target,x,y,options={})=>canvas['onpointer'+type]({target,clientX:x,clientY:y,button:0,pointerId:1,...options});
+    const key=(key,ctrlKey=false)=>canvas.onkeydown({key,ctrlKey,preventDefault(){},stopPropagation(){}});
+    const place=(x,y)=>{
+      id('mountSymbols').querySelectorAll('[data-mount-choice]').find(b=>b.getAttribute('data-mount-choice')==='resistor').click();
+      pointer('down',canvas,x,y,{altKey:true});
+    };
+    place(120,200);place(360,200);place(600,300);
+    const [a,b,c]=model().nodes;
+    const body=node=>scene.querySelectorAll('[data-mount-node]').find(el=>el.tag==='g'&&el.getAttribute('data-mount-node')===node.id);
+    pointer('down',body(c),600,300);
+    pointer('move',canvas,600,203);
+    assert.ok(scene.querySelector('[data-snap-axis]'));
+    key('Escape');
+    assert.equal(model().nodes[2].y,300);
+    const port=(node,index)=>scene.querySelectorAll('[data-mount-port]').find(el=>
+      el.getAttribute('data-mount-node')===node.id&&el.getAttribute('data-mount-port')===String(index));
+    pointer('down',port(a,1),156,200);pointer('up',canvas,324,200);
+    const original=model().links[0];
+    const wire=scene.querySelector('[data-mount-link]');
+    pointer('down',wire,250,200);pointer('up',canvas,250,200);
+    const end=()=>scene.querySelectorAll('[data-rewire]').find(el=>el.getAttribute('data-rewire')==='b');
+    assert.ok(end());
+    pointer('down',end(),324,200);pointer('move',canvas,520,490);pointer('up',canvas,520,490);
+    assert.deepEqual(model().links[0],original);
+    pointer('down',end(),324,200);pointer('move',canvas,564,300);pointer('up',canvas,564,300);
+    assert.deepEqual(model().links[0],{...original,b:{id:c.id,port:0}});
+    id('mountConnected').click();
+    assert.equal(scene.querySelectorAll('[data-mount-frame]').length,2);
+    key('c',true);key('v',true);
+    const next=model();
+    assert.equal(next.nodes.length,5);
+    assert.equal(new Set(next.nodes.map(n=>n.label)).size,5);
+    assert.deepEqual([next.links[1].a.id,next.links[1].b.id],next.nodes.slice(-2).map(n=>n.id));
+    assert.ok(!next.links.some(l=>l.a.id===b.id||l.b.id===b.id));
+    const before=canvas.getAttribute('viewBox');
+    key('f');assert.notEqual(canvas.getAttribute('viewBox'),before);
+    id('chemMountMode').click();
+    assert.equal(id('mountPasteSelection').disabled,true);
+    const search=id('mountTemplateSearch');search.value='Ballon bicol et deux embouts';search.oninput();
+    id('mountUseTemplate').click();
+    const lab=()=>ui.save().items.find(i=>i.mount?.domain==='chemistry').mount;
+    const flask=lab().nodes.find(n=>n.key==='chemTwoNeck');
+    canvas.ondblclick({target:body(flask),shiftKey:true});
+    key('d',true);
+    assert.equal(lab().links.filter(l=>l.rigid).length,4);
+  } finally {fs.rmSync(directory,{recursive:true,force:true});}
 });

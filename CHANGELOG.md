@@ -2,6 +2,28 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v43
+
+- Dans chaque atelier de montage, **Système relié** ou **Maj + double-clic** étend la sélection aux pièces reliées par les raccords du dessin. Les pièces masquées et verrouillées restent exclues. **F** cadre le groupe.
+- **Édition** donne accès à la copie, au collage, à la duplication et aux outils d’alignement et de répartition. Le presse-papiers interne conserve les liaisons et fonctionne entre les pages du même atelier. Les composants électriques copiés reçoivent des références distinctes pour les noms de type R1, C1 ou L1. Les noms de réseaux sont conservés.
+- Les poignées carrées des liaisons souples permettent de changer de borne en conservant les réglages. Un lâcher dans le vide annule le raccordement. Les raccords rigides conservent la commande Détacher.
+- Des traits temporaires indiquent l’alignement sur un centre voisin. Alt suspend l’accrochage. Appuyer sur Maj pendant le déplacement contraint le mouvement à un axe.
+- En chimie moléculaire, un cercle marque la cible d’une liaison ou d’une flèche. Échap annule le geste en cours. Les menus de dessin et de structure permettent de cadrer uniquement la sélection.
+
+## mimosa v42
+
+- Montages de physique et de chimie : création de liaisons par glissement depuis une borne, avec cible mise en évidence pendant le geste. Une dépose incompatible annule le geste. Le glisser-déposer depuis la bibliothèque affiche aussi le fantôme et le point d’accrochage.
+- Électrocinétique : le glissement vers un fil existant peut créer une jonction.
+- Verrerie : aperçu de la position et de l’orientation de la pièce mobile avant emboîtement. L’accrochage obtenu en déplaçant une pièce est signalé.
+- Mécanismes moléculaires : deux poignées réaffectent les ancres d’une flèche courbe ou détachent ses extrémités. La poignée centrale conserve son rôle.
+- Fichier autonome : restauration de l’export de la recherche asynchrone de structures.
+
+## mimosa v41
+
+- Zoom à la molette ou au pavé tactile, centré sur le pointeur, dans les espaces de dessin.
+- Sélection de tous les objets de la page avec Ctrl+A ou Cmd+A. Sélection par rectangle et lasso dans les montages de toutes les disciplines et sur la planche chimique.
+- Rotation par pas de 30° avec la poignée, le raccourci et la saisie d’angle.
+
 ## mimosa v40
 
 - Bibliothèque vectorielle scientifique commune aux ateliers, avec recherche français–anglais, crédits par illustration et fonctionnement hors ligne. Les nouveaux dessins calibrés utilisent les ancres existantes. Les autres illustrations renouvelées servent de miniatures.

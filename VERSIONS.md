@@ -42,3 +42,8 @@
 | [mimosa v38](https://github.com/ForEntasia/mimosa/tree/v38) | 19.16 |
 | [mimosa v39](https://github.com/ForEntasia/mimosa/tree/v39) | 19.17 |
 | [mimosa v40](https://github.com/ForEntasia/mimosa/tree/v40) | — |
+| [mimosa v41](mimosa-v41.html) | — |
+| [mimosa v42](mimosa-v42.html) | — |
+| [mimosa v43](mimosa-v43.html) | — |
+
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires correspondent à la v43.

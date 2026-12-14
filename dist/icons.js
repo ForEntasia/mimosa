@@ -34,6 +34,8 @@ const paths={
   erase:'<path d="m4 15 10-10a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-8 8H9zM8 11l9 6m-4 3h8"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.4 1.9c-1.1.9-1.9 1.1-1.9 2.6m0 3h.01"/>',
   minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>',
+  selectRectangle:'<rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2"/>',
+  selectLasso:'<path d="M7 17c-4-1-5-5-3-8 3-5 12-6 15-2 2 3 1 7-3 9-3 1-7 0-7-2 0-1 2-1 2 1 0 2-2 5-4 5"/>',
   scan:'<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5m-13-3h10"/>',
   layers:'<path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>',

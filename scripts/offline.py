@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 dist = Path(__file__).resolve().parents[1] / "dist"
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("mimosa.html")
-names = ["scientificcatalog", "opticcatalog", "opticassets", "optics", "opticsview", "periodic", "isotopes", "chromatography", "mechanics", "mounts", "mountselection", "electric", "circuitalgebra", "circuitsolve", "circuits", "mountlibrary", "mountart", "model", "oxidation", "polarity", "geometry", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "inspection", "editorplus", "huckel", "stereoisomers", "anchors", "editing", "formats", "reference", "referenceview", "fragments", "extras", "spatial", "project", "catalog", "discovery", "workbench", "conformations", "carbohydrates", "nomenclature", "spectral", "jcamp", "prediction", "lab", "mountview", "render", "reporting", "opendocument", "tikz", "templates", "icons", "stereoview", "workbenchview", "mounteditor", "app"]
+names = ["canvascontrols", "scientificcatalog", "opticcatalog", "opticassets", "optics", "opticsview", "periodic", "isotopes", "chromatography", "mechanics", "mounts", "mountselection", "electric", "circuitalgebra", "circuitsolve", "circuits", "mountlibrary", "mountart", "model", "oxidation", "polarity", "geometry", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "inspection", "editorplus", "huckel", "stereoisomers", "anchors", "editing", "formats", "reference", "referenceview", "fragments", "extras", "spatial", "project", "catalog", "discovery", "workbench", "conformations", "carbohydrates", "nomenclature", "spectral", "jcamp", "prediction", "lab", "mountview", "render", "reporting", "opendocument", "tikz", "templates", "icons", "stereoview", "workbenchview", "mounteditor", "app"]
 modules = ["const modules = Object.create(null);"]
 for name in names:
     source = (dist / f"{name}.js").read_text()
@@ -16,7 +16,7 @@ for name in names:
         source,
         flags=re.M,
     )
-    exports = re.findall(r"^export\s+(?:const|function|class)\s+(\w+)", source, re.M)
+    exports = re.findall(r"^export\s+(?:const|(?:async )?function|class)\s+(\w+)", source, re.M)
     source = re.sub(r"^export\s+", "", source, flags=re.M)
     if re.search(r"^(?:import|export)\s", source, re.M):
         raise ValueError(f"Unsupported module declaration in {name}")

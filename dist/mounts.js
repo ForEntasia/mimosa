@@ -583,7 +583,45 @@ export function chooseMountConnection(data,from,to,{flexibleSupport=false}={}) {
 export function detachMountNode(data,id) {
   return {...data,links:data.links.filter(l=>!l.rigid||l.a.id!==id&&l.b.id!==id)};
 }
+export function mountConnectionTarget(data,from,point,radius,{flexibleSupport=false,wireId=null}={}) {
+  const origin=data.nodes.find(node=>node.id===from.id);
+  if(!origin) return null;
+  const start=mountPort(origin,from.port),layer=mountLayerState(data);
+  const rigid=rigidKind(start.kind)&&!(start.kind==='support'&&flexibleSupport);
+  const group=rigid?rigidMembers(data,start.id):null,occupied=rigid&&portIsOccupied(data,start);
+  const same=(a,b)=>a.id===b.id&&a.port===b.port;
+  let candidate=null,blocked=null;
+  for(const node of data.nodes) {
+    if(layer(node).hidden||layer(node).locked) continue;
+    for(const [index] of mountSymbols.get(node.key).ports.entries()) {
+      if(origin===node) continue;
+      if(flexibleSupport&&node.key==='block'&&index<2) continue;
+      if(index>=5&&mountSymbols.get(node.key).family===3&&node.optics?.focal==null) continue;
+      const end=mountPort(node,index),distance=Math.hypot(end.x-point.x,end.y-point.y);
+      if(distance>radius) continue;
+      const duplicate=data.links.some(link=>same(link.a,start)&&same(link.b,end)||same(link.b,start)&&same(link.a,end));
+      const joined=group?.has(end.id);
+      const possible=start.kind===end.kind&&!duplicate&&(!rigid||!occupied&&!portIsOccupied(data,end))&&
+        (!joined||facing(start,end)&&Math.hypot(start.x-end.x,start.y-end.y)<1e-6);
+      if(possible) {
+        if(!candidate||distance<candidate.distance) candidate={end,distance};
+      } else if(!blocked||distance<blocked.distance) blocked={end,distance,blocked:true};
+    }
+  }
+  if(candidate) return candidate;
+  if(wireId&&start.kind==='electric') {
+    const link=data.links.find(item=>item.id===wireId);
+    const node=link&&data.nodes.find(item=>item.id===link.a.id);
+    if(node&&!link.rigid&&!layer(link).hidden&&!layer(link).locked&&mountPort(node,link.a.port).kind==='electric') {
+      const end=nearestWirePoint(link,data,point);
+      if(end&&end.distance<=radius&&Math.hypot(start.x-end.x,start.y-end.y)>1e-6) return {end,wireId};
+    }
+  }
+  return blocked;
+}
+
 export function snapMount(data,node,magnet=true) {
+  if(!magnet) return {node,a:null,b:null};
   const draft={...node,x:gridCoordinate(node.x),y:gridCoordinate(node.y)},members=rigidMembers(data,node.id);
   let best=null,smallest=18;
   if(magnet) for(const [index] of mountSymbols.get(node.key).ports.entries()) {

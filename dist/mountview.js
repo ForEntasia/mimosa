@@ -432,8 +432,8 @@ export function paintMount(data,map={}) {
     }
     const mapped=path.map(([x,y])=>p(x,y)),points=mapped.map(q=>q.join(',')).join(' ');
     const rounded=['tube','coolant','liquid','vacuum','gas','vapor'].includes(start.kind);
-    const style={...(rounded?{d:hoseCurve(mapped,6*st)}:{points}),fill:'none',stroke:selected===link.id?'#076dd0':clr,
-      'stroke-width':(selected===link.id?3.35:rounded?2.45:1.65)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
+    const style={...(rounded?{d:hoseCurve(mapped,6*st)}:{points}),fill:'none',stroke:selectedId(link.id)?'#076dd0':clr,
+      'stroke-width':(selectedId(link.id)?3.35:rounded?2.45:1.65)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
     if(['thermal','signal','gas','vacuum','vapor','sound','field','opticalAxis'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
     if(link.simulated) style.opacity=.3;
     if(link.opticStyle==='virtual'||link.opticStyle==='construction') style['stroke-dasharray']=`${5*st} ${4*st}`;
@@ -518,7 +518,14 @@ export function paintMount(data,map={}) {
       const hit=vector('rect',{x:x-extentX*st,y:y-extentY*st,width:2*extentX*st,height:2*extentY*st,
         fill:'transparent',stroke:'none','pointer-events':'all',style:'cursor:move'});
       if(n.key!=='opticStudy') g.prepend(hit);
-      else if(n.id===selected) g.querySelector('rect')?.setAttribute('stroke','#076dd0');
+      else if(selectedId(n.id)) g.querySelector('rect')?.setAttribute('stroke','#076dd0');
+      if(multi?.has(n.id)) {
+        const pad=4*(map.controlScale??1);
+        controls.append(vector('rect',{x:x-extentX*st-pad,y:y-extentY*st-pad,
+          width:2*(extentX*st+pad),height:2*(extentY*st+pad),rx:2,fill:'none',
+          stroke:'#076dd0','stroke-width':map.controlScale??1,'stroke-dasharray':'4 3',
+          'pointer-events':'none','data-mount-frame':n.id}));
+      }
       for(const [i] of mountSymbols.get(n.key).ports.entries()) {
         if(mechanic&&mountSymbols.get(n.key).family===2&&!map.mechanicalPorts) continue;
         if(n.key==='block'&&i>=2&&!map.mechanicalPorts) continue;
@@ -573,7 +580,7 @@ export function paintMount(data,map={}) {
     controls.append(vector('line',{x1,y1,x2,y2,stroke:'#076dd0','stroke-width':size,'pointer-events':'none'}));
     const grip=vector('circle',{cx:x2,cy:y2,r:6*size,fill:'#fff',stroke:'#076dd0','stroke-width':1.5*size,
       'data-mount-rotate':node.id,style:'cursor:grab'});
-    grip.append(vector('title',{},'Glisser pour faire pivoter · Maj par pas de 15°'));
+    grip.append(vector('title',{},'Glisser pour faire pivoter · pas de 30°'));
     controls.append(grip);
   }
   root.append(forces);
