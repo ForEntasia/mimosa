@@ -1,3 +1,4 @@
+import {validateLanePlate} from './chromatography.js';
 import {periodicElements} from './periodic.js';
 
 export const elements = {
@@ -31,6 +32,14 @@ export const pathStyles=['arc','curve','polyline','polygon','pencil'];
 export const shapeNames={line:'Ligne',arc:'Arc',curve:'Courbe libre',polyline:'Polyligne',arrowLine:'Flèche',rectangle:'Rectangle',rounded:'Rectangle arrondi',ellipse:'Ellipse',polygon:'Polygone',pencil:'Crayon',textbox:'Bloc de texte',table:'Tableau',bracket:'Crochets',callout:'Bulle',image:'Image'};
 export const graphicsFonts=['Arial','Georgia','monospace'];
 export function mapItemGeometry(item,apply) {
+  if(item.style==='laneplate'&&item.type==='shape') {
+    // Preserve the vertical migration axis when a larger selection is rotated.
+    const [cx,cy]=apply((item.x+item.x2)/2,(item.y+item.y2)/2);
+    const [x0,y0]=apply(item.x,item.y),[x1,y1]=apply(item.x2,item.y),[x2,y2]=apply(item.x,item.y2);
+    const halfWidth=Math.hypot(x1-x0,y1-y0)/2,halfHeight=Math.hypot(x2-x0,y2-y0)/2;
+    Object.assign(item,{x:cx-halfWidth,y:cy-halfHeight,x2:cx+halfWidth,y2:cy+halfHeight});
+    return;
+  }
   [item.x,item.y]=apply(item.x,item.y);
   if(['shape','arrow'].includes(item.type)) [item.x2,item.y2]=apply(item.x2,item.y2);
   if(item.points) item.points=item.points.map(([x,y])=>apply(x,y));
@@ -117,7 +126,7 @@ export function validateDoc(input) {
       assert(i.textBelow==null || typeof i.textBelow==='string' && i.textBelow.length<=240);
     }
     else if(i.type==='shape') {
-      assert(finite(i.x2)&&finite(i.y2)&&(shapeStyles.includes(i.style)||i.style==='contact'));
+      assert(finite(i.x2)&&finite(i.y2)&&(shapeStyles.includes(i.style)||['contact','laneplate'].includes(i.style)));
       if(i.style==='contact') {
         assert(Object.hasOwn(contactKinds,i.contactKind));
         for(const ref of [i.startRef,i.endRef]) if(ref!=null) {
@@ -144,6 +153,7 @@ export function validateDoc(input) {
       ...(i.type==='shape'&&i.style==='table'?{rows:i.rows.map(r=>[...r])}:{}),
       ...(i.type==='shape'&&i.style==='image'?{image:i.image}:{}),
       ...(i.type==='shape'&&i.style==='contact'?{contactKind:i.contactKind}:{}),
+      ...(i.type==='shape'&&i.style==='laneplate'?{plate:validateLanePlate(i.plate)}:{}),
       ...(/^#[0-9a-f]{6}$/i.test(i.fill??'')?{fill:i.fill}:{}),
       ...(finite(i.strokeSize)&&i.strokeSize>=.5&&i.strokeSize<=12?{strokeSize:i.strokeSize}:{}),
       ...(['dash','dot'].includes(i.dash)?{dash:i.dash}:{}),

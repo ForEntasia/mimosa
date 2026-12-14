@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fromSmiles} from '../dist/formats.js';
 import {bondAppearance,item,validateDoc} from '../dist/model.js';
+import {parseLanePlate} from '../dist/chromatography.js';
 import {exportOpenDocument,importOpenDocument} from '../dist/opendocument.js';
 
 class Element {
@@ -34,6 +35,9 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
     doc.bonds[0].appearance=bondAppearance({width:2.2,spacing:6,wedge:7,hatches:9,opacity:.6,side:'left',stroke:'dash'});
     doc.items.push(item('arrow',-10,32,{style:'curved',x2:130,y2:35,curve:.55,text:'Réactif → produit'}));
     doc.items.push(item('shape',-35,65,{style:'callout',x2:95,y2:115,text:'Éditable',fill:'#ffffff'}));
+    const plate=parseLanePlate({width:75,height:100,start:84,end:12,lanes:'Référence',
+      marks:'1;0,58;5;4;0,8;#8045a1'},'tlc');
+    doc.items.push(item('shape',170,10,{x2:280,y2:160,style:'laneplate',plate}));
     for(const format of ['odg','odt']) {
       const file=join(directory,'schema.'+format);
       const blob=exportOpenDocument(doc,format,{representation:'topological',autoPairs:true});
@@ -54,6 +58,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     drawing = z.read('Object 1/content.xml' if embedded else 'content.xml').decode()
     assert '<draw:line' in drawing and '<draw:ellipse' in drawing
     assert '<draw:path' in drawing and ' C ' in drawing and '<draw:text-box>' in drawing
+    assert 'draw:opacity="80%"' in drawing and 'Référence' in drawing
     assert 'Mécanisme &amp; schéma' in drawing and 'Réactif → produit' in drawing
     if embedded:
         assert '<draw:object xlink:href="./Object 1"' in z.read('content.xml').decode()

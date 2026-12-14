@@ -585,3 +585,39 @@ test('the standalone analysis menus compute Hückel and build the calibration ch
     assert.equal(chart.querySelectorAll('tr').length,4);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('the autonomous menus insert a TLC plate and compute the peak table from pasted CSV',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-chromatography-'));
+  try {
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'));
+    ui.menu('Modèles','Plaque de CCM paramétrable…');
+    assert.equal(ui.ids.get('dialogTitle').textContent,'Plaque de CCM');
+    ui.submit({width:'75',height:'100',start:'84',end:'14',lanes:'Référence\nMélange',marks:'1;0,5;5;4;0,8;#8045a1'});
+    const saved=ui.save().items.at(-1);
+    assert.equal(saved.style,'laneplate');
+    assert.equal(saved.plate.marks[0].ratio,.5);
+    const plate=ui.ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===saved.id);
+    assert.equal(plate.querySelectorAll('ellipse').length,1);
+    assert.equal(plate.querySelector('ellipse').getAttribute('fill-opacity'),'0.8');
+    assert.equal(ui.ids.get('selection').querySelectorAll('button').some(b=>b.textContent==='Modifier la plaque CCM'),true);
+    const stage=ui.ids.get('stage');
+    const [tx,ty,k]=ui.ids.get('view').getAttribute('transform').match(/-?[0-9.]+/g).map(Number);
+    const spot=plate.querySelector('ellipse'),[x,y]=['cx','cy'].map(key=>Number(spot.getAttribute(key)));
+    const shift=(saved.y2-saved.y)*.14;
+    ui.pointer('pointerdown',spot,tx+x*k,ty+y*k);
+    ui.pointer('pointermove',stage,tx+x*k,ty+(y-shift)*k);
+    ui.pointer('pointerup',stage,tx+x*k,ty+(y-shift)*k);
+    assert.ok(Math.abs(ui.save().items.at(-1).plate.marks[0].ratio-.7)<1e-8);
+
+    ui.menu('Outils','Analyses expérimentales','Analyser un chromatogramme CSV…');
+    assert.equal(ui.ids.get('dialogTitle').textContent,'Analyse chromatographique');
+    ui.submit({technique:'HPLC',trace:'min;signal\n0;0\n1;0\n2;4\n3;0\n4;0',minimum:'1',baseline:'zero',deadTime:'1'});
+    assert.equal(ui.ids.get('dialogTitle').textContent,'Résultats chromatographiques');
+    assert.equal(ui.ids.get('dialogBody').querySelectorAll('svg').length,1);
+    const row=ui.ids.get('dialogBody').querySelector('tbody').querySelector('tr');
+    assert.deepEqual(row.querySelectorAll('td').slice(0,5).map(x=>x.textContent),['2','4','4','1','1']);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

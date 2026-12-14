@@ -2,6 +2,51 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v18
+
+Ancienne version **Orbital Studio 18**. Évolution depuis **mimosa v17**.
+
+Plaques CCM et gels paramétrables, annotations et outils de traitement des résultats.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+- **Modèles** propose des plaques CCM et des gels d’électrophorèse paramétrables. Les lignes de départ, fronts et marques se déplacent directement sur le dessin. Le double-clic rouvre les paramètres de l’objet.
+- **Outils → Analyses expérimentales** analyse les chromatogrammes CSV et ajuste les données d’équilibre selon Van ’t Hoff.
+- L’inspecteur du gel inclut un étalonnage à partir d’une piste de marqueurs connus. La fiche de version décrit les limites des calculs et les tests.
+[Bilan de la V18](docs/Bilan-V18.md)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/chromatography.js`
+- `docs/Bilan-V18.md`
+- `test/v18.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/opendocument.js`
+- `dist/render.js`
+- `dist/workbench.js`
+- `dist/workbenchview.js`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `scripts/offline.py`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v17 et v18](https://github.com/ForEntasia/mimosa/compare/v17...v18)
+
+</details>
+
 ## mimosa v17
 
 Ancienne version **Orbital Studio 17**. Évolution depuis **mimosa v16**.

@@ -1,3 +1,4 @@
+import {chromatogram} from './chromatography.js';
 import {readJcamp} from './jcamp.js';
 import {systematicName} from './nomenclature.js';
 import {aldohexoses,sugarPattern,readFischer,openSugar,fischerDrawing,haworthDrawing,pyranoseGraph} from './carbohydrates.js';
@@ -86,6 +87,43 @@ export function workbenchViews(api) {
   const listPk=text=>text.trim().split(/[;\s]+/).filter(Boolean).map(s=>Number(s.replace(',','.')));
   const field=(title,key,value,extra='')=>`<label>${title}<input name="${key}" value="${value}" ${extra} required></label>`;
   const csvButton=(label,head,rows)=>button(label,()=>download([head,...rows].map(row=>row.join(';')).join('\n'),'csv','text/csv;charset=utf-8'));
+
+  function chromatography() {
+    form('Analyse chromatographique',`
+      <label>Technique<select name="technique"><option value="HPLC">HPLC</option><option value="GC">GC</option></select></label>
+      <label>Importer un CSV<input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" id="chromFile"></label>
+      <label>Temps (min) et signal, deux colonnes<textarea name="trace" id="chromTrace" rows="7" required></textarea></label>
+      <label>Trace de comparaison (facultative, mêmes unités)<textarea name="reference" rows="3"></textarea></label>
+      <label>Ligne de base<select name="baseline"><option value="linear">Droite entre les extrémités</option><option value="zero">Signal déjà corrigé (zéro)</option></select></label>
+      ${field('Hauteur minimale du pic (unité du signal)','minimum','0,1')}
+      <label>Temps mort tₘ (min, facultatif)<input name="deadTime" inputmode="decimal"></label>
+      <p class="muted">Un point par ligne. Séparateur « ; » recommandé. Les pics sont séparés au minimum entre deux maxima retenus.</p>`,data=>{
+      const points=dataPairs(data.get('trace')),overlay=data.get('reference')?.trim(),deadTime=data.get('deadTime')?.trim();
+      const results=chromatogram(points,{minimum:data.get('minimum'),baseline:data.get('baseline'),deadTime:deadTime||null});
+      const technique=data.get('technique');
+      const series=[{label:'Signal '+technique,points},{label:'Ligne de base',points:results.baseline,color:'#758493'},
+        ...(overlay?[{label:'Comparaison',points:dataPairs(overlay)}]:[])];
+      const columns=['tR (min)','Hauteur','Aire (signal·min)','Largeur à mi-hauteur (min)','k','N','Rs','α','Début (min)','Fin (min)'];
+      const values=results.peaks.map(p=>[p.time,p.height,p.area,p.width,p.k,p.plates,p.resolution,p.selectivity,p.from,p.to]);
+      show('Résultats chromatographiques',results.peaks.length?
+        `${results.peaks.length} pic(s). Aire positive par trapèzes après correction de la ligne de base. La largeur à mi-hauteur est renseignée si les deux croisements se trouvent dans le segment du pic. Rs et α sont relatifs au pic précédent.`:
+        'Aucun pic intérieur au-dessus du seuil choisi.',[
+        plot(series,{xLabel:'Temps (min)',yLabel:'Signal'}),legend(series),
+        table(columns,values.map(r=>r.map(v=>v===null?'—':format(v)))),
+        csvButton('Exporter les pics',columns,values),
+        button('Analyser une autre trace',chromatography)
+      ]);
+    });
+    const input=body().querySelector('#chromFile'),trace=body().querySelector('#chromTrace');
+    if(!input||!trace) return;
+    input.onchange=async()=>{
+      const file=input.files[0];
+      if(!file) return;
+      if(file.size>500000) {input.setCustomValidity('Le fichier dépasse 500 ko.');input.reportValidity();return;}
+      try {trace.value=await file.text();input.setCustomValidity('');}
+      catch {input.setCustomValidity('Lecture du fichier impossible.');input.reportValidity();}
+    };
+  }
 
   function kinetics() {
     form('Ajustement cinétique',`<label>Temps (s) et concentration (mol/L), deux colonnes<textarea name="pairs" rows="7" required>t;c
@@ -404,5 +442,5 @@ export function workbenchViews(api) {
       ...(r.substituents.length?[table(['Substituant','Position(s)'],r.substituents.map(s=>[s.name,s.positions.join(', ')]))]:[]),
       button('Télécharger le nom',()=>download(r.name+'\n','txt','text/plain;charset=utf-8'))]);
   }
-  return {kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals,sugars,names,nmr2d};
+  return {chromatography,kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals,sugars,names,nmr2d};
 }

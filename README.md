@@ -1,14 +1,14 @@
-# mimosa v17
+# mimosa v18
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v17.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v18.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v17.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v18.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -147,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v17.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v18.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
@@ -167,3 +167,11 @@ Les flèches courbes générées par **Mésomérie** ont des arcs plus larges. L
 - Les nouveaux ODT et ODG incorporent une copie du fichier Orbital réimportable depuis **Fichier → Ouvrir / Importer**.
 
 Le périmètre, les modes d’emploi et le résultat des vérifications figurent dans [le bilan de la V17](docs/Bilan-V17.md).
+
+## Nouveautés de la V18
+
+- **Modèles** propose des plaques CCM et des gels d’électrophorèse paramétrables. Les lignes de départ, fronts et marques se déplacent directement sur le dessin. Le double-clic rouvre les paramètres de l’objet.
+- **Outils → Analyses expérimentales** analyse les chromatogrammes CSV et ajuste les données d’équilibre selon Van ’t Hoff.
+- L’inspecteur du gel inclut un étalonnage à partir d’une piste de marqueurs connus. La fiche de version décrit les limites des calculs et les tests.
+
+[Bilan de la V18](docs/Bilan-V18.md)

@@ -1,5 +1,5 @@
 ---
-title: "Orbital Studio 17"
+title: "Orbital Studio 18"
 subtitle: "Manuel des commandes, des options et des propriétés"
 lang: fr-FR
 ---
@@ -361,3 +361,7 @@ Sources des données du catalogue dans l’archive des sources, dossier **data**
 | La 3D semble plate | Vérifie que le document contient de vraies coordonnées XYZ, par exemple depuis CML. La projection d’un dessin sans coordonnées reste plane. |
 
 Les extensions de plus grande portée encore à intégrer comprennent la nomenclature générale, la rétrosynthèse automatique, les règles CIP complètes, l’optimisation 3D énergétique, la simulation approfondie de RMN et les formats binaires propriétaires SK2 ou CDX. Les cartes expérimentales et les résultats modélisés s’interprètent dans le périmètre expliqué par chaque module.
+
+## Nouveaux outils expérimentaux de la V18
+
+Consulte le [bilan de la V18](Bilan-V18.md) pour les chemins des menus, les formats de saisie des plaques et chromatogrammes, les méthodes de calcul et leurs limites.

@@ -1,3 +1,4 @@
+import {parseLanePlate,plateRows} from './chromatography.js';
 import {polygonContains,selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
 import {huckel} from './huckel.js';
 import {checkDrawing,cleanDrawing} from './inspection.js';
@@ -26,7 +27,7 @@ import {newProject,newPage,validateProject,pageSize} from './project.js';
 import {fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
 import {catalogEntry,validateCatalog,matchGraph} from './catalog.js';
 import {vseprModels,vseprModel} from './spatial.js';
-import {dataPairs,linearCalibration,arrheniusFit} from './workbench.js';
+import {dataPairs,linearCalibration,arrheniusFit,vanTHoffFit,gelCalibration} from './workbench.js';
 import {labTools,labResult} from './lab.js';
 import {icon} from './icons.js';
 import {analyzeStereo} from './stereo.js';
@@ -630,8 +631,13 @@ function renderSelection() {
     if(i?.type==='node'||i?.type==='text') add('Modifier le texte',()=>editLabels(i,i.type));
     if(i?.type==='shape') {
       if(i.style==='contact') wrap.append(metric('Interaction',contactKinds[i.contactKind]));
+      if(i.style==='laneplate') {
+        add(i.plate.kind==='tlc'?'Modifier la plaque CCM':'Modifier le gel',()=>lanePlateDialog(i.plate.kind,i));
+        add('Exporter les positions en CSV',()=>exportLanePlate(i.plate));
+        if(i.plate.kind==='gel') add('Étalonner le gel',()=>gelCalibrationDialog(i.plate));
+      }
       if(['textbox','callout','table'].includes(i.style)) add('Modifier le contenu',()=>editGraphicContent(i));
-      add('Style graphique',graphicStyle);
+      if(i.style!=='laneplate') add('Style graphique',graphicStyle);
     }
     if(i?.type==='arrow') {
       if(['curved','fishhook'].includes(i.style)) {
@@ -995,6 +1001,23 @@ function placementRing(target,p) {
     doc.atoms.push(...shape.atoms); doc.bonds.push(...shape.bonds);
   });
 }
+function movePlateControl(gesture,point) {
+  const shape=gesture.target,p=shape.plate,original=gesture.original;
+  const w=Math.abs(shape.x2-shape.x),h=Math.abs(shape.y2-shape.y);
+  if(w<1||h<1) return;
+  const dx=(point.x-gesture.start.x)*p.lanes.length/w;
+  const dy=(point.y-gesture.start.y)*p.height/h;
+  const limit=(v,min,max)=>Math.min(max,Math.max(min,v));
+  const key=gesture.plateControl;
+  const up=p.kind==='tlc';
+  if(key==='start') p.start=limit(original.start+dy,up?p.end+2.01:3,up?p.height-4:p.end-2.01);
+  else if(key==='end') p.end=limit(original.end+dy,up?3:p.start+2.01,up?p.start-2.01:p.height-4);
+  else {
+    const source=original.marks[key],mark=p.marks[key];
+    mark.lane=limit(source.lane+Math.round(dx),1,p.lanes.length);
+    mark.ratio=limit(source.ratio+dy/(p.end-p.start),0,1);
+  }
+}
 stage.oncontextmenu=e=>e.preventDefault();
 stage.addEventListener('pointerdown',e=>{
   if(drag||e.button>1) return;
@@ -1002,7 +1025,8 @@ stage.addEventListener('pointerdown',e=>{
   const p=stagePoint(e),w=world(p),t=hit(e.target);
   const curveId=e.target.closest?.('[data-curve-id]')?.getAttribute('data-curve-id');
   const handle=e.target.closest?.('[data-draw-handle]');
-  const mode=space||tool==='pan'||e.button===1?'pan':handle?'drawHandle':
+  const plateControl=['select','nodes'].includes(tool)&&!e.shiftKey?e.target.closest?.('[data-plate-control]'):null;
+  const mode=space||tool==='pan'||e.button===1?'pan':handle?'drawHandle':plateControl?'plateControl':
     tool==='select'?(curveId?'curve':t?'move':'box'):tool==='nodes'?(t?.kind==='item'?'nodeSelect':'box'):tool;
 
   if(t?.kind==='atom'&&itemByHit(t)?.abbreviation&&['bond','atom','pairs','charge','stereo','chain','continuous','fragment'].includes(mode)) {
@@ -1011,6 +1035,13 @@ stage.addEventListener('pointerdown',e=>{
   }
   drag={id:e.pointerId,mode,hit:t,start:w,end:w,screen:p,origin:{...view},moved:false,shift:e.shiftKey};
   if(mode==='lasso') drag.polygon=[w];
+  if(mode==='plateControl') {
+    drag.target=itemByHit(t);
+    if(!drag.target||drag.target.style!=='laneplate') {drag=null;return;}
+    drag.original=structuredClone(drag.target.plate);
+    drag.plateControl=plateControl.getAttribute('data-plate-control');
+    select(new Set([drag.target.id]));
+  }
   if(mode==='drawHandle') {
     const target=doc.items.find(i=>selection.has(i.id));
     if(!target) {drag=null;return;}
@@ -1063,6 +1094,10 @@ stage.addEventListener('pointermove',e=>{
     const [x,y]=drag.stroke.at(-1),q=drag.end;
     if(Math.hypot(x-q.x,y-q.y)>2/view.k) drag.stroke.push([q.x,q.y]);
   }
+  if(drag.mode==='plateControl') {
+    drag.before??=structuredClone(doc);
+    movePlateControl(drag,drag.end);
+  }
   if(drag.mode==='drawHandle') {
     drag.before??=structuredClone(doc);
     updateDrawHandle(drag,snap(drag.end));
@@ -1092,6 +1127,7 @@ stage.addEventListener('pointerup',e=>{
   if(drag?.id!==e.pointerId) return;
   if(drag.mode==='curve'&&drag.moved) moveCurve(drag,world(stagePoint(e)));
   if(drag.mode==='drawHandle'&&drag.moved) updateDrawHandle(drag,snap(world(stagePoint(e))));
+  if(drag.mode==='plateControl'&&drag.moved) movePlateControl(drag,world(stagePoint(e)));
   const d=drag; drag=null;
   const p=snap(world(stagePoint(e)));
   if(d.before) { syncAnchors(doc,true);pushHistory(d.before);changed(); }
@@ -1197,6 +1233,7 @@ stage.addEventListener('dblclick',e=>{
   if(!value) return;
   if(t.kind==='item') {
     if(value.type==='shape'&&['textbox','callout','table'].includes(value.style)) editGraphicContent(value);
+    if(value.type==='shape'&&value.style==='laneplate') lanePlateDialog(value.plate.kind,value);
     if(['node','text'].includes(value.type)) editLabels(value,value.type);
     if(value.type==='arrow') editArrow(value);
     return;
@@ -1854,31 +1891,107 @@ function topologicalDialog() {
     <p>Fraction de carbone sp³ · ${percent}</p><p>Premier indice de Zagreb · ${r.zagreb}</p></div>
     <p class="muted">Les atomes lourds excluent H, D et T. Les hétéroatomes excluent aussi le carbone. Le premier indice de Zagreb est la somme des carrés des degrés dans le graphe sans hydrogènes. La fraction sp³ repère les carbones neutres, non radicaires et non aromatiques dont les liaisons dessinées sont simples.</p>`,null);
 }
-function experimentalFitDialog(arrhenius=false) {
-  const title=arrhenius?'Ajustement d’Arrhenius':'Droite d’étalonnage';
-  const label=arrhenius?'Température (K) et constante k (même unité sur chaque ligne)':'Concentration et signal dans des unités fixes';
-  const example=arrhenius?'298; 0,018\n308; 0,036\n318; 0,067':'0; 0,01\n1; 0,21\n2; 0,41';
+function exportLanePlate(plate) {
+  download(csv([['Piste','Nom','Position relative','Distance parcourue (mm)','Largeur (mm)','Hauteur (mm)','Intensité','Couleur','Taille du marqueur','Unité'],
+    ...plateRows(plate).map(m=>[m.lane,/^[=+@-]/.test(m.name.trim())?"'"+m.name:m.name,m.ratio,m.distance,m.w,m.h,m.opacity,m.color,m.size,plate.unit])]),'csv','text/csv;charset=utf-8');
+}
+
+function lanePlateDialog(kind,target=null) {
+  const gel=kind==='gel';
+  const initial=target?.plate??{width:75,height:100,start:gel?14:84,end:gel?88:13,unit:'pb',
+    lanes:gel?['Marqueur','Échantillon']:['Référence','Mélange','Échantillon'],
+    marks:gel?[{lane:1,ratio:.15,w:16,h:1.5,opacity:.8,color:'#284c81',size:2300},
+      {lane:1,ratio:.30,w:16,h:1.5,opacity:.8,color:'#284c81',size:1500},
+      {lane:1,ratio:.62,w:16,h:1.5,opacity:.8,color:'#284c81',size:600},
+      {lane:2,ratio:.45,w:16,h:2,opacity:.9,color:'#323b70',size:null}]
+      :[{lane:1,ratio:.58,w:5,h:4,opacity:.9,color:'#6e4a95'},{lane:2,ratio:.58,w:6,h:4,opacity:.7,color:'#6e4a95'},
+        {lane:2,ratio:.26,w:5,h:6,opacity:.65,color:'#3f7868'},{lane:3,ratio:.26,w:5,h:4,opacity:.8,color:'#3f7868'}]};
+  const field=(label,key)=>`<label>${label}<input type="number" step="any" name="${key}" value="${initial[key]}" required></label>`;
+  modal(gel?'Gel d’électrophorèse':'Plaque de CCM',
+    field('Largeur (mm)','width')+field('Hauteur (mm)','height')+
+    field(gel?'Puits, depuis le bord supérieur (mm)':'Ligne de dépôt, depuis le bord supérieur (mm)','start')+
+    field('Front de migration, depuis le bord supérieur (mm)','end')+
+    (gel?`<label>Unité des marqueurs<select name="unit"><option value="pb">Paires de bases (pb)</option><option value="kDa" ${initial.unit==='kDa'?'selected':''}>Masse (kDa)</option></select></label>`:'')+
+    `<label>Une piste par ligne<textarea name="lanes" rows="3" maxlength="700" required></textarea></label>
+    <label>Une ${gel?'bande':'tache'} par ligne<textarea name="marks" rows="6" maxlength="15000"></textarea></label>
+    <p class="muted">Colonnes séparées par un point-virgule. Piste (1, 2, …), ${gel?'position relative':'Rf'} (0 à 1), largeur (mm), hauteur (mm), intensité (0,05 à 1), couleur hexadécimale${gel?', taille connue du marqueur (facultative)':''}.</p>`,data=>{
+      const plate=parseLanePlate(Object.fromEntries(data),kind),k=96/25.4;
+      if(target) {
+        commit(()=>{
+          const signX=target.x2>=target.x?1:-1,signY=target.y2>=target.y?1:-1;
+          const sx=Math.abs(target.x2-target.x)/target.plate.width||k;
+          const sy=Math.abs(target.y2-target.y)/target.plate.height||k;
+          target.x2=target.x+signX*plate.width*sx;
+          target.y2=target.y+signY*plate.height*sy;
+          target.plate=plate;
+        });
+      } else {
+        const center=world({x:stage.clientWidth/2,y:stage.clientHeight/2});
+        const dx=plate.width*k/2,dy=plate.height*k/2;
+        const made=item('shape',center.x-dx,center.y-dy,{x2:center.x+dx,y2:center.y+dy,style:'laneplate',plate});
+        commit(()=>{doc.items.push(made);selection=new Set([made.id]);});
+        setTool('select');
+      }
+    },target?'Appliquer':'Insérer');
+  const dialog=$('dialogBody');
+  const laneField=dialog.querySelector('[name=lanes]'),markField=dialog.querySelector('[name=marks]');
+  if(laneField&&markField) {
+    laneField.value=initial.lanes.join('\n');
+    markField.value=initial.marks.map(m=>[m.lane,m.ratio,m.w,m.h,m.opacity,m.color,...(gel?[m.size??'']:[])].join(';')).join('\n');
+  }
+}
+
+function gelCalibrationDialog(plate) {
+  const options=plate.lanes.map((_,i)=>`<option value="${i+1}">Piste ${i+1}</option>`).join('');
+  modal('Étalonnage du gel',`<label>Piste du marqueur<select name="lane">${options}</select></label>
+    <p class="muted">Au moins trois marqueurs renseignés. Le modèle ajuste log₁₀(taille) en fonction de la position relative. L’estimation reste dans l’intervalle des marqueurs.</p>`,data=>{
+    const r=gelCalibration(plate,Number(data.get('lane')));
+    const formatted=x=>x===null?'Hors étalonnage (ou indéfini)':x.toLocaleString('fr-FR',{maximumSignificantDigits:5});
+    modal('Résultats de l’étalonnage du gel','',null);
+    const parent=$('dialogBody'),text=document.createElement('p');
+    text.textContent=`R² ${formatted(r.r2)} · pente ${formatted(r.slope)} · ordonnée à l’origine ${formatted(r.offset)}`;
+    parent.append(text,plot([{points:r.residuals.map(([x,y])=>[x,y]),dots:true}],{xLabel:'Position relative',yLabel:'log₁₀(taille)'}));
+    for(const m of r.estimates) {
+      const row=document.createElement('p');
+      row.textContent=`Piste ${m.lane} · position ${formatted(m.ratio)} · ${m.estimate===null?formatted(null):formatted(m.estimate)+' '+plate.unit}`;
+      parent.append(row);
+    }
+    return false;
+  },'Étalonner');
+}
+
+function experimentalFitDialog(mode='calibration') {
+  const arrhenius=mode==='arrhenius',thermo=mode==='vanthoff',thermal=arrhenius||thermo;
+  const title=arrhenius?'Ajustement d’Arrhenius':thermo?'Ajustement de Van ’t Hoff':'Droite d’étalonnage';
+  const label=arrhenius?'Température (K) et constante k (même unité sur chaque ligne)':thermo?'Température (K) et constante d’équilibre sans dimension':'Concentration et signal dans des unités fixes';
+  const example=thermal?'298; 0,018\n308; 0,036\n318; 0,067':'0; 0,01\n1; 0,21\n2; 0,41';
   modal(title,`<label>${label}<textarea name="points" rows="7" placeholder="${example}" required></textarea></label>
     <p class="muted">Deux colonnes séparées par un point-virgule, au moins trois mesures.</p>
-    ${arrhenius?'':'<label>Signal de l’échantillon (facultatif)<input name="signal" inputmode="decimal"></label>'}
+    ${arrhenius?'':thermo?'<label>Température cible (K, facultative)<input name="target" inputmode="decimal"></label>':'<label>Signal de l’échantillon (facultatif)<input name="signal" inputmode="decimal"></label>'}
     <div id="experimentalFitResult" aria-live="polite"></div>`,data=>{
     const points=dataPairs(data.get('points'));
     const signal=data.get('signal')?.trim()??'';
-    const result=arrhenius?arrheniusFit(points):linearCalibration(points,signal?Number(signal.replace(',','.')):null);
+    const target=data.get('target')?.trim()??'';
+    const result=arrhenius?arrheniusFit(points):thermo?vanTHoffFit(points,target?Number(target.replace(',','.')):null):linearCalibration(points,signal?Number(signal.replace(',','.')):null);
     const parent=$('experimentalFitResult');
     const n=x=>x===null?'indéfini':x.toLocaleString('fr-FR',{maximumSignificantDigits:7});
     const add=(line)=>{const p=document.createElement('p');p.textContent=line;parent.append(p);};
     parent.replaceChildren();
-    add(`${arrhenius?'ln(k) en fonction de 1/T':'Signal en fonction de la concentration'} · pente ${n(result.slope)} · ordonnée à l’origine ${n(result.offset)} · R² ${n(result.r2)}`);
+    const xLabel=thermal?'1/T (K⁻¹)':'Concentration',yLabel=arrhenius?'ln(k)':thermo?'ln(K)':'Signal';
+    add(`${yLabel} en fonction de ${xLabel} · pente ${n(result.slope)} · ordonnée à l’origine ${n(result.offset)} · R² ${n(result.r2)}`);
     if(arrhenius) add(`Énergie d’activation apparente ${n(result.energy)} kJ/mol · facteur préexponentiel ${n(result.preexponential)} (unité de k)`);
+    if(thermo) {
+      add(`ΔᵣH° ${n(result.enthalpy)} kJ/mol · ΔᵣS° ${n(result.entropy)} J/(mol·K). Ces valeurs sont supposées constantes sur l’intervalle mesuré.`);
+      if(target) add(`K ${n(result.equilibrium)} · ln(K) ${n(result.lnK)} · ΔᵣG° ${n(result.freeEnergy)} kJ/mol${result.extrapolated?' (extrapolation)':''}`);
+    }
     if(signal) add(result.inverted===null?'Conversion impossible sur une droite de pente nulle.':
       `Concentration estimée ${n(result.inverted)}${result.extrapolated?' (extrapolation hors de l’intervalle des étalons)':''}`);
     const observed=result.residuals.map(([x,y])=>[x,y]).sort((a,b)=>a[0]-b[0]);
     const fitted=[observed[0][0],observed.at(-1)[0]].map(x=>[x,result.offset+result.slope*x]);
     parent.append(plot([{points:observed,dots:true},{points:fitted}],
-      {xLabel:arrhenius?'1/T (K⁻¹)':'Concentration',yLabel:arrhenius?'ln(k)':'Signal'}));
+      {xLabel,yLabel}));
     const table=document.createElement('table');table.className='dialog-table';
-    for(const [index,row] of [[arrhenius?'1/T (K⁻¹)':'Concentration',arrhenius?'ln(k)':'Signal','Résidu'],...result.residuals.map(row=>row.map(n))].entries()) {
+    for(const [index,row] of [[xLabel,yLabel,'Résidu'],...result.residuals.map(row=>row.map(n))].entries()) {
       const tr=document.createElement('tr');
       for(const value of row) {const td=document.createElement(index?'td':'th');td.textContent=value;tr.append(td);}
       table.append(tr);
@@ -2530,7 +2643,10 @@ function commandPalette() {
     ['Transformation numérique','Structure',numericTransformDialog],['Dupliquer avec décalage','Édition',duplicateOffset],
     ['Interaction entre deux atomes','Structure',contactDialog],['Orbitales π · calcul de Hückel','Analyse',huckelDialog],
     ['Descripteurs topologiques','Analyse',topologicalDialog],['Droite d’étalonnage','Analyse',()=>experimentalFitDialog()],
-    ['Ajustement d’Arrhenius','Analyse',()=>experimentalFitDialog(true)],
+    ['Ajustement d’Arrhenius','Analyse',()=>experimentalFitDialog('arrhenius')],
+    ['Ajustement de Van ’t Hoff','Analyse',()=>experimentalFitDialog('vanthoff')],
+    ['Analyser un chromatogramme CSV','Analyse',workbench.chromatography],
+    ['Créer une plaque de CCM','Dessin',()=>lanePlateDialog('tlc')],['Créer un gel d’électrophorèse','Dessin',()=>lanePlateDialog('gel')],
     ['Atelier','Analyse',atelierDialog],['Exercice de nombres d’oxydation','Analyse',oxidationPractice],['Rendement cumulé','Réaction',yieldDialog],
     ['Vérifier le dessin','Structure',checkDrawingDialog],['Nettoyer la géométrie 2D','Structure',cleanDrawingAction],['Versions du projet','Fichier',snapshotsDialog],
     ['Recherche structurale du catalogue','Bibliothèque',structureSearchDialog],
@@ -2931,6 +3047,7 @@ function editSelectedContent() {
   const targets=graphicSelection(),i=targets[0];
   if(targets.length!==1) {setStatus('Sélectionne l’objet à modifier.');return;}
   if(i.type==='shape'&&['textbox','callout','table'].includes(i.style)) editGraphicContent(i);
+  else if(i.type==='shape'&&i.style==='laneplate') lanePlateDialog(i.plate.kind,i);
   else if(['text','node'].includes(i.type)) editLabels(i,i.type);
   else if(i.type==='arrow') editArrow(i);
   else graphicStyle();
@@ -3428,7 +3545,7 @@ function studioMenuGroups() {
       ]],
       ['Analyses expérimentales',[
         ['Importer un spectre CSV ou JCAMP-DX…',workbench.spectrum],['Enveloppe isotopique…',workbench.isotopes],['RMN ¹³C et DEPT…',workbench.dept],['Cartes RMN 2D…',workbench.nmr2d],
-        ['Ajustement cinétique…',workbench.kinetics],['Ajustement d’Arrhenius…',()=>experimentalFitDialog(true)],['Droite d’étalonnage…',()=>experimentalFitDialog()],['Distribution acide–base…',workbench.distribution],
+        ['Analyser un chromatogramme CSV…',workbench.chromatography],['Ajustement cinétique…',workbench.kinetics],['Ajustement d’Arrhenius…',()=>experimentalFitDialog('arrhenius')],['Ajustement de Van ’t Hoff…',()=>experimentalFitDialog('vanthoff')],['Droite d’étalonnage…',()=>experimentalFitDialog()],['Distribution acide–base…',workbench.distribution],
         ['Courbe de titrage…',workbench.titration],['Potentiel de Nernst…',workbench.nernst]
       ]],
       ['Calculer',[
@@ -3448,6 +3565,7 @@ function studioMenuGroups() {
       ['Rotation de 90°',transform('rotate')],['Symétrie horizontale',transform('flipX')],['Symétrie verticale',transform('flipY')]
     ]]]:[]),
     ['Modèles',[
+      ['Plaque de CCM paramétrable…',()=>lanePlateDialog('tlc')],['Gel d’électrophorèse…',()=>lanePlateDialog('gel')],
       ['Recherche structurale du catalogue…',structureSearchDialog],['Importer une collection SDF…',importSdfCatalog],
       ['Éditeur de peptide…',workbench.peptide],['Motif polymère…',workbench.polymer],
       ['Catalogue de molécules…',referenceDialog],['Abréviations de groupes…',()=>referenceDialog('groups')],

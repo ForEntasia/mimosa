@@ -61,6 +61,32 @@ export function arrheniusFit(points) {
   if(!Number.isFinite(energy)||!Number.isFinite(preexponential)||preexponential===0) throw Error('Résultat hors plage numérique.');
   return {...fit,energy,preexponential};
 }
+export function vanTHoffFit(points,temperature=null) {
+  if(points.some(([t,k])=>t<=0||k<=0)) throw Error('Les températures en kelvins et les constantes K doivent être positives.');
+  if(temperature!==null) positive(temperature,'La température cible');
+  const fit=linearCalibration(points.map(([t,k])=>[1/t,Math.log(k)]));
+  const gas=8.31446261815324;
+  const enthalpy=-gas*fit.slope/1000,entropy=gas*fit.offset;
+  const lnK=temperature===null?null:fit.offset+fit.slope/temperature;
+  const freeEnergy=temperature===null?null:-gas*temperature*lnK/1000;
+  if(![enthalpy,entropy,lnK??0,freeEnergy??0].every(Number.isFinite)) throw Error('Résultat hors plage numérique.');
+  const equilibrium=lnK===null?null:Math.exp(lnK);
+  return {...fit,enthalpy,entropy,freeEnergy,lnK,equilibrium:Number.isFinite(equilibrium)&&equilibrium>0?equilibrium:null,
+    extrapolated:temperature!==null&&(temperature<Math.min(...points.map(([t])=>t))||temperature>Math.max(...points.map(([t])=>t)))};
+}
+
+export function gelCalibration(plate,lane) {
+  if(plate.kind!=='gel') throw Error('Sélectionne un gel.');
+  const marks=plate.marks.filter(m=>m.lane===lane&&m.size!==null);
+  if(marks.length<3||new Set(marks.map(m=>m.ratio)).size!==marks.length) {
+    throw Error('Choisis une piste avec au moins trois marqueurs de taille connue à des positions distinctes.');
+  }
+  const fit=linearCalibration(marks.map(m=>[m.ratio,Math.log10(m.size)]));
+  if(fit.slope>=0) throw Error('La taille doit en moyenne décroître dans le sens de migration.');
+  const ratios=marks.map(m=>m.ratio),min=Math.min(...ratios),max=Math.max(...ratios);
+  return {...fit,estimates:plate.marks.filter(m=>m.size===null).map(m=>({...m,
+    estimate:m.ratio>=min&&m.ratio<=max?10**(fit.offset+fit.slope*m.ratio):null}))};
+}
 export function kineticsFit(points) {
   if(points.length<3||points.some(([t,c])=>t<0||c<=0)) throw Error('Il faut au moins trois points, avec t ≥ 0 et c > 0.');
   const transformations=[x=>x,Math.log,x=>1/x],back=[x=>x,Math.exp,x=>1/x];

@@ -1,3 +1,4 @@
+import {plateRows} from './chromatography.js';
 import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView} from './model.js';
 import {electronPositions} from './geometry.js';
 import {anchoredGraph,anchoredItem} from './anchors.js';
@@ -132,6 +133,42 @@ function drawBond(b,g,options) {
 }
 export function drawItem(i,options) {
   const ink=options.monochrome?options.ink:i.color??options.ink,group=svg('g',{'data-id':i.id,'data-kind':'item'});
+  if(i.type==='shape'&&i.style==='laneplate') {
+    const p=i.plate,gel=p.kind==='gel',x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2);
+    const w=Math.abs(i.x2-i.x),h=Math.abs(i.y2-i.y),kx=w/p.width,ky=h/p.height;
+    const dx=w/p.lanes.length,scale=Math.min(kx,ky),border=options.monochrome?ink:'#506876';
+    const laneX=lane=>x+(lane-.5)*dx;
+    group.append(svg('rect',{x,y,width:w,height:h,fill:gel?'#e7f2f7':'#f9f8ef',stroke:border,'stroke-width':1.2}));
+    for(const key of ['start','end']) {
+      const row=y+p[key]*ky;
+      group.append(drawLine(x+2,row,x+w-2,row,{stroke:border,'stroke-width':1,'stroke-dasharray':'4 3'}));
+      if(options.interactive) {
+        const handle=drawLine(x+3,row,x+w-3,row,{stroke:'transparent','stroke-width':10,'pointer-events':'stroke',
+          'data-plate-control':key,cursor:'ns-resize'});
+        handle.append(svg('title',{},key==='start'?'Déplacer la ligne de départ':'Déplacer le front de migration'));
+        group.append(handle);
+      }
+    }
+    const label=(cx,cy,font,t)=>svg('text',{x:cx,y:cy,'font-family':'Arial, sans-serif','font-size':font,fill:border,
+      'text-anchor':'middle','dominant-baseline':'central'},t);
+    for(const [n,name] of p.lanes.entries()) {
+      if(n) group.append(drawLine(x+n*dx,y+2,x+n*dx,y+h-2,{stroke:'#bcc8ce','stroke-width':.5}));
+      if(gel) group.append(svg('rect',{x:laneX(n+1)-dx*.27,y:y+p.start*ky-3*scale,width:dx*.54,height:3*scale,
+        fill:'#c1d6e0',stroke:border,'stroke-width':.6}));
+      const font=Math.min(11,dx/(name.length*.58+1),Math.max(4,h*.075));
+      group.append(label(laneX(n+1),gel?y+5*scale:y+h-5*scale,font,name));
+    }
+    for(const [index,m] of plateRows(p).entries()) {
+      const cx=laneX(m.lane),cy=y+m.y*ky,fill=options.monochrome?ink:m.color;
+      const paint={fill,'fill-opacity':m.opacity,...(options.interactive?{'data-plate-control':index,cursor:'move'}:{})};
+      const mark=gel?svg('rect',{x:cx-m.w*kx/2,y:cy-m.h*ky/2,width:m.w*kx,height:m.h*ky,rx:Math.min(2,m.h*ky/2),...paint})
+        :svg('ellipse',{cx,cy,rx:m.w*kx/2,ry:m.h*ky/2,...paint});
+      if(options.interactive) mark.append(svg('title',{},`Piste ${m.lane} · ${gel?'Position':'Rf'} ${m.ratio.toFixed(3)} · ${m.distance.toFixed(2)} mm`));
+      group.append(mark);
+      if(m.size!==null&&dx-m.w*kx>=15) group.append(label(cx,cy+m.h*ky/2+5,Math.min(10,dx/8),m.size+' '+p.unit));
+    }
+    return group;
+  }
   if(i.type==='shape'&&i.style==='contact') {
     const dx=i.x2-i.x,dy=i.y2-i.y,len=Math.hypot(dx,dy);
     if(!len) return group;

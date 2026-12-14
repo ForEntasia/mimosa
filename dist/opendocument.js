@@ -128,7 +128,7 @@ function drawingParts(doc,options) {
       point:([a,b])=>[rounded((a-x)*k*100),rounded((b-y)*k*100)]
     };
   }
-  const paintKeys=['fill','stroke','stroke-width','stroke-dasharray','font-size','font-weight','font-family','text-anchor','dominant-baseline'];
+  const paintKeys=['fill','stroke','stroke-width','stroke-dasharray','fill-opacity','font-size','font-weight','font-family','text-anchor','dominant-baseline'];
   function traverse(node,parent={}) {
     const kind=node.localName??node.tag,style={...parent};
     for(const key of paintKeys) {
@@ -170,7 +170,7 @@ function drawingParts(doc,options) {
       'draw:stroke':stroked?(style['stroke-dasharray']?'dash':'solid'):'none',
       ...(stroked?{'svg:stroke-color':style.stroke,'svg:stroke-width':mm(num(style['stroke-width']??1)*k),'svg:stroke-linecap':'round'}:{}),
       ...(stroked&&style['stroke-dasharray']?{'draw:stroke-dash':'Dashed'}:{}),
-      'draw:fill':filled?'solid':'none',...(filled?{'draw:fill-color':style.fill}:{})
+      'draw:fill':filled?'solid':'none',...(filled?{'draw:fill-color':style.fill,...(style['fill-opacity']?{'draw:opacity':(num(style['fill-opacity'])*100)+'%'}:{})}:{})
     }});
     if(kind==='line') return geom('line',gs,Object.fromEntries(['x1','y1','x2','y2'].map(key=>['svg:'+key,mm((a(key)-(key[0]==='x'?b.x:b.y))*k)])));
     if(kind==='rect') return geom('rect',gs,{...box(a('x'),a('y'),a('width'),a('height')),...(a('rx')?{'draw:corner-radius':mm(a('rx')*k)}:{})});
