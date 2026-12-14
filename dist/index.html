@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v46</title>
+<title>mimosa v47</title>
 <link rel="icon" type="image/svg+xml" href="mimosa.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -11,7 +11,7 @@
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v46</div></div>
+    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v47</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -124,7 +124,7 @@
     <label id="mountDrawingRow" hidden>Montage de la page
       <select id="mountDrawing" aria-label="Montage de la page"></select>
     </label>
-    <input id="mountSearch" type="search" placeholder="Rechercher un symbole" aria-label="Rechercher un symbole">
+    <input id="mountSearch" type="search" title="Flèches pour parcourir, Entrée pour insérer au centre, Échap pour effacer" aria-controls="mountSymbols" placeholder="Rechercher un symbole" aria-label="Rechercher un symbole">
     <select id="mountFamily" aria-label="Catégorie de symboles"></select>
     <div id="mountMatches" role="status" class="symbol-count"></div>
     <div id="mountSymbols" class="mount-symbols"></div>

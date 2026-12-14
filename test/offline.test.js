@@ -1,3 +1,4 @@
+import {mountPort} from '../dist/mounts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -52,7 +53,7 @@ class Element {
     return this.children.flatMap(child=>[...(child.matches(selector)?[child]:[]),...child.querySelectorAll(selector)]);
   }
 }
-function createHarness(html,initialDocument) {
+function createHarness(html,initialDocument,sharedStorage) {
   const special=[...html.matchAll(/<([\w-]+)([^<>]*?)>/g)].map(([,tag,text])=>{
     const el=new Element(tag);
     for(const [,key,value] of text.matchAll(/([\w-]+)="([^"]*)"/g)) el.setAttribute(key,value);
@@ -60,7 +61,7 @@ function createHarness(html,initialDocument) {
   });
   const ids=new Map(special.filter(x=>x.attributes.id).map(x=>[x.attributes.id,x]));
   for(const el of special.filter(el=>el.attributes['data-bond-order'])) ids.get('bondOrders').append(el);
-  const values=new Map([['orbital-preferences-v1',JSON.stringify({representation:'lewis'})]]),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+  const values=sharedStorage??new Map([['orbital-preferences-v1',JSON.stringify({representation:'lewis'})]]),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
   if(initialDocument) values.set('mimosa-document-v1',JSON.stringify(initialDocument));
   const document={
     documentElement:new Element('html'),body:new Element('body'),events:{},
@@ -1958,4 +1959,48 @@ test('v47 · palette bilingue, favoris, préférences et insertion par Entrée',
     id('mountMode').click();category('Favoris');assert.deepEqual(keys(),[]);
     id('chemMountMode').click();category('Favoris');assert.deepEqual(keys(),['chemBeaker']);
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('v47 · mêmes ports après clic, dépôt, clavier, annulation et réouverture',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v47.html',import.meta.url),'utf8');
+  const anchors=[];
+  for(const method of ['click','drop','keyboard']) {
+    const store=new Map(),ui=createHarness(html,undefined,store),id=name=>ui.ids.get(name);
+    id('chemMountMode').click();
+    const canvas=id('mountStage'),search=id('mountSearch'),palette=id('mountSymbols');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    search.value=method==='click'?'bécher':method==='drop'?'beaker':'becher';search.oninput();
+    const button=palette.querySelectorAll('[data-mount-choice]')[0];
+    palette.querySelectorAll('[data-mount-favorite]')[0].click();
+    const event={target:canvas,clientX:480,clientY:300,button:0,pointerId:1,preventDefault(){},stopPropagation(){}};
+    const choice=palette.querySelectorAll('[data-mount-choice]')[0];
+    assert.equal(choice.dataset['mount-choice'],'chemBeaker');
+    assert.equal(button.dataset['mount-choice'],choice.dataset['mount-choice']);
+    if(method==='click') {choice.click();canvas.onpointerdown(event);}
+    if(method==='drop') {
+      const transfer=new Map();
+      event.dataTransfer={setData:(k,v)=>transfer.set(k,v),getData:k=>transfer.get(k)};
+      choice.ondragstart(event);canvas.ondrop(event);choice.ondragend();
+    }
+    if(method==='keyboard') search.onkeydown({...event,key:'Enter'});
+    const nodes=app=>app.save().items.find(i=>i.style==='physics')?.mount.nodes??[];
+    const n=nodes(ui)[0];
+    assert.equal(n.key,'chemBeaker');
+    const {id:ignored,...anchor}=mountPort(n,0);
+    assert.deepEqual([anchor.x,anchor.y,anchor.kind],[480,264,'liquid']);
+    anchors.push(anchor);
+    id('undo').click();ui.paint();assert.equal(nodes(ui).length,0);
+    id('redo').click();ui.paint();assert.deepEqual(nodes(ui),[n]);
+    assert.ok(!JSON.stringify(ui.saveProject()).includes('favorites'));
+    const next=createHarness(html,undefined,store);
+    next.ids.get('chemMountMode').click();
+    assert.deepEqual(mountPort(nodes(next)[0],0),mountPort(n,0));
+    for(const category of ['Favoris','Récents']) {
+      const family=next.ids.get('mountFamily');
+      family.value=category;family.onchange();
+      assert.deepEqual(next.ids.get('mountSymbols').querySelectorAll('[data-mount-choice]').map(x=>x.dataset['mount-choice']),['chemBeaker']);
+    }
+  }
+  assert.deepEqual(anchors[0],anchors[1]);
+  assert.deepEqual(anchors[1],anchors[2]);
 });
