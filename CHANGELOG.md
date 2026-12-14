@@ -2,6 +2,68 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v15
+
+Ancienne version **Orbital Studio 15**. Évolution depuis **mimosa v14**.
+
+Atelier de chimie, vérification des structures, nettoyage 2D et abréviations repliables.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+| Accès | Outils et domaine |
+| Analyse → Atelier | Entrée rapide vers les nouvelles analyses et les exercices d’oxydation. |
+| Outils → Structures | Vérification du dessin avec sélection des sites signalés. Nettoyage 2D par composant, conservant les configurations attribuées. **Replier en abréviation** est utilisable sur un fragment connecté à une seule attache. L’option de sauvegarde rend le groupe greffable dans le catalogue local. Un double-clic déplie une abréviation. |
+| Outils → Conformations | Comparer les structures par connectivité et configurations. Projection de Newman ajustable, chaises cis/trans de diméthylcyclohexane, mesure 3D et conformères par rotation. Les géométries idéalisées et les scores purement géométriques sont signalés. Diagramme HO/BV de Diels–Alder en demande normale ou inverse. |
+| Outils → Réactions | Bilan des modifications de liaisons et nombres d’oxydation à partir des correspondances atomiques saisies. Rendement cumulé à partir des pourcentages de chaque étape. Le prédicteur reconnaît une cycloaddition de type Diels–Alder entre un diène et une double liaison d’un autre composé, avec flèches attachées et adduit éditable. Le classement stéréosélectif endo/exo reste hors du modèle. |
+| Outils → Analyses expérimentales | Import CSV/TSV, superposition de deux séries, extrema et attributions IR indicatives. RMN ¹³C et DEPT selon le nombre d’hydrogènes liés. Enveloppe isotopique par nombre de masse avec adduits usuels. Cinétique d’ordres 0, 1 et 2 avec résidus. Distribution selon les pKa, titrage d’acides mono- ou polyprotiques par base forte et potentiel de Nernst. |
+| Modèles | Recherche structurale dans le catalogue hors ligne par sous-structure, graphe exact ou similarité d’empreintes. Import SDF dans la bibliothèque personnelle avec champs associés. Modèles fusionnés, spiro et pontés, éditeur de peptides standards linéaires et motifs polymères prédéfinis. |
+| Fichier | Export d’une fiche d’analyse HTML avec SVG et tableaux. Export d’une équation en code LibreOffice Math ou LaTeX mhchem. Points de restauration nommés du projet. Les exportations Writer et Draw restent accessibles. |
+Les autres extensions de la feuille de route, dont la nomenclature IUPAC générale, les projections de Fischer et de Haworth, les règles CIP complètes, le moteur de rétrosynthèse, la RMN 2D, le format JCAMP-DX et l’optimisation 3D par champ de force, demandent des modules complémentaires.
+- **SMILES** couvre un sous-ensemble de graphes simples. L’écriture est non canonique. Les marqueurs @ et @@ des carbones tétraédriques neutres, les directions des doubles liaisons C=C prises en charge et les correspondances atomiques peuvent être échangés. Certaines géométries cycliques ou dispositions directionnelles ambiguës sont refusées.
+Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et de mécanismes ont un domaine explicite. Une flèche électroniquement cohérente ne démontre ni mécanisme ni faisabilité expérimentale. Le rendu 3D affiche des coordonnées fournies ou des modèles idéaux. L’exploration conformationnelle tourne un fragment acyclique autour d’une liaison dans une géométrie 3D fournie. Le classement repose sur un score de contacts et ne constitue pas un calcul énergétique. Les repères RMN existants restent indicatifs. La nomenclature générale, les formats binaires propriétaires CDX et SK2 et une interprétation spectroscopique avancée sont hors du périmètre livré.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/conformations.js`
+- `dist/discovery.js`
+- `dist/inspection.js`
+- `dist/reporting.js`
+- `dist/spectral.js`
+- `dist/workbench.js`
+- `dist/workbenchview.js`
+- `test/workbench.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `data/SOURCES.md`
+- `dist/anchors.js`
+- `dist/app.js`
+- `dist/catalog.js`
+- `dist/formats.js`
+- `dist/fragments.js`
+- `dist/index.html`
+- `dist/mechanism.js`
+- `dist/model.js`
+- `dist/prediction.js`
+- `dist/reactions.js`
+- `dist/render.js`
+- `dist/stereo.js`
+- `dist/style.css`
+- `dist/templates.js`
+- `package.json`
+- `scripts/offline.py`
+- `test/chemistry.test.js`
+- `test/offline.test.js`
+
+[Comparer les sources v14 et v15](https://github.com/ForEntasia/mimosa/compare/v14...v15)
+
+</details>
+
 ## mimosa v14
 
 Ancienne version **Orbital Studio 14**. Évolution depuis **mimosa v13**.

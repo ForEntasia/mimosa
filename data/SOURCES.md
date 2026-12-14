@@ -21,5 +21,5 @@ Reconstruction depuis la racine du dossier
 
 ```sh
 python3 scripts/catalog_input.py | node scripts/build_catalog.mjs
-python3 scripts/offline.py Orbital-Studio-14.html
+python3 scripts/offline.py Orbital-Studio-15.html
 ```

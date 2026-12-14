@@ -488,5 +488,22 @@ test('the catalog inserts a matched molecule and the abbreviation picker grafts 
     const link=grafted.bonds.find(b=>b.a===attachTo.id&&grafted.atoms.some(a=>a.id===b.b&&a.el==='Si'));
     assert.ok(link);
     assert.ok(grafted.atoms.length>original.atoms.length);
+
+    const folded=createHarness(html);
+    folded.ids.get('groupCatalog').click();
+    const picker=folded.ids.get('dialogBody');
+    const filter=picker.querySelector('input');filter.value='Boc';filter.oninput();
+    picker.querySelectorAll('button').find(b=>b.textContent==='Placer replié').click();
+    const surface=folded.ids.get('stage');
+    folded.pointer('pointerdown',surface,55,195);
+    folded.pointer('pointerup',surface,55,195);
+    const savedGroup=folded.save().atoms.find(a=>a.abbreviation);
+    assert.ok(savedGroup);
+    assert.equal(savedGroup.abbreviation.label,'Boc');
+    assert.ok(folded.findAtom(savedGroup.id));
+    const hiddenId=savedGroup.abbreviation.members.find(id=>id!==savedGroup.id);
+    assert.equal(folded.findAtom(hiddenId),undefined);
+    folded.ids.get('workbench').click();
+    assert.equal(folded.ids.get('dialogTitle').textContent,'Atelier');
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

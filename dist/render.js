@@ -1,4 +1,4 @@
-import {valence,getBounds,displayedLonePairs,arrowGeometry} from './model.js';
+import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView} from './model.js';
 import {electronPositions} from './geometry.js';
 import {anchoredGraph,anchoredItem} from './anchors.js';
 import {stereoDescriptors} from './stereo.js';
@@ -19,6 +19,8 @@ const sup=n=>String(n).replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
 const show=(a,adj)=>a.el!=='C'||a.charge||a.isotope||a.h>0||a.radical||a.lonePairs>0||adj.length===0;
 
 function labelInfo(a,g,options) {
+  const folded=options.folded?.get(a.id);
+  if(folded) return {visible:true,core:folded,hydrogen:'',side:0,half:Math.max(6,folded.length*4.3)};
   const adj=g.adj.get(a.id),h=valence(a,adj).h;
   const visible=options.representation==='semi'||show(a,adj), core=(a.isotope?sup(a.isotope):'')+a.el;
   const neighbors=adj.map(({other})=>g.atoms.get(other));
@@ -44,6 +46,10 @@ function drawAtom(a,g,options) {
   if(label.visible) {
     group.append(text(a.x,a.y,label.core));
     if(label.hydrogen) group.append(text(a.x+label.side*(label.half+label.hydrogen.length*4.1),a.y,label.hydrogen));
+  }
+  if(options.folded?.has(a.id)) {
+    if(options.interactive) group.prepend(svg('rect',{x:a.x-label.half-3,y:a.y-10,width:2*label.half+6,height:20,fill:'transparent','pointer-events':'all'}));
+    return group;
   }
   if(a.charge) {
     const number=Math.abs(a.charge);
@@ -250,14 +256,16 @@ function drawGraphic(i,ink,options) {
 }
 export function paint(target,doc,options={}) {
   const g=anchoredGraph(doc),fragment=document.createDocumentFragment(),cached=new Map();
+  const folded=options.expandAbbreviations||!doc.atoms.some(a=>a.abbreviation)?null:abbreviationView(doc,g);
+  if(folded) options={...options,folded:folded.labels};
   const locate=(a,ref)=>{
     if(!cached.has(a.id)) cached.set(a.id,electronLayout(a,g,{...options,autoPairs:true}));
     return cached.get(a.id).find(p=>p.kind===ref.kind&&p.index===ref.index);
   };
   if(options.stereoLabels) options={...options,descriptors:stereoDescriptors(doc,g)};
-  for(const b of doc.bonds) fragment.append(drawBond(b,g,options));
+  for(const b of doc.bonds) if(!folded?.hidden.has(b.a)&&!folded?.hidden.has(b.b)) fragment.append(drawBond(b,g,options));
   for(const i of doc.items) fragment.append(drawItem(anchoredItem(i,g,locate),options));
-  for(const a of doc.atoms) fragment.append(drawAtom(a,g,options));
+  for(const a of doc.atoms) if(!folded?.hidden.has(a.id)) fragment.append(drawAtom(a,g,options));
   target.replaceChildren(fragment);
 }
 export function imageSvg(doc,transparent=false,options={}) {

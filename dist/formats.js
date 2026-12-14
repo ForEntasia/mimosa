@@ -1,21 +1,30 @@
-import {blank,atom,bond,item,elements,atomicNumbers,components,graph,getBounds,merge,validateDoc} from './model.js';
+import {blank,atom,bond,item,elements,atomicNumbers,components,graph,getBounds,merge,validateDoc,valence} from './model.js';
 
 import {bondLength,nextBond} from './geometry.js';
+import {tetraProjection,stereoDescriptors} from './stereo.js';
 
 const symbols={'-':1,'=':2,'#':3,':':1.5};
 const orders={1:'',2:'=',3:'#',1.5:':'};
 const aromaticSymbol=/^[bcnops]$/;
 const error=message=>{ throw Error(message); };
 
+const directions={'/':1,'\\':-1};
+
 export function fromSmiles(text) {
   const tokens=text.trim().match(/\[[^\]]+\]|Br|Cl|%\d{2}|./g)??[];
   const doc=blank('Structure importée');
-  const branches=[],closures=new Map();
-  let current=null,pending=null;
+  const branches=[],closures=new Map(),sequence=new Map(),tetra=new Map(),directed=new Map();
+  let current=null,pending=null,direction=0;
+  const connect=(a,b,order,dir)=>{
+    const edge=bond(a,b,order??(a.aromatic&&b.aromatic?1.5:1));
+    doc.bonds.push(edge);
+    if(dir) directed.set(edge.id,dir);
+    return edge;
+  };
   for(const token of tokens) {
-    if(Object.hasOwn(symbols,token)) {
+    if(Object.hasOwn(symbols,token)||Object.hasOwn(directions,token)) {
       if(!current || pending!==null) error('Liaison SMILES mal placée.');
-      pending=symbols[token]; continue;
+      direction=directions[token]??0;pending=symbols[token]??1;continue;
     }
     if(token==='(') { if(!current || pending!==null) error('Branche SMILES invalide.'); branches.push([current,doc.atoms.length]); continue; }
     if(token===')') {
@@ -27,32 +36,135 @@ export function fromSmiles(text) {
     if(/^(?:%\d\d|\d)$/.test(token)) {
       if(!current) error('Fermeture de cycle sans atome.');
       if(closures.has(token)) {
-        const [start,order]=closures.get(token);
-        if(start===current || (order&&pending&&order!==pending)) error('Fermeture de cycle incohérente.');
-        doc.bonds.push(bond(start,current,pending??order??(start.aromatic&&current.aromatic?1.5:1))); closures.delete(token);
-      } else closures.set(token,[current,pending]);
-      pending=null; continue;
+        const {start,order,dir,slot}=closures.get(token);
+        if(start===current || (order&&pending&&order!==pending) || (dir&&direction&&dir!==-direction)) error('Fermeture de cycle incohérente.');
+        const edge=connect(start,current,pending??order,dir||-direction);
+        sequence.get(start.id)[slot]=edge.id;sequence.get(current.id).push(edge.id);
+        closures.delete(token);
+      } else {
+        const path=sequence.get(current.id);
+        closures.set(token,{start:current,order:pending,dir:direction,slot:path.length});path.push(null);
+      }
+      pending=null;direction=0;continue;
     }
-    let symbol=token,charge=0,isotope=null,h=null;
+    let symbol=token,charge=0,isotope=null,h=null,chiral='',map=null;
     if(token.startsWith('[')) {
-      const m=token.match(/^\[(\d{1,3})?([A-Z][a-z]?|[bcnops])(H[1-9]?)?([+-]\d{0,2}|\+{2,3}|-{2,3})?\]$/);
-      if(!m) error(`Atome SMILES non pris en charge (${token}). Les marqueurs chiraux, radicaux explicites et correspondances atomiques ne sont pas interprétés.`);
-      symbol=m[2]; isotope=m[1]?Number(m[1]):null;
-      h=m[3]?Number(m[3].slice(1)||1):0;
-      if(m[4]) charge=(m[4][0]==='-'?-1:1)*(Number(m[4].slice(1))||m[4].length);
+      const m=token.match(/^\[(\d{1,3})?([A-Z][a-z]?|[bcnops])(@@?)?(H[1-9]?)?([+-]\d{0,2}|\+{2,3}|-{2,3})?(?::([1-9]\d{0,2}))?\]$/);
+      if(!m) error(`Atome SMILES non pris en charge (${token}).`);
+      symbol=m[2];isotope=m[1]?Number(m[1]):null;chiral=m[3]??'';
+      h=m[4]?Number(m[4].slice(1)||1):0;map=m[6]?Number(m[6]):null;
+      if(m[5]) charge=(m[5][0]==='-'?-1:1)*(Number(m[5].slice(1))||m[5].length);
     } else if(!/^(?:Br|Cl|[BCNOPSFIbcnops])$/.test(token)) error(`Symbole SMILES non pris en charge (${token}).`);
     const aromatic=aromaticSymbol.test(symbol),el=aromatic?symbol.toUpperCase():symbol;
     if(!Object.hasOwn(elements,el)) error(`Élément non pris en charge (${el}).`);
-    const a=atom(0,0,el,{charge,isotope,h,aromatic});
+    const a=atom(0,0,el,{charge,isotope,h,aromatic,...(map?{map}:{})});
     doc.atoms.push(a);
     if(doc.atoms.length>999) error('Limite SMILES de 999 atomes par structure.');
-    if(current) doc.bonds.push(bond(current,a,pending??(current.aromatic&&a.aromatic?1.5:1)));
-    pending=null; current=a;
+    sequence.set(a.id,[]);
+    if(chiral) tetra.set(a.id,{chiral,root:!current});
+    if(current) {
+      const edge=connect(current,a,pending,direction);
+      sequence.get(current.id).push(edge.id);sequence.get(a.id).push(edge.id);
+    }
+    current=a;pending=null;direction=0;
   }
   if(!current || branches.length || closures.size || pending!==null) error('SMILES incomplet.');
   validateDoc(doc);
   layout(doc);
+  if(directed.size) readAlkenes(doc,directed);
+  if(tetra.size) readTetra(doc,sequence,tetra);
   return doc;
+}
+
+const sideOf=(a,b,z)=>(b.x-a.x)*(z.y-a.y)-(b.y-a.y)*(z.x-a.x);
+const outgoing=(edge,center,dir)=>edge.a===center?dir:-dir;
+
+function orderedLigands(g,center,sequence,root) {
+  const links=g.adj.get(center.id),state=valence(center,links);
+  const ligands=sequence.map(id=>{
+    const {b,other}=links.find(edge=>edge.b.id===id);
+    return {atom:g.atoms.get(other),bond:b};
+  });
+  if(state.h===1) root?ligands.unshift({atom:null}):ligands.push({atom:null});
+  return !state.over&&ligands.length===4&&links.every(({b})=>b.order===1)?ligands:null;
+}
+
+function readTetra(doc,sequence,tetra) {
+  const g=graph(doc);
+  for(const [id,{chiral,root}] of tetra) {
+    const center=g.atoms.get(id),ligands=orderedLigands(g,center,sequence.get(id),root);
+    if(center.el!=='C'||center.charge||center.aromatic||!ligands) error('Le SMILES tétraédrique est pris en charge pour les carbones neutres.');
+    const candidates=ligands.filter(({atom,bond})=>atom&&!bond.stereo&&!tetra.has(atom.id));
+    const links=candidates.length?candidates:ligands.filter(({bond})=>bond&&!bond.stereo);
+    let assigned=false;
+    for(const {bond:b} of links) {
+      const [a,z]=[b.a,b.b];
+      if(b.a!==id) [b.a,b.b]=[b.b,b.a];
+      b.stereo='up';
+      const projected=tetraProjection(center,ligands);
+      if(projected) {
+        if(projected.descriptor!==(chiral==='@@'?'R':'S')) b.stereo='down';
+        assigned=true;break;
+      }
+      b.a=a;b.b=z;b.stereo='';
+    }
+    if(!assigned) error('Impossible de placer un coin stéréochimique pour ce carbone.');
+  }
+}
+
+function placeAlkeneLeg(a,b,center,seed,sign,g) {
+  const ligand=g.atoms.get(seed);
+  if(Math.sign(sideOf(a,b,ligand))===sign&&Math.abs(sideOf(a,b,ligand))>1) return true;
+  const seen=new Set([seed]),queue=[seed];
+  const opposite=center===a?b:a;
+  for(let i=0;i<queue.length;i++) {
+    for(const {other} of g.adj.get(queue[i])) {
+      if(other===center.id) continue;
+      if(other===opposite.id) return false;
+      if(!seen.has(other)) {seen.add(other);queue.push(other);}
+    }
+  }
+  const axis=Math.atan2(b.y-a.y,b.x-a.x);
+  const desired=axis+(center===a?2:1)*sign*Math.PI/3;
+  const turn=desired-Math.atan2(ligand.y-center.y,ligand.x-center.x);
+  const c=Math.cos(turn),s=Math.sin(turn);
+  for(const id of queue) {
+    const atom=g.atoms.get(id),x=atom.x-center.x,y=atom.y-center.y;
+    atom.x=center.x+c*x-s*y;atom.y=center.y+s*x+c*y;
+  }
+  return true;
+}
+
+function readAlkenes(doc,directed) {
+  const g=graph(doc),used=new Set();
+  for(const edge of doc.bonds.filter(b=>b.order===2)) {
+    const a=g.atoms.get(edge.a),b=g.atoms.get(edge.b);
+    const legs=[a,b].map(center=>g.adj.get(center.id).filter(l=>directed.has(l.b.id)));
+    if(legs.some(list=>!list.length)) continue;
+    if([a,b].some(c=>c.el!=='C'||c.charge)) error('La géométrie directionnelle est prise en charge pour les doubles liaisons C=C neutres.');
+    const sides=legs.map((list,i)=>list.map(l=>outgoing(l.b,i?b.id:a.id,directed.get(l.b.id))));
+    if(sides.some(list=>list.length>2||list.length===2&&list[0]===list[1])) error('Directions SMILES contradictoires autour de la double liaison.');
+    for(const [index,center] of [a,b].entries()) {
+      const first=legs[index][0],sign=sides[index][0];
+      const neighbors=g.adj.get(center.id).filter(l=>l.b!==edge);
+      for(const leg of neighbors) {
+        if(!placeAlkeneLeg(a,b,center,leg.other,leg===first?sign:-sign,g)) {
+          error('Impossible de représenter cette géométrie E/Z avec le dessin généré.');
+        }
+      }
+    }
+    edge.ezUnspecified=false;
+    legs.flat().forEach(l=>used.add(l.b.id));
+  }
+  if(used.size!==directed.size) error('Directions SMILES incomplètes ou non prises en charge.');
+  for(const edge of doc.bonds.filter(b=>b.order===2&&b.ezUnspecified===false)) {
+    const a=g.atoms.get(edge.a),b=g.atoms.get(edge.b);
+    for(const center of [a,b]) for(const leg of g.adj.get(center.id).filter(l=>directed.has(l.b.id))) {
+      if(Math.sign(sideOf(a,b,g.atoms.get(leg.other)))!==outgoing(leg.b,center.id,directed.get(leg.b.id))) {
+        error('Impossible de représenter toutes les directions SMILES simultanément.');
+      }
+    }
+  }
 }
 
 function layout(doc) {
@@ -122,39 +234,67 @@ function relax(a,b,target,strength,repel=false) {
 export function toSmiles(doc) {
   if(!doc.atoms.length) error('Aucun atome à exporter.');
   if(doc.atoms.length>999) error('Limite SMILES de 999 atomes par structure.');
-  if(doc.atoms.some(a=>a.map)) error('Choisis MOL, RXN ou Orbital pour conserver les numéros de correspondance.');
   if(doc.atoms.some(a=>a.radical)) error('Choisis MOL ou Orbital pour conserver les radicaux explicites.');
-  if(doc.bonds.some(b=>b.stereo)) error('Choisis MOL, SDF ou Orbital pour conserver les liaisons stéréochimiques.');
-  const {atoms,adj}=graph(doc), visited=new Set(),usedEdges=new Set(),branches=new Map(),rings=new Map(),roots=[];
+  const g=graph(doc),{atoms,adj}=g,visited=new Set(),usedEdges=new Set(),branches=new Map(),rings=new Map(),roots=[];
+  const directed=new Map(),encodedWedges=new Set(),geometry=stereoDescriptors(doc,g);
+  for(const b of doc.bonds) {
+    if(!geometry.bonds.has(b.id)&&!(b.order===2&&b.ezUnspecified===false)) continue;
+    const a=atoms.get(b.a),z=atoms.get(b.b);
+    const [left,right]=[a,z].map(c=>adj.get(c.id).find(l=>l.b.order===1));
+    if(!left||!right) continue;
+    const side=Math.sign(sideOf(a,z,atoms.get(left.other))*sideOf(a,z,atoms.get(right.other)));
+    if(!side) error('Impossible de lire la direction de cette double liaison.');
+    const l=directed.get(left.b.id),r=directed.get(right.b.id);
+    const d1=l?outgoing(left.b,a.id,l):r?side*outgoing(right.b,z.id,r):1;
+    const d2=side*d1;
+    if(r&&d2!==outgoing(right.b,z.id,r)) error('Les directions des doubles liaisons conjuguées sont incompatibles avec cet ordre SMILES.');
+    directed.set(left.b.id,outgoing(left.b,a.id,d1));directed.set(right.b.id,outgoing(right.b,z.id,d2));
+  }
+  const bondText=(b,from)=>directed.has(b.id)?outgoing(b,from,directed.get(b.id))>0?'/':'\\':orders[b.order];
   let number=0;
   function walk(id) {
-    visited.add(id); branches.set(id,[]);
+    visited.add(id);branches.set(id,[]);
     for(const {other,b} of adj.get(id)) {
       if(usedEdges.has(b.id)) continue;
       usedEdges.add(b.id);
-      if(!visited.has(other)) { branches.get(id).push({other,b}); walk(other); continue; }
+      if(!visited.has(other)) {branches.get(id).push({other,b});walk(other);continue;}
       number++;
       if(number>99) error('Limite de 99 fermetures de cycles SMILES.');
       const tag=(number>9?'%':'')+number;
-      rings.set(other,(rings.get(other)??'')+orders[b.order]+tag);
-      rings.set(id,(rings.get(id)??'')+tag);
+      if(!rings.has(other)) rings.set(other,[]);
+      if(!rings.has(id)) rings.set(id,[]);
+      rings.get(other).push({b,tag});
+      rings.get(id).push({b,tag:bondText(b,id)+tag});
     }
   }
-  function encode(id) {
-    const a=atoms.get(id);
-    const ar=(a.aromatic||adj.get(id).some(e=>e.b.order===1.5))&&aromaticSymbol.test(a.el.toLowerCase());
+  function encode(id,incoming=null) {
+    const a=atoms.get(id),edges=adj.get(id);
+    const ar=(a.aromatic||edges.some(e=>e.b.order===1.5))&&aromaticSymbol.test(a.el.toLowerCase());
     const symbol=ar?a.el.toLowerCase():a.el;
     const unbracketed=/^(?:Br|Cl|[BCNOPSFIbcnops])$/.test(symbol);
     const charge=a.charge?(a.charge>0?'+':'-')+(Math.abs(a.charge)>1?Math.abs(a.charge):''):'';
-    const hyd=a.h?'H'+(a.h===1?'':a.h):'';
-    const name=a.isotope||charge||a.h!=null||!unbracketed?`[${a.isotope??''}${symbol}${hyd}${charge}]`:symbol;
-    return name+(rings.get(id)??'')+branches.get(id).map(({other,b},i,arr)=>{
-      const next=orders[b.order]+encode(other);
+    const ringEdges=rings.get(id)??[],children=branches.get(id),wedges=edges.filter(({b})=>b.a===id&&b.stereo);
+    let chirality='';
+    if(wedges.length) {
+      const sequence=[...(incoming?[incoming.id]:[]),...ringEdges.map(r=>r.b.id),...children.map(r=>r.b.id)];
+      const ligands=orderedLigands(g,a,sequence,!incoming);
+      const projection=a.el==='C'&&!a.charge&&ligands&&!wedges.some(({b})=>b.stereo==='either')&&tetraProjection(a,ligands);
+      if(!projection) error('Choisis MOL ou Orbital pour conserver les liaisons stéréochimiques ambiguës.');
+      chirality=projection.descriptor==='R'?'@@':'@';
+      wedges.forEach(({b})=>encodedWedges.add(b.id));
+    }
+    const h=chirality||a.map?valence(a,edges).h:a.h;
+    const hyd=h?'H'+(h===1?'':h):'';
+    const name=a.isotope||charge||chirality||a.map||a.h!=null||!unbracketed?`[${a.isotope??''}${symbol}${chirality}${hyd}${charge}${a.map?':'+a.map:''}]`:symbol;
+    return name+ringEdges.map(r=>r.tag).join('')+children.map(({other,b},i,arr)=>{
+      const next=bondText(b,id)+encode(other,b);
       return i===arr.length-1?next:`(${next})`;
     }).join('');
   }
-  for(const a of doc.atoms) if(!visited.has(a.id)) { roots.push(a.id); walk(a.id); }
-  return roots.map(encode).join('.');
+  for(const a of doc.atoms) if(!visited.has(a.id)) {roots.push(a.id);walk(a.id);}
+  const result=roots.map(id=>encode(id)).join('.');
+  if(doc.bonds.some(b=>b.stereo&&!encodedWedges.has(b.id))) error('Choisis MOL ou Orbital pour conserver les liaisons stéréochimiques ambiguës.');
+  return result;
 }
 
 const field=(value,width)=>String(value).padStart(width,' ');

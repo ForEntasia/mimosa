@@ -26,7 +26,7 @@ test('SMILES cycles, aromatic bonds, isotopes and charged atoms survive export',
     assert.equal(a.charge,charge);
   }
   assert.throws(()=>fromSmiles('C1CC'),/incomplet/);
-  assert.throws(()=>fromSmiles('N[C@@H](C)O'),/non pris en charge/);
+  assert.ok(toSmiles(fromSmiles('N[C@@H](C)O')).includes('@'));
 });
 test('MOL round trips wedges, isotope and explicit hydrogen count',()=>{
   const doc=fromSmiles('[13CH3][NH3+]');
@@ -86,7 +86,7 @@ test('native document and chemical exchange retain supported electronic attribut
   assert.equal(saved.items[0].textBelow,'Eau');
   assert.equal(saved.items[1].style,'bracket');
   assert.equal(fromMol(toMol(doc)).atoms[0].map,123);
-  assert.throws(()=>toSmiles(doc),/correspondance/);
+  assert.equal(fromSmiles(toSmiles(doc)).atoms[0].map,123);
   const radical=blank();
   radical.atoms.push(atom(0,0,'C',{radical:1}));
   assert.equal(fromMol(toMol(radical)).atoms[0].radical,1);

@@ -17,10 +17,12 @@ export function validateCatalog(input) {
       typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>96||!Array.isArray(entry.tags)||entry.tags.length>12||
       entry.tags.some(tag=>typeof tag!=='string'||tag.length>40)) throw Error('Un modèle est invalide.');
     ids.add(entry.id);
-    return {id:entry.id,name:entry.name,tags:entry.tags,document:validateDoc(entry.document)};
+    const fields=entry.fields&&typeof entry.fields==='object'?Object.fromEntries(Object.entries(entry.fields)
+      .filter(([name,value])=>name.length<=64&&typeof value==='string'&&value.length<=2000).slice(0,60)):null;
+    return {id:entry.id,name:entry.name,tags:entry.tags,document:validateDoc(entry.document),...(fields?{fields}:{})};
   });
 }
-export function matchGraph(pattern,target,exact=false) {
+export function matchGraph(pattern,target,exact=false,acceptAtom=null,acceptBond=null) {
   if(!pattern.atoms.length||pattern.atoms.length>target.atoms.length||pattern.bonds.length>target.bonds.length) return false;
   if(exact&&(pattern.atoms.length!==target.atoms.length||pattern.bonds.length!==target.bonds.length)) return false;
   if(pattern.atoms.length>60||target.atoms.length>350) throw Error('La recherche structurale est limitée à 60 atomes pour la requête et 350 par modèle.');
@@ -30,6 +32,7 @@ export function matchGraph(pattern,target,exact=false) {
     const neighbors=p.adj.get(a.id);
     const aromatic=neighbors.some(({b})=>b.order===1.5);
     const eligible=target.atoms.filter(b=>{
+      if(acceptAtom&&!acceptAtom(a,b)) return false;
       if(a.el!==b.el||a.charge!==b.charge||a.isotope!==b.isotope&&(a.isotope!=null||b.isotope!=null)) return false;
       if((a.radical??0)!==(b.radical??0)) return false;
       const adj=t.adj.get(b.id);
@@ -53,7 +56,8 @@ export function matchGraph(pattern,target,exact=false) {
         const mapped=mapping.get(other);
         if(!mapped) return true;
         const compare=adj.find(({other})=>other===mapped)?.b;
-        return compare?.order===edge.order;
+        if(compare?.order!==edge.order||acceptBond&&!acceptBond(edge,compare)) return false;
+        return true;
       })) continue;
       used.add(b.id);mapping.set(a.id,b.id);
       if(search(index+1)) return true;

@@ -16,3 +16,4 @@
 | [mimosa v12](https://github.com/ForEntasia/mimosa/tree/v12) | Orbital Studio 12 |
 | [mimosa v13](https://github.com/ForEntasia/mimosa/tree/v13) | Orbital Studio 13 |
 | [mimosa v14](https://github.com/ForEntasia/mimosa/tree/v14) | Orbital Studio 14 |
+| [mimosa v15](https://github.com/ForEntasia/mimosa/tree/v15) | Orbital Studio 15 |

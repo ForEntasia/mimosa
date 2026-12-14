@@ -1,14 +1,14 @@
-# mimosa v14
+# mimosa v15
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v14.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v15.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v14.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v15.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -73,6 +73,20 @@ Les fichiers sources, les notices et la procédure de reconstruction du catalogu
 
 **Analyse → Prédire une réaction** utilise les molécules sélectionnées ou les réactifs saisis en SMILES, séparés par des points. Choisir le milieu et indiquer un chauffage éventuel. Le moteur explore les transferts de proton, les substitutions SN1/SN2, les éliminations E1/E2, certaines additions nucléophiles sur carbonyle, l’hydratation acide des carbonyles et la saponification. Les voies plausibles s’affichent selon les conditions et les fonctions détectées. Chaque étape comporte les flèches électroniques, le produit ou l’intermédiaire et les sous-produits du modèle. **Insérer le mécanisme complet** ajoute les étapes au dessin avec des flèches éditables. Les règles ne calculent ni rendement, ni cinétique, ni distribution expérimentale des produits. La géométrie antipériplanaire d’une E2 et les réarrangements de carbocations restent à vérifier. [Compétition substitution–élimination](https://openstax.org/books/organic-chemistry/pages/11-12-a-summary-of-reactivity-sn1-sn2-e1-e1cb-and-e2)
 
+## Atelier et outils supplémentaires
+
+| Accès | Outils et domaine |
+| --- | --- |
+| Analyse → Atelier | Entrée rapide vers les nouvelles analyses et les exercices d’oxydation. |
+| Outils → Structures | Vérification du dessin avec sélection des sites signalés. Nettoyage 2D par composant, conservant les configurations attribuées. **Replier en abréviation** est utilisable sur un fragment connecté à une seule attache. L’option de sauvegarde rend le groupe greffable dans le catalogue local. Un double-clic déplie une abréviation. |
+| Outils → Conformations | Comparer les structures par connectivité et configurations. Projection de Newman ajustable, chaises cis/trans de diméthylcyclohexane, mesure 3D et conformères par rotation. Les géométries idéalisées et les scores purement géométriques sont signalés. Diagramme HO/BV de Diels–Alder en demande normale ou inverse. |
+| Outils → Réactions | Bilan des modifications de liaisons et nombres d’oxydation à partir des correspondances atomiques saisies. Rendement cumulé à partir des pourcentages de chaque étape. Le prédicteur reconnaît une cycloaddition de type Diels–Alder entre un diène et une double liaison d’un autre composé, avec flèches attachées et adduit éditable. Le classement stéréosélectif endo/exo reste hors du modèle. |
+| Outils → Analyses expérimentales | Import CSV/TSV, superposition de deux séries, extrema et attributions IR indicatives. RMN ¹³C et DEPT selon le nombre d’hydrogènes liés. Enveloppe isotopique par nombre de masse avec adduits usuels. Cinétique d’ordres 0, 1 et 2 avec résidus. Distribution selon les pKa, titrage d’acides mono- ou polyprotiques par base forte et potentiel de Nernst. |
+| Modèles | Recherche structurale dans le catalogue hors ligne par sous-structure, graphe exact ou similarité d’empreintes. Import SDF dans la bibliothèque personnelle avec champs associés. Modèles fusionnés, spiro et pontés, éditeur de peptides standards linéaires et motifs polymères prédéfinis. |
+| Fichier | Export d’une fiche d’analyse HTML avec SVG et tableaux. Export d’une équation en code LibreOffice Math ou LaTeX mhchem. Points de restauration nommés du projet. Les exportations Writer et Draw restent accessibles. |
+
+Les autres extensions de la feuille de route, dont la nomenclature IUPAC générale, les projections de Fischer et de Haworth, les règles CIP complètes, le moteur de rétrosynthèse, la RMN 2D, le format JCAMP-DX et l’optimisation 3D par champ de force, demandent des modules complémentaires.
+
 ## Justifier les stéréodescripteurs
 
 1. Sélectionne un atome ou une liaison de la molécule puis clique sur **Stéréodescripteurs justifiés**, ou utilise **Outils → Générer**. Sans sélection, la commande examine la page.
@@ -108,7 +122,7 @@ Les objets Draw restent des éléments graphiques. Pour modifier la structure ch
 ## Échanges et sorties
 
 - **Orbital** `.orbital` conserve le dessin et la chimie. **Projet** `.orbproj` conserve toutes les pages. **Bibliothèque** `.orbcat` conserve les modèles et les étiquettes.
-- **SMILES** couvre un sous-ensemble de graphes simples. L’écriture est non canonique. Les marqueurs chiraux ou directionnels restent en dehors du sous-ensemble pris en charge.
+- **SMILES** couvre un sous-ensemble de graphes simples. L’écriture est non canonique. Les marqueurs @ et @@ des carbones tétraédriques neutres, les directions des doubles liaisons C=C prises en charge et les correspondances atomiques peuvent être échangés. Certaines géométries cycliques ou dispositions directionnelles ambiguës sont refusées.
 - **MOL** V2000 et V3000, **SDF** pour des collections, **RXN** V2000 pour une étape. Les champs SDF additionnels, les requêtes avancées et les agents RXN séparés requièrent un convertisseur plus complet.
 - **CDXML** et **CML** assurent des échanges pour un sous-ensemble de structures simples. CML peut conserver les coordonnées spatiales. La mise en page Orbital, les flèches et les styles électroniques ne sont pas inclus dans ces représentations chimiques.
 - **XYZ** lit ou exporte les coordonnées cartésiennes d’une seule géométrie. Le format n’encode pas les liaisons. Une importation XYZ seule crée des atomes et ne déduit aucun ordre de liaison.
@@ -120,9 +134,9 @@ Les fiches distinguent les masses atomiques standard, les nombres de masse d’i
 
 [Propriétés physiques des éléments](https://en.wikipedia.org/wiki/List_of_chemical_elements) · [Noms français](https://fr.wikipedia.org/wiki/Liste_des_%C3%A9l%C3%A9ments_chimiques) · [Configurations électroniques](https://en.wikipedia.org/wiki/Electron_configurations_of_the_elements_(data_page)) · [Masses atomiques de référence CIAAW](https://ciaaw.org/abridged-atomic-weights.htm) · [Fractions isotopiques CIAAW](https://www.ciaaw.org/isotopic-abundances.htm) · [Masses isotopiques NIST](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?all=all&ascii=html&isotype=all) · [RMN, spin ½](https://www.wiredchemist.com/properties-nuclei-equal) · [RMN, spins quadrupolaires](https://www.wiredchemist.com/properties-nuclei-gt)
 
-## Périmètre scientifique de la V9
+## Périmètre scientifique
 
-Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et de mécanismes ont un domaine explicite. Une flèche électroniquement cohérente ne démontre ni mécanisme ni faisabilité expérimentale. Le rendu 3D affiche des coordonnées fournies ou des modèles idéaux. Le moteur ne calcule pas de conformères optimisés. Les repères RMN existants restent indicatifs. La nomenclature générale, les formats binaires propriétaires CDX et SK2 et une interprétation spectroscopique avancée sont hors du périmètre livré.
+Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et de mécanismes ont un domaine explicite. Une flèche électroniquement cohérente ne démontre ni mécanisme ni faisabilité expérimentale. Le rendu 3D affiche des coordonnées fournies ou des modèles idéaux. L’exploration conformationnelle tourne un fragment acyclique autour d’une liaison dans une géométrie 3D fournie. Le classement repose sur un score de contacts et ne constitue pas un calcul énergétique. Les repères RMN existants restent indicatifs. La nomenclature générale, les formats binaires propriétaires CDX et SK2 et une interprétation spectroscopique avancée sont hors du périmètre livré.
 
 Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/languages/smiles/) · [CDXML](https://iupac.github.io/IUPAC-FAIRSpec/cdx_sdk/) · [CML](https://openbabel.org/docs/FileFormats/Chemical_Markup_Language.html) · [XYZ](https://openbabel.org/docs/FileFormats/XYZ_cartesian_coordinates_format.html) · [Masses et abondances isotopiques CIAAW](https://www.ciaaw.org/atomic-masses.htm).
 
@@ -133,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v14.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v15.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 

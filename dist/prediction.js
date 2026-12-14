@@ -19,6 +19,7 @@ const centerElements=new Set(['C','H']);
 const pair=id=>({kind:'pair',id,index:0});
 const site=id=>({kind:'atom',id});
 const edge=b=>({kind:'bond',id:b.id});
+const newBond=(a,b)=>({kind:'newbond',id:a,other:b});
 const reverseStereo=s=>s==='up'?'down':s==='down'?'up':s;
 
 function compactMixture(d) {
@@ -98,6 +99,7 @@ function step(source,label,transfers,{replace=null,productPosition=null}={}) {
   }
   for(const b of after.bonds) if(b.order===2&&g.edges.get(b.id)?.order===1) b.ezUnspecified=true;
   const changedAtoms=new Set(transfers.flatMap(t=>t.flatMap(ref=>{
+    if(ref.kind==='newbond') return [ref.id,ref.other];
     if(ref.kind!=='bond') return [ref.id];
     const b=g.edges.get(ref.id);
     return [b.a,b.b];
@@ -195,7 +197,7 @@ export function predictReactions(input,{medium='unknown',warm=false}={}) {
     try {
       const steps=build();
       const product=steps.at(-1).after;
-      if(name.startsWith('Élimination')&&product.atoms.length<=60&&!source.bonds.some(b=>b.stereo)) {
+      if((name.startsWith('Élimination')||name.startsWith('Cycloaddition'))&&product.atoms.length<=60&&!source.bonds.some(b=>b.stereo)) {
         const duplicate=routes.some(route=>{
           if(route.name!==name||route.rank!==rank) return false;
           try { return matchGraph(route.steps.at(-1).after,product,true); }
@@ -212,6 +214,46 @@ export function predictReactions(input,{medium='unknown',warm=false}={}) {
       }
     }
   };
+
+  const usualCarbon=id=>{
+    const a=g.atoms.get(id);
+    return a.el==='C'&&!a.charge&&!a.aromatic&&!a.radical;
+  };
+  const cleanAlkene=b=>b.order===2&&[b.a,b.b].every(id=>usualCarbon(id)&&g.adj.get(id).every(l=>l.b===b||l.b.order===1));
+  const alkenes=source.bonds.filter(cleanAlkene);
+  for(const middle of source.bonds.filter(b=>b.order===1&&usualCarbon(b.a)&&usualCarbon(b.b))) {
+    const [left,right]=[middle.a,middle.b].map(id=>g.adj.get(id).find(l=>cleanAlkene(l.b)));
+    if(!left||!right||left.other===right.other) continue;
+    const leftEnd=g.atoms.get(left.other),rightEnd=g.atoms.get(right.other);
+    for(const alkene of alkenes) {
+      if(!external(leftEnd,g.atoms.get(alkene.a))) continue;
+      for(const [e,f] of [[alkene.a,alkene.b],[alkene.b,alkene.a]]) add(5,'Cycloaddition de Diels–Alder',
+        'Le diène conjugué doit pouvoir adopter une conformation s-cis. Les trois flèches représentent le déplacement concerté des six électrons. Les configurations endo/exo et l’ordre de préférence des produits restent à déterminer.',()=>{
+          const next=structuredClone(source);
+          const transformation=step(next,'Cycloaddition concertée [4+2]',[
+            [edge(left.b),edge(middle)],[edge(right.b),newBond(right.other,e)],[edge(alkene),newBond(f,left.other)]
+          ]);
+          const cyclic=[left.other,middle.a,middle.b,right.other,e,f],gProduct=graph(transformation.after);
+          const center=[0,0],old=new Map(cyclic.map(id=>[id,{...gProduct.atoms.get(id)}]));
+          for(const [index,id] of cyclic.entries()) {
+            const a=gProduct.atoms.get(id),theta=-Math.PI/2+index*Math.PI/3;
+            a.x=center[0]+46*Math.cos(theta);a.y=center[1]+46*Math.sin(theta);
+          }
+          // Keep the attached branches connected when showing the new six-membered ring.
+          const seen=new Set(cyclic);
+          for(const id of cyclic) {
+            const a=gProduct.atoms.get(id),previous=old.get(id),queue=[id];
+            for(let i=0;i<queue.length;i++) for(const {other} of gProduct.adj.get(queue[i])) {
+              if(seen.has(other)) continue;
+              const branch=gProduct.atoms.get(other);branch.x+=a.x-previous.x;branch.y+=a.y-previous.y;
+              seen.add(other);queue.push(other);
+            }
+          }
+          compactMixture(transformation.after);
+          return [transformation];
+        });
+    }
+  }
 
   const acids=source.atoms.filter(a=>acidSite(a,g));
   const deprotonatedBases=new Set();

@@ -96,7 +96,7 @@ const unit=v=>{
   return length>1e-8?v.map(x=>x/length):null;
 };
 
-function tetraProjection(a,order) {
+export function tetraProjection(a,order) {
   const vectors=order.map(({atom,bond})=>{
     if(!atom) return null;
     const dx=atom.x-a.x,dy=a.y-atom.y,len=Math.hypot(dx,dy);

@@ -77,7 +77,7 @@ export function validateDoc(input) {
     assert(a.pairAngles==null || Array.isArray(a.pairAngles) && a.pairAngles.length<=6 && a.pairAngles.every(t=>t==null||finite(t)));
     assert(optionalInteger(a.lonePairs,0,6) && optionalInteger(a.radical,0,2) && optionalInteger(a.map,1,999));
     doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
-      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...colorOf(a.color)});
+      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...colorOf(a.color),...(typeof a.abbreviation?.label==='string'&&Array.isArray(a.abbreviation.members)&&a.abbreviation.members.length<=150?{abbreviation:{label:a.abbreviation.label,members:[...a.abbreviation.members]}}:{})});
   }
   const graphIds=new Set(doc.atoms.map(a=>a.id));
   const pairs=new Set();
@@ -85,7 +85,7 @@ export function validateDoc(input) {
     const key=JSON.stringify([b.a,b.b].sort());
     assert(graphIds.has(b.a) && graphIds.has(b.b) && b.a!==b.b && !pairs.has(key) && orders.includes(b.order) && wedges.includes(b.stereo??''));
     pairs.add(key);
-    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&b.ezUnspecified===true?{ezUnspecified:true}:{}),...colorOf(b.color)});
+    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&typeof b.ezUnspecified==='boolean'?{ezUnspecified:b.ezUnspecified}:{}),...colorOf(b.color)});
   }
   const edgeIds=new Set(doc.bonds.map(b=>b.id));
   for(const i of input.items) {
@@ -94,8 +94,9 @@ export function validateDoc(input) {
       assert(finite(i.x2) && finite(i.y2) && arrowStyles.includes(i.style));
       assert(i.text==null || typeof i.text==='string' && i.text.length<=240);
       for(const ref of [i.startRef,i.endRef]) if(ref!=null) {
-        assert(['atom','bond','pair','radical'].includes(ref.kind) && typeof ref.id==='string' &&
+        assert(['atom','bond','pair','radical','newbond'].includes(ref.kind) && typeof ref.id==='string' &&
           (ref.kind==='bond'?edgeIds:graphIds).has(ref.id) &&
+          (ref.kind!=='newbond'||ref.id!==ref.other&&graphIds.has(ref.other)) &&
           finite(ref.dx??0) && finite(ref.dy??0) &&
           (ref.kind==='pair'||ref.kind==='radical'?optionalInteger(ref.index,0,7)&&ref.index!=null:true));
       }
@@ -130,6 +131,7 @@ export function validateDoc(input) {
       ...(graphicsFonts.includes(i.font)?{font:i.font}:{}),
       ...(['middle','end'].includes(i.align)?{align:i.align}:{}),...(i.bold===true?{bold:true}:{})});
   }
+  reconcileAbbreviations(doc);
   return doc;
 }
 
@@ -142,6 +144,63 @@ export function graph(doc) {
     adj.get(b.b).push({other:b.a,b});
   }
   return {atoms,adj};
+}
+// A folded label is presentation metadata. The graph always retains every atom and bond.
+export function abbreviationView(doc,g=graph(doc)) {
+  const hidden=new Set(),labels=new Map(),claimed=new Set();
+  const anchored=new Set();
+  const referencedBonds=new Set();
+  for(const item of doc.items??[]) for(const ref of [item.startRef,item.endRef]) {
+    if(!ref) continue;
+    if(ref.kind==='bond') referencedBonds.add(ref.id);
+    else {anchored.add(ref.id);if(ref.other) anchored.add(ref.other);}
+  }
+  if(referencedBonds.size) for(const b of doc.bonds) if(referencedBonds.has(b.id)) {anchored.add(b.a);anchored.add(b.b);}
+  for(const a of doc.atoms) {
+    const group=a.abbreviation;
+    if(!group||typeof group.label!=='string'||!group.label.trim()||group.label.length>20||
+      !Array.isArray(group.members)||!group.members.length||group.members.length>150) continue;
+    const ids=new Set(group.members);
+    if(!ids.has(a.id)||ids.size!==group.members.length||[...ids].some(id=>!g.atoms.has(id)||claimed.has(id)||id!==a.id&&anchored.has(id))) continue;
+    const queue=[a.id],seen=new Set(queue);
+    let links=0,valid=true;
+    for(let i=0;i<queue.length;i++) {
+      const current=queue[i];
+      for(const {other} of g.adj.get(current)) {
+        if(!ids.has(other)) {links++;if(current!==a.id) valid=false;continue;}
+        if(!seen.has(other)) {seen.add(other);queue.push(other);}
+      }
+    }
+    if(!valid||links>1||seen.size!==ids.size) continue;
+    labels.set(a.id,group.label.trim());
+    for(const id of ids) {claimed.add(id);if(id!==a.id) hidden.add(id);}
+  }
+  return {hidden,labels};
+}
+export function reconcileAbbreviations(doc) {
+  if(!doc.atoms.some(a=>a.abbreviation)) return doc;
+  const {labels}=abbreviationView(doc);
+  for(const a of doc.atoms) if(a.abbreviation&&!labels.has(a.id)) delete a.abbreviation;
+  return doc;
+}
+export function foldAbbreviation(doc,ids,label,anchorId=null) {
+  const clean=label.trim();
+  if(!clean||clean.length>20) throw Error('Saisis une abréviation de 1 à 20 caractères.');
+  if(!ids.size||ids.size>150) throw Error('Sélectionne un seul groupe de 1 à 150 atomes.');
+  const boundary=doc.bonds.filter(b=>ids.has(b.a)!==ids.has(b.b));
+  if(boundary.length>1) throw Error('Le groupe doit avoir au plus une liaison vers le reste de la structure.');
+  const anchor=boundary.length?[boundary[0].a,boundary[0].b].find(id=>ids.has(id)):anchorId??[...ids][0];
+  const a=doc.atoms.find(atom=>atom.id===anchor);
+  if(!a) throw Error('Point d’attache introuvable.');
+  if(doc.atoms.some(x=>x.abbreviation&&(x.id===anchor||x.abbreviation.members.some(id=>ids.has(id))))) {
+    throw Error('Déplie le groupe existant avant de créer cette abréviation.');
+  }
+  a.abbreviation={label:clean,members:[...ids]};
+  if(!abbreviationView(doc).labels.has(anchor)) {
+    delete a.abbreviation;
+    throw Error('Vérifie que le groupe est connecté et que ses atomes internes ne portent pas de flèche attachée.');
+  }
+  return anchor;
 }
 export function components(doc,g=graph(doc)) {
   const seen=new Set(), groups=[];
@@ -254,8 +313,12 @@ export function merge(doc,source,x,y) {
   const copy=structuredClone(source), bounds=getBounds(copy,0);
   const dx=x-(bounds.x+bounds.w/2), dy=y-(bounds.y+bounds.h/2);
   const ids=new Map([...copy.atoms,...copy.bonds].map(a=>[a.id,uid()]));
-  for(const a of copy.atoms) { a.id=ids.get(a.id); a.x+=dx; a.y+=dy; }
+  for(const a of copy.atoms) {
+    a.id=ids.get(a.id);a.x+=dx;a.y+=dy;
+    if(a.abbreviation) a.abbreviation.members=a.abbreviation.members.map(id=>ids.get(id));
+  }
   for(const b of copy.bonds) { b.id=ids.get(b.id); b.a=ids.get(b.a); b.b=ids.get(b.b); }
+  reconcileAbbreviations(copy);
   const groups=new Map();
   for(const i of copy.items) {
     i.id=uid();
@@ -266,7 +329,8 @@ export function merge(doc,source,x,y) {
     moveItem(i,dx,dy);
     for(const key of ['startRef','endRef']) if(i[key]) {
       const id=ids.get(i[key].id);
-      i[key]=id?{...i[key],id}:undefined;
+      const other=i[key].kind==='newbond'?ids.get(i[key].other):null;
+      i[key]=id&&(other||i[key].kind!=='newbond')?{...i[key],id,...(other?{other}:{})}:undefined;
     }
   }
   doc.atoms.push(...copy.atoms); doc.bonds.push(...copy.bonds); doc.items.push(...copy.items);

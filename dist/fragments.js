@@ -1,5 +1,5 @@
 import {fromSmiles} from './formats.js';
-import {atom,bond,graph,valence} from './model.js';
+import {atom,bond,blank,graph,valence,merge,validateDoc,components} from './model.js';
 
 // First atom in each SMILES is the attachment site. Prefixing a temporary spectator
 // carbon reserves the bond to the host before arranging and rendering the fragment.
@@ -87,7 +87,27 @@ const groups=[
 export const abbreviationGroups=groups.flatMap(([category,entries])=>entries.map(([key,name,smiles,aliases=''])=>({key,name,smiles,aliases,category})));
 export const abbreviationByKey=new Map(abbreviationGroups.map(entry=>[entry.key,entry]));
 
+export function validateCustomAbbreviation(entry) {
+  if(typeof entry?.key!=='string'||!entry.key.trim()||entry.key.length>20||abbreviationByKey.has(entry.key)) {
+    throw Error('Choisis une abréviation personnelle de 1 à 20 caractères, distincte des groupes intégrés.');
+  }
+  const doc=validateDoc(entry.document);
+  if(!doc.atoms.length||doc.atoms.length>150||!doc.atoms.some(a=>a.id===entry.anchor)||components(doc).length!==1) {
+    throw Error('Le groupe personnel doit être connecté et comporter un point d’attache.');
+  }
+  for(const a of doc.atoms) delete a.abbreviation;
+  return {key:entry.key.trim(),name:entry.key.trim(),aliases:'',category:'Groupes personnels',document:doc,anchor:entry.anchor,
+    ...(Number.isFinite(entry.angle)?{angle:entry.angle}:{})};
+}
+
 function preparedFragment(entry) {
+  if(entry.document) {
+    const ordered=entry.document.atoms.find(a=>a.id===entry.anchor);
+    const d=blank(),source={...entry.document,items:[],atoms:[ordered,...entry.document.atoms.filter(a=>a!==ordered)]};
+    merge(d,source,0,0);
+    const anchor=d.atoms[0],angle=entry.angle??0;
+    return {d,anchor,dummy:{x:anchor.x-42*Math.cos(angle),y:anchor.y-42*Math.sin(angle)}};
+  }
   const d=fromSmiles('C'+entry.smiles);
   const dummy=d.atoms.shift(),anchor=d.atoms[0];
   d.bonds.shift();

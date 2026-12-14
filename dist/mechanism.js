@@ -7,7 +7,7 @@ export function electronProduct(doc,ids) {
   if(arrows.some(i=>!i.startRef||!i.endRef)) throw Error('Chaque flèche doit partir et arriver sur un objet chimique.');
   const product=structuredClone(doc);
   const old=graph(doc),g=graph(product),oldEdges=new Map(doc.bonds.map(b=>[b.id,b]));
-  const charge=new Map(),edits=new Map(),donors=new Map();
+  const charge=new Map(),edits=new Map(),donors=new Map(),spent=new Map();
   const key=(a,b)=>a<b?a+'\u0000'+b:b+'\u0000'+a;
   const addCharge=(id,change)=>charge.set(id,(charge.get(id)??0)+change);
   const addBond=(a,b,change)=>{
@@ -24,11 +24,17 @@ export function electronProduct(doc,ids) {
       addBond(a.id,target.id,1);addCharge(a.id,1);addCharge(target.id,-1);
     } else if(source.kind==='bond'&&oldEdges.has(source.id)) {
       const b=oldEdges.get(source.id);
+      const uses=(spent.get(b.id)??0)+1;
+      if(uses>b.order||b.order===1.5) throw Error('Une liaison source est utilisée plus de fois que ses doublets disponibles.');
+      spent.set(b.id,uses);
       if(target.kind==='atom'&&[b.a,b.b].includes(target.id)) {
         const other=b.a===target.id?b.b:b.a;
         addBond(b.a,b.b,-1);addCharge(target.id,-1);addCharge(other,1);
-      } else if(target.kind==='bond'&&oldEdges.has(target.id)&&source.id!==target.id) {
-        const z=oldEdges.get(target.id),shared=[b.a,b.b].find(id=>[z.a,z.b].includes(id));
+      } else if((target.kind==='bond'&&oldEdges.has(target.id)&&source.id!==target.id)||
+          (target.kind==='newbond'&&old.atoms.has(target.id)&&old.atoms.has(target.other)&&target.id!==target.other)) {
+        const z=target.kind==='bond'?oldEdges.get(target.id):{a:target.id,b:target.other};
+        if([b.a,b.b].includes(z.a)&&[b.a,b.b].includes(z.b)) throw Error('La liaison de départ et la liaison d’arrivée sont identiques.');
+        const shared=[b.a,b.b].find(id=>[z.a,z.b].includes(id));
         if(!shared) throw Error('Les deux liaisons doivent partager un atome.');
         addBond(b.a,b.b,-1);addBond(z.a,z.b,1);
         addCharge(b.a===shared?b.b:b.a,1);addCharge(z.a===shared?z.b:z.a,-1);

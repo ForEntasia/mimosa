@@ -1,4 +1,5 @@
 import {components,elements} from './model.js';
+import {calculateOxidation} from './oxidation.js';
 import {composition,detailedAnalysis} from './chemistry.js';
 
 const abs=n=>n<0n?-n:n;
@@ -105,7 +106,7 @@ export function reactionFromDrawing(doc,arrowId=null) {
     const analysis=detailedAnalysis(molecule);
     if(analysis.issues.length) throw Error('Vérifie les valences des espèces avant de calculer le bilan.');
     sides[side].push({label:analysis.formula,charge:analysis.charge,counts:composition(molecule,true),mass:analysis.mass,
-      position:distances.reduce((x,y)=>x+y,0)/distances.length});
+      position:distances.reduce((x,y)=>x+y,0)/distances.length,document:molecule});
   }
   return sides.map(side=>side.sort((a,b)=>a.position-b.position));
 }
@@ -193,4 +194,43 @@ export function redoxCombine(first,second) {
   if(!divisorTotal) throw Error('Les deux demi-équations se compensent entièrement.');
   const terms=new Map([...combined.values()].map(({label,n})=>[label,n/divisorTotal]));
   return {factors:[a,b],electrons:abs(first.electrons*a),equation:redoxEquation(terms)};
+}
+
+export function mappedReactionChanges(doc,arrowId=null) {
+  const sides=reactionFromDrawing(doc,arrowId);
+  function collect(side) {
+    const atoms=new Map(),edges=new Map();
+    for(const {document} of side) {
+      for(const row of calculateOxidation(document).rows) {
+        const a=row.atom;
+        if(!a.map) continue;
+        if(atoms.has(a.map)) throw Error(`La correspondance ${a.map} est utilisée plusieurs fois du même côté.`);
+        atoms.set(a.map,{el:a.el,isotope:a.isotope??0,value:row.value,charge:a.charge,id:a.id});
+      }
+      const byId=new Map(document.atoms.map(a=>[a.id,a.map]));
+      for(const b of document.bonds) {
+        const a=byId.get(b.a),z=byId.get(b.b);
+        if(!a||!z) continue;
+        edges.set([a,z].sort((a,b)=>a-b).join('–'),b.order);
+      }
+    }
+    return {atoms,edges,total:side.reduce((n,r)=>n+r.document.atoms.length,0)};
+  }
+  const [before,after]=sides.map(collect);
+  const shared=[...before.atoms.keys()].filter(k=>after.atoms.has(k)).sort((a,b)=>a-b);
+  if(!shared.length) throw Error('Numérote les atomes correspondants avec l’outil Correspondance atomique (J).');
+  const sites=[];
+  for(const k of shared) {
+    const a=before.atoms.get(k),b=after.atoms.get(k);
+    if(a.el!==b.el||a.isotope!==b.isotope) throw Error(`La correspondance ${k} relie deux éléments ou isotopes différents.`);
+    const delta=a.value===null||b.value===null?null:b.value-a.value;
+    sites.push({k,el:a.el,from:a.value,to:b.value,delta,before:a.id,after:b.id});
+  }
+  const matches=new Set(shared.map(String)),bonds=[];
+  for(const key of new Set([...before.edges.keys(),...after.edges.keys()])) {
+    if(!key.split('–').every(k=>matches.has(k))) continue;
+    const from=before.edges.get(key)??0,to=after.edges.get(key)??0;
+    if(from!==to) bonds.push({key,from,to});
+  }
+  return {sites,bonds,unmapped:before.total+after.total-2*shared.length};
 }

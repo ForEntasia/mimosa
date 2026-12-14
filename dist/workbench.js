@@ -1,0 +1,140 @@
+import {isotopeReference} from './isotopes.js';
+import {composition} from './chemistry.js';
+
+const real=(n,label)=>{
+  if(!Number.isFinite(n)) throw Error(`${label} doit être un nombre fini.`);
+  return n;
+};
+const positive=(n,label)=>{
+  if(real(n,label)<=0) throw Error(`${label} doit être strictement positif.`);
+  return n;
+};
+
+export function dataPairs(text) {
+  const cleaned=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
+  if(!cleaned.length||cleaned.length>2001) throw Error('Colle au maximum 2 000 lignes de données.');
+  const rows=[];
+  for(const [index,line] of cleaned.entries()) {
+    const delimiter=line.includes(';')?';':line.includes('\t')?'\t':line.includes(' ')?/\s+/ : ',';
+    const fields=line.split(delimiter).map(x=>x.trim().replace(/^"(.*)"$/,'$1'));
+    if(index===0&&fields.length===2&&fields.every(x=>/[a-zÀ-ÿ]/i.test(x)&&!Number.isFinite(Number(x.replace(',','.'))))) continue;
+    if(fields.length!==2||fields.some(x=>x===''||!Number.isFinite(Number(x.replace(',','.'))))) {
+      throw Error(`Ligne ${index+1} invalide. Fournis deux colonnes numériques (séparateur « ; » recommandé).`);
+    }
+    rows.push(fields.map(x=>Number(x.replace(',','.'))));
+  }
+  if(rows.length<2) throw Error('Deux points au minimum.');
+  return rows.sort((a,b)=>a[0]-b[0]);
+}
+
+function regress(points) {
+  const average=i=>points.reduce((s,p)=>s+p[i],0)/points.length;
+  const x0=average(0),y0=average(1);
+  let cov=0,variance=0;
+  for(const [x,y] of points) {
+    cov+=(x-x0)*(y-y0);variance+=(x-x0)**2;
+  }
+  if(!variance) throw Error('Les abscisses doivent contenir au moins deux valeurs distinctes.');
+  const slope=cov/variance;
+  return {slope,offset:y0-slope*x0};
+}
+export function kineticsFit(points) {
+  if(points.length<3||points.some(([t,c])=>t<0||c<=0)) throw Error('Il faut au moins trois points, avec t ≥ 0 et c > 0.');
+  const transformations=[x=>x,Math.log,x=>1/x],back=[x=>x,Math.exp,x=>1/x];
+  return transformations.flatMap((f,order)=>{
+    const {slope,offset}=regress(points.map(([t,c])=>[t,f(c)]));
+    const k=order===2?slope:-slope,initial=back[order](offset);
+    const predict=t=>back[order](offset+slope*t);
+    if(k<0||initial<=0||!Number.isFinite(initial)||points.some(([t])=>predict(t)<0||!Number.isFinite(predict(t)))) return [];
+    const residuals=points.map(([t,c])=>[t,c-predict(t)]);
+    const rmse=Math.sqrt(residuals.reduce((sum,[,r])=>sum+r*r,0)/points.length);
+    return [{order,k,initial,rmse,residuals,predicted:points.map(([t])=>[t,predict(t)])}];
+  }).sort((a,b)=>a.rmse-b.rmse);
+}
+
+function checkPk(values) {
+  if(!values.length||values.length>5||values.some((x,i)=>!Number.isFinite(x)||x<-5||x>25||i>0&&x<values[i-1])) {
+    throw Error('Renseigne de 1 à 5 pKa croissants entre −5 et 25.');
+  }
+}
+export function protonFractions(pka,ph) {
+  checkPk(pka);real(ph,'pH');
+  const powers=[0];
+  for(const p of pka) powers.push(powers.at(-1)+ph-p);
+  const max=Math.max(...powers),values=powers.map(x=>10**(x-max));
+  const sum=values.reduce((a,b)=>a+b,0);
+  return values.map(x=>x/sum);
+}
+function titrationPh(pka,acidM,acidMl,baseM,baseMl,pkw) {
+  const volume=acidMl+baseMl;
+  const acid=acidM*acidMl/volume,base=baseM*baseMl/volume;
+  const residual=ph=>10**(-ph)+base-10**(ph-pkw)-acid*protonFractions(pka,ph).reduce((s,f,i)=>s+i*f,0);
+  let lo=-8,hi=25;
+  for(let i=0;i<70;i++) {
+    const middle=(lo+hi)/2;
+    if(residual(middle)>0) lo=middle;
+    else hi=middle;
+  }
+  return (lo+hi)/2;
+}
+export function titrationCurve(pka,acidM,acidMl,baseM,pkw=14) {
+  checkPk(pka);positive(acidM,'Concentration acide');positive(acidMl,'Volume acide');
+  positive(baseM,'Concentration base');positive(pkw,'pKe');
+  if(acidM>10||baseM>10||pkw>20) throw Error('Modèle limité à 10 mol/L et à pKe ≤ 20.');
+  const equivalents=pka.map((_,i)=>(i+1)*acidM*acidMl/baseM),max=1.5*equivalents.at(-1);
+  if(!Number.isFinite(max)) throw Error('Volumes calculés hors limites.');
+  const grid=[...new Set([...Array.from({length:241},(_,i)=>max*i/240),...equivalents])].sort((a,b)=>a-b);
+  return {equivalents,points:grid.map(v=>[v,titrationPh(pka,acidM,acidMl,baseM,v,pkw)])};
+}
+export function nernstPotential(standard,n,logQ,t) {
+  real(standard,'Potentiel standard');positive(n,'Nombre d’électrons');real(logQ,'log Q');positive(t,'Température');
+  if(!Number.isInteger(n)) throw Error('Le nombre d’électrons doit être entier.');
+  return standard-(8.314462618*t*Math.LN10/(n*96485.33212))*logQ;
+}
+
+function fraction(value) {
+  if(!value) return 0;
+  if(value[0]==='[') {
+    const [a,b]=value.slice(1,-1).split(',').map(Number);
+    return (a+b)/2;
+  }
+  return Number(value.split('(')[0]);
+}
+const electronMass=.000548579909;
+const adducts={
+  neutral:[0,0,'M (neutre)'],
+  proton:[1.00782503223-electronMass,1,'[M+H]⁺'],
+  deprotonated:[-1.00782503223+electronMass,-1,'[M−H]⁻'],
+  sodium:[22.989769282-electronMass,1,'[M+Na]⁺']
+};
+export function isotopeEnvelope(doc,adduct='neutral',limit=24) {
+  const counts=composition(doc,true),n=[...counts.values()].reduce((a,b)=>a+b,0);
+  if(!n||n>500||!Object.hasOwn(adducts,adduct)||!Number.isInteger(limit)||limit<2||limit>80) throw Error('Le calcul isotopique accepte 1 à 500 atomes.');
+  if(doc.atoms.some(a=>a.charge)&&adduct!=='neutral') throw Error('Les adduits sont calculés ici à partir d’une molécule neutre.');
+  let envelope=new Map([[0,{p:1,w:0}]]);
+  for(const [key,count] of counts) {
+    const [,fixed,el]=/^(\d+)?([A-Za-z]+)$/.exec(key);
+    const isotopes=(isotopeReference[el]??[]).filter(([a,f,m])=>m&&(fixed?Number(fixed)===a:fraction(f)>0));
+    if(!isotopes.length) throw Error(`Aucune donnée isotopique pour ${key}.`);
+    const sum=isotopes.reduce((p,[,f])=>p+(fixed?1:fraction(f)),0),origin=isotopes[0][0];
+    const options=isotopes.map(([a,f,m])=>({shift:a-origin,p:(fixed?1:fraction(f))/sum,m:Number(m)}));
+    for(let i=0;i<count;i++) {
+      const next=new Map();
+      for(const [shift,{p,w}] of envelope) for(const iso of options) {
+        const offset=shift+iso.shift;
+        if(offset>limit) continue;
+        const entry=next.get(offset)??{p:0,w:0};
+        entry.p+=p*iso.p;
+        entry.w+=iso.p*(w+p*iso.m);
+        next.set(offset,entry);
+      }
+      envelope=next;
+    }
+  }
+  const [offset,z,label]=adducts[adduct],charge=z||doc.atoms.reduce((s,a)=>s+(a.charge??0),0);
+  const ionOffset=z?offset:-charge*electronMass;
+  const max=Math.max(...[...envelope.values()].map(({p})=>p));
+  const peaks=[...envelope].sort(([a],[b])=>a-b).filter(([,v])=>v.p>max*1e-5).map(([shift,{p,w}])=>
+    ({shift,mz:(w/p+ionOffset)/Math.max(1,Math.abs(charge)),relative:100*p/max,probability:p}));
+  return {label:!z&&charge?'Ion dessiné':label,peaks,captured:[...envelope.values()].reduce((p,v)=>p+v.p,0),charge};
+}

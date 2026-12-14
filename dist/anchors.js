@@ -8,6 +8,11 @@ export function pointForAnchor(ref,g,positions=null) {
     const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
     return {x:(a.x+z.x)/2+(ref.dx??0),y:(a.y+z.y)/2+(ref.dy??0)};
   }
+  if(ref.kind==='newbond') {
+    const a=g.atoms.get(ref.id),b=g.atoms.get(ref.other);
+    if(!a||!b) return null;
+    return {x:(a.x+b.x)/2+(ref.dx??0),y:(a.y+b.y)/2+(ref.dy??0)};
+  }
   const a=g.atoms.get(ref.id);
   if(!a) return null;
   if(positions&&(ref.kind==='pair'||ref.kind==='radical')) {

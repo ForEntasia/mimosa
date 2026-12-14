@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v14</title>
+<title>mimosa v15</title>
 <style>
 :root {
   color-scheme: dark;
@@ -435,13 +435,16 @@ body[data-compact="true"] .tool { height:31px }
 
 .redox-equation { font-variant-numeric:tabular-nums; background:var(--raised); padding:6px 8px; border-radius:4px; overflow-wrap:anywhere }
 
+.workbench-legend { display:flex; flex-wrap:wrap; gap:5px 13px; font-size:.82rem }
+.workbench-legend i { width:9px; height:9px; margin-right:4px; display:inline-block; border-radius:50% }
+
 </style>
 
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v14</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v15</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -513,7 +516,7 @@ body[data-compact="true"] .tool { height:31px }
       <button data-tab="analysis" class="active" data-icon="scan">Analyse</button><button data-tab="templates" data-icon="layers">Modèles</button>
     </div>
     <div class="inspector-body" id="analysis">
-      <h2>Structure</h2><div class="analysis-actions"><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="spatial" title="Aperçu spatial et modèles VSEPR">3D</button><button id="calculators" title="Calculs de laboratoire">Calculs</button><button id="polarity" type="button" title="Charges partielles, moment dipolaire et polarité">Polarité</button><button id="oxidation" type="button" title="Calculer les nombres d’oxydation de la molécule">Nombres d’oxydation</button><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button><button id="allResonance" type="button">Mésomérie</button></div><div id="summary"></div>
+      <h2>Structure</h2><div class="analysis-actions"><button id="workbench" type="button" title="Structure, spectres et calculs de l’atelier">Atelier</button><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="spatial" title="Aperçu spatial et modèles VSEPR">3D</button><button id="calculators" title="Calculs de laboratoire">Calculs</button><button id="polarity" type="button" title="Charges partielles, moment dipolaire et polarité">Polarité</button><button id="oxidation" type="button" title="Calculer les nombres d’oxydation de la molécule">Nombres d’oxydation</button><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button><button id="allResonance" type="button">Mésomérie</button></div><div id="summary"></div>
       <section class="side-section"><h3>Propriétés <span>ESTIMATIONS</span></h3><div id="properties"></div><details id="compositionDetails"><summary>Composition et fonctions</summary><div id="composition"></div></details></section>
       <section class="side-section"><h3>RMN <span>INDICATIVE</span></h3><div class="segmented" aria-label="Noyau RMN"><button data-nmr="H" class="active">¹H</button><button data-nmr="C">¹³C</button></div><div id="spectrum"></div></section>
       <section id="selection" class="side-section" hidden></section>
@@ -847,7 +850,7 @@ function validateDoc(input) {
     assert(a.pairAngles==null || Array.isArray(a.pairAngles) && a.pairAngles.length<=6 && a.pairAngles.every(t=>t==null||finite(t)));
     assert(optionalInteger(a.lonePairs,0,6) && optionalInteger(a.radical,0,2) && optionalInteger(a.map,1,999));
     doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
-      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...colorOf(a.color)});
+      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...colorOf(a.color),...(typeof a.abbreviation?.label==='string'&&Array.isArray(a.abbreviation.members)&&a.abbreviation.members.length<=150?{abbreviation:{label:a.abbreviation.label,members:[...a.abbreviation.members]}}:{})});
   }
   const graphIds=new Set(doc.atoms.map(a=>a.id));
   const pairs=new Set();
@@ -855,7 +858,7 @@ function validateDoc(input) {
     const key=JSON.stringify([b.a,b.b].sort());
     assert(graphIds.has(b.a) && graphIds.has(b.b) && b.a!==b.b && !pairs.has(key) && orders.includes(b.order) && wedges.includes(b.stereo??''));
     pairs.add(key);
-    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&b.ezUnspecified===true?{ezUnspecified:true}:{}),...colorOf(b.color)});
+    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&typeof b.ezUnspecified==='boolean'?{ezUnspecified:b.ezUnspecified}:{}),...colorOf(b.color)});
   }
   const edgeIds=new Set(doc.bonds.map(b=>b.id));
   for(const i of input.items) {
@@ -864,8 +867,9 @@ function validateDoc(input) {
       assert(finite(i.x2) && finite(i.y2) && arrowStyles.includes(i.style));
       assert(i.text==null || typeof i.text==='string' && i.text.length<=240);
       for(const ref of [i.startRef,i.endRef]) if(ref!=null) {
-        assert(['atom','bond','pair','radical'].includes(ref.kind) && typeof ref.id==='string' &&
+        assert(['atom','bond','pair','radical','newbond'].includes(ref.kind) && typeof ref.id==='string' &&
           (ref.kind==='bond'?edgeIds:graphIds).has(ref.id) &&
+          (ref.kind!=='newbond'||ref.id!==ref.other&&graphIds.has(ref.other)) &&
           finite(ref.dx??0) && finite(ref.dy??0) &&
           (ref.kind==='pair'||ref.kind==='radical'?optionalInteger(ref.index,0,7)&&ref.index!=null:true));
       }
@@ -900,6 +904,7 @@ function validateDoc(input) {
       ...(graphicsFonts.includes(i.font)?{font:i.font}:{}),
       ...(['middle','end'].includes(i.align)?{align:i.align}:{}),...(i.bold===true?{bold:true}:{})});
   }
+  reconcileAbbreviations(doc);
   return doc;
 }
 
@@ -912,6 +917,63 @@ function graph(doc) {
     adj.get(b.b).push({other:b.a,b});
   }
   return {atoms,adj};
+}
+// A folded label is presentation metadata. The graph always retains every atom and bond.
+function abbreviationView(doc,g=graph(doc)) {
+  const hidden=new Set(),labels=new Map(),claimed=new Set();
+  const anchored=new Set();
+  const referencedBonds=new Set();
+  for(const item of doc.items??[]) for(const ref of [item.startRef,item.endRef]) {
+    if(!ref) continue;
+    if(ref.kind==='bond') referencedBonds.add(ref.id);
+    else {anchored.add(ref.id);if(ref.other) anchored.add(ref.other);}
+  }
+  if(referencedBonds.size) for(const b of doc.bonds) if(referencedBonds.has(b.id)) {anchored.add(b.a);anchored.add(b.b);}
+  for(const a of doc.atoms) {
+    const group=a.abbreviation;
+    if(!group||typeof group.label!=='string'||!group.label.trim()||group.label.length>20||
+      !Array.isArray(group.members)||!group.members.length||group.members.length>150) continue;
+    const ids=new Set(group.members);
+    if(!ids.has(a.id)||ids.size!==group.members.length||[...ids].some(id=>!g.atoms.has(id)||claimed.has(id)||id!==a.id&&anchored.has(id))) continue;
+    const queue=[a.id],seen=new Set(queue);
+    let links=0,valid=true;
+    for(let i=0;i<queue.length;i++) {
+      const current=queue[i];
+      for(const {other} of g.adj.get(current)) {
+        if(!ids.has(other)) {links++;if(current!==a.id) valid=false;continue;}
+        if(!seen.has(other)) {seen.add(other);queue.push(other);}
+      }
+    }
+    if(!valid||links>1||seen.size!==ids.size) continue;
+    labels.set(a.id,group.label.trim());
+    for(const id of ids) {claimed.add(id);if(id!==a.id) hidden.add(id);}
+  }
+  return {hidden,labels};
+}
+function reconcileAbbreviations(doc) {
+  if(!doc.atoms.some(a=>a.abbreviation)) return doc;
+  const {labels}=abbreviationView(doc);
+  for(const a of doc.atoms) if(a.abbreviation&&!labels.has(a.id)) delete a.abbreviation;
+  return doc;
+}
+function foldAbbreviation(doc,ids,label,anchorId=null) {
+  const clean=label.trim();
+  if(!clean||clean.length>20) throw Error('Saisis une abréviation de 1 à 20 caractères.');
+  if(!ids.size||ids.size>150) throw Error('Sélectionne un seul groupe de 1 à 150 atomes.');
+  const boundary=doc.bonds.filter(b=>ids.has(b.a)!==ids.has(b.b));
+  if(boundary.length>1) throw Error('Le groupe doit avoir au plus une liaison vers le reste de la structure.');
+  const anchor=boundary.length?[boundary[0].a,boundary[0].b].find(id=>ids.has(id)):anchorId??[...ids][0];
+  const a=doc.atoms.find(atom=>atom.id===anchor);
+  if(!a) throw Error('Point d’attache introuvable.');
+  if(doc.atoms.some(x=>x.abbreviation&&(x.id===anchor||x.abbreviation.members.some(id=>ids.has(id))))) {
+    throw Error('Déplie le groupe existant avant de créer cette abréviation.');
+  }
+  a.abbreviation={label:clean,members:[...ids]};
+  if(!abbreviationView(doc).labels.has(anchor)) {
+    delete a.abbreviation;
+    throw Error('Vérifie que le groupe est connecté et que ses atomes internes ne portent pas de flèche attachée.');
+  }
+  return anchor;
 }
 function components(doc,g=graph(doc)) {
   const seen=new Set(), groups=[];
@@ -1024,8 +1086,12 @@ function merge(doc,source,x,y) {
   const copy=structuredClone(source), bounds=getBounds(copy,0);
   const dx=x-(bounds.x+bounds.w/2), dy=y-(bounds.y+bounds.h/2);
   const ids=new Map([...copy.atoms,...copy.bonds].map(a=>[a.id,uid()]));
-  for(const a of copy.atoms) { a.id=ids.get(a.id); a.x+=dx; a.y+=dy; }
+  for(const a of copy.atoms) {
+    a.id=ids.get(a.id);a.x+=dx;a.y+=dy;
+    if(a.abbreviation) a.abbreviation.members=a.abbreviation.members.map(id=>ids.get(id));
+  }
   for(const b of copy.bonds) { b.id=ids.get(b.id); b.a=ids.get(b.a); b.b=ids.get(b.b); }
+  reconcileAbbreviations(copy);
   const groups=new Map();
   for(const i of copy.items) {
     i.id=uid();
@@ -1036,7 +1102,8 @@ function merge(doc,source,x,y) {
     moveItem(i,dx,dy);
     for(const key of ['startRef','endRef']) if(i[key]) {
       const id=ids.get(i[key].id);
-      i[key]=id?{...i[key],id}:undefined;
+      const other=i[key].kind==='newbond'?ids.get(i[key].other):null;
+      i[key]=id&&(other||i[key].kind!=='newbond')?{...i[key],id,...(other?{other}:{})}:undefined;
     }
   }
   doc.atoms.push(...copy.atoms); doc.bonds.push(...copy.bonds); doc.items.push(...copy.items);
@@ -1093,7 +1160,7 @@ function ring(n=6,aromatic=false,x=0,y=0,r=48,angle=-Math.PI/2) {
   return doc;
 }
 
-return {elements, atomicNumbers, uid, blank, atom, bond, item, round, orders, wedges, shapeStyles, pathStyles, shapeNames, graphicsFonts, mapItemGeometry, moveItem, itemBounds, safeImage, arrowStyles, validateDoc, graph, components, valence, automaticLonePairs, displayedLonePairs, benzeneLike, analyze, merge, arrowGeometry, getBounds, ring};
+return {elements, atomicNumbers, uid, blank, atom, bond, item, round, orders, wedges, shapeStyles, pathStyles, shapeNames, graphicsFonts, mapItemGeometry, moveItem, itemBounds, safeImage, arrowStyles, validateDoc, graph, abbreviationView, reconcileAbbreviations, foldAbbreviation, components, valence, automaticLonePairs, displayedLonePairs, benzeneLike, analyze, merge, arrowGeometry, getBounds, ring};
 })();
 modules.oxidation = (() => {
 const {graph,valence} = modules.model;
@@ -1667,6 +1734,7 @@ return {composition, functionalGroups, detailedAnalysis, geometryValues, cutBond
 })();
 modules.reactions = (() => {
 const {components,elements} = modules.model;
+const {calculateOxidation} = modules.oxidation;
 const {composition,detailedAnalysis} = modules.chemistry;
 
 const abs=n=>n<0n?-n:n;
@@ -1773,7 +1841,7 @@ function reactionFromDrawing(doc,arrowId=null) {
     const analysis=detailedAnalysis(molecule);
     if(analysis.issues.length) throw Error('Vérifie les valences des espèces avant de calculer le bilan.');
     sides[side].push({label:analysis.formula,charge:analysis.charge,counts:composition(molecule,true),mass:analysis.mass,
-      position:distances.reduce((x,y)=>x+y,0)/distances.length});
+      position:distances.reduce((x,y)=>x+y,0)/distances.length,document:molecule});
   }
   return sides.map(side=>side.sort((a,b)=>a.position-b.position));
 }
@@ -1863,7 +1931,46 @@ function redoxCombine(first,second) {
   return {factors:[a,b],electrons:abs(first.electrons*a),equation:redoxEquation(terms)};
 }
 
-return {balance, formulaSpecies, textReaction, reactionFromDrawing, reactionTable, redoxHalf, redoxCombine};
+function mappedReactionChanges(doc,arrowId=null) {
+  const sides=reactionFromDrawing(doc,arrowId);
+  function collect(side) {
+    const atoms=new Map(),edges=new Map();
+    for(const {document} of side) {
+      for(const row of calculateOxidation(document).rows) {
+        const a=row.atom;
+        if(!a.map) continue;
+        if(atoms.has(a.map)) throw Error(`La correspondance ${a.map} est utilisée plusieurs fois du même côté.`);
+        atoms.set(a.map,{el:a.el,isotope:a.isotope??0,value:row.value,charge:a.charge,id:a.id});
+      }
+      const byId=new Map(document.atoms.map(a=>[a.id,a.map]));
+      for(const b of document.bonds) {
+        const a=byId.get(b.a),z=byId.get(b.b);
+        if(!a||!z) continue;
+        edges.set([a,z].sort((a,b)=>a-b).join('–'),b.order);
+      }
+    }
+    return {atoms,edges,total:side.reduce((n,r)=>n+r.document.atoms.length,0)};
+  }
+  const [before,after]=sides.map(collect);
+  const shared=[...before.atoms.keys()].filter(k=>after.atoms.has(k)).sort((a,b)=>a-b);
+  if(!shared.length) throw Error('Numérote les atomes correspondants avec l’outil Correspondance atomique (J).');
+  const sites=[];
+  for(const k of shared) {
+    const a=before.atoms.get(k),b=after.atoms.get(k);
+    if(a.el!==b.el||a.isotope!==b.isotope) throw Error(`La correspondance ${k} relie deux éléments ou isotopes différents.`);
+    const delta=a.value===null||b.value===null?null:b.value-a.value;
+    sites.push({k,el:a.el,from:a.value,to:b.value,delta,before:a.id,after:b.id});
+  }
+  const matches=new Set(shared.map(String)),bonds=[];
+  for(const key of new Set([...before.edges.keys(),...after.edges.keys()])) {
+    if(!key.split('–').every(k=>matches.has(k))) continue;
+    const from=before.edges.get(key)??0,to=after.edges.get(key)??0;
+    if(from!==to) bonds.push({key,from,to});
+  }
+  return {sites,bonds,unmapped:before.total+after.total-2*shared.length};
+}
+
+return {balance, formulaSpecies, textReaction, reactionFromDrawing, reactionTable, redoxHalf, redoxCombine, mappedReactionChanges};
 })();
 modules.mechanism = (() => {
 const {analyze,automaticLonePairs,bond,graph,valence} = modules.model;
@@ -1875,7 +1982,7 @@ function electronProduct(doc,ids) {
   if(arrows.some(i=>!i.startRef||!i.endRef)) throw Error('Chaque flèche doit partir et arriver sur un objet chimique.');
   const product=structuredClone(doc);
   const old=graph(doc),g=graph(product),oldEdges=new Map(doc.bonds.map(b=>[b.id,b]));
-  const charge=new Map(),edits=new Map(),donors=new Map();
+  const charge=new Map(),edits=new Map(),donors=new Map(),spent=new Map();
   const key=(a,b)=>a<b?a+'\u0000'+b:b+'\u0000'+a;
   const addCharge=(id,change)=>charge.set(id,(charge.get(id)??0)+change);
   const addBond=(a,b,change)=>{
@@ -1892,11 +1999,17 @@ function electronProduct(doc,ids) {
       addBond(a.id,target.id,1);addCharge(a.id,1);addCharge(target.id,-1);
     } else if(source.kind==='bond'&&oldEdges.has(source.id)) {
       const b=oldEdges.get(source.id);
+      const uses=(spent.get(b.id)??0)+1;
+      if(uses>b.order||b.order===1.5) throw Error('Une liaison source est utilisée plus de fois que ses doublets disponibles.');
+      spent.set(b.id,uses);
       if(target.kind==='atom'&&[b.a,b.b].includes(target.id)) {
         const other=b.a===target.id?b.b:b.a;
         addBond(b.a,b.b,-1);addCharge(target.id,-1);addCharge(other,1);
-      } else if(target.kind==='bond'&&oldEdges.has(target.id)&&source.id!==target.id) {
-        const z=oldEdges.get(target.id),shared=[b.a,b.b].find(id=>[z.a,z.b].includes(id));
+      } else if((target.kind==='bond'&&oldEdges.has(target.id)&&source.id!==target.id)||
+          (target.kind==='newbond'&&old.atoms.has(target.id)&&old.atoms.has(target.other)&&target.id!==target.other)) {
+        const z=target.kind==='bond'?oldEdges.get(target.id):{a:target.id,b:target.other};
+        if([b.a,b.b].includes(z.a)&&[b.a,b.b].includes(z.b)) throw Error('La liaison de départ et la liaison d’arrivée sont identiques.');
+        const shared=[b.a,b.b].find(id=>[z.a,z.b].includes(id));
         if(!shared) throw Error('Les deux liaisons doivent partager un atome.');
         addBond(b.a,b.b,-1);addBond(z.a,z.b,1);
         addCharge(b.a===shared?b.b:b.a,1);addCharge(z.a===shared?z.b:z.a,-1);
@@ -2337,7 +2450,66 @@ function stereoDescriptors(doc,g=graph(doc)) {
   return {atoms,bonds};
 }
 
-return {stereoReasons, analyzeStereo, stereoDescriptors};
+return {tetraProjection, stereoReasons, analyzeStereo, stereoDescriptors};
+})();
+modules.inspection = (() => {
+const {graph,valence,components} = modules.model;
+const {stereoDescriptors,analyzeStereo} = modules.stereo;
+const {normalizeBonds} = modules.geometry;
+
+function checkDrawing(doc) {
+  const issues=[],g=graph(doc),cells=new Map();
+  for(const [index,a] of doc.atoms.entries()) {
+    const edges=g.adj.get(a.id),name=`${a.el}·${index+1}`;
+    if(valence(a,edges).over) issues.push({ids:[a.id],text:`${name} · valence apparente dépassée`});
+    if(!edges.length&&doc.atoms.length>1) issues.push({ids:[a.id],text:`${name} · atome isolé`});
+    const i=Math.floor(a.x/12),j=Math.floor(a.y/12);
+    for(let x=i-1;x<=i+1;x++) for(let y=j-1;y<=j+1;y++) for(const b of cells.get(`${x},${y}`)??[]) {
+      if(issues.length>=300) break;
+      if(Math.hypot(a.x-b.x,a.y-b.y)<8) issues.push({ids:[a.id,b.id],text:`${name} · chevauchement avec un atome voisin`});
+    }
+    const key=`${i},${j}`,group=cells.get(key)??[];
+    group.push(a);cells.set(key,group);
+    if(issues.length>=300) break;
+  }
+  if(issues.length<300) for(const report of analyzeStereo(doc,g).reports) {
+    if(['wedge','unspecified','geometry'].includes(report.reason)) {
+      issues.push({ids:[report.id],text:report.kind==='tetra'?'Carbone tétraédrique · configuration à préciser':'Double liaison · géométrie à préciser'});
+    }
+    if(issues.length>=300) break;
+  }
+  return issues;
+}
+
+function cleanDrawing(doc,ids=null) {
+  const same=(a,b)=>a.size===b.size&&[...a].every(([id,label])=>b.get(id)===label);
+  let kept=0,skipped=0;
+  for(const part of components(doc)) {
+    if(ids&&!part.atoms.some(a=>ids.has(a.id))&&!part.bonds.some(b=>ids.has(b.id))) continue;
+    if(!part.bonds.length) continue;
+    if(part.atoms.length>250) {skipped++;continue;}
+    const before=stereoDescriptors(part),working=structuredClone(part);
+    normalizeBonds(working);
+    const g=graph(working),direct=new Set(working.bonds.map(b=>[b.a,b.b].sort().join('\u0000')));
+    for(let pass=0;pass<12;pass++) {
+      for(const [i,a] of working.atoms.entries()) for(const b of working.atoms.slice(i+1)) {
+        const dx=b.x-a.x||.001,dy=b.y-a.y,d=Math.hypot(dx,dy);
+        if(d>22||direct.has([a.id,b.id].sort().join('\u0000'))) continue;
+        const k=(22-d)*.13/d;
+        a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;
+      }
+    }
+    const after=stereoDescriptors(working,g);
+    if(!same(before.atoms,after.atoms)||!same(before.bonds,after.bonds)) {skipped++;continue;}
+    for(const [i,a] of part.atoms.entries()) {
+      a.x=working.atoms[i].x;a.y=working.atoms[i].y;
+    }
+    kept++;
+  }
+  return {kept,skipped};
+}
+
+return {checkDrawing, cleanDrawing};
 })();
 modules.stereoisomers = (() => {
 const {graph,valence} = modules.model;
@@ -2479,6 +2651,11 @@ function pointForAnchor(ref,g,positions=null) {
     const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
     return {x:(a.x+z.x)/2+(ref.dx??0),y:(a.y+z.y)/2+(ref.dy??0)};
   }
+  if(ref.kind==='newbond') {
+    const a=g.atoms.get(ref.id),b=g.atoms.get(ref.other);
+    if(!a||!b) return null;
+    return {x:(a.x+b.x)/2+(ref.dx??0),y:(a.y+b.y)/2+(ref.dy??0)};
+  }
   const a=g.atoms.get(ref.id);
   if(!a) return null;
   if(positions&&(ref.kind==='pair'||ref.kind==='radical')) {
@@ -2508,24 +2685,33 @@ function syncAnchors(doc,detachMissing=false) {
 return {pointForAnchor, anchoredItem, anchoredGraph, syncAnchors};
 })();
 modules.formats = (() => {
-const {blank,atom,bond,item,elements,atomicNumbers,components,graph,getBounds,merge,validateDoc} = modules.model;
+const {blank,atom,bond,item,elements,atomicNumbers,components,graph,getBounds,merge,validateDoc,valence} = modules.model;
 
 const {bondLength,nextBond} = modules.geometry;
+const {tetraProjection,stereoDescriptors} = modules.stereo;
 
 const symbols={'-':1,'=':2,'#':3,':':1.5};
 const orders={1:'',2:'=',3:'#',1.5:':'};
 const aromaticSymbol=/^[bcnops]$/;
 const error=message=>{ throw Error(message); };
 
+const directions={'/':1,'\\':-1};
+
 function fromSmiles(text) {
   const tokens=text.trim().match(/\[[^\]]+\]|Br|Cl|%\d{2}|./g)??[];
   const doc=blank('Structure importée');
-  const branches=[],closures=new Map();
-  let current=null,pending=null;
+  const branches=[],closures=new Map(),sequence=new Map(),tetra=new Map(),directed=new Map();
+  let current=null,pending=null,direction=0;
+  const connect=(a,b,order,dir)=>{
+    const edge=bond(a,b,order??(a.aromatic&&b.aromatic?1.5:1));
+    doc.bonds.push(edge);
+    if(dir) directed.set(edge.id,dir);
+    return edge;
+  };
   for(const token of tokens) {
-    if(Object.hasOwn(symbols,token)) {
+    if(Object.hasOwn(symbols,token)||Object.hasOwn(directions,token)) {
       if(!current || pending!==null) error('Liaison SMILES mal placée.');
-      pending=symbols[token]; continue;
+      direction=directions[token]??0;pending=symbols[token]??1;continue;
     }
     if(token==='(') { if(!current || pending!==null) error('Branche SMILES invalide.'); branches.push([current,doc.atoms.length]); continue; }
     if(token===')') {
@@ -2537,32 +2723,135 @@ function fromSmiles(text) {
     if(/^(?:%\d\d|\d)$/.test(token)) {
       if(!current) error('Fermeture de cycle sans atome.');
       if(closures.has(token)) {
-        const [start,order]=closures.get(token);
-        if(start===current || (order&&pending&&order!==pending)) error('Fermeture de cycle incohérente.');
-        doc.bonds.push(bond(start,current,pending??order??(start.aromatic&&current.aromatic?1.5:1))); closures.delete(token);
-      } else closures.set(token,[current,pending]);
-      pending=null; continue;
+        const {start,order,dir,slot}=closures.get(token);
+        if(start===current || (order&&pending&&order!==pending) || (dir&&direction&&dir!==-direction)) error('Fermeture de cycle incohérente.');
+        const edge=connect(start,current,pending??order,dir||-direction);
+        sequence.get(start.id)[slot]=edge.id;sequence.get(current.id).push(edge.id);
+        closures.delete(token);
+      } else {
+        const path=sequence.get(current.id);
+        closures.set(token,{start:current,order:pending,dir:direction,slot:path.length});path.push(null);
+      }
+      pending=null;direction=0;continue;
     }
-    let symbol=token,charge=0,isotope=null,h=null;
+    let symbol=token,charge=0,isotope=null,h=null,chiral='',map=null;
     if(token.startsWith('[')) {
-      const m=token.match(/^\[(\d{1,3})?([A-Z][a-z]?|[bcnops])(H[1-9]?)?([+-]\d{0,2}|\+{2,3}|-{2,3})?\]$/);
-      if(!m) error(`Atome SMILES non pris en charge (${token}). Les marqueurs chiraux, radicaux explicites et correspondances atomiques ne sont pas interprétés.`);
-      symbol=m[2]; isotope=m[1]?Number(m[1]):null;
-      h=m[3]?Number(m[3].slice(1)||1):0;
-      if(m[4]) charge=(m[4][0]==='-'?-1:1)*(Number(m[4].slice(1))||m[4].length);
+      const m=token.match(/^\[(\d{1,3})?([A-Z][a-z]?|[bcnops])(@@?)?(H[1-9]?)?([+-]\d{0,2}|\+{2,3}|-{2,3})?(?::([1-9]\d{0,2}))?\]$/);
+      if(!m) error(`Atome SMILES non pris en charge (${token}).`);
+      symbol=m[2];isotope=m[1]?Number(m[1]):null;chiral=m[3]??'';
+      h=m[4]?Number(m[4].slice(1)||1):0;map=m[6]?Number(m[6]):null;
+      if(m[5]) charge=(m[5][0]==='-'?-1:1)*(Number(m[5].slice(1))||m[5].length);
     } else if(!/^(?:Br|Cl|[BCNOPSFIbcnops])$/.test(token)) error(`Symbole SMILES non pris en charge (${token}).`);
     const aromatic=aromaticSymbol.test(symbol),el=aromatic?symbol.toUpperCase():symbol;
     if(!Object.hasOwn(elements,el)) error(`Élément non pris en charge (${el}).`);
-    const a=atom(0,0,el,{charge,isotope,h,aromatic});
+    const a=atom(0,0,el,{charge,isotope,h,aromatic,...(map?{map}:{})});
     doc.atoms.push(a);
     if(doc.atoms.length>999) error('Limite SMILES de 999 atomes par structure.');
-    if(current) doc.bonds.push(bond(current,a,pending??(current.aromatic&&a.aromatic?1.5:1)));
-    pending=null; current=a;
+    sequence.set(a.id,[]);
+    if(chiral) tetra.set(a.id,{chiral,root:!current});
+    if(current) {
+      const edge=connect(current,a,pending,direction);
+      sequence.get(current.id).push(edge.id);sequence.get(a.id).push(edge.id);
+    }
+    current=a;pending=null;direction=0;
   }
   if(!current || branches.length || closures.size || pending!==null) error('SMILES incomplet.');
   validateDoc(doc);
   layout(doc);
+  if(directed.size) readAlkenes(doc,directed);
+  if(tetra.size) readTetra(doc,sequence,tetra);
   return doc;
+}
+
+const sideOf=(a,b,z)=>(b.x-a.x)*(z.y-a.y)-(b.y-a.y)*(z.x-a.x);
+const outgoing=(edge,center,dir)=>edge.a===center?dir:-dir;
+
+function orderedLigands(g,center,sequence,root) {
+  const links=g.adj.get(center.id),state=valence(center,links);
+  const ligands=sequence.map(id=>{
+    const {b,other}=links.find(edge=>edge.b.id===id);
+    return {atom:g.atoms.get(other),bond:b};
+  });
+  if(state.h===1) root?ligands.unshift({atom:null}):ligands.push({atom:null});
+  return !state.over&&ligands.length===4&&links.every(({b})=>b.order===1)?ligands:null;
+}
+
+function readTetra(doc,sequence,tetra) {
+  const g=graph(doc);
+  for(const [id,{chiral,root}] of tetra) {
+    const center=g.atoms.get(id),ligands=orderedLigands(g,center,sequence.get(id),root);
+    if(center.el!=='C'||center.charge||center.aromatic||!ligands) error('Le SMILES tétraédrique est pris en charge pour les carbones neutres.');
+    const candidates=ligands.filter(({atom,bond})=>atom&&!bond.stereo&&!tetra.has(atom.id));
+    const links=candidates.length?candidates:ligands.filter(({bond})=>bond&&!bond.stereo);
+    let assigned=false;
+    for(const {bond:b} of links) {
+      const [a,z]=[b.a,b.b];
+      if(b.a!==id) [b.a,b.b]=[b.b,b.a];
+      b.stereo='up';
+      const projected=tetraProjection(center,ligands);
+      if(projected) {
+        if(projected.descriptor!==(chiral==='@@'?'R':'S')) b.stereo='down';
+        assigned=true;break;
+      }
+      b.a=a;b.b=z;b.stereo='';
+    }
+    if(!assigned) error('Impossible de placer un coin stéréochimique pour ce carbone.');
+  }
+}
+
+function placeAlkeneLeg(a,b,center,seed,sign,g) {
+  const ligand=g.atoms.get(seed);
+  if(Math.sign(sideOf(a,b,ligand))===sign&&Math.abs(sideOf(a,b,ligand))>1) return true;
+  const seen=new Set([seed]),queue=[seed];
+  const opposite=center===a?b:a;
+  for(let i=0;i<queue.length;i++) {
+    for(const {other} of g.adj.get(queue[i])) {
+      if(other===center.id) continue;
+      if(other===opposite.id) return false;
+      if(!seen.has(other)) {seen.add(other);queue.push(other);}
+    }
+  }
+  const axis=Math.atan2(b.y-a.y,b.x-a.x);
+  const desired=axis+(center===a?2:1)*sign*Math.PI/3;
+  const turn=desired-Math.atan2(ligand.y-center.y,ligand.x-center.x);
+  const c=Math.cos(turn),s=Math.sin(turn);
+  for(const id of queue) {
+    const atom=g.atoms.get(id),x=atom.x-center.x,y=atom.y-center.y;
+    atom.x=center.x+c*x-s*y;atom.y=center.y+s*x+c*y;
+  }
+  return true;
+}
+
+function readAlkenes(doc,directed) {
+  const g=graph(doc),used=new Set();
+  for(const edge of doc.bonds.filter(b=>b.order===2)) {
+    const a=g.atoms.get(edge.a),b=g.atoms.get(edge.b);
+    const legs=[a,b].map(center=>g.adj.get(center.id).filter(l=>directed.has(l.b.id)));
+    if(legs.some(list=>!list.length)) continue;
+    if([a,b].some(c=>c.el!=='C'||c.charge)) error('La géométrie directionnelle est prise en charge pour les doubles liaisons C=C neutres.');
+    const sides=legs.map((list,i)=>list.map(l=>outgoing(l.b,i?b.id:a.id,directed.get(l.b.id))));
+    if(sides.some(list=>list.length>2||list.length===2&&list[0]===list[1])) error('Directions SMILES contradictoires autour de la double liaison.');
+    for(const [index,center] of [a,b].entries()) {
+      const first=legs[index][0],sign=sides[index][0];
+      const neighbors=g.adj.get(center.id).filter(l=>l.b!==edge);
+      for(const leg of neighbors) {
+        if(!placeAlkeneLeg(a,b,center,leg.other,leg===first?sign:-sign,g)) {
+          error('Impossible de représenter cette géométrie E/Z avec le dessin généré.');
+        }
+      }
+    }
+    edge.ezUnspecified=false;
+    legs.flat().forEach(l=>used.add(l.b.id));
+  }
+  if(used.size!==directed.size) error('Directions SMILES incomplètes ou non prises en charge.');
+  for(const edge of doc.bonds.filter(b=>b.order===2&&b.ezUnspecified===false)) {
+    const a=g.atoms.get(edge.a),b=g.atoms.get(edge.b);
+    for(const center of [a,b]) for(const leg of g.adj.get(center.id).filter(l=>directed.has(l.b.id))) {
+      if(Math.sign(sideOf(a,b,g.atoms.get(leg.other)))!==outgoing(leg.b,center.id,directed.get(leg.b.id))) {
+        error('Impossible de représenter toutes les directions SMILES simultanément.');
+      }
+    }
+  }
 }
 
 function layout(doc) {
@@ -2632,39 +2921,67 @@ function relax(a,b,target,strength,repel=false) {
 function toSmiles(doc) {
   if(!doc.atoms.length) error('Aucun atome à exporter.');
   if(doc.atoms.length>999) error('Limite SMILES de 999 atomes par structure.');
-  if(doc.atoms.some(a=>a.map)) error('Choisis MOL, RXN ou Orbital pour conserver les numéros de correspondance.');
   if(doc.atoms.some(a=>a.radical)) error('Choisis MOL ou Orbital pour conserver les radicaux explicites.');
-  if(doc.bonds.some(b=>b.stereo)) error('Choisis MOL, SDF ou Orbital pour conserver les liaisons stéréochimiques.');
-  const {atoms,adj}=graph(doc), visited=new Set(),usedEdges=new Set(),branches=new Map(),rings=new Map(),roots=[];
+  const g=graph(doc),{atoms,adj}=g,visited=new Set(),usedEdges=new Set(),branches=new Map(),rings=new Map(),roots=[];
+  const directed=new Map(),encodedWedges=new Set(),geometry=stereoDescriptors(doc,g);
+  for(const b of doc.bonds) {
+    if(!geometry.bonds.has(b.id)&&!(b.order===2&&b.ezUnspecified===false)) continue;
+    const a=atoms.get(b.a),z=atoms.get(b.b);
+    const [left,right]=[a,z].map(c=>adj.get(c.id).find(l=>l.b.order===1));
+    if(!left||!right) continue;
+    const side=Math.sign(sideOf(a,z,atoms.get(left.other))*sideOf(a,z,atoms.get(right.other)));
+    if(!side) error('Impossible de lire la direction de cette double liaison.');
+    const l=directed.get(left.b.id),r=directed.get(right.b.id);
+    const d1=l?outgoing(left.b,a.id,l):r?side*outgoing(right.b,z.id,r):1;
+    const d2=side*d1;
+    if(r&&d2!==outgoing(right.b,z.id,r)) error('Les directions des doubles liaisons conjuguées sont incompatibles avec cet ordre SMILES.');
+    directed.set(left.b.id,outgoing(left.b,a.id,d1));directed.set(right.b.id,outgoing(right.b,z.id,d2));
+  }
+  const bondText=(b,from)=>directed.has(b.id)?outgoing(b,from,directed.get(b.id))>0?'/':'\\':orders[b.order];
   let number=0;
   function walk(id) {
-    visited.add(id); branches.set(id,[]);
+    visited.add(id);branches.set(id,[]);
     for(const {other,b} of adj.get(id)) {
       if(usedEdges.has(b.id)) continue;
       usedEdges.add(b.id);
-      if(!visited.has(other)) { branches.get(id).push({other,b}); walk(other); continue; }
+      if(!visited.has(other)) {branches.get(id).push({other,b});walk(other);continue;}
       number++;
       if(number>99) error('Limite de 99 fermetures de cycles SMILES.');
       const tag=(number>9?'%':'')+number;
-      rings.set(other,(rings.get(other)??'')+orders[b.order]+tag);
-      rings.set(id,(rings.get(id)??'')+tag);
+      if(!rings.has(other)) rings.set(other,[]);
+      if(!rings.has(id)) rings.set(id,[]);
+      rings.get(other).push({b,tag});
+      rings.get(id).push({b,tag:bondText(b,id)+tag});
     }
   }
-  function encode(id) {
-    const a=atoms.get(id);
-    const ar=(a.aromatic||adj.get(id).some(e=>e.b.order===1.5))&&aromaticSymbol.test(a.el.toLowerCase());
+  function encode(id,incoming=null) {
+    const a=atoms.get(id),edges=adj.get(id);
+    const ar=(a.aromatic||edges.some(e=>e.b.order===1.5))&&aromaticSymbol.test(a.el.toLowerCase());
     const symbol=ar?a.el.toLowerCase():a.el;
     const unbracketed=/^(?:Br|Cl|[BCNOPSFIbcnops])$/.test(symbol);
     const charge=a.charge?(a.charge>0?'+':'-')+(Math.abs(a.charge)>1?Math.abs(a.charge):''):'';
-    const hyd=a.h?'H'+(a.h===1?'':a.h):'';
-    const name=a.isotope||charge||a.h!=null||!unbracketed?`[${a.isotope??''}${symbol}${hyd}${charge}]`:symbol;
-    return name+(rings.get(id)??'')+branches.get(id).map(({other,b},i,arr)=>{
-      const next=orders[b.order]+encode(other);
+    const ringEdges=rings.get(id)??[],children=branches.get(id),wedges=edges.filter(({b})=>b.a===id&&b.stereo);
+    let chirality='';
+    if(wedges.length) {
+      const sequence=[...(incoming?[incoming.id]:[]),...ringEdges.map(r=>r.b.id),...children.map(r=>r.b.id)];
+      const ligands=orderedLigands(g,a,sequence,!incoming);
+      const projection=a.el==='C'&&!a.charge&&ligands&&!wedges.some(({b})=>b.stereo==='either')&&tetraProjection(a,ligands);
+      if(!projection) error('Choisis MOL ou Orbital pour conserver les liaisons stéréochimiques ambiguës.');
+      chirality=projection.descriptor==='R'?'@@':'@';
+      wedges.forEach(({b})=>encodedWedges.add(b.id));
+    }
+    const h=chirality||a.map?valence(a,edges).h:a.h;
+    const hyd=h?'H'+(h===1?'':h):'';
+    const name=a.isotope||charge||chirality||a.map||a.h!=null||!unbracketed?`[${a.isotope??''}${symbol}${chirality}${hyd}${charge}${a.map?':'+a.map:''}]`:symbol;
+    return name+ringEdges.map(r=>r.tag).join('')+children.map(({other,b},i,arr)=>{
+      const next=bondText(b,id)+encode(other,b);
       return i===arr.length-1?next:`(${next})`;
     }).join('');
   }
-  for(const a of doc.atoms) if(!visited.has(a.id)) { roots.push(a.id); walk(a.id); }
-  return roots.map(encode).join('.');
+  for(const a of doc.atoms) if(!visited.has(a.id)) {roots.push(a.id);walk(a.id);}
+  const result=roots.map(id=>encode(id)).join('.');
+  if(doc.bonds.some(b=>b.stereo&&!encodedWedges.has(b.id))) error('Choisis MOL ou Orbital pour conserver les liaisons stéréochimiques ambiguës.');
+  return result;
 }
 
 const field=(value,width)=>String(value).padStart(width,' ');
@@ -2992,7 +3309,7 @@ return {referenceSources, foldReference, referenceCount, searchReference};
 })();
 modules.fragments = (() => {
 const {fromSmiles} = modules.formats;
-const {atom,bond,graph,valence} = modules.model;
+const {atom,bond,blank,graph,valence,merge,validateDoc,components} = modules.model;
 
 // First atom in each SMILES is the attachment site. Prefixing a temporary spectator
 // carbon reserves the bond to the host before arranging and rendering the fragment.
@@ -3080,7 +3397,27 @@ const groups=[
 const abbreviationGroups=groups.flatMap(([category,entries])=>entries.map(([key,name,smiles,aliases=''])=>({key,name,smiles,aliases,category})));
 const abbreviationByKey=new Map(abbreviationGroups.map(entry=>[entry.key,entry]));
 
+function validateCustomAbbreviation(entry) {
+  if(typeof entry?.key!=='string'||!entry.key.trim()||entry.key.length>20||abbreviationByKey.has(entry.key)) {
+    throw Error('Choisis une abréviation personnelle de 1 à 20 caractères, distincte des groupes intégrés.');
+  }
+  const doc=validateDoc(entry.document);
+  if(!doc.atoms.length||doc.atoms.length>150||!doc.atoms.some(a=>a.id===entry.anchor)||components(doc).length!==1) {
+    throw Error('Le groupe personnel doit être connecté et comporter un point d’attache.');
+  }
+  for(const a of doc.atoms) delete a.abbreviation;
+  return {key:entry.key.trim(),name:entry.key.trim(),aliases:'',category:'Groupes personnels',document:doc,anchor:entry.anchor,
+    ...(Number.isFinite(entry.angle)?{angle:entry.angle}:{})};
+}
+
 function preparedFragment(entry) {
+  if(entry.document) {
+    const ordered=entry.document.atoms.find(a=>a.id===entry.anchor);
+    const d=blank(),source={...entry.document,items:[],atoms:[ordered,...entry.document.atoms.filter(a=>a!==ordered)]};
+    merge(d,source,0,0);
+    const anchor=d.atoms[0],angle=entry.angle??0;
+    return {d,anchor,dummy:{x:anchor.x-42*Math.cos(angle),y:anchor.y-42*Math.sin(angle)}};
+  }
   const d=fromSmiles('C'+entry.smiles);
   const dummy=d.atoms.shift(),anchor=d.atoms[0];
   d.bonds.shift();
@@ -3126,7 +3463,7 @@ function graftAbbreviation(doc,host,p,entry) {
   return new Set([...d.atoms,...d.bonds].map(a=>a.id));
 }
 
-return {abbreviationGroups, abbreviationByKey, previewAbbreviation, graftAbbreviation};
+return {abbreviationGroups, abbreviationByKey, validateCustomAbbreviation, previewAbbreviation, graftAbbreviation};
 })();
 modules.extras = (() => {
 const {atom,bond,blank,elements,components,merge,getBounds,validateDoc} = modules.model;
@@ -3330,10 +3667,12 @@ function validateCatalog(input) {
       typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>96||!Array.isArray(entry.tags)||entry.tags.length>12||
       entry.tags.some(tag=>typeof tag!=='string'||tag.length>40)) throw Error('Un modèle est invalide.');
     ids.add(entry.id);
-    return {id:entry.id,name:entry.name,tags:entry.tags,document:validateDoc(entry.document)};
+    const fields=entry.fields&&typeof entry.fields==='object'?Object.fromEntries(Object.entries(entry.fields)
+      .filter(([name,value])=>name.length<=64&&typeof value==='string'&&value.length<=2000).slice(0,60)):null;
+    return {id:entry.id,name:entry.name,tags:entry.tags,document:validateDoc(entry.document),...(fields?{fields}:{})};
   });
 }
-function matchGraph(pattern,target,exact=false) {
+function matchGraph(pattern,target,exact=false,acceptAtom=null,acceptBond=null) {
   if(!pattern.atoms.length||pattern.atoms.length>target.atoms.length||pattern.bonds.length>target.bonds.length) return false;
   if(exact&&(pattern.atoms.length!==target.atoms.length||pattern.bonds.length!==target.bonds.length)) return false;
   if(pattern.atoms.length>60||target.atoms.length>350) throw Error('La recherche structurale est limitée à 60 atomes pour la requête et 350 par modèle.');
@@ -3343,6 +3682,7 @@ function matchGraph(pattern,target,exact=false) {
     const neighbors=p.adj.get(a.id);
     const aromatic=neighbors.some(({b})=>b.order===1.5);
     const eligible=target.atoms.filter(b=>{
+      if(acceptAtom&&!acceptAtom(a,b)) return false;
       if(a.el!==b.el||a.charge!==b.charge||a.isotope!==b.isotope&&(a.isotope!=null||b.isotope!=null)) return false;
       if((a.radical??0)!==(b.radical??0)) return false;
       const adj=t.adj.get(b.id);
@@ -3366,7 +3706,8 @@ function matchGraph(pattern,target,exact=false) {
         const mapped=mapping.get(other);
         if(!mapped) return true;
         const compare=adj.find(({other})=>other===mapped)?.b;
-        return compare?.order===edge.order;
+        if(compare?.order!==edge.order||acceptBond&&!acceptBond(edge,compare)) return false;
+        return true;
       })) continue;
       used.add(b.id);mapping.set(a.id,b.id);
       if(search(index+1)) return true;
@@ -3378,6 +3719,419 @@ function matchGraph(pattern,target,exact=false) {
 }
 
 return {catalogEntry, validateCatalog, matchGraph};
+})();
+modules.discovery = (() => {
+const {graph,valence,analyze} = modules.model;
+const {analyzeStereo} = modules.stereo;
+const {matchGraph} = modules.catalog;
+const {fromSmiles,fromMol} = modules.formats;
+const {searchReference} = modules.referenceview;
+
+function fingerprint(doc) {
+  const {adj}=graph(doc),result=new Set();
+  const hash=s=>{
+    let n=2166136261;
+    for(let i=0;i<s.length;i++) n=Math.imul(n^s.charCodeAt(i),16777619);
+    return n>>>0;
+  };
+  let values=new Map(doc.atoms.map(a=>[a.id,hash([a.el,a.charge,a.isotope??0,a.aromatic?1:0,valence(a,adj.get(a.id)).h].join(':'))]));
+  for(let depth=0;depth<=2;depth++) {
+    for(const value of values.values()) result.add(value);
+    if(depth===2) break;
+    values=new Map([...values].map(([id,node])=>[id,hash(node+'|'+adj.get(id)
+      .map(({other,b})=>b.order+':'+values.get(other)).sort().join(','))]));
+  }
+  return result;
+}
+function tanimoto(a,b) {
+  let shared=0;
+  for(const key of a) if(b.has(key)) shared++;
+  return shared/(a.size+b.size-shared||1);
+}
+
+async function searchStructures(query,{source='all',mode='sub',minimum=.35,cancelled=()=>false,progress=()=>{}}={}) {
+  if(!query.atoms.length||query.atoms.length>60) throw Error('Sélectionne un motif de 1 à 60 atomes.');
+  const rows=searchReference('',source);
+  const hits=[],fp=mode==='similar'?fingerprint(query):null,formula=mode==='exact'?analyze(query).formula:null;
+  let skipped=0;
+  for(let start=0;start<rows.length;start+=48) {
+    if(cancelled()) return null;
+    for(const entry of rows.slice(start,start+48)) {
+      if(formula&&entry.formula!==formula) continue;
+      try {
+        const d=fromSmiles(entry.smiles);
+        const score=fp?tanimoto(fp,fingerprint(d)):matchGraph(query,d,mode==='exact')?1:0;
+        if(score>=(fp?minimum:1)) hits.push({...entry,score});
+      } catch { skipped++; }
+    }
+    progress(Math.min(start+48,rows.length),rows.length);
+    await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  return {hits:fp?hits.sort((a,b)=>b.score-a.score):hits,skipped};
+}
+
+function compareMolecules(a,b) {
+  if(!matchGraph(a,b,true)) return {kind:'connectivity',label:'Connectivités différentes'};
+  const x=analyzeStereo(a),y=analyzeStereo(b);
+  const unknown=report=>report.reports.some(r=>r.reason&&r.reason!=='equivalent');
+  const sameBonds=(p,q)=>x.bonds.get(p.id)===y.bonds.get(q.id);
+  if(matchGraph(a,b,true,(p,q)=>x.atoms.get(p.id)===y.atoms.get(q.id),sameBonds)) {
+    if(unknown(x)||unknown(y)) return {kind:'uncertain',label:'Même connectivité, configuration partiellement indéterminée'};
+    return {kind:'same',label:'Même structure et mêmes configurations détectées'};
+  }
+  if(unknown(x)||unknown(y)) return {kind:'uncertain',label:'Même connectivité, configuration partiellement indéterminée'};
+  const flip={R:'S',S:'R'};
+  if(x.atoms.size&&matchGraph(a,b,true,(p,q)=>flip[x.atoms.get(p.id)]===y.atoms.get(q.id),sameBonds)) {
+    return {kind:'enantiomers',label:'Énantiomères selon les centres détectés'};
+  }
+  return {kind:'diastereomers',label:'Diastéréoisomères selon les centres et doubles liaisons détectés'};
+}
+
+function readSdfCollection(text) {
+  const blocks=text.replace(/\r/g,'').split(/^\$\$\$\$\s*$/m).filter(block=>block.trim());
+  if(!blocks.length||blocks.length>200) throw Error('Cette importation accepte entre 1 et 200 entrées SDF.');
+  const entries=[],errors=[];
+  for(const [index,block] of blocks.entries()) {
+    try {
+      const match=/^M  END\b.*$/m.exec(block);
+      if(!match) throw Error('Fin de structure M END absente.');
+      const split=match.index+match[0].length;
+      const document=fromMol(block.slice(0,split)),fields={};
+      const tail=block.slice(split);
+      for(const field of tail.matchAll(/^>\s*<([^>]+)>[^\n]*\n([\s\S]*?)(?=\n\s*\n|\n>|$)/gm)) {
+        const key=field[1].trim().slice(0,64);
+        if(key&&fields[key]===undefined) Object.defineProperty(fields,key,{value:field[2].trim().slice(0,2000),enumerable:true});
+      }
+      entries.push({name:document.title,document,fields});
+    } catch(error) { errors.push(`Entrée ${index+1} · ${error.message}`); }
+  }
+  return {entries,errors};
+}
+
+return {fingerprint, tanimoto, compareMolecules, readSdfCollection};
+})();
+modules.workbench = (() => {
+const {isotopeReference} = modules.isotopes;
+const {composition} = modules.chemistry;
+
+const real=(n,label)=>{
+  if(!Number.isFinite(n)) throw Error(`${label} doit être un nombre fini.`);
+  return n;
+};
+const positive=(n,label)=>{
+  if(real(n,label)<=0) throw Error(`${label} doit être strictement positif.`);
+  return n;
+};
+
+function dataPairs(text) {
+  const cleaned=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
+  if(!cleaned.length||cleaned.length>2001) throw Error('Colle au maximum 2 000 lignes de données.');
+  const rows=[];
+  for(const [index,line] of cleaned.entries()) {
+    const delimiter=line.includes(';')?';':line.includes('\t')?'\t':line.includes(' ')?/\s+/ : ',';
+    const fields=line.split(delimiter).map(x=>x.trim().replace(/^"(.*)"$/,'$1'));
+    if(index===0&&fields.length===2&&fields.every(x=>/[a-zÀ-ÿ]/i.test(x)&&!Number.isFinite(Number(x.replace(',','.'))))) continue;
+    if(fields.length!==2||fields.some(x=>x===''||!Number.isFinite(Number(x.replace(',','.'))))) {
+      throw Error(`Ligne ${index+1} invalide. Fournis deux colonnes numériques (séparateur « ; » recommandé).`);
+    }
+    rows.push(fields.map(x=>Number(x.replace(',','.'))));
+  }
+  if(rows.length<2) throw Error('Deux points au minimum.');
+  return rows.sort((a,b)=>a[0]-b[0]);
+}
+
+function regress(points) {
+  const average=i=>points.reduce((s,p)=>s+p[i],0)/points.length;
+  const x0=average(0),y0=average(1);
+  let cov=0,variance=0;
+  for(const [x,y] of points) {
+    cov+=(x-x0)*(y-y0);variance+=(x-x0)**2;
+  }
+  if(!variance) throw Error('Les abscisses doivent contenir au moins deux valeurs distinctes.');
+  const slope=cov/variance;
+  return {slope,offset:y0-slope*x0};
+}
+function kineticsFit(points) {
+  if(points.length<3||points.some(([t,c])=>t<0||c<=0)) throw Error('Il faut au moins trois points, avec t ≥ 0 et c > 0.');
+  const transformations=[x=>x,Math.log,x=>1/x],back=[x=>x,Math.exp,x=>1/x];
+  return transformations.flatMap((f,order)=>{
+    const {slope,offset}=regress(points.map(([t,c])=>[t,f(c)]));
+    const k=order===2?slope:-slope,initial=back[order](offset);
+    const predict=t=>back[order](offset+slope*t);
+    if(k<0||initial<=0||!Number.isFinite(initial)||points.some(([t])=>predict(t)<0||!Number.isFinite(predict(t)))) return [];
+    const residuals=points.map(([t,c])=>[t,c-predict(t)]);
+    const rmse=Math.sqrt(residuals.reduce((sum,[,r])=>sum+r*r,0)/points.length);
+    return [{order,k,initial,rmse,residuals,predicted:points.map(([t])=>[t,predict(t)])}];
+  }).sort((a,b)=>a.rmse-b.rmse);
+}
+
+function checkPk(values) {
+  if(!values.length||values.length>5||values.some((x,i)=>!Number.isFinite(x)||x<-5||x>25||i>0&&x<values[i-1])) {
+    throw Error('Renseigne de 1 à 5 pKa croissants entre −5 et 25.');
+  }
+}
+function protonFractions(pka,ph) {
+  checkPk(pka);real(ph,'pH');
+  const powers=[0];
+  for(const p of pka) powers.push(powers.at(-1)+ph-p);
+  const max=Math.max(...powers),values=powers.map(x=>10**(x-max));
+  const sum=values.reduce((a,b)=>a+b,0);
+  return values.map(x=>x/sum);
+}
+function titrationPh(pka,acidM,acidMl,baseM,baseMl,pkw) {
+  const volume=acidMl+baseMl;
+  const acid=acidM*acidMl/volume,base=baseM*baseMl/volume;
+  const residual=ph=>10**(-ph)+base-10**(ph-pkw)-acid*protonFractions(pka,ph).reduce((s,f,i)=>s+i*f,0);
+  let lo=-8,hi=25;
+  for(let i=0;i<70;i++) {
+    const middle=(lo+hi)/2;
+    if(residual(middle)>0) lo=middle;
+    else hi=middle;
+  }
+  return (lo+hi)/2;
+}
+function titrationCurve(pka,acidM,acidMl,baseM,pkw=14) {
+  checkPk(pka);positive(acidM,'Concentration acide');positive(acidMl,'Volume acide');
+  positive(baseM,'Concentration base');positive(pkw,'pKe');
+  if(acidM>10||baseM>10||pkw>20) throw Error('Modèle limité à 10 mol/L et à pKe ≤ 20.');
+  const equivalents=pka.map((_,i)=>(i+1)*acidM*acidMl/baseM),max=1.5*equivalents.at(-1);
+  if(!Number.isFinite(max)) throw Error('Volumes calculés hors limites.');
+  const grid=[...new Set([...Array.from({length:241},(_,i)=>max*i/240),...equivalents])].sort((a,b)=>a-b);
+  return {equivalents,points:grid.map(v=>[v,titrationPh(pka,acidM,acidMl,baseM,v,pkw)])};
+}
+function nernstPotential(standard,n,logQ,t) {
+  real(standard,'Potentiel standard');positive(n,'Nombre d’électrons');real(logQ,'log Q');positive(t,'Température');
+  if(!Number.isInteger(n)) throw Error('Le nombre d’électrons doit être entier.');
+  return standard-(8.314462618*t*Math.LN10/(n*96485.33212))*logQ;
+}
+
+function fraction(value) {
+  if(!value) return 0;
+  if(value[0]==='[') {
+    const [a,b]=value.slice(1,-1).split(',').map(Number);
+    return (a+b)/2;
+  }
+  return Number(value.split('(')[0]);
+}
+const electronMass=.000548579909;
+const adducts={
+  neutral:[0,0,'M (neutre)'],
+  proton:[1.00782503223-electronMass,1,'[M+H]⁺'],
+  deprotonated:[-1.00782503223+electronMass,-1,'[M−H]⁻'],
+  sodium:[22.989769282-electronMass,1,'[M+Na]⁺']
+};
+function isotopeEnvelope(doc,adduct='neutral',limit=24) {
+  const counts=composition(doc,true),n=[...counts.values()].reduce((a,b)=>a+b,0);
+  if(!n||n>500||!Object.hasOwn(adducts,adduct)||!Number.isInteger(limit)||limit<2||limit>80) throw Error('Le calcul isotopique accepte 1 à 500 atomes.');
+  if(doc.atoms.some(a=>a.charge)&&adduct!=='neutral') throw Error('Les adduits sont calculés ici à partir d’une molécule neutre.');
+  let envelope=new Map([[0,{p:1,w:0}]]);
+  for(const [key,count] of counts) {
+    const [,fixed,el]=/^(\d+)?([A-Za-z]+)$/.exec(key);
+    const isotopes=(isotopeReference[el]??[]).filter(([a,f,m])=>m&&(fixed?Number(fixed)===a:fraction(f)>0));
+    if(!isotopes.length) throw Error(`Aucune donnée isotopique pour ${key}.`);
+    const sum=isotopes.reduce((p,[,f])=>p+(fixed?1:fraction(f)),0),origin=isotopes[0][0];
+    const options=isotopes.map(([a,f,m])=>({shift:a-origin,p:(fixed?1:fraction(f))/sum,m:Number(m)}));
+    for(let i=0;i<count;i++) {
+      const next=new Map();
+      for(const [shift,{p,w}] of envelope) for(const iso of options) {
+        const offset=shift+iso.shift;
+        if(offset>limit) continue;
+        const entry=next.get(offset)??{p:0,w:0};
+        entry.p+=p*iso.p;
+        entry.w+=iso.p*(w+p*iso.m);
+        next.set(offset,entry);
+      }
+      envelope=next;
+    }
+  }
+  const [offset,z,label]=adducts[adduct],charge=z||doc.atoms.reduce((s,a)=>s+(a.charge??0),0);
+  const ionOffset=z?offset:-charge*electronMass;
+  const max=Math.max(...[...envelope.values()].map(({p})=>p));
+  const peaks=[...envelope].sort(([a],[b])=>a-b).filter(([,v])=>v.p>max*1e-5).map(([shift,{p,w}])=>
+    ({shift,mz:(w/p+ionOffset)/Math.max(1,Math.abs(charge)),relative:100*p/max,probability:p}));
+  return {label:!z&&charge?'Ion dessiné':label,peaks,captured:[...envelope.values()].reduce((p,v)=>p+v.p,0),charge};
+}
+
+return {dataPairs, kineticsFit, protonFractions, titrationCurve, nernstPotential, isotopeEnvelope};
+})();
+modules.conformations = (() => {
+const {blank,atom,bond,item,graph,valence,analyze} = modules.model;
+const {fromSmiles} = modules.formats;
+
+const vector=(a,b)=>a.map((x,i)=>x-b[i]);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const normalize=v=>{
+  const len=Math.hypot(...v);
+  return len>1e-8?v.map(x=>x/len):null;
+};
+const mod=n=>((n%360)+360)%360;
+function newmanGroups(doc,bondId) {
+  const b=doc.bonds.find(x=>x.id===bondId);
+  if(!b||b.order!==1) throw Error('Sélectionne une liaison simple.');
+  const {atoms,adj}=graph(doc),centers=[atoms.get(b.a),atoms.get(b.b)];
+  const raw=centers.map((a,i)=>{
+    const edges=adj.get(a.id),neighbors=edges.filter(x=>x.other!==centers[1-i].id);
+    const h=valence(a,edges).h;
+    if(a.el!=='C'||a.charge||a.radical||neighbors.length+h!==3||edges.some(({b})=>b.order!==1)) {
+      throw Error('La projection de Newman exige deux carbones tétraédriques liés.');
+    }
+    return [...neighbors.map(({other})=>atoms.get(other)),...Array.from({length:h},()=>({el:'H'}))];
+  });
+  const coordinates=centers.every(a=>a.xyz)&&raw.flat().every(a=>a.xyz);
+  if(coordinates) {
+    const axis=normalize(vector(centers[1].xyz,centers[0].xyz));
+    if(axis) {
+      const up=normalize(cross(axis,Math.abs(axis[2])<.9?[0,0,1]:[0,1,0]));
+      const right=cross(up,axis);
+      const groups=raw.map((list,i)=>list.map(atom=>{
+        const ray=vector(atom.xyz,centers[i].xyz);
+        return {id:atom.id,label:atom.el,angle:mod(Math.atan2(dot(ray,right),dot(ray,up))*180/Math.PI)};
+      }));
+      return {groups,coordinates:true};
+    }
+  }
+  return {groups:raw.map((list,i)=>list.map((atom,k)=>({id:atom.id,label:atom.el,angle:120*k+(i?60:0)}))),coordinates:false};
+}
+function geometry3d(doc,ids) {
+  const byId=new Map(doc.atoms.map(a=>[a.id,a])),atoms=ids.map(id=>byId.get(id));
+  if(atoms.some(a=>!a?.xyz)) throw Error('Sélectionne des atomes possédant des coordonnées XYZ.');
+  if(atoms.length===2) return {value:Math.hypot(...vector(atoms[0].xyz,atoms[1].xyz)),unit:'Å'};
+  if(atoms.length!==3&&atoms.length!==4) throw Error('Choisis 2 à 4 atomes dans l’ordre de la mesure.');
+  const [a,b,c,d]=atoms.map(x=>x.xyz),ba=normalize(vector(a,b)),bc=normalize(vector(c,b));
+  if(!ba||!bc) throw Error('Coordonnées confondues.');
+  if(!d) return {value:Math.acos(Math.max(-1,Math.min(1,dot(ba,bc))))*180/Math.PI,unit:'°'};
+  const n=normalize(cross(ba,bc)),m=normalize(cross(vector(d,c),bc));
+  if(!n||!m) throw Error('Le dièdre est indéterminé pour des points colinéaires.');
+  return {value:Math.atan2(dot(cross(n,m),bc),dot(n,m))*180/Math.PI,unit:'°'};
+}
+
+function chairModel(position=2,cis=true,flipped=false) {
+  if(![2,3,4].includes(position)) throw Error('Utilise les positions 1,2, 1,3 ou 1,4.');
+  const doc=blank(`Diméthylcyclohexane 1,${position} · ${cis?'cis':'trans'}`);
+  const side=flipped?-1:1;
+  for(let i=0;i<6;i++) {
+    const t=i*Math.PI/3,sign=i%2?-side:side;
+    doc.atoms.push(atom(45*Math.cos(t),45*Math.sin(t),'C',{xyz:[1.45*Math.cos(t),1.45*Math.sin(t),.25*sign]}));
+  }
+  for(let i=0;i<6;i++) doc.bonds.push(bond(doc.atoms[i],doc.atoms[(i+1)%6]));
+  const kinds=[];
+  for(const [index,desired] of [[0,1],[position-1,cis?1:-1]]) {
+    const a=doc.atoms[index],t=index*Math.PI/3,sign=index%2?-side:side,axial=sign===desired;
+    const radial=axial?0:1.42;
+    const x=a.xyz[0]+radial*Math.cos(t),y=a.xyz[1]+radial*Math.sin(t);
+    const methyl=atom(88*Math.cos(t),88*Math.sin(t),'C',{xyz:[x,y,a.xyz[2]+desired*(axial?1.52:.49)]});
+    doc.atoms.push(methyl);doc.bonds.push(bond(a,methyl,1,desired>0?'up':'down'));
+    kinds.push(axial?'axial':'équatorial');
+  }
+  return {doc,kinds};
+}
+
+const residue={
+  A:'C',R:'CCCNC(=N)N',N:'CC(=O)N',D:'CC(=O)O',C:'CS',E:'CCC(=O)O',Q:'CCC(=O)N',
+  H:'Cc1c[nH]cn1',I:'[C@@H](C)CC',L:'CC(C)C',K:'CCCCN',M:'CCSC',F:'Cc1ccccc1',
+  S:'CO',T:'[C@H](O)C',W:'CC1=CNC2=CC=CC=C12',Y:'Cc1ccc(O)cc1',V:'C(C)C'
+};
+function peptideStructure(text) {
+  const sequence=text.toUpperCase().replace(/[\s-]/g,'');
+  if(!sequence.length||sequence.length>24||[...sequence].some(c=>!Object.hasOwn(residue,c)&&c!=='G'&&c!=='P')) {
+    throw Error('Saisis entre 1 et 24 acides aminés standard en code à une lettre.');
+  }
+  const smiles=[...sequence].map(c=>c==='G'?'NCC(=O)':c==='P'?'N1[C@@H](CCC1)C(=O)':`N[C@@H](${residue[c]})C(=O)`).join('')+'O';
+  const doc=fromSmiles(smiles);
+  doc.title='Peptide '+sequence;
+  return {doc,sequence,mass:analyze(doc).mass};
+}
+const polymers={
+  PE:['Polyéthylène','CC'],
+  PP:['Polypropylène','CC(C)'],
+  PVC:['Polychlorure de vinyle','CC(Cl)'],
+  PS:['Polystyrène','CC(c1ccccc1)'],
+  PEG:['Polyéthylène glycol','CCO']
+};
+const polymerNames=Object.fromEntries(Object.entries(polymers).map(([k,[name]])=>[k,name]));
+function polymerRepeat(key) {
+  if(!polymers[key]) throw Error('Motif polymère inconnu.');
+  const [name,smiles]=polymers[key],d=fromSmiles(smiles);
+  d.title=name+' · motif répété';
+  const xs=d.atoms.map(a=>a.x),ys=d.atoms.map(a=>a.y),x1=Math.min(...xs)-20,x2=Math.max(...xs)+20,y1=Math.min(...ys)-23,y2=Math.max(...ys)+23;
+  d.items.push(item('shape',x1,y1,{style:'bracket',x2,y2}),item('text',x2+5,y2-2,{text:'n',textSize:13}));
+  return d;
+}
+
+function torsionEnsemble(doc,id) {
+  const g=graph(doc),bond=doc.bonds.find(b=>b.id===id);
+  if(!bond||bond.order!==1||doc.atoms.length>120||doc.atoms.some(a=>!a.xyz)) {
+    throw Error('Sélectionne une liaison simple dans une structure de 120 atomes au maximum, avec des coordonnées 3D complètes.');
+  }
+  const split=new Set([bond.b]),queue=[bond.b];
+  for(let i=0;i<queue.length;i++) {
+    for(const {other,b} of g.adj.get(queue[i])) {
+      if(b.id===id) continue;
+      if(other===bond.a) throw Error('Cette liaison appartient à un cycle. Le sous-groupe ne peut pas tourner seul.');
+      if(!split.has(other)) {split.add(other);queue.push(other);}
+    }
+  }
+  if(queue.length<2||doc.atoms.length-queue.length<2) throw Error('Choisis une liaison portant des groupes de part et d’autre.');
+  const origin=g.atoms.get(bond.a).xyz,axis=normalize(vector(g.atoms.get(bond.b).xyz,origin));
+  if(!axis) throw Error('Axe de rotation indéterminé.');
+  const excluded=new Set();
+  for(const {id:a} of doc.atoms) {
+    const neighbors=g.adj.get(a);
+    for(const {other:b} of neighbors) {
+      excluded.add([a,b].sort().join(':'));
+      for(const {other:c} of g.adj.get(b)) excluded.add([a,c].sort().join(':'));
+    }
+  }
+  const forms=[];
+  for(const angle of [0,60,120,180,240,300]) {
+    const d=structuredClone(doc),t=angle*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+    for(const a of d.atoms) if(split.has(a.id)) {
+      const v=vector(a.xyz,origin),parallel=dot(axis,v),normal=cross(axis,v);
+      a.xyz=v.map((x,i)=>origin[i]+x*c+normal[i]*s+axis[i]*parallel*(1-c));
+    }
+    let score=0;
+    for(const [i,a] of d.atoms.entries()) for(const b of d.atoms.slice(i+1)) {
+      if(split.has(a.id)===split.has(b.id)||excluded.has([a.id,b.id].sort().join(':'))) continue;
+      const threshold=a.el==='H'||b.el==='H'?2.15:2.8;
+      score+=Math.max(0,threshold-Math.hypot(...vector(a.xyz,b.xyz)))**2;
+    }
+    forms.push({angle,doc:d,score});
+  }
+  return forms.sort((a,b)=>a.score-b.score);
+}
+
+return {newmanGroups, geometry3d, chairModel, peptideStructure, polymerNames, polymerRepeat, torsionEnsemble};
+})();
+modules.spectral = (() => {
+const {graph,valence} = modules.model;
+
+function tracePeaks(points,minima=false) {
+  const sign=minima?-1:1,ys=points.map(([,v])=>v),threshold=.02*(Math.max(...ys)-Math.min(...ys));
+  const candidates=[];
+  for(let i=1;i<points.length-1;i++) {
+    const [x,y]=points[i],left=points[i-1][1],right=points[i+1][1];
+    if(sign*(y-left)<0||sign*(y-right)<=0) continue;
+    const radius=Math.max(2,Math.min(15,Math.round(points.length/40)));
+    const lo=points.slice(Math.max(0,i-radius),i).map(p=>sign*p[1]);
+    const hi=points.slice(i+1,i+radius+1).map(p=>sign*p[1]);
+    const prominence=sign*y-Math.max(Math.min(...lo),Math.min(...hi));
+    if(prominence>0&&prominence>=threshold) candidates.push({x,y,prominence});
+  }
+  return candidates.sort((a,b)=>b.prominence-a.prominence||a.x-b.x).slice(0,30);
+}
+
+function physicalNmr(doc) {
+  const g=graph(doc);
+  return doc.atoms.flatMap((atom,i)=>{
+    if(atom.el!=='C') return [];
+    const edges=g.adj.get(atom.id);
+    const h=valence(atom,edges).h+edges.filter(l=>g.atoms.get(l.other).el==='H').length;
+    return [{label:`C·${i+1}`,type:h===0?'C sans H':h===1?'CH':`CH${h}`,h}];
+  });
+}
+
+return {tracePeaks, physicalNmr};
 })();
 modules.prediction = (() => {
 const {matchGraph} = modules.catalog;
@@ -3401,6 +4155,7 @@ const centerElements=new Set(['C','H']);
 const pair=id=>({kind:'pair',id,index:0});
 const site=id=>({kind:'atom',id});
 const edge=b=>({kind:'bond',id:b.id});
+const newBond=(a,b)=>({kind:'newbond',id:a,other:b});
 const reverseStereo=s=>s==='up'?'down':s==='down'?'up':s;
 
 function compactMixture(d) {
@@ -3480,6 +4235,7 @@ function step(source,label,transfers,{replace=null,productPosition=null}={}) {
   }
   for(const b of after.bonds) if(b.order===2&&g.edges.get(b.id)?.order===1) b.ezUnspecified=true;
   const changedAtoms=new Set(transfers.flatMap(t=>t.flatMap(ref=>{
+    if(ref.kind==='newbond') return [ref.id,ref.other];
     if(ref.kind!=='bond') return [ref.id];
     const b=g.edges.get(ref.id);
     return [b.a,b.b];
@@ -3577,7 +4333,7 @@ function predictReactions(input,{medium='unknown',warm=false}={}) {
     try {
       const steps=build();
       const product=steps.at(-1).after;
-      if(name.startsWith('Élimination')&&product.atoms.length<=60&&!source.bonds.some(b=>b.stereo)) {
+      if((name.startsWith('Élimination')||name.startsWith('Cycloaddition'))&&product.atoms.length<=60&&!source.bonds.some(b=>b.stereo)) {
         const duplicate=routes.some(route=>{
           if(route.name!==name||route.rank!==rank) return false;
           try { return matchGraph(route.steps.at(-1).after,product,true); }
@@ -3594,6 +4350,46 @@ function predictReactions(input,{medium='unknown',warm=false}={}) {
       }
     }
   };
+
+  const usualCarbon=id=>{
+    const a=g.atoms.get(id);
+    return a.el==='C'&&!a.charge&&!a.aromatic&&!a.radical;
+  };
+  const cleanAlkene=b=>b.order===2&&[b.a,b.b].every(id=>usualCarbon(id)&&g.adj.get(id).every(l=>l.b===b||l.b.order===1));
+  const alkenes=source.bonds.filter(cleanAlkene);
+  for(const middle of source.bonds.filter(b=>b.order===1&&usualCarbon(b.a)&&usualCarbon(b.b))) {
+    const [left,right]=[middle.a,middle.b].map(id=>g.adj.get(id).find(l=>cleanAlkene(l.b)));
+    if(!left||!right||left.other===right.other) continue;
+    const leftEnd=g.atoms.get(left.other),rightEnd=g.atoms.get(right.other);
+    for(const alkene of alkenes) {
+      if(!external(leftEnd,g.atoms.get(alkene.a))) continue;
+      for(const [e,f] of [[alkene.a,alkene.b],[alkene.b,alkene.a]]) add(5,'Cycloaddition de Diels–Alder',
+        'Le diène conjugué doit pouvoir adopter une conformation s-cis. Les trois flèches représentent le déplacement concerté des six électrons. Les configurations endo/exo et l’ordre de préférence des produits restent à déterminer.',()=>{
+          const next=structuredClone(source);
+          const transformation=step(next,'Cycloaddition concertée [4+2]',[
+            [edge(left.b),edge(middle)],[edge(right.b),newBond(right.other,e)],[edge(alkene),newBond(f,left.other)]
+          ]);
+          const cyclic=[left.other,middle.a,middle.b,right.other,e,f],gProduct=graph(transformation.after);
+          const center=[0,0],old=new Map(cyclic.map(id=>[id,{...gProduct.atoms.get(id)}]));
+          for(const [index,id] of cyclic.entries()) {
+            const a=gProduct.atoms.get(id),theta=-Math.PI/2+index*Math.PI/3;
+            a.x=center[0]+46*Math.cos(theta);a.y=center[1]+46*Math.sin(theta);
+          }
+          // Keep the attached branches connected when showing the new six-membered ring.
+          const seen=new Set(cyclic);
+          for(const id of cyclic) {
+            const a=gProduct.atoms.get(id),previous=old.get(id),queue=[id];
+            for(let i=0;i<queue.length;i++) for(const {other} of gProduct.adj.get(queue[i])) {
+              if(seen.has(other)) continue;
+              const branch=gProduct.atoms.get(other);branch.x+=a.x-previous.x;branch.y+=a.y-previous.y;
+              seen.add(other);queue.push(other);
+            }
+          }
+          compactMixture(transformation.after);
+          return [transformation];
+        });
+    }
+  }
 
   const acids=source.atoms.filter(a=>acidSite(a,g));
   const deprotonatedBases=new Set();
@@ -3768,7 +4564,7 @@ function labResult(key,input) {
 return {labTools, labResult};
 })();
 modules.render = (() => {
-const {valence,getBounds,displayedLonePairs,arrowGeometry} = modules.model;
+const {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView} = modules.model;
 const {electronPositions} = modules.geometry;
 const {anchoredGraph,anchoredItem} = modules.anchors;
 const {stereoDescriptors} = modules.stereo;
@@ -3789,6 +4585,8 @@ const sup=n=>String(n).replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
 const show=(a,adj)=>a.el!=='C'||a.charge||a.isotope||a.h>0||a.radical||a.lonePairs>0||adj.length===0;
 
 function labelInfo(a,g,options) {
+  const folded=options.folded?.get(a.id);
+  if(folded) return {visible:true,core:folded,hydrogen:'',side:0,half:Math.max(6,folded.length*4.3)};
   const adj=g.adj.get(a.id),h=valence(a,adj).h;
   const visible=options.representation==='semi'||show(a,adj), core=(a.isotope?sup(a.isotope):'')+a.el;
   const neighbors=adj.map(({other})=>g.atoms.get(other));
@@ -3814,6 +4612,10 @@ function drawAtom(a,g,options) {
   if(label.visible) {
     group.append(text(a.x,a.y,label.core));
     if(label.hydrogen) group.append(text(a.x+label.side*(label.half+label.hydrogen.length*4.1),a.y,label.hydrogen));
+  }
+  if(options.folded?.has(a.id)) {
+    if(options.interactive) group.prepend(svg('rect',{x:a.x-label.half-3,y:a.y-10,width:2*label.half+6,height:20,fill:'transparent','pointer-events':'all'}));
+    return group;
   }
   if(a.charge) {
     const number=Math.abs(a.charge);
@@ -4020,14 +4822,16 @@ function drawGraphic(i,ink,options) {
 }
 function paint(target,doc,options={}) {
   const g=anchoredGraph(doc),fragment=document.createDocumentFragment(),cached=new Map();
+  const folded=options.expandAbbreviations||!doc.atoms.some(a=>a.abbreviation)?null:abbreviationView(doc,g);
+  if(folded) options={...options,folded:folded.labels};
   const locate=(a,ref)=>{
     if(!cached.has(a.id)) cached.set(a.id,electronLayout(a,g,{...options,autoPairs:true}));
     return cached.get(a.id).find(p=>p.kind===ref.kind&&p.index===ref.index);
   };
   if(options.stereoLabels) options={...options,descriptors:stereoDescriptors(doc,g)};
-  for(const b of doc.bonds) fragment.append(drawBond(b,g,options));
+  for(const b of doc.bonds) if(!folded?.hidden.has(b.a)&&!folded?.hidden.has(b.b)) fragment.append(drawBond(b,g,options));
   for(const i of doc.items) fragment.append(drawItem(anchoredItem(i,g,locate),options));
-  for(const a of doc.atoms) fragment.append(drawAtom(a,g,options));
+  for(const a of doc.atoms) if(!folded?.hidden.has(a.id)) fragment.append(drawAtom(a,g,options));
   target.replaceChildren(fragment);
 }
 function imageSvg(doc,transparent=false,options={}) {
@@ -4070,6 +4874,66 @@ function spatialSvg(doc,pitch,yaw) {
 }
 
 return {svg, electronLayout, drawItem, paint, imageSvg, spatialSvg};
+})();
+modules.reporting = (() => {
+const {imageSvg} = modules.render;
+const {detailedAnalysis} = modules.chemistry;
+const {calculateOxidation} = modules.oxidation;
+const {analyzePolarity} = modules.polarity;
+const {stereoDescriptors} = modules.stereo;
+const {formulaSpecies} = modules.reactions;
+
+const escape=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const number=n=>n===null?'Indéterminé':n.toLocaleString('fr-FR',{maximumFractionDigits:4});
+function species(text) {
+  const match=/^([1-9]\d*)\s+(.+)$/.exec(text.trim());
+  const label=match?match[2]:text.trim();
+  return {coefficient:match?match[1]:'',species:formulaSpecies(label)};
+}
+function equationText(text,format) {
+  const source=text.trim().replace(/\s*(?:→|->|=)\s*/g,' → ');
+  const sides=source.split(' → ').map(side=>side.split(/\s+\+\s+/).map(species));
+  if(sides.length>2||sides.some(side=>!side.length)) throw Error('Saisis une formule ou une seule équation.');
+  const convert=({coefficient,species:{label,charge}})=>{
+    const bare=charge?label.replace(/\^(\d+)?[+−–-]$|[+−–-]$/,''):label;
+    const normalized=bare.replace(/[₀-₉]/g,ch=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(ch));
+    const q=charge?`${Math.abs(charge)>1?Math.abs(charge):''}${charge>0?'+':'-'}`:'';
+    if(format==='latex') return (coefficient?coefficient+' ':'')+normalized+(q?'^{'+q+'}':'');
+    const tokens=normalized.match(/[A-Za-z]+\d*|[()[\]\u00b7.]\d*|\d+/g)??[];
+    const math=tokens.map(token=>{
+      const m=/^(.*?)(\d+)$/.exec(token);
+      if(!m||!m[1]) return /^\d+$/.test(token)?token:`"${token}"`;
+      return `"${m[1]}"_{${m[2]}}`;
+    }).join(' ');
+    return (coefficient?coefficient+' ~ ':'')+`{${math}}`+(q?`^{"${q}"}`:'');
+  };
+  if(format==='latex') return '\\ce{'+sides.map(side=>side.map(convert).join(' + ')).join(' -> ')+'}';
+  return sides.map(side=>side.map(convert).join(' + ')).join(' rightarrow ');
+}
+
+function moleculeReport(doc,options={}) {
+  const d=detailedAnalysis(doc),ox=calculateOxidation(doc),polar=analyzePolarity(doc),st=stereoDescriptors(doc);
+  const image=imageSvg(doc,false,{...options,expandAbbreviations:true});
+  const metrics=[
+    ['Formule',d.formula],['Masse molaire',number(d.mass)+' g/mol'],['Charge',number(d.charge)],
+    ['Masse isotopique de référence',number(d.exactMass)+' Da'],['Indice d’insaturation',number(d.dbe)],
+    ['Polarité (modèle)',polar.classification],['Moment dipolaire',polar.debye===null?'Indéterminé':`${number(polar.debye)} D · ${polar.geometry}`]
+  ];
+  const table=(headers,data)=>`<table><thead><tr>${headers.map(h=>`<th>${escape(h)}</th>`).join('')}</tr></thead><tbody>${data.map(row=>`<tr>${row.map(c=>`<td>${escape(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const stereochemistry=doc.atoms.flatMap((a,i)=>st.atoms.has(a.id)?[[`${a.el}·${i+1}`,st.atoms.get(a.id)]]:[]);
+  for(const [id,value] of st.bonds) {
+    const b=doc.bonds.find(b=>b.id===id);
+    stereochemistry.push([['a','b'].map(key=>doc.atoms.findIndex(a=>a.id===b[key])+1).join('–'),value]);
+  }
+  return `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${escape(doc.title)}</title>
+  <style>body{font:15px system-ui;margin:32px auto;max-width:780px;padding:0 12px;color:#213245}svg{max-width:100%;height:auto}table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid #d5dee4;text-align:left}h2{font-size:1.15rem}@media print{body{margin:0}}</style>
+  <h1>${escape(doc.title)}</h1>${image.svg}<h2>Propriétés</h2>${table(['Propriété','Valeur'],metrics)}
+  <h2>Nombres d’oxydation moyens</h2>${table(['Élément','Effectif','Moyenne'],ox.averages.map(a=>[a.element,a.count,number(a.mean)]))}
+  <h2>Stéréodescripteurs</h2>${stereochemistry.length?table(['Site','Configuration'],stereochemistry):'<p>Aucun descripteur attribué.</p>'}
+  <p>Résultats d’Orbital Studio. Les valeurs modélisées dépendent du graphe et de la géométrie fournis.</p></html>`;
+}
+
+return {equationText, moleculeReport};
 })();
 modules.opendocument = (() => {
 const {getBounds} = modules.model;
@@ -4432,6 +5296,10 @@ const templates=[
   ['(E)-but-2-ène','Double liaison · groupes prioritaires opposés',()=>butene(false)],
   ['(Z)-but-2-ène','Double liaison · groupes prioritaires du même côté',()=>butene(true)],
   ['(2R,3R)-3-méthylpent-4-én-2-ol','Deux centres · comparaison des sphères CIP',methylpentenol],
+  ['Naphtalène','Deux cycles aromatiques fusionnés',()=>fromSmiles('C1=CC=C2C=CC=CC2=C1')],
+  ['Décaline','Deux cycles saturés fusionnés',()=>fromSmiles('C1CCC2CCCCC2C1')],
+  ['Spiro[4.5]décane','Deux cycles partageant un atome',()=>fromSmiles('C1CCC2(C1)CCCCC2')],
+  ['Norbornane','Système bicyclique ponté',()=>fromSmiles('C1CC2CCC1C2')],
   ['Plaque de CCM','Schéma de chromatographie',tlcPlate],
   ['Montage à reflux','Verrerie et circulation de l’eau',reflux],
   ['Réaction','Schéma avec flèche',reaction],
@@ -4754,24 +5622,335 @@ function populateStereoReport(container,doc,reports,options,saveProjection) {
 
 return {stereoProjection, populateStereoReport};
 })();
+modules.workbenchview = (() => {
+const {infraredBands} = modules.infrared;
+const {svg,spatialSvg} = modules.render;
+const {dataPairs,kineticsFit,protonFractions,titrationCurve,nernstPotential,isotopeEnvelope} = modules.workbench;
+const {newmanGroups,geometry3d,chairModel,torsionEnsemble,peptideStructure,polymerNames,polymerRepeat} = modules.conformations;
+const {physicalNmr,tracePeaks} = modules.spectral;
+
+const format=(n,d=5)=>n.toLocaleString('fr-FR',{maximumSignificantDigits:d});
+const colors=['#126c79','#ad3853','#3d62ab','#8b5a16','#664997','#287946'];
+
+function node(name,text='') {
+  const el=document.createElement(name);
+  if(text) el.textContent=text;
+  return el;
+}
+function table(columns,rows) {
+  const root=node('table');root.className='dialog-table';
+  const head=node('thead'),body=node('tbody');
+  const row=(values,tag)=>{
+    const tr=node('tr');
+    tr.append(...values.map(t=>node(tag,String(t))));return tr;
+  };
+  head.append(row(columns,'th'));body.append(...rows.map(r=>row(r,'td')));root.append(head,body);return root;
+}
+function button(label,action) {
+  const b=node('button',label);b.type='button';b.onclick=action;return b;
+}
+function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero=false}={}) {
+  const chart=svg('svg',{viewBox:'0 0 640 275',width:'100%',role:'img','aria-label':`${yLabel} en fonction de ${xLabel}`});
+  const all=series.flatMap(s=>s.points);
+  if(!all.length) return chart;
+  const x0=Math.min(...all.map(([x])=>x)),x1=Math.max(...all.map(([x])=>x));
+  const y0=Math.min(...all.map(([,y])=>y),...(zero||sticks?[0]:[])),y1=Math.max(...all.map(([,y])=>y));
+  const left=65,right=616,top=14,bottom=222;
+  const x=v=>reverse?right-(v-x0)/(x1-x0||1)*(right-left):left+(v-x0)/(x1-x0||1)*(right-left);
+  const y=v=>bottom-(v-y0)/(y1-y0||1)*(bottom-top);
+  const line=(x1,y1,x2,y2,stroke)=>svg('line',{x1,y1,x2,y2,stroke});
+  const label=(x,y,n,anchor='middle')=>svg('text',{x,y,fill:'#233747','font-size':11,'text-anchor':anchor},String(n));
+  chart.append(svg('rect',{width:640,height:275,fill:'#fff'}));
+  for(let i=0;i<=5;i++) {
+    const xv=x0+(x1-x0)*i/5,yv=y0+(y1-y0)*i/5;
+    chart.append(line(x(xv),top,x(xv),bottom,'#e1e9ee'),line(left,y(yv),right,y(yv),'#e1e9ee'),
+      label(x(xv),bottom+16,format(xv,4)),label(left-6,y(yv)+4,format(yv,4),'end'));
+  }
+  chart.append(line(left,bottom,right,bottom,'#60798b'),line(left,top,left,bottom,'#60798b'),
+    label((left+right)/2,260,xLabel),svg('text',{x:13,y:123,transform:'rotate(-90 13 123)','text-anchor':'middle',fill:'#233747','font-size':11},yLabel));
+  for(const [index,s] of series.entries()) {
+    const color=s.color??colors[index%colors.length];
+    if(sticks) for(const [X,Y] of s.points) chart.append(svg('line',{x1:x(X),x2:x(X),y1:y(0),y2:y(Y),stroke:color,'stroke-width':2}));
+    else if(s.dots) for(const [X,Y] of s.points) chart.append(svg('circle',{cx:x(X),cy:y(Y),r:3,fill:color}));
+    else chart.append(svg('polyline',{points:s.points.map(([X,Y])=>`${x(X)},${y(Y)}`).join(' '),fill:'none',stroke:color,'stroke-width':2}));
+  }
+  const wrap=node('div');wrap.className='chemistry-plot';wrap.append(chart);return wrap;
+}
+function legend(series) {
+  const note=node('div');note.className='workbench-legend';
+  for(const [i,s] of series.entries()) {
+    const label=node('span',s.label),swatch=node('i');
+    swatch.style.background=s.color??colors[i%colors.length];label.prepend(swatch);note.append(label);
+  }
+  return note;
+}
+
+function workbenchViews(api) {
+  const {modal,body,close,download,source,insert,preview,selection,documentSource}=api;
+  function form(title,fields,submit) {
+    modal(title,fields,data=>{submit(data);return false;},'Calculer');
+  }
+  function show(title,description,nodes) {
+    modal(title,'',null);
+    if(description) body().append(node('p',description));
+    body().append(...nodes);
+  }
+  const listPk=text=>text.trim().split(/[;\s]+/).filter(Boolean).map(s=>Number(s.replace(',','.')));
+  const field=(title,key,value,extra='')=>`<label>${title}<input name="${key}" value="${value}" ${extra} required></label>`;
+  const csvButton=(label,head,rows)=>button(label,()=>download([head,...rows].map(row=>row.join(';')).join('\n'),'csv','text/csv;charset=utf-8'));
+
+  function kinetics() {
+    form('Ajustement cinétique',`<label>Temps (s) et concentration (mol/L), deux colonnes<textarea name="pairs" rows="7" required>t;c
+0;0,100
+30;0,0741
+60;0,0549
+90;0,0407
+120;0,0301</textarea></label>`,data=>{
+      const points=dataPairs(data.get('pairs')),fits=kineticsFit(points);
+      if(!fits.length) throw Error('Aucun modèle de décroissance compatible avec ces données.');
+      const series=[{label:'Mesures',points,dots:true},...fits.map(f=>({label:'Ordre '+f.order,points:f.predicted}))];
+      const residual=fits[0],units=['mol·L⁻¹·s⁻¹','s⁻¹','L·mol⁻¹·s⁻¹'];
+      show('Ajustement cinétique',
+        `Plus faible erreur sur les concentrations mesurées pour l’ordre ${residual.order}. Les modèles sont ajustés par linéarisation et comparés dans les unités d’origine.`,[
+          plot(series,{xLabel:'Temps (s)',yLabel:'Concentration (mol/L)',zero:true}),legend(series),
+          table(['Ordre','k','C₀ (mol/L)','RMSE (mol/L)'],fits.map(f=>[f.order,`${format(f.k)} ${units[f.order]}`,format(f.initial),format(f.rmse)])),
+          plot([{points:residual.residuals,dots:true}],{xLabel:'Temps (s)',yLabel:'Résidu (mol/L)',zero:true}),
+          csvButton('Exporter les résidus','temps_s;concentration;modele;residu'.split(';'),
+            points.map(([t,c],i)=>[t,c,residual.predicted[i][1],residual.residuals[i][1]]))
+        ]);
+    });
+  }
+  function distribution() {
+    form('Distribution acide–base',field('pKa successifs séparés par des points-virgules','pka','2,15; 7,20; 12,35')+
+      field('pH du calcul','ph','7'),data=>{
+      const pka=listPk(data.get('pka')),ph=Number(data.get('ph').replace(',','.')),fractions=protonFractions(pka,ph);
+      const grid=Array.from({length:141},(_,i)=>i/10);
+      const series=fractions.map((_,j)=>({label:`${j} proton${j===1?'':'s'} perdu${j===1?'':'s'}`,points:grid.map(x=>[x,protonFractions(pka,x)[j]*100])}));
+      show('Distribution et domaines de prédominance',`Fractions pour pH = ${format(ph)}. Modèle en solution idéale, selon les pKa fournis.`,[
+        plot(series,{xLabel:'pH',yLabel:'Fraction (%)',zero:true}),legend(series),
+        table(['Espèce','Fraction (%)'],fractions.map((f,i)=>[series[i].label,format(f*100)])),
+        csvButton('Exporter les fractions',['pH',...series.map(s=>s.label)],grid.map(x=>[x,...protonFractions(pka,x)]))
+      ]);
+    });
+  }
+  function titration() {
+    form('Titrage d’un acide par une base forte',field('pKa successifs','pka','4,76')+
+      field('Concentration de l’acide (mol/L)','ca','0,10')+field('Volume prélevé (mL)','va','20')+
+      field('Concentration de la base (mol/L)','cb','0,10')+field('pKe','pkw','14'),data=>{
+      const n=k=>Number(data.get(k).replace(',','.'));
+      const r=titrationCurve(listPk(data.get('pka')),n('ca'),n('va'),n('cb'),n('pkw'));
+      show('Courbe de titrage','Modèle idéal par conservation des espèces et électroneutralité. Les volumes équivalents sont stœchiométriques.',[
+        plot([{points:r.points}],{xLabel:'Volume de base (mL)',yLabel:'pH'}),
+        table(['Équivalence','Volume (mL)'],r.equivalents.map((v,i)=>[i+1,format(v)])),
+        csvButton('Exporter la courbe',['volume_mL','pH'],r.points)
+      ]);
+    });
+  }
+  function nernst() {
+    form('Potentiel de Nernst',field('Potentiel standard E° (V)','standard','0,77')+
+      field('Nombre d’électrons n','n','1')+field('log₁₀ Q','q','1')+field('Température (K)','t','298,15'),data=>{
+      const n=k=>Number(data.get(k).replace(',','.'));
+      const e=nernstPotential(n('standard'),n('n'),n('q'),n('t'));
+      show('Potentiel de Nernst','Pour une demi-équation écrite dans le sens de la réduction, Q est le quotient d’activités associé.',[
+        node('p',`E = E° − RT ln(10) × log₁₀(Q) / (nF) = ${format(e,6)} V`)
+      ]);
+    });
+  }
+  function isotopes() {
+    const d=source();
+    if(!d) return;
+    form('Masse et enveloppe isotopique',
+      '<label>Adduit<select name="adduct"><option value="neutral">Molécule ou ion dessiné</option><option value="proton">[M+H]⁺</option><option value="deprotonated">[M−H]⁻</option><option value="sodium">[M+Na]⁺</option></select></label>',data=>{
+      const r=isotopeEnvelope(d,data.get('adduct'));
+      const axis=r.charge?'m/z':'Masse (Da)';
+      show('Enveloppe isotopique',`${r.label} · Pics regroupés par nombre de masse. Les positions sont les barycentres des contributions isotopiques du groupe.`,[
+        plot([{points:r.peaks.map(p=>[p.mz,p.relative])}],{xLabel:axis,yLabel:'Intensité relative (%)',sticks:true}),
+        table(['Décalage',axis,'Intensité relative (%)'],r.peaks.map(p=>[p.shift,p.mz.toFixed(5),format(p.relative)])),
+        csvButton('Exporter les pics',['decalage','masse_ou_mz','intensite_relative'],r.peaks.map(p=>[p.shift,p.mz,p.relative]))
+      ]);
+    });
+  }
+  function spectrum() {
+    form('Importer des points spectraux',`<label>Type de spectre<select name="kind"><option value="ir">IR · transmittance</option><option value="absorbance">IR · absorbance</option><option value="nmr">RMN · intensité</option><option value="ms">Spectrométrie de masse</option></select></label>
+      <label>Deux colonnes, avec « ; » ou tabulation<textarea name="points" rows="8"></textarea></label>
+      <label>Ou charger un CSV / TSV<input name="spectralFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label>
+      <label>Deuxième série à superposer (facultative)<textarea name="comparison" rows="4"></textarea></label>`,data=>{
+      const file=data.get('spectralFile'),text=data.get('points').trim(),kind=data.get('kind'),extra=data.get('comparison').trim();
+      const display=input=>{
+        const points=dataPairs(input),x=kind==='nmr'?'Déplacement (ppm)':kind==='ms'?'m/z':'Nombre d’onde (cm⁻¹)';
+        const peaks=tracePeaks(points,kind==='ir');const y=kind==='ir'?'Transmittance':'Intensité';
+        const series=[{label:'Spectre 1',points},{label:'Extrema du spectre 1',points:peaks.map(p=>[p.x,p.y]),dots:true,color:'#ad3853'}];
+        if(extra) series.push({label:'Spectre 2',points:dataPairs(extra)});
+        const drawn=documentSource();
+        const bands=(kind==='ir'||kind==='absorbance')&&drawn.atoms.length?infraredBands(drawn):[];
+        const assigned=p=>bands.filter(b=>p.x>=b.lo&&p.x<=b.hi).map(b=>b.label).join(' · ')||'—';
+        show('Spectre expérimental','La colonne de droite donne les bandes indicatives compatibles avec la structure dessinée. Plusieurs attributions peuvent coïncider.',[
+          plot(series,{xLabel:x,yLabel:y,reverse:kind==='nmr'||kind==='ir'||kind==='absorbance'}),legend(series),
+          table([x,y,...(bands.length?['Attributions indicatives']:[])],peaks.slice(0,20).map(p=>[format(p.x),format(p.y),...(bands.length?[assigned(p)]:[])])),
+          csvButton('Exporter les extrema',[x,y],peaks.map(p=>[p.x,p.y]))
+        ]);
+      };
+      if(text) display(text);
+      else if(file?.size) {
+        if(file.size>250000) throw Error('Fichier de 250 ko au maximum.');
+        file.text().then(display).catch(error=>show('Import spectral impossible',error.message,[]));
+      } else throw Error('Colle les données ou sélectionne un fichier.');
+    });
+  }
+  function dept() {
+    const d=source();
+    if(!d) return;
+    const rows=physicalNmr(d);
+    show('RMN ¹³C et DEPT', 'Repérage selon le nombre d’hydrogènes liés à chaque carbone. Les déplacements chimiques restent indicatifs et aucune équivalence expérimentale n’est déduite.',[
+      table(['Carbone','Groupe','DEPT-90','DEPT-135'],rows.map(r=>[r.label,r.type,r.h===1?'+':'—',r.h===2?'−':r.h===1||r.h===3?'+':'—']))
+    ]);
+  }
+  function newman() {
+    const d=documentSource(),ids=selection(),bond=d.bonds.find(b=>ids.has(b.id));
+    if(!bond) throw Error('Sélectionne la liaison C–C à observer par projection de Newman.');
+    const {groups,coordinates}=newmanGroups(d,bond.id);
+    modal('Projection de Newman','',null);
+    const description=node('p',coordinates?'La position initiale reprend les coordonnées 3D explicites.':'La position initiale est une projection idéalisée. Le curseur fait tourner le carbone arrière.');
+    const board=node('div');board.className='chemistry-plot';
+    const label=node('label','Rotation du carbone arrière'),range=node('input'),readout=node('output');
+    range.type='range';range.min='0';range.max='360';range.step='1';range.value='0';
+    range.setAttribute('aria-label','Angle de rotation');
+    label.append(range,readout);
+    body().append(description,label,board);
+    function draw() {
+      const field=svg('svg',{viewBox:'0 0 440 250',width:'100%',height:250,role:'img','aria-label':'Projection de Newman interactive'});
+      const delta=Number(range.value);
+      function arms(list,back) {
+        for(const [i,group] of list.entries()) {
+          const t=(group.angle+(back?delta:0)-90)*Math.PI/180,u=Math.cos(t),v=Math.sin(t),r=back?30:0;
+          const color=back?'#487099':'#172a39';
+          field.append(svg('line',{x1:220+r*u,y1:125+r*v,x2:220+72*u,y2:125+72*v,stroke:color,'stroke-width':2.6}));
+          field.append(svg('text',{x:220+88*u,y:125+88*v,'text-anchor':'middle','dominant-baseline':'central',fill:color,'font-size':13},
+            group.label+(group.id?`·${d.atoms.findIndex(a=>a.id===group.id)+1}`:'')));
+        }
+      }
+      arms(groups[1],true);
+      field.append(svg('circle',{cx:220,cy:125,r:30,fill:'white',stroke:'#487099','stroke-width':2.4}));
+      arms(groups[0],false);
+      field.append(svg('circle',{cx:220,cy:125,r:3,fill:'#172a39'}));
+      readout.textContent=`${delta}°`;
+      board.replaceChildren(field);
+    }
+    range.oninput=draw;draw();
+  }
+  function measure3d() {
+    const d=documentSource(),ids=[...selection()].filter(id=>d.atoms.some(a=>a.id===id)),r=geometry3d(d,ids);
+    show('Mesure 3D','Les atomes sont lus dans l’ordre où ils ont été sélectionnés.',[node('p',`${format(r.value,6)} ${r.unit}`)]);
+  }
+  function chair() {
+    form('Chaises de cyclohexane','<label>Diméthylcyclohexane<select name="position"><option value="2">1,2</option><option value="3">1,3</option><option value="4">1,4</option></select></label><label>Configuration<select name="configuration"><option>cis</option><option>trans</option></select></label>',data=>{
+      const position=Number(data.get('position')),cis=data.get('configuration')==='cis';
+      const modes=[chairModel(position,cis),chairModel(position,cis,true)];
+      show('Basculement de la chaise','Le basculement échange axial et équatorial sur chaque site et conserve la relation cis/trans.',modes.map(({doc,kinds},i)=>{
+        const pane=node('div');pane.className='chemistry-plot';
+        pane.append(node('h3',`Chaise ${i+1} · ${kinds.join(' / ')}`),spatialSvg(doc,.35,.30),button('Insérer le modèle',()=>{insert(doc);close();}));
+        return pane;
+      }));
+    });
+  }
+  function peptide() {
+    form('Éditeur de peptide',field('Séquence standard en code à une lettre','sequence','GAS'),data=>{
+      const {doc,sequence,mass}=peptideStructure(data.get('sequence'));
+      show('Peptide '+sequence,`Masse molaire moyenne calculée ${format(mass)} g/mol pour la chaîne linéaire et ses extrémités libres.`,[
+        preview(doc),button('Insérer le peptide',()=>{insert(doc);close();})
+      ]);
+    });
+  }
+  function polymer() {
+    form('Motif polymère',`<label>Polymère<select name="key">${Object.entries(polymerNames).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>`,data=>{
+      const d=polymerRepeat(data.get('key'));
+      show(d.title,'Les crochets et l’indice n sont des objets éditables.',[preview(d),button('Insérer le motif',()=>{insert(d);close();})]);
+    });
+  }
+  function conformers() {
+    const d=documentSource(),ids=selection(),b=d.bonds.find(x=>ids.has(x.id));
+    if(!b) throw Error('Sélectionne une liaison simple de la structure 3D.');
+    const forms=torsionEnsemble(d,b.id),list=node('select'),board=node('div'),detail=node('p');
+    list.setAttribute('aria-label','Angle de torsion');board.className='chemistry-plot';
+    for(const [index,f] of forms.entries()) {
+      const option=node('option',`Rotation de ${f.angle}° · score ${format(f.score)}`);option.value=index;list.append(option);
+    }
+    show('Conformères par rotation autour d’une liaison', 'Les rotations sont classées par proximité stérique. Ce score géométrique ne représente pas une énergie de champ de force.',[
+      list,board,detail,button('Insérer le conformère',()=>{insert(forms[Number(list.value)].doc);close();})
+    ]);
+    list.value='0';
+    list.onchange=()=>{
+      const f=forms[Number(list.value)];
+      board.replaceChildren(spatialSvg(f.doc,.35,.30));
+      detail.textContent=`Rotation de ${f.angle}° · score de contacts ${format(f.score)}`;
+    };
+    list.onchange();
+  }
+  function frontierOrbitals() {
+    const mode=(sites,k)=>Array.from({length:sites},(_,i)=>Math.sqrt(2/(sites+1))*Math.sin((i+1)*k*Math.PI/(sites+1)));
+    const build=(frontier)=>{
+      const diagram=svg('svg',{viewBox:'0 0 640 215',width:'100%',role:'img','aria-label':'Diagramme schématique des phases orbitalaires de Diels–Alder'});
+      diagram.append(svg('rect',{width:640,height:215,fill:'#fff'}));
+      const draw=(name,values,y)=>{
+        diagram.append(svg('text',{x:18,y:y+4,fill:'#233747','font-size':14},name));
+        const first=238,last=538;
+        diagram.append(svg('line',{x1:first,y1:y,x2:last,y2:y,stroke:'#6f8290'}));
+        for(const [i,c] of values.entries()) {
+          const x=first+(last-first)*i/(values.length-1),r=8+Math.abs(c)*14;
+          for(const [j,sign] of [1,-1].entries()) {
+            const cy=y+(j?1:-1)*r,positive=c*sign>0;
+            diagram.append(svg('ellipse',{cx:x,cy,rx:r*.64,ry:r,fill:positive?'#267a8a':'#aa3c57','fill-opacity':.88}),
+              svg('text',{x,y:cy+4,fill:'#fff','font-size':11,'text-anchor':'middle'},positive?'+':'−'));
+          }
+          diagram.append(svg('circle',{cx:x,cy:y,r:2.4,fill:'#172a39'}));
+        }
+      };
+      draw(frontier?'Diène · BV π₃':'Diène · HO π₂',mode(4,frontier?3:2),62);
+      draw(frontier?'Diènophile · HO π₁':'Diènophile · BV π₂',mode(2,frontier?1:2),149);
+      for(const x of [238,538]) diagram.append(svg('line',{x1:x,y1:84,x2:x,y2:124,stroke:'#60798b','stroke-dasharray':'3 4'}));
+      return diagram;
+    };
+    modal('Orbitales frontières de Diels–Alder','',null);
+    const target=body(),board=node('div'),detail=node('p');
+    board.className='chemistry-plot';
+    const normal=button('Demande normale',()=>draw(false)),inverse=button('Demande inverse',()=>draw(true));
+    target.append(node('p','Orbitales π d’un diène à quatre centres et d’un alcène à deux centres, dans le modèle de Hückel.'),normal,inverse,board,detail);
+    function draw(isInverse) {
+      normal.setAttribute('aria-pressed',String(!isInverse));inverse.setAttribute('aria-pressed',String(isInverse));
+      board.replaceChildren(build(isInverse));
+      detail.textContent=isInverse?
+        'Compare la HO du diènophile à la BV du diène. Les signes relatifs aux deux extrémités autorisent deux recouvrements constructifs simultanés.' :
+        'Compare la HO du diène à la BV du diènophile. Un choix de phase globale rend les deux recouvrements terminaux constructifs simultanément.';
+    }
+    draw(false);
+  }
+  return {kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals};
+}
+
+return {workbenchViews};
+})();
 modules.app = (() => {
+const {checkDrawing,cleanDrawing} = modules.inspection;
+const {equationText,moleculeReport} = modules.reporting;
+const {workbenchViews} = modules.workbenchview;
+const {searchStructures,compareMolecules,readSdfCollection} = modules.discovery;
 const {exportOpenDocument} = modules.opendocument;
 const {referenceCount,referenceSources,foldReference,searchReference} = modules.referenceview;
-const {abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviation} = modules.fragments;
+const {abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviation,validateCustomAbbreviation} = modules.fragments;
 const {predictReactions,reactionMedia} = modules.prediction;
 const {analyzePolarity} = modules.polarity;
 const {calculateOxidation} = modules.oxidation;
 const {generateResonance} = modules.resonance;
 const {infraredBands} = modules.infrared;
 const {generateStereoisomers} = modules.stereoisomers;
-const {blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,itemBounds,mapItemGeometry,moveItem,graphicsFonts,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence} = modules.model;
+const {blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,itemBounds,mapItemGeometry,moveItem,graphicsFonts,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} = modules.model;
 const {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} = modules.formats;
 const {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} = modules.render;
 const {aspirin,templates} = modules.templates;
 const {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,transformObjects} = modules.geometry;
 const {detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} = modules.chemistry;
 const {electronProduct} = modules.mechanism;
-const {balance,textReaction,reactionFromDrawing,reactionTable,redoxHalf,redoxCombine} = modules.reactions;
+const {balance,textReaction,reactionFromDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} = modules.reactions;
 const {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} = modules.anchors;
 const {newProject,newPage,validateProject,pageSize} = modules.project;
 const {fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} = modules.extras;
@@ -4787,7 +5966,16 @@ const {isotopeReference} = modules.isotopes;
 const $=id=>document.getElementById(id);
 const stage=$('stage'),scene=$('scene'),overlay=$('overlay');
 const key='orbital-studio-v1',preferencesKey='orbital-preferences-v1';
-const projectKey='orbital-studio-project-v3',catalogKey='orbital-studio-library-v3';
+const projectKey='orbital-studio-project-v3',catalogKey='orbital-studio-library-v3',abbreviationKey='orbital-studio-abbreviations-v1';
+let personalAbbreviations=new Map();
+try {
+  const local=JSON.parse(localStorage.getItem(abbreviationKey)??'[]');
+  for(const entry of local.slice(0,100)) {
+    const checked=validateCustomAbbreviation(entry);personalAbbreviations.set(checked.key,checked);
+  }
+} catch {}
+const abbreviationFor=key=>abbreviationByKey.get(key)??personalAbbreviations.get(key);
+const allAbbreviations=()=>[...abbreviationGroups,...personalAbbreviations.values()];
 const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,snap:false,autoPairs:true,
   representation:'topological',chargeStyle:'circle',electronStyle:'dots',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
@@ -4813,7 +6001,7 @@ const drawTools=new Set(['text','node','shape','nodes']);
 const sharedTools=new Set(['select','pan','erase','measure','template','arrow','plus']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
 let oxygenWithCharge=false;
-let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',mappingStart=null;
+let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',fragmentFold=false,mappingStart=null;
 let measureMode=2,measurement=[];
 let draftPath=[],draftEnd=null,drawImage=null,imageRequest=0;
 const drawArrangement=['alignLeft','alignCenter','alignRight','alignTop','alignMiddle','alignBottom','spaceX','spaceY','fitX','fitY'];
@@ -4924,7 +6112,7 @@ function renderOptions() {
   options.hidden=!values; options.replaceChildren();
   if(!values) return;
   const selected={bond:order,stereo,pairs:pairAction,charge:chargeAction,ring:aromatic?'aromatic':ringSize,arrow,shape:shapeStyle,fragment:fragmentStyle,measure:measureMode===2?'distance':'angle'}[tool];
-  if(tool==='fragment'&&abbreviationByKey.has(selected)) values.push(selected);
+  if(tool==='fragment'&&abbreviationFor(selected)) values.push(selected);
   const display={...fragmentNames,distance:'Distance',angle:'Angle',rectangle:'Rectangle',ellipse:'Ellipse',line:'Ligne',bracket:'Crochets',add:'+ Doublet',subtract:'− Doublet',auto:'Automatique',hide:'Masquer',radical:'Radical •',rotatePair:'Orienter',increase:'⊕ Augmenter',decrease:'⊖ Diminuer',neutral:'Neutre',1:'Simple',2:'Double',3:'Triple',1.5:'Aromatique',up:'Coin plein',down:'Coin hachuré',either:'Ondulée',aromatic:'Aromatique',...names};
   for(const value of values) {
     const button=document.createElement('button');
@@ -4938,7 +6126,7 @@ function renderOptions() {
       if(tool==='charge') chargeAction=value;
       if(tool==='ring') { aromatic=value==='aromatic'; ringSize=aromatic?6:value; }
       if(tool==='arrow') arrow=value;
-      if(tool==='fragment') fragmentStyle=value;
+      if(tool==='fragment') {fragmentStyle=value;fragmentFold=false;}
       if(tool==='measure') { measureMode=value==='distance'?2:3;measurement=[];schedule(); }
       renderOptions();
     };
@@ -5406,7 +6594,7 @@ function pushHistory(before) {
 }
 function commit(operation) {
   const before=structuredClone(doc);
-  try { operation();syncAnchors(doc,true); }
+  try { operation();reconcileAbbreviations(doc);syncAnchors(doc,true); }
   catch(error) { doc=before;activePage().document=doc;changed();throw error; }
   pushHistory(before);changed();
 }
@@ -5420,7 +6608,9 @@ function undo(redo=false) {
   setStatus(redo?'Action rétablie':'Action annulée');
 }
 function select(ids) {
-  selection=ids; analysisCache=null; schedule(false,true);
+  selection=ids;
+  for(const a of doc.atoms) if(a.abbreviation&&selection.has(a.id)) for(const member of a.abbreviation.members) selection.add(member);
+  analysisCache=null;schedule(false,true);
 }
 function removeSelection() {
   if(!selection.size) return;
@@ -5439,7 +6629,7 @@ function subset() {
 }
 function exportSubset() {
   const selected=structuredClone(subset());
-  syncAnchors(selected,true);
+  reconcileAbbreviations(selected);syncAnchors(selected,true);
   return selected;
 }
 function stagePoint(e) {
@@ -5533,7 +6723,9 @@ function itemByHit(t) {
 function mouseHit(e) { return hit(document.elementFromPoint(e.clientX,e.clientY)); }
 function nearbyAtom(point,limit=12/view.k) {
   let nearest=null,best=limit**2;
+  const hidden=doc.atoms.some(a=>a.abbreviation)?abbreviationView(doc).hidden:null;
   for(const a of doc.atoms) {
+    if(hidden?.has(a.id)||a.abbreviation) continue;
     const d=(a.x-point.x)**2+(a.y-point.y)**2;
     if(d>=best) continue;
     nearest=a;best=d;
@@ -5573,12 +6765,13 @@ function renderOverlay() {
   const f=document.createDocumentFragment(),stroke=preferences.paper==='dark'?'#9ae9bf':'#2366ac';
   if(selection.size) {
     const selected=subset(),g=graph(selected);
+    const hidden=doc.atoms.some(a=>a.abbreviation)?abbreviationView(doc).hidden:null;
     for(const b of selected.bonds) {
-      if(!selection.has(b.id)) continue;
+      if(!selection.has(b.id)||hidden?.has(b.a)||hidden?.has(b.b)) continue;
       const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
       f.append(drawLine(a.x,a.y,z.x,z.y,{stroke,'stroke-width':9,'stroke-opacity':.24,'stroke-linecap':'round'}));
     }
-    for(const a of selected.atoms) if(selection.has(a.id)) f.append(svg('circle',{cx:a.x,cy:a.y,r:12,fill:'none',stroke,'stroke-width':1.4,'stroke-dasharray':'3 2'}));
+    for(const a of selected.atoms) if(selection.has(a.id)&&!hidden?.has(a.id)) f.append(svg('circle',{cx:a.x,cy:a.y,r:12,fill:'none',stroke,'stroke-width':1.4,'stroke-dasharray':'3 2'}));
     for(const i of selected.items) {
       if(tool==='select'&&selection.size===1&&hasCurve(i)) {
         const {x,y,mx,my,scale}=arrowGeometry(resolvedArrow(i));
@@ -5731,6 +6924,10 @@ stage.addEventListener('pointerdown',e=>{
   const mode=space||tool==='pan'||e.button===1?'pan':handle?'drawHandle':
     tool==='select'?(curveId?'curve':t?'move':'box'):tool==='nodes'?(t?.kind==='item'?'nodeSelect':'box'):tool;
 
+  if(t?.kind==='atom'&&itemByHit(t)?.abbreviation&&['bond','atom','pairs','charge','stereo','chain','continuous','fragment'].includes(mode)) {
+    setStatus('Déplie le groupe pour modifier ses atomes.');
+    return;
+  }
   drag={id:e.pointerId,mode,hit:t,start:w,end:w,screen:p,origin:{...view},moved:false,shift:e.shiftKey};
   if(mode==='drawHandle') {
     const target=doc.items.find(i=>selection.has(i.id));
@@ -5746,7 +6943,7 @@ stage.addEventListener('pointerdown',e=>{
   }
   if(mode==='move'||mode==='nodeSelect') {
     const sel=new Set(selection),target=itemByHit(t),group=mode==='move'&&target?.group;
-    const ids=group?doc.items.filter(i=>i.group===group).map(i=>i.id):[t.id];
+    const ids=group?doc.items.filter(i=>i.group===group).map(i=>i.id):target?.abbreviation?.members??[t.id];
     if(e.shiftKey) { if(sel.has(t.id)) ids.forEach(id=>sel.delete(id)); else ids.forEach(id=>sel.add(id)); }
     else if(!sel.has(t.id)||mode==='nodeSelect') { sel.clear();ids.forEach(id=>sel.add(id)); }
     select(sel);
@@ -5766,7 +6963,7 @@ stage.addEventListener('pointermove',e=>{
   drag.moved=true; drag.end=world(p);drag.free=e.altKey;
   if(['bond','stereo','atom','chain'].includes(drag.mode)) {
     const target=mouseHit(e);
-    drag.endAtom=target?.kind==='atom'?itemByHit(target):e.altKey?null:nearbyAtom(drag.end);
+    drag.endAtom=target?.kind==='atom'&&!itemByHit(target)?.abbreviation?itemByHit(target):e.altKey?null:nearbyAtom(drag.end);
     if(drag.endAtom===drag.startAtom) drag.endAtom=null;
   }
   if(drag.mode==='arrow'&&['curved','fishhook'].includes(arrow)) {
@@ -5861,8 +7058,15 @@ stage.addEventListener('pointerup',e=>{
     const root=d.hit?.kind==='atom'?itemByHit(d.hit):null;
     const origin=root?nextBond(root,atomNeighbors(root)):p;
     try {
-      const entry=abbreviationByKey.get(fragmentStyle);
-      commit(()=>{selection=entry?graftAbbreviation(doc,root,origin,entry):insertFragment(doc,root,origin,fragmentStyle);});
+      const entry=abbreviationFor(fragmentStyle);
+      commit(()=>{
+        const first=doc.atoms.length;
+        selection=entry?graftAbbreviation(doc,root,origin,entry):insertFragment(doc,root,origin,fragmentStyle);
+        if(entry&&fragmentFold) {
+          const members=doc.atoms.slice(first).map(a=>a.id);
+          foldAbbreviation(doc,new Set(members),entry.key,members[0]);
+        }
+      });
     } catch(error) { setStatus(error.message); }
   }
   if(d.mode==='measure'&&d.hit?.kind==='atom'&&!d.moved) measureAt(d.hit.id);
@@ -5896,6 +7100,9 @@ stage.addEventListener('dblclick',e=>{
     if(['node','text'].includes(value.type)) editLabels(value,value.type);
     if(value.type==='arrow') editArrow(value);
     return;
+  }
+  if(t.kind==='atom'&&value.abbreviation) {
+    commit(()=>{delete value.abbreviation;});setStatus('Groupe déplié');return;
   }
   const id=t.kind==='atom'?value.id:value.a;
   const component=compiledParts().find(p=>p.atoms.some(a=>a.id===id));
@@ -5956,11 +7163,32 @@ $('fileInput').onchange=async e=>{
     setStatus(error.message);
   }
 };
+function equationExportDialog() {
+  const part=activeMolecule();
+  modal('Équation pour LibreOffice Math ou LaTeX',`<label>Formule ou équation<textarea name="equation" required placeholder="CH4 + 2 O2 → CO2 + 2 H2O"></textarea></label>
+    <label>Format<select name="engine"><option value="math">LibreOffice Math</option><option value="latex">LaTeX mhchem</option></select></label>`,data=>{
+    const format=data.get('engine'),result=equationText(data.get('equation'),format);
+    modal('Code à coller','',null);
+    const code=document.createElement('textarea');code.readOnly=true;code.rows=6;code.value=result;code.setAttribute('aria-label','Code de la formule');
+    const save=document.createElement('button');save.type='button';save.textContent='Télécharger le code';
+    save.onclick=()=>download(result,format==='latex'?'tex':'txt','text/plain;charset=utf-8');
+    $('dialogBody').append(code,save);code.select();
+    return false;
+  },'Générer');
+  const formula=part.atoms.length?detailedAnalysis(part):null;
+  if(formula) $('dialogForm').elements.equation.value=formula.formula+(formula.charge?`^${Math.abs(formula.charge)}${formula.charge>0?'+':'-'}`:'');
+}
+function reportExport() {
+  const part=analysisSource();
+  if(!part) return;
+  download(moleculeReport({...part,title:doc.title},paintOpts()),'html','text/html;charset=utf-8');
+  setStatus('Fiche d’analyse téléchargée');
+}
 function exportDialog(initial='svg') {
   modal('Exporter le document',`<label>Format<select name="format" id="format">
     <option value="odt">LibreOffice Writer · objet Draw incorporé</option><option value="odg">LibreOffice Draw · dessin modifiable</option>
     <option value="svg">SVG · image vectorielle</option><option value="pdf">PDF · impression vectorielle</option><option value="png">PNG · image haute résolution</option>
-    <option value="orbital">Orbital · page active</option><option value="orbproj">Orbital · toutes les pages</option><option value="csv">CSV · propriétés des molécules</option><option value="smi">SMILES · structures simples</option>
+    <option value="orbital">Orbital · page active</option><option value="orbproj">Orbital · toutes les pages</option><option value="csv">CSV · propriétés des molécules</option><option value="smi">SMILES · structure et stéréochimie</option>
     <option value="mol">MOL · structure V2000</option><option value="v3000">MOL · structure V3000</option><option value="sdf">SDF · collection V2000</option>
     <option value="rxn">RXN · réaction V2000</option><option value="cdxml">CDXML · structures 2D</option><option value="cml">CML · structures 2D et 3D</option><option value="xyz">XYZ · coordonnées 3D</option></select></label>
     <label class="toggle" id="allPagesOption" hidden><input name="allPages" type="checkbox"> Imprimer toutes les pages</label>
@@ -6236,6 +7464,51 @@ function appendPage(next=blank('Page '+(project.pages.length+1)),source=null) {
   project.pages.push(page);changePage(page.id);
 }
 let previousProject=null;
+const snapshotKey='orbital-studio-snapshots-v1';
+function snapshotsDialog() {
+  let records=[];
+  try {
+    records=JSON.parse(localStorage.getItem(snapshotKey)??'[]');
+    if(!Array.isArray(records)) records=[];
+  } catch {}
+  modal('Versions du projet','<label>Nom du point de restauration<input name="name" maxlength="64" required></label>',data=>{
+    const checked=validateProject({...project,pages:project.pages.map(page=>page===activePage()?{...page,document:doc}:page)});
+    const name=data.get('name').trim();
+    if(!name) throw Error('Saisis un nom.');
+    const next=[{name,when:new Date().toISOString(),project:checked},...records].slice(0,6);
+    try {localStorage.setItem(snapshotKey,JSON.stringify(next));}
+    catch {throw Error('Espace local insuffisant. Enregistre le projet au format Orbital.');}
+    setStatus('Version enregistrée');snapshotsDialog();return false;
+  },'Enregistrer la version');
+  const list=document.createElement('div');list.className='command-list';
+  for(const snap of records.slice(0,6)) {
+    if(!snap||typeof snap.name!=='string') continue;
+    const b=document.createElement('button');b.type='button';
+    b.textContent=`${snap.name} · ${new Date(snap.when).toLocaleString('fr-FR')}`;
+    b.onclick=()=>modal('Ouvrir cette version','<p>Le projet courant reste accessible dans Pages → Revenir au projet précédent. Cette version demeure enregistrée.</p>',()=>{
+      importProject(validateProject(snap.project),false);setStatus('Version du projet ouverte');
+    },'Ouvrir');
+    list.append(b);
+  }
+  $('dialogBody').append(list);
+}
+
+function checkDrawingDialog() {
+  const part=activeMolecule(),issues=checkDrawing(part);
+  modal('Vérifier le dessin','',null);
+  const wrapper=document.createElement('div');wrapper.className='command-list';
+  for(const {ids,text} of issues) {
+    const b=document.createElement('button');b.type='button';b.textContent=text;
+    b.onclick=()=>{select(new Set(ids));setTool('select');$('dialog').close();setStatus(text);};wrapper.append(b);
+  }
+  if(!issues.length) wrapper.textContent='Aucun signalement dans les contrôles du dessin.';
+  $('dialogBody').append(wrapper);
+}
+function cleanDrawingAction() {
+  let report;
+  commit(()=>{report=cleanDrawing(doc,selection.size?selection:null);});
+  setStatus(`${report.kept} composant(s) nettoyé(s)${report.skipped?` · ${report.skipped} ignoré(s) pour préserver la stéréochimie ou la taille du dessin`:''}`);
+}
 function importProject(incoming,append) {
   if(append) {
     if(project.pages.length+incoming.pages.length>40) throw Error('L’ajout dépasserait la limite de 40 pages.');
@@ -6321,6 +7594,33 @@ function mapAt(id) {
 }
 function shortNumber(n) { return Number(n.toPrecision(6)).toLocaleString('fr-FR',{maximumFractionDigits:9}); }
 function showError(error) { setStatus(error.message); }
+function reactionChangesDialog() {
+  const arrowId=doc.items.find(i=>selection.has(i.id)&&i.type==='arrow')?.id;
+  const report=mappedReactionChanges(doc,arrowId);
+  modal('Changements entre réactifs et produits','',null);
+  const body=$('dialogBody'),coverage=document.createElement('p');
+  coverage.textContent=report.unmapped?`${report.unmapped} atome(s) dessiné(s) sans correspondant. Le relevé couvre les atomes numérotés des deux côtés.`:'Tous les atomes dessinés ont un correspondant.';
+  body.append(coverage);
+  const table=document.createElement('table');
+  table.className='dialog-table';
+  table.innerHTML='<thead><tr><th>Atome</th><th>N.O. réactif</th><th>N.O. produit</th><th>Variation</th></tr></thead>';
+  const list=document.createElement('tbody');
+  for(const site of report.sites) {
+    const row=document.createElement('tr'),cell=document.createElement('td'),focus=document.createElement('button');
+    focus.type='button';focus.textContent=`${site.el}·${site.k}`;
+    focus.onclick=()=>{select(new Set([site.before,site.after]));setTool('select');$('dialog').close();};
+    cell.append(focus);row.append(cell);
+    for(const value of [site.from,site.to,site.delta]) {const td=document.createElement('td');td.textContent=value??'?';row.append(td);}
+    list.append(row);
+  }
+  table.append(list);body.append(table);
+  const changes=document.createElement('ul');
+  for(const {key,from,to} of report.bonds) {
+    const li=document.createElement('li');
+    li.textContent=`${key} · ${from===0?'liaison formée':to===0?'liaison rompue':'ordre modifié'} · ${from} → ${to}`;changes.append(li);
+  }
+  if(report.bonds.length) body.append(changes);
+}
 function redoxDialog() {
   modal('Équilibrer une réaction rédox',`<label>Première demi-équation<input name="first" required placeholder="MnO4^- → Mn^2+"></label>
     <label>Deuxième demi-équation (facultative)<input name="second" placeholder="Fe^2+ → Fe^3+"></label>
@@ -6485,6 +7785,81 @@ function saveCatalogDialog() {
   },'Enregistrer');
   $('dialogForm').elements.name.value=doc.title;
 }
+function structureSearchDialog() {
+  const part=activeMolecule();
+  modal('Recherche structurale dans le catalogue',`<label>Motif SMILES (vide pour utiliser le dessin)<input name="smiles" placeholder="c1ccccc1"></label>
+    <label>Mode<select name="mode"><option value="sub">Sous-structure</option><option value="exact">Graphe exact</option><option value="similar">Similarité d’empreintes</option></select></label>
+    <label>Collection<select name="source"><option value="all">Toutes</option>${Object.entries(referenceSources).map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>
+    <label>Similarité minimale (mode Similarité)<input name="threshold" type="number" value="0.35" min="0.05" max="1" step="0.05" required></label>`,data=>{
+    const encoded=data.get('smiles').trim(),query=encoded?fromSmiles(encoded):part;
+    if(!query.atoms.length||query.atoms.length>60) throw Error('Sélectionne un motif de 1 à 60 atomes.');
+    const filter={mode:data.get('mode'),source:data.get('source'),minimum:Number(data.get('threshold'))};
+    modal('Recherche structurale','',null);
+    const container=$('dialogBody'),report=document.createElement('div'),status=document.createElement('p');
+    status.setAttribute('role','status');status.textContent='Recherche en cours…';report.append(status);container.append(report);
+    const obsolete=()=>!$('dialog').open||report.parentElement!==container;
+    searchStructures(query,{...filter,cancelled:obsolete,progress:(n,total)=>{status.textContent=`${n} / ${total} entrées examinées`;}})
+      .then(result=>{
+        if(!result||obsolete()) return;
+        const {hits,skipped}=result;let page=0;
+        status.textContent=`${hits.length} résultat${hits.length===1?'':'s'}${skipped?` · ${skipped} entrées au-delà des limites du moteur`:''}`;
+        const controls=document.createElement('div'),list=document.createElement('div');
+        controls.className='small-actions';list.className='reference-list';
+        const prev=document.createElement('button'),next=document.createElement('button'),numbers=document.createElement('span');
+        prev.type=next.type='button';prev.textContent='Précédent';next.textContent='Suivant';
+        controls.append(prev,numbers,next);report.append(list,controls);
+        const size=20,pages=Math.max(1,Math.ceil(hits.length/size));
+        const render=()=>{
+          prev.disabled=page===0;next.disabled=page+1>=pages;numbers.textContent=`${page+1} / ${pages}`;
+          list.replaceChildren(...hits.slice(page*size,(page+1)*size).map(entry=>{
+            const b=document.createElement('button');b.type='button';
+            b.textContent=`${entry.name} · ${entry.formula}${filter.mode==='similar'?` · ${Math.round(entry.score*100)} %`:''}`;
+            b.onclick=()=>{template=()=>fromSmiles(entry.smiles);setTool('template');$('dialog').close();setStatus(`${entry.name} · clique sur le plan pour insérer`);};
+            return b;
+          }));
+        };
+        prev.onclick=()=>{page--;render();};next.onclick=()=>{page++;render();};render();
+      }).catch(error=>{if(!obsolete()) status.textContent=error.message;});
+    return false;
+  },'Rechercher');
+}
+function compareDialog() {
+  const drawn=activeMolecule();
+  modal('Comparer deux structures',`<label>Première structure SMILES (vide pour utiliser le dessin)<input name="first" placeholder="N[C@@H](C)C(=O)O"></label>
+    <label>Deuxième structure SMILES<input name="second" required placeholder="N[C@H](C)C(=O)O"></label>`,data=>{
+    const first=data.get('first').trim(),a=first?fromSmiles(first):drawn,b=fromSmiles(data.get('second'));
+    const result=compareMolecules(a,b);
+    modal('Comparaison des structures','',null);
+    const p=document.createElement('p');p.textContent=result.label;
+    const pair=document.createElement('div');pair.className='oxidation-layout';
+    pair.append(moleculePreview(a),moleculePreview(b));$('dialogBody').append(p,pair);
+    return false;
+  },'Comparer');
+}
+function importSdfCatalog() {
+  modal('Importer une collection SDF','<label>Fichier SDF de 200 entrées au maximum<input name="sdf" type="file" accept=".sdf,chemical/x-mdl-sdfile" required></label>',data=>{
+    const file=data.get('sdf');
+    if(!file?.size||file.size>8e6) throw Error('Sélectionne un fichier SDF de moins de 8 Mo.');
+    file.text().then(text=>{
+      const {entries,errors}=readSdfCollection(text),room=200-catalog.length,accepted=[];
+      for(const {name,document,fields} of entries) {
+        if(accepted.length>=room) break;
+        try { accepted.push({...catalogEntry(name||'Structure importée','SDF',document),fields}); }
+        catch(error) { errors.push(`${name} · ${error.message}`); }
+      }
+      if(accepted.length) writeCatalog([...catalog,...accepted]);
+      modal('Import SDF dans la bibliothèque','',null);
+      const note=document.createElement('p'),list=document.createElement('ul');
+      note.textContent=`${accepted.length} modèle${accepted.length===1?'':'s'} ajouté${accepted.length===1?'':'s'} à la bibliothèque personnelle.`;
+      if(entries.length>room) errors.push('La bibliothèque personnelle accepte au maximum 200 modèles.');
+      for(const message of errors) {const li=document.createElement('li');li.textContent=message;list.append(li);}
+      $('dialogBody').append(note,list);
+    }).catch(error=>{
+      modal('Import SDF impossible','',null);const p=document.createElement('p');p.textContent=error.message;$('dialogBody').append(p);
+    });
+    return false;
+  },'Importer');
+}
 function referenceDialog(initial='molecules') {
   if(initial!=='groups') initial='molecules';
   modal('Catalogue de molécules et de groupements','',null);
@@ -6522,7 +7897,7 @@ function referenceDialog(initial='molecules') {
       button.classList.toggle('active',modes[i]===kind);
       button.setAttribute('aria-pressed',String(modes[i]===kind));
     }
-    const groups=[...new Set(abbreviationGroups.map(entry=>entry.category))].map(name=>[name,name]);
+    const groups=[...new Set(allAbbreviations().map(entry=>entry.category))].map(name=>[name,name]);
     const choices=kind==='molecules'?Object.entries(referenceSources):groups;
     filter.replaceChildren(...[['all',kind==='molecules'?'Toutes les collections':'Toutes les familles'],...choices].map(([value,label])=>{
       const option=document.createElement('option');option.value=value;option.textContent=label;return option;
@@ -6574,7 +7949,10 @@ function referenceDialog(initial='molecules') {
       const place=control('Greffer ou placer',()=>{
         pickFragment(entry.key);dialog.close();setStatus(`${entry.key} · clique sur un atome ou sur le plan`);
       });
-      place.className='primary';actions.append(place);
+      const folded=control('Placer replié',()=>{
+        pickFragment(entry.key,true);dialog.close();setStatus(`${entry.key} · clique pour placer le groupe abrégé`);
+      });
+      place.className='primary';actions.append(place,folded);
     }
     side.append(heading,meta,plot,actions);
   }
@@ -6584,7 +7962,7 @@ function referenceDialog(initial='molecules') {
   }
   function render() {
     const query=foldReference(search.value);
-    const match=kind==='molecules'?searchReference(search.value,filter.value):abbreviationGroups.filter(entry=>{
+    const match=kind==='molecules'?searchReference(search.value,filter.value):allAbbreviations().filter(entry=>{
       const searchable=foldReference(`${entry.key} ${entry.name} ${entry.aliases} ${entry.category}`);
       return (filter.value==='all'||filter.value===entry.category)&&query.split(/\s+/).every(token=>searchable.includes(token));
     }).sort((a,b)=>Number(foldReference(b.key)===query)-Number(foldReference(a.key)===query));
@@ -6628,11 +8006,16 @@ function catalogDialog() {
 }
 function editCatalogModel(model) {
   modal('Modifier le modèle','<label>Nom<input name="name" maxlength="96" required></label><label>Étiquettes<input name="tags" maxlength="450"></label><button type="button" id="removeModel">Supprimer ce modèle</button>',data=>{
-    const update=catalogEntry(data.get('name'),data.get('tags'),model.document);
+    const update={...catalogEntry(data.get('name'),data.get('tags'),model.document),...(model.fields?{fields:model.fields}:{})};
     writeCatalog(catalog.map(entry=>entry===model?{...update,id:model.id}:entry));
   },'Enregistrer');
   const form=$('dialogForm').elements;
   form.name.value=model.name;form.tags.value=model.tags.join(', ');
+  if(model.fields) {
+    const details=document.createElement('details'),summary=document.createElement('summary'),p=document.createElement('pre');
+    summary.textContent='Champs SDF';p.textContent=Object.entries(model.fields).map(([k,v])=>k+'\n'+v).join('\n\n');
+    details.append(summary,p);$('dialogBody').append(details);
+  }
   $('removeModel').onclick=()=>modal('Supprimer le modèle','<p>Le modèle est retiré de ta bibliothèque personnelle.</p>',
     ()=>writeCatalog(catalog.filter(entry=>entry!==model)),'Supprimer');
 }
@@ -6722,7 +8105,7 @@ function predictionDialog() {
       const {routes,warnings}=predictReactions(reactants,{medium:medium.select.value,warm:temp.select.value==='warm'});
       for(const warning of warnings) note(warning);
       if(!routes.length) {
-        note('Aucune voie reconnue pour ces réactifs et ces conditions. Le moteur couvre les transferts de proton, SN1/SN2, E1/E2, certaines additions sur carbonyle et la saponification.');
+        note('Aucune voie reconnue pour ces réactifs et ces conditions. Le moteur couvre les transferts de proton, SN1/SN2, E1/E2, certaines additions sur carbonyle, la saponification et la cycloaddition de Diels–Alder.');
         return;
       }
       const choice=selectControl('Voie proposée',routes.map((r,i)=>[i,`${i+1} · ${r.name} · ${r.steps.length} étape${r.steps.length===1?'':'s'}`]));
@@ -6766,7 +8149,7 @@ function mechanismDialog() {
   const curves=doc.items.filter(i=>i.type==='arrow'&&i.style==='curved');
   const chosen=curves.filter(i=>selection.has(i.id));
   const arrows=chosen.length?chosen:curves;
-  const targetIds=new Set(arrows.flatMap(i=>[i.startRef?.id,i.endRef?.id]));
+  const targetIds=new Set(arrows.flatMap(i=>[i.startRef?.id,i.endRef?.id,i.endRef?.other]));
   const sourceIds=new Set(doc.atoms.filter(a=>targetIds.has(a.id)).map(a=>a.id));
   for(const b of doc.bonds) if(targetIds.has(b.id)) {sourceIds.add(b.a);sourceIds.add(b.b);}
   const involved=compiledParts().filter(p=>p.atoms.some(a=>sourceIds.has(a.id)));
@@ -6785,8 +8168,100 @@ function fragmentSpectrum() {
 function representation(kind) {
   preferences.representation=kind;applyPreferences();
 }
+const workbench=workbenchViews({
+  modal,body:()=>$('dialogBody'),close:()=>$('dialog').close(),download,source:analysisSource,preview:moleculePreview,
+  selection:()=>selection,documentSource:()=>doc,insert:part=>{
+    const p=world({x:stage.clientWidth/2,y:stage.clientHeight/2});
+    commit(()=>{selection=merge(doc,part,p.x,p.y);});setTool('select');
+  }
+});
+function atelierDialog() {
+  const links=[
+    ['Structure et 3D',[
+      ['Replier un groupe',foldSelectionDialog],['Comparer deux structures',compareDialog],['Vérifier le dessin',checkDrawingDialog],
+      ['Projection de Newman',workbench.newman],['Chaises',workbench.chair],['Conformères 3D',workbench.conformers]
+    ]],
+    ['Spectres et solution',[
+      ['Spectre expérimental',workbench.spectrum],['Enveloppe isotopique',workbench.isotopes],['RMN ¹³C et DEPT',workbench.dept],
+      ['Cinétique',workbench.kinetics],['Titrage',workbench.titration],['Distribution acide–base',workbench.distribution]
+    ]],
+    ['Réactions et documents',[
+      ['Test de nombres d’oxydation',oxidationPractice],['Rendement cumulé',yieldDialog],['Orbitales de Diels–Alder',workbench.frontierOrbitals],
+      ['Comparer les atomes d’une réaction',reactionChangesDialog],['Fiche d’analyse',reportExport],['Équation Math / LaTeX',equationExportDialog]
+    ]]
+  ];
+  modal('Atelier','',null);
+  const target=$('dialogBody');
+  for(const [name,entries] of links) {
+    const heading=document.createElement('h3'),list=document.createElement('div');
+    heading.textContent=name;list.className='small-actions';
+    for(const [label,action] of entries) {
+      const b=document.createElement('button');b.type='button';b.textContent=label;
+      b.onclick=()=>{try {action();}catch(error){const p=document.createElement('p');p.className='form-error';p.textContent=error.message;list.append(p);}};
+      list.append(b);
+    }
+    target.append(heading,list);
+  }
+}
+function oxidationPractice() {
+  const part=analysisSource();
+  if(!part) return;
+  const {rows}=calculateOxidation(part);
+  const candidates=rows.filter(r=>r.value!==null);
+  if(!candidates.length) throw Error('Aucun nombre d’oxydation calculable pour cette structure.');
+  modal('Exercice · nombres d’oxydation','',null);
+  const panel=$('dialogBody'),plot=document.createElement('div'),selectAtom=document.createElement('select');
+  const label=document.createElement('label'),input=document.createElement('input'),status=document.createElement('p'),controls=document.createElement('div');
+  selectAtom.setAttribute('aria-label','Choisir l’atome');
+  plot.className='chemistry-plot';input.type='number';input.step='1';label.textContent='Nombre d’oxydation proposé';
+  label.append(input);status.setAttribute('aria-live','polite');controls.className='small-actions';
+  for(const r of candidates) {
+    const option=document.createElement('option');option.value=r.index;option.textContent=`${r.atom.el}·${r.index}`;selectAtom.append(option);
+  }
+  selectAtom.value=String(candidates[0].index);
+  const current=()=>candidates.find(r=>r.index===Number(selectAtom.value));
+  const check=document.createElement('button'),solution=document.createElement('button');
+  check.type=solution.type='button';check.textContent='Vérifier';solution.textContent='Afficher la justification';
+  check.onclick=()=>{
+    if(!input.value.trim()) {status.textContent='Saisis un nombre.';return;}
+    status.textContent=Number(input.value)===current().value?'Correct.':'Recompte la charge formelle et les contributions de toutes les liaisons.';
+  };
+  solution.onclick=oxidationDialog;
+  function refresh() {
+    const r=current(),p=moleculePreview(part);
+    p.append(svg('circle',{cx:r.atom.x,cy:r.atom.y,r:12,stroke:'#127785','stroke-width':2,fill:'none'}));
+    plot.replaceChildren(p);status.textContent='';input.value='';
+  }
+  selectAtom.onchange=refresh;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check.click();}};
+  controls.append(check,solution);panel.append(selectAtom,plot,label,controls,status);refresh();
+}
+function yieldDialog() {
+  modal('Rendement cumulé d’une synthèse','<label>Rendements des étapes (%) séparés par des points-virgules<input name="yields" value="85; 92; 76" required></label>',data=>{
+    const values=data.get('yields').split(/\s*;\s*/);
+    if(!values.length||values.length>40||values.some(v=>!v.trim())) throw Error('Renseigne de 1 à 40 rendements.');
+    const yields=values.map(v=>Number(v.replace(',','.')));
+    if(yields.some(v=>!Number.isFinite(v)||v<0||v>100)) throw Error('Chaque rendement doit être compris entre 0 et 100 %.');
+    const result=yields.reduce((a,b)=>a*b/100,100);
+    modal('Rendement cumulé','',null);
+    const p=document.createElement('p');p.textContent=`${yields.map(y=>`(${y} / 100)`).join(' × ')} × 100 = ${result.toLocaleString('fr-FR',{maximumFractionDigits:4})} %`;
+    $('dialogBody').append(p);return false;
+  },'Calculer');
+}
 function commandPalette() {
   const commands=[
+    ['Atelier','Analyse',atelierDialog],['Exercice de nombres d’oxydation','Analyse',oxidationPractice],['Rendement cumulé','Réaction',yieldDialog],
+    ['Vérifier le dessin','Structure',checkDrawingDialog],['Nettoyer la géométrie 2D','Structure',cleanDrawingAction],['Versions du projet','Fichier',snapshotsDialog],
+    ['Recherche structurale du catalogue','Bibliothèque',structureSearchDialog],
+    ['Comparer deux structures','Structure',compareDialog],['Importer une collection SDF','Bibliothèque',importSdfCatalog],
+    ['Comparer réactifs et produits','Réaction',reactionChangesDialog],['Conformères par rotation 3D','Structure',workbench.conformers],
+    ['Projection de Newman','Structure',workbench.newman],['Chaises de cyclohexane','Structure',workbench.chair],
+    ['Mesure 3D','Structure',workbench.measure3d],['Orbitales de Diels–Alder','Structure',workbench.frontierOrbitals],['Ajustement cinétique','Analyse',workbench.kinetics],
+    ['Distribution acide–base','Analyse',workbench.distribution],['Courbe de titrage','Analyse',workbench.titration],
+    ['Potentiel de Nernst','Analyse',workbench.nernst],['Enveloppe isotopique','Analyse',workbench.isotopes],
+    ['Importer un spectre expérimental','Analyse',workbench.spectrum],['RMN ¹³C et DEPT','Analyse',workbench.dept],
+    ['Éditeur de peptide','Structure',workbench.peptide],['Motif polymère','Structure',workbench.polymer],
+    ['Replier en abréviation','Structure',foldSelectionDialog],['Déplier les abréviations','Structure',unfoldSelection],
+    ['Équation pour LibreOffice Math ou LaTeX','Fichier',equationExportDialog],['Exporter une fiche d’analyse HTML','Fichier',reportExport],
     ['Exporter vers LibreOffice','Fichier',()=>exportDialog('odt')],
     ['Équilibrage rédox justifié','Réaction',redoxDialog],['Bilan stœchiométrique','Réaction',reactionDialog],['Aperçu spatial et VSEPR','Structure',spatialDialog],
     ['Catalogue de molécules','Bibliothèque',referenceDialog],['Abréviations de groupes','Bibliothèque',()=>referenceDialog('groups')],
@@ -6880,7 +8355,36 @@ function renderReferences() {
     button.setAttribute('aria-label',title);button.onclick=action;rail.append(button);
   }
 }
-function pickFragment(key) { fragmentStyle=key;setTool('fragment'); }
+function pickFragment(key,folded=false) { fragmentStyle=key;fragmentFold=folded;setTool('fragment'); }
+function foldSelectionDialog() {
+  const members=new Set(subset().atoms.map(a=>a.id));
+  if(!members.size) throw Error('Sélectionne les atomes du groupe à replier.');
+  modal('Replier en abréviation','<label>Abréviation<input name="label" maxlength="20" required></label><label class="toggle"><input type="checkbox" name="save"> Ajouter à mes groupements greffables</label><p class="muted">Le point d’attache est déterminé par la liaison vers le reste de la structure. Double-clique sur le groupe pour le déplier.</p>',data=>{
+    const fragment=exportSubset(),label=data.get('label');
+    commit(()=>{
+      const anchorId=foldAbbreviation(doc,members,label);
+      if(!data.has('save')) return;
+      const anchor=doc.atoms.find(a=>a.id===anchorId);
+      const outside=graph(doc).adj.get(anchorId).find(l=>!members.has(l.other));
+      const host=outside&&doc.atoms.find(a=>a.id===outside.other);
+      const angle=host?Math.atan2(anchor.y-host.y,anchor.x-host.x):0;
+      const entry=validateCustomAbbreviation({key:label.trim(),document:{...fragment,items:[]},anchor:anchorId,angle});
+      if(personalAbbreviations.has(entry.key)) throw Error('Cette abréviation personnelle existe déjà.');
+      if(personalAbbreviations.size>=100) throw Error('La bibliothèque accepte au maximum 100 groupes personnels.');
+      const next=new Map(personalAbbreviations);next.set(entry.key,entry);
+      localStorage.setItem(abbreviationKey,JSON.stringify([...next.values()]));
+      personalAbbreviations=next;
+      $('groupCatalog').textContent=`Abréviations (${allAbbreviations().length})`;
+    });
+    setTool('select');setStatus('Groupe replié');
+  },'Replier');
+}
+function unfoldSelection() {
+  const groups=doc.atoms.filter(a=>a.abbreviation&&selection.has(a.id));
+  if(!groups.length) throw Error('Sélectionne une abréviation repliée.');
+  commit(()=>{for(const a of groups) delete a.abbreviation;});
+  setStatus('Groupes dépliés');
+}
 function showTemplates() {
   preferences.panel=true;applyPreferences();switchTab('templates');
 }
@@ -7258,7 +8762,7 @@ function analysisSource() {
 function moleculePreview(d,withPairs=false) {
   const b=getBounds(d,17);
   const surface=svg('svg',{viewBox:`${b.x} ${b.y} ${b.w} ${b.h}`,width:'100%',height:245,role:'img','aria-label':'Structure moléculaire'});
-  paint(surface,d,{ink:'#203344',paper:'#fff',dark:false,autoPairs:withPairs,
+  paint(surface,d,{ink:'#203344',paper:'#fff',dark:false,expandAbbreviations:true,autoPairs:withPairs,
     representation:withPairs?'lewis':'topological',stereoLabels:!withPairs});
   return surface;
 }
@@ -7280,7 +8784,7 @@ function polarityDialog() {
   const bounds=getBounds(source,34);
   const surface=svg('svg',{viewBox:`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`,width:'100%',height:300,
     role:'img','aria-label':'Molécule annotée avec les signes des charges partielles et les dipôles de liaison'});
-  paint(surface,source,{ink:'#203344',paper:'#fff',dark:false,representation:'topological',monochrome:true,interactive:false});
+  paint(surface,source,{ink:'#203344',paper:'#fff',dark:false,expandAbbreviations:true,representation:'topological',monochrome:true,interactive:false});
   const labels=new Map(report.rows.map(({atom},i)=>[atom.id,`${atom.el}·${i+1}`]));
   for(const {a,b,q,bond} of report.dipoles) {
     if(!bond||q===null||Math.abs(q)<.005) continue;
@@ -7384,7 +8888,7 @@ function oxidationDialog() {
   const b=getBounds(source,44);
   const surface=svg('svg',{viewBox:`${b.x} ${b.y} ${b.w} ${b.h}`,width:'100%',height:350,role:'img',
     'aria-label':'Structure avec le nombre d’oxydation de chaque atome dessiné'});
-  paint(surface,source,{ink:'#203344',paper:'#fff',dark:false,representation:'topological',monochrome:true});
+  paint(surface,source,{ink:'#203344',paper:'#fff',dark:false,expandAbbreviations:true,representation:'topological',monochrome:true});
   const focusRing=svg('circle',{r:13,fill:'none',stroke:'#127785','stroke-width':2,'pointer-events':'none'});
   surface.append(focusRing);plot.append(surface);
   const markers=[],buttons=[];
@@ -7597,7 +9101,7 @@ function studioMenuGroups() {
   return [
     ['Fichier',[
       ['Nouveau…',newDialog],['Ouvrir / Importer…',openDialog,'Ctrl+O'],
-      ['Enregistrer',saveFile,'Ctrl+S'],['Exporter…',()=>exportDialog()],['Exporter vers LibreOffice…',()=>exportDialog('odt')],null,
+      ['Enregistrer',saveFile,'Ctrl+S'],['Exporter…',()=>exportDialog()],['Exporter vers LibreOffice…',()=>exportDialog('odt')],['Équation pour Math / LaTeX…',equationExportDialog],['Exporter une fiche d’analyse HTML',reportExport],null,
       ['Format de page…',pageDialog],['Imprimer le projet…',()=>printPages(project.pages)]
     ]],
     ['Édition',[
@@ -7613,22 +9117,33 @@ function studioMenuGroups() {
       ['Aller à la page',pageList()],['Disposition, ordre et suppression…',pageDialog]
     ]],
     ['Outils',[
+      ['Atelier…',atelierDialog],
       ['Modes de tracé',[
         ['Dessin normal',use('atom'),'A'],['Dessin continu',use('continuous')],['Chaîne carbonée',use('chain'),'G'],
         ['Sélection / déplacement',use('select'),'V'],['Déplacement du plan',use('pan'),'H'],['Gomme',use('erase'),'E']
       ]],
       ['Structures',[
-        ['Harmoniser les longueurs',transform('clean')],['Tourner de 90°',transform('rotate')],
+        ['Harmoniser les longueurs',transform('clean')],['Nettoyage 2D avec contrôle stéréo',cleanDrawingAction],['Vérifier le dessin…',checkDrawingDialog],['Tourner de 90°',transform('rotate')],
         ['Retournement horizontal',transform('flipX')],['Retournement vertical',transform('flipY')],
         ['Afficher les hydrogènes explicites',transform('addH')],['Replier les hydrogènes',transform('hideH')],
         ['Numéroter les atomes',transform('number')],['Effacer la numérotation',transform('clearMap')],
         ['Doublets et radicaux',use('pairs')],['Charges formelles',use('charge')],
-        ['Formes mésomères…',()=>resonanceDialog()],['Tautomères carbonyle / énol…',()=>resonanceDialog(true)]
+        ['Replier en abréviation…',foldSelectionDialog],['Déplier les abréviations',unfoldSelection],['Formes mésomères…',()=>resonanceDialog()],['Tautomères carbonyle / énol…',()=>resonanceDialog(true)]
       ]],
       ['Réactions',[
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
-        ['Correspondance atomique',use('map')],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],
+        ['Correspondance atomique',use('map')],['Comparer réactifs et produits…',reactionChangesDialog],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],['Rendement cumulé…',yieldDialog],
         ['Prédire une réaction et son mécanisme…',predictionDialog],['Calculer une étape de mécanisme…',mechanismDialog]
+      ]],
+      ['Conformations',[
+        ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],
+        ['Distance, angle et dièdre 3D…',workbench.measure3d],['Comparer deux structures…',compareDialog],
+        ['Orbitales frontières de Diels–Alder…',workbench.frontierOrbitals]
+      ]],
+      ['Analyses expérimentales',[
+        ['Importer un spectre CSV…',workbench.spectrum],['Enveloppe isotopique…',workbench.isotopes],['RMN ¹³C et DEPT…',workbench.dept],
+        ['Ajustement cinétique…',workbench.kinetics],['Distribution acide–base…',workbench.distribution],
+        ['Courbe de titrage…',workbench.titration],['Potentiel de Nernst…',workbench.nernst]
       ]],
       ['Calculer',[
         ['Propriétés et RMN',showAnalysis],['Charges partielles et polarité…',polarityDialog],['Nombres d’oxydation…',oxidationDialog],['Spectre IR…',infraredDialog],['Mesure dans le plan',use('measure')],
@@ -7647,9 +9162,11 @@ function studioMenuGroups() {
       ['Rotation de 90°',transform('rotate')],['Symétrie horizontale',transform('flipX')],['Symétrie verticale',transform('flipY')]
     ]]]:[]),
     ['Modèles',[
+      ['Recherche structurale du catalogue…',structureSearchDialog],['Importer une collection SDF…',importSdfCatalog],
+      ['Éditeur de peptide…',workbench.peptide],['Motif polymère…',workbench.polymer],
       ['Catalogue de molécules…',referenceDialog],['Abréviations de groupes…',()=>referenceDialog('groups')],
       ['Bibliothèque de modèles',showTemplates],['Rechercher / gérer…',catalogDialog],['Enregistrer la sélection…',saveCatalogDialog],
-      ['Cycles',templates.slice(0,4).map(([name])=>[name,()=>insertNamedTemplate(name)])],
+      ['Cycles',[...templates.slice(0,4),...templates.filter(([n])=>['Naphtalène','Décaline','Spiro[4.5]décane','Norbornane'].includes(n))].map(([name])=>[name,()=>insertNamedTemplate(name)])],
       ['Groupements',Object.entries(fragmentNames).map(([key,name])=>[name,()=>pickFragment(key)])],
       ['Stéréochimie',templates.filter(([name])=>name.startsWith('(')).map(([name])=>[name,()=>insertNamedTemplate(name)])],
       ['Montages et schémas',templates.slice(-4).map(([name])=>[name,()=>insertNamedTemplate(name)])]
@@ -7762,12 +9279,13 @@ $('addPage').onclick=()=>appendPage();
 $('pageSettings').onclick=pageDialog;
 $('palette').onclick=commandPalette;
 $('reaction').onclick=reactionDialog;
+$('workbench').onclick=atelierDialog;
 $('predict').onclick=predictionDialog;
 $('infrared').onclick=infraredDialog;
 $('moleculeCatalog').onclick=()=>referenceDialog();
 $('groupCatalog').onclick=()=>referenceDialog('groups');
 $('moleculeCatalog').textContent=`Molécules (${referenceCount.toLocaleString('fr-FR')})`;
-$('groupCatalog').textContent=`Abréviations (${abbreviationGroups.length})`;
+$('groupCatalog').textContent=`Abréviations (${allAbbreviations().length})`;
 $('oxidation').onclick=oxidationDialog;
 $('polarity').onclick=polarityDialog;
 $('stereoVariants').onclick=stereoVariantsDialog;
@@ -7821,7 +9339,7 @@ Reconstruction depuis la racine du dossier
 
 ```sh
 python3 scripts/catalog_input.py | node scripts/build_catalog.mjs
-python3 scripts/offline.py Orbital-Studio-14.html
+python3 scripts/offline.py Orbital-Studio-15.html
 ```
 
 
