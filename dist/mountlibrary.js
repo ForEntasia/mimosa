@@ -787,6 +787,27 @@ const opticalMountExamples=[
     [['laser',96,216,0,''],['polarizer',264,216,0,'Polariseur'],['wavePlate',396,216,0,'λ/4'],['analyzer',528,216,0,'Analyseur'],
       ['detectorLight',660,216,0,'Détection']],[[0,0,1,0],[1,1,2,0],[2,1,3,0],[3,1,4,0]])
 ];
+function sphericalExample(name,key,properties,purpose,law) {
+  const reflective=key!=='sphereInterface';
+  const nodes=[[key,400,216,0,reflective?'Miroir':'Dioptre',{optics:properties}],
+    ['screen',reflective?64:660,216,0,'Écran']];
+  const links=[];
+  for(const height of [-10,-5,0,5,10]) {
+    const start=nodes.length;
+    nodes.push(['opticalRayPoint',100,216+height,0,''],['opticalRayPoint',250,216+height,0,'']);
+    links.push([start,0,start+1,0,false,null,true]);
+  }
+  return montage(name,'Optique géométrique',nodes,links,purpose,law,
+    'Cinq rayons parallèles sont tracés. « Tracé… » détaille les segments et les rencontres pour chaque rayon.');
+}
+const sphericalExamples=[
+  sphericalExample('Miroir concave : réflexion d’un faisceau','concave',{radius:360,diameter:50},
+    'Comparer les intersections des rayons réfléchis avec l’axe aux différentes hauteurs.','Dans l’approximation paraxiale, la distance focale vaut R/2 en valeur absolue.'),
+  sphericalExample('Miroir convexe : divergence après réflexion','convexMirror',{radius:460,diameter:50},
+    'Observer la divergence des rayons réfléchis.','La réflexion se calcule avec la normale locale, orientée suivant le rayon de courbure.'),
+  sphericalExample('Dioptre sphérique air–verre : réfraction','sphereInterface',{radius:95,diameter:50,n1:1,n2:1.5},
+    'Observer comment un faisceau parallèle est dévié par un dioptre incurvé.','La loi de Snell–Descartes utilise la normale à la surface au point d’incidence.')
+];
 export function opticsExamples() {
   const specialized=new Set(opticalMountExamples.flatMap(t=>t.nodes.filter(node=>node[0]==='opticStudy').map(node=>node[5].study.key)));
   const generic=Object.entries(opticalStudies).filter(([key])=>!specialized.has(key)).map(([key,definition])=>
@@ -804,5 +825,5 @@ export function explainedMountTemplates(domain) {
   });
   if(domain==='chemistry') return [...base,...laboratory];
   const revised=new Map(revisedCircuits.map(t=>[t.name,t]));
-  return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits,opticsExamples());
+  return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits,opticsExamples(),sphericalExamples);
 }

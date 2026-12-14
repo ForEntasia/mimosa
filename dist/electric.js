@@ -70,11 +70,16 @@ export function inspectCircuit(drawing,{includeOpen=false}={}) {
 export function numberCircuit(drawing) {
   const {networks}=inspectCircuit(drawing,{includeOpen:true});
   const byPin=new Map();
+  const reserved=new Set(networks.flatMap(net=>net.names));
   let next=1,branch=1;
+  function branchNumber() {
+    while(reserved.has('N'+branch)) branch++;
+    return 'N'+branch++;
+  }
   for(const net of networks) {
     const equipment=new Set(net.pins.filter(({node})=>
       mountSymbols.get(node.key).ports.filter(port=>port[2]==='electric').length>=2).map(({node})=>node.id));
-    net.branchName=equipment.size>2?(net.names.join(' / ')||'N'+branch++):null;
+    net.branchName=equipment.size>2?(net.names.join(' / ')||branchNumber()):null;
     net.number=net.names.includes('0')?'0':'N'+next++;
     for(const {node,port} of net.contacts) byPin.set(circuitPinKey({id:node.id,port}),net);
   }

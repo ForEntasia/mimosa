@@ -45,3 +45,7 @@ python3 scripts/offline.py Orbital-Studio-16.html
   - https://chemtl.york.ac.uk/techniques/specialist/deanstark/trap
 - Les exemples de TP mobilisent les familles de techniques de la formation expérimentale PC. Les dénominations des exemples sont celles du catalogue Orbital.
   - https://prepas.org/index.php?document=90
+
+## Tracé des rayons — 19.12
+
+- OpenStax, *University Physics Volume 3*, 2.2 *Spherical Mirrors*. Référence pour la construction autour de la normale locale à la surface et la limite paraxiale. https://openstax.org/books/university-physics-volume-3/pages/2-2-spherical-mirrors

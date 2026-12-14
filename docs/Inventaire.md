@@ -1,5 +1,5 @@
 
-## 15. Index des menus de la version 19.11
+## 15. Index des menus de la version 19.12
 
 Index extrait de l’interface. Les commandes de changement de page reflètent le projet ouvert.
 
@@ -492,6 +492,7 @@ Index extrait de l’interface. Les commandes de changement de page reflètent l
 
 - Tracer un axe optique
 - Tracer un rayon lumineux
+- Faisceau parallèle
 - Diffraction…
 - Caractéristiques optiques…
 - Construire l’image

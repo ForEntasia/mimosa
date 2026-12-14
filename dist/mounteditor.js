@@ -1,5 +1,5 @@
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
-import {diffractionParts,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
+import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
@@ -59,7 +59,7 @@ export function initMountEditor(api) {
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
   let subject='electric',bends=[],staged=null,bodyFrom=null,opticalStart=null;
   const opticalMode=()=>domain==='physics'&&subject==='optics';
-  const opticalTool=()=>['axis','ray'].includes(mode);
+  const opticalTool=()=>['axis','ray','beam'].includes(mode);
   const electricMode=()=>domain==='physics'&&subject==='electric';
   let camera={x:0,y:0,w:960,h:600},hover=null,domain='physics';
   function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
@@ -92,6 +92,7 @@ export function initMountEditor(api) {
     byId('mountConnect').setAttribute('aria-pressed',String(mode==='link'));
     byId('mountCallout').setAttribute('aria-pressed',String(mode==='callout'));
     byId('mountAxis').setAttribute('aria-pressed',String(mode==='axis'));
+    byId('mountBeam').setAttribute('aria-pressed',String(mode==='beam'));
     byId('mountRay').setAttribute('aria-pressed',String(mode==='ray'));
     for(const button of palette.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.getAttribute('data-mount-choice')===chosen));
     refresh();
@@ -171,7 +172,7 @@ export function initMountEditor(api) {
       }
     }
     if(opticalStart&&hover) scene.append(svg('line',{
-      x1:opticalStart.x,y1:opticalStart.y,x2:hover.x,y2:hover.y,stroke:mode==='ray'?mountColors.optical:mountColors.opticalAxis,
+      x1:opticalStart.x,y1:opticalStart.y,x2:hover.x,y2:hover.y,stroke:mode==='axis'?mountColors.opticalAxis:mountColors.optical,
       'stroke-width':1.7,'stroke-dasharray':'5 3','pointer-events':'none'
     }));
     if(ghost) {
@@ -333,7 +334,7 @@ export function initMountEditor(api) {
   function populateProfile() {
     const profile=mountProfile(domain);
     for(const [key,section] of Object.entries(physicsSections)) byId(section.button).setAttribute('aria-pressed',String(key===subject));
-    for(const id of ['mountAxis','mountRay','mountDiffraction','mountOpticConstruction','mountOpticConnection','mountOpticDuplicate','mountOpticGrid','opticalTools','mountOpticalStatus']) {
+    for(const id of ['mountAxis','mountRay','mountBeam','mountDiffraction','mountOpticConstruction','mountOpticConnection','mountOpticDuplicate','mountOpticGrid','opticalTools','mountOpticalStatus']) {
       byId(id).hidden=!opticalMode();
     }
     gridFrame='';byId('mountOpticGridLines').replaceChildren();grid.style.display=showGrid?'':'none';
@@ -370,7 +371,7 @@ export function initMountEditor(api) {
     if(port) {
       const id=port.getAttribute('data-mount-node'),index=Number(port.getAttribute('data-mount-port'));
       const node=d.nodes.find(node=>node.id===id),point=mountPort(node,index);
-      if(point.kind===(mode==='ray'?'optical':'opticalAxis')) return {...point,ref:{id,port:index}};
+      if(point.kind===(mode==='axis'?'opticalAxis':'optical')) return {...point,ref:{id,port:index}};
     }
     const value=snapOptic(p,!e.altKey);
     if(e.shiftKey&&opticalStart) {
@@ -380,9 +381,26 @@ export function initMountEditor(api) {
     }
     return value;
   }
+  function finishBeam(end) {
+    const start=opticalStart;
+    opticalStart=null;hover=null;refresh();
+    modal('Faisceau parallèle','<label>Nombre de rayons<input name="count" type="number" min="2" max="15" value="5" required></label>'+
+      '<label>Largeur totale (mm du dessin)<input name="width" type="number" min="1" max="600" value="36" required></label>'+
+      '<label><input name="simulate" type="checkbox" checked> Calculer la propagation</label>',fields=>{
+      const rays=parallelOpticalBeam(start,end,Number(fields.get('count')),Number(fields.get('width')));
+      const drawing=current(),nodes=[...drawing.nodes],links=[...drawing.links];
+      for(const [a,b] of rays) {
+        const point=({x,y})=>{const id=newId();nodes.push({id,key:'opticalRayPoint',x,y,turn:0,label:''});return {id,port:0};};
+        links.push({id:newId(),a:point(a),b:point(b),ray:true,...(fields.get('simulate')?{simulated:true}:{})});
+      }
+      selection=links[links.length-Math.ceil(rays.length/2)].id;
+      commit({...drawing,nodes,links});pick('select');
+    },'Tracer le faisceau');
+  }
   function finishOptical(d,end) {
     if(!opticalStart) {opticalStart=end;refresh();return;}
     if(Math.hypot(end.x-opticalStart.x,end.y-opticalStart.y)<.5) return;
+    if(mode==='beam') {finishBeam(end);return;}
     const nodes=[...d.nodes],key=mode==='axis'?'opticalAxisPoint':'opticalRayPoint';
     const contact=({x,y,ref})=>{
       if(ref) return ref;
@@ -526,9 +544,14 @@ export function initMountEditor(api) {
     const currentStyle=link.opticStyle??(link.ray?'ray':'segment');
     const simulation=link.simulated?traceMountLink(link,d):null;
     const report=simulation?'<p>'+safeText(simulation.termination??'')+' · L = '+simulation.opticalLength.toFixed(2)+
-      ' mm. Somme des segments jusqu’à l’arrêt du tracé.</p>':'';
+      ' mm.</p><ol>'+simulation.segments.map(segment=>{
+        const target=d.nodes.find(node=>node.id===segment.component);
+        const name=target?target.label||mountSymbols.get(target.key).name:'Fin du tracé';
+        return '<li>'+safeText(name)+' · '+segment.length.toFixed(2)+' mm · n = '+segment.index+
+          (segment.event?' · '+segment.event:'')+'</li>';
+      }).join('')+'</ol>':'';
     modal('Tracé optique',report+'<label><input type="checkbox" name="simulate" '+(link.simulated?'checked':'')+
-      '> Tracer la propagation depuis ce rayon</label><p>Modèle 2D : lentilles minces, miroirs et interfaces plans, écrans. Les autres composants restent graphiques.</p><label>Forme<select name="style">'+Object.entries(opticConnectionStyles).map(([id,name])=>
+      '> Tracer la propagation depuis ce rayon</label><p>Modèle 2D pour lentilles minces, miroirs et dioptres plans ou sphériques et écrans. Saisis le rayon d’une surface sphérique et les indices d’un dioptre.</p><label>Forme<select name="style">'+Object.entries(opticConnectionStyles).map(([id,name])=>
       '<option value="'+id+'" '+(id===currentStyle?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+
       '<label><input type="checkbox" name="reverse"> Inverser le sens</label>'+
       '<label>Détacher une extrémité<select name="detach"><option value="">Aucune</option><option value="a">Départ</option><option value="b">Arrivée</option></select></label>',
@@ -634,6 +657,7 @@ export function initMountEditor(api) {
   }
   byId('mountOpticalProperties').onclick=()=>safely(editOptics);
   byId('mountAxis').onclick=()=>pick(mode==='axis'?'select':'axis');
+  byId('mountBeam').onclick=()=>pick(mode==='beam'?'select':'beam');
   byId('mountRay').onclick=()=>pick(mode==='ray'?'select':'ray');
   function solveDialog() {
     const d=current(),{networks}=numberCircuit(d);

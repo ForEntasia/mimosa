@@ -1,5 +1,5 @@
 import {catalogOptic,catalogProvenance,opticSources,opticVectors} from './opticassets.js';
-import {projectLensConstruction,resolveOpticalStudy} from './optics.js';
+import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from './optics.js';
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {schematicArt} from './mountart.js';
@@ -31,7 +31,8 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     return g;
   }
   if(node.paint) g.setAttribute('opacity',node.paint.opacity);
-  const art=node.vector?null:catalogOptic(node.key);
+  const profile=sphericalOpticProfile(node);
+  const art=node.vector||profile.length?null:catalogOptic(node.key);
   const source=(art?catalogProvenance(node.key):opticSources[node.key])??node.provenance;
   if(source) g.append(vector('desc',{},[source.title,source.author,source.license,source.licenseUrl,source.page,source.changes].filter(Boolean).join(' — ')));
   const xy=(x,y)=>{
@@ -61,7 +62,15 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     g.append(vector('path',{...base,d,fill:mono&&fill!=='none'?'#ddd':fill,
       stroke:stroke==='none'?'none':mono?ink:node.paint?.color??stroke,'stroke-width':width*st*(node.paint?.weight??1),'fill-opacity':opacity}));
   }
-  for(const glyph of art?[]:declared??spec.glyph) {
+  if(profile.length) {
+    const at=(x,y)=>xy(x/size,y/size);
+    g.append(vector('polyline',{...base,points:profile.map(point=>at(...point).join(',')).join(' ')}));
+    if(['concave','convexMirror'].includes(node.key)) for(let i=8;i<64;i+=8) {
+      const [x,y]=profile[i],[x1,y1]=at(x,y),[x2,y2]=at(x+5,y-3);
+      g.append(vector('line',{...base,x1,y1,x2,y2,'stroke-width':st}));
+    }
+  }
+  for(const glyph of art||profile.length?[]:declared??spec.glyph) {
     if(mono&&glyph.color==='highlight'||mono&&!glyph.color&&glyph.commands&&tint(glyph.fill)==='none') continue;
     const isStyled=Object.hasOwn(glyph,'color');
     const fill=isStyled?tint(glyph.fill):spec.domain==='chemistry'&&glyph.type==='polygon'&&spec.family<3?tint('glass'):'none';
@@ -191,7 +200,7 @@ function drawMountCallouts(root,data,p,st,color,interactive) {
   }
 }
 
-function drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono) {
+function drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono) {
   if(!data.numbered) return;
   const {networks,byPin}=numberCircuit(data);
   const spots=new Map();
@@ -199,12 +208,15 @@ function drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono) {
     if(!spots.has(net)) spots.set(net,new Map());
     spots.get(net).set(x.toFixed(5)+','+y.toFixed(5),{x,y});
   }
+  const degrees=new Map();
+  for(const link of data.links) {
+    if(mountPort(known.get(link.a.id),link.a.port).kind!=='electric') continue;
+    for(const ref of [link.a,link.b]) degrees.set(ref.id,(degrees.get(ref.id)??0)+1);
+  }
   for(const node of data.nodes) {
-    if(!['junction','node','earth','netLabel'].includes(node.key)) continue;
+    if(!['junction','node'].includes(node.key)||(degrees.get(node.id)??0)<3) continue;
     const net=byPin.get(circuitPinKey({id:node.id,port:0}));
-    if(!net) continue;
-    const point=node.key==='earth'?mountPort(node,0):node;
-    locate(net,point.x,point.y);
+    if(net) locate(net,node.x,node.y);
   }
   for(const [key,routes] of junctions) {
     const net=byPin.get(key);
@@ -218,25 +230,18 @@ function drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono) {
     return [{x:label.x-offset,y:label.y-6,w,h:12}];
   });
   const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-  const connected=new Set(data.links.flatMap(link=>[circuitPinKey(link.a),circuitPinKey(link.b)]));
   for(const net of networks) {
-    if(!net.branchName) continue;
-    if(!spots.has(net)) {
-      const {node,port}=net.contacts.find(({node,port})=>connected.has(circuitPinKey({id:node.id,port})))??net.contacts[0];
-      const q=mountPort(node,port);
-      locate(net,q.x,q.y);
-    }
-    for(const point of [spots.get(net).values().next().value]) {
-      const w=net.branchName.length*6.3;
-      const candidates=[[7,-16],[-w-7,-16],[7,4],[-w-7,4],[-w/2,-20],[-w/2,8]];
-      const options=candidates.map(([dx,dy])=>({x:point.x+dx,y:point.y+dy,w,h:11}));
-      const box=options.find(b=>!occupied.some(o=>overlap(o,b)))??options[0];
-      occupied.push(box);
-      const [x,y]=p(box.x,box.y+5);
-      root.append(vector('text',{x,y,'text-anchor':'start','dominant-baseline':'central','font-size':10*st,
-        'font-family':'Arial, sans-serif','font-weight':700,fill:mono?ink:'#17649d',
-        stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.branchName));
-    }
+    if(!net.branchName||!spots.has(net)) continue;
+    const point=spots.get(net).values().next().value;
+    const w=net.branchName.length*6.3;
+    const candidates=[[7,-16],[-w-7,-16],[7,4],[-w-7,4],[-w/2,-20],[-w/2,8]];
+    const options=candidates.map(([dx,dy])=>({x:point.x+dx,y:point.y+dy,w,h:11}));
+    const box=options.find(b=>!occupied.some(o=>overlap(o,b)))??options[0];
+    occupied.push(box);
+    const [x,y]=p(box.x,box.y+5);
+    root.append(vector('text',{x,y,'text-anchor':'start','dominant-baseline':'central','font-size':10*st,
+      'font-family':'Arial, sans-serif','font-weight':700,fill:mono?ink:'#17649d',
+      stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.branchName));
   }
 }
 
@@ -257,6 +262,12 @@ export function paintMount(data,map={}) {
       const result=traceMountLink(link,data,known);
       paintOpticLines(root,vector,result.segments.map(segment=>({label:'Rayon calculé',points:[segment.from,segment.to],arrow:true})),
         point=>p(...point),mono,1.35*st);
+      if(!interactive) continue;
+      for(const segment of result.segments) {
+        const points=[segment.from,segment.to].map(q=>p(...q).join(',')).join(' ');
+        root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':12*st,
+          'pointer-events':'stroke','data-mount-link':link.id}));
+      }
     }
     if(start.kind==='electric'&&path.length>1) for(const [end,points] of [[link.a,path],[link.b,[...path].reverse()]]) {
       if(['corner','junction','netLabel'].includes(known.get(end.id).key)) continue;
@@ -315,6 +326,7 @@ export function paintMount(data,map={}) {
     grating:6,fringeScreen:12,polarizer:7,iris:6,objective:16,beam:15,mirror:3,concave:5};
   const faces=new Set();
   for(const link of data.links) for(const end of [link.a,link.b]) {
+    if(link.simulated) continue;
     const n=known.get(end.id),point=mountPort(n,end.port),art=catalogOptic(n.key);
     const [dx]=rotateCoordinates(point.dx,point.dy,-mountAngle(n));
     const opening=['slit','doubleSlit','apertureRect','apertureRound','iris'].includes(n.key);
@@ -402,7 +414,7 @@ export function paintMount(data,map={}) {
     controls.append(grip);
   }
   drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
-  drawCircuitNumbers(root,data,junctions,labels,p,st,ink,mono);
+  drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono);
   root.append(ports,controls);
   return root;
 }

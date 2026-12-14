@@ -509,8 +509,8 @@ export function resolveOpticalStudy(value,nodes) {
 
 const interactionType=key=>{
   if(['converge','diverge','objective'].includes(key)) return 'lens';
-  if(key==='mirror') return 'mirror';
-  if(key==='planeInterface') return 'interface';
+  if(['mirror','concave','convexMirror'].includes(key)) return 'mirror';
+  if(['planeInterface','sphereInterface'].includes(key)) return 'interface';
   if(['screen','fringeScreen','opaque','ccd','detectorLight','photodiode'].includes(key)) return 'stop';
   return null;
 };
@@ -520,17 +520,74 @@ const localAxis=node=>{
   const a=(node.turn*90+(node.angle??0))*Math.PI/180;
   return [Math.cos(a),Math.sin(a)];
 };
+function sphericalRadius(node) {
+  const r=node.optics?.radius;
+  if(!Number.isFinite(r)||r===0) return null;
+  if(node.key==='concave') return -Math.abs(r);
+  if(node.key==='convexMirror') return Math.abs(r);
+  return node.key==='sphereInterface'?r:null;
+}
+function apertureHalf(node) {
+  const diameter=node.optics?.diameter;
+  return Math.min(300,Number.isFinite(diameter)?diameter/2:28*(node.scale??1)*(node.paint?.scale??1));
+}
+function sphericalHalf(node,radius) {
+  return Math.min(apertureHalf(node),Math.abs(radius));
+}
+export function sphericalOpticProfile(node) {
+  const radius=sphericalRadius(node);
+  if(radius===null) return [];
+  const half=sphericalHalf(node,radius);
+  return Array.from({length:65},(_,i)=>{
+    const y=half*(i/32-1);
+    const x=y*y/(radius+Math.sign(radius)*Math.sqrt(Math.max(0,radius*radius-y*y)));
+    return [x,y];
+  });
+}
+function sphericalHit(point,direction,node,normal,axis,radius) {
+  const center=normal.map((n,i)=>[node.x,node.y][i]+radius*n);
+  const relative=point.map((v,i)=>v-center[i]);
+  const projection=dot(relative,direction);
+  const cross=relative[0]*direction[1]-relative[1]*direction[0];
+  const discriminant=radius*radius-cross*cross;
+  if(discriminant<=0) return null;
+  const span=Math.sqrt(discriminant);
+  for(const time of [-projection-span,-projection+span]) {
+    if(time<=1e-5) continue;
+    const hit=point.map((v,i)=>v+time*direction[i]),radial=hit.map((v,i)=>v-center[i]);
+    if(dot(radial,normal)*Math.sign(radius)>1e-8||Math.abs(dot(radial,axis))>sphericalHalf(node,radius)) continue;
+    const local=radial.map(v=>-v/radius);
+    return {t:time,hit,normal:local,axis:[-local[1],local[0]],product:dot(direction,local)};
+  }
+  return null;
+}
 function candidateSurface(point,direction,node) {
   const type=interactionType(node.key);
   if(!type||type==='lens'&&typeof node.optics?.focal!=='number'||type==='interface'&&
     [node.optics?.n1,node.optics?.n2].some(n=>typeof n!=='number')) return null;
-  const normal=localAxis(node),axis=[-normal[1],normal[0]],product=dot(direction,normal);
+  const normal=localAxis(node),axis=[-normal[1],normal[0]];
+  if(['concave','convexMirror','sphereInterface'].includes(node.key)) {
+    const radius=sphericalRadius(node);
+    const contact=radius===null?null:sphericalHit(point,direction,node,normal,axis,radius);
+    return contact?{node,type,...contact}:null;
+  }
+  const product=dot(direction,normal);
   if(Math.abs(product)<1e-8) return null;
   const t=dot([node.x-point[0],node.y-point[1]],normal)/product;
   if(t<=1e-5) return null;
   const hit=point.map((v,i)=>v+t*direction[i]),height=dot([hit[0]-node.x,hit[1]-node.y],axis);
-  const half=Math.min(300,(typeof node.optics?.diameter==='number'?node.optics.diameter/2:28)*(node.paint?.scale??1));
-  return Math.abs(height)<=half?{node,type,normal,axis,product,t,hit,height}:null;
+  return Math.abs(height)<=apertureHalf(node)?{node,type,normal,axis,product,t,hit,height}:null;
+}
+
+export function parallelOpticalBeam(start,end,count,width) {
+  const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy);
+  if(length<.5||!Number.isInteger(count)||count<2||count>15||!Number.isFinite(width)||width<=0||width>600)
+    throw Error('Choisis 2 à 15 rayons et une largeur entre 0 et 600 mm.');
+  return Array.from({length:count},(_,i)=>{
+    const offset=width*(i/(count-1)-.5);
+    const shift=p=>({x:p.x-offset*dy/length,y:p.y+offset*dx/length});
+    return [shift(start),shift(end)];
+  });
 }
 
 export function traceOpticalRay({start,end,nodes,index=1,maxLength=1200}) {
@@ -548,20 +605,29 @@ export function traceOpticalRay({start,end,nodes,index=1,maxLength=1200}) {
     const distance=candidate?.t??left,to=candidate?.hit??point.map((v,j)=>v+distance*direction[j]);
     if(i===0&&candidate?.type==='interface') n=candidate.node.optics[candidate.product>0?'n1':'n2'];
     opticalLength+=n*distance;
-    segments.push({from:point,to,index:n,length:distance,component:candidate?.node.id??null});
+    const segment={from:point,to,index:n,length:distance,component:candidate?.node.id??null};
+    segments.push(segment);
     if(!candidate) break;
     const {node,type,axis,normal,product,height}=candidate;
-    if(type==='stop') {termination='Rayon arrêté par '+(node.label||node.key);break;}
+    if(type==='stop') {segment.event='Arrêt';termination='Rayon arrêté par '+(node.label||node.key);break;}
     if(type==='lens') {
+      segment.event='Lentille mince';
       const along=dot(direction,axis)/Math.abs(product)-height/node.optics.focal;
       direction=unit(normal.map((v,j)=>Math.sign(product)*v+along*axis[j]));
-    } else if(type==='mirror') direction=direction.map((v,j)=>v-2*product*normal[j]);
+    } else if(type==='mirror') {
+      segment.event='Réflexion';
+      direction=direction.map((v,j)=>v-2*product*normal[j]);
+    }
     else {
       const indices=node.optics,a=indices[product>0?'n1':'n2'],b=indices[product>0?'n2':'n1'];
       const s=a/b*dot(direction,axis);
-      if(Math.abs(s)>1) direction=direction.map((v,j)=>v-2*product*normal[j]);
+      if(Math.abs(s)>1) {
+        segment.event='Réflexion totale';
+        direction=direction.map((v,j)=>v-2*product*normal[j]);
+      }
       else {
         direction=normal.map((v,j)=>Math.sign(product)*Math.sqrt(1-s*s)*v+s*axis[j]);
+        segment.event='Réfraction';
         n=b;
       }
     }

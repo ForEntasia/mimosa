@@ -1,4 +1,4 @@
-import {normalizeStudy,projectLensConstruction,traceOpticalRay} from './optics.js';
+import {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} from './optics.js';
 import {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
 export const mountGrid=12;
 
@@ -176,15 +176,15 @@ add('opticalRayPoint',3,'Point de rayon lumineux',[[0,0,'optical']],[]);
 add('opticalAxisPoint',3,'Extrémité de l’axe optique',[[0,0,'opticalAxis']],[]);
 export const opticalProperties={
   ...Object.fromEntries(focalLenses.map(key=>[key,['focal','diameter','thickness','index','r1','r2']])),
-  mirror:['reflectivity'],concave:['radius','reflectivity'],convexMirror:['radius','reflectivity'],parabolicMirror:['focal','reflectivity'],
+  mirror:['reflectivity'],concave:['radius','diameter','reflectivity'],convexMirror:['radius','diameter','reflectivity'],parabolicMirror:['focal','reflectivity'],
   laser:['wavelength','power','divergence','bandwidth'],pointLight:['wavelength','power','bandwidth'],extendedLight:['wavelength','diameter','bandwidth'],
   spectralLamp:['wavelength','bandwidth'],rayObject:['height'],slit:['width'],doubleSlit:['width','spacing'],grating:['density'],prism:['index','angle'],
-  opticImported:['index','diameter','thickness'],medium:['index'],plate:['index','thickness'],planeInterface:['n1','n2'],sphereInterface:['n1','n2','radius'],apertureRound:['width'],apertureRect:['width','apertureHeight'],opticReflectiveGrating:['density'],
+  opticImported:['index','diameter','thickness'],medium:['index'],plate:['index','thickness'],planeInterface:['n1','n2'],sphereInterface:['n1','n2','radius','diameter'],apertureRound:['width'],apertureRect:['width','apertureHeight'],opticReflectiveGrating:['density'],
   polarizer:['direction'],analyzer:['direction'],wavePlate:['direction','retardance'],beam:['reflectivity']
 };
 export const opticalFields={
   focal:['Focale f′ (mm)',v=>v!==0],
-  radius:['Rayon de courbure (mm)',v=>v>0],
+  radius:['Rayon de courbure (mm, algébrique pour un dioptre)',v=>v!==0],
   wavelength:['Longueur d’onde (nm)',v=>v>0],
   width:['Largeur de fente (µm)',v=>v>0],
   spacing:['Séparation des fentes (µm)',v=>v>0],
@@ -527,6 +527,9 @@ export function mountExtent(n) {
   if(['junction','corner'].includes(n.key)) return [4,4];
   const art=catalogOptic(n.key);
   let w=n.key==='opticStudy'?180:Math.max(16,(art?.size[0]??0)/2),h=n.key==='opticStudy'?118:Math.max(10,(art?.size[1]??0)/2);
+  for(const [x,y] of sphericalOpticProfile(n)) {
+    w=Math.max(w,Math.abs(x)/mountSize(n));h=Math.max(h,Math.abs(y)/mountSize(n));
+  }
   for(const stroke of n.vector??[]) for(const [x,y] of stroke) {w=Math.max(w,Math.abs(x));h=Math.max(h,Math.abs(y));}
   if(n.key==='rayObject'&&typeof n.optics?.height==='number') h=Math.abs(n.optics.height);
   for(const shape of glyph) {
@@ -784,11 +787,12 @@ export function instantiateMount(template,makeId,domain='physics') {
       Object.fromEntries(Object.entries(node.study.diffractionRefs).map(([role,index])=>[role,nodes[index].id]))};
   }
   let drawing={...blankMount(domain),nodes};
-  for(const [n,port,m,target,attach,bends] of template.links) {
+  for(const [n,port,m,target,attach,bends,simulate] of template.links) {
     const a={id:nodes[n].id,port},b={id:nodes[m].id,port:target};
     const kind=mountPort(nodes[n],port).kind;
     const next=connectMount(drawing,a,b,makeId(),{rigid:attach??(domain==='chemistry'&&kind==='joint')});
     if(bends&&next!==drawing) next.links.at(-1).bends=bends;
+    if(simulate&&next!==drawing) Object.assign(next.links.at(-1),{ray:true,simulated:true});
     drawing=next;
   }
   return validateMount(drawing);

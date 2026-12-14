@@ -2,6 +2,53 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v34
+
+Ancienne version **Orbital Studio 19.12**. Évolution depuis **mimosa v33**.
+
+Faisceaux parallèles éditables, propagation de rayons et surfaces optiques sphériques.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Le fichier `docs/Bilan-Optique-19.12.md` détaille les fonctions vérifiées et la couverture du cahier d’exigences.
+Dans **Physique → Optique**, utilise **Faisceau parallèle**, puis clique sur le départ et sur la direction. Choisis 2 à 15 rayons et la largeur du faisceau. L’option de propagation utilise les éléments optiques déjà en place. Chaque rayon reste sélectionnable et modifiable séparément. Clique sur l’un d’eux puis sur **Tracé…** pour lire les distances, les indices et les interactions rencontrées.
+Pour un miroir concave ou convexe, renseigne le rayon de courbure et, si nécessaire, le diamètre. Sur un dioptre sphérique, un rayon positif place le centre de courbure vers l’aval de l’axe local et un rayon négatif vers l’amont. Renseigne aussi les indices n₁ et n₂. La simulation trace alors la surface calculée. Les modèles du miroir concave, du miroir convexe et du dioptre air–verre illustrent ces réglages.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `docs/Bilan-Optique-19.12.md`
+
+**Modifiés**
+
+- `README.md`
+- `data/SOURCES.md`
+- `dist/app.js`
+- `dist/electric.js`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/optics.js`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `test/offline.test.js`
+- `test/optics.test.js`
+
+**Retirés**
+
+- `docs/Bilan-Optique-19.11.md`
+
+[Comparer les sources v33 et v34](https://github.com/ForEntasia/mimosa/compare/v33...v34)
+
+</details>
+
 ## mimosa v33
 
 Ancienne version **Orbital Studio 19.11**. Évolution depuis **mimosa v32**.

@@ -115,3 +115,39 @@ test('vector resources have provenance and enforce limits on stored geometry and
   assert.throws(()=>cleanOpticProvenance({title:'T',author:'A',license:'inconnue'}),/licence/);
   assert.throws(()=>normalizeStudy({key:'slit',params:{a:'texte'}}),/Valeur/);
 });
+
+test('spherical mirrors use the local normal and only intersect the intended cap',()=>{
+  const concave=node('mirror','concave',0,0,{radius:100,diameter:40});
+  const ray=traceOpticalRay({start:[-40,4],end:[0,4],nodes:[concave]});
+  assert.equal(ray.segments[0].event,'Réflexion');
+  const next=ray.segments[1],t=next.from[1]/(next.from[1]-next.to[1]);
+  near(next.from[0]+t*(next.to[0]-next.from[0]),-50,.05);
+  const convex={...concave,key:'convexMirror'};
+  const reflected=traceOpticalRay({start:[-40,4],end:[0,4],nodes:[convex]});
+  assert.ok(reflected.segments[1].to[1]>4);
+  const missed=traceOpticalRay({start:[-40,22],end:[0,22],nodes:[concave]});
+  assert.equal(missed.segments[0].component,null);
+});
+
+test('spherical refraction uses a signed radius and preserves the incident medium on total reflection',()=>{
+  const interfaceNode=node('surface','sphereInterface',0,0,{n1:1,n2:1.5,radius:100,diameter:80});
+  const ray=traceOpticalRay({start:[-60,18],end:[20,18],nodes:[interfaceNode]});
+  assert.equal(ray.segments[0].event,'Réfraction');
+  near(ray.segments[1].index,1.5);
+  assert.ok(ray.segments[1].to[1]<18);
+  const inverted={...interfaceNode,optics:{...interfaceNode.optics,radius:-100}};
+  const reversed=traceOpticalRay({start:[-60,18],end:[20,18],nodes:[inverted]});
+  assert.ok(reversed.segments[1].to[1]>18);
+  const tir=traceOpticalRay({start:[-20,-25],end:[0,0],nodes:[{...interfaceNode,optics:{n1:1.5,n2:1,radius:100}}]});
+  assert.equal(tir.segments[0].event,'Réflexion totale');
+  near(tir.segments[1].index,1.5);
+});
+
+test('parallel beam widths are measured normal to propagation',async()=>{
+  const {parallelOpticalBeam}=await import('../dist/optics.js');
+  const rays=parallelOpticalBeam({x:1,y:2},{x:31,y:42},5,24);
+  near(Math.hypot(rays[0][0].x-rays[4][0].x,rays[0][0].y-rays[4][0].y),24);
+  assert.deepEqual(rays[2],[{x:1,y:2},{x:31,y:42}]);
+  for(const [a,b] of rays) {near(b.x-a.x,30);near(b.y-a.y,40);}
+  assert.throws(()=>parallelOpticalBeam({x:0,y:0},{x:1,y:1},16,12));
+});

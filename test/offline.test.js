@@ -1278,3 +1278,24 @@ test('the optics stage supports a pointer resize and drag and inserts linked dif
     assert.match(text(),/Largeur centrale paraxiale : 5 mm/);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('parallel beam tool places a band of editable simulated rays',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-parallel-beam-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();id('mountOptics').click();id('mountBeam').click();
+    for(const x of [100,250]) canvas.onpointerdown({target:canvas,clientX:x,clientY:200,button:0,pointerId:1,altKey:true});
+    assert.equal(id('dialogTitle').textContent,'Faisceau parallèle');
+    ui.submit({count:'5',width:'40',simulate:'on'});
+    const assembly=ui.save().items[0].mount;
+    assert.equal(assembly.links.length,5);
+    assert.ok(assembly.links.every(link=>link.simulated&&link.ray));
+    const starts=assembly.links.map(l=>assembly.nodes.find(n=>n.id===l.a.id));
+    assert.deepEqual(starts.map(n=>n.y),[180,190,200,210,220]);
+    id('mountOpticConnection').click();
+    assert.match(id('dialogBody').innerHTML,/Somme|Fin du tracé/);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
