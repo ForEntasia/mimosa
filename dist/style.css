@@ -762,3 +762,17 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .group-inspector .group-swatch { padding:2px; width:30px; height:30px; cursor:pointer }
 .group-inspector input[aria-invalid=true] { border-color:#cd674c }
 .group-feedback:empty { display:none }
+
+/* Sur une petite feuille, ne pas couper la seconde rangée de propriétés. */
+@media (max-width:1100px), (max-height:680px) {
+  #mountGroupInspector {
+    flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin;
+    scroll-padding-inline:6px; padding:3px; gap:10px;
+  }
+  #mountGroupInspector > * { flex:none }
+  #mountGroupInspector .group-field { gap:4px }
+  .mount-bottom:has(#mountGroupInspector:not([hidden])) { gap:2px; padding-block:2px }
+  .mount-bottom:has(#mountGroupInspector:not([hidden])) #mountHint {
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:16px;
+  }
+}
