@@ -1921,3 +1921,41 @@ test('v46 · export .orbproj, changement de page pendant un aperçu et réimport
   assert.deepEqual(nodes.map(n=>n.value),['1 kΩ','4,7 kΩ']);
   assert.deepEqual(nodes.map(n=>n.paint.color),['#168b62','#168b62']);
 });
+
+test('v47 · palette bilingue, favoris, préférences et insertion par Entrée',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-symbols-'));
+  try {
+    const file=path.join(dir,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=k=>ui.ids.get(k);
+    id('chemMountMode').click();
+    const search=id('mountSearch'),family=id('mountFamily'),palette=id('mountSymbols');
+    const filter=v=>{search.value=v;search.oninput();};
+    const category=v=>{family.value=v;family.onchange();};
+    const keys=()=>palette.querySelectorAll('[data-mount-choice]').map(b=>b.getAttribute('data-mount-choice'));
+    const before=ui.saveProject();
+    category('Verrerie et contenants');
+    const original=keys();
+    assert.ok(original.includes('chemBeaker'));
+    filter('zzxq');assert.deepEqual(keys(),[]);
+    filter('');assert.deepEqual(keys(),original);
+    category('all');
+    filter('volumetric flask');assert.equal(keys()[0],'chemMeasureFlask');
+    filter('beaker');const matches=keys();
+    filter('BÉCHER');assert.deepEqual(keys(),matches);
+    assert.ok(matches.includes('chemSamplePH'));
+    const star=palette.querySelectorAll('[data-mount-favorite]')[0];
+    star.click();
+    category('Favoris');assert.deepEqual(keys(),['chemBeaker']);
+    assert.deepEqual(ui.saveProject(),before);
+    const press=key=>search.onkeydown({key,preventDefault(){},stopPropagation(){}});
+    press('Enter');
+    const nodes=()=>ui.save().items.find(i=>i.style==='physics')?.mount.nodes??[];
+    assert.equal(nodes()[0].key,'chemBeaker');
+    category('Récents');assert.deepEqual(keys(),['chemBeaker']);
+    id('undo').click();ui.paint();assert.equal(nodes().length,0);
+    id('redo').click();ui.paint();assert.equal(nodes()[0].key,'chemBeaker');
+    id('mountMode').click();category('Favoris');assert.deepEqual(keys(),[]);
+    id('chemMountMode').click();category('Favoris');assert.deepEqual(keys(),['chemBeaker']);
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
