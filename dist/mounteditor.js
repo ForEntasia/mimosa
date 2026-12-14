@@ -230,6 +230,7 @@ export function initMountEditor(api) {
       }));
     }
     const selectedDrawing=activeDrawing();
+    if(!drag?.pan) api.views().set(viewKey(),{...camera});
     if(drawingSelect.value!==selectedDrawing) drawingSelect.value=selectedDrawing??'';
     const d=current();
     if(mechanicalMode()||multi.size) {
@@ -648,6 +649,13 @@ export function initMountEditor(api) {
     e.preventDefault();e.stopPropagation();
     choices[forward?(i+1)%choices.length:i<=0?choices.length-1:i-1].focus();
   }
+  // Session de la page, indépendante des données scientifiques et de l’historique.
+  const viewKey=()=>JSON.stringify([scope(),activeDrawing()]);
+  function restoreView() {
+    const saved=api.views().get(viewKey());
+    if(!saved) {fit();return;}
+    camera={...saved};refresh();
+  }
   function fit() {frameDrawing(current());}
   function frameDrawing(d) {
     if(!d.nodes.length) {camera={x:0,y:0,w:960,h:600};refresh();return;}
@@ -873,7 +881,7 @@ export function initMountEditor(api) {
   portType.onchange=()=>safely(()=>alterNode(()=>({portType:portType.value})));
   search.oninput=family.onchange=buildPalette;
   search.onkeydown=e=>navigateSymbols(e);
-  function changeScope(next) {subject=next;selectMany([]);drag=null;populateProfile();buildPalette();pick('select');fit();onScopeChange?.();}
+  function changeScope(next) {subject=next;selectMany([]);drag=null;populateProfile();buildPalette();restoreView();pick('select');onScopeChange?.();}
   for(const [key,section] of Object.entries(physicsSections)) byId(section.button).onclick=()=>changeScope(key);
   function opticalPoint(d,p,port,e) {
     if(port) {
@@ -1470,7 +1478,7 @@ export function initMountEditor(api) {
     selectMany(ids);openInspector();refresh();
   }
   canvas.onpointerdown=e=>safely(()=>{
-    if(drag||e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
+    if(drag&&(drag.pan||e.button===1||drag.id!==e.pointerId)||e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
     canvas.focus();
     if(e.button===1) {
       e.preventDefault();drag={pan:{...camera},p:coords(e),screen:{x:e.clientX,y:e.clientY},id:e.pointerId};
@@ -1817,7 +1825,7 @@ export function initMountEditor(api) {
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
     } else refresh();
   });
-  canvas.onpointercancel=e=>{if(drag&&drag.id!==e.pointerId) return;if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
+  canvas.onpointercancel=e=>{if(e&&drag&&drag.id!==e.pointerId) return;if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
   canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;linkTarget=null;refresh();}};
   function mountContext(target,keyboard) {
     if(!opened||cleanView()||drag||anchor||staged||bodyFrom||opticalStart) return null;
@@ -1881,13 +1889,13 @@ export function initMountEditor(api) {
       domain=nextDomain;
       if(nextSubject&&Object.hasOwn(physicsSections,nextSubject)) subject=nextSubject;
       opened=true;panel.hidden=false;selectMany([]);drag=null;
-      populateProfile();buildPalette();pick('select');fit();
+      populateProfile();buildPalette();restoreView();pick('select');
     },
     hide() {opened=false;groupInspector.clear();panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
     refresh,fit,selectAll,
     scope,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},
-    page() {selectMany([]);anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;if(opened) fit();}
+    page() {selectMany([]);anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;if(opened) restoreView();}
   };
 }

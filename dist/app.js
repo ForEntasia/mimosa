@@ -76,7 +76,7 @@ let queryPattern=null;
 let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
 let workMode='structure',continuousAtom=null,mountEditor=null,mountMode=false,mountDomain='physics';
-const activeMountIds=new Map();
+let activeMountIds=new Map(),mountViews=new Map();
 const drawTools=new Set(['node','shape','nodes']);
 const sharedTools=new Set(['select','box','lasso','contour','pan','erase','measure','template','arrow','plus','text']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
@@ -2122,16 +2122,22 @@ function changePage(id,force=false) {
   if(id===project.active&&!force) return;
   if(!force) {
     activePage().document=doc;
-    pageSessions.set(project.active,{history,future,view:{...view}});
+    pageSessions.set(project.active,{history,future,view:pendingFit?null:{...view},bounds:oldBounds,activeMountIds,mountViews});
   }
   project.active=id;
   const session=pageSessions.get(id);
   history=session?.history??[];future=session?.future??[];
-  doc=activePage().document;activeMountIds.clear();mountEditor?.page();
+  activeMountIds=session?.activeMountIds??new Map();
+  mountViews=session?.mountViews??new Map();
+  doc=activePage().document;mountEditor?.page();
   selection=new Set();measurement=[];mappingStart=null;continuousAtom=null;drag=null;draftPath=[];draftEnd=null;
   changed();
-  if(session?.view) { view={...session.view};schedule(); }
-  else fit(1.1);
+  pendingFit=!session?.view;
+  if(session?.view) {
+    view={...session.view};
+    oldBounds=session.bounds;
+  }
+  resizeDrawing();
   setStatus('Page '+doc.title);
 }
 function appendPage(next=blank('Page '+(project.pages.length+1)),source=null) {
@@ -4527,13 +4533,20 @@ $('structureAtomLabel').onclick=()=>setTool('atomLabel');
 installDrawMode();applyPreferences();setTool('atom');switchTab('analysis');renderCards();renderPageTabs();installStudioMenus();renderReferences();renderColorPalette();
 let oldBounds={w:stage.clientWidth,h:stage.clientHeight};
 fit(1.08);
-new ResizeObserver(()=>{
+let pendingFit=false;
+function resizeDrawing() {
   const w=stage.clientWidth,h=stage.clientHeight;
+  // Le dessin est masqué dans les ateliers de montage.
+  if(!w||!h) return;
+  if(pendingFit) {
+    pendingFit=false;oldBounds={w,h};fit(1.1);return;
+  }
   view.x+=(w-oldBounds.w)/2;view.y+=(h-oldBounds.h)/2;
   oldBounds={w,h};schedule();
-}).observe(stage);
+}
+new ResizeObserver(resizeDrawing).observe(stage);
 
-mountEditor=initMountEditor({documentContext,byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
+mountEditor=initMountEditor({documentContext,views:()=>mountViews,byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
   drawings:()=>mountDrawings().map((item,index)=>({
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,
