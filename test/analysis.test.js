@@ -172,3 +172,26 @@ test('each abbreviation has a valid attachment and may be placed separately',()=
   assert.throws(()=>graftAbbreviation(saturated,carbon,{x:42,y:0},abbreviationByKey.get('Boc')),/valence/);
   assert.deepEqual(saturated,unchanged);
 });
+
+test('oxidation averages use all atoms of each element and preserve fractional means',()=>{
+  const data=smiles=>Object.fromEntries(calculateOxidation(fromSmiles(smiles)).averages.map(group=>[group.element,group]));
+  const acid=data('CC(=O)O');
+  assert.deepEqual(acid.C.distribution,[[-3,1],[3,1]]);
+  assert.equal(acid.C.mean,0);
+  assert.equal(acid.H.count,4);
+  assert.equal(acid.H.mean,1);
+  assert.equal(acid.O.mean,-2);
+  assert.equal(data('CCC').C.mean,-8/3);
+  const mixed=data('[Na][H].O');
+  assert.equal(mixed.H.count,3);
+  assert.equal(mixed.H.implicit,2);
+  assert.deepEqual(mixed.H.distribution,[[-1,1],[1,2]]);
+  assert.equal(mixed.H.mean,1/3);
+  const aromatic=data('n1ccccc1');
+  assert.equal(aromatic.C.mean,null);
+  assert.equal(aromatic.C.unknown,2);
+  assert.equal(aromatic.H.mean,1);
+  const water=calculateOxidation(fromSmiles('O'));
+  assert.equal(water.rows[0].hydrogen.chi,3.610);
+  assert.equal(water.rows[0].hydrogen.neighborChi,2.300);
+});

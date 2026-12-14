@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v12</title>
+<title>mimosa v13</title>
 <style>
 :root {
   color-scheme: dark;
@@ -428,13 +428,18 @@ body[data-compact="true"] .tool { height:31px }
   .reference-structure svg { height:115px }
 }
 
+.oxidation-method summary { cursor:pointer; font-weight:650 }
+.oxidation-method ol { padding-inline-start:20px }
+.oxidation-averages { margin-bottom:18px }
+.oxidation-averages td:last-child { font-variant-numeric:tabular-nums }
+
 </style>
 
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v12</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v13</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -1106,12 +1111,48 @@ const allen={
 };
 
 function compareElements(element,neighbor,order) {
-  if(element===neighbor) return {delta:0,reason:'Liaison entre deux atomes du même élément'};
-  const a=allen[element],b=allen[neighbor];
-  if(a==null || b==null) return {delta:null,reason:'Électronégativité d’Allen indisponible'};
-  if(a===b) return {delta:null,reason:'Même valeur d’électronégativité tabulée pour deux éléments différents'};
-  if(order===1.5) return {delta:null,reason:'Liaison aromatique délocalisée. Dessiner une forme de Lewis avec des ordres entiers.'};
-  return {delta:a<b?order:-order,reason:a<b?'Électrons attribués à l’autre atome':'Électrons attribués à cet atome'};
+  const chi=allen[element]??null,neighborChi=allen[neighbor]??null;
+  let delta=null,reason;
+  if(element===neighbor) {
+    delta=0;
+    reason='Les deux atomes sont du même élément. On partage les électrons de la liaison à parts égales.';
+  } else if(chi===null || neighborChi===null) {
+    reason='Électronégativité d’Allen indisponible.';
+  } else if(chi===neighborChi) {
+    reason='Les deux éléments ont la même valeur tabulée. Le sens d’attribution reste indéterminé.';
+  } else if(order===1.5) {
+    reason='Liaison aromatique délocalisée. Une forme de Lewis avec des ordres entiers permet le calcul dans ce modèle.';
+  } else {
+    delta=chi<neighborChi?order:-order;
+    reason=chi<neighborChi?
+      'L’autre atome reçoit les électrons de la liaison. On ajoute l’ordre de liaison.' :
+      'Cet atome reçoit les électrons de la liaison. On soustrait l’ordre de liaison.';
+  }
+  return {delta,reason,chi,neighborChi};
+}
+
+function averageByElement(rows) {
+  const groups=new Map();
+  function add(element,value,count,implicit=0) {
+    const group=groups.get(element)??{element,count:0,implicit:0,unknown:0,sum:0,distribution:new Map()};
+    groups.set(element,group);
+    group.count+=count;
+    group.implicit+=implicit;
+    if(value===null) group.unknown+=count;
+    else {
+      group.sum+=value*count;
+      group.distribution.set(value,(group.distribution.get(value)??0)+count);
+    }
+  }
+  for(const {atom,value,hydrogen} of rows) {
+    add(atom.el,value,1);
+    if(hydrogen) add('H',hydrogen.delta===null?null:-hydrogen.delta,hydrogen.count,hydrogen.count);
+  }
+  return [...groups.values()].sort((a,b)=>a.element.localeCompare(b.element)).map(group=>({
+    ...group,
+    distribution:[...group.distribution].sort(([a],[b])=>a-b),
+    mean:group.unknown?null:group.sum/group.count
+  }));
 }
 
 // Oxidation state by bond-electron assignment: https://goldbook.iupac.org/terms/view/O04365
@@ -1130,9 +1171,10 @@ function calculateOxidation(doc) {
     return {atom,index:index+1,charge,bonds,hydrogen,value};
   });
   const charge=rows.reduce((sum,row)=>sum+row.charge,0);
-  const unknown=rows.filter(row=>row.value===null).length;
-  const total=unknown?null:rows.reduce((sum,row)=>sum+row.value-(row.hydrogen?.count??0)*(row.hydrogen?.delta??0),0);
-  return {rows,charge,unknown,total};
+  const averages=averageByElement(rows);
+  const unknown=averages.reduce((sum,group)=>sum+group.unknown,0);
+  const total=unknown?null:averages.reduce((sum,group)=>sum+group.sum,0);
+  return {rows,averages,charge,unknown,total};
 }
 
 return {calculateOxidation};
@@ -6922,19 +6964,65 @@ function polarityDialog() {
 function oxidationDialog() {
   const source=analysisSource();
   if(!source) return;
-  const {rows,charge,unknown,total}=calculateOxidation(source);
+  const {rows,averages,charge,unknown,total}=calculateOxidation(source);
   const names=new Map(rows.map(({atom,index})=>[atom.id,`${atom.isotope?`[${atom.isotope}${atom.el}]`:atom.el}·${index}`]));
-  const signed=n=>n===null?'?':n<0?`−${-n}`:n>0?`+${n}`:'0';
+  const signed=n=>n===null?'?':n===0?'0':(n<0?'−':'+')+Math.abs(n).toLocaleString('fr-FR',{maximumFractionDigits:3});
+  const chi=n=>n===null?'?':n.toLocaleString('fr-FR',{maximumFractionDigits:3});
   modal('Nombres d’oxydation',
-    '<p class="muted">Les électrons de chaque liaison sont attribués selon l’électronégativité d’Allen. Le calcul part de la charge formelle et tient compte de l’ordre des liaisons et des hydrogènes implicites. Certains complexes de coordination nécessitent une attribution manuelle.</p>',null);
+    `<details class="oxidation-method"><summary>Méthode de calcul</summary>
+      <p><strong>N.O. = charge formelle + somme des contributions de liaison.</strong></p>
+      <ol>
+        <li>Compare les électronégativités χ sur l’échelle d’Allen. L’atome le plus électronégatif reçoit les électrons de la liaison.</li>
+        <li>Celui qui reçoit les électrons soustrait l’ordre de liaison. L’autre l’ajoute. Cela donne ±1 pour une liaison simple, ±2 pour une double et ±3 pour une triple.</li>
+        <li>Entre deux atomes du même élément, les électrons se partagent également et la contribution vaut zéro. Chaque liaison à un hydrogène implicite compte comme une liaison simple.</li>
+      </ol>
+      <p>La somme des N.O. doit égaler la charge totale. Certains complexes de coordination nécessitent une attribution manuelle.</p>
+    </details>`,null);
   $('dialog').classList.add('chemistry-dialog');
   const body=$('dialogBody');
   const summary=document.createElement('p');
-  const check=unknown?`Somme indéterminée (${unknown} sur ${rows.length} atomes dessinés).`:
+  const atomCount=averages.reduce((sum,group)=>sum+group.count,0);
+  const check=unknown?`Somme indéterminée (${unknown} N.O. inconnu${unknown===1?'':'s'} sur ${atomCount} atomes, H implicites compris).`:
     total===charge?`Somme des nombres d’oxydation ${signed(total)}, égale à la charge totale.`:
       `Somme ${signed(total)}. La somme diffère de la charge totale.`;
   summary.textContent=`Charge totale ${signed(charge)}. ${check}`;
   body.append(summary);
+  const averagesHeading=document.createElement('h3');
+  averagesHeading.textContent='Moyennes par élément';
+  const averagesNote=document.createElement('p');
+  averagesNote.className='muted';
+  averagesNote.textContent='Pour chaque élément, on additionne les nombres d’oxydation de ses atomes, puis on divise par leur effectif. Les H explicites et implicites sont comptés ensemble.';
+  const averagesTable=document.createElement('table');
+  averagesTable.className='dialog-table oxidation-averages';
+  averagesTable.innerHTML='<thead><tr><th>Élément</th><th>Effectif</th><th>N.O. individuels × effectif</th><th>Calcul de la moyenne</th></tr></thead>';
+  const averagesList=document.createElement('tbody');
+  for(const group of averages) {
+    const {element,count,implicit,distribution,sum,unknown:missing,mean}=group;
+    const label=periodicBySymbol[element]?.name;
+    const quantity=implicit?`${count} (dont ${implicit} implicite${implicit===1?'':'s'})`:String(count);
+    const values=distribution.map(([value,n])=>`${signed(value)} × ${n}`);
+    if(missing) values.push(`? × ${missing}`);
+    const exact=(sum*1000)%count===0;
+    const calculation=mean===null?`Indéterminée (${missing} N.O. inconnu${missing===1?'':'s'})`:
+      `(${signed(sum)}) ÷ ${count} ${exact?'=':'≈'} ${signed(mean)}`;
+    const tr=document.createElement('tr');
+    const header=document.createElement('th');
+    header.setAttribute('scope','row');
+    header.textContent=label?`${element} · ${label}`:element;
+    tr.append(header);
+    for(const text of [quantity,values.join(' · '),calculation]) {
+      const cell=document.createElement('td');cell.textContent=text;tr.append(cell);
+    }
+    averagesList.append(tr);
+  }
+  averagesTable.append(averagesList);
+  body.append(averagesHeading,averagesNote,averagesTable);
+  const individual=document.createElement('h3');
+  individual.textContent='Calcul par atome';
+  const instruction=document.createElement('p');
+  instruction.className='muted';
+  instruction.textContent='Clique sur un repère de la molécule ou sur un atome dans le tableau pour voir son calcul.';
+  body.append(individual,instruction);
 
   const layout=document.createElement('div'),plot=document.createElement('div');
   const side=document.createElement('div'),table=document.createElement('table'),details=document.createElement('div');
@@ -6996,22 +7084,26 @@ function oxidationDialog() {
     const heading=document.createElement('strong');
     heading.textContent=`Calcul pour ${names.get(row.atom.id)}`;
     const equation=document.createElement('p');
-    equation.textContent=row.value===null?'Nombre d’oxydation indéterminé.':
-      [signed(row.charge),...row.bonds.map(({delta})=>`(${signed(delta)})`),
-        ...(row.hydrogen?[`${row.hydrogen.count} × (${signed(row.hydrogen.delta)})`]:[])].join(' + ')+` = ${signed(row.value)}`;
+    const operands=[signed(row.charge),...row.bonds.map(({delta})=>`(${signed(delta)})`)];
+    if(row.hydrogen) operands.push(`${row.hydrogen.count} × (${signed(row.hydrogen.delta)})`);
+    equation.textContent=`N.O. = ${operands.join(' + ')} = ${row.value===null?'indéterminé':signed(row.value)}`;
     const terms=document.createElement('ul');
     const addTerm=text=>{
       const li=document.createElement('li');li.textContent=text;terms.append(li);
     };
-    addTerm(`Charge formelle ${signed(row.charge)}`);
-    for(const {neighbor,order,delta,reason} of row.bonds) {
+    const comparison=(term,other)=>term.chi===null||term.neighborChi===null?
+      `χ(${row.atom.el}) = ${chi(term.chi)}, χ(${other}) = ${chi(term.neighborChi)}`:
+      `χ(${row.atom.el}) = ${chi(term.chi)} ${term.chi<term.neighborChi?'<':term.chi>term.neighborChi?'>':'='} ${chi(term.neighborChi)} = χ(${other})`;
+    addTerm(`Charge formelle de départ ${signed(row.charge)}.`);
+    for(const term of row.bonds) {
+      const {neighbor,order,delta,reason}=term;
       const kind=order===1?'simple':order===2?'double':order===3?'triple':'aromatique';
-      addTerm(`Liaison ${kind} avec ${names.get(neighbor.id)} · ${signed(delta)} · ${reason}`);
+      addTerm(`Liaison ${kind} avec ${names.get(neighbor.id)} (${comparison(term,neighbor.el)}) · contribution ${signed(delta)}. ${reason}`);
     }
     if(row.hydrogen) {
       const {count,delta,reason}=row.hydrogen;
-      addTerm(`${count} H implicite${count===1?'':'s'} · ${signed(delta)} par liaison · ${reason}`);
-      addTerm(`N.O. de chaque H implicite ${signed(delta===null?null:-delta)}`);
+      addTerm(`${count} H implicite${count===1?'':'s'} (${comparison(row.hydrogen,'H')}) · contribution ${signed(delta)} par liaison. ${reason}`);
+      addTerm(`N.O. de chaque H implicite ${signed(delta===null?null:-delta)}.`);
     }
     details.replaceChildren(heading,equation,terms);
   }
@@ -7381,7 +7473,7 @@ Reconstruction depuis la racine du dossier
 
 ```sh
 python3 scripts/catalog_input.py | node scripts/build_catalog.mjs
-python3 scripts/offline.py Orbital-Studio-12.html
+python3 scripts/offline.py Orbital-Studio-13.html
 ```
 
 

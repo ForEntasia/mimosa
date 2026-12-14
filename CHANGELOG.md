@@ -2,6 +2,36 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v13
+
+Ancienne version **Orbital Studio 13**. Évolution depuis **mimosa v12**.
+
+Décomposition des nombres d’oxydation liaison par liaison et moyennes par élément.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+| Nombres d’oxydation | Sélectionner la molécule puis cliquer sur **Analyse → Nombres d’oxydation** ou **Outils → Calculer → Nombres d’oxydation**. Le rapport annote les atomes dessinés. Cliquer sur un repère ou le bouton d’un atome pour afficher le calcul. Chaque liaison affiche les électronégativités comparées, le signe et la contribution de son ordre. Le tableau des moyennes donne les effectifs et le calcul par élément, hydrogènes explicites et implicites compris. Une valeur individuelle indéterminée rend la moyenne de son élément indéterminée. |
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Modifiés**
+
+- `README.md`
+- `data/SOURCES.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/oxidation.js`
+- `dist/style.css`
+- `package.json`
+- `test/analysis.test.js`
+- `test/offline.test.js`
+
+[Comparer les sources v12 et v13](https://github.com/ForEntasia/mimosa/compare/v12...v13)
+
+</details>
+
 ## mimosa v12
 
 Ancienne version **Orbital Studio 12**. Évolution depuis **mimosa v11**.

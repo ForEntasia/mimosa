@@ -15,12 +15,48 @@ const allen={
 };
 
 function compareElements(element,neighbor,order) {
-  if(element===neighbor) return {delta:0,reason:'Liaison entre deux atomes du même élément'};
-  const a=allen[element],b=allen[neighbor];
-  if(a==null || b==null) return {delta:null,reason:'Électronégativité d’Allen indisponible'};
-  if(a===b) return {delta:null,reason:'Même valeur d’électronégativité tabulée pour deux éléments différents'};
-  if(order===1.5) return {delta:null,reason:'Liaison aromatique délocalisée. Dessiner une forme de Lewis avec des ordres entiers.'};
-  return {delta:a<b?order:-order,reason:a<b?'Électrons attribués à l’autre atome':'Électrons attribués à cet atome'};
+  const chi=allen[element]??null,neighborChi=allen[neighbor]??null;
+  let delta=null,reason;
+  if(element===neighbor) {
+    delta=0;
+    reason='Les deux atomes sont du même élément. On partage les électrons de la liaison à parts égales.';
+  } else if(chi===null || neighborChi===null) {
+    reason='Électronégativité d’Allen indisponible.';
+  } else if(chi===neighborChi) {
+    reason='Les deux éléments ont la même valeur tabulée. Le sens d’attribution reste indéterminé.';
+  } else if(order===1.5) {
+    reason='Liaison aromatique délocalisée. Une forme de Lewis avec des ordres entiers permet le calcul dans ce modèle.';
+  } else {
+    delta=chi<neighborChi?order:-order;
+    reason=chi<neighborChi?
+      'L’autre atome reçoit les électrons de la liaison. On ajoute l’ordre de liaison.' :
+      'Cet atome reçoit les électrons de la liaison. On soustrait l’ordre de liaison.';
+  }
+  return {delta,reason,chi,neighborChi};
+}
+
+function averageByElement(rows) {
+  const groups=new Map();
+  function add(element,value,count,implicit=0) {
+    const group=groups.get(element)??{element,count:0,implicit:0,unknown:0,sum:0,distribution:new Map()};
+    groups.set(element,group);
+    group.count+=count;
+    group.implicit+=implicit;
+    if(value===null) group.unknown+=count;
+    else {
+      group.sum+=value*count;
+      group.distribution.set(value,(group.distribution.get(value)??0)+count);
+    }
+  }
+  for(const {atom,value,hydrogen} of rows) {
+    add(atom.el,value,1);
+    if(hydrogen) add('H',hydrogen.delta===null?null:-hydrogen.delta,hydrogen.count,hydrogen.count);
+  }
+  return [...groups.values()].sort((a,b)=>a.element.localeCompare(b.element)).map(group=>({
+    ...group,
+    distribution:[...group.distribution].sort(([a],[b])=>a-b),
+    mean:group.unknown?null:group.sum/group.count
+  }));
 }
 
 // Oxidation state by bond-electron assignment: https://goldbook.iupac.org/terms/view/O04365
@@ -39,7 +75,8 @@ export function calculateOxidation(doc) {
     return {atom,index:index+1,charge,bonds,hydrogen,value};
   });
   const charge=rows.reduce((sum,row)=>sum+row.charge,0);
-  const unknown=rows.filter(row=>row.value===null).length;
-  const total=unknown?null:rows.reduce((sum,row)=>sum+row.value-(row.hydrogen?.count??0)*(row.hydrogen?.delta??0),0);
-  return {rows,charge,unknown,total};
+  const averages=averageByElement(rows);
+  const unknown=averages.reduce((sum,group)=>sum+group.unknown,0);
+  const total=unknown?null:averages.reduce((sum,group)=>sum+group.sum,0);
+  return {rows,averages,charge,unknown,total};
 }

@@ -420,3 +420,8 @@ body[data-compact="true"] .tool { height:31px }
   .reference-list { max-height:165px }
   .reference-structure svg { height:115px }
 }
+
+.oxidation-method summary { cursor:pointer; font-weight:650 }
+.oxidation-method ol { padding-inline-start:20px }
+.oxidation-averages { margin-bottom:18px }
+.oxidation-averages td:last-child { font-variant-numeric:tabular-nums }

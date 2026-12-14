@@ -121,6 +121,11 @@ test('standalone page boots without an imported script and edits the document',(
     assert.equal(atomButtons[1].getAttribute('aria-pressed'),'true');
     assert.equal(atomButtons[0].getAttribute('aria-pressed'),'false');
     assert.match(report.querySelector('strong').textContent,/·2$/);
+    const averages=report.querySelectorAll('table')[0];
+    const hydrogen=averages.querySelectorAll('tr').find(tr=>tr.querySelector('th')?.textContent==='H · Hydrogène');
+    assert.match(hydrogen.querySelectorAll('td')[0].textContent,/8.*8 implicites/);
+    assert.equal(hydrogen.querySelectorAll('td')[2].textContent,'(+8) ÷ 8 = +1');
+    assert.match(report.querySelectorAll('li').map(li=>li.textContent).join(' '),/χ\(C\) = 2,544/);
     ui.ids.get('dialog').close();
 
     ui.key('o');

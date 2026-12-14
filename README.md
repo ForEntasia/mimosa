@@ -1,14 +1,14 @@
-# mimosa v12
+# mimosa v13
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v12.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v13.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v12.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v13.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -39,7 +39,7 @@ Les intégrations historiques PubChem, ChemSpider, eMolecules et SciFinder dépe
 
 | Outil | Utilisation |
 | --- | --- |
-| Nombres d’oxydation | Sélectionner la molécule puis cliquer sur **Analyse → Nombres d’oxydation** ou **Outils → Calculer → Nombres d’oxydation**. Le rapport annote les atomes dessinés. Cliquer sur un repère ou le bouton d’un atome pour afficher le calcul. Les hydrogènes implicites figurent avec leur nombre et leur valeur individuelle. |
+| Nombres d’oxydation | Sélectionner la molécule puis cliquer sur **Analyse → Nombres d’oxydation** ou **Outils → Calculer → Nombres d’oxydation**. Le rapport annote les atomes dessinés. Cliquer sur un repère ou le bouton d’un atome pour afficher le calcul. Chaque liaison affiche les électronégativités comparées, le signe et la contribution de son ordre. Le tableau des moyennes donne les effectifs et le calcul par élément, hydrogènes explicites et implicites compris. Une valeur individuelle indéterminée rend la moyenne de son élément indéterminée. |
 | Atomes, liaisons et cycles | `A` ou élément rapide `C/N/O/S/I`, `1/2/3` pour l’ordre de liaison, `G` pour les chaînes, `R` pour les cycles. Cliquer avec **C** actif sur un carbone ajoute une liaison C–C si la valence et l’espace le permettent. Avec un autre élément actif, le clic remplace l’atome en conservant ses liaisons. En dessin normal, continu ou avec l’outil Liaison, le clic sur une liaison existante fait défiler simple → double → triple → simple. La barre **Liaisons** fixe l’ordre des nouvelles liaisons. En dessin continu, chaque clic prolonge le tracé et Échap interrompt la chaîne. Maintenir Alt pendant le glisser pour une liaison à angle et longueur libres. |
 | Tableau périodique | Choisir **Tableau périodique** pour accéder aux 118 éléments. Le survol et le focus affichent la fiche. Le champ accepte un symbole, un nom en français ou en anglais, ou un numéro atomique. Un clic active l’élément pour dessiner. Les onglets **Général**, **RMN**, **Masse** et **Coloration** affichent les propriétés, les isotopes ou les réglages de couleurs. Cliquer sur D, T ou un isotope dans les tableaux active cet isotope pour dessiner. |
 | Groupements | `U` pour poser un fragment ou le greffer à un atome. Méthyle, éthyle, hydroxyle, méthoxy, amino, cyano, nitro et carboxyle. |
@@ -125,7 +125,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v12.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v13.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
