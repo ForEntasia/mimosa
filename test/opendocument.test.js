@@ -10,6 +10,7 @@ import {parseLanePlate} from '../dist/chromatography.js';
 import {chemistryTemplates,instantiateMount,mountTemplates} from '../dist/mounts.js';
 import {mountSvgExport} from '../dist/mountview.js';
 import {explainedMountTemplates,isElectricTemplate} from '../dist/mountlibrary.js';
+import {exportMountTikz} from '../dist/tikz.js';
 import {exportOpenDocument,importOpenDocument} from '../dist/opendocument.js';
 
 class Element {
@@ -302,4 +303,31 @@ test('Frenet constructions render as vector primitives and remain editable in an
   assert.match(bytes.toString('utf8'),/<draw:ellipse/);
   assert.match(bytes.toString('utf8'),/<draw:line/);
   assert.deepEqual((await importOpenDocument(bytes)).items[0].mount,mount);
+});
+
+test('TikZ exports mechanical shapes, Bézier paths, scientific labels and safe literal text',()=>{
+  let count=0;
+  const make=prefix=>instantiateMount(explainedMountTemplates('physics').find(t=>t.name.startsWith(prefix)),()=>String(++count));
+  const rope=make('Atwood ·'),coordinates=make('Repère sphérique ·');
+  rope.links[0].mechanical.label='T_{A/B} · x^{2} · 100% & '+String.fromCharCode(92)+'alpha';
+  const tikz=exportMountTikz(rope),spatial=exportMountTikz(coordinates,{mono:true});
+  assert.match(tikz,/\\begin\{tikzpicture\}/);
+  assert.match(tikz,/\.\. controls/);
+  assert.match(tikz,/\\path\[.*\] \(/);
+  assert.ok(tikz.includes(String.raw`100\% \& \textbackslash{}alpha`));
+  assert.ok(tikz.includes(String.raw`x\ensuremath{{}^{2}}`));
+  assert.ok(spatial.includes(String.raw`\ensuremath{\theta}`));
+  assert.match(spatial,/dash pattern=on/);
+  assert.doesNotMatch(tikz+spatial,/<svg|includegraphics|NaN|data-guide|undefined/);
+  for(const template of explainedMountTemplates('physics').filter(t=>t.category==='Mécanique')) {
+    const source=exportMountTikz(instantiateMount(template,()=>String(++count)));
+    assert.match(source,/\\path\[/,template.name);
+    assert.doesNotMatch(source,/NaN|undefined|includegraphics/,template.name);
+  }
+  if(process.env.ORBITAL_TIKZ_TEST_OUTPUT) {
+    writeFileSync(process.env.ORBITAL_TIKZ_TEST_OUTPUT,[
+      String.raw`\documentclass{article}`,String.raw`\usepackage{tikz}`,String.raw`\pagestyle{empty}`,
+      String.raw`\begin{document}`,tikz,String.raw`\par\medskip`,spatial,String.raw`\end{document}`
+    ].join('\n'));
+  }
 });

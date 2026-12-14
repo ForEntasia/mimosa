@@ -72,7 +72,7 @@ const noPaint=value=>!value||value==='none'||value==='transparent';
 const pathTokens=/[MLHVQCZmlhvqcz]|[+-]?(?:\d*\.\d+|\d+\.?)(?:e[+-]?\d+)?/gi;
 
 // Convert the renderer's quadratic curves to cubic curves used by Draw.
-function nativePath(path) {
+export function svgPathSegments(path) {
   const tokens=path.match(pathTokens)??[],result=[];
   let i=0,x=0,y=0,startX=0,startY=0;
   const segment=(command,...points)=>result.push({command,points});
@@ -189,7 +189,7 @@ function drawingParts(doc,options) {
       return geom('ellipse',gs,box(a('cx')-rx,a('cy')-ry,2*rx,2*ry));
     }
     if(kind==='path') {
-      const segments=nativePath(node.getAttribute('d'));
+      const segments=svgPathSegments(node.getAttribute('d'));
       const {coords,point}=pointGeometry(segments.flatMap(s=>s.points));
       const d=segments.map(segment=>[segment.command,...segment.points.flatMap(point)].join(' ')).join(' ');
       return geom('path',gs,{...coords,'svg:d':d});

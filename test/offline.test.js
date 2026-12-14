@@ -1407,3 +1407,31 @@ test('the mechanics dialog builds an independent polar frame from placed points'
     assert.equal(after.getAttribute('y2'),'190');
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('a spherical model edits the angular convention and moves M vertically without moving H',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-spatial-mechanics-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();id('mountMechanics').click();
+    const search=id('mountTemplateSearch');search.value='Repère sphérique';search.oninput();
+    id('mountUseTemplate').click();
+    const scene=id('mountScene'),model=()=>ui.save().items[0].mount,guide=model().guides[0];
+    const marker=scene.querySelector('[data-guide-height]');
+    assert.ok(marker);assert.equal(id('mountTikz').hidden,false);
+    const [left,top,w,h]=canvas.getAttribute('viewBox').split(' ').map(Number),scale=Math.min(960/w,600/h);
+    const x=(Number(marker.getAttribute('cx'))-left)*scale+(960-w*scale)/2;
+    const y=(Number(marker.getAttribute('cy'))-top)*scale+(600-h*scale)/2;
+    const pointer=(type,target,newY)=>canvas['onpointer'+type]({target,clientX:x,clientY:newY,button:0,pointerId:1,altKey:true});
+    const points=model().nodes;
+    pointer('down',marker,y);pointer('move',canvas,y-30*scale);pointer('up',canvas,y-30*scale);
+    assert.ok(Math.abs(model().guides[0].height-guide.height-30)<1e-8);
+    assert.deepEqual(model().nodes,points);
+    id('mountMechanicalGuide').click();
+    assert.equal(id('dialogTitle').textContent,'Repère sphérique');
+    ui.submit({ref0:guide.refs[0],ref1:guide.refs[1],height:'-35',angularMode:'elevation',topView:'on'});
+    assert.deepEqual(model().guides[0],{...guide,height:-35,angularMode:'elevation'});
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

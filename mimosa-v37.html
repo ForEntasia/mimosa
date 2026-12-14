@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v36</title>
+<title>mimosa v37</title>
 <style>
 :root {
   color-scheme: dark;
@@ -584,7 +584,7 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v36</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v37</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -730,6 +730,7 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
         <button id="mountFit" class="icon" title="Cadrer le document" aria-label="Cadrer le document" data-icon="fit"></button>
         <select id="mountAppearance" aria-label="Style du schéma"><option value="color">Couleurs</option><option value="print">Impression noir et blanc</option></select>
         <button id="mountExport" data-icon="download" disabled>SVG</button>
+        <button id="mountTikz" data-icon="download" hidden disabled>TikZ</button>
       </div>
     </div>
     <svg id="mountStage" xmlns="http://www.w3.org/2000/svg" aria-label="Grille de montage" tabindex="0" viewBox="0 0 960 600">
@@ -2162,6 +2163,8 @@ const atwoodPulley=[[["M",0.0,-22.0],["C",12.1482,-22.0,22.0,-12.1482,22.0,0.0],
 const guideTypes={
   cartesian:{name:'Repère cartésien orienté',refs:['point','point'],labels:['Origine O','Point définissant +x']},
   polar:{name:'Repère polaire',refs:['point','point'],labels:['Pôle O','Point mobile M']},
+  cylindrical:{name:'Repère cylindrique',refs:['point','point'],labels:['Origine O','Projection horizontale H']},
+  spherical:{name:'Repère sphérique',refs:['point','point'],labels:['Origine O','Projection horizontale H']},
   frenet:{name:'Repère de Frenet',refs:['curve'],labels:['Trajectoire orientée']},
   projection:{name:'Projections orthogonales',refs:['vector','point','point'],labels:['Vecteur à projeter','Origine de l’axe','Point définissant +x']},
   sum:{name:'Somme ou différence',refs:['vector','vector'],labels:['Premier vecteur','Second vecteur']},
@@ -2207,6 +2210,67 @@ function nearestTrajectoryParameter(a,b,bend,point) {
   return t;
 }
 
+const isSpatialGuide=type=>type==='cylindrical'||type==='spherical';
+const planProjection=([x,y])=>[x,-y];
+const spatialProjection=([x,y,z=0])=>[x-.6*y,.3*x+.56*y-z];
+
+function spatialCoordinates(o,h,z) {
+  // Undo the projection of the z=0 plane so that H remains the draggable floor point.
+  const [u,v]=sub(h,o),y=(v-.3*u)/.74,x=u+.6*y;
+  const r=Math.hypot(x,y),rho=Math.hypot(r,z);
+  return {x,y,z,r,rho,theta:r>1e-8?wrap(Math.atan2(y,x)):null,
+    colatitude:rho>1e-8?Math.atan2(r,z):null,elevation:rho>1e-8?Math.atan2(z,r):null};
+}
+
+function spatialGuide(guide,[o,h],{line,arrow,labels,circles}) {
+  const spherical=guide.type==='spherical',elevation=guide.angularMode==='elevation';
+  const {x,y,z,r,rho,theta,colatitude,elevation:altitude}=spatialCoordinates(o,h,guide.height);
+  const marker=add(o,spatialProjection([x,y,z])),axisLength=55;
+  const caption=(point,text)=>labels.push({point,text});
+  const axis=(at,v,text)=>arrow(at,scale(spatialProjection(v),axisLength),text);
+  for(const [text,v] of [['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]]) axis(o,v,text);
+  line(o,h,{dashed:true});line(h,marker,{dashed:true});
+  if(spherical) line(o,marker,{dashed:true});
+  if(!spherical&&rho>1e-8) axis(marker,[0,0,1],'e_{z}');
+  caption(add(marker,[10,-11]),'M');
+  const atFloor=point=>add(o,spatialProjection(point));
+  function arc(at,angle,label) {
+    if(Math.abs(angle)<.035) return;
+    const steps=Math.max(6,Math.ceil(Math.abs(angle)*9));
+    for(let i=1;i<=steps;i++) line(at(angle*(i-1)/steps),at(angle*i/steps),{dashed:true});
+    caption(add(at(angle/2),[8,-7]),label);
+  }
+  if(theta!==null) {
+    const c=Math.cos(theta),s=Math.sin(theta);
+    arc(a=>atFloor([Math.cos(a)*24,Math.sin(a)*24,0]),theta,'θ');
+    caption(add(scale(add(o,h),.5),[9,11]),'r');
+    if(spherical) {
+      axis(marker,[x/rho,y/rho,z/rho],'e_{ρ}');
+      const angle=elevation?altitude:colatitude;
+      const angularVector=scale([Math.cos(colatitude)*c,Math.cos(colatitude)*s,-Math.sin(colatitude)],elevation?-1:1);
+      axis(marker,angularVector,'e_{φ}');
+      arc(a=>atFloor(elevation?[30*Math.cos(a)*c,30*Math.cos(a)*s,30*Math.sin(a)]:
+        [30*Math.sin(a)*c,30*Math.sin(a)*s,30*Math.cos(a)]),angle,'φ');
+      caption(add(scale(add(o,marker),.5),[-10,-10]),'ρ');
+    } else axis(marker,[c,s,0],'e_{r}');
+    axis(marker,[-s,c,0],'e_{θ}');
+  } else if(spherical&&rho>1e-8) {
+    axis(marker,[0,0,Math.sign(z)],'e_{ρ}');
+  }
+  if(guide.topView) {
+    const top=add(o,[Math.max(h[0]-o[0],marker[0]-o[0],0)+125,Math.min(h[1]-o[1],marker[1]-o[1],0)+68]);
+    const v=scale(planProjection([x,y]),72/Math.max(72,r));
+    const topH=add(top,v);
+    caption(add(top,[0,-93]),'Vue de dessus');
+    arrow(top,[55,0],'x');arrow(top,[0,-55],'y');
+    line(top,topH,{dashed:true});
+    circles.push({point:topH,radius:2.5});
+    caption(add(topH,[8,10]),'H');
+    if(theta!==null) arc(a=>add(top,[24*Math.cos(a),-24*Math.sin(a)]),theta,'θ');
+  }
+  return marker;
+}
+
 function guideGeometry(guide,refs) {
   const {type}=guide,paths=[],labels=[],circles=[];
   let marker=null;
@@ -2226,6 +2290,8 @@ function guideGeometry(guide,refs) {
     if(type==='polar') line(o,m,{dashed:true});
     if(type==='polar') basis(m,axis,'e_{r}','e_{θ}');
     else basis(o,axis,'x','y');
+  } else if(isSpatialGuide(type)) {
+    marker=spatialGuide(guide,refs,{line,arrow,labels,circles});
   } else if(type==='frenet') {
     const [{a,b,bend}]=refs;
     const frame=trajectoryFrame(a,b,bend,guide.t),{point,tangent,normal,center,radius}=frame;
@@ -2268,10 +2334,10 @@ function guideGeometry(guide,refs) {
   return {paths,labels,circles,marker};
 }
 
-return {mechanicalStyles, mechanicalStroke, pulleyStroke, atwoodPulley, guideTypes, isMechanicalVector, isMechanicalTrajectory, trajectoryFrame, nearestTrajectoryParameter, guideGeometry};
+return {mechanicalStyles, mechanicalStroke, pulleyStroke, atwoodPulley, guideTypes, isMechanicalVector, isMechanicalTrajectory, trajectoryFrame, nearestTrajectoryParameter, isSpatialGuide, spatialCoordinates, guideGeometry};
 })();
 modules.mounts = (() => {
-const {guideGeometry,guideTypes,isMechanicalVector,isMechanicalTrajectory,mechanicalStyles,mechanicalStroke,pulleyStroke} = modules.mechanics;
+const {guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalStyles,mechanicalStroke,pulleyStroke} = modules.mechanics;
 const {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} = modules.optics;
 const {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} = modules.opticassets;
 const mountGrid=12;
@@ -2653,6 +2719,13 @@ function validateMount(data) {
       }));
       known.set(guide.id,null);
       const copy={id:guide.id,type:guide.type,refs:[...guide.refs]};
+      if(isSpatialGuide(guide.type)) {
+        assert(Number.isFinite(guide.height)&&Math.abs(guide.height)<=5000&&(guide.topView==null||typeof guide.topView==='boolean'));
+        assert(guide.angularMode==null||guide.type==='spherical'&&['colatitude','elevation'].includes(guide.angularMode));
+        copy.height=guide.height;
+        if(guide.topView) copy.topView=true;
+        if(guide.angularMode==='elevation') copy.angularMode='elevation';
+      }
       if(guide.type==='frenet') {
         assert(Number.isFinite(guide.t)&&guide.t>=0&&guide.t<=1&&(guide.circle==null||typeof guide.circle==='boolean'));
         Object.assign(copy,{t:guide.t,...(guide.circle?{circle:true}:{})});
@@ -3014,6 +3087,9 @@ function mountBounds(data) {
   for(const geometry of mountGuides(data,known)) {
     for(const {a,b} of geometry.paths) for(const [x,y] of [a,b]) {
       include(x-10,y-10);include(x+10,y+10);
+    }
+    if(geometry.marker) {
+      const [x,y]=geometry.marker;include(x-8,y-8);include(x+8,y+8);
     }
     for(const {point:[x,y],radius} of geometry.circles) {
       include(x-radius-2,y-radius-2);include(x+radius+2,y+radius+2);
@@ -4830,6 +4906,20 @@ const experiments=[
       'La cotation est attachée au sommet et aux deux côtés.','La mesure se met à jour quand les points se déplacent.',
       'Le menu de construction permet de choisir un angle intérieur, un angle orienté ou de saisir une annotation.'),
     guides:[{type:'angle',refs:[0,1,2]}]
+  },
+  {
+    ...montage('Repère cylindrique · perspective et dessus','Mécanique',
+      [['mechanicalPoint',180,278,0,'O'],['mechanicalPoint',270,340,0,'H']],[],
+      'H est la projection horizontale de M.', 'La base au point M associe les directions radiale, orthoradiale et verticale.',
+      'Déplace H pour modifier le rayon et l’azimut. Double-clique sur la construction pour modifier z.'),
+    guides:[{type:'cylindrical',refs:[0,1],height:80,topView:true}]
+  },
+  {
+    ...montage('Repère sphérique · colatitude et azimut','Mécanique',
+      [['mechanicalPoint',177,290,0,'O'],['mechanicalPoint',265,348,0,'H']],[],
+      'Le rayon OM fixe la direction de la base radiale.', 'L’azimut est mesuré dans le plan horizontal. La colatitude est mesurée depuis +z.',
+      'La convention φ peut être changée pour afficher une élévation.'),
+    guides:[{type:'spherical',refs:[0,1],height:107,topView:true}]
   },
   montage('Atwood · fil tangent éditable','Mécanique',
     [['pulley',300,132,0,'O'],['block',278,312,0,'m_{1}'],['block',322,260,0,'m_{2}']],
@@ -10961,7 +11051,8 @@ function drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected}) {
     if(marker) {
       const [cx,cy]=p(...marker);
       group.append(vector('circle',{cx,cy,r:4*st,fill:'#fff',stroke:color,'stroke-width':1.6*st,
-        ...(interactive?{'data-guide-point':guide.id,style:'cursor:grab'}:{})}));
+        ...(interactive&&guide.type==='frenet'?{'data-guide-point':guide.id,style:'cursor:grab'}:
+          interactive&&guide.height!=null?{'data-guide-height':guide.id,style:'cursor:ns-resize'}:{})}));
     }
     root.append(group);
   }
@@ -11825,7 +11916,7 @@ const noPaint=value=>!value||value==='none'||value==='transparent';
 const pathTokens=/[MLHVQCZmlhvqcz]|[+-]?(?:\d*\.\d+|\d+\.?)(?:e[+-]?\d+)?/gi;
 
 // Convert the renderer's quadratic curves to cubic curves used by Draw.
-function nativePath(path) {
+function svgPathSegments(path) {
   const tokens=path.match(pathTokens)??[],result=[];
   let i=0,x=0,y=0,startX=0,startY=0;
   const segment=(command,...points)=>result.push({command,points});
@@ -11942,7 +12033,7 @@ function drawingParts(doc,options) {
       return geom('ellipse',gs,box(a('cx')-rx,a('cy')-ry,2*rx,2*ry));
     }
     if(kind==='path') {
-      const segments=nativePath(node.getAttribute('d'));
+      const segments=svgPathSegments(node.getAttribute('d'));
       const {coords,point}=pointGeometry(segments.flatMap(s=>s.points));
       const d=segments.map(segment=>[segment.command,...segment.points.flatMap(point)].join(' ')).join(' ');
       return geom('path',gs,{...coords,'svg:d':d});
@@ -12051,7 +12142,156 @@ const importOpenDocument = async bytes=>{
   return validateDoc(JSON.parse(utf8.decode(content)));
 };
 
-return {drawingMime, writerMime, exportOpenDocument, importOpenDocument};
+return {drawingMime, writerMime, svgPathSegments, exportOpenDocument, importOpenDocument};
+})();
+modules.tikz = (() => {
+const {mountSvgExport} = modules.mountview;
+const {svgPathSegments} = modules.opendocument;
+
+const mathSymbols={
+  α:'alpha',β:'beta',γ:'gamma',δ:'delta',ε:'varepsilon',ζ:'zeta',η:'eta',θ:'theta',
+  ι:'iota',κ:'kappa',λ:'lambda',μ:'mu',ν:'nu',ξ:'xi',π:'pi',ρ:'rho',σ:'sigma',τ:'tau',
+  υ:'upsilon',φ:'varphi',χ:'chi',ψ:'psi',ω:'omega',Γ:'Gamma',Δ:'Delta',Θ:'Theta',
+  Λ:'Lambda',Ξ:'Xi',Π:'Pi',Σ:'Sigma',Υ:'Upsilon',Φ:'Phi',Ψ:'Psi',Ω:'Omega',
+  '−':'minus','×':'times','°':'circ','→':'to','←':'leftarrow','′':'prime','∞':'infty'
+};
+const texChars={'\\':'textbackslash{}','{':'{','}':'}','#':'#','%':'%','$':'$','&':'&','_':'_',
+  '^':'textasciicircum{}','~':'textasciitilde{}'};
+const scripts=['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾','₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎'];
+const asciiScript='0123456789+-=()';
+const bs=String.fromCharCode(92);
+
+function texLabel(text) {
+  // Coalesce consecutive SVG superscript and subscript glyphs.
+  let output='',script=-1,digits='';
+  const flush=()=>{if(digits) output+=bs+'ensuremath{{}'+(script?'_':'^')+'{'+digits+'}}';digits='';};
+  for(const char of text.normalize('NFC')) {
+    const index=scripts.findIndex(set=>set.includes(char));
+    if(index>=0) {
+      if(script!==index) flush();
+      script=index;digits+=asciiScript[scripts[index].indexOf(char)];
+      continue;
+    }
+    flush();
+    if(Object.hasOwn(texChars,char)) output+=bs+texChars[char];
+    else if(char==='−') output+=bs+'ensuremath{-}';
+    else if(char==='°') output+=bs+'ensuremath{{}^{'+bs+'circ}}';
+    else if(Object.hasOwn(mathSymbols,char)) output+=bs+'ensuremath{'+bs+mathSymbols[char]+'}';
+    else output+=char.replace(/[\u0000-\u001f]/g,' ');
+  }
+  flush();return output;
+}
+
+const number=value=>Number(Number(value).toFixed(4));
+const namedColors={white:'ffffff',black:'000000',gray:'808080',grey:'808080'};
+function colorHex(value) {
+  if(!value||value==='none'||value==='transparent') return null;
+  if(Object.hasOwn(namedColors,value)) return namedColors[value];
+  if(/^#[a-f0-9]{6}$/i.test(value)) return value.slice(1).toLowerCase();
+  if(/^#[a-f0-9]{3}$/i.test(value)) return [...value.slice(1).toLowerCase()].map(char=>char+char).join('');
+  throw Error('Couleur de dessin non prise en charge par TikZ.');
+}
+
+function exportMountTikz(data,options={}) {
+  const svg=mountSvgExport(data,options);
+  const [left,top,width,height]=svg.getAttribute('viewBox').split(/\s+/).map(Number);
+  const pt=Math.min(.75,440/width,600/height),point=(x,y)=>'('+number((x-left)*pt)+','+number((y-top)*pt)+')';
+  const dim=value=>number(value*pt)+'pt';
+  const definitions=new Set(),lines=[];
+  const color=value=>{
+    const hex=colorHex(value);
+    if(!hex) return 'none';
+    const name='Orbital'+hex.toUpperCase();
+    definitions.add(hex);
+    return name;
+  };
+  function pathCommands(d) {
+    return svgPathSegments(d).map(({command,points},i)=>{
+      const xy=points.map(([x,y])=>point(x,y));
+      switch(command) {
+        case 'M': return (i?' ':'')+xy[0];
+        case 'L': return '--'+xy[0];
+        case 'C': return '.. controls '+xy[0]+' and '+xy[1]+' .. '+xy[2];
+        case 'Z': return '-- cycle';
+      }
+    }).join(' ');
+  }
+  function visit(node,inherited=1) {
+    const kind=node.localName,attr=key=>node.getAttribute(key);
+    if(attr('transform')) throw Error('Transformation non prise en charge dans l’export TikZ.');
+    const opacity=inherited*Number(attr('opacity')??1);
+    if(kind==='g'||kind==='svg') {
+      for(const child of node.children) visit(child,opacity);
+      return;
+    }
+    if(['desc','title','defs'].includes(kind)) return;
+    let command,opts=[];
+    if(kind==='text') {
+      const fill=color(attr('fill')??'black'),size=dim(Number(attr('font-size')??12));
+      const alignment=attr('text-anchor'),baseline=attr('dominant-baseline')==='central'?'':'base ';
+      const suffix=alignment==='start'?'west':alignment==='end'?'east':'';
+      const anchor=(baseline+suffix).trim()||'center';
+      opts=['anchor='+anchor,'inner sep=0pt','text='+fill,'text opacity='+number(opacity)];
+      const font=bs+'fontsize{'+size+'}{'+dim(Number(attr('font-size')??12)*1.2)+'}'+bs+'selectfont'+bs+'sffamily';
+      const weight=Number(attr('font-weight')??400)>=600?bs+'bfseries':'';
+      lines.push(bs+'node['+opts.join(', ')+'] at '+point(attr('x'),attr('y'))+
+        ' {{'+font+weight+' '+texLabel(node.textContent??'')+'}};');
+      return;
+    }
+    switch(kind) {
+      case 'line': command=point(attr('x1'),attr('y1'))+' -- '+point(attr('x2'),attr('y2'));break;
+      case 'path': command=pathCommands(attr('d'));break;
+      case 'polyline':
+      case 'polygon': {
+        const points=(attr('points')??'').trim().split(/[ ,]+/).map(Number),vertices=[];
+        for(let i=0;i+1<points.length;i+=2) vertices.push(point(points[i],points[i+1]));
+        command=vertices.join(' -- ')+(kind==='polygon'?' -- cycle':'');break;
+      }
+      case 'circle':
+      case 'ellipse': {
+        const rx=attr(kind==='circle'?'r':'rx'),ry=attr(kind==='circle'?'r':'ry');
+        command=point(attr('cx'),attr('cy'))+' ellipse [x radius='+dim(rx)+',y radius='+dim(ry)+']';break;
+      }
+      case 'rect': {
+        const x=Number(attr('x')),y=Number(attr('y'));
+        if(Number(attr('rx'))>0) opts.push('rounded corners='+dim(attr('rx')));
+        command=point(x,y)+' rectangle '+point(x+Number(attr('width')),y+Number(attr('height')));break;
+      }
+      default: throw Error('Élément du dessin non pris en charge dans l’export TikZ.');
+    }
+    const stroke=color(attr('stroke')),fill=color(attr('fill')??(kind==='line'?'none':'black'));
+    if(!command||stroke==='none'&&fill==='none') return;
+    opts.push('draw='+stroke,'fill='+fill);
+    if(stroke!=='none') {
+      opts.push('line width='+dim(attr('stroke-width')??1));
+      if(attr('stroke-linecap')==='round') opts.push('line cap=round');
+      if(attr('stroke-linejoin')==='round') opts.push('line join=round');
+      const dash=attr('stroke-dasharray');
+      if(dash) {
+        const sequence=dash.trim().split(/[ ,]+/).map(Number);
+        if(sequence.length%2) sequence.push(...sequence);
+        if(sequence.every(n=>n>0)) opts.push('dash pattern='+sequence.map((n,i)=>(i%2?'off ':'on ')+dim(n)).join(' '));
+      }
+      const alpha=opacity*Number(attr('stroke-opacity')??1);
+      if(alpha!==1) opts.push('draw opacity='+number(alpha));
+    }
+    if(fill!=='none') {
+      const alpha=opacity*Number(attr('fill-opacity')??1);
+      if(alpha!==1) opts.push('fill opacity='+number(alpha));
+    }
+    lines.push(bs+'path['+opts.join(', ')+'] '+command+';');
+  }
+  visit(svg);
+  return [
+    '% Orbital Studio — montage mécanique',
+    '% À insérer dans un fichier LaTeX avec '+bs+'usepackage{tikz}, de préférence sous LuaLaTeX ou XeLaTeX.',
+    ...[...definitions].sort().map(hex=>bs+'definecolor{Orbital'+hex.toUpperCase()+'}{HTML}{'+hex.toUpperCase()+'}'),
+    bs+'begin{tikzpicture}[x=1pt,y=-1pt]',
+    ...lines,bs+'end{tikzpicture}',''
+  ].join('\n');
+}
+
+return {exportMountTikz};
 })();
 modules.templates = (() => {
 const {atom,bond,item,ring,blank,merge} = modules.model;
@@ -12955,7 +13195,8 @@ function workbenchViews(api) {
 return {plot, workbenchViews};
 })();
 modules.mounteditor = (() => {
-const {guideTypes,isMechanicalTrajectory,isMechanicalVector,mechanicalStyles,nearestTrajectoryParameter} = modules.mechanics;
+const {exportMountTikz} = modules.tikz;
+const {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStyles,nearestTrajectoryParameter} = modules.mechanics;
 const {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} = modules.opticassets;
 const {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} = modules.optics;
 const {solveCircuit,circuitSolutionText} = modules.circuitsolve;
@@ -12967,7 +13208,7 @@ const {mountColors,mountSvgExport,mountSymbolSvg,paintMount} = modules.mountview
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
 
 function initMountEditor(api) {
-  const {byId,svg,read,write,status,saveSvg,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView}=api;
+  const {byId,svg,read,write,status,saveSvg,saveTikz,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView}=api;
   const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
   const appearance=byId('mountAppearance'),value=byId('mountValue'),note=byId('mountNote'),side=byId('mountLabelSide');
@@ -13135,7 +13376,7 @@ function initMountEditor(api) {
     byId('mountRotate').disabled=byId('mountAngle').disabled=byId('mountOpticDuplicate').disabled=!selected;
     byId('mountDetach').disabled=!selected||!d.links.some(l=>l.rigid&&(l.a.id===selected.id||l.b.id===selected.id));
     byId('mountDelete').disabled=!selection;
-    byId('mountExport').disabled=!d.nodes.length;
+    byId('mountExport').disabled=byId('mountTikz').disabled=!d.nodes.length;
     byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
     byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
     updateHint();
@@ -13329,7 +13570,7 @@ function initMountEditor(api) {
     }
     gridFrame='';byId('mountOpticGridLines').replaceChildren();grid.style.display=showGrid?'':'none';
     byId('mountPattern').setAttribute('width',12);byId('mountPattern').setAttribute('height',12);
-    byId('mountMechanicalGrid').hidden=!mechanicalMode();
+    byId('mountMechanicalGrid').hidden=byId('mountTikz').hidden=!mechanicalMode();
     byId('mountMechanicalGuide').hidden=!mechanicalMode();
     byId('mountOpticDuplicate').hidden=!(opticalMode()||mechanicalMode());
     byId('mountJunction').hidden=check.hidden=!electricMode();
@@ -13562,6 +13803,12 @@ function initMountEditor(api) {
       return '<label>'+spec.labels[i]+'<select name="ref'+i+'">'+
         ranked.map(([id,title])=>option(id,title,id===chosen)).join('')+'</select></label>';
     });
+    if(isSpatialGuide(type)) fields.push(
+      '<label>Altitude z (unités du dessin)<input name="height" type="number" step="any" min="-5000" max="5000" value="'+(existing?.height??70)+'" required></label>',
+      '<label><input type="checkbox" name="topView" '+(existing?.topView?'checked':'')+'> Ajouter la vue de dessus</label>');
+    if(type==='spherical') fields.push('<label>Convention de φ<select name="angularMode">'+
+      option('colatitude','Colatitude depuis +z',existing?.angularMode!=='elevation')+
+      option('elevation','Élévation depuis le plan horizontal',existing?.angularMode==='elevation')+'</select></label>');
     if(type==='frenet') fields.push(
       '<label>Paramètre de M sur la trajectoire (0–100 %)<input name="percent" type="number" min="0" max="100" step="any" value="'+
       Number(((existing?.t??.5)*100).toFixed(4))+'" required></label>',
@@ -13575,6 +13822,11 @@ function initMountEditor(api) {
       const refs=spec.refs.map((_,i)=>input.get('ref'+i));
       if(new Set(refs).size!==refs.length) throw Error('Choisis des références distinctes.');
       const guide={id:existing?.id??newId(),type,refs};
+      if(isSpatialGuide(type)) {
+        guide.height=Number(input.get('height'));
+        if(input.get('topView')) guide.topView=true;
+        if(type==='spherical'&&input.get('angularMode')==='elevation') guide.angularMode='elevation';
+      }
       if(type==='frenet') Object.assign(guide,{t:Number(input.get('percent'))/100,...(input.get('circle')?{circle:true}:{})});
       if(type==='sum'&&input.get('sign')==='-') guide.subtract=true;
       if(type==='angle') {
@@ -13697,13 +13949,6 @@ function initMountEditor(api) {
       fields=>{
         const style=fields.get('style'),detach=fields.get('detach'),nodes=[...d.nodes],next={...link,opticStyle:style};
         if(fields.get('simulate')&&style!=='virtual') next.simulated=true;else delete next.simulated;
-        for(const guide of d.guides??[]) {
-          const index=guide.refs.indexOf(id);
-          if(index<0) continue;
-          const kind=guideTypes[guide.type].refs[index];
-          if(kind==='curve'&&!isMechanicalTrajectory(connection)||kind==='vector'&&!isMechanicalVector(connection))
-            throw Error('Ce tracé est utilisé par une construction. Modifie ou supprime cette construction avant de changer son type.');
-        }
         if(detach==='a'||detach==='b') {
           const ref=link[detach],pt=mountPort(nodes.find(n=>n.id===ref.id),ref.port);
           const id=newId();nodes.push({id,key:'opticalRayPoint',x:pt.x,y:pt.y,turn:0,label:''});next[detach]={id,port:0};
@@ -13877,6 +14122,7 @@ function initMountEditor(api) {
   byId('mountPlus').onclick=()=>zoom(1/1.2);
   byId('mountUseTemplate').onclick=()=>safely(newTemplate);
   byId('mountExport').onclick=()=>safely(()=>saveSvg(new XMLSerializer().serializeToString(mountSvgExport(current(),{mono:appearance.value==='print'}))));
+  byId('mountTikz').onclick=()=>safely(()=>saveTikz(exportMountTikz(current(),{mono:appearance.value==='print'})));
   label.onchange=()=>safely(()=>alterNode(()=>({label:label.value.trim().slice(0,100)})));
   value.onchange=()=>safely(()=>alterNode(()=>({value:value.value.trim()})));
   note.onchange=()=>safely(()=>alterNode(()=>({note:note.value.trim()})));
@@ -13911,6 +14157,9 @@ function initMountEditor(api) {
       if(marker&&guide?.type==='frenet') {
         const [trajectory]=mountGuideInputs(guide,new Map(d.nodes.map(n=>[n.id,n])),new Map(d.links.map(l=>[l.id,l])));
         if(trajectory) {drag={id:e.pointerId,guide,trajectory,source:d};canvas.setPointerCapture(e.pointerId);}
+      } else if(guide&&isSpatialGuide(guide.type)&&e.target.closest('[data-guide-height]')) {
+        drag={id:e.pointerId,guide,initialY:p.y,source:d};
+        canvas.setPointerCapture(e.pointerId);
       }
       refresh();return;
     }
@@ -14058,8 +14307,10 @@ function initMountEditor(api) {
       refresh();return;
     }
     if(drag?.guide&&drag.id===e.pointerId) {
-      const {guide,source,trajectory:{a,b,bend}}=drag,t=nearestTrajectoryParameter(a,b,bend,[p.x,p.y]);
-      drag.preview={...source,guides:source.guides.map(g=>g.id===guide.id?{...g,t}:g)};
+      const {guide,source,trajectory,initialY}=drag;
+      const change=trajectory?{t:nearestTrajectoryParameter(trajectory.a,trajectory.b,trajectory.bend,[p.x,p.y])}:
+        {height:Math.max(-5000,Math.min(5000,guide.height+initialY-p.y))};
+      drag.preview={...source,guides:source.guides.map(g=>g.id===guide.id?{...g,...change}:g)};
       refresh();return;
     }
     if(drag?.wire&&drag.id===e.pointerId) {
@@ -18494,7 +18745,7 @@ mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMou
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,
   chooseDrawing:id=>{const selected=mountDrawings().find(item=>item.id===id);if(selected) activateMount(selected);},
-  status:setStatus,modal,cleanView:()=>cleanView,onScopeChange:refreshWorkspace,saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
+  status:setStatus,modal,cleanView:()=>cleanView,onScopeChange:refreshWorkspace,saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),saveTikz:text=>download(text,'tex','application/x-tex;charset=utf-8'),newId:uid});
 $('chemistryMode').onclick=()=>{if(workspaceMode()==='mounts') setWorkMode(chemistryModule);};
 $('mountMode').onclick=()=>openMountMode('physics');
 $('chemMountMode').onclick=()=>openMountMode('chemistry');

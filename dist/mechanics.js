@@ -61,6 +61,8 @@ export const atwoodPulley=[[["M",0.0,-22.0],["C",12.1482,-22.0,22.0,-12.1482,22.
 export const guideTypes={
   cartesian:{name:'Repère cartésien orienté',refs:['point','point'],labels:['Origine O','Point définissant +x']},
   polar:{name:'Repère polaire',refs:['point','point'],labels:['Pôle O','Point mobile M']},
+  cylindrical:{name:'Repère cylindrique',refs:['point','point'],labels:['Origine O','Projection horizontale H']},
+  spherical:{name:'Repère sphérique',refs:['point','point'],labels:['Origine O','Projection horizontale H']},
   frenet:{name:'Repère de Frenet',refs:['curve'],labels:['Trajectoire orientée']},
   projection:{name:'Projections orthogonales',refs:['vector','point','point'],labels:['Vecteur à projeter','Origine de l’axe','Point définissant +x']},
   sum:{name:'Somme ou différence',refs:['vector','vector'],labels:['Premier vecteur','Second vecteur']},
@@ -106,6 +108,67 @@ export function nearestTrajectoryParameter(a,b,bend,point) {
   return t;
 }
 
+export const isSpatialGuide=type=>type==='cylindrical'||type==='spherical';
+const planProjection=([x,y])=>[x,-y];
+const spatialProjection=([x,y,z=0])=>[x-.6*y,.3*x+.56*y-z];
+
+export function spatialCoordinates(o,h,z) {
+  // Undo the projection of the z=0 plane so that H remains the draggable floor point.
+  const [u,v]=sub(h,o),y=(v-.3*u)/.74,x=u+.6*y;
+  const r=Math.hypot(x,y),rho=Math.hypot(r,z);
+  return {x,y,z,r,rho,theta:r>1e-8?wrap(Math.atan2(y,x)):null,
+    colatitude:rho>1e-8?Math.atan2(r,z):null,elevation:rho>1e-8?Math.atan2(z,r):null};
+}
+
+function spatialGuide(guide,[o,h],{line,arrow,labels,circles}) {
+  const spherical=guide.type==='spherical',elevation=guide.angularMode==='elevation';
+  const {x,y,z,r,rho,theta,colatitude,elevation:altitude}=spatialCoordinates(o,h,guide.height);
+  const marker=add(o,spatialProjection([x,y,z])),axisLength=55;
+  const caption=(point,text)=>labels.push({point,text});
+  const axis=(at,v,text)=>arrow(at,scale(spatialProjection(v),axisLength),text);
+  for(const [text,v] of [['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]]) axis(o,v,text);
+  line(o,h,{dashed:true});line(h,marker,{dashed:true});
+  if(spherical) line(o,marker,{dashed:true});
+  if(!spherical&&rho>1e-8) axis(marker,[0,0,1],'e_{z}');
+  caption(add(marker,[10,-11]),'M');
+  const atFloor=point=>add(o,spatialProjection(point));
+  function arc(at,angle,label) {
+    if(Math.abs(angle)<.035) return;
+    const steps=Math.max(6,Math.ceil(Math.abs(angle)*9));
+    for(let i=1;i<=steps;i++) line(at(angle*(i-1)/steps),at(angle*i/steps),{dashed:true});
+    caption(add(at(angle/2),[8,-7]),label);
+  }
+  if(theta!==null) {
+    const c=Math.cos(theta),s=Math.sin(theta);
+    arc(a=>atFloor([Math.cos(a)*24,Math.sin(a)*24,0]),theta,'θ');
+    caption(add(scale(add(o,h),.5),[9,11]),'r');
+    if(spherical) {
+      axis(marker,[x/rho,y/rho,z/rho],'e_{ρ}');
+      const angle=elevation?altitude:colatitude;
+      const angularVector=scale([Math.cos(colatitude)*c,Math.cos(colatitude)*s,-Math.sin(colatitude)],elevation?-1:1);
+      axis(marker,angularVector,'e_{φ}');
+      arc(a=>atFloor(elevation?[30*Math.cos(a)*c,30*Math.cos(a)*s,30*Math.sin(a)]:
+        [30*Math.sin(a)*c,30*Math.sin(a)*s,30*Math.cos(a)]),angle,'φ');
+      caption(add(scale(add(o,marker),.5),[-10,-10]),'ρ');
+    } else axis(marker,[c,s,0],'e_{r}');
+    axis(marker,[-s,c,0],'e_{θ}');
+  } else if(spherical&&rho>1e-8) {
+    axis(marker,[0,0,Math.sign(z)],'e_{ρ}');
+  }
+  if(guide.topView) {
+    const top=add(o,[Math.max(h[0]-o[0],marker[0]-o[0],0)+125,Math.min(h[1]-o[1],marker[1]-o[1],0)+68]);
+    const v=scale(planProjection([x,y]),72/Math.max(72,r));
+    const topH=add(top,v);
+    caption(add(top,[0,-93]),'Vue de dessus');
+    arrow(top,[55,0],'x');arrow(top,[0,-55],'y');
+    line(top,topH,{dashed:true});
+    circles.push({point:topH,radius:2.5});
+    caption(add(topH,[8,10]),'H');
+    if(theta!==null) arc(a=>add(top,[24*Math.cos(a),-24*Math.sin(a)]),theta,'θ');
+  }
+  return marker;
+}
+
 export function guideGeometry(guide,refs) {
   const {type}=guide,paths=[],labels=[],circles=[];
   let marker=null;
@@ -125,6 +188,8 @@ export function guideGeometry(guide,refs) {
     if(type==='polar') line(o,m,{dashed:true});
     if(type==='polar') basis(m,axis,'e_{r}','e_{θ}');
     else basis(o,axis,'x','y');
+  } else if(isSpatialGuide(type)) {
+    marker=spatialGuide(guide,refs,{line,arrow,labels,circles});
   } else if(type==='frenet') {
     const [{a,b,bend}]=refs;
     const frame=trajectoryFrame(a,b,bend,guide.t),{point,tangent,normal,center,radius}=frame;

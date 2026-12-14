@@ -2,6 +2,45 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v37
+
+Ancienne version **Orbital Studio 19.15**. Évolution depuis **mimosa v36**.
+
+Repères cylindrique et sphérique à point mobile et export TikZ du montage courant.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Dans **Physique → Mécanique**, **Construction…** crée des repères cylindrique ou sphérique liés à O et à la projection horizontale H. Déplace H pour modifier la position dans le plan horizontal, ou glisse M verticalement pour changer son altitude. Le bouton **TikZ** exporte les primitives vectorielles du montage courant dans un fichier à inclure dans un document LaTeX qui charge TikZ. Voir `docs/Bilan-Mecanique-19.15.md`.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/tikz.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/mechanics.js`
+- `dist/mounteditor.js`
+- `dist/mountlibrary.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/opendocument.js`
+- `package.json`
+- `scripts/offline.py`
+- `test/mechanics.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v36 et v37](https://github.com/ForEntasia/mimosa/compare/v36...v37)
+
+</details>
+
 ## mimosa v36
 
 Ancienne version **Orbital Studio 19.14**. Évolution depuis **mimosa v35**.

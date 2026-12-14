@@ -1,4 +1,5 @@
-import {guideTypes,isMechanicalTrajectory,isMechanicalVector,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
+import {exportMountTikz} from './tikz.js';
+import {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
@@ -10,7 +11,7 @@ import {mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
 
 export function initMountEditor(api) {
-  const {byId,svg,read,write,status,saveSvg,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView}=api;
+  const {byId,svg,read,write,status,saveSvg,saveTikz,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView}=api;
   const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
   const appearance=byId('mountAppearance'),value=byId('mountValue'),note=byId('mountNote'),side=byId('mountLabelSide');
@@ -178,7 +179,7 @@ export function initMountEditor(api) {
     byId('mountRotate').disabled=byId('mountAngle').disabled=byId('mountOpticDuplicate').disabled=!selected;
     byId('mountDetach').disabled=!selected||!d.links.some(l=>l.rigid&&(l.a.id===selected.id||l.b.id===selected.id));
     byId('mountDelete').disabled=!selection;
-    byId('mountExport').disabled=!d.nodes.length;
+    byId('mountExport').disabled=byId('mountTikz').disabled=!d.nodes.length;
     byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
     byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
     updateHint();
@@ -372,7 +373,7 @@ export function initMountEditor(api) {
     }
     gridFrame='';byId('mountOpticGridLines').replaceChildren();grid.style.display=showGrid?'':'none';
     byId('mountPattern').setAttribute('width',12);byId('mountPattern').setAttribute('height',12);
-    byId('mountMechanicalGrid').hidden=!mechanicalMode();
+    byId('mountMechanicalGrid').hidden=byId('mountTikz').hidden=!mechanicalMode();
     byId('mountMechanicalGuide').hidden=!mechanicalMode();
     byId('mountOpticDuplicate').hidden=!(opticalMode()||mechanicalMode());
     byId('mountJunction').hidden=check.hidden=!electricMode();
@@ -605,6 +606,12 @@ export function initMountEditor(api) {
       return '<label>'+spec.labels[i]+'<select name="ref'+i+'">'+
         ranked.map(([id,title])=>option(id,title,id===chosen)).join('')+'</select></label>';
     });
+    if(isSpatialGuide(type)) fields.push(
+      '<label>Altitude z (unités du dessin)<input name="height" type="number" step="any" min="-5000" max="5000" value="'+(existing?.height??70)+'" required></label>',
+      '<label><input type="checkbox" name="topView" '+(existing?.topView?'checked':'')+'> Ajouter la vue de dessus</label>');
+    if(type==='spherical') fields.push('<label>Convention de φ<select name="angularMode">'+
+      option('colatitude','Colatitude depuis +z',existing?.angularMode!=='elevation')+
+      option('elevation','Élévation depuis le plan horizontal',existing?.angularMode==='elevation')+'</select></label>');
     if(type==='frenet') fields.push(
       '<label>Paramètre de M sur la trajectoire (0–100 %)<input name="percent" type="number" min="0" max="100" step="any" value="'+
       Number(((existing?.t??.5)*100).toFixed(4))+'" required></label>',
@@ -618,6 +625,11 @@ export function initMountEditor(api) {
       const refs=spec.refs.map((_,i)=>input.get('ref'+i));
       if(new Set(refs).size!==refs.length) throw Error('Choisis des références distinctes.');
       const guide={id:existing?.id??newId(),type,refs};
+      if(isSpatialGuide(type)) {
+        guide.height=Number(input.get('height'));
+        if(input.get('topView')) guide.topView=true;
+        if(type==='spherical'&&input.get('angularMode')==='elevation') guide.angularMode='elevation';
+      }
       if(type==='frenet') Object.assign(guide,{t:Number(input.get('percent'))/100,...(input.get('circle')?{circle:true}:{})});
       if(type==='sum'&&input.get('sign')==='-') guide.subtract=true;
       if(type==='angle') {
@@ -740,13 +752,6 @@ export function initMountEditor(api) {
       fields=>{
         const style=fields.get('style'),detach=fields.get('detach'),nodes=[...d.nodes],next={...link,opticStyle:style};
         if(fields.get('simulate')&&style!=='virtual') next.simulated=true;else delete next.simulated;
-        for(const guide of d.guides??[]) {
-          const index=guide.refs.indexOf(id);
-          if(index<0) continue;
-          const kind=guideTypes[guide.type].refs[index];
-          if(kind==='curve'&&!isMechanicalTrajectory(connection)||kind==='vector'&&!isMechanicalVector(connection))
-            throw Error('Ce tracé est utilisé par une construction. Modifie ou supprime cette construction avant de changer son type.');
-        }
         if(detach==='a'||detach==='b') {
           const ref=link[detach],pt=mountPort(nodes.find(n=>n.id===ref.id),ref.port);
           const id=newId();nodes.push({id,key:'opticalRayPoint',x:pt.x,y:pt.y,turn:0,label:''});next[detach]={id,port:0};
@@ -920,6 +925,7 @@ export function initMountEditor(api) {
   byId('mountPlus').onclick=()=>zoom(1/1.2);
   byId('mountUseTemplate').onclick=()=>safely(newTemplate);
   byId('mountExport').onclick=()=>safely(()=>saveSvg(new XMLSerializer().serializeToString(mountSvgExport(current(),{mono:appearance.value==='print'}))));
+  byId('mountTikz').onclick=()=>safely(()=>saveTikz(exportMountTikz(current(),{mono:appearance.value==='print'})));
   label.onchange=()=>safely(()=>alterNode(()=>({label:label.value.trim().slice(0,100)})));
   value.onchange=()=>safely(()=>alterNode(()=>({value:value.value.trim()})));
   note.onchange=()=>safely(()=>alterNode(()=>({note:note.value.trim()})));
@@ -954,6 +960,9 @@ export function initMountEditor(api) {
       if(marker&&guide?.type==='frenet') {
         const [trajectory]=mountGuideInputs(guide,new Map(d.nodes.map(n=>[n.id,n])),new Map(d.links.map(l=>[l.id,l])));
         if(trajectory) {drag={id:e.pointerId,guide,trajectory,source:d};canvas.setPointerCapture(e.pointerId);}
+      } else if(guide&&isSpatialGuide(guide.type)&&e.target.closest('[data-guide-height]')) {
+        drag={id:e.pointerId,guide,initialY:p.y,source:d};
+        canvas.setPointerCapture(e.pointerId);
       }
       refresh();return;
     }
@@ -1101,8 +1110,10 @@ export function initMountEditor(api) {
       refresh();return;
     }
     if(drag?.guide&&drag.id===e.pointerId) {
-      const {guide,source,trajectory:{a,b,bend}}=drag,t=nearestTrajectoryParameter(a,b,bend,[p.x,p.y]);
-      drag.preview={...source,guides:source.guides.map(g=>g.id===guide.id?{...g,t}:g)};
+      const {guide,source,trajectory,initialY}=drag;
+      const change=trajectory?{t:nearestTrajectoryParameter(trajectory.a,trajectory.b,trajectory.bend,[p.x,p.y])}:
+        {height:Math.max(-5000,Math.min(5000,guide.height+initialY-p.y))};
+      drag.preview={...source,guides:source.guides.map(g=>g.id===guide.id?{...g,...change}:g)};
       refresh();return;
     }
     if(drag?.wire&&drag.id===e.pointerId) {

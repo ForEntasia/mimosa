@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nearestTrajectoryParameter,trajectoryFrame} from '../dist/mechanics.js';
+import {nearestTrajectoryParameter,spatialCoordinates,trajectoryFrame} from '../dist/mechanics.js';
 import {explainedMountTemplates} from '../dist/mountlibrary.js';
 import {instantiateMount,mountBounds,mountGuides,mountLinkPath,mountPort,mountOrientation,moveMountNode,validateMount} from '../dist/mounts.js';
 
@@ -160,4 +160,41 @@ test('angular dimensions measure the interior or oriented angle after a side is 
   data=moveMountNode(data,a.id,{x:o.x+17,y:o.y+17});
   [geometry]=mountGuides({...data,guides:[oriented]});
   assert.equal(geometry.labels[0].text,'315°');
+});
+
+test('cylindrical guides keep H fixed when z changes and show the same azimuth in both views',()=>{
+  let model=example('Repère cylindrique ·');
+  const [o,h]=model.nodes,[g]=model.guides;
+  const [geometry]=mountGuides(model);
+  close(geometry.marker[0],h.x);close(geometry.marker[1],h.y-g.height);
+  assert.ok(geometry.labels.some(label=>label.text==='Vue de dessus'));
+  assert.ok(geometry.labels.some(label=>label.text==='e_{z}'));
+  const changed=validateMount({...model,guides:[{...g,height:-45,topView:false}]});
+  const [moved]=mountGuides(changed);
+  close(moved.marker[0],h.x);close(moved.marker[1],h.y+45);
+  assert.ok(!moved.labels.some(l=>l.text==='Vue de dessus'));
+  const coords=spatialCoordinates([o.x,o.y],[h.x,h.y],g.height);
+  close(o.x+coords.x-.6*coords.y,h.x);
+  close(o.y+.3*coords.x+.56*coords.y,h.y);
+  close(coords.r,Math.hypot(coords.x,coords.y));
+  assert.throws(()=>validateMount({...model,guides:[{...g,height:Infinity}]}));
+  model=moveMountNode(model,h.id,{x:o.x,y:o.y});
+  const [pole]=mountGuides(model);
+  assert.ok(pole.labels.some(l=>l.text==='e_{z}'));
+  assert.ok(!pole.labels.some(l=>l.text==='e_{θ}'));
+});
+
+test('spherical elevation and colatitude keep M fixed and reverse the meridional basis direction',()=>{
+  const model=example('Repère sphérique ·'),[g]=model.guides;
+  const [first]=mountGuides(model);
+  const [second]=mountGuides(validateMount({...model,guides:[{...g,angularMode:'elevation'}]}));
+  assert.deepEqual(first.marker,second.marker);
+  const directions=geometry=>geometry.paths.filter(p=>p.arrow&&p.a===geometry.marker)
+    .map(p=>p.b.map((x,i)=>x-p.a[i]));
+  const [radial,phi,azimuth]=directions(first),[sameRadial,reversePhi,sameAzimuth]=directions(second);
+  assert.deepEqual(radial,sameRadial);assert.deepEqual(azimuth,sameAzimuth);
+  phi.forEach((v,i)=>close(v,-reversePhi[i]));
+  const coords=spatialCoordinates([0,0],[30,12],g.height);
+  close(coords.colatitude+coords.elevation,Math.PI/2);
+  assert.ok(mountBounds(model).w>100);
 });

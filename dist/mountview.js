@@ -332,7 +332,8 @@ function drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected}) {
     if(marker) {
       const [cx,cy]=p(...marker);
       group.append(vector('circle',{cx,cy,r:4*st,fill:'#fff',stroke:color,'stroke-width':1.6*st,
-        ...(interactive?{'data-guide-point':guide.id,style:'cursor:grab'}:{})}));
+        ...(interactive&&guide.type==='frenet'?{'data-guide-point':guide.id,style:'cursor:grab'}:
+          interactive&&guide.height!=null?{'data-guide-height':guide.id,style:'cursor:ns-resize'}:{})}));
     }
     root.append(group);
   }

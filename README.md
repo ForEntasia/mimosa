@@ -1,14 +1,14 @@
-# mimosa v36
+# mimosa v37
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v36.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v37.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v36.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v37.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -147,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v36.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v37.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
@@ -279,3 +279,7 @@ Le suivi détaillé des 66 sections figure dans `docs/Bilan-Mecanique-19.13.md`.
 ## Constructions mécaniques — 19.14
 
 Le bouton **Construction…** crée des repères cartésiens, polaires et de Frenet, des projections, la somme ou la différence de deux vecteurs et des cotations d’angle. Les références restent éditables et les constructions suivent leurs déplacements. La palette de modèles permet d’essayer chaque famille. Voir `docs/Bilan-Mecanique-19.14.md` pour la couverture du cahier des charges et les essais.
+
+## Repères spatiaux et TikZ — 19.15
+
+Dans **Physique → Mécanique**, **Construction…** crée des repères cylindrique ou sphérique liés à O et à la projection horizontale H. Déplace H pour modifier la position dans le plan horizontal, ou glisse M verticalement pour changer son altitude. Le bouton **TikZ** exporte les primitives vectorielles du montage courant dans un fichier à inclure dans un document LaTeX qui charge TikZ. Voir `docs/Bilan-Mecanique-19.15.md`.

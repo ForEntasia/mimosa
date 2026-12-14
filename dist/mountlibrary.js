@@ -315,6 +315,20 @@ const experiments=[
       'Le menu de construction permet de choisir un angle intérieur, un angle orienté ou de saisir une annotation.'),
     guides:[{type:'angle',refs:[0,1,2]}]
   },
+  {
+    ...montage('Repère cylindrique · perspective et dessus','Mécanique',
+      [['mechanicalPoint',180,278,0,'O'],['mechanicalPoint',270,340,0,'H']],[],
+      'H est la projection horizontale de M.', 'La base au point M associe les directions radiale, orthoradiale et verticale.',
+      'Déplace H pour modifier le rayon et l’azimut. Double-clique sur la construction pour modifier z.'),
+    guides:[{type:'cylindrical',refs:[0,1],height:80,topView:true}]
+  },
+  {
+    ...montage('Repère sphérique · colatitude et azimut','Mécanique',
+      [['mechanicalPoint',177,290,0,'O'],['mechanicalPoint',265,348,0,'H']],[],
+      'Le rayon OM fixe la direction de la base radiale.', 'L’azimut est mesuré dans le plan horizontal. La colatitude est mesurée depuis +z.',
+      'La convention φ peut être changée pour afficher une élévation.'),
+    guides:[{type:'spherical',refs:[0,1],height:107,topView:true}]
+  },
   montage('Atwood · fil tangent éditable','Mécanique',
     [['pulley',300,132,0,'O'],['block',278,312,0,'m_{1}'],['block',322,260,0,'m_{2}']],
     [join(1,3,2,3,'rope',{pulley:0,clockwise:true})],

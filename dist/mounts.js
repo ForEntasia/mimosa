@@ -1,4 +1,4 @@
-import {guideGeometry,guideTypes,isMechanicalVector,isMechanicalTrajectory,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
+import {guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
 import {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} from './optics.js';
 import {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
 export const mountGrid=12;
@@ -380,6 +380,13 @@ export function validateMount(data) {
       }));
       known.set(guide.id,null);
       const copy={id:guide.id,type:guide.type,refs:[...guide.refs]};
+      if(isSpatialGuide(guide.type)) {
+        assert(Number.isFinite(guide.height)&&Math.abs(guide.height)<=5000&&(guide.topView==null||typeof guide.topView==='boolean'));
+        assert(guide.angularMode==null||guide.type==='spherical'&&['colatitude','elevation'].includes(guide.angularMode));
+        copy.height=guide.height;
+        if(guide.topView) copy.topView=true;
+        if(guide.angularMode==='elevation') copy.angularMode='elevation';
+      }
       if(guide.type==='frenet') {
         assert(Number.isFinite(guide.t)&&guide.t>=0&&guide.t<=1&&(guide.circle==null||typeof guide.circle==='boolean'));
         Object.assign(copy,{t:guide.t,...(guide.circle?{circle:true}:{})});
@@ -741,6 +748,9 @@ export function mountBounds(data) {
   for(const geometry of mountGuides(data,known)) {
     for(const {a,b} of geometry.paths) for(const [x,y] of [a,b]) {
       include(x-10,y-10);include(x+10,y+10);
+    }
+    if(geometry.marker) {
+      const [x,y]=geometry.marker;include(x-8,y-8);include(x+8,y+8);
     }
     for(const {point:[x,y],radius} of geometry.circles) {
       include(x-radius-2,y-radius-2);include(x+radius+2,y+radius+2);
