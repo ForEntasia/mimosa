@@ -2,6 +2,27 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v8
+
+Ancienne version **Orbital Studio 8**. Évolution depuis **mimosa v7**.
+
+Instantané du dessin de structures et d’annotations. Le titre et le manifeste historiques affichaient encore 7.
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/infrared.js`
+- `dist/resonance.js`
+
+**Modifiés**
+
+- `scripts/offline.py`
+
+[Comparer les sources v7 et v8](https://github.com/ForEntasia/mimosa/compare/v7...v8)
+
+</details>
+
 ## mimosa v7
 
 Ancienne version **Orbital Studio 7**. Évolution depuis **mimosa v6**.
