@@ -772,3 +772,39 @@ test('independent Chemistry and Physics tabs preserve both drafts and select the
     assert.equal(ui.ids.get('workspace').hidden,false);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('chemistry assembly moves as one object and the Physics template filter displays an ALI explanation',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-assemblage-'));
+  try {
+    const file=path.join(directory,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'));
+    const canvas=ui.ids.get('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    ui.ids.get('chemMountMode').click();
+    const search=ui.ids.get('mountTemplateSearch');
+    search.value='Ballon bicol et deux embouts';search.oninput();
+    assert.match(ui.ids.get('mountTemplateDetails').querySelector('h3').textContent,/Ballon bicol/);
+    ui.ids.get('mountUseTemplate').click();
+    const mounted=()=>ui.save().items.find(i=>i.mount?.domain==='chemistry').mount;
+    const before=mounted(),ball=before.nodes[0];
+    assert.equal(before.links.filter(l=>l.rigid).length,2);
+    const target=ui.ids.get('mountScene').querySelectorAll('[data-mount-node]').find(n=>n.tag==='g'&&n.getAttribute('data-mount-node')===ball.id);
+    const p=(target,clientX,clientY)=>({target,clientX,clientY,button:0,pointerId:1,preventDefault(){}});
+    canvas.onpointerdown(p(target,470,310));
+    canvas.onpointermove(p(canvas,520,362));
+    canvas.onpointerup(p(canvas,520,362));
+    const after=mounted();
+    const dx=after.nodes[0].x-before.nodes[0].x,dy=after.nodes[0].y-before.nodes[0].y;
+    assert.ok(dx||dy);
+    after.nodes.forEach((n,i)=>assert.deepEqual([n.x-before.nodes[i].x,n.y-before.nodes[i].y],[dx,dy]));
+    ui.ids.get('mountDetach').click();
+    assert.equal(mounted().links.length,0);
+    ui.ids.get('mountMode').click();
+    search.value='Schmitt inverseur';search.oninput();
+    const fiche=ui.ids.get('mountTemplateDetails');
+    assert.match(fiche.querySelector('h3').textContent,/Schmitt inverseur/);
+    assert.match(fiche.querySelectorAll('p')[1].textContent,/Vsat/);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

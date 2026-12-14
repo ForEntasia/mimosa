@@ -1,4 +1,4 @@
-import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabelPosition} from './mounts.js';
+import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabels,mountLabelPosition} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -9,7 +9,7 @@ function vector(name,attrs={},value) {
 }
 export const mountColors={electric:'#283b58',tube:'#167c89',optical:'#d14d38',support:'#475975',thermal:'#b66022',signal:'#7352a3',liquid:'#1979a7',vapor:'#863d78',coolant:'#007e78',gas:'#925322',vacuum:'#576175',joint:'#3e6479',probe:'#94642a',sample:'#20714c',sound:'#326994',field:'#806237'};
 
-export function mountSymbolSvg(node,{stroke='#23354e',st=1,p=(x,y)=>[x,y],label=true,interactive=false}={}) {
+export function mountSymbolSvg(node,{stroke='#23354e',st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null}={}) {
   const spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   const xy=(x,y)=>{
     const [a,b]=quarter(x,y,node.turn);
@@ -31,7 +31,7 @@ export function mountSymbolSvg(node,{stroke='#23354e',st=1,p=(x,y)=>[x,y],label=
     }
   }
   if(label&&node.label) {
-    const position=mountLabelPosition(node),[x,y]=p(position.x,position.y);
+    const position=labelPosition??mountLabelPosition(node),[x,y]=p(position.x,position.y);
     g.append(vector('text',{x,y,fill:stroke,'font-family':'Arial, sans-serif','font-size':13*st,'font-weight':600,
       'text-anchor':position.anchor,'dominant-baseline':'central'},node.label));
   }
@@ -42,6 +42,7 @@ export function paintMount(data,map={}) {
   const {p=(x,y)=>[x,y],st=1,ink='#23354e',mono=false,interactive=false,selected=null,from=null}=map;
   const root=vector('g'),ports=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n]));
   for(const link of data.links) {
+    if(link.rigid) continue;
     const start=mountPort(known.get(link.a.id),link.a.port),path=mountLinkPath(link,data,known);
     const clr=mono?ink:mountColors[start.kind];
     if(path.length<2) {
@@ -57,8 +58,9 @@ export function paintMount(data,map={}) {
     if(interactive) root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
       'pointer-events':'stroke','data-mount-link':link.id}));
   }
+  const labels=mountLabels(data);
   for(const n of data.nodes) {
-    const g=mountSymbolSvg(n,{stroke:selected===n.id?'#076dd0':ink,st,p,interactive});
+    const g=mountSymbolSvg(n,{stroke:selected===n.id?'#076dd0':ink,st,p,interactive,labelPosition:labels.get(n.id)});
     if(interactive) {
       const [x,y]=p(n.x,n.y);
       const hit=vector('rect',{x:x-22*st,y:y-20*st,width:44*st,height:40*st,rx:5*st,
@@ -68,8 +70,9 @@ export function paintMount(data,map={}) {
       for(const [i] of mountSymbols.get(n.key).ports.entries()) {
         const a=mountPort(n,i),[cx,cy]=p(a.x,a.y),active=from?.id===n.id&&from.port===i;
         const origin=from&&known.get(from.id),compatible=!origin||origin.id===n.id||mountPort(origin,from.port).kind===a.kind;
-        const port=vector('circle',{cx,cy,r:(active?5.7:4.7)*st,opacity:compatible?1:.27,
-          fill:active?mountColors[a.kind]:'#fff',stroke:mountColors[a.kind],'stroke-width':1.4*st,
+        const joined=data.links.some(l=>l.rigid&&(l.a.id===n.id&&l.a.port===i||l.b.id===n.id&&l.b.port===i));
+        const port=vector('circle',{cx,cy,r:(active?5.7:joined?3.7:4.7)*st,opacity:compatible?1:.27,
+          fill:active||joined?mountColors[a.kind]:'#fff',stroke:mountColors[a.kind],'stroke-width':1.4*st,
           'data-mount-port':i,'data-mount-node':n.id});
         port.append(vector('title',{},'Borne '+mountKinds[a.kind].toLowerCase()));
         ports.append(port);

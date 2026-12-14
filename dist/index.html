@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v21</title>
+<title>mimosa v22</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v21</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v22</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -108,6 +108,7 @@
         <button id="mountSelect" aria-pressed="true" data-icon="scan">Sélection</button>
         <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
         <button id="mountRotate" title="Rotation à 90° (R)" disabled>Tourner</button>
+        <button id="mountDetach" title="Détacher les raccords emboîtés" disabled>Détacher</button>
         <button id="mountDelete" title="Supprimer l’objet sélectionné" disabled>Supprimer</button>
       </div>
       <div class="mount-actions">
@@ -130,13 +131,15 @@
   </section>
   <aside class="mount-models" aria-label="Modèles et aide">
     <h2>Modèles</h2>
+    <input id="mountTemplateSearch" type="search" placeholder="Filtrer les montages" aria-label="Filtrer les montages">
     <label class="sr-only" for="mountTemplate">Choisir un exemple</label>
     <select id="mountTemplate" aria-label="Choisir un montage prêt à poser"></select>
     <button id="mountUseTemplate" class="primary" data-icon="plus">Insérer le modèle</button>
+    <section id="mountTemplateDetails" class="mount-template-details" aria-label="Explication du montage"></section>
     <section class="mount-guide">
       <h3>Bornes compatibles</h3>
       <ul id="mountKindsLegend"></ul>
-      <p>Approche deux bornes opposées du même type pour les emboîter. Maintiens Alt pour poser sans aimant.</p>
+      <p>Les rodages et attaches mécaniques s’emboîtent. Les tuyaux, fils et rayons restent des tracés. Alt désactive l’aimant pendant la pose.</p>
     </section>
   </aside>
 </main>

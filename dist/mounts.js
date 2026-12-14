@@ -163,19 +163,24 @@ export function validateMount(data) {
     assert(n&&Number.isInteger(ref.port)&&mountSymbols.get(n.key).ports[ref.port]);
     return {id:ref.id,port:ref.port};
   };
+  const occupied=new Set();
   const links=data.links.map(l=>{
     assert(l&&goodId(l.id)&&!known.has(l.id));known.set(l.id,null);
-    const a=point(l.a),b=point(l.b),key=edgeKey(a,b);
-    assert(a.id!==b.id&&!edges.has(key)&&portKind(known.get(a.id),a.port)===portKind(known.get(b.id),b.port));
+    const a=point(l.a),b=point(l.b),key=edgeKey(a,b),p=mountPort(known.get(a.id),a.port),q=mountPort(known.get(b.id),b.port);
+    assert(a.id!==b.id&&!edges.has(key)&&p.kind===q.kind&&(l.rigid===undefined||l.rigid===true));
+    if(l.rigid) {
+      assert(rigidKind(p.kind)&&facing(p,q)&&Math.hypot(p.x-q.x,p.y-q.y)<1e-6&&
+        !occupied.has(portKey(a))&&!occupied.has(portKey(b)));
+      occupied.add(portKey(a));occupied.add(portKey(b));
+    }
     edges.add(key);
-    return {id:l.id,a,b};
+    return {id:l.id,a,b,...(l.rigid?{rigid:true}:{})};
   });
   return {...blankMount(domain),nodes,links};
 }
 export function quarter(x,y,turn) {
   switch(turn) {case 1:return [-y,x];case 2:return [-x,-y];case 3:return [y,-x];default:return [x,y];}
 }
-function portKind(n,i) {return n.portType??mountSymbols.get(n.key).ports[i]?.[2];}
 export function mountPort(n,index) {
   const [x,y,nominal]=mountSymbols.get(n.key).ports[index];
   const kind=n.portType??nominal;
@@ -184,25 +189,76 @@ export function mountPort(n,index) {
   const [dx,dy]=quarter(horizontal?Math.sign(x):0,horizontal?0:Math.sign(y),n.turn);
   return {x:n.x+a,y:n.y+b,dx,dy,kind,id:n.id,port:index};
 }
-const edgeKey=(a,b)=>[`${a.id}:${a.port}`,`${b.id}:${b.port}`].sort().join('|');
-export function connectMount(data,a,b,id) {
+const portKey=ref=>ref.id+':'+ref.port;
+const edgeKey=(a,b)=>[portKey(a),portKey(b)].sort().join('|');
+const rigidKind=kind=>kind==='joint'||kind==='support';
+const facing=(a,b)=>a.dx===-b.dx&&a.dy===-b.dy;
+const portIsOccupied=(data,r)=>data.links.some(l=>l.rigid&&(portKey(l.a)===portKey(r)||portKey(l.b)===portKey(r)));
+export function rigidMembers(data,id) {
+  const found=new Set([id]),pending=[id],adj=new Map();
+  for(const l of data.links) if(l.rigid) {
+    for(const [a,b] of [[l.a.id,l.b.id],[l.b.id,l.a.id]]) {
+      if(!adj.has(a)) adj.set(a,[]);
+      adj.get(a).push(b);
+    }
+  }
+  while(pending.length) for(const key of adj.get(pending.pop())??[]) {
+    if(found.has(key)) continue;
+    found.add(key);pending.push(key);
+  }
+  return found;
+}
+export function moveMountNode(data,id,changes) {
+  const old=data.nodes.find(n=>n.id===id);
+  if(!old) throw Error('Composant introuvable.');
+  const next={...old,...changes},group=rigidMembers(data,id),delta=(next.turn-old.turn+4)%4;
+  return {...data,nodes:data.nodes.map(n=>{
+    if(n===old) return next;
+    if(!group.has(n.id)) return n;
+    const [x,y]=quarter(n.x-old.x,n.y-old.y,delta);
+    return {...n,x:next.x+x,y:next.y+y,turn:(n.turn+delta)%4};
+  })};
+}
+export function connectMount(data,a,b,id,{rigid=null}={}) {
   const first=data.nodes.find(n=>n.id===a.id),next=data.nodes.find(n=>n.id===b.id);
   if(!first||!next||first===next) throw Error('Choisis deux bornes de composants distincts.');
-  if(!mountSymbols.get(first.key).ports[a.port]||!mountSymbols.get(next.key).ports[b.port]||portKind(first,a.port)!==portKind(next,b.port)) throw Error('Ces deux bornes ne transportent pas le même type de liaison.');
-  const newLink={id,a:{id:a.id,port:a.port},b:{id:b.id,port:b.port}},key=edgeKey(a,b);
-  if(data.links.some(link=>edgeKey(link.a,link.b)===key)) return data;
-  return {...data,links:[...data.links,newLink]};
+  if(!mountSymbols.get(first.key).ports[a.port]||!mountSymbols.get(next.key).ports[b.port]) throw Error('Borne inconnue.');
+  const p=mountPort(first,a.port),q=mountPort(next,b.port);
+  if(p.kind!==q.kind) throw Error('Ces deux bornes ne transportent pas le même type de liaison.');
+  const attach=rigid??rigidKind(p.kind),key=edgeKey(a,b);
+  const existing=data.links.find(l=>edgeKey(l.a,l.b)===key);
+  if(existing&&Boolean(existing.rigid)===attach) return data;
+  let positioned=data;
+  if(attach) {
+    if(!rigidKind(p.kind)) throw Error('Ces bornes ne sont pas des points d’emboîtement.');
+    if(portIsOccupied(data,a)||portIsOccupied(data,b)) throw Error('Ce raccord est déjà occupé. Détache d’abord la pièce.');
+    if(rigidMembers(data,first.id).has(next.id)) {
+      if(!facing(p,q)||Math.hypot(p.x-q.x,p.y-q.y)>1e-6) throw Error('Impossible de refermer cet assemblage dans cette position.');
+    } else {
+      const turn=[0,1,2,3].map(d=>(next.turn+d)%4)
+        .find(turn=>facing(p,mountPort({...next,turn},b.port)));
+      if(turn===undefined) throw Error('Ces pièces ne peuvent pas être orientées face à face.');
+      const endpoint=mountPort({...next,turn},b.port);
+      positioned=moveMountNode(data,next.id,{turn,x:next.x+p.x-endpoint.x,y:next.y+p.y-endpoint.y});
+    }
+  }
+  const link={id,a:{id:a.id,port:a.port},b:{id:b.id,port:b.port},...(attach?{rigid:true}:{})};
+  return {...positioned,links:[...positioned.links.filter(l=>l!==existing),link]};
+}
+export function detachMountNode(data,id) {
+  return {...data,links:data.links.filter(l=>!l.rigid||l.a.id!==id&&l.b.id!==id)};
 }
 export function snapMount(data,node,magnet=true) {
-  const draft={...node,x:gridCoordinate(node.x),y:gridCoordinate(node.y)};
+  const draft={...node,x:gridCoordinate(node.x),y:gridCoordinate(node.y)},members=rigidMembers(data,node.id);
   let best=null,smallest=18;
   if(magnet) for(const [index] of mountSymbols.get(node.key).ports.entries()) {
     const a=mountPort(draft,index);
+    if(rigidKind(a.kind)&&portIsOccupied(data,a)) continue;
     for(const n of data.nodes) {
-      if(n.id===node.id) continue;
+      if(members.has(n.id)) continue;
       for(const [i] of mountSymbols.get(n.key).ports.entries()) {
         const b=mountPort(n,i);
-        if(a.kind!==b.kind||a.dx!==-b.dx||a.dy!==-b.dy) continue;
+        if(a.kind!==b.kind||!facing(a,b)||rigidKind(a.kind)&&portIsOccupied(data,b)) continue;
         const distance=Math.hypot(a.x-b.x,a.y-b.y);
         if(distance>=smallest) continue;
         smallest=distance;
@@ -271,13 +327,14 @@ export function mountBounds(data) {
   if(!data.nodes.length) return {x:0,y:0,w:1,h:1};
   let x=Infinity,y=Infinity,x2=-Infinity,y2=-Infinity;
   const include=(a,b)=>{x=Math.min(x,a);y=Math.min(y,b);x2=Math.max(x2,a);y2=Math.max(y2,b);};
+  const labels=mountLabels(data);
   for(const n of data.nodes) {
     const [w,h]=mountExtent(n),label=n.label.length*3.8;
     include(n.x-w-10,n.y-h-14);include(n.x+w+10,n.y+h+14);
     if(n.label) {
-      const t=mountLabelPosition(n);
-      include(t.x-(t.anchor==='middle'?label:0)-8,t.y-12);
-      include(t.x+(t.anchor==='middle'?label:label*2)+8,t.y+12);
+      const t=labels.get(n.id);
+      include(t.x-(t.anchor==='middle'?label:t.anchor==='end'?label*2:0)-8,t.y-12);
+      include(t.x+(t.anchor==='middle'?label:t.anchor==='start'?label*2:0)+8,t.y+12);
     }
     for(const [index] of mountSymbols.get(n.key).ports.entries()) {
       const p=mountPort(n,index);include(p.x-10,p.y-10);include(p.x+10,p.y+10);
@@ -296,6 +353,34 @@ export function mountLabelPosition(node) {
   const inline=mountSymbols.get(node.key).ports.some(([x,y])=>{const [a,b]=quarter(x,y,node.turn);return Math.abs(a)<9&&b>0;});
   return inline&&!['annotation','chemNote'].includes(node.key)?{x:node.x+w*.62+10,y:node.y,anchor:'start'}:
     {x:node.x,y:node.y+(['annotation','chemNote'].includes(node.key)?0:h+15),anchor:'middle'};
+}
+
+export function mountLabels(data) {
+  const bodies=data.nodes.map(n=>{
+    const [w,h]=mountExtent(n);
+    return {id:n.id,left:n.x-Math.min(w,25),right:n.x+Math.min(w,25),top:n.y-Math.min(h,26),bottom:n.y+Math.min(h,26)};
+  });
+  const result=new Map(),placed=[];
+  for(const n of data.nodes) {
+    if(!n.label) continue;
+    const preferred=mountLabelPosition(n),width=n.label.length*7.6,[w,h]=mountExtent(n);
+    const candidates=[preferred,
+      {x:n.x+w+12,y:n.y,anchor:'start'},{x:n.x-w-12,y:n.y,anchor:'end'},
+      {x:n.x,y:n.y+h+17,anchor:'middle'},{x:n.x,y:n.y-h-15,anchor:'middle'},
+      {x:n.x+w+13,y:n.y-h-8,anchor:'start'},{x:n.x-w-13,y:n.y+h+8,anchor:'end'}];
+    let best=null,collision=Infinity;
+    for(const v of candidates) {
+      const left=v.x-(v.anchor==='middle'?width/2:v.anchor==='end'?width:0);
+      const rect={left,right:left+width,top:v.y-8,bottom:v.y+8};
+      const volume=o=>Math.max(0,Math.min(o.right,rect.right)-Math.max(o.left,rect.left)+3)*
+        Math.max(0,Math.min(o.bottom,rect.bottom)-Math.max(o.top,rect.top)+3);
+      const score=bodies.reduce((sum,o)=>sum+(o.id===n.id?0:volume(o)*2),0)+placed.reduce((sum,o)=>sum+volume(o),0);
+      if(score<collision) {best={v,rect};collision=score;}
+      if(score===0) break;
+    }
+    placed.push(best.rect);result.set(n.id,best.v);
+  }
+  return result;
 }
 
 export const mountTemplates=[
@@ -324,18 +409,23 @@ export const mountTemplates=[
 ];
 export function instantiateMount(template,makeId,domain='physics') {
   const nodes=template.nodes.map(([key,x,y,turn,label])=>({id:makeId(),key,x,y,turn,label}));
-  const links=template.links.map(([n,port,m,target])=>({id:makeId(),a:{id:nodes[n].id,port},b:{id:nodes[m].id,port:target}}));
-  return validateMount({...blankMount(domain),nodes,links});
+  let drawing={...blankMount(domain),nodes};
+  for(const [n,port,m,target,attach] of template.links) {
+    const a={id:nodes[n].id,port},b={id:nodes[m].id,port:target};
+    const kind=mountPort(nodes[n],port).kind;
+    drawing=connectMount(drawing,a,b,makeId(),{rigid:attach??(domain==='chemistry'&&kind==='joint')});
+  }
+  return validateMount(drawing);
 }
 
 const c=(key,family,name,ports,glyph,label='')=>add(key,family,name,ports,glyph,label,'chemistry');
 const top=kind=>[0,-36,kind],bottom=kind=>[0,36,kind],left=kind=>[-36,0,kind],right=kind=>[36,0,kind];
-const roundFlask=[ellipse(0,7,21),line(-7,-12,-7,-28,7,-28,7,-12)];
+const roundFlask=[ellipse(0,7,21),line(-7,-12,-7,-36,7,-36,7,-12)];
 const beakerBody=[line(-24,-21,-21,23,21,23,24,-21),line(-22,6,22,6),line(12,-10,21,-10),line(14,-2,21,-2)];
 const erlenBody=[line(-8,-28,-8,-10,-24,23,24,23,8,-10,8,-28,-8,-28),line(-16,7,16,7)];
 const vial=[box(-11,-17,22,35),box(-12,-22,24,6),line(-9,6,9,6)];
 const flaskNeck=[line(0,-36,0,-28)];
-const flask=[...roundFlask,...flaskNeck];
+const flask=roundFlask;
 const labArrow=(a,b)=>[line(0,a,0,b,-4,b-6),line(0,b,4,b-6)];
 function glass(key,name,glyph,ports=[],label='') {c(key,0,name,ports,glyph,label);}
 glass('chemBeaker','Bécher',beakerBody,[top('liquid')]);
@@ -343,8 +433,8 @@ glass('chemTallBeaker','Bécher haut',[line(-16,-28,-14,26,14,26,16,-28),line(-1
 glass('chemErlen','Erlenmeyer',[...erlenBody,...flaskNeck],[top('liquid')]);
 glass('chemRound','Ballon monocol',flask,[top('joint'),bottom('thermal')]);
 glass('chemFlat','Ballon à fond plat',[line(-7,-29,-7,-10,-20,1,-23,14,-17,23,17,23,23,14,20,1,7,-10,7,-29),...flaskNeck],[top('joint'),bottom('thermal')]);
-glass('chemTwoNeck','Ballon bicol',[...flask,line(15,-9,30,-21,36,-21)],[top('joint'),[36,-21,'joint'],bottom('thermal')]);
-glass('chemThreeNeck','Ballon tricol',[...flask,line(15,-9,30,-21,36,-21),line(-15,-9,-30,-21,-36,-21)],
+glass('chemTwoNeck','Ballon bicol',[...flask,line(13,-9,29,-24,36,-24),line(17,-4,30,-18,36,-18)],[top('joint'),[36,-21,'joint'],bottom('thermal')]);
+glass('chemThreeNeck','Ballon tricol',[...flask,line(13,-9,29,-24,36,-24),line(17,-4,30,-18,36,-18),line(-13,-9,-29,-24,-36,-24),line(-17,-4,-30,-18,-36,-18)],
   [top('joint'),[36,-21,'joint'],[-36,-21,'joint'],bottom('thermal')]);
 glass('chemMeasureFlask','Fiole jaugée',[line(-5,-28,-5,-8,-16,3,-20,17,-12,25,12,25,20,17,16,3,5,-8,5,-28,-5,-28),line(-8,-16,8,-16),...flaskNeck],[top('liquid')],'V');
 glass('chemReagent','Flacon à réactif',vial,[top('liquid')]);
@@ -716,3 +806,19 @@ export const chemistryTemplates=[
   {name:'Suivi conductimétrique',nodes:[['chemBeaker',288,288,0,'Solution'],['chemProbeCond',348,240,0,'Cellule'],['chemCondMeter',492,168,2,'Conductimètre']],
     links:[[1,0,2,0]]}
 ];
+
+c('chemStopper',0,'Bouchon rodé',[[0,18,'joint']],[polygon(-11,1,11,1,7,18,-7,18),line(-8,1,-8,-10,8,-10,8,1)]);
+c('chemSeptumJoint',0,'Septum sur rodage',[bottom('joint'),top('gas')],[box(-11,-9,22,10),polygon(-9,1,9,1,6,18,-6,18),line(0,18,0,36),line(0,-36,0,-9)]);
+c('chemProbeAdapter',1,'Adaptateur de sonde sur rodage',[[0,15,'joint'],top('probe')],[box(-8,-11,16,10),polygon(-10,-1,10,-1,6,15,-6,15),line(0,-36,0,-11)]);
+c('chemJointNeck',1,'Allonge de rodage',[top('joint'),bottom('joint')],[line(-7,-24,-7,24),line(7,-24,7,24),line(0,-36,0,-24),line(0,24,0,36)]);
+phys('terminalIn',0,'Entrée électrique',[right('electric')],[ellipse(-3,0,4),line(1,0,36,0)],'uₑ');
+phys('terminalOut',0,'Sortie électrique',[left('electric')],[ellipse(3,0,4),line(-36,0,-1,0)],'uₛ');
+phys('refV',0,'Référence de tension',[right('electric')],[box(-23,-10,30,20),text(-8,0,'Vref',8),line(7,0,36,0)],'Vref');
+phys('relay',1,'Relais',[left('electric'),right('electric')],sensorGlyph('RELAIS'));
+phys('switchAnalog',1,'Interrupteur analogique',axial(),sensorGlyph('S'));
+phys('thermoReservoir',5,'Réservoir de thermostat',[right('thermal')],[box(-21,-15,42,30),line(21,0,36,0),text(0,0,'T')],'T₀');
+phys('fluidT',4,'Jonction hydraulique',[left('tube'),right('tube'),bottom('tube')],[line(-36,0,36,0),line(0,0,0,36),ellipse(0,0,3)]);
+phys('rayObject',3,'Objet optique fléché',[right('optical')],[line(0,0,0,-24,-4,-18),line(0,-24,4,-18),line(0,0,36,0)],'AB');
+phys('fringeScreen',3,'Écran à franges',[left('optical')],[line(-36,0,-11,0),box(-11,-25,22,50),...[-17,-9,-1,7,15].map(y=>line(-8,y,8,y))]);
+
+prep('chemUpElbow','Coude de verrerie vers le haut',[left('joint'),top('joint')],[line(-36,0,-12,0,0,-12,0,-36)]);

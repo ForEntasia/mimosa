@@ -482,3 +482,18 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 .subject-switch { padding-right:7px; border-right:1px solid var(--edge) }
 .subject-switch button { font-weight:750; font-size:.86rem }
 .chemistry-modes button { font-size:.75rem }
+
+#mountTemplateSearch { width:100%; min-width:0; color:var(--text); border:1px solid var(--edge);
+  border-radius:6px; background:var(--raised); padding:7px; font-size:.8rem }
+.mount-template-details { font-size:.75rem; color:var(--muted); line-height:1.45; margin-top:12px }
+.mount-template-preview { background:#f7fbff; border:1px solid var(--edge); border-radius:6px; padding:5px; display:block }
+.mount-template-details h3 { margin:9px 0 3px; font-size:.83rem; color:var(--text) }
+.mount-template-details p { margin:6px 0 }
+.mount-template-law { padding:5px 7px; border-left:2px solid var(--accent); background:var(--raised); color:var(--text); overflow-wrap:anywhere }
+@media(max-width:850px) {
+  .mount-models { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto; align-items:start }
+  .mount-models h2 { display:none }
+  .mount-models select { min-width:0; width:100% }
+  .mount-template-details { grid-column:1/-1; margin:0; max-height:89px; overflow:auto }
+  .mount-template-preview { display:none }
+}

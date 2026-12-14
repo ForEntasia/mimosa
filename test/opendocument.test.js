@@ -9,6 +9,7 @@ import {bondAppearance,item,validateDoc} from '../dist/model.js';
 import {parseLanePlate} from '../dist/chromatography.js';
 import {chemistryTemplates,instantiateMount,mountTemplates} from '../dist/mounts.js';
 import {mountSvgExport} from '../dist/mountview.js';
+import {explainedMountTemplates} from '../dist/mountlibrary.js';
 import {exportOpenDocument,importOpenDocument} from '../dist/opendocument.js';
 
 class Element {
@@ -46,6 +47,11 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
     const reflux=instantiateMount(chemistryTemplates.find(t=>t.name==='Chauffage à reflux'),()=>'chem'+(++count),'chemistry');
     doc.items.push(item('shape',370,190,{x2:690,y2:550,style:'physics',mount:reflux}));
     writeFileSync(join(directory,'reflux.svg'),new XMLSerializer().serializeToString(mountSvgExport(reflux)));
+    const lab=instantiateMount(explainedMountTemplates('chemistry').find(t=>t.name==='Ballon bicol et deux embouts'),()=>'neck'+(++count),'chemistry');
+    const inverse=instantiateMount(explainedMountTemplates('physics').find(t=>t.name==='ALI · inverseur'),()=>'ali'+(++count));
+    writeFileSync(join(directory,'ballon.svg'),new XMLSerializer().serializeToString(mountSvgExport(lab)));
+    writeFileSync(join(directory,'ali.svg'),new XMLSerializer().serializeToString(mountSvgExport(inverse)));
+    doc.items.push(item('shape',730,190,{x2:910,y2:550,style:'physics',mount:lab}));
     const exportSvg=new XMLSerializer().serializeToString(mountSvgExport(mount));
     const svgPath=join(directory,'montage.svg');
     writeFileSync(svgPath,exportSvg);
@@ -80,7 +86,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert '<draw:path' in drawing and ' C ' in drawing and '<draw:text-box>' in drawing
     assert 'draw:opacity="80%"' in drawing and 'Référence' in drawing
     assert 'u(t)' in drawing and '<draw:polyline' in drawing
-    assert 'Réfrigérant' in drawing and 'Sortie eau' in drawing
+    assert 'Réfrigérant' in drawing and 'Sortie eau' in drawing and 'Bouchon rodé' in drawing
     assert 'Mécanisme &amp; schéma' in drawing and 'Réactif → produit' in drawing
     if embedded:
         assert '<draw:object xlink:href="./Object 1"' in z.read('content.xml').decode()

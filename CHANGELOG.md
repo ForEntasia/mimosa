@@ -2,6 +2,48 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v22
+
+Ancienne version **Orbital Studio 19.3**. Évolution depuis **mimosa v21**.
+
+Assemblages flexibles, nouveaux modèles et explications intégrées.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Les rodages et attaches mécaniques forment des assemblages solidaires. Le raccord de deux pièces les oriente face à face et les met en contact sans tracer de fil. Une pièce se détache depuis la barre d’outils et les fils, tuyaux et rayons restent des tracés entre leurs bornes. La liste des modèles est filtrable et chaque modèle a un aperçu et une fiche.
+[Catalogue des montages expliqués](docs/Catalogue-Montages-19.3.md)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/mountlibrary.js`
+- `docs/Catalogue-Montages-19.3.md`
+- `scripts/mount_manual.mjs`
+
+**Modifiés**
+
+- `README.md`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `scripts/offline.py`
+- `test/mounts.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v21 et v22](https://github.com/ForEntasia/mimosa/compare/v21...v22)
+
+</details>
+
 ## mimosa v21
 
 Ancienne version **Orbital Studio 19.2**. Évolution depuis **mimosa v20**.

@@ -102,3 +102,51 @@ test('a joint snaps with a joint, while water and vacuum stay distinct in chemis
     assert.ok(path.slice(1).every(([x,y],i)=>x===path[i][0]||y===path[i][1]));
   }
 });
+
+test('rigid glass joints attach independent necks and move together without link geometry',async()=>{
+  const {detachMountNode,moveMountNode,rigidMembers}=await import('../dist/mounts.js');
+  const ball=node('b','chemTwoNeck',300,300),cap=node('c','chemStopper',120,84),probe=node('p','chemProbeAdapter',444,240);
+  let d={domain:'chemistry',nodes:[ball,cap,probe],links:[]};
+  const ref=(id,port)=>({id,port});
+  d=connectMount(d,ref('b',0),ref('c',0),'top');
+  d=connectMount(d,ref('b',1),ref('p',0),'side');
+  assert.equal(d.links.length,2);
+  assert.ok(d.links.every(l=>l.rigid));
+  assert.deepEqual(rigidMembers(d,'c'),new Set(['c','b','p']));
+  const before=d.nodes.map(n=>[n.x,n.y]);
+  const m=moveMountNode(d,'b',{x:360,y:372,turn:1});
+  assert.deepEqual(m.nodes.map(n=>n.turn),d.nodes.map(n=>(n.turn+1)%4));
+  assert.notDeepEqual(before,m.nodes.map(n=>[n.x,n.y]));
+  assert.deepEqual(validateMount(m),m);
+  for(const l of m.links) {
+    const path=mountLinkPath(l,m);
+    assert.equal(path.length,1);
+  }
+  const detached=detachMountNode(m,'c');
+  assert.equal(detached.links.length,1);
+  assert.deepEqual(rigidMembers(detached,'b'),new Set(['b','p']));
+  assert.throws(()=>connectMount({...m,nodes:[...m.nodes,node('new','chemStopper',0,0)]},ref('b',0),ref('new',0),'extra'),/déjà occupé/);
+});
+
+test('all explained templates produce validated assemblies, including every op amp topology',async()=>{
+  const {explainedMountTemplates}=await import('../dist/mountlibrary.js');
+  let id=0;
+  for(const domain of ['physics','chemistry']) {
+    const templates=explainedMountTemplates(domain);
+    assert.ok(templates.length>(domain==='physics'?75:20));
+    assert.equal(new Set(templates.map(t=>t.name)).size,templates.length);
+    for(const t of templates) {
+      assert.ok(t.purpose&&t.law&&t.notes,t.name);
+      let d;
+      assert.doesNotThrow(()=>{d=instantiateMount(t,()=>String(++id),domain);},t.name);
+      if(t.category==='Amplificateurs opérationnels') {
+        assert.ok(d.nodes.some(n=>n.key==='opamp'));
+        for(const n of d.nodes.filter(n=>n.key==='opamp')) {
+          for(const [index] of mountSymbols.get(n.key).ports.entries()) {
+            assert.ok(d.links.some(l=>[l.a,l.b].some(p=>p.id===n.id&&p.port===index)),t.name+' port '+index);
+          }
+        }
+      }
+    }
+  }
+});
