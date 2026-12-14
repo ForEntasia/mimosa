@@ -1,7 +1,7 @@
 import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
 import {contextIds} from './contextmenu.js';
-import {bindCanvasZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
+import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {scientificArt} from './scientificcatalog.js';
 import {connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
 import {exportMountTikz} from './tikz.js';
@@ -388,6 +388,7 @@ export function initMountEditor(api) {
   function focusSelection() {
     const sample=copyMountSelection(current(),selectedIds());
     if(sample.nodes.length) {frameDrawing(sample);canvas.focus();}
+    else status('Sélectionne les objets à cadrer.');
   }
   byId('mountConnected').onclick=()=>safely(()=>selectConnected());
   byId('mountFocus').onclick=()=>safely(focusSelection);
@@ -656,11 +657,11 @@ export function initMountEditor(api) {
     camera={x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h};refresh();
   }
   function zoom(factor,center={x:camera.x+camera.w/2,y:camera.y+camera.h/2}) {
-    const w=Math.min(7000,Math.max(180,camera.w*factor)),ratio=w/camera.w,h=camera.h*ratio;
+    const w=boundedZoom(camera.w,1/factor,180,7000),ratio=w/camera.w,h=camera.h*ratio;
     camera={x:center.x+(camera.x-center.x)*ratio,y:center.y+(camera.y-center.y)*ratio,w,h};refresh();
   }
   bindCanvasZoom(canvas,{
-    zoom:(factor,event)=>{if(!drag) zoom(1/factor,Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?coords(event):undefined);},
+    zoom:(factor,event)=>{if(!drag) zoom(factor,Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?coords(event):undefined);},
     pan:delta=>{if(!drag&&delta) {
       const box=canvas.getBoundingClientRect(),scale=Math.min(box.width/camera.w,box.height/camera.h)||1;
       camera.x+=delta/scale;refresh();
@@ -1411,9 +1412,9 @@ export function initMountEditor(api) {
   byId('mountLassoSelect').onclick=()=>pick(mode==='lasso'?'select':'lasso');
   byId('mountDetach').onclick=()=>safely(()=>{if(selection) {commit(detachMountNode(current(),selection));status('Pièce détachée.');}});
   byId('mountFit').onclick=fit;
-  byId('mountZoom').onclick=()=>zoom(960/camera.w);
-  byId('mountMinus').onclick=()=>zoom(1.2);
-  byId('mountPlus').onclick=()=>zoom(1/1.2);
+  byId('mountZoom').onclick=()=>zoom(camera.w/960);
+  byId('mountMinus').onclick=()=>zoom(1/1.2);
+  byId('mountPlus').onclick=()=>zoom(1.2);
   byId('mountUseTemplate').onclick=()=>safely(newTemplate);
   byId('mountExport').onclick=()=>safely(()=>saveSvg(new XMLSerializer().serializeToString(mountSvgExport(current(),{mono:appearance.value==='print'}))));
   byId('mountTikz').onclick=()=>safely(()=>saveTikz(exportMountTikz(current(),{mono:appearance.value==='print'})));
@@ -1469,7 +1470,7 @@ export function initMountEditor(api) {
     selectMany(ids);openInspector();refresh();
   }
   canvas.onpointerdown=e=>safely(()=>{
-    if(e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
+    if(drag||e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
     canvas.focus();
     if(e.button===1) {
       e.preventDefault();drag={pan:{...camera},p:coords(e),screen:{x:e.clientX,y:e.clientY},id:e.pointerId};
@@ -1703,6 +1704,7 @@ export function initMountEditor(api) {
       refresh();return;
     }
     if(drag?.pan) {
+      if(drag.id!==e.pointerId) return;
       const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
       camera.x=drag.pan.x-(e.clientX-drag.screen.x)/scale;camera.y=drag.pan.y-(e.clientY-drag.screen.y)/scale;refresh();return;
     }
@@ -1815,7 +1817,7 @@ export function initMountEditor(api) {
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
     } else refresh();
   });
-  canvas.onpointercancel=()=>{if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
+  canvas.onpointercancel=e=>{if(drag&&drag.id!==e.pointerId) return;if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
   canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;linkTarget=null;refresh();}};
   function mountContext(target,keyboard) {
     if(!opened||cleanView()||drag||anchor||staged||bodyFrom||opticalStart) return null;

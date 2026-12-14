@@ -1,6 +1,6 @@
 import {inspectorPanel} from './inspectorpanel.js';
 import {bindCanvasMenus,contextIds} from './contextmenu.js';
-import {bindCanvasZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
+import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
 import {blankMount,mountBounds} from './mounts.js';
@@ -940,7 +940,7 @@ function snap(p) {
 }
 function zoom(factor,center={x:stage.clientWidth/2,y:stage.clientHeight/2}) {
   const w=world(center);
-  view.k=Math.max(.08,Math.min(8,view.k*factor));
+  view.k=boundedZoom(view.k,factor,.08,8);
   view.x=center.x-w.x*view.k;view.y=center.y-w.y*view.k;
   schedule();
 }
@@ -1432,6 +1432,7 @@ function drawingContext(target,keyboard) {
 
 stage.addEventListener('pointerdown',e=>{
   if(drag||e.button>1) return;
+  if(e.button===1) e.preventDefault();
   stage.focus({preventScroll:true});
   const p=stagePoint(e),w=world(p),t=hit(e.target);
   if(!arrowableHit(t)) closePathArrows();
