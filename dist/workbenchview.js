@@ -1,8 +1,11 @@
+import {readJcamp} from './jcamp.js';
+import {systematicName} from './nomenclature.js';
+import {aldohexoses,sugarPattern,readFischer,openSugar,fischerDrawing,haworthDrawing,pyranoseGraph} from './carbohydrates.js';
 import {infraredBands} from './infrared.js';
 import {svg,spatialSvg} from './render.js';
 import {dataPairs,kineticsFit,protonFractions,titrationCurve,nernstPotential,isotopeEnvelope} from './workbench.js';
 import {newmanGroups,geometry3d,chairModel,torsionEnsemble,peptideStructure,polymerNames,polymerRepeat} from './conformations.js';
-import {physicalNmr,tracePeaks} from './spectral.js';
+import {physicalNmr,tracePeaks,correlationPeaks} from './spectral.js';
 
 const format=(n,d=5)=>n.toLocaleString('fr-FR',{maximumSignificantDigits:d});
 const colors=['#126c79','#ad3853','#3d62ab','#8b5a16','#664997','#287946'];
@@ -28,8 +31,8 @@ function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero=false}
   const chart=svg('svg',{viewBox:'0 0 640 275',width:'100%',role:'img','aria-label':`${yLabel} en fonction de ${xLabel}`});
   const all=series.flatMap(s=>s.points);
   if(!all.length) return chart;
-  const x0=Math.min(...all.map(([x])=>x)),x1=Math.max(...all.map(([x])=>x));
-  const y0=Math.min(...all.map(([,y])=>y),...(zero||sticks?[0]:[])),y1=Math.max(...all.map(([,y])=>y));
+  let x0=Infinity,x1=-Infinity,y0=zero||sticks?0:Infinity,y1=-Infinity;
+  for(const [x,y] of all) {x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
   const left=65,right=616,top=14,bottom=222;
   const x=v=>reverse?right-(v-x0)/(x1-x0||1)*(right-left):left+(v-x0)/(x1-x0||1)*(right-left);
   const y=v=>bottom-(v-y0)/(y1-y0||1)*(bottom-top);
@@ -47,7 +50,17 @@ function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero=false}
     const color=s.color??colors[index%colors.length];
     if(sticks) for(const [X,Y] of s.points) chart.append(svg('line',{x1:x(X),x2:x(X),y1:y(0),y2:y(Y),stroke:color,'stroke-width':2}));
     else if(s.dots) for(const [X,Y] of s.points) chart.append(svg('circle',{cx:x(X),cy:y(Y),r:3,fill:color}));
-    else chart.append(svg('polyline',{points:s.points.map(([X,Y])=>`${x(X)},${y(Y)}`).join(' '),fill:'none',stroke:color,'stroke-width':2}));
+    else {
+      const density=Math.ceil(s.points.length/1800),thin=[];
+      for(let i=0;i<s.points.length;i+=density) {
+        const batch=s.points.slice(i,i+density);
+        let lo=0,hi=0;
+        for(let j=1;j<batch.length;j++) {if(batch[j][1]<batch[lo][1]) lo=j;if(batch[j][1]>batch[hi][1]) hi=j;}
+        if(lo===hi) thin.push(batch[lo]);
+        else thin.push(batch[Math.min(lo,hi)],batch[Math.max(lo,hi)]);
+      }
+      chart.append(svg('polyline',{points:thin.map(([X,Y])=>`${x(X)},${y(Y)}`).join(' '),fill:'none',stroke:color,'stroke-width':2}));
+    }
   }
   const wrap=node('div');wrap.className='chemistry-plot';wrap.append(chart);return wrap;
 }
@@ -146,30 +159,88 @@ export function workbenchViews(api) {
     });
   }
   function spectrum() {
-    form('Importer des points spectraux',`<label>Type de spectre<select name="kind"><option value="ir">IR · transmittance</option><option value="absorbance">IR · absorbance</option><option value="nmr">RMN · intensité</option><option value="ms">Spectrométrie de masse</option></select></label>
-      <label>Deux colonnes, avec « ; » ou tabulation<textarea name="points" rows="8"></textarea></label>
-      <label>Ou charger un CSV / TSV<input name="spectralFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label>
+    form('Importer des points spectraux',`<label>Type de spectre<select name="kind"><option value="auto">Auto (JCAMP-DX) / IR transmittance (CSV)</option><option value="ir">IR · transmittance</option><option value="absorbance">IR · absorbance</option><option value="nmr">RMN · intensité</option><option value="ms">Spectrométrie de masse</option></select></label>
+      <label>Deux colonnes (CSV/TSV) ou texte JCAMP-DX<textarea name="points" rows="8"></textarea></label>
+      <label>Ou charger un fichier CSV, TSV ou JCAMP-DX<input name="spectralFile" type="file" accept=".csv,.tsv,.txt,.dx,.jdx,.jcamp,text/csv,text/plain"></label>
       <label>Deuxième série à superposer (facultative)<textarea name="comparison" rows="4"></textarea></label>`,data=>{
       const file=data.get('spectralFile'),text=data.get('points').trim(),kind=data.get('kind'),extra=data.get('comparison').trim();
       const display=input=>{
-        const points=dataPairs(input),x=kind==='nmr'?'Déplacement (ppm)':kind==='ms'?'m/z':'Nombre d’onde (cm⁻¹)';
-        const peaks=tracePeaks(points,kind==='ir');const y=kind==='ir'?'Transmittance':'Intensité';
-        const series=[{label:'Spectre 1',points},{label:'Extrema du spectre 1',points:peaks.map(p=>[p.x,p.y]),dots:true,color:'#ad3853'}];
-        if(extra) series.push({label:'Spectre 2',points:dataPairs(extra)});
-        const drawn=documentSource();
-        const bands=(kind==='ir'||kind==='absorbance')&&drawn.atoms.length?infraredBands(drawn):[];
+        const parse=t=>/^\s*(?:\$\$[^\n]*\n\s*)*##/m.test(t)?readJcamp(t):{points:dataPairs(t)};
+        const raw=parse(input),{points}=raw,info=[raw.kind,raw.xUnit,raw.yUnit].join(' ').toUpperCase();
+        const type=kind==='auto'?
+          /NMR|PPM/.test(info)?'nmr':/MASS|M\/Z/.test(info)?'ms':/ABSORB/.test(info)?'absorbance':'ir':kind;
+        const x=raw.xUnit||(type==='nmr'?'Déplacement (ppm)':type==='ms'?'m/z':'Nombre d’onde (cm⁻¹)');
+        const peaks=tracePeaks(points,type==='ir'),y=raw.yUnit||(type==='ir'?'Transmittance':'Intensité');
+        const series=[{label:raw.title||'Spectre 1',points},{label:'Extrema du spectre 1',points:peaks.map(p=>[p.x,p.y]),dots:true,color:'#ad3853'}];
+        if(extra) {
+          const second=parse(extra);
+          if(raw.xUnit&&second.xUnit&&raw.xUnit.toUpperCase()!==second.xUnit.toUpperCase()) throw Error('Les deux abscisses doivent employer la même unité.');
+          series.push({label:second.title||'Spectre 2',points:second.points});
+        }
+        const drawn=documentSource(),unit=raw.xUnit?.toUpperCase().replace(/\s/g,'')??'';
+        const bands=(type==='ir'||type==='absorbance')&&drawn.atoms.length&&(!unit||/^(?:1\/CM|CM(?:\^-?|-)?-?1|WAVENUMBERS)$/.test(unit))?infraredBands(drawn):[];
         const assigned=p=>bands.filter(b=>p.x>=b.lo&&p.x<=b.hi).map(b=>b.label).join(' · ')||'—';
         show('Spectre expérimental','La colonne de droite donne les bandes indicatives compatibles avec la structure dessinée. Plusieurs attributions peuvent coïncider.',[
-          plot(series,{xLabel:x,yLabel:y,reverse:kind==='nmr'||kind==='ir'||kind==='absorbance'}),legend(series),
+          plot(series,{xLabel:x,yLabel:y,reverse:type==='nmr'||type==='ir'||type==='absorbance'}),legend(series),
           table([x,y,...(bands.length?['Attributions indicatives']:[])],peaks.slice(0,20).map(p=>[format(p.x),format(p.y),...(bands.length?[assigned(p)]:[])])),
           csvButton('Exporter les extrema',[x,y],peaks.map(p=>[p.x,p.y]))
         ]);
       };
       if(text) display(text);
       else if(file?.size) {
-        if(file.size>250000) throw Error('Fichier de 250 ko au maximum.');
+        if(file.size>2000000) throw Error('Fichier de 2 Mo au maximum.');
         file.text().then(display).catch(error=>show('Import spectral impossible',error.message,[]));
       } else throw Error('Colle les données ou sélectionne un fichier.');
+    });
+  }
+  function nmr2d() {
+    form('Carte de corrélations RMN 2D',`<label>Expérience<select name="kind"><option>COSY</option><option>HSQC</option><option>HMBC</option></select></label>
+      <label>Pics F2 ; F1 ; intensité ; attribution (les deux derniers champs sont facultatifs)
+      <textarea name="data" rows="8" required placeholder="F2;F1;intensité;attribution&#10;3,9;1,4;10;Hₐ / Hᵦ"></textarea></label>`,data=>{
+      const points=correlationPeaks(data.get('data')),kind=data.get('kind');
+      const max=Math.max(1,...points.map(p=>Math.abs(p.intensity)));
+      let xlo=Math.min(...points.map(p=>p.x)),xhi=Math.max(...points.map(p=>p.x)),
+        ylo=Math.min(...points.map(p=>p.y)),yhi=Math.max(...points.map(p=>p.y));
+      const dx=(xhi-xlo||1)*.07,dy=(yhi-ylo||1)*.07;
+      xlo-=dx;xhi+=dx;ylo-=dy;yhi+=dy;
+      const x=n=>570-(n-xlo)/(xhi-xlo)*500,y=n=>28+(n-ylo)/(yhi-ylo)*315;
+      const canvas=svg('svg',{viewBox:'0 0 640 405',width:'100%',role:'img','aria-label':'Carte '+kind});
+      canvas.append(svg('rect',{width:640,height:405,fill:'white'}));
+      for(let i=0;i<=5;i++) {
+        const xv=xlo+(xhi-xlo)*i/5,yv=ylo+(yhi-ylo)*i/5;
+        canvas.append(svg('line',{x1:x(xv),x2:x(xv),y1:28,y2:343,stroke:'#e1e9ee'}),
+          svg('line',{x1:70,x2:570,y1:y(yv),y2:y(yv),stroke:'#e1e9ee'}),
+          svg('text',{x:x(xv),y:361,'text-anchor':'middle','font-size':11,fill:'#233747'},format(xv,4)),
+          svg('text',{x:63,y:y(yv)+4,'text-anchor':'end','font-size':11,fill:'#233747'},format(yv,4)));
+      }
+      canvas.append(svg('text',{x:320,y:389,'text-anchor':'middle','font-size':13,fill:'#233747'},'F2 · ¹H (ppm)'),
+        svg('text',{x:17,y:186,transform:'rotate(-90 17 186)','text-anchor':'middle','font-size':13,fill:'#233747'},`F1 · ${kind==='COSY'?'¹H':'¹³C'} (ppm)`));
+      const detail=node('p','Clique sur un pic pour lire ou modifier son attribution.');
+      const markerList=[];
+      const attribution=node('input');attribution.type='text';attribution.maxLength=120;attribution.setAttribute('aria-label','Attribution du pic actif');
+      let active=null;
+      function choose(index) {
+        if(active!==null) markerList[active].setAttribute('stroke','none');
+        active=index;
+        const p=points[index];
+        attribution.value=p.label;
+        detail.textContent=`F2 = ${format(p.x)} ppm · F1 = ${format(p.y)} ppm · intensité ${format(p.intensity)}`;
+        markerList[index].setAttribute('stroke','#142233');
+      }
+      for(const [i,p] of points.entries()) {
+        const marker=svg('circle',{cx:x(p.x),cy:y(p.y),r:3+5*Math.sqrt(Math.abs(p.intensity)/max),fill:p.intensity<0?'#ab3a5b':'#176d82',
+          'fill-opacity':.75,tabindex:0,role:'button','aria-label':`Pic ${i+1}, ${p.x} et ${p.y} ppm`});
+        marker.onclick=()=>choose(i);
+        marker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(i);}});
+        canvas.append(marker);markerList.push(marker);
+      }
+      attribution.oninput=()=>{if(active!==null) points[active].label=attribution.value.slice(0,120);};
+      const box=node('div');box.className='chemistry-plot';box.append(canvas);
+      show(`Carte ${kind}`,'Carte des pics fournis, en ppm. Les attributions saisies sont exportables avec leurs coordonnées.',[
+        box,detail,attribution,button('Exporter les attributions',()=>download(
+          ['F2;F1;Intensité;Attribution',...points.map(p=>[p.x,p.y,p.intensity,p.label.replace(/[;\r\n]/g,' ')].join(';'))].join('\n'),'csv','text/csv;charset=utf-8'))
+      ]);
+      choose(0);
     });
   }
   function dept() {
@@ -299,5 +370,39 @@ export function workbenchViews(api) {
     }
     draw(false);
   }
-  return {kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals};
+  function sugars() {
+    form('Projections de Fischer et de Haworth',`<label>Aldohexose<select name="sugar">
+      <option value="drawn">Lire la chaîne ouverte dessinée</option>${Object.keys(aldohexoses).map(name=>`<option value="${name}" ${name==='glucose'?'selected':''}>${name}</option>`).join('')}
+      </select></label><label>Série du modèle<select name="series"><option>D</option><option>L</option></select></label>
+      <label>Anomère<select name="anomer"><option value="alpha">α</option><option value="beta">β</option></select></label>`,data=>{
+      const choice=data.get('sugar'),anomer=data.get('anomer');
+      const d=choice==='drawn'?source():null;
+      if(choice==='drawn'&&!d) throw Error('Sélectionne un aldohexose ouvert.');
+      const pattern=d?readFischer(d):sugarPattern(choice,data.get('series'));
+      const series=pattern[3]==='R'?'D':'L';
+      const fischer=fischerDrawing(pattern),haworth=haworthDrawing(pattern,anomer),ring=pyranoseGraph(pattern,anomer);
+      const boards=node('div');boards.className='oxidation-layout';
+      for(const [title,part] of [['Chaîne ouverte · Fischer',fischer],['Cycle pyranose · Haworth',haworth]]) {
+        const pane=node('div');pane.append(node('h3',title),preview(part),
+          button('Insérer le schéma',()=>{insert(part);close();}));
+        boards.append(pane);
+      }
+      show('Fischer et Haworth · série '+series,
+        'C1 se trouve en haut de Fischer. Dans la convention de Haworth affichée, les OH de C2 à C4 placés à droite en Fischer passent sous le plan. L’anomère α est opposé au groupe CH₂OH de référence.',
+        [boards,table(['Carbone','OH en Fischer'],pattern.map((side,i)=>['C'+(i+2),side==='R'?'Droite':'Gauche'])),
+          button('Insérer la chaîne moléculaire',()=>{insert(d??openSugar(pattern));close();}),
+          button('Insérer le graphe cyclique stéréochimique',()=>{insert(ring);close();})]);
+    });
+  }
+  function names() {
+    const d=source();
+    if(!d) return;
+    const r=systematicName(d);
+    const list=r.chain.map((a,i)=>[i+1,`${a.el}·${d.atoms.findIndex(b=>b.id===a.id)+1}`]);
+    const note=`Chaîne mère de ${r.chain.length} carbone${r.chain.length===1?'':'s'} · fonction ${r.principal}${r.locant?` · indice ${r.locant}`:''}.`;
+    show(r.name,note,[table(['Position dans le nom','Atome dans le dessin'],list),
+      ...(r.substituents.length?[table(['Substituant','Position(s)'],r.substituents.map(s=>[s.name,s.positions.join(', ')]))]:[]),
+      button('Télécharger le nom',()=>download(r.name+'\n','txt','text/plain;charset=utf-8'))]);
+  }
+  return {kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals,sugars,names,nmr2d};
 }

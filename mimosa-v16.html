@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v15</title>
+<title>mimosa v16</title>
 <style>
 :root {
   color-scheme: dark;
@@ -444,7 +444,7 @@ body[data-compact="true"] .tool { height:31px }
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v15</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v16</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -4103,11 +4103,262 @@ function torsionEnsemble(doc,id) {
 
 return {newmanGroups, geometry3d, chairModel, peptideStructure, polymerNames, polymerRepeat, torsionEnsemble};
 })();
+modules.carbohydrates = (() => {
+const {blank,bond,item,graph,components,valence} = modules.model;
+const {fromSmiles} = modules.formats;
+const {tetraProjection} = modules.stereo;
+
+const aldohexoses={
+  allose:'RRRR',altrose:'LRRR',glucose:'RLRR',mannose:'LLRR',
+  gulose:'RRLR',idose:'LRLR',galactose:'RLLR',talose:'LLLR'
+};
+
+function sugarPattern(name,series='D') {
+  if(!Object.hasOwn(aldohexoses,name)||!['D','L'].includes(series)) throw Error('Aldohexose ou série inconnus.');
+  return (series==='D'?aldohexoses[name]:aldohexoses[name].replace(/[RL]/g,c=>c==='R'?'L':'R')).split('');
+}
+
+function inspect(d) {
+  const g=graph(d);
+  const c=d.atoms.filter(a=>a.el==='C'),o=d.atoms.filter(a=>a.el==='O');
+  if(c.length!==6||o.length!==6||d.atoms.length!==c.length+o.length||
+    d.atoms.some(a=>a.charge||a.aromatic||a.radical)||components(d,g).length!==1) {
+    throw Error('Sélectionne un aldohexose neutre ouvert, avec six carbones et six oxygènes. Les hydrogènes doivent être implicites.');
+  }
+  const linkCount=(a,el)=>g.adj.get(a.id).filter(l=>g.atoms.get(l.other).el===el).length;
+  const start=c.find(a=>linkCount(a,'C')===1&&g.adj.get(a.id).some(l=>l.b.order===2&&g.atoms.get(l.other).el==='O'));
+  if(!start) throw Error('Le carbone aldéhydique de départ est introuvable.');
+  const chain=[start],oxygen=[];
+  for(let i=0;i<6;i++) {
+    const a=chain[i];
+    if(!a) throw Error('La chaîne carbonée doit être linéaire et complète.');
+    const links=g.adj.get(a.id),matches=links.filter(l=>g.atoms.get(l.other).el==='O');
+    if(matches.length!==1||matches[0].b.order!==(i===0?2:1)||linkCount(a,'C')!==(i===0||i===5?1:2)) {
+      throw Error('La formule dessinée ne correspond pas à un aldohexose linéaire.');
+    }
+    const ol=matches[0],ox=g.atoms.get(ol.other);
+    if(g.adj.get(ox.id).length!==1||valence(ox,g.adj.get(ox.id)).h!==(i===0?0:1)) {
+      throw Error('Chaque oxygène doit appartenir à l’aldéhyde ou à un hydroxyle libre.');
+    }
+    oxygen.push(ox);
+    const next=links.find(l=>l.b.order===1&&g.atoms.get(l.other).el==='C'&&!chain.some(x=>x.id===l.other));
+    if(next) chain.push(g.atoms.get(next.other));
+  }
+  if(chain.length!==6) throw Error('La chaîne doit contenir exactement six carbones.');
+  return {g,chain,oxygen};
+}
+
+const fisherRight=tetraProjection({id:'c',x:0,y:0},[
+  {atom:{x:0,y:-1},bond:{a:'c',stereo:'down'}},
+  {atom:{x:1,y:0},bond:{a:'c',stereo:'up'}},
+  {atom:{x:0,y:1},bond:{a:'c',stereo:'down'}},
+  {atom:{x:-1,y:0},bond:{a:'c',stereo:'up'}}
+]).descriptor;
+
+function readFischer(d) {
+  const {g,chain,oxygen}=inspect(d),pattern=[];
+  for(let i=1;i<=4;i++) {
+    const a=chain[i],links=g.adj.get(a.id);
+    if(valence(a,links).h!==1||!links.some(l=>l.b.a===a.id&&['up','down'].includes(l.b.stereo))||
+      links.some(l=>l.b.a===a.id&&l.b.stereo==='either')) {
+      throw Error(`La configuration du carbone C${i+1} doit être précisée par un coin.`);
+    }
+    const ordered=[chain[i-1],oxygen[i],chain[i+1]].map(atom=>({atom,bond:links.find(l=>l.other===atom.id).b}));
+    const orientation=tetraProjection(a,[...ordered,{atom:null}]);
+    if(!orientation) throw Error(`La géométrie autour de C${i+1} est ambiguë.`);
+    pattern.push(orientation.descriptor===fisherRight?'R':'L');
+  }
+  return pattern;
+}
+
+function openSugar(pattern) {
+  if(!Array.isArray(pattern)||pattern.length!==4||pattern.some(p=>!['L','R'].includes(p))) throw Error('Indique le côté de chaque hydroxyle de C2 à C5.');
+  // The token with hydroxyl to Fischer-right for this incoming / branch order is calibrated below.
+  const test=fromSmiles('O=C[C@H](O)[C@H](O)[C@H](O)[C@H](O)CO');
+  const same=readFischer(test);
+  const d=fromSmiles('O=C'+pattern.map((side,i)=>side===same[i]?'[C@H](O)':'[C@@H](O)').join('')+'CO');
+  d.title='Aldohexose · chaîne ouverte';
+  return d;
+}
+
+function pen(d) {
+  const line=(x,y,x2,y2,strokeSize=1.65)=>d.items.push(item('shape',x,y,{style:'line',x2,y2,strokeSize}));
+  const text=(x,y,label,size=16)=>d.items.push(item('text',x,y,{text:label,textSize:size,align:'middle'}));
+  const centered=(x,y,label,size=16)=>text(x-label.length*size*.30,y,label,size);
+  return {line,text,centered};
+}
+
+function fischerDrawing(pattern) {
+  const d=blank('Projection de Fischer'),{line,text,centered}=pen(d);
+  centered(0,0,'CHO');
+  line(0,16,0,248);
+  for(const [i,p] of pattern.entries()) {
+    const y=44+52*i;
+    line(-33,y,33,y);
+    text(-65,y,p==='L'?'OH':'H');text(39,y,p==='R'?'OH':'H');
+    text(90,y,`C${i+2}`,11);
+  }
+  centered(0,265,'CH₂OH');
+  return d;
+}
+
+const ring=[[65,-33],[105,6],[61,54],[-28,55],[-78,8],[-44,-38]];
+function haworthDrawing(pattern,anomer='alpha') {
+  const d=blank(`Haworth · ${anomer==='alpha'?'α':'β'}`),{line,text,centered}=pen(d);
+  const up=pattern[3]==='R';
+  const face=[anomer==='alpha'?!up:up,...pattern.slice(0,3).map(p=>p==='L'),up];
+  for(let i=0;i<6;i++) {
+    const [x,y]=ring[i],[nx,ny]=ring[(i+1)%6];
+    if(i===0) line(x+10,y+10,nx,ny);
+    else if(i===5) line(x,y,nx-12,ny);
+    else line(x,y,nx,ny,i===2||i===3?4:1.6);
+  }
+  centered(ring[0][0],ring[0][1],'O');
+  for(let i=0;i<5;i++) {
+    const [x,y]=ring[i+1],dir=face[i]?-1:1;
+    const label=i===4?'CH₂OH':'OH';
+    line(x,y+dir*4,x,y+dir*36);
+    centered(x,y+dir*49,label);
+    text(x+(i===0?7:-18),y-6,`C${i+1}`,10);
+  }
+  return d;
+}
+
+function pyranoseGraph(pattern,anomer='alpha') {
+  const d=openSugar(pattern),{g,chain,oxygen}=inspect(d);
+  const up=pattern[3]==='R';
+  const face=[anomer==='alpha'?!up:up,...pattern.slice(0,3).map(p=>p==='L'),up];
+  for(const b of d.bonds) b.stereo='';
+  const carbonyl=g.adj.get(chain[0].id).find(l=>l.other===oxygen[0].id).b;
+  carbonyl.order=1;delete carbonyl.ezUnspecified;
+  d.bonds.push(bond(chain[0],oxygen[4]));
+  [oxygen[4].x,oxygen[4].y]=ring[0];
+  for(let i=0;i<5;i++) {
+    const a=chain[i];
+    [a.x,a.y]=ring[i+1];
+    const branch=i===4?chain[5]:oxygen[i];
+    const b=g.adj.get(a.id).find(l=>l.other===branch.id).b;
+    b.a=a.id;b.b=branch.id;b.stereo=face[i]?'up':'down';
+    branch.x=a.x+(a.x>20?29:a.x<-20?-29:0);
+    branch.y=a.y+(a.y>15?34:a.y<-15?-34:-40);
+  }
+  oxygen[5].x=chain[5].x-34;oxygen[5].y=chain[5].y-15;
+  d.title=`Aldohexopyranose ${anomer==='alpha'?'α':'β'}`;
+  return d;
+}
+
+return {aldohexoses, sugarPattern, readFischer, openSugar, fischerDrawing, haworthDrawing, pyranoseGraph};
+})();
+modules.nomenclature = (() => {
+const {graph,components,valence} = modules.model;
+const {stereoDescriptors} = modules.stereo;
+
+const stems=['','méth','éth','prop','but','pent','hex','hept','oct','non','déc','undéc','dodéc'];
+const counts=['','', 'di','tri','tétra','penta','hexa','hepta','octa'];
+const halogen={F:'fluoro',Cl:'chloro',Br:'bromo',I:'iodo'};
+const limits='Le moteur nomme les chaînes carbonées acycliques, avec de petits substituants et une seule famille principale.';
+const fail=message=>{throw Error(message??limits);};
+const collator=new Intl.Collator('fr');
+const cmp=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++) if(a[i]!==b[i]) return (a[i]??Infinity)-(b[i]??Infinity);return 0;};
+
+function systematicName(doc) {
+  const d=graph(doc),carbons=doc.atoms.filter(x=>x.el==='C');
+  if(!carbons.length||carbons.length>24||components(doc,d).length!==1||
+    doc.bonds.length!==doc.atoms.length-1||doc.atoms.some(a=>a.charge||a.aromatic||a.isotope||a.radical||valence(a,d.adj.get(a.id)).over)) fail();
+  const links=new Map(carbons.map(a=>[a.id,d.adj.get(a.id).filter(l=>d.atoms.get(l.other).el==='C')]));
+  if(carbons.length>1&&carbons.some(a=>!links.get(a.id).length)) fail();
+  const hetero=[];
+  for(const a of doc.atoms.filter(a=>a.el!=='H'&&a.el!=='C')) {
+    const edges=d.adj.get(a.id),attached=edges.filter(l=>d.atoms.get(l.other).el==='C');
+    const others=edges.filter(l=>d.atoms.get(l.other).el!=='C');
+    if(attached.length!==1||others.some(l=>d.atoms.get(l.other).el!=='H'||l.b.order!==1)) fail();
+    const [at]=attached;
+    const h=valence(a,edges).h+others.length;
+    if(a.el==='O'&&at.b.order===1&&h===1) hetero.push({id:at.other,type:'ol'});
+    else if(a.el==='O'&&at.b.order===2&&!h) hetero.push({id:at.other,type:'carbonyl'});
+    else if(a.el==='N'&&at.b.order===1&&h===2) hetero.push({id:at.other,type:'amine'});
+    else if(Object.hasOwn(halogen,a.el)&&at.b.order===1&&!h) hetero.push({id:at.other,type:'sub',name:halogen[a.el]});
+    else fail();
+  }
+  const main=hetero.filter(l=>l.type!=='sub');
+  let functionId=null,kind='';
+  if(main.length===2&&main[0].id===main[1].id&&main.some(l=>l.type==='carbonyl')&&main.some(l=>l.type==='ol')) {
+    kind='oïque';functionId=main[0].id;
+  } else if(main.length===1) {
+    ({id:functionId,type:kind}=main[0]);
+    if(kind==='carbonyl') {
+      const a=d.atoms.get(functionId),edges=d.adj.get(a.id);
+      kind=valence(a,edges).h+edges.filter(l=>d.atoms.get(l.other).el==='H').length?'al':'one';
+    }
+  } else if(main.length>1) fail('Le moteur prend en charge une seule fonction principale, hors les deux O d’un carboxyle.');
+  const multiple=doc.bonds.filter(b=>links.has(b.a)&&links.has(b.b)&&b.order>1);
+  if(multiple.length>1||multiple.length&&kind) fail('Cette version traite séparément une seule liaison multiple ou une seule fonction principale.');
+  const sides=carbons.length===1?carbons:carbons.filter(a=>links.get(a.id).length===1),candidates=[];
+  for(const a of sides) {
+    const queue=[[a.id]];
+    for(let i=0;i<queue.length;i++) {
+      const path=queue[i],next=links.get(path.at(-1)).filter(l=>!path.includes(l.other));
+      if(next.length) {for(const l of next) queue.push([...path,l.other]);continue;}
+      if(functionId&&!path.includes(functionId)||multiple.some(b=>!path.includes(b.a)||!path.includes(b.b))) continue;
+      const subs=[],outside=new Set(path),hostIndex=new Map(path.map((id,j)=>[id,j+1]));
+      let supported=true;
+      for(const [j,id] of path.entries()) for(const l of links.get(id).filter(e=>!outside.has(e.other))) {
+        const branch=[],remain=[l.other],seen=new Set(path);
+        for(let k=0;k<remain.length;k++) {
+          const cur=remain[k];seen.add(cur);branch.push(cur);
+          for(const j of links.get(cur)) if(!seen.has(j.other)) remain.push(j.other);
+        }
+        if(l.b.order!==1||branch.length>2||branch.some(x=>links.get(x).some(e=>e.b.order!==1))||
+          hetero.some(x=>branch.includes(x.id))) {supported=false;break;}
+        subs.push({loc:j+1,name:branch.length===1?'méthyl':'éthyl'});
+      }
+      for(const h of hetero.filter(x=>x.type==='sub')) {
+        if(!hostIndex.has(h.id)) {supported=false;break;}
+        subs.push({loc:hostIndex.get(h.id),name:h.name});
+      }
+      const mainLoc=functionId?hostIndex.get(functionId):multiple.length?Math.min(hostIndex.get(multiple[0].a),hostIndex.get(multiple[0].b)):0;
+      candidates.push({path,subs,mainLoc,supported});
+    }
+  }
+  const locants=p=>p.subs.map(s=>s.loc).sort((a,b)=>a-b);
+  const alphabet=p=>[...p.subs].sort((a,b)=>collator.compare(a.name,b.name)||a.loc-b.loc).map(s=>s.loc);
+  candidates.sort((a,b)=>b.path.length-a.path.length||a.mainLoc-b.mainLoc||b.subs.length-a.subs.length||
+    cmp(locants(a),locants(b))||cmp(alphabet(a),alphabet(b)));
+  const p=candidates[0];
+  if(!p?.supported||!stems[p.path.length]||['oïque','al'].includes(kind)&&p.mainLoc!==1) fail();
+  const blocks=[];
+  for(const sub of p.subs) {
+    const entry=blocks.find(b=>b.name===sub.name);
+    if(entry) entry.positions.push(sub.loc);
+    else blocks.push({name:sub.name,positions:[sub.loc]});
+  }
+  if(blocks.some(b=>b.positions.length>=counts.length)) fail();
+  const prefix=blocks.sort((a,b)=>collator.compare(a.name,b.name)).map(b=>
+    b.positions.sort((a,b)=>a-b).join(',')+'-'+counts[b.positions.length]+b.name).join('-');
+  const stem=stems[p.path.length];
+  const relevantLoc=kind==='ol'||kind==='one'||kind==='amine'?
+    (p.path.length>(kind==='one'?3:2)?'-'+p.mainLoc+'-':''):'';
+  const base=multiple.length?(p.path.length===2?stem+(multiple[0].order===2?'ène':'yne'):stem+'-'+p.mainLoc+'-'+(multiple[0].order===2?'ène':'yne')):
+    stem+(!kind?'ane':kind==='oïque'?'anoïque':kind==='al'?'anal':relevantLoc?'an'+relevantLoc+kind:'an'+kind);
+  const config=stereoDescriptors(doc,d);
+  const stereotext=p.path.flatMap((id,i)=>config.atoms.has(id)?[`${i+1}${config.atoms.get(id)}`]:[]);
+  if(multiple.length&&config.bonds.has(multiple[0].id)) stereotext.push(`${p.mainLoc}${config.bonds.get(multiple[0].id)}`);
+  let name=(stereotext.length?`(${stereotext.join(',')})-`:'')+prefix+base;
+  if(kind==='oïque') name='acide '+name;
+  return {name,chain:p.path.map(id=>d.atoms.get(id)),principal:kind|| (multiple.length?'liaison multiple':'alcane'),
+    locant:p.mainLoc,substituents:blocks,stereochemistry:stereotext};
+}
+
+return {systematicName};
+})();
 modules.spectral = (() => {
 const {graph,valence} = modules.model;
 
 function tracePeaks(points,minima=false) {
-  const sign=minima?-1:1,ys=points.map(([,v])=>v),threshold=.02*(Math.max(...ys)-Math.min(...ys));
+  const sign=minima?-1:1;
+  let min=Infinity,max=-Infinity;
+  for(const [,v] of points) {min=Math.min(v,min);max=Math.max(v,max);}
+  const threshold=.02*(max-min);
   const candidates=[];
   for(let i=1;i<points.length-1;i++) {
     const [x,y]=points[i],left=points[i-1][1],right=points[i+1][1];
@@ -4131,7 +4382,146 @@ function physicalNmr(doc) {
   });
 }
 
-return {tracePeaks, physicalNmr};
+function correlationPeaks(text) {
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
+  if(!lines.length||lines.length>2001) throw Error('Colle de 1 à 2 000 corrélations.');
+  const points=[];
+  for(const [index,line] of lines.entries()) {
+    const cells=line.split(line.includes(';')?';':line.includes('\t')?'\t':',').map(s=>s.trim());
+    if(index===0&&/^(x|f2|ppm2|δ2)$/i.test(cells[0])&&/^(y|f1|ppm1|δ1)$/i.test(cells[1])) continue;
+    if(cells.length<2||cells.length>4||!cells[0]||!cells[1]) throw Error(`Ligne ${index+1} : deux déplacements, une intensité et un libellé facultatifs.`);
+    const [x,y,intensity]=[cells[0],cells[1],cells[2]||'1'].map(s=>Number(s.replace(',','.')));
+    if(![x,y,intensity].every(Number.isFinite)) throw Error(`Ligne ${index+1} : coordonnées ou intensité invalides.`);
+    points.push({x,y,intensity,label:(cells[3]??'').slice(0,120)});
+  }
+  if(!points.length) throw Error('Aucun pic trouvé.');
+  return points;
+}
+
+return {tracePeaks, physicalNmr, correlationPeaks};
+})();
+modules.jcamp = (() => {
+// The one-block JCAMP-DX profiles implemented here follow the IR 4.24 line syntax.
+const affn=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]\d+)?/;
+const maxPoints=100000;
+const compressedGroups=[
+  ['@ABCDEFGHI','a','i','absolute'],
+  ['%JKLMNOPQR','j','r','difference'],
+  [' STUVWXYZs',null,null,'duplicate']
+];
+
+function tokens(text) {
+  const values=[];
+  let i=0;
+  while(i<text.length) {
+    if(/[\s,;]/.test(text[i])) {i++;continue;}
+    const code=text[i],tail=text.slice(i+1).match(/^\d*/)[0];
+    if(code==='?') {values.push({kind:'missing'});i++;continue;}
+    let found=false;
+    for(const [positive,first,last,kind] of compressedGroups) {
+      const index=positive.indexOf(code);
+      const negative=first&&code>=first&&code<=last?code.charCodeAt(0)-first.charCodeAt(0)+1:0;
+      if(index<0&&!negative) continue;
+      values.push({kind,value:Number(String(negative||index)+tail)*(negative?-1:1)});
+      i+=tail.length+1;found=true;break;
+    }
+    if(found) continue;
+    const match=text.slice(i).match(affn);
+    if(!match) throw Error(`Donnée JCAMP-DX non reconnue près de « ${text.slice(i,i+12)} ».`);
+    values.push({kind:'absolute',value:Number(match[0])});i+=match[0].length;
+  }
+  return values;
+}
+
+const numeric=(headers,key,fallback)=>{
+  if(!headers.has(key)) return fallback;
+  const n=Number(headers.get(key));
+  if(!Number.isFinite(n)) throw Error(`En-tête ${key} invalide.`);
+  return n;
+};
+const close=(a,b,tolerance)=>Math.abs(a-b)<=tolerance;
+
+function readJcamp(text) {
+  const headers=new Map(),lines=[];
+  let mode=null,ended=false,indata=false;
+  for(const raw of text.replace(/^\uFEFF/,'').split(/\r?\n/)) {
+    const line=raw.split('$$')[0].trim();
+    if(!line) continue;
+    if(!line.startsWith('##')) {if(indata) lines.push(line);continue;}
+    const marker=line.indexOf('=');
+    const label=(marker<0?line.slice(2):line.slice(2,marker)).toUpperCase().replace(/[\s_-]/g,'');
+    const value=marker<0?'':line.slice(marker+1).trim();
+    if(label==='END') {ended=true;indata=false;continue;}
+    if(ended) throw Error('Les fichiers JCAMP-DX à plusieurs blocs ne sont pas pris en charge.');
+    if(label==='NTUPLES'||label==='DATATABLE'||label==='BLOCKS'||label==='DATATYPE'&&/^LINK\b/i.test(value)) {
+      throw Error('Ce profil JCAMP-DX exige un seul spectre XY. Les blocs LINK et NTUPLES nécessitent un lecteur spécialisé.');
+    }
+    indata=false;
+    if(['XYDATA','XYPOINTS','PEAKTABLE'].includes(label)) {
+      if(mode) throw Error('Le fichier contient plusieurs tables spectrales.');
+      if(label==='XYDATA'&&!/X\+\+\s*\(Y/i.test(value)) throw Error('Les données XYDATA doivent utiliser la forme X++(Y..Y).');
+      mode=label==='XYDATA'?'incremental':'pairs';indata=true;
+    } else headers.set(label,value);
+  }
+  if(!mode||!lines.length||!ended) throw Error('Spectre JCAMP-DX incomplet. Vérifie la table XY et la fin ##END=.');
+  const xf=numeric(headers,'XFACTOR',1),yf=numeric(headers,'YFACTOR',1),expected=numeric(headers,'NPOINTS',null);
+  if(!xf||!yf||expected!==null&&(!Number.isInteger(expected)||expected<2||expected>maxPoints)) throw Error('Facteurs ou nombre de points JCAMP-DX hors limites.');
+  const points=[];
+  let samples=0;
+  function add(x,y) {
+    if(++samples>maxPoints||!Number.isFinite(x)||y!==null&&!Number.isFinite(y)) throw Error('Point JCAMP-DX hors limites.');
+    if(y!==null) points.push([x,y*yf]);
+  }
+  if(mode==='pairs') {
+    for(const line of lines) {
+      const values=tokens(line.replace(/[()]/g,' '));
+      if(values.length%2) throw Error('Une paire XY est incomplète.');
+      for(let i=0;i<values.length;i+=2) {
+        const [x,y]=values.slice(i,i+2);
+        if(x.kind!=='absolute'||!['absolute','missing'].includes(y.kind)) throw Error('La table XY doit contenir des paires numériques absolues.');
+        add(x.value*xf,y.kind==='missing'?null:y.value);
+      }
+    }
+  } else {
+    const first=numeric(headers,'FIRSTX',null),last=numeric(headers,'LASTX',null);
+    const spacing=numeric(headers,'DELTAX',first!==null&&last!==null&&expected?(last-first)/(expected-1):null);
+    if(!spacing) throw Error('Le pas DELTAX est manquant ou nul.');
+    const tolerance=Math.max(Math.min(Math.abs(xf)*.501,Math.abs(spacing)*.49),Math.abs(spacing)*1e-5,1e-8);
+    let nextX=null,lastY=null,priorDiff=false;
+    for(const line of lines) {
+      const xToken=line.match(affn);
+      if(!xToken) throw Error('Abscisse de début de ligne manquante.');
+      const x=Number(xToken[0])*xf,values=tokens(line.slice(xToken[0].length));
+      if(!values.length) throw Error('Ligne JCAMP-DX sans ordonnée.');
+      const checkpoint=priorDiff&&nextX!==null&&close(x,nextX-spacing,tolerance);
+      const origin=checkpoint?nextX-spacing:nextX??x;
+      if(nextX!==null&&!close(x,origin,tolerance)) throw Error('Le contrôle des abscisses JCAMP-DX a échoué.');
+      if(priorDiff&&!checkpoint) throw Error('Point de contrôle DIF manquant entre deux lignes.');
+      let at=origin,index=0,previous=null;
+      for(const token of values) {
+        if(token.kind==='duplicate'&&(!previous||token.value<1||token.value>maxPoints)) throw Error('Répétition DUP invalide.');
+        const actual=token.kind==='duplicate'?previous:token;
+        const repeats=token.kind==='duplicate'?token.value-1:1;
+        for(let i=0;i<repeats;i++) {
+          const y=actual.kind==='missing'?null:actual.kind==='difference'?
+            (lastY===null?NaN:lastY+actual.value):actual.value;
+          if(checkpoint&&index===0) {
+            if(actual.kind!=='absolute'||lastY===null||!close(y,lastY,1e-8)) throw Error('Le contrôle des ordonnées DIF a échoué.');
+          } else add(at,y);
+          lastY=y;at+=spacing;index++;
+        }
+        previous=actual;
+      }
+      nextX=at;priorDiff=previous?.kind==='difference';
+    }
+  }
+  if(expected!==null&&expected!==samples) throw Error(`Le fichier annonce ${expected} points et en contient ${samples}.`);
+  if(points.length<2) throw Error('Au moins deux points valides sont nécessaires.');
+  points.sort((a,b)=>a[0]-b[0]);
+  return {points,title:headers.get('TITLE')??'',kind:headers.get('DATATYPE')??'',xUnit:headers.get('XUNITS')??'',yUnit:headers.get('YUNITS')??'',samples};
+}
+
+return {readJcamp};
 })();
 modules.prediction = (() => {
 const {matchGraph} = modules.catalog;
@@ -5623,11 +6013,14 @@ function populateStereoReport(container,doc,reports,options,saveProjection) {
 return {stereoProjection, populateStereoReport};
 })();
 modules.workbenchview = (() => {
+const {readJcamp} = modules.jcamp;
+const {systematicName} = modules.nomenclature;
+const {aldohexoses,sugarPattern,readFischer,openSugar,fischerDrawing,haworthDrawing,pyranoseGraph} = modules.carbohydrates;
 const {infraredBands} = modules.infrared;
 const {svg,spatialSvg} = modules.render;
 const {dataPairs,kineticsFit,protonFractions,titrationCurve,nernstPotential,isotopeEnvelope} = modules.workbench;
 const {newmanGroups,geometry3d,chairModel,torsionEnsemble,peptideStructure,polymerNames,polymerRepeat} = modules.conformations;
-const {physicalNmr,tracePeaks} = modules.spectral;
+const {physicalNmr,tracePeaks,correlationPeaks} = modules.spectral;
 
 const format=(n,d=5)=>n.toLocaleString('fr-FR',{maximumSignificantDigits:d});
 const colors=['#126c79','#ad3853','#3d62ab','#8b5a16','#664997','#287946'];
@@ -5653,8 +6046,8 @@ function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero=false}
   const chart=svg('svg',{viewBox:'0 0 640 275',width:'100%',role:'img','aria-label':`${yLabel} en fonction de ${xLabel}`});
   const all=series.flatMap(s=>s.points);
   if(!all.length) return chart;
-  const x0=Math.min(...all.map(([x])=>x)),x1=Math.max(...all.map(([x])=>x));
-  const y0=Math.min(...all.map(([,y])=>y),...(zero||sticks?[0]:[])),y1=Math.max(...all.map(([,y])=>y));
+  let x0=Infinity,x1=-Infinity,y0=zero||sticks?0:Infinity,y1=-Infinity;
+  for(const [x,y] of all) {x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
   const left=65,right=616,top=14,bottom=222;
   const x=v=>reverse?right-(v-x0)/(x1-x0||1)*(right-left):left+(v-x0)/(x1-x0||1)*(right-left);
   const y=v=>bottom-(v-y0)/(y1-y0||1)*(bottom-top);
@@ -5672,7 +6065,17 @@ function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero=false}
     const color=s.color??colors[index%colors.length];
     if(sticks) for(const [X,Y] of s.points) chart.append(svg('line',{x1:x(X),x2:x(X),y1:y(0),y2:y(Y),stroke:color,'stroke-width':2}));
     else if(s.dots) for(const [X,Y] of s.points) chart.append(svg('circle',{cx:x(X),cy:y(Y),r:3,fill:color}));
-    else chart.append(svg('polyline',{points:s.points.map(([X,Y])=>`${x(X)},${y(Y)}`).join(' '),fill:'none',stroke:color,'stroke-width':2}));
+    else {
+      const density=Math.ceil(s.points.length/1800),thin=[];
+      for(let i=0;i<s.points.length;i+=density) {
+        const batch=s.points.slice(i,i+density);
+        let lo=0,hi=0;
+        for(let j=1;j<batch.length;j++) {if(batch[j][1]<batch[lo][1]) lo=j;if(batch[j][1]>batch[hi][1]) hi=j;}
+        if(lo===hi) thin.push(batch[lo]);
+        else thin.push(batch[Math.min(lo,hi)],batch[Math.max(lo,hi)]);
+      }
+      chart.append(svg('polyline',{points:thin.map(([X,Y])=>`${x(X)},${y(Y)}`).join(' '),fill:'none',stroke:color,'stroke-width':2}));
+    }
   }
   const wrap=node('div');wrap.className='chemistry-plot';wrap.append(chart);return wrap;
 }
@@ -5771,30 +6174,88 @@ function workbenchViews(api) {
     });
   }
   function spectrum() {
-    form('Importer des points spectraux',`<label>Type de spectre<select name="kind"><option value="ir">IR · transmittance</option><option value="absorbance">IR · absorbance</option><option value="nmr">RMN · intensité</option><option value="ms">Spectrométrie de masse</option></select></label>
-      <label>Deux colonnes, avec « ; » ou tabulation<textarea name="points" rows="8"></textarea></label>
-      <label>Ou charger un CSV / TSV<input name="spectralFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label>
+    form('Importer des points spectraux',`<label>Type de spectre<select name="kind"><option value="auto">Auto (JCAMP-DX) / IR transmittance (CSV)</option><option value="ir">IR · transmittance</option><option value="absorbance">IR · absorbance</option><option value="nmr">RMN · intensité</option><option value="ms">Spectrométrie de masse</option></select></label>
+      <label>Deux colonnes (CSV/TSV) ou texte JCAMP-DX<textarea name="points" rows="8"></textarea></label>
+      <label>Ou charger un fichier CSV, TSV ou JCAMP-DX<input name="spectralFile" type="file" accept=".csv,.tsv,.txt,.dx,.jdx,.jcamp,text/csv,text/plain"></label>
       <label>Deuxième série à superposer (facultative)<textarea name="comparison" rows="4"></textarea></label>`,data=>{
       const file=data.get('spectralFile'),text=data.get('points').trim(),kind=data.get('kind'),extra=data.get('comparison').trim();
       const display=input=>{
-        const points=dataPairs(input),x=kind==='nmr'?'Déplacement (ppm)':kind==='ms'?'m/z':'Nombre d’onde (cm⁻¹)';
-        const peaks=tracePeaks(points,kind==='ir');const y=kind==='ir'?'Transmittance':'Intensité';
-        const series=[{label:'Spectre 1',points},{label:'Extrema du spectre 1',points:peaks.map(p=>[p.x,p.y]),dots:true,color:'#ad3853'}];
-        if(extra) series.push({label:'Spectre 2',points:dataPairs(extra)});
-        const drawn=documentSource();
-        const bands=(kind==='ir'||kind==='absorbance')&&drawn.atoms.length?infraredBands(drawn):[];
+        const parse=t=>/^\s*(?:\$\$[^\n]*\n\s*)*##/m.test(t)?readJcamp(t):{points:dataPairs(t)};
+        const raw=parse(input),{points}=raw,info=[raw.kind,raw.xUnit,raw.yUnit].join(' ').toUpperCase();
+        const type=kind==='auto'?
+          /NMR|PPM/.test(info)?'nmr':/MASS|M\/Z/.test(info)?'ms':/ABSORB/.test(info)?'absorbance':'ir':kind;
+        const x=raw.xUnit||(type==='nmr'?'Déplacement (ppm)':type==='ms'?'m/z':'Nombre d’onde (cm⁻¹)');
+        const peaks=tracePeaks(points,type==='ir'),y=raw.yUnit||(type==='ir'?'Transmittance':'Intensité');
+        const series=[{label:raw.title||'Spectre 1',points},{label:'Extrema du spectre 1',points:peaks.map(p=>[p.x,p.y]),dots:true,color:'#ad3853'}];
+        if(extra) {
+          const second=parse(extra);
+          if(raw.xUnit&&second.xUnit&&raw.xUnit.toUpperCase()!==second.xUnit.toUpperCase()) throw Error('Les deux abscisses doivent employer la même unité.');
+          series.push({label:second.title||'Spectre 2',points:second.points});
+        }
+        const drawn=documentSource(),unit=raw.xUnit?.toUpperCase().replace(/\s/g,'')??'';
+        const bands=(type==='ir'||type==='absorbance')&&drawn.atoms.length&&(!unit||/^(?:1\/CM|CM(?:\^-?|-)?-?1|WAVENUMBERS)$/.test(unit))?infraredBands(drawn):[];
         const assigned=p=>bands.filter(b=>p.x>=b.lo&&p.x<=b.hi).map(b=>b.label).join(' · ')||'—';
         show('Spectre expérimental','La colonne de droite donne les bandes indicatives compatibles avec la structure dessinée. Plusieurs attributions peuvent coïncider.',[
-          plot(series,{xLabel:x,yLabel:y,reverse:kind==='nmr'||kind==='ir'||kind==='absorbance'}),legend(series),
+          plot(series,{xLabel:x,yLabel:y,reverse:type==='nmr'||type==='ir'||type==='absorbance'}),legend(series),
           table([x,y,...(bands.length?['Attributions indicatives']:[])],peaks.slice(0,20).map(p=>[format(p.x),format(p.y),...(bands.length?[assigned(p)]:[])])),
           csvButton('Exporter les extrema',[x,y],peaks.map(p=>[p.x,p.y]))
         ]);
       };
       if(text) display(text);
       else if(file?.size) {
-        if(file.size>250000) throw Error('Fichier de 250 ko au maximum.');
+        if(file.size>2000000) throw Error('Fichier de 2 Mo au maximum.');
         file.text().then(display).catch(error=>show('Import spectral impossible',error.message,[]));
       } else throw Error('Colle les données ou sélectionne un fichier.');
+    });
+  }
+  function nmr2d() {
+    form('Carte de corrélations RMN 2D',`<label>Expérience<select name="kind"><option>COSY</option><option>HSQC</option><option>HMBC</option></select></label>
+      <label>Pics F2 ; F1 ; intensité ; attribution (les deux derniers champs sont facultatifs)
+      <textarea name="data" rows="8" required placeholder="F2;F1;intensité;attribution&#10;3,9;1,4;10;Hₐ / Hᵦ"></textarea></label>`,data=>{
+      const points=correlationPeaks(data.get('data')),kind=data.get('kind');
+      const max=Math.max(1,...points.map(p=>Math.abs(p.intensity)));
+      let xlo=Math.min(...points.map(p=>p.x)),xhi=Math.max(...points.map(p=>p.x)),
+        ylo=Math.min(...points.map(p=>p.y)),yhi=Math.max(...points.map(p=>p.y));
+      const dx=(xhi-xlo||1)*.07,dy=(yhi-ylo||1)*.07;
+      xlo-=dx;xhi+=dx;ylo-=dy;yhi+=dy;
+      const x=n=>570-(n-xlo)/(xhi-xlo)*500,y=n=>28+(n-ylo)/(yhi-ylo)*315;
+      const canvas=svg('svg',{viewBox:'0 0 640 405',width:'100%',role:'img','aria-label':'Carte '+kind});
+      canvas.append(svg('rect',{width:640,height:405,fill:'white'}));
+      for(let i=0;i<=5;i++) {
+        const xv=xlo+(xhi-xlo)*i/5,yv=ylo+(yhi-ylo)*i/5;
+        canvas.append(svg('line',{x1:x(xv),x2:x(xv),y1:28,y2:343,stroke:'#e1e9ee'}),
+          svg('line',{x1:70,x2:570,y1:y(yv),y2:y(yv),stroke:'#e1e9ee'}),
+          svg('text',{x:x(xv),y:361,'text-anchor':'middle','font-size':11,fill:'#233747'},format(xv,4)),
+          svg('text',{x:63,y:y(yv)+4,'text-anchor':'end','font-size':11,fill:'#233747'},format(yv,4)));
+      }
+      canvas.append(svg('text',{x:320,y:389,'text-anchor':'middle','font-size':13,fill:'#233747'},'F2 · ¹H (ppm)'),
+        svg('text',{x:17,y:186,transform:'rotate(-90 17 186)','text-anchor':'middle','font-size':13,fill:'#233747'},`F1 · ${kind==='COSY'?'¹H':'¹³C'} (ppm)`));
+      const detail=node('p','Clique sur un pic pour lire ou modifier son attribution.');
+      const markerList=[];
+      const attribution=node('input');attribution.type='text';attribution.maxLength=120;attribution.setAttribute('aria-label','Attribution du pic actif');
+      let active=null;
+      function choose(index) {
+        if(active!==null) markerList[active].setAttribute('stroke','none');
+        active=index;
+        const p=points[index];
+        attribution.value=p.label;
+        detail.textContent=`F2 = ${format(p.x)} ppm · F1 = ${format(p.y)} ppm · intensité ${format(p.intensity)}`;
+        markerList[index].setAttribute('stroke','#142233');
+      }
+      for(const [i,p] of points.entries()) {
+        const marker=svg('circle',{cx:x(p.x),cy:y(p.y),r:3+5*Math.sqrt(Math.abs(p.intensity)/max),fill:p.intensity<0?'#ab3a5b':'#176d82',
+          'fill-opacity':.75,tabindex:0,role:'button','aria-label':`Pic ${i+1}, ${p.x} et ${p.y} ppm`});
+        marker.onclick=()=>choose(i);
+        marker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(i);}});
+        canvas.append(marker);markerList.push(marker);
+      }
+      attribution.oninput=()=>{if(active!==null) points[active].label=attribution.value.slice(0,120);};
+      const box=node('div');box.className='chemistry-plot';box.append(canvas);
+      show(`Carte ${kind}`,'Carte des pics fournis, en ppm. Les attributions saisies sont exportables avec leurs coordonnées.',[
+        box,detail,attribution,button('Exporter les attributions',()=>download(
+          ['F2;F1;Intensité;Attribution',...points.map(p=>[p.x,p.y,p.intensity,p.label.replace(/[;\r\n]/g,' ')].join(';'))].join('\n'),'csv','text/csv;charset=utf-8'))
+      ]);
+      choose(0);
     });
   }
   function dept() {
@@ -5924,7 +6385,41 @@ function workbenchViews(api) {
     }
     draw(false);
   }
-  return {kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals};
+  function sugars() {
+    form('Projections de Fischer et de Haworth',`<label>Aldohexose<select name="sugar">
+      <option value="drawn">Lire la chaîne ouverte dessinée</option>${Object.keys(aldohexoses).map(name=>`<option value="${name}" ${name==='glucose'?'selected':''}>${name}</option>`).join('')}
+      </select></label><label>Série du modèle<select name="series"><option>D</option><option>L</option></select></label>
+      <label>Anomère<select name="anomer"><option value="alpha">α</option><option value="beta">β</option></select></label>`,data=>{
+      const choice=data.get('sugar'),anomer=data.get('anomer');
+      const d=choice==='drawn'?source():null;
+      if(choice==='drawn'&&!d) throw Error('Sélectionne un aldohexose ouvert.');
+      const pattern=d?readFischer(d):sugarPattern(choice,data.get('series'));
+      const series=pattern[3]==='R'?'D':'L';
+      const fischer=fischerDrawing(pattern),haworth=haworthDrawing(pattern,anomer),ring=pyranoseGraph(pattern,anomer);
+      const boards=node('div');boards.className='oxidation-layout';
+      for(const [title,part] of [['Chaîne ouverte · Fischer',fischer],['Cycle pyranose · Haworth',haworth]]) {
+        const pane=node('div');pane.append(node('h3',title),preview(part),
+          button('Insérer le schéma',()=>{insert(part);close();}));
+        boards.append(pane);
+      }
+      show('Fischer et Haworth · série '+series,
+        'C1 se trouve en haut de Fischer. Dans la convention de Haworth affichée, les OH de C2 à C4 placés à droite en Fischer passent sous le plan. L’anomère α est opposé au groupe CH₂OH de référence.',
+        [boards,table(['Carbone','OH en Fischer'],pattern.map((side,i)=>['C'+(i+2),side==='R'?'Droite':'Gauche'])),
+          button('Insérer la chaîne moléculaire',()=>{insert(d??openSugar(pattern));close();}),
+          button('Insérer le graphe cyclique stéréochimique',()=>{insert(ring);close();})]);
+    });
+  }
+  function names() {
+    const d=source();
+    if(!d) return;
+    const r=systematicName(d);
+    const list=r.chain.map((a,i)=>[i+1,`${a.el}·${d.atoms.findIndex(b=>b.id===a.id)+1}`]);
+    const note=`Chaîne mère de ${r.chain.length} carbone${r.chain.length===1?'':'s'} · fonction ${r.principal}${r.locant?` · indice ${r.locant}`:''}.`;
+    show(r.name,note,[table(['Position dans le nom','Atome dans le dessin'],list),
+      ...(r.substituents.length?[table(['Substituant','Position(s)'],r.substituents.map(s=>[s.name,s.positions.join(', ')]))]:[]),
+      button('Télécharger le nom',()=>download(r.name+'\n','txt','text/plain;charset=utf-8'))]);
+  }
+  return {kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals,sugars,names,nmr2d};
 }
 
 return {workbenchViews};
@@ -8179,10 +8674,11 @@ function atelierDialog() {
   const links=[
     ['Structure et 3D',[
       ['Replier un groupe',foldSelectionDialog],['Comparer deux structures',compareDialog],['Vérifier le dessin',checkDrawingDialog],
-      ['Projection de Newman',workbench.newman],['Chaises',workbench.chair],['Conformères 3D',workbench.conformers]
+      ['Projection de Newman',workbench.newman],['Chaises',workbench.chair],['Conformères 3D',workbench.conformers],
+      ['Fischer et Haworth',workbench.sugars],['Nomenclature assistée',workbench.names]
     ]],
     ['Spectres et solution',[
-      ['Spectre expérimental',workbench.spectrum],['Enveloppe isotopique',workbench.isotopes],['RMN ¹³C et DEPT',workbench.dept],
+      ['Spectre expérimental',workbench.spectrum],['Enveloppe isotopique',workbench.isotopes],['RMN ¹³C et DEPT',workbench.dept],['Cartes RMN 2D',workbench.nmr2d],
       ['Cinétique',workbench.kinetics],['Titrage',workbench.titration],['Distribution acide–base',workbench.distribution]
     ]],
     ['Réactions et documents',[
@@ -8255,10 +8751,11 @@ function commandPalette() {
     ['Comparer deux structures','Structure',compareDialog],['Importer une collection SDF','Bibliothèque',importSdfCatalog],
     ['Comparer réactifs et produits','Réaction',reactionChangesDialog],['Conformères par rotation 3D','Structure',workbench.conformers],
     ['Projection de Newman','Structure',workbench.newman],['Chaises de cyclohexane','Structure',workbench.chair],
+    ['Fischer et Haworth','Structure',workbench.sugars],['Nomenclature assistée','Analyse',workbench.names],
     ['Mesure 3D','Structure',workbench.measure3d],['Orbitales de Diels–Alder','Structure',workbench.frontierOrbitals],['Ajustement cinétique','Analyse',workbench.kinetics],
     ['Distribution acide–base','Analyse',workbench.distribution],['Courbe de titrage','Analyse',workbench.titration],
     ['Potentiel de Nernst','Analyse',workbench.nernst],['Enveloppe isotopique','Analyse',workbench.isotopes],
-    ['Importer un spectre expérimental','Analyse',workbench.spectrum],['RMN ¹³C et DEPT','Analyse',workbench.dept],
+    ['Importer un spectre expérimental','Analyse',workbench.spectrum],['Carte RMN 2D','Analyse',workbench.nmr2d],['RMN ¹³C et DEPT','Analyse',workbench.dept],
     ['Éditeur de peptide','Structure',workbench.peptide],['Motif polymère','Structure',workbench.polymer],
     ['Replier en abréviation','Structure',foldSelectionDialog],['Déplier les abréviations','Structure',unfoldSelection],
     ['Équation pour LibreOffice Math ou LaTeX','Fichier',equationExportDialog],['Exporter une fiche d’analyse HTML','Fichier',reportExport],
@@ -9102,7 +9599,7 @@ function studioMenuGroups() {
     ['Fichier',[
       ['Nouveau…',newDialog],['Ouvrir / Importer…',openDialog,'Ctrl+O'],
       ['Enregistrer',saveFile,'Ctrl+S'],['Exporter…',()=>exportDialog()],['Exporter vers LibreOffice…',()=>exportDialog('odt')],['Équation pour Math / LaTeX…',equationExportDialog],['Exporter une fiche d’analyse HTML',reportExport],null,
-      ['Format de page…',pageDialog],['Imprimer le projet…',()=>printPages(project.pages)]
+      ['Versions du projet…',snapshotsDialog],['Format de page…',pageDialog],['Imprimer le projet…',()=>printPages(project.pages)]
     ]],
     ['Édition',[
       ['Annuler',()=>undo(),'Ctrl+Z'],['Rétablir',()=>undo(true),'Ctrl+Maj+Z'],null,
@@ -9136,17 +9633,17 @@ function studioMenuGroups() {
         ['Prédire une réaction et son mécanisme…',predictionDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Conformations',[
-        ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],
+        ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
         ['Distance, angle et dièdre 3D…',workbench.measure3d],['Comparer deux structures…',compareDialog],
         ['Orbitales frontières de Diels–Alder…',workbench.frontierOrbitals]
       ]],
       ['Analyses expérimentales',[
-        ['Importer un spectre CSV…',workbench.spectrum],['Enveloppe isotopique…',workbench.isotopes],['RMN ¹³C et DEPT…',workbench.dept],
+        ['Importer un spectre CSV ou JCAMP-DX…',workbench.spectrum],['Enveloppe isotopique…',workbench.isotopes],['RMN ¹³C et DEPT…',workbench.dept],['Cartes RMN 2D…',workbench.nmr2d],
         ['Ajustement cinétique…',workbench.kinetics],['Distribution acide–base…',workbench.distribution],
         ['Courbe de titrage…',workbench.titration],['Potentiel de Nernst…',workbench.nernst]
       ]],
       ['Calculer',[
-        ['Propriétés et RMN',showAnalysis],['Charges partielles et polarité…',polarityDialog],['Nombres d’oxydation…',oxidationDialog],['Spectre IR…',infraredDialog],['Mesure dans le plan',use('measure')],
+        ['Propriétés et RMN',showAnalysis],['Nomenclature assistée…',workbench.names],['Charges partielles et polarité…',polarityDialog],['Nombres d’oxydation…',oxidationDialog],['Spectre IR…',infraredDialog],['Mesure dans le plan',use('measure')],
         ['Masses après coupure…',fragmentSpectrum],['Calculs de laboratoire…',labDialog],['Aperçu spatial et VSEPR…',spatialDialog]
       ]],
       ['Générer',[
@@ -9339,7 +9836,7 @@ Reconstruction depuis la racine du dossier
 
 ```sh
 python3 scripts/catalog_input.py | node scripts/build_catalog.mjs
-python3 scripts/offline.py Orbital-Studio-15.html
+python3 scripts/offline.py Orbital-Studio-16.html
 ```
 
 

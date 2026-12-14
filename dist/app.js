@@ -2247,10 +2247,11 @@ function atelierDialog() {
   const links=[
     ['Structure et 3D',[
       ['Replier un groupe',foldSelectionDialog],['Comparer deux structures',compareDialog],['Vérifier le dessin',checkDrawingDialog],
-      ['Projection de Newman',workbench.newman],['Chaises',workbench.chair],['Conformères 3D',workbench.conformers]
+      ['Projection de Newman',workbench.newman],['Chaises',workbench.chair],['Conformères 3D',workbench.conformers],
+      ['Fischer et Haworth',workbench.sugars],['Nomenclature assistée',workbench.names]
     ]],
     ['Spectres et solution',[
-      ['Spectre expérimental',workbench.spectrum],['Enveloppe isotopique',workbench.isotopes],['RMN ¹³C et DEPT',workbench.dept],
+      ['Spectre expérimental',workbench.spectrum],['Enveloppe isotopique',workbench.isotopes],['RMN ¹³C et DEPT',workbench.dept],['Cartes RMN 2D',workbench.nmr2d],
       ['Cinétique',workbench.kinetics],['Titrage',workbench.titration],['Distribution acide–base',workbench.distribution]
     ]],
     ['Réactions et documents',[
@@ -2323,10 +2324,11 @@ function commandPalette() {
     ['Comparer deux structures','Structure',compareDialog],['Importer une collection SDF','Bibliothèque',importSdfCatalog],
     ['Comparer réactifs et produits','Réaction',reactionChangesDialog],['Conformères par rotation 3D','Structure',workbench.conformers],
     ['Projection de Newman','Structure',workbench.newman],['Chaises de cyclohexane','Structure',workbench.chair],
+    ['Fischer et Haworth','Structure',workbench.sugars],['Nomenclature assistée','Analyse',workbench.names],
     ['Mesure 3D','Structure',workbench.measure3d],['Orbitales de Diels–Alder','Structure',workbench.frontierOrbitals],['Ajustement cinétique','Analyse',workbench.kinetics],
     ['Distribution acide–base','Analyse',workbench.distribution],['Courbe de titrage','Analyse',workbench.titration],
     ['Potentiel de Nernst','Analyse',workbench.nernst],['Enveloppe isotopique','Analyse',workbench.isotopes],
-    ['Importer un spectre expérimental','Analyse',workbench.spectrum],['RMN ¹³C et DEPT','Analyse',workbench.dept],
+    ['Importer un spectre expérimental','Analyse',workbench.spectrum],['Carte RMN 2D','Analyse',workbench.nmr2d],['RMN ¹³C et DEPT','Analyse',workbench.dept],
     ['Éditeur de peptide','Structure',workbench.peptide],['Motif polymère','Structure',workbench.polymer],
     ['Replier en abréviation','Structure',foldSelectionDialog],['Déplier les abréviations','Structure',unfoldSelection],
     ['Équation pour LibreOffice Math ou LaTeX','Fichier',equationExportDialog],['Exporter une fiche d’analyse HTML','Fichier',reportExport],
@@ -3170,7 +3172,7 @@ function studioMenuGroups() {
     ['Fichier',[
       ['Nouveau…',newDialog],['Ouvrir / Importer…',openDialog,'Ctrl+O'],
       ['Enregistrer',saveFile,'Ctrl+S'],['Exporter…',()=>exportDialog()],['Exporter vers LibreOffice…',()=>exportDialog('odt')],['Équation pour Math / LaTeX…',equationExportDialog],['Exporter une fiche d’analyse HTML',reportExport],null,
-      ['Format de page…',pageDialog],['Imprimer le projet…',()=>printPages(project.pages)]
+      ['Versions du projet…',snapshotsDialog],['Format de page…',pageDialog],['Imprimer le projet…',()=>printPages(project.pages)]
     ]],
     ['Édition',[
       ['Annuler',()=>undo(),'Ctrl+Z'],['Rétablir',()=>undo(true),'Ctrl+Maj+Z'],null,
@@ -3204,17 +3206,17 @@ function studioMenuGroups() {
         ['Prédire une réaction et son mécanisme…',predictionDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Conformations',[
-        ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],
+        ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
         ['Distance, angle et dièdre 3D…',workbench.measure3d],['Comparer deux structures…',compareDialog],
         ['Orbitales frontières de Diels–Alder…',workbench.frontierOrbitals]
       ]],
       ['Analyses expérimentales',[
-        ['Importer un spectre CSV…',workbench.spectrum],['Enveloppe isotopique…',workbench.isotopes],['RMN ¹³C et DEPT…',workbench.dept],
+        ['Importer un spectre CSV ou JCAMP-DX…',workbench.spectrum],['Enveloppe isotopique…',workbench.isotopes],['RMN ¹³C et DEPT…',workbench.dept],['Cartes RMN 2D…',workbench.nmr2d],
         ['Ajustement cinétique…',workbench.kinetics],['Distribution acide–base…',workbench.distribution],
         ['Courbe de titrage…',workbench.titration],['Potentiel de Nernst…',workbench.nernst]
       ]],
       ['Calculer',[
-        ['Propriétés et RMN',showAnalysis],['Charges partielles et polarité…',polarityDialog],['Nombres d’oxydation…',oxidationDialog],['Spectre IR…',infraredDialog],['Mesure dans le plan',use('measure')],
+        ['Propriétés et RMN',showAnalysis],['Nomenclature assistée…',workbench.names],['Charges partielles et polarité…',polarityDialog],['Nombres d’oxydation…',oxidationDialog],['Spectre IR…',infraredDialog],['Mesure dans le plan',use('measure')],
         ['Masses après coupure…',fragmentSpectrum],['Calculs de laboratoire…',labDialog],['Aperçu spatial et VSEPR…',spatialDialog]
       ]],
       ['Générer',[

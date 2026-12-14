@@ -1,14 +1,14 @@
-# mimosa v15
+# mimosa v16
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v15.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v16.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v15.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v16.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -85,7 +85,7 @@ Les fichiers sources, les notices et la procédure de reconstruction du catalogu
 | Modèles | Recherche structurale dans le catalogue hors ligne par sous-structure, graphe exact ou similarité d’empreintes. Import SDF dans la bibliothèque personnelle avec champs associés. Modèles fusionnés, spiro et pontés, éditeur de peptides standards linéaires et motifs polymères prédéfinis. |
 | Fichier | Export d’une fiche d’analyse HTML avec SVG et tableaux. Export d’une équation en code LibreOffice Math ou LaTeX mhchem. Points de restauration nommés du projet. Les exportations Writer et Draw restent accessibles. |
 
-Les autres extensions de la feuille de route, dont la nomenclature IUPAC générale, les projections de Fischer et de Haworth, les règles CIP complètes, le moteur de rétrosynthèse, la RMN 2D, le format JCAMP-DX et l’optimisation 3D par champ de force, demandent des modules complémentaires.
+La version 16 ajoute **Fischer et Haworth** pour les huit aldohexoses D et L en forme pyranose, avec les anomères α et β et la lecture d’une chaîne ouverte stéréochimique. La **Nomenclature assistée** couvre un sous-ensemble des chaînes acycliques usuelles. **Importer un spectre CSV ou JCAMP-DX** accepte les spectres monoblocs XY, et **Cartes RMN 2D** permet de représenter et d’annoter des pics COSY, HSQC et HMBC fournis. Le calcul d’un spectre RMN 2D, les blocs JCAMP NTUPLES, la nomenclature générale, la rétrosynthèse, les règles CIP avancées et l’optimisation 3D par champ de force restent hors du domaine actuel.
 
 ## Justifier les stéréodescripteurs
 
@@ -147,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v15.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v16.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 

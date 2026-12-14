@@ -2,6 +2,47 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v16
+
+Ancienne version **Orbital Studio 16**. Évolution depuis **mimosa v15**.
+
+Projections Fischer et Haworth, nomenclature assistée, import de spectres et cartes RMN 2D.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+La version 16 ajoute **Fischer et Haworth** pour les huit aldohexoses D et L en forme pyranose, avec les anomères α et β et la lecture d’une chaîne ouverte stéréochimique. La **Nomenclature assistée** couvre un sous-ensemble des chaînes acycliques usuelles. **Importer un spectre CSV ou JCAMP-DX** accepte les spectres monoblocs XY, et **Cartes RMN 2D** permet de représenter et d’annoter des pics COSY, HSQC et HMBC fournis. Le calcul d’un spectre RMN 2D, les blocs JCAMP NTUPLES, la nomenclature générale, la rétrosynthèse, les règles CIP avancées et l’optimisation 3D par champ de force restent hors du domaine actuel.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/carbohydrates.js`
+- `dist/jcamp.js`
+- `dist/nomenclature.js`
+- `docs/Guide-Orbital-Studio-16.html`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `docs/style.html`
+- `scripts/manual_inventory.mjs`
+- `test/integration.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `data/SOURCES.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/spectral.js`
+- `dist/workbenchview.js`
+- `package.json`
+- `scripts/offline.py`
+
+[Comparer les sources v15 et v16](https://github.com/ForEntasia/mimosa/compare/v15...v16)
+
+</details>
+
 ## mimosa v15
 
 Ancienne version **Orbital Studio 15**. Évolution depuis **mimosa v14**.
