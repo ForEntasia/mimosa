@@ -1,3 +1,5 @@
+<img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
+
 # mimosa v39
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
@@ -14,7 +16,7 @@ Chaque page a son propre historique de dessin. **Enregistrer** télécharge un f
 
 ## Interface et menus
 
-L’espace de travail utilise une barre de menus, deux modes, des règles en millimètres, des atomes à gauche et des formes prémontées à droite. Les icônes et les couleurs portent l’identité d’Orbital Studio. Le mode **Structure** rassemble le dessin moléculaire, le mode **Dessin** affiche les outils d’annotation et ajoute le menu **Objets**.
+L’espace de travail utilise une barre de menus, deux modes, des règles en millimètres, des atomes à gauche et des formes prémontées à droite. Les icônes et les couleurs portent l’identité d’Mimosa. Le mode **Structure** rassemble le dessin moléculaire, le mode **Dessin** affiche les outils d’annotation et ajoute le menu **Objets**.
 
 | Menu | Fonctions |
 | --- | --- |
@@ -55,7 +57,7 @@ Les intégrations historiques PubChem, ChemSpider, eMolecules et SciFinder dépe
 | Calculs de laboratoire | Dilution, préparation à partir d’un solide, titrage à l’équivalence, Beer–Lambert, rapport frontal et rendement. Les unités sont indiquées à côté des champs. |
 | Aperçu spatial | Rotation de coordonnées CML ou XYZ. Sept modèles VSEPR idéalisés sont insérables et exportables. Un dessin dépourvu de coordonnées spatiales reste une projection plane. |
 | Modèles et dessins scientifiques | Modèles chimiques et réactionnels, plaque de CCM et montage de reflux éditables. Enregistrer ses propres modèles et les retrouver par nom, étiquette, formule, graphe exact ou sous-structure. Le filtre de graphe compare connectivité, ordre des liaisons, éléments, charges et isotopes. |
-| Presse-papiers | Ctrl+C/X/V pour les objets Orbital. **Copier sous un format chimique** propose une représentation textuelle. Coller un texte SMILES sur le plan permet de l’insérer. |
+| Presse-papiers | Ctrl+C/X/V pour les objets Mimosa. **Copier sous un format chimique** propose une représentation textuelle. Coller un texte SMILES sur le plan permet de l’insérer. |
 
 Le nombre d’oxydation est calculé d’après le graphe de Lewis dessiné. La charge formelle reçoit une correction par liaison, de valeur absolue égale à l’ordre de liaison, selon l’électronégativité d’Allen. Les liaisons entre deux atomes du même élément contribuent pour zéro. Les liaisons aromatiques délocalisées entre éléments différents et les électronégativités manquantes ou indiscernables dans la table peuvent laisser des valeurs indéterminées. Les exceptions propres à certains ligands de coordination demandent une attribution manuelle. [Définition IUPAC](https://goldbook.iupac.org/terms/view/O04365)
 
@@ -107,7 +109,7 @@ Passe à **Dessin** pour afficher la palette vectorielle à gauche. Les formes f
 
 **Nœuds** donne accès aux points de contrôle des tracés. Les poignées de sélection redimensionnent les formes. **Texte** et **Style** donnent accès au contenu, à la police, à l’épaisseur, aux tirets et au remplissage. Pour un tableau, les colonnes peuvent être saisies ou collées avec des tabulations ou des points-virgules. Les images raster PNG, JPEG, GIF et WebP sont incorporées au document natif et aux exports graphiques.
 
-**Objets** regroupe les commandes de groupement, d’empilement entre objets graphiques, d’alignement, de répartition, d’ajustement, de rotation et de symétrie. Deux tracés ouverts peuvent être reliés par leurs extrémités les plus proches. Une ellipse, un arc et certaines formes peuvent être convertis en polylignes. Le mode utilise l’interface et les icônes propres à Orbital Studio. Les styles propriétaires, les objets intégrés par OLE et les fonctions d’édition spectrale de ChemSketch restent hors périmètre.
+**Objets** regroupe les commandes de groupement, d’empilement entre objets graphiques, d’alignement, de répartition, d’ajustement, de rotation et de symétrie. Deux tracés ouverts peuvent être reliés par leurs extrémités les plus proches. Une ellipse, un arc et certaines formes peuvent être convertis en polylignes. Le mode utilise l’interface et les icônes propres à Mimosa. Les styles propriétaires, les objets intégrés par OLE et les fonctions d’édition spectrale de ChemSketch restent hors périmètre.
 
 [Manuel de référence ACD/ChemSketch 12.0, mode Draw](https://manualzz.com/doc/o/oltz4/acd-labs-acd-chemsketch-12.0-software-reference-manual-objectives)
 
@@ -121,10 +123,10 @@ Les objets Draw restent des éléments graphiques. Pour modifier la structure ch
 
 ## Échanges et sorties
 
-- **Orbital** `.orbital` conserve le dessin et la chimie. **Projet** `.orbproj` conserve toutes les pages. **Bibliothèque** `.orbcat` conserve les modèles et les étiquettes.
+- **Mimosa** `.orbital` conserve le dessin et la chimie. **Projet** `.orbproj` conserve toutes les pages. **Bibliothèque** `.orbcat` conserve les modèles et les étiquettes.
 - **SMILES** couvre un sous-ensemble de graphes simples. L’écriture est non canonique. Les marqueurs @ et @@ des carbones tétraédriques neutres, les directions des doubles liaisons C=C prises en charge et les correspondances atomiques peuvent être échangés. Certaines géométries cycliques ou dispositions directionnelles ambiguës sont refusées.
 - **MOL** V2000 et V3000, **SDF** pour des collections, **RXN** V2000 pour une étape. Les champs SDF additionnels, les requêtes avancées et les agents RXN séparés requièrent un convertisseur plus complet.
-- **CDXML** et **CML** assurent des échanges pour un sous-ensemble de structures simples. CML peut conserver les coordonnées spatiales. La mise en page Orbital, les flèches et les styles électroniques ne sont pas inclus dans ces représentations chimiques.
+- **CDXML** et **CML** assurent des échanges pour un sous-ensemble de structures simples. CML peut conserver les coordonnées spatiales. La mise en page Mimosa, les flèches et les styles électroniques ne sont pas inclus dans ces représentations chimiques.
 - **XYZ** lit ou exporte les coordonnées cartésiennes d’une seule géométrie. Le format n’encode pas les liaisons. Une importation XYZ seule crée des atomes et ne déduit aucun ordre de liaison.
 - **SVG**, **PNG**, impression vectorielle **PDF**, et **CSV** des propriétés ou du bilan stœchiométrique. L’impression multipage utilise les paramètres du navigateur, dont la gestion des formats par page peut varier.
 
@@ -164,7 +166,7 @@ Les flèches courbes générées par **Mésomérie** ont des arcs plus larges. L
 - **Outils → Conformations** donne accès au calcul de Hückel. **Outils → Calculer** ajoute les descripteurs topologiques et présente les calculateurs de solutions.
 - **Outils → Analyses expérimentales** inclut les ajustements d’étalonnage et d’Arrhenius.
 
-- Les nouveaux ODT et ODG incorporent une copie du fichier Orbital réimportable depuis **Fichier → Ouvrir / Importer**.
+- Les nouveaux ODT et ODG incorporent une copie du fichier Mimosa réimportable depuis **Fichier → Ouvrir / Importer**.
 
 Le périmètre, les modes d’emploi et le résultat des vérifications figurent dans [le bilan de la V17](docs/Bilan-V17.md).
 
@@ -178,13 +180,13 @@ Le périmètre, les modes d’emploi et le résultat des vérifications figurent
 
 ## Onglet Montages — V19.1
 
-**Montages** ouvre la bibliothèque de physique. Sélectionne un symbole puis clique sur la grille, ou fais un glisser-déposer. Les bornes compatibles opposées s’aimantent à proximité et créent une liaison. Deux clics sur des bornes compatibles permettent de tracer une connexion plus longue. Le schéma reste éditable dans le document Orbital.
+**Montages** ouvre la bibliothèque de physique. Sélectionne un symbole puis clique sur la grille, ou fais un glisser-déposer. Les bornes compatibles opposées s’aimantent à proximité et créent une liaison. Deux clics sur des bornes compatibles permettent de tracer une connexion plus longue. Le schéma reste éditable dans le document Mimosa.
 
 [Guide de l’atelier Montages](docs/Montages.md)
 
 ## Onglets Chimie et Physique — V19.2
 
-**Chimie** regroupe les sous-modes **Structure**, **Dessin** et **Montages de chimie**. Les deux ateliers de montages ont leur bibliothèque, leurs modèles et leur plan de travail. Ils restent enregistrés dans le fichier Orbital. Les montages V19.1 sont reconnus dans l’onglet Physique.
+**Chimie** regroupe les sous-modes **Structure**, **Dessin** et **Montages de chimie**. Les deux ateliers de montages ont leur bibliothèque, leurs modèles et leur plan de travail. Ils restent enregistrés dans le fichier Mimosa. Les montages V19.1 sont reconnus dans l’onglet Physique.
 
 [Guide Chimie et Physique](docs/Chimie-Physique.md)
 
@@ -210,7 +212,7 @@ La vue **Physique → Électricité** rassemble 87 montages modifiables. Les sym
 
 ## Texte et symboles en mode Structure
 
-Les outils **T** et **A** sont en bas de la barre d’atomes. **T** place une annotation multiligne avec choix de police, taille, gras, italique et soulignement. Clique sur un texte existant avec **T** pour l’éditer. **A** remplace l’étiquette graphique d’un atome. Efface le champ pour rétablir l’affichage habituel. Le fichier Orbital conserve ces annotations. Les formats chimiques continuent à utiliser les éléments réels.
+Les outils **T** et **A** sont en bas de la barre d’atomes. **T** place une annotation multiligne avec choix de police, taille, gras, italique et soulignement. Clique sur un texte existant avec **T** pour l’éditer. **A** remplace l’étiquette graphique d’un atome. Efface le champ pour rétablir l’affichage habituel. Le fichier Mimosa conserve ces annotations. Les formats chimiques continuent à utiliser les éléments réels.
 
 ## Outils de montage et de tracé - V19.8
 
@@ -236,7 +238,7 @@ Un ancien montage mixte est rangé selon la discipline la plus représentée par
 
 Sélectionne un objet, puis tire la poignée ronde. **Maj** donne des pas de 15°. Pour saisir un nombre de degrés, utilise **Objets → Rotation…** dans Dessin, ou **Angle…** dans un atelier de montage. Le sens positif est horaire. Les assemblages rigides pivotent ensemble.
 
-Dans les exports Draw et Writer, les formes et textes dont le cadre a pivoté sont incorporés sous forme de SVG. Ils restent modifiables comme objets Orbital après réimport.
+Dans les exports Draw et Writer, les formes et textes dont le cadre a pivoté sont incorporés sous forme de SVG. Ils restent modifiables comme objets Mimosa après réimport.
 
 
 ## Atelier Optique et captures — 19.12
