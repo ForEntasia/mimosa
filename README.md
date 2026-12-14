@@ -1,14 +1,14 @@
-# mimosa v26
+# mimosa v27
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v26.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v27.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v26.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v27.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -147,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v26.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v27.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
@@ -211,3 +211,7 @@ La vue **Physique → Électricité** rassemble 87 montages modifiables. Les sym
 ## Texte et symboles en mode Structure
 
 Les outils **T** et **A** sont en bas de la barre d’atomes. **T** place une annotation multiligne avec choix de police, taille, gras, italique et soulignement. Clique sur un texte existant avec **T** pour l’éditer. **A** remplace l’étiquette graphique d’un atome. Efface le champ pour rétablir l’affichage habituel. Le fichier Orbital conserve ces annotations. Les formats chimiques continuent à utiliser les éléments réels.
+
+## Outils de montage et de tracé - V19.8
+
+Voir [Numérotation, calcul symbolique et légendes](docs/Montages-Et-Traces-19.8.md).

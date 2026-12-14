@@ -38,6 +38,7 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
     doc.atoms[0].displayLabel='Cα';
     doc.items.push(item('text',20,100,{text:'Produit attendu\nMilieu aqueux',font:'Georgia',textSize:18,italic:true,underline:true}));
     doc.bonds[0].appearance=bondAppearance({width:2.2,spacing:6,wedge:7,hatches:9,opacity:.6,side:'left',stroke:'dash'});
+    doc.items.push(item('shape',-12,80,{style:'arc',pathArrow:'filled',x2:92,y2:80,points:[[-12,80],[40,36],[92,80]]}));
     doc.items.push(item('arrow',-10,32,{style:'curved',x2:130,y2:35,curve:.55,text:'Réactif → produit'}));
     doc.items.push(item('shape',-35,65,{style:'callout',x2:95,y2:115,text:'Éditable',fill:'#ffffff'}));
     const plate=parseLanePlate({width:75,height:100,start:84,end:12,lanes:'Référence',
@@ -73,8 +74,12 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
       const model=instantiateMount(explainedMountTemplates('physics').find(t=>t.name===title),()=>name+(++count));
       writeFileSync(join(directory,name+'.svg'),new XMLSerializer().serializeToString(mountSvgExport(model)));
     }
+    lab.nodes.find(n=>n.key==='chemTwoNeck').callouts=[
+      {x:11,y:3,text:'Ballon 1^{2}',side:'right'},{x:-6,y:12,text:'Contenu H_{2}O',side:'left'}
+    ];
     doc.items.push(item('shape',730,190,{x2:910,y2:550,style:'physics',mount:lab}));
     const powered=instantiateMount(explainedMountTemplates('physics').find(t=>t.name==='ALI · inverseur avec rails ±15 V'),()=>'supply'+(++count));
+    powered.numbered=true;
     doc.items.push(item('shape',10,610,{x2:740,y2:900,style:'physics',mount:powered}));
 
     const exportSvg=new XMLSerializer().serializeToString(mountSvgExport(mount));
@@ -112,6 +117,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert 'draw:opacity="80%"' in drawing and 'Référence' in drawing
     assert 'u(t)' in drawing and '<draw:polyline' in drawing
     assert 'Réfrigérant' in drawing and 'Sortie d' in drawing and 'Bouchon rodé' in drawing
+    assert 'Ballon 1²' in drawing and 'Contenu H₂O' in drawing and '>N1<' in drawing
     assert '10 kΩ' in drawing and '47 kΩ' in drawing and '15 V' in drawing and '∞' in drawing
     assert 'Cα' in drawing and 'Produit attendu' in drawing and 'Milieu aqueux' in drawing
     assert 'fo:font-style="italic"' in drawing and 'style:text-underline-style="solid"' in drawing

@@ -17,7 +17,7 @@ import {calculateOxidation} from './oxidation.js';
 import {generateResonance} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
-import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
+import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
@@ -80,6 +80,7 @@ let oxygenWithCharge=false;
 let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',fragmentFold=false,mappingStart=null;
 let measureMode=2,measurement=[];
 let draftPath=[],draftEnd=null,contour=[],drawImage=null,imageRequest=0;
+let pathArrowTarget=null,pathArrowHover=null,pathArrowTimer=0;
 const drawArrangement=['alignLeft','alignCenter','alignRight','alignTop','alignMiddle','alignBottom','spaceX','spaceY','fitX','fitY'];
 let drag=null,space=false,history=[],future=[],frame=0,dirtyScene=true,dirtyDetails=true,saveTimer=0,clipboard=null;
 const toolDefs=[
@@ -202,6 +203,7 @@ function writeMount(data) {
 }
 function setTool(next) {
   leaveMountMode();
+  closePathArrows();
   if(next!==tool) { mappingStart=null;measurement=[];continuousAtom=null;draftPath=[];draftEnd=null;contour=[];if(next!=='shape') ++imageRequest; }
   if(!sharedTools.has(next)) workMode=drawTools.has(next)?'draw':'structure';
   chemistryView=workMode;tool=next;
@@ -1137,11 +1139,47 @@ function movePlateControl(gesture,point) {
     mark.ratio=limit(source.ratio+dy/(p.end-p.start),0,1);
   }
 }
+function closePathArrows() {
+  clearTimeout(pathArrowTimer);pathArrowHover=null;pathArrowTarget=null;
+  $('pathArrows').hidden=true;
+}
+function arrowableHit(t) {
+  if(workMode!=='draw'||!['select','nodes'].includes(tool)||t?.kind!=='item') return null;
+  const target=itemByHit(t);
+  return target?.type==='shape'&&arrowableShapes.includes(target.style)?target:null;
+}
+function openPathArrows(target,p) {
+  if(pathArrowTarget===target.id) return;
+  const area=$('pathArrows');
+  pathArrowTarget=target.id;
+  const labels={none:'—',forward:'→',filled:'➤',reverse:'←',double:'⟷',doubleFilled:'⟺',
+    fishhook:'⇀',fishhookOther:'⇁',equilibrium:'⇌',retro:'⇒',resonance:'↔',bar:'⊣',diamond:'◆',circle:'●'};
+  const current=target.pathArrow??(target.style==='arrowLine'?'forward':'none');
+  const buttons=Object.entries(graphicArrowKinds).map(([key,title])=>{
+    const button=document.createElement('button'),symbol=document.createElement('span');
+    button.type='button';button.title=title;button.setAttribute('data-path-arrow',key);
+    button.setAttribute('aria-pressed',String(key===current));
+    symbol.textContent=labels[key];symbol.setAttribute('aria-hidden','true');
+    button.append(symbol,document.createTextNode(title));
+    button.onclick=()=>{
+      const item=doc.items.find(i=>i.id===target.id);
+      if(item&&arrowableShapes.includes(item.style)) commit(()=>{item.pathArrow=key;});
+      closePathArrows();
+    };
+    return button;
+  });
+  area.replaceChildren(...buttons);area.hidden=false;
+  const width=area.offsetWidth||260,height=area.offsetHeight||220;
+  area.style.left=Math.max(15,Math.min(p.x+12,stage.clientWidth-width-4))+'px';
+  area.style.top=Math.max(16,Math.min(p.y+14,stage.clientHeight-height-4))+'px';
+}
+
 stage.oncontextmenu=e=>e.preventDefault();
 stage.addEventListener('pointerdown',e=>{
   if(drag||e.button>1) return;
   stage.focus({preventScroll:true});
   const p=stagePoint(e),w=world(p),t=hit(e.target);
+  if(!arrowableHit(t)) closePathArrows();
   const curveId=e.target.closest?.('[data-curve-id]')?.getAttribute('data-curve-id');
   const handle=e.target.closest?.('[data-draw-handle]');
   const plateControl=['select','nodes'].includes(tool)&&!e.shiftKey?e.target.closest?.('[data-plate-control]'):null;
@@ -1194,6 +1232,13 @@ stage.addEventListener('pointerdown',e=>{
   stage.setPointerCapture(e.pointerId);
 });
 stage.addEventListener('pointermove',e=>{
+  if(!drag) {
+    const target=arrowableHit(hit(e.target)),id=target?.id??null;
+    if(pathArrowHover!==id) {
+      clearTimeout(pathArrowTimer);pathArrowHover=id;
+      if(target) pathArrowTimer=setTimeout(()=>openPathArrows(target,stagePoint(e)),220);
+    }
+  } else if(pathArrowTarget) closePathArrows();
   if(draftPath.length||contour.length) {draftEnd=tool==='contour'?world(stagePoint(e)):snap(world(stagePoint(e)));schedule();}
   if(drag?.id!==e.pointerId) return;
   const p=stagePoint(e),dx=p.x-drag.screen.x,dy=p.y-drag.screen.y;
@@ -1260,6 +1305,8 @@ stage.addEventListener('pointerup',e=>{
   if(drag.mode==='plateControl'&&drag.moved) movePlateControl(drag,world(stagePoint(e)));
   const d=drag; drag=null;
   const p=snap(world(stagePoint(e)));
+  const traced=!d.moved&&arrowableHit(d.hit);
+  if(traced) {clearTimeout(pathArrowTimer);openPathArrows(traced,stagePoint(e));}
   if(d.before) { syncAnchors(doc,true);pushHistory(d.before);changed(); }
   if(d.mode==='curve'&&d.moved) setStatus('Courbure enregistrée');
   if(d.mode==='contour'&&!d.moved&&contour.length<1024) {
@@ -1669,6 +1716,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(e.altKey||mountMode) return;
+  if(e.key==='Escape'&&pathArrowTarget) {closePathArrows();e.preventDefault();return;}
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(e.target===stage&&selection.size&&['select','lasso'].includes(tool)&&arrows[e.key]) {
     const [x,y]=arrows[e.key],distance=e.shiftKey?10:1;
@@ -4058,7 +4106,7 @@ new ResizeObserver(()=>{
 }).observe(stage);
 
 mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
-  status:setStatus,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
+  status:setStatus,modal,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
 $('mountMode').onclick=()=>openMountMode('physics');
 $('chemMountMode').onclick=()=>openMountMode('chemistry');
 $('chemistryTab').onclick=()=>{if(mountMode&&mountDomain==='physics') setWorkMode(chemistryView);};

@@ -30,6 +30,13 @@ export const contactKinds={hydrogen:'Liaison hydrogène',ionic:'Contact ionique'
 export const wedges = ['','up','down','either'];
 export const shapeStyles=['line','arc','curve','polyline','arrowLine','rectangle','rounded','ellipse','polygon','pencil','textbox','table','bracket','callout','image'];
 export const pathStyles=['arc','curve','polyline','polygon','pencil'];
+export const arrowableShapes=['line','arrowLine','arc','curve','polyline','pencil'];
+export const graphicArrowKinds={
+  none:'Trait seul',forward:'Pointe ouverte',filled:'Pointe pleine',reverse:'Pointe inversée',
+  double:'Deux pointes ouvertes',doubleFilled:'Deux pointes pleines',fishhook:'Demi-flèche',
+  fishhookOther:'Demi-flèche opposée',equilibrium:'Équilibre',retro:'Rétrosynthèse',
+  resonance:'Mésomérie ↔',bar:'Butée',diamond:'Losange',circle:'Rond terminal'
+};
 export const shapeNames={line:'Ligne',arc:'Arc',curve:'Courbe libre',polyline:'Polyligne',arrowLine:'Flèche',rectangle:'Rectangle',rounded:'Rectangle arrondi',ellipse:'Ellipse',polygon:'Polygone',pencil:'Crayon',textbox:'Bloc de texte',table:'Tableau',bracket:'Crochets',callout:'Bulle',image:'Image'};
 export const graphicsFonts=['Arial','Georgia','monospace'];
 export function mapItemGeometry(item,apply) {
@@ -157,12 +164,14 @@ export function validateDoc(input) {
       if(i.style==='table') assert(Array.isArray(i.rows)&&i.rows.length>0&&i.rows.length<=20&&
         i.rows.every(r=>Array.isArray(r)&&r.length===i.rows[0].length&&r.length>0&&r.length<=12&&r.every(v=>typeof v==='string'&&v.length<=120)));
       if(i.style==='image') assert(safeImage(i.image));
+      if(i.pathArrow!=null) assert(arrowableShapes.includes(i.style)&&Object.hasOwn(graphicArrowKinds,i.pathArrow));
     }
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=(i.type==='text'?2400:240));
     doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
       curve:i.curve,...(i.type==='arrow'&&i.curveScale?{curveScale:i.curveScale}:{}),startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
       ...(typeof i.group==='string'&&i.group.length<=96&&i.group?{group:i.group}:{}),
       ...(i.type==='shape'&&pathStyles.includes(i.style)?{points:i.points.map(p=>[...p])}:{}),
+      ...(i.type==='shape'&&i.pathArrow?{pathArrow:i.pathArrow}:{}),
       ...(i.type==='shape'&&i.style==='table'?{rows:i.rows.map(r=>[...r])}:{}),
       ...(i.type==='shape'&&i.style==='image'?{image:i.image}:{}),
       ...(i.type==='shape'&&i.style==='contact'?{contactKind:i.contactKind}:{}),

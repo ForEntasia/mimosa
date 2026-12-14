@@ -1,17 +1,18 @@
-import {circuitReport,nextCircuitReference} from './electric.js';
+import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
+import {circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {isElectricTemplate,explainedMountTemplates} from './mountlibrary.js';
-import {blankMount,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,mountLinkPath,mountPort,mountProfile,mountSymbols,moveMountNode,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} from './mounts.js';
+import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,mountLinkPath,mountPort,mountProfile,mountSymbols,moveMountNode,orthogonalWire,quarter,routeMount,snapMount,splitElectricWire,validateMount} from './mounts.js';
 import {mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 export function initMountEditor(api) {
-  const {byId,svg,read,write,status,saveSvg,newId}=api;
+  const {byId,svg,read,write,status,saveSvg,newId,modal}=api;
   const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
   const appearance=byId('mountAppearance'),value=byId('mountValue'),note=byId('mountNote'),side=byId('mountLabelSide');
   const scope=byId('mountScope'),check=byId('mountCircuitCheck'),report=byId('mountCircuitReport');
   const template=byId('mountTemplate'),templateSearch=byId('mountTemplateSearch'),templateDetails=byId('mountTemplateDetails'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
-  let electrical=true,bends=[],staged=null;
+  let electrical=true,bends=[],staged=null,bodyFrom=null;
   const electricMode=()=>domain==='physics'&&electrical;
   let camera={x:0,y:0,w:960,h:600},hover=null,domain='physics';
   function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
@@ -33,22 +34,26 @@ export function initMountEditor(api) {
       y:camera.y+(event.clientY-r.top-(r.height-camera.h*scale)/2)/scale};
   }
   function pick(newMode) {
-    mode=newMode;anchor=null;ghost=null;hover=null;bends=[];staged=null;
+    mode=newMode;anchor=null;ghost=null;hover=null;bends=[];staged=null;bodyFrom=null;
     if(mode!=='place') chosen=null;
     byId('mountSelect').setAttribute('aria-pressed',String(mode==='select'));
     byId('mountConnect').setAttribute('aria-pressed',String(mode==='link'));
+    byId('mountCallout').setAttribute('aria-pressed',String(mode==='callout'));
     for(const button of palette.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.getAttribute('data-mount-choice')===chosen));
     refresh();
   }
   function updateHint() {
-    if(mode==='place') hint.textContent='Clique dans la grille pour poser '+mountSymbols.get(chosen).name.toLowerCase()+'.';
-    else if(anchor) hint.textContent=electricMode()?'Clique sur une borne ou un fil. Un clic sur la grille fixe un coude.':'Clique sur la deuxième borne compatible.';
-    else if(mode==='link') hint.textContent='Choisis une borne'+(electricMode()?' ou un fil pour commencer.':'.');
+    if(mode==='callout') hint.textContent='Clique sur le point que la flèche doit désigner.';
+    else if(bodyFrom) hint.textContent='Clique sur un autre objet ou sur sa borne.';
+    else if(mode==='place') hint.textContent='Clique dans la grille pour poser '+mountSymbols.get(chosen).name.toLowerCase()+'.';
+    else if(anchor) hint.textContent=electricMode()?'Clique sur une borne, un objet ou un fil. Un clic sur la grille fixe un coude.':'Clique sur le deuxième objet ou sur une borne compatible.';
+    else if(mode==='link') hint.textContent='Clique sur un objet ou une borne'+(electricMode()?' ou sur un fil.':'.');
     else hint.textContent='Glisse un composant pour le déplacer. Deux clics sur des bornes créent une liaison.';
   }
   function refresh() {
     if(!opened) return;
     const d=current();
+    if(bodyFrom&&!d.nodes.some(n=>n.id===bodyFrom.id)) bodyFrom=null;
     if(selection&&!d.nodes.some(n=>n.id===selection)&&!d.links.some(l=>l.id===selection)) selection=null;
     if(anchor&&!(staged??d).nodes.some(n=>n.id===anchor.id)) anchor=null;
     canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);
@@ -90,6 +95,8 @@ export function initMountEditor(api) {
     byId('mountDetach').disabled=!selected||!d.links.some(l=>l.rigid&&(l.a.id===selected.id||l.b.id===selected.id));
     byId('mountDelete').disabled=!selection;
     byId('mountExport').disabled=!d.nodes.length;
+    byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
+    byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
     updateHint();
   }
   function buildPalette() {
@@ -150,9 +157,17 @@ export function initMountEditor(api) {
     if(next!==data&&bends.length) next.links.at(-1).bends=bends;
     return next;
   }
+  function connectTargets(d,from,to) {
+    const {a,b,kind}=chooseMountConnection(d,from,to);
+    let next=connectMount(d,a,b,newId());
+    if(bends.length&&kind==='electric') next.links.at(-1).bends=bends;
+    anchor=null;bends=[];staged=null;bodyFrom=null;
+    commit(next);status('Liaison créée · '+mountKinds[kind]);
+  }
   function portClick(nodeId,p) {
     const d=staged??current(),ref={id:nodeId,port:p};
     if(anchor?.id===ref.id&&anchor.port===ref.port) {anchor=null;bends=[];staged=null;refresh();return;}
+    if(bodyFrom) {connectTargets(d,bodyFrom,ref);return;}
     if(!anchor) {anchor=ref;refresh();return;}
     const next=attachWire(d,ref);
     anchor=null;bends=[];staged=null;
@@ -209,6 +224,7 @@ export function initMountEditor(api) {
     byId('mountElectrical').setAttribute('aria-pressed',String(electrical));
     byId('mountGeneral').setAttribute('aria-pressed',String(!electrical));
     byId('mountJunction').hidden=check.hidden=!electricMode();
+    byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const families=electricMode()?profile.families.slice(0,2):profile.families;
@@ -231,13 +247,58 @@ export function initMountEditor(api) {
   function changeScope(next) {electrical=next;populateProfile();buildPalette();pick('select');}
   byId('mountElectrical').onclick=()=>changeScope(true);
   byId('mountGeneral').onclick=()=>changeScope(false);
+  function solveDialog() {
+    const d=current(),{networks}=numberCircuit(d);
+    if(!networks.length) {status('Ajoute un circuit électrique avant de lancer le calcul.');return;}
+    if(!d.numbered) commit({...d,numbered:true});
+    const result=el('pre','');
+    result.className='symbolic-result';
+    const reference=networks.some(net=>net.number==='0')?'<p>Masse du schéma · 0 V</p>':
+      '<label>Référence (0 V)<select name="reference"><option value="">Automatique</option>'+
+      networks.map(net=>'<option>'+net.number+'</option>').join('')+'</select></label>';
+    function show(regime,reference) {
+      try {result.textContent=circuitSolutionText(solveCircuit(d,{regime,reference}));}
+      catch(error) {result.textContent=error.message;}
+    }
+    modal('Calcul symbolique du circuit','<label>Régime<select name="regime"><option value="laplace">Laplace / sinusoïdal</option>'+
+      '<option value="dc">Continu établi</option></select></label>'+reference,data=>{
+      show(data.get('regime'),data.get('reference'));return false;
+    },'Calculer');
+    byId('dialogBody').append(result);show('laplace');
+  }
+  function calloutDialog(node,point,index) {
+    const old=node.callouts?.[index];
+    if(!old&&(node.callouts?.length??0)>=16) throw Error('Cet objet a déjà 16 légendes.');
+    const [x,y]=old?[old.x,old.y]:quarter(point.x-node.x,point.y-node.y,(4-node.turn)%4);
+    modal(old?'Modifier la légende fléchée':'Légende fléchée',
+      '<label>Texte<textarea name="text" rows="3" maxlength="480" placeholder="H_{2}O ou cm^{3}"></textarea></label>'+
+      '<label>Côté<select name="side"><option value="right">À droite</option><option value="left">À gauche</option></select></label>'+
+      (old?'<p class="muted">Laisse le champ vide pour supprimer cette légende.</p>':''),data=>{
+        const text=String(data.get('text')??'').trim(),side=data.get('side');
+        if(!text&&!old) throw Error('Saisis le texte de la légende.');
+        const drawing=current(),target=drawing.nodes.find(n=>n.id===node.id),callouts=[...(target.callouts??[])];
+        if(old) callouts.splice(index,1,...(text?[{x,y,text,side}]:[]));
+        else callouts.push({x,y,text,side});
+        selection=node.id;
+        commit({...drawing,nodes:drawing.nodes.map(n=>n.id===node.id?{...n,callouts}:n)});
+      },'Appliquer');
+    const controls=byId('dialogForm').elements;
+    if(controls) {
+      controls.text.value=old?.text??'';
+      controls.side.value=old?.side??(point.x<node.x-4?'left':'right');
+      controls.text.focus();
+    }
+  }
+  byId('mountCallout').onclick=()=>pick(mode==='callout'?'select':'callout');
+  byId('mountNumberNodes').onclick=()=>safely(()=>{const d=current();commit({...d,numbered:!d.numbered});});
+  byId('mountSolveCircuit').onclick=()=>safely(solveDialog);
   function chooseJunction() {chosen='junction';pick('place');canvas.focus();}
   byId('mountJunction').onclick=chooseJunction;
   check.onclick=()=>{
     report.hidden=!report.hidden;check.setAttribute('aria-expanded',String(!report.hidden));refresh();
   };
   byId('mountSelect').onclick=()=>pick('select');
-  byId('mountConnect').onclick=()=>pick('link');
+  byId('mountConnect').onclick=()=>pick(mode==='link'?'select':'link');
   byId('mountRotate').onclick=()=>safely(()=>alterNode(n=>({turn:(n.turn+1)%4})));
   byId('mountDelete').onclick=()=>safely(remove);
   byId('mountDetach').onclick=()=>safely(()=>{if(selection) {commit(detachMountNode(current(),selection));status('Pièce détachée.');}});
@@ -272,6 +333,16 @@ export function initMountEditor(api) {
     }
     const p=coords(e),d=staged??current(),port=e.target.closest('[data-mount-port]'),obj=e.target.closest('[data-mount-node]');
     const link=e.target.closest('[data-mount-link]'),bend=e.target.closest('[data-wire-bend]');
+    const callout=e.target.closest('[data-mount-callout]');
+    if(callout&&['select','callout'].includes(mode)) {
+      const node=d.nodes.find(n=>n.id===callout.getAttribute('data-callout-node'));
+      calloutDialog(node,p,Number(callout.getAttribute('data-mount-callout')));return;
+    }
+    const nodeId=obj?.getAttribute('data-mount-node');
+    if(mode==='callout') {
+      if(!nodeId) {status('Clique sur un objet pour y ancrer la légende.');return;}
+      calloutDialog(d.nodes.find(n=>n.id===nodeId),p);return;
+    }
     if(bend&&mode==='select') {
       const connection=d.links.find(l=>l.id===link.getAttribute('data-mount-link'));
       drag={id:e.pointerId,wire:connection,points:mountLinkPath(connection,d).slice(1,-1),index:Number(bend.getAttribute('data-wire-bend')),source:d};
@@ -296,9 +367,16 @@ export function initMountEditor(api) {
     }
     if(port) {portClick(port.getAttribute('data-mount-node'),Number(port.getAttribute('data-mount-port')));return;}
     if(mode==='link') {
+      if(nodeId) {
+        const ref={id:nodeId};
+        if(anchor||bodyFrom) connectTargets(d,anchor??bodyFrom,ref);
+        else {bodyFrom=ref;selection=nodeId;refresh();}
+        return;
+      }
       if(!electricMode()) return;
       if(link) {
         const split=splitElectricWire(d,link.getAttribute('data-mount-link'),p,newId);
+        if(bodyFrom) {connectTargets(split.data,bodyFrom,split.ref);return;}
         if(anchor?.id===split.ref.id&&anchor.port===split.ref.port) return;
         if(anchor) {
           const next=attachWire(split.data,split.ref);
@@ -372,10 +450,10 @@ export function initMountEditor(api) {
       domain=subject;opened=true;panel.hidden=false;selection=null;drag=null;
       populateProfile();buildPalette();pick('select');fit();
     },
-    hide() {opened=false;panel.hidden=true;drag=null;anchor=null;ghost=null;staged=null;bends=[];},
+    hide() {opened=false;panel.hidden=true;drag=null;anchor=null;ghost=null;staged=null;bends=[];bodyFrom=null;},
     refresh,fit,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},
-    page() {selection=null;anchor=null;drag=null;ghost=null;staged=null;bends=[];if(opened) fit();}
+    page() {selection=null;anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;if(opened) fit();}
   };
 }

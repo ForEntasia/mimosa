@@ -525,3 +525,13 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 .text-editor-style { display:flex; flex-wrap:wrap; gap:6px 12px }
 .text-editor-style .toggle { display:flex; align-items:center; gap:6px }
 .text-editor-style input { width:auto }
+
+.symbolic-result { margin-block:12px 0; white-space:pre-wrap; overflow-wrap:anywhere; max-height:53vh; overflow:auto; background:var(--raised); padding:12px; border:1px solid var(--edge); border-radius:6px; font-size:.8rem }
+
+.path-arrow-menu { position:absolute; z-index:4; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:6px; gap:3px; max-width:284px; border:1px solid var(--canvas-border); color:var(--ink);
+  background:var(--canvas-control); border-radius:8px; box-shadow:0 6px 20px #163c262e }
+.path-arrow-menu[hidden] { display:none }
+.path-arrow-menu button { text-align:left; height:auto; min-height:26px; font-size:.72rem; white-space:normal; padding:3px 6px }
+.path-arrow-menu button span { display:inline-block; min-width:1.55em; margin-right:4px; font-size:1rem }
+.path-arrow-menu button[aria-pressed=true],.path-arrow-menu button:hover { color:var(--ink); background:var(--canvas-border) }

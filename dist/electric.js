@@ -19,9 +19,10 @@ export function nextCircuitReference(key,nodes) {
   return prefix+count;
 }
 
-export function inspectCircuit(drawing) {
+export const circuitPinKey=({id,port})=>id+':'+port;
+export function inspectCircuit(drawing,{includeOpen=false}={}) {
   const parent=new Map(),pins=new Map(),used=new Set();
-  const id=({id,port})=>id+':'+port;
+  const id=circuitPinKey;
   const root=key=>{
     while(parent.get(key)!==key) {
       parent.set(key,parent.get(parent.get(key)));
@@ -53,15 +54,28 @@ export function inspectCircuit(drawing) {
   }
   const networks=new Map();
   for(const key of pins.keys()) {
-    if(!used.has(key)) continue;
+    if(!includeOpen&&!used.has(key)) continue;
     const repr=root(key);
-    if(!networks.has(repr)) networks.set(repr,{names:new Set(),pins:[]});
+    if(!networks.has(repr)) networks.set(repr,{names:new Set(),pins:[],contacts:[]});
     const {node,port}=pins.get(key),net=networks.get(repr),label=commonLabel(node);
     if(label) net.names.add(label);
+    net.contacts.push({node,port});
     if(!joinsAll.has(node.key)&&!label) net.pins.push({node,port});
   }
   const open=[...pins.entries()].filter(([key,{node}])=>!used.has(key)&&!joinsAll.has(node.key)).map(([,pin])=>pin);
-  return {networks:[...networks.values()].map(({names,pins:members})=>({names:[...names],pins:members})),open};
+  return {networks:[...networks.values()].map(({names,pins:members,contacts})=>({names:[...names],pins:members,contacts})),open};
+}
+
+// A number describes a connected conductor, including coincident net labels and ground symbols.
+export function numberCircuit(drawing) {
+  const {networks}=inspectCircuit(drawing,{includeOpen:true});
+  const byPin=new Map();
+  let next=1;
+  for(const net of networks) {
+    net.number=net.names.includes('0')?'0':'N'+next++;
+    for(const {node,port} of net.contacts) byPin.set(circuitPinKey({id:node.id,port}),net);
+  }
+  return {networks,byPin};
 }
 
 const pinName=({node,port})=>{
@@ -71,10 +85,12 @@ const pinName=({node,port})=>{
 };
 export function circuitReport(drawing) {
   const {networks,open}=inspectCircuit(drawing);
-  const rows=networks.map((net,i)=>{
-    const title=net.names.join(' / ')||'N'+(i+1);
+  const {byPin}=numberCircuit(drawing);
+  const rows=networks.map(net=>{
+    const {node,port}=net.contacts[0],number=byPin.get(circuitPinKey({id:node.id,port})).number;
+    const title=net.names.join(' / ')||number;
     const pins=net.pins.map(pinName).join(', ');
-    return title+(net.names.length>1?' (plusieurs noms)':'')+' — '+(pins||'liaisons de réseau');
+    return title+(net.names.length>1?' (plusieurs noms)':'')+' — '+(pins||'liaisons de réseau')+(title===number?'':' · '+number);
   });
   const free=open.map(pinName);
   return [networks.length+' réseau'+(networks.length===1?'':'x')+' câblé'+(networks.length===1?'':'s'),

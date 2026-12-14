@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v26</title>
+<title>mimosa v27</title>
 <style>
 :root {
   color-scheme: dark;
@@ -533,13 +533,23 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
 .text-editor-style .toggle { display:flex; align-items:center; gap:6px }
 .text-editor-style input { width:auto }
 
+.symbolic-result { margin-block:12px 0; white-space:pre-wrap; overflow-wrap:anywhere; max-height:53vh; overflow:auto; background:var(--raised); padding:12px; border:1px solid var(--edge); border-radius:6px; font-size:.8rem }
+
+.path-arrow-menu { position:absolute; z-index:4; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:6px; gap:3px; max-width:284px; border:1px solid var(--canvas-border); color:var(--ink);
+  background:var(--canvas-control); border-radius:8px; box-shadow:0 6px 20px #163c262e }
+.path-arrow-menu[hidden] { display:none }
+.path-arrow-menu button { text-align:left; height:auto; min-height:26px; font-size:.72rem; white-space:normal; padding:3px 6px }
+.path-arrow-menu button span { display:inline-block; min-width:1.55em; margin-right:4px; font-size:1rem }
+.path-arrow-menu button[aria-pressed=true],.path-arrow-menu button:hover { color:var(--ink); background:var(--canvas-border) }
+
 </style>
 
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v26</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v27</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -610,6 +620,7 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
       <g id="view"><g id="guide" pointer-events="none"></g><g id="scene"></g><g id="overlay" pointer-events="none"></g></g>
     </svg>
     <div class="tool-options" id="options" hidden></div>
+    <div id="pathArrows" class="path-arrow-menu" role="group" aria-label="Types de flèches" hidden></div>
     <div class="canvas-badge"><span></span><span id="representationLabel">Lewis</span></div>
     <div class="canvas-tip" id="hint"></div>
     <div class="zoom"><button id="minus" data-icon="minus" title="Zoom arrière" aria-label="Zoom arrière"></button><button id="zoomLevel" title="Réinitialiser le zoom">100 %</button><button id="plus" data-icon="plus" title="Zoom avant" aria-label="Zoom avant"></button></div>
@@ -645,6 +656,9 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
         <button id="mountSelect" aria-pressed="true" data-icon="scan">Sélection</button>
         <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
         <button id="mountJunction" title="Insérer une jonction (J)" hidden>Jonction</button>
+        <button id="mountCallout" aria-pressed="false" title="Ajouter une légende fléchée à un objet">Légende fléchée</button>
+        <button id="mountNumberNodes" aria-pressed="false" hidden>Numéroter les nœuds</button>
+        <button id="mountSolveCircuit" hidden>Calculer U et I</button>
         <button id="mountCircuitCheck" aria-expanded="false" hidden>Réseaux</button>
         <button id="mountRotate" title="Rotation à 90° (R)" disabled>Tourner</button>
         <button id="mountDetach" title="Détacher les raccords emboîtés" disabled>Détacher</button>
@@ -1268,9 +1282,13 @@ function validateMount(data) {
       typeof n.label==='string'&&n.label.length<=100&&[n.value,n.note].every(value=>value==null||field(value))&&
       (n.labelSide==null||mountLabelSides.includes(n.labelSide))&&
       (n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
+    assert(n.callouts==null||Array.isArray(n.callouts)&&n.callouts.length<=16&&n.callouts.every(c=>
+      c&&bounded(c.x)&&bounded(c.y)&&Math.abs(c.x)<=1000&&Math.abs(c.y)<=1000&&['left','right'].includes(c.side)&&
+      typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
     const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
-      ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.portType?{portType:n.portType}:{})};
+      ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),
+      ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text})=>({x,y,side,text}))}:{}),...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
   });
   const point=ref=>{
@@ -1294,7 +1312,7 @@ function validateMount(data) {
     edges.add(key);
     return {id:l.id,a,b,...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
   });
-  return {...blankMount(domain),nodes,links};
+  return {...blankMount(domain),nodes,links,...(domain==='physics'&&data.numbered===true?{numbered:true}:{})};
 }
 function quarter(x,y,turn) {
   switch(turn) {case 1:return [-y,x];case 2:return [-x,-y];case 3:return [y,-x];default:return [x,y];}
@@ -1362,6 +1380,22 @@ function connectMount(data,a,b,id,{rigid=null}={}) {
   }
   const link={id,a:{id:a.id,port:a.port},b:{id:b.id,port:b.port},...(attach?{rigid:true}:{})};
   return {...positioned,links:[...positioned.links.filter(l=>l!==existing),link]};
+}
+function chooseMountConnection(data,from,to) {
+  const first=data.nodes.find(n=>n.id===from.id),second=data.nodes.find(n=>n.id===to.id);
+  if(!first||!second||first===second) throw Error('Choisis deux objets distincts.');
+  const candidates=(node,ref)=>mountSymbols.get(node.key).ports.flatMap((_,i)=>ref.port==null||ref.port===i?[mountPort(node,i)]:[]);
+  let best=null,score=Infinity;
+  for(const a of candidates(first,from)) for(const b of candidates(second,to)) {
+    if(a.kind!==b.kind||(rigidKind(a.kind)&&(portIsOccupied(data,a)||portIsOccupied(data,b)))) continue;
+    if(data.links.some(link=>edgeKey(link.a,link.b)===edgeKey(a,b))) continue;
+    const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
+    const penalty=distance?(Math.max(0,-(a.dx*dx+a.dy*dy))+Math.max(0,b.dx*dx+b.dy*dy))/distance*18:0;
+    if(distance+penalty>=score) continue;
+    score=distance+penalty;best={a,b,kind:a.kind};
+  }
+  if(!best) throw Error('Aucun raccord compatible et libre. Tu peux viser une borne précise.');
+  return best;
 }
 function detachMountNode(data,id) {
   return {...data,links:data.links.filter(l=>!l.rigid||l.a.id!==id&&l.b.id!==id)};
@@ -1442,6 +1476,50 @@ function mountExtent(n) {
   }
   return n.turn%2?[h,w]:[w,h];
 }
+const superscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾'[i]]));
+const subscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎'[i]]));
+function mountNotation(line) {
+  const runs=[];
+  let at=0;
+  const append=(text,script=0)=>{
+    if(!text) return;
+    if(runs.at(-1)?.script===script) runs.at(-1).text+=text;
+    else runs.push({text,script});
+  };
+  for(const token of line.matchAll(/([_^])(?:\{([^{}\n]+)\}|([+-]?\d+|[\p{L}]))/gu)) {
+    const [source,mark,group,single]=token,str=group??single,alphabet=mark==='^'?superscript:subscript;
+    append(line.slice(at,token.index));
+    const mapped=Array.from(str).map(c=>alphabet[c]);
+    if(mapped.every(Boolean)) append(mapped.join(''));
+    else append(str,mark==='^'?1:-1);
+    at=token.index+source.length;
+  }
+  append(line.slice(at));
+  return runs;
+}
+
+function mountCallouts(data) {
+  const result=[],placed=[];
+  for(const node of data.nodes) {
+    const [extent]=mountExtent(node);
+    for(const [index,note] of (node.callouts??[]).entries()) {
+      const [x,y]=quarter(note.x,note.y,node.turn),tip=[node.x+x,node.y+y];
+      const side=note.side==='left'?-1:1,edge=node.x+side*(extent+28),tx=edge+side*25;
+      const lines=note.text.split('\n').map(line=>mountNotation(line).map(run=>({
+        ...run,size:run.script?9:12,width:Array.from(run.text).length*(run.script?5:7)
+      })));
+      const width=Math.max(2,...lines.map(line=>line.reduce((sum,run)=>sum+run.width,0))),h=lines.length*16;
+      const left=side>0?tx:tx-width;
+      let top=tip[1]-24;
+      while(placed.some(box=>left<box.right+8&&left+width>box.left-8&&top<box.bottom+8&&top+h>box.top-8)) top-=h+10;
+      const box={left,right:left+width,top,bottom:top+h};
+      placed.push(box);
+      result.push({node,index,tip,leader:[[edge,top+7],[tx-side*5,top+7]],lines,box});
+    }
+  }
+  return result;
+}
+
 function mountBounds(data) {
   if(!data.nodes.length) return {x:0,y:0,w:1,h:1};
   let x=Infinity,y=Infinity,x2=-Infinity,y2=-Infinity;
@@ -1458,6 +1536,10 @@ function mountBounds(data) {
     for(const [index] of mountSymbols.get(n.key).ports.entries()) {
       const p=mountPort(n,index);include(p.x-10,p.y-10);include(p.x+10,p.y+10);
     }
+  }
+  for(const {box,tip,leader} of mountCallouts(data)) {
+    include(box.left-8,box.top-6);include(box.right+8,box.bottom+6);
+    for(const [a,b] of [tip,...leader]) include(a,b);
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
   for(const l of data.links) for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}
@@ -2102,7 +2184,7 @@ apparatus('chemWasteBottle',0,'Flacon de déchets liquides',[top('liquid')],[22,
 apparatus('chemClearCell',3,'Cellule transparente à trois électrodes',[[-36,-24,'electric'],[-36,-8,'electric'],[-36,8,'electric']],[36,37]);
 apparatus('chemClearGelTank',3,'Cuve avec gel et électrodes',[left('electric'),right('electric')],[37,29]);
 
-return {mountGrid, mountFamilies, mountSymbols, mountKinds, chemistryFamilies, mountProfile, blankMount, mountLabelSides, gridCoordinate, validateMount, quarter, mountPort, rigidMembers, moveMountNode, connectMount, detachMountNode, snapMount, routeMount, mountBounds, mountLinkPath, orthogonalWire, nearestWirePoint, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
+return {mountGrid, mountFamilies, mountSymbols, mountKinds, chemistryFamilies, mountProfile, blankMount, mountLabelSides, gridCoordinate, validateMount, quarter, mountPort, rigidMembers, moveMountNode, connectMount, chooseMountConnection, detachMountNode, snapMount, routeMount, mountNotation, mountCallouts, mountBounds, mountLinkPath, orthogonalWire, nearestWirePoint, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
 })();
 modules.electric = (() => {
 const {mountPort,mountSymbols} = modules.mounts;
@@ -2126,9 +2208,10 @@ function nextCircuitReference(key,nodes) {
   return prefix+count;
 }
 
-function inspectCircuit(drawing) {
+const circuitPinKey=({id,port})=>id+':'+port;
+function inspectCircuit(drawing,{includeOpen=false}={}) {
   const parent=new Map(),pins=new Map(),used=new Set();
-  const id=({id,port})=>id+':'+port;
+  const id=circuitPinKey;
   const root=key=>{
     while(parent.get(key)!==key) {
       parent.set(key,parent.get(parent.get(key)));
@@ -2160,15 +2243,28 @@ function inspectCircuit(drawing) {
   }
   const networks=new Map();
   for(const key of pins.keys()) {
-    if(!used.has(key)) continue;
+    if(!includeOpen&&!used.has(key)) continue;
     const repr=root(key);
-    if(!networks.has(repr)) networks.set(repr,{names:new Set(),pins:[]});
+    if(!networks.has(repr)) networks.set(repr,{names:new Set(),pins:[],contacts:[]});
     const {node,port}=pins.get(key),net=networks.get(repr),label=commonLabel(node);
     if(label) net.names.add(label);
+    net.contacts.push({node,port});
     if(!joinsAll.has(node.key)&&!label) net.pins.push({node,port});
   }
   const open=[...pins.entries()].filter(([key,{node}])=>!used.has(key)&&!joinsAll.has(node.key)).map(([,pin])=>pin);
-  return {networks:[...networks.values()].map(({names,pins:members})=>({names:[...names],pins:members})),open};
+  return {networks:[...networks.values()].map(({names,pins:members,contacts})=>({names:[...names],pins:members,contacts})),open};
+}
+
+// A number describes a connected conductor, including coincident net labels and ground symbols.
+function numberCircuit(drawing) {
+  const {networks}=inspectCircuit(drawing,{includeOpen:true});
+  const byPin=new Map();
+  let next=1;
+  for(const net of networks) {
+    net.number=net.names.includes('0')?'0':'N'+next++;
+    for(const {node,port} of net.contacts) byPin.set(circuitPinKey({id:node.id,port}),net);
+  }
+  return {networks,byPin};
 }
 
 const pinName=({node,port})=>{
@@ -2178,17 +2274,344 @@ const pinName=({node,port})=>{
 };
 function circuitReport(drawing) {
   const {networks,open}=inspectCircuit(drawing);
-  const rows=networks.map((net,i)=>{
-    const title=net.names.join(' / ')||'N'+(i+1);
+  const {byPin}=numberCircuit(drawing);
+  const rows=networks.map(net=>{
+    const {node,port}=net.contacts[0],number=byPin.get(circuitPinKey({id:node.id,port})).number;
+    const title=net.names.join(' / ')||number;
     const pins=net.pins.map(pinName).join(', ');
-    return title+(net.names.length>1?' (plusieurs noms)':'')+' — '+(pins||'liaisons de réseau');
+    return title+(net.names.length>1?' (plusieurs noms)':'')+' — '+(pins||'liaisons de réseau')+(title===number?'':' · '+number);
   });
   const free=open.map(pinName);
   return [networks.length+' réseau'+(networks.length===1?'':'x')+' câblé'+(networks.length===1?'':'s'),
     ...rows,'',free.length?free.length+' borne(s) libre(s) · '+free.join(', '):'Aucune borne électrique libre.'].join('\n');
 }
 
-return {nextCircuitReference, inspectCircuit, circuitReport};
+return {nextCircuitReference, circuitPinKey, inspectCircuit, numberCircuit, circuitReport};
+})();
+modules.circuitalgebra = (() => {
+// Sparse polynomials with integer coefficients. Monomials store one variable ID per factor.
+const zero=new Map();
+const constant=n=>n?new Map([['',BigInt(n)]]):zero;
+const one=constant(1);
+const variable=id=>new Map([[String(id),1n]]);
+const factors=key=>key?key.split(',').map(Number):[];
+class AlgebraLimit extends Error {}
+function accumulate(target,key,n) {
+  n+=(target.get(key)??0n);
+  if(n) target.set(key,n);else target.delete(key);
+}
+function add(a,b,sign=1n) {
+  const result=new Map(a);
+  for(const [key,n] of b) accumulate(result,key,n*sign);
+  return result;
+}
+function multiply(a,b) {
+  const result=new Map();
+  if(a.size*b.size>20000) throw new AlgebraLimit();
+  for(const [x,m] of a) for(const [y,n] of b) {
+    const key=[...factors(x),...factors(y)].sort((u,v)=>u-v).join(',');
+    accumulate(result,key,m*n);
+  }
+  if(result.size>600) throw new AlgebraLimit();
+  return result;
+}
+function compare(a,b) {
+  if(a.length!==b.length) return a.length-b.length;
+  for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return b[i]-a[i];
+  return 0;
+}
+function leading(poly) {
+  let best=null;
+  for(const [key,n] of poly) {
+    const items=factors(key);
+    if(!best||compare(items,best.items)>0) best={key,n,items};
+  }
+  return best;
+}
+function removeFactors(from,subset) {
+  const remaining=[];
+  let i=0;
+  for(const term of from) {
+    if(term===subset[i]) i++;
+    else remaining.push(term);
+  }
+  return i===subset.length?remaining:null;
+}
+function exactDivide(numerator,denominator) {
+  const divisor=leading(denominator);
+  let remainder=numerator;
+  const quotient=new Map();
+  while(remainder.size) {
+    const term=leading(remainder);
+    const x=removeFactors(term.items,divisor.items);
+    if(!x||term.n%divisor.n!==0n) throw Error('Division symbolique non exacte.');
+    const key=x.join(','),n=term.n/divisor.n;
+    quotient.set(key,n);
+    if(quotient.size>600) throw new AlgebraLimit();
+    remainder=add(remainder,multiply(denominator,new Map([[key,n]])),-1n);
+  }
+  return quotient;
+}
+
+function fractionFreeSolve(a,b) {
+  const n=a.length;
+  if(n>24) throw new AlgebraLimit();
+  const work=a.map((row,i)=>[...row,b[i]]);
+  let previous=one;
+  for(let k=0;k<n-1;k++) {
+    const pivot=work.findIndex((row,i)=>i>=k&&row[k].size);
+    if(pivot<0) return null;
+    [work[k],work[pivot]]=[work[pivot],work[k]];
+    for(let i=k+1;i<n;i++) {
+      for(let j=k+1;j<=n;j++) {
+        const value=add(multiply(work[i][j],work[k][k]),multiply(work[i][k],work[k][j]),-1n);
+        work[i][j]=exactDivide(value,previous);
+      }
+      work[i][k]=zero;
+    }
+    previous=work[k][k];
+  }
+  const denominator=work[n-1][n-1];
+  if(!denominator.size) return null;
+  const numerators=Array(n);
+  for(let i=n-1;i>=0;i--) {
+    let value=multiply(work[i][n],denominator);
+    for(let j=i+1;j<n;j++) value=add(value,multiply(work[i][j],numerators[j]),-1n);
+    numerators[i]=exactDivide(value,work[i][i]);
+  }
+  return {denominator,numerators};
+}
+
+function polynomialText(poly,symbols) {
+  if(!poly.size) return '0';
+  return [...poly].sort(([x],[y])=>compare(factors(y),factors(x))).map(([key,n],i)=>{
+    const product=[];
+    for(const factor of factors(key)) {
+      if(product.at(-1)?.factor===factor) product.at(-1).power++;
+      else product.push({factor,power:1});
+    }
+    const magnitude=n<0n?-n:n;
+    const value=[...(!key||magnitude!==1n?[String(magnitude)]:[]),...product.map(({factor,power})=>
+      symbols[factor]+(power===1?'':power===2?'²':power===3?'³':'^'+power))].join('·');
+    return (n<0n?(i?' − ':'−'):(i?' + ':''))+value;
+  }).join('');
+}
+function gcd(a,b) {
+  a=a<0n?-a:a;b=b<0n?-b:b;
+  while(b) [a,b]=[b,a%b];
+  return a;
+}
+function fractionText(numerator,denominator,symbols) {
+  if(!numerator.size) return '0';
+  const terms=[...numerator,...denominator];
+  let shared=factors(terms[0][0]),common=0n;
+  for(const [key,n] of terms) {
+    const remaining=factors(key);
+    shared=shared.filter(term=>{
+      const index=remaining.indexOf(term);
+      if(index<0) return false;
+      remaining.splice(index,1);
+      return true;
+    });
+    common=gcd(common,n);
+  }
+  if(leading(denominator).n<0n) common=-common;
+  const reduce=poly=>new Map([...poly].map(([key,n])=>[removeFactors(factors(key),shared).join(','),n/common]));
+  const a=reduce(numerator),b=reduce(denominator);
+  try {return polynomialText(exactDivide(a,b),symbols);}
+  catch(error) {
+    if(error instanceof AlgebraLimit) throw error;
+  }
+  const display=poly=>{
+    const value=polynomialText(poly,symbols);
+    return poly.size>1?'('+value+')':value;
+  };
+  return display(a)+' / '+display(b);
+}
+
+return {zero, constant, one, variable, AlgebraLimit, add, multiply, fractionFreeSolve, polynomialText, fractionText};
+})();
+modules.circuitsolve = (() => {
+const {numberCircuit,circuitPinKey} = modules.electric;
+const {mountSymbols} = modules.mounts;
+const {AlgebraLimit,add,constant,fractionFreeSolve,fractionText,multiply,one,polynomialText,variable,zero} = modules.circuitalgebra;
+
+const resistors=new Set(['resistor','variable','shunt','ntcResistor','photoresistor']);
+const capacitors=new Set(['capacitor','polarcap']);
+const windings=new Set(['inductor','solenoid']);
+const amps=new Set(['opamp','opampPower','opampEuropeanPlus','opampTriangle']);
+const positiveSecond=new Set(['dc','ac','cellSupply','generator']);
+const voltageSources=new Set([...positiveSecond,'battery','terminalIn','rail','refV']);
+const openCircuit=new Set(['open','voltmeter','meter','scopeProbe','terminalOut']);
+const idealWire=new Set(['closed','ammeter','fuse']);
+const junctions=new Set(['junction','corner','node','earth','netLabel']);
+const allowed=new Set([...resistors,...capacitors,...windings,...amps,...voltageSources,...openCircuit,...idealWire,'current','switcher']);
+const sparse=(...pairs)=>{
+  const result=new Map();
+  for(const [index,coefficient] of pairs) if(index!==undefined) {
+    result.set(index,add(result.get(index)??zero,coefficient));
+  }
+  return result;
+};
+const goodName=/^[\p{L}][\p{L}\p{N}_]*$/u;
+
+function solveCircuit(drawing,{regime='laplace',reference}={}) {
+  const {networks,byPin}=numberCircuit(drawing);
+  const netAt=(node,port)=>byPin.get(circuitPinKey({id:node.id,port}));
+  const parts=drawing.nodes.filter(node=>netAt(node,0)&&!junctions.has(node.key));
+  if(!parts.length) throw Error('Ajoute des composants électriques et des fils au schéma.');
+  const unsupported=parts.filter(({key})=>!allowed.has(key));
+  if(unsupported.length) throw Error('Modèle symbolique indisponible pour '+unsupported.map(n=>n.label||mountSymbols.get(n.key).name).join(', ')+'.');
+  const dc=regime==='dc';
+  const ground=networks.find(n=>n.number==='0')??networks.find(n=>n.number===reference)??
+    parts.map(n=>positiveSecond.has(n.key)?netAt(n,0):n.key==='battery'?netAt(n,1):null).find(Boolean)??networks[0];
+
+  const symbols=['p'],parameters=new Map(),descriptions=[];
+  function parameter(prefix,node) {
+    const source=node.label.trim();
+    const base=goodName.test(source)&&source!=='p'?source:prefix;
+    const key=prefix+':'+source;
+    if(source&&parameters.has(key)) return variable(parameters.get(key));
+    let name=base;
+    for(let i=1;symbols.includes(name)||!source&&name===base;i++) name=base+'_'+i;
+    const index=symbols.length;
+    symbols.push(name);
+    if(source) parameters.set(key,index);
+    descriptions.push(name+' = '+(source||mountSymbols.get(node.key).name)+(node.value?' ['+node.value+']':''));
+    return variable(index);
+  }
+
+  const unknowns=[],a=[],b=[],headings=[];
+  function equation(name,heading) {
+    unknowns.push(name);a.push(new Map());b.push(zero);headings.push(heading);
+    return unknowns.length-1;
+  }
+  const voltages=new Map();
+  for(const net of networks) if(net!==ground) voltages.set(net,equation('V_'+net.number,'Nœud '+net.number));
+  const unknown=(node,port)=>voltages.get(netAt(node,port));
+  const negate=poly=>add(zero,poly,-1n);
+  const update=(row,col,value)=>{
+    if(row===undefined||col===undefined) return;
+    const coefficients=a[row],next=add(coefficients.get(col)??zero,value);
+    if(next.size) coefficients.set(col,next);else coefficients.delete(col);
+  };
+  const branch=(start,end,name)=>{
+    const col=equation('i['+name+']','Branche '+name);
+    update(start,col,one);update(end,col,constant(-1));return col;
+  };
+  const voltage=(row,start,end)=>{update(row,start,one);update(row,end,constant(-1));};
+  const counts=new Map(),results=[];
+  const passiveNeighbors=new Map();
+  for(const node of parts) {
+    if(!resistors.has(node.key)&&!windings.has(node.key)&&!(capacitors.has(node.key)&&!dc)&&!idealWire.has(node.key)) continue;
+    const start=netAt(node,0),end=netAt(node,1);
+    if(!passiveNeighbors.has(start)) passiveNeighbors.set(start,[]);
+    if(!passiveNeighbors.has(end)) passiveNeighbors.set(end,[]);
+    passiveNeighbors.get(start).push(end);passiveNeighbors.get(end).push(start);
+  }
+  function feedback(node) {
+    const pending=[netAt(node,2)],minus=netAt(node,0),seen=new Set([ground]);
+    while(pending.length) {
+      const current=pending.pop();
+      if(seen.has(current)) continue;
+      if(current===minus) return true;
+      seen.add(current);pending.push(...(passiveNeighbors.get(current)??[]));
+    }
+    return false;
+  }
+  for(const node of parts) {
+    const view=node.label||mountSymbols.get(node.key).name;
+    const count=(counts.get(view)??0)+1;counts.set(view,count);
+    const name=count>1?view+' #'+count:view,key=node.key;
+    const start=unknown(node,0),end=unknown(node,1);
+    const across=sparse([start,one],[end,constant(-1)]);
+    const terminal=mountSymbols.get(key).ports.length===1;
+    const measured=terminal?sparse([start,one]):across;
+    const row={name,voltage:measured,current:sparse(),currentConstant:zero};
+    if(amps.has(key)) {
+      if(!feedback(node)) throw Error('Contre-réaction négative introuvable pour '+name+'. Le modèle ALI linéaire exige une liaison de la sortie vers l’entrée −.');
+      const out=unknown(node,2),col=branch(undefined,out,name);
+      voltage(col,end,start);
+      row.voltage=sparse([out,one]);row.current=sparse([col,one]);row.amp=true;
+    } else if(voltageSources.has(key)) {
+      const supplied=parameter('E',node),col=branch(start,end,name);
+      voltage(col,start,end);
+      b[col]=positiveSecond.has(key)?negate(supplied):supplied;
+      row.current=sparse([col,one]);
+    } else if(key==='current') {
+      const imposed=parameter('I',node);
+      if(start!==undefined) b[start]=add(b[start],imposed,-1n);
+      if(end!==undefined) b[end]=add(b[end],imposed);
+      row.currentConstant=imposed;
+    } else if(resistors.has(key)||windings.has(key)||idealWire.has(key)||key==='switcher') {
+      const throwsTo=key==='switcher'?unknown(node,1):end;
+      const col=branch(start,throwsTo,name);
+      voltage(col,start,throwsTo);
+      if(resistors.has(key)) update(col,col,negate(parameter('R',node)));
+      if(windings.has(key)&&!dc) update(col,col,negate(multiply(variable(0),parameter('L',node))));
+      row.current=sparse([col,one]);
+      if(key==='switcher') {
+        row.voltage=sparse([start,one],[throwsTo,constant(-1)]);
+        row.note='Position dessinée · borne 1 vers borne 2. Borne 3 ouverte, courant nul.';
+      }
+    } else if(capacitors.has(key)&&!dc) {
+      const admittance=multiply(variable(0),parameter('C',node));
+      update(start,start,admittance);update(start,end,negate(admittance));
+      update(end,start,negate(admittance));update(end,end,admittance);
+      row.current=sparse([start,admittance],[end,negate(admittance)]);
+    }
+    results.push(row);
+  }
+  const poly=p=>polynomialText(p,symbols);
+  const simplePower=p=>p.size>1?'('+poly(p)+')':poly(p);
+  function form(coefficients,names,value=zero) {
+    const pieces=[...coefficients].filter(([,p])=>p.size).map(([id,p])=>p.size===1&&p.has('')&&p.get('')===1n?
+      names[id]:p.size===1&&p.has('')&&p.get('')===-1n?'−'+names[id]:simplePower(p)+'·'+names[id]);
+    if(value.size) pieces.push(poly(value));
+    return pieces.join(' + ').replaceAll('+ −','− ')||'0';
+  }
+  const equations=a.map((row,i)=>headings[i]+'   '+form(row,unknowns)+' = '+poly(b[i]));
+  let solved=null,formal=false,values=[],nodes;
+  try {
+    solved=unknowns.length?fractionFreeSolve(a.length<=24?a.map(row=>unknowns.map((_,i)=>row.get(i)??zero)):a,b):
+      {denominator:one,numerators:[]};
+    if(solved) {
+      const {denominator,numerators}=solved;
+      const evaluated=(coefficients,extra=zero)=>{
+        let total=multiply(extra,denominator);
+        for(const [index,coefficient] of coefficients) total=add(total,multiply(coefficient,numerators[index]));
+        return fractionText(total,denominator,symbols);
+      };
+      nodes=networks.map(net=>[net.number,net===ground?'0':evaluated(sparse([voltages.get(net),one]))]);
+      values=results.map(row=>({...row,u:evaluated(row.voltage),i:evaluated(row.current,row.currentConstant)}));
+    }
+  } catch(error) {
+    if(!(error instanceof AlgebraLimit)) throw error;
+    formal=true;
+  }
+  if(formal) {
+    const determinants=unknowns.map((_,i)=>'D'+(i+1)+'/D');
+    nodes=networks.map(net=>[net.number,net===ground?'0':determinants[voltages.get(net)]]);
+    values=results.map(row=>({...row,u:form(row.voltage,determinants),i:form(row.current,determinants,row.currentConstant)}));
+  }
+  return {ground:ground.number,groundByDefault:!networks.some(n=>n.number==='0')&&!reference,dc,
+    descriptions,equations,nodes,values,unknowns,formal,singular:!solved&&!formal};
+}
+
+function circuitSolutionText(result) {
+  const {ground,groundByDefault,dc,descriptions,equations,nodes,values,unknowns,formal,singular}=result;
+  const mode=dc?'Continu établi · C ouvert, L court-circuit.':'Domaine de Laplace · conditions initiales nulles. En sinusoïdal établi, poser p = jω.';
+  const reference='Référence · '+ground+' (0 V)'+(groundByDefault?' · choisie automatiquement':'');
+  if(singular) return [mode,reference,'Le système est singulier. Vérifie les bornes libres, les parties flottantes ou les sources idéales incompatibles.','',...equations].join('\n');
+  const note=formal?'Forme exacte sous réserve de D ≠ 0. D = det(A). Dⱼ est le déterminant de A après remplacement de la colonne j par b. Utilise l’ordre des inconnues indiqué dans le système.':'';
+  return [mode,reference,note,'','POTENTIELS DES NŒUDS',...nodes.map(([name,value])=>'V('+name+') = '+value),'',
+    'TENSIONS ET COURANTS',
+    'Dipôles · U = V(borne 1) − V(borne 2), I orienté de la borne 1 vers la borne 2.',
+    ...values.map(({name,u,i,amp,note:tip})=>name+'   '+(amp?'U sortie = '+u+'   I sortie = '+i+'   I+ = I− = 0':'U = '+u+'   I = '+i)+(tip?'\n  '+tip:'')),
+    '','PARAMÈTRES',...descriptions,'','ÉQUATIONS','Ordre des inconnues · '+unknowns.join(', '),...equations].filter(v=>v!==undefined).join('\n');
+}
+
+return {solveCircuit, circuitSolutionText};
 })();
 modules.circuits = (() => {
 const passive='Filtres passifs et résonance';
@@ -3600,6 +4023,13 @@ const contactKinds={hydrogen:'Liaison hydrogène',ionic:'Contact ionique',contac
 const wedges = ['','up','down','either'];
 const shapeStyles=['line','arc','curve','polyline','arrowLine','rectangle','rounded','ellipse','polygon','pencil','textbox','table','bracket','callout','image'];
 const pathStyles=['arc','curve','polyline','polygon','pencil'];
+const arrowableShapes=['line','arrowLine','arc','curve','polyline','pencil'];
+const graphicArrowKinds={
+  none:'Trait seul',forward:'Pointe ouverte',filled:'Pointe pleine',reverse:'Pointe inversée',
+  double:'Deux pointes ouvertes',doubleFilled:'Deux pointes pleines',fishhook:'Demi-flèche',
+  fishhookOther:'Demi-flèche opposée',equilibrium:'Équilibre',retro:'Rétrosynthèse',
+  resonance:'Mésomérie ↔',bar:'Butée',diamond:'Losange',circle:'Rond terminal'
+};
 const shapeNames={line:'Ligne',arc:'Arc',curve:'Courbe libre',polyline:'Polyligne',arrowLine:'Flèche',rectangle:'Rectangle',rounded:'Rectangle arrondi',ellipse:'Ellipse',polygon:'Polygone',pencil:'Crayon',textbox:'Bloc de texte',table:'Tableau',bracket:'Crochets',callout:'Bulle',image:'Image'};
 const graphicsFonts=['Arial','Georgia','monospace'];
 function mapItemGeometry(item,apply) {
@@ -3727,12 +4157,14 @@ function validateDoc(input) {
       if(i.style==='table') assert(Array.isArray(i.rows)&&i.rows.length>0&&i.rows.length<=20&&
         i.rows.every(r=>Array.isArray(r)&&r.length===i.rows[0].length&&r.length>0&&r.length<=12&&r.every(v=>typeof v==='string'&&v.length<=120)));
       if(i.style==='image') assert(safeImage(i.image));
+      if(i.pathArrow!=null) assert(arrowableShapes.includes(i.style)&&Object.hasOwn(graphicArrowKinds,i.pathArrow));
     }
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=(i.type==='text'?2400:240));
     doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
       curve:i.curve,...(i.type==='arrow'&&i.curveScale?{curveScale:i.curveScale}:{}),startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
       ...(typeof i.group==='string'&&i.group.length<=96&&i.group?{group:i.group}:{}),
       ...(i.type==='shape'&&pathStyles.includes(i.style)?{points:i.points.map(p=>[...p])}:{}),
+      ...(i.type==='shape'&&i.pathArrow?{pathArrow:i.pathArrow}:{}),
       ...(i.type==='shape'&&i.style==='table'?{rows:i.rows.map(r=>[...r])}:{}),
       ...(i.type==='shape'&&i.style==='image'?{image:i.image}:{}),
       ...(i.type==='shape'&&i.style==='contact'?{contactKind:i.contactKind}:{}),
@@ -4002,7 +4434,7 @@ function ring(n=6,aromatic=false,x=0,y=0,r=48,angle=-Math.PI/2) {
   return doc;
 }
 
-return {elements, atomicNumbers, uid, blank, atom, bond, item, round, orders, contactKinds, wedges, shapeStyles, pathStyles, shapeNames, graphicsFonts, mapItemGeometry, moveItem, atomLabelLimit, atomLabelHalf, textItemLayout, itemBounds, safeImage, arrowStyles, bondAppearance, validateDoc, graph, abbreviationView, reconcileAbbreviations, foldAbbreviation, components, valence, automaticLonePairs, displayedLonePairs, benzeneLike, analyze, merge, arrowGeometry, getBounds, ring};
+return {elements, atomicNumbers, uid, blank, atom, bond, item, round, orders, contactKinds, wedges, shapeStyles, pathStyles, arrowableShapes, graphicArrowKinds, shapeNames, graphicsFonts, mapItemGeometry, moveItem, atomLabelLimit, atomLabelHalf, textItemLayout, itemBounds, safeImage, arrowStyles, bondAppearance, validateDoc, graph, abbreviationView, reconcileAbbreviations, foldAbbreviation, components, valence, automaticLonePairs, displayedLonePairs, benzeneLike, analyze, merge, arrowGeometry, getBounds, ring};
 })();
 modules.oxidation = (() => {
 const {graph,valence} = modules.model;
@@ -8262,8 +8694,9 @@ function uncertaintyBudget(samples,components,k=2) {
 return {labTools, ionicStrength, labResult, uncertaintyBudget};
 })();
 modules.mountview = (() => {
+const {numberCircuit,circuitPinKey} = modules.electric;
 const {schematicArt} = modules.mountart;
-const {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabels,mountLabelPosition,mountLabelText} = modules.mounts;
+const {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabels,mountLabelPosition,mountLabelText,mountCallouts} = modules.mounts;
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -8384,6 +8817,59 @@ function visibleElectricWire(path,horizontal,joined) {
   return fragments;
 }
 
+function drawMountCallouts(root,data,p,st,color,interactive) {
+  for(const {node,index,tip,leader,lines,box} of mountCallouts(data)) {
+    const group=vector('g',interactive?{'data-mount-callout':index,'data-callout-node':node.id}:{});
+    const angle=Math.atan2(leader[0][1]-tip[1],leader[0][0]-tip[0]);
+    const wing=sign=>[tip[0]+8*Math.cos(angle+sign*.4),tip[1]+8*Math.sin(angle+sign*.4)];
+    const points=coords=>coords.map(([x,y])=>p(x,y).join(',')).join(' ');
+    group.append(vector('polyline',{points:points([tip,...leader]),stroke:color,fill:'none','stroke-width':1.3*st}),
+      vector('polygon',{points:points([tip,wing(-1),wing(1)]),fill:color}));
+    if(interactive) {
+      const [x,y]=p(box.left-3,box.top-2);
+      group.append(vector('rect',{x,y,width:(box.right-box.left+6)*st,height:(box.bottom-box.top+4)*st,fill:'transparent','pointer-events':'all'}));
+    }
+    const alignRight=node.callouts[index].side==='left';
+    for(const [row,line] of lines.entries()) {
+      let x=alignRight?box.right-line.reduce((total,run)=>total+run.width,0):box.left;
+      for(const run of line) {
+        const [px,py]=p(x,box.top+7+row*16-run.script*4);
+        group.append(vector('text',{x:px,y:py,fill:color,'font-family':'Arial, sans-serif','font-size':run.size*st,
+          'dominant-baseline':'central','xml:space':'preserve'},run.text));
+        x+=run.width;
+      }
+    }
+    root.append(group);
+  }
+}
+
+function drawCircuitNumbers(root,data,traces,p,st,ink,mono) {
+  if(!data.numbered) return;
+  const {networks,byPin}=numberCircuit(data);
+  const spots=new Map();
+  for(const {link,path} of traces) {
+    const net=byPin.get(circuitPinKey(link.a));
+    if(!net) continue;
+    for(let i=1;i<path.length;i++) {
+      const [ax,ay]=path[i-1],[bx,by]=path[i],length=Math.hypot(ax-bx,ay-by);
+      const score=length+(ay===by?28:0);
+      if(length<12||score<=(spots.get(net)?.score??0)) continue;
+      spots.set(net,{x:(ax+bx)/2+(ay===by?0:8),y:(ay+by)/2-(ay===by?8:0),score,anchor:ay===by?'middle':'start'});
+    }
+  }
+  for(const net of networks) {
+    let spot=spots.get(net);
+    if(!spot) {
+      const {node,port}=net.contacts[0],q=mountPort(node,port);
+      spot={x:q.x+(q.dx||1)*8,y:q.y+q.dy*4-7,anchor:q.dx<0?'end':'start'};
+    }
+    const [x,y]=p(spot.x,spot.y);
+    root.append(vector('text',{x,y,'text-anchor':spot.anchor,'dominant-baseline':'central','font-size':10*st,
+      'font-family':'Arial, sans-serif','font-weight':700,fill:mono?ink:'#17649d',
+      stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.number));
+  }
+}
+
 function paintMount(data,map={}) {
   const {p=(x,y)=>[x,y],st=1,ink='#26384d',mono=false,interactive=false,selected=null,from=null}=map;
   const root=vector('g'),ports=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
@@ -8473,6 +8959,8 @@ function paintMount(data,map={}) {
       root.append(handle);
     });
   }
+  drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
+  drawCircuitNumbers(root,data,traces,p,st,ink,mono);
   root.append(ports);
   return root;
 }
@@ -8492,7 +8980,7 @@ return {mountColors, mountSymbolSvg, firstBranch, paintMount, renderMountItem, m
 modules.render = (() => {
 const {renderMountItem} = modules.mountview;
 const {plateRows} = modules.chromatography;
-const {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout} = modules.model;
+const {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout,arrowableShapes} = modules.model;
 const {electronPositions} = modules.geometry;
 const {anchoredGraph,anchoredItem} = modules.anchors;
 const {stereoDescriptors} = modules.stereo;
@@ -8747,6 +9235,46 @@ function drawItem(i,options) {
   }
   return group;
 }
+function graphicArrowEnds(group,i,points,ink,width) {
+  const style=i.pathArrow??(i.style==='arrowLine'?'forward':'none');
+  if(style==='none') return;
+  const start=points[0],end=points.at(-1),first=points.find(p=>p[0]!==start[0]||p[1]!==start[1]);
+  const last=[...points].reverse().find(p=>p[0]!==end[0]||p[1]!==end[1]);
+  if(!first||!last) return;
+  function geometry(p,q,size=11) {
+    const d=Math.hypot(p[0]-q[0],p[1]-q[1]),ux=(p[0]-q[0])/d,uy=(p[1]-q[1])/d;
+    const at=(back,side)=>[p[0]-back*ux-side*uy,p[1]-back*uy+side*ux];
+    return {p,at,size};
+  }
+  const a=geometry(start,first),b=geometry(end,last);
+  const marker=(tip,kind,shift=0)=>{
+    const {at,size}=tip,p=at(0,shift),w=size*.43;
+    const shape=coords=>coords.map(q=>q.join(',')).join(' ');
+    const attrs={stroke:ink,'stroke-width':Math.max(width,1.3),'stroke-linecap':'round','stroke-linejoin':'round'};
+    if(kind==='full') group.append(svg('polygon',{points:shape([at(size,w+shift),p,at(size,-w+shift)]),fill:ink}));
+    else if(kind==='circle') group.append(svg('circle',{cx:p[0],cy:p[1],r:3.5,fill:ink}));
+    else if(kind==='diamond') group.append(svg('polygon',{points:shape([p,at(size*.55,w),at(size,0),at(size*.55,-w)]),fill:ink}));
+    else {
+      const corners=kind==='bar'?[at(0,w),at(0,-w)]:kind==='half'?[at(size,w+shift),p]:
+        kind==='halfOther'?[at(size,-w+shift),p]:[at(size,-w+shift),p,at(size,w+shift)];
+      group.append(svg('polyline',{points:shape(corners),...attrs,fill:'none'}));
+    }
+  };
+  if(style==='equilibrium'||style==='retro') {
+    const shifted=points.map((p,j)=>{
+      const s=points[Math.max(0,j-1)],z=points[Math.min(points.length-1,j+1)];
+      const dx=z[0]-s[0],dy=z[1]-s[1],d=Math.hypot(dx,dy)||1;
+      return [p[0]+dy/d*5,p[1]-dx/d*5];
+    });
+    group.append(svg('polyline',{points:shifted.map(p=>p.join(',')).join(' '),fill:'none',stroke:ink,'stroke-width':width}));
+    if(style==='equilibrium') {marker(b,'half');marker(a,'half',5);}
+    else marker(b,'open',-2.5);
+    return;
+  }
+  if(['reverse','double','doubleFilled','resonance'].includes(style)) marker(a,style==='doubleFilled'?'full':'open');
+  if(style!=='reverse') marker(b,({filled:'full',doubleFilled:'full',fishhook:'half',fishhookOther:'halfOther'})[style]??style);
+}
+
 function drawGraphic(i,ink,options) {
   const x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2),w=Math.abs(i.x2-i.x),h=Math.abs(i.y2-i.y);
   const g=svg('g'),fill=options.monochrome?'none':i.fill??'none',strokeSize=i.strokeSize??1.65;
@@ -8758,10 +9286,7 @@ function drawGraphic(i,ink,options) {
   if(i.style==='ellipse') outline=svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...attrs});
   else if(i.style==='line'||i.style==='arrowLine') {
     outline=drawLine(i.x,i.y,i.x2,i.y2,attrs);
-    if(i.style==='arrowLine') {
-      const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d,n=Math.min(12,d*.34);
-      g.append(svg('path',{d:`M ${i.x2-u*n+v*n*.4} ${i.y2-v*n-u*n*.4} L ${i.x2} ${i.y2} L ${i.x2-u*n-v*n*.4} ${i.y2-v*n+u*n*.4}`,...attrs,fill:'none'}));
-    }
+
   } else if(i.style==='bracket') {
     const t=Math.min(11,w*.3);
     outline=svg('path',{d:`M ${x+t} ${y} H ${x} V ${y+h} H ${x+t} M ${x+w-t} ${y} H ${x+w} V ${y+h} H ${x+w-t}`,...attrs,fill:'none'});
@@ -8789,6 +9314,19 @@ function drawGraphic(i,ink,options) {
     }
   }
   if(outline) g.prepend(outline);
+  if(arrowableShapes.includes(i.style)) {
+    const points=i.points??[[i.x,i.y],[i.x2,i.y2]];
+    const [a,b,c]=points;
+    const sampled=i.style==='arc'&&c?Array.from({length:25},(_,j)=>{
+      const t=j/24,u=1-t;return [u*u*a[0]+2*u*t*b[0]+t*t*c[0],u*u*a[1]+2*u*t*b[1]+t*t*c[1]];
+    }):points;
+    graphicArrowEnds(g,i,sampled,ink,strokeSize);
+    if(options.interactive&&outline) {
+      const hit=outline.cloneNode();
+      for(const [key,value] of Object.entries({stroke:'transparent','stroke-width':14,'stroke-dasharray':'none',fill:'none','pointer-events':'stroke'})) hit.setAttribute(key,value);
+      g.append(hit);
+    }
+  }
   if(['textbox','callout'].includes(i.style)) {
     const align=i.align??'start',font=i.textSize??15,spacing=font*1.22;
     const limit=Math.max(1,Math.floor((w-10)/(font*.58)));
@@ -10139,20 +10677,21 @@ function workbenchViews(api) {
 return {plot, workbenchViews};
 })();
 modules.mounteditor = (() => {
-const {circuitReport,nextCircuitReference} = modules.electric;
+const {solveCircuit,circuitSolutionText} = modules.circuitsolve;
+const {circuitReport,nextCircuitReference,numberCircuit} = modules.electric;
 const {isElectricTemplate,explainedMountTemplates} = modules.mountlibrary;
-const {blankMount,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,mountLinkPath,mountPort,mountProfile,mountSymbols,moveMountNode,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} = modules.mounts;
+const {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountKinds,mountLinkPath,mountPort,mountProfile,mountSymbols,moveMountNode,orthogonalWire,quarter,routeMount,snapMount,splitElectricWire,validateMount} = modules.mounts;
 const {mountColors,mountSvgExport,mountSymbolSvg,paintMount} = modules.mountview;
 
 function initMountEditor(api) {
-  const {byId,svg,read,write,status,saveSvg,newId}=api;
+  const {byId,svg,read,write,status,saveSvg,newId,modal}=api;
   const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
   const appearance=byId('mountAppearance'),value=byId('mountValue'),note=byId('mountNote'),side=byId('mountLabelSide');
   const scope=byId('mountScope'),check=byId('mountCircuitCheck'),report=byId('mountCircuitReport');
   const template=byId('mountTemplate'),templateSearch=byId('mountTemplateSearch'),templateDetails=byId('mountTemplateDetails'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
-  let electrical=true,bends=[],staged=null;
+  let electrical=true,bends=[],staged=null,bodyFrom=null;
   const electricMode=()=>domain==='physics'&&electrical;
   let camera={x:0,y:0,w:960,h:600},hover=null,domain='physics';
   function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
@@ -10174,22 +10713,26 @@ function initMountEditor(api) {
       y:camera.y+(event.clientY-r.top-(r.height-camera.h*scale)/2)/scale};
   }
   function pick(newMode) {
-    mode=newMode;anchor=null;ghost=null;hover=null;bends=[];staged=null;
+    mode=newMode;anchor=null;ghost=null;hover=null;bends=[];staged=null;bodyFrom=null;
     if(mode!=='place') chosen=null;
     byId('mountSelect').setAttribute('aria-pressed',String(mode==='select'));
     byId('mountConnect').setAttribute('aria-pressed',String(mode==='link'));
+    byId('mountCallout').setAttribute('aria-pressed',String(mode==='callout'));
     for(const button of palette.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.getAttribute('data-mount-choice')===chosen));
     refresh();
   }
   function updateHint() {
-    if(mode==='place') hint.textContent='Clique dans la grille pour poser '+mountSymbols.get(chosen).name.toLowerCase()+'.';
-    else if(anchor) hint.textContent=electricMode()?'Clique sur une borne ou un fil. Un clic sur la grille fixe un coude.':'Clique sur la deuxième borne compatible.';
-    else if(mode==='link') hint.textContent='Choisis une borne'+(electricMode()?' ou un fil pour commencer.':'.');
+    if(mode==='callout') hint.textContent='Clique sur le point que la flèche doit désigner.';
+    else if(bodyFrom) hint.textContent='Clique sur un autre objet ou sur sa borne.';
+    else if(mode==='place') hint.textContent='Clique dans la grille pour poser '+mountSymbols.get(chosen).name.toLowerCase()+'.';
+    else if(anchor) hint.textContent=electricMode()?'Clique sur une borne, un objet ou un fil. Un clic sur la grille fixe un coude.':'Clique sur le deuxième objet ou sur une borne compatible.';
+    else if(mode==='link') hint.textContent='Clique sur un objet ou une borne'+(electricMode()?' ou sur un fil.':'.');
     else hint.textContent='Glisse un composant pour le déplacer. Deux clics sur des bornes créent une liaison.';
   }
   function refresh() {
     if(!opened) return;
     const d=current();
+    if(bodyFrom&&!d.nodes.some(n=>n.id===bodyFrom.id)) bodyFrom=null;
     if(selection&&!d.nodes.some(n=>n.id===selection)&&!d.links.some(l=>l.id===selection)) selection=null;
     if(anchor&&!(staged??d).nodes.some(n=>n.id===anchor.id)) anchor=null;
     canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);
@@ -10231,6 +10774,8 @@ function initMountEditor(api) {
     byId('mountDetach').disabled=!selected||!d.links.some(l=>l.rigid&&(l.a.id===selected.id||l.b.id===selected.id));
     byId('mountDelete').disabled=!selection;
     byId('mountExport').disabled=!d.nodes.length;
+    byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
+    byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
     updateHint();
   }
   function buildPalette() {
@@ -10291,9 +10836,17 @@ function initMountEditor(api) {
     if(next!==data&&bends.length) next.links.at(-1).bends=bends;
     return next;
   }
+  function connectTargets(d,from,to) {
+    const {a,b,kind}=chooseMountConnection(d,from,to);
+    let next=connectMount(d,a,b,newId());
+    if(bends.length&&kind==='electric') next.links.at(-1).bends=bends;
+    anchor=null;bends=[];staged=null;bodyFrom=null;
+    commit(next);status('Liaison créée · '+mountKinds[kind]);
+  }
   function portClick(nodeId,p) {
     const d=staged??current(),ref={id:nodeId,port:p};
     if(anchor?.id===ref.id&&anchor.port===ref.port) {anchor=null;bends=[];staged=null;refresh();return;}
+    if(bodyFrom) {connectTargets(d,bodyFrom,ref);return;}
     if(!anchor) {anchor=ref;refresh();return;}
     const next=attachWire(d,ref);
     anchor=null;bends=[];staged=null;
@@ -10350,6 +10903,7 @@ function initMountEditor(api) {
     byId('mountElectrical').setAttribute('aria-pressed',String(electrical));
     byId('mountGeneral').setAttribute('aria-pressed',String(!electrical));
     byId('mountJunction').hidden=check.hidden=!electricMode();
+    byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const families=electricMode()?profile.families.slice(0,2):profile.families;
@@ -10372,13 +10926,58 @@ function initMountEditor(api) {
   function changeScope(next) {electrical=next;populateProfile();buildPalette();pick('select');}
   byId('mountElectrical').onclick=()=>changeScope(true);
   byId('mountGeneral').onclick=()=>changeScope(false);
+  function solveDialog() {
+    const d=current(),{networks}=numberCircuit(d);
+    if(!networks.length) {status('Ajoute un circuit électrique avant de lancer le calcul.');return;}
+    if(!d.numbered) commit({...d,numbered:true});
+    const result=el('pre','');
+    result.className='symbolic-result';
+    const reference=networks.some(net=>net.number==='0')?'<p>Masse du schéma · 0 V</p>':
+      '<label>Référence (0 V)<select name="reference"><option value="">Automatique</option>'+
+      networks.map(net=>'<option>'+net.number+'</option>').join('')+'</select></label>';
+    function show(regime,reference) {
+      try {result.textContent=circuitSolutionText(solveCircuit(d,{regime,reference}));}
+      catch(error) {result.textContent=error.message;}
+    }
+    modal('Calcul symbolique du circuit','<label>Régime<select name="regime"><option value="laplace">Laplace / sinusoïdal</option>'+
+      '<option value="dc">Continu établi</option></select></label>'+reference,data=>{
+      show(data.get('regime'),data.get('reference'));return false;
+    },'Calculer');
+    byId('dialogBody').append(result);show('laplace');
+  }
+  function calloutDialog(node,point,index) {
+    const old=node.callouts?.[index];
+    if(!old&&(node.callouts?.length??0)>=16) throw Error('Cet objet a déjà 16 légendes.');
+    const [x,y]=old?[old.x,old.y]:quarter(point.x-node.x,point.y-node.y,(4-node.turn)%4);
+    modal(old?'Modifier la légende fléchée':'Légende fléchée',
+      '<label>Texte<textarea name="text" rows="3" maxlength="480" placeholder="H_{2}O ou cm^{3}"></textarea></label>'+
+      '<label>Côté<select name="side"><option value="right">À droite</option><option value="left">À gauche</option></select></label>'+
+      (old?'<p class="muted">Laisse le champ vide pour supprimer cette légende.</p>':''),data=>{
+        const text=String(data.get('text')??'').trim(),side=data.get('side');
+        if(!text&&!old) throw Error('Saisis le texte de la légende.');
+        const drawing=current(),target=drawing.nodes.find(n=>n.id===node.id),callouts=[...(target.callouts??[])];
+        if(old) callouts.splice(index,1,...(text?[{x,y,text,side}]:[]));
+        else callouts.push({x,y,text,side});
+        selection=node.id;
+        commit({...drawing,nodes:drawing.nodes.map(n=>n.id===node.id?{...n,callouts}:n)});
+      },'Appliquer');
+    const controls=byId('dialogForm').elements;
+    if(controls) {
+      controls.text.value=old?.text??'';
+      controls.side.value=old?.side??(point.x<node.x-4?'left':'right');
+      controls.text.focus();
+    }
+  }
+  byId('mountCallout').onclick=()=>pick(mode==='callout'?'select':'callout');
+  byId('mountNumberNodes').onclick=()=>safely(()=>{const d=current();commit({...d,numbered:!d.numbered});});
+  byId('mountSolveCircuit').onclick=()=>safely(solveDialog);
   function chooseJunction() {chosen='junction';pick('place');canvas.focus();}
   byId('mountJunction').onclick=chooseJunction;
   check.onclick=()=>{
     report.hidden=!report.hidden;check.setAttribute('aria-expanded',String(!report.hidden));refresh();
   };
   byId('mountSelect').onclick=()=>pick('select');
-  byId('mountConnect').onclick=()=>pick('link');
+  byId('mountConnect').onclick=()=>pick(mode==='link'?'select':'link');
   byId('mountRotate').onclick=()=>safely(()=>alterNode(n=>({turn:(n.turn+1)%4})));
   byId('mountDelete').onclick=()=>safely(remove);
   byId('mountDetach').onclick=()=>safely(()=>{if(selection) {commit(detachMountNode(current(),selection));status('Pièce détachée.');}});
@@ -10413,6 +11012,16 @@ function initMountEditor(api) {
     }
     const p=coords(e),d=staged??current(),port=e.target.closest('[data-mount-port]'),obj=e.target.closest('[data-mount-node]');
     const link=e.target.closest('[data-mount-link]'),bend=e.target.closest('[data-wire-bend]');
+    const callout=e.target.closest('[data-mount-callout]');
+    if(callout&&['select','callout'].includes(mode)) {
+      const node=d.nodes.find(n=>n.id===callout.getAttribute('data-callout-node'));
+      calloutDialog(node,p,Number(callout.getAttribute('data-mount-callout')));return;
+    }
+    const nodeId=obj?.getAttribute('data-mount-node');
+    if(mode==='callout') {
+      if(!nodeId) {status('Clique sur un objet pour y ancrer la légende.');return;}
+      calloutDialog(d.nodes.find(n=>n.id===nodeId),p);return;
+    }
     if(bend&&mode==='select') {
       const connection=d.links.find(l=>l.id===link.getAttribute('data-mount-link'));
       drag={id:e.pointerId,wire:connection,points:mountLinkPath(connection,d).slice(1,-1),index:Number(bend.getAttribute('data-wire-bend')),source:d};
@@ -10437,9 +11046,16 @@ function initMountEditor(api) {
     }
     if(port) {portClick(port.getAttribute('data-mount-node'),Number(port.getAttribute('data-mount-port')));return;}
     if(mode==='link') {
+      if(nodeId) {
+        const ref={id:nodeId};
+        if(anchor||bodyFrom) connectTargets(d,anchor??bodyFrom,ref);
+        else {bodyFrom=ref;selection=nodeId;refresh();}
+        return;
+      }
       if(!electricMode()) return;
       if(link) {
         const split=splitElectricWire(d,link.getAttribute('data-mount-link'),p,newId);
+        if(bodyFrom) {connectTargets(split.data,bodyFrom,split.ref);return;}
         if(anchor?.id===split.ref.id&&anchor.port===split.ref.port) return;
         if(anchor) {
           const next=attachWire(split.data,split.ref);
@@ -10513,11 +11129,11 @@ function initMountEditor(api) {
       domain=subject;opened=true;panel.hidden=false;selection=null;drag=null;
       populateProfile();buildPalette();pick('select');fit();
     },
-    hide() {opened=false;panel.hidden=true;drag=null;anchor=null;ghost=null;staged=null;bends=[];},
+    hide() {opened=false;panel.hidden=true;drag=null;anchor=null;ghost=null;staged=null;bends=[];bodyFrom=null;},
     refresh,fit,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},
-    page() {selection=null;anchor=null;drag=null;ghost=null;staged=null;bends=[];if(opened) fit();}
+    page() {selection=null;anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;if(opened) fit();}
   };
 }
 
@@ -10543,7 +11159,7 @@ const {calculateOxidation} = modules.oxidation;
 const {generateResonance} = modules.resonance;
 const {infraredBands} = modules.infrared;
 const {generateStereoisomers} = modules.stereoisomers;
-const {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} = modules.model;
+const {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,displayedLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} = modules.model;
 const {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} = modules.formats;
 const {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} = modules.render;
 const {aspirin,templates} = modules.templates;
@@ -10606,6 +11222,7 @@ let oxygenWithCharge=false;
 let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',fragmentFold=false,mappingStart=null;
 let measureMode=2,measurement=[];
 let draftPath=[],draftEnd=null,contour=[],drawImage=null,imageRequest=0;
+let pathArrowTarget=null,pathArrowHover=null,pathArrowTimer=0;
 const drawArrangement=['alignLeft','alignCenter','alignRight','alignTop','alignMiddle','alignBottom','spaceX','spaceY','fitX','fitY'];
 let drag=null,space=false,history=[],future=[],frame=0,dirtyScene=true,dirtyDetails=true,saveTimer=0,clipboard=null;
 const toolDefs=[
@@ -10728,6 +11345,7 @@ function writeMount(data) {
 }
 function setTool(next) {
   leaveMountMode();
+  closePathArrows();
   if(next!==tool) { mappingStart=null;measurement=[];continuousAtom=null;draftPath=[];draftEnd=null;contour=[];if(next!=='shape') ++imageRequest; }
   if(!sharedTools.has(next)) workMode=drawTools.has(next)?'draw':'structure';
   chemistryView=workMode;tool=next;
@@ -11663,11 +12281,47 @@ function movePlateControl(gesture,point) {
     mark.ratio=limit(source.ratio+dy/(p.end-p.start),0,1);
   }
 }
+function closePathArrows() {
+  clearTimeout(pathArrowTimer);pathArrowHover=null;pathArrowTarget=null;
+  $('pathArrows').hidden=true;
+}
+function arrowableHit(t) {
+  if(workMode!=='draw'||!['select','nodes'].includes(tool)||t?.kind!=='item') return null;
+  const target=itemByHit(t);
+  return target?.type==='shape'&&arrowableShapes.includes(target.style)?target:null;
+}
+function openPathArrows(target,p) {
+  if(pathArrowTarget===target.id) return;
+  const area=$('pathArrows');
+  pathArrowTarget=target.id;
+  const labels={none:'—',forward:'→',filled:'➤',reverse:'←',double:'⟷',doubleFilled:'⟺',
+    fishhook:'⇀',fishhookOther:'⇁',equilibrium:'⇌',retro:'⇒',resonance:'↔',bar:'⊣',diamond:'◆',circle:'●'};
+  const current=target.pathArrow??(target.style==='arrowLine'?'forward':'none');
+  const buttons=Object.entries(graphicArrowKinds).map(([key,title])=>{
+    const button=document.createElement('button'),symbol=document.createElement('span');
+    button.type='button';button.title=title;button.setAttribute('data-path-arrow',key);
+    button.setAttribute('aria-pressed',String(key===current));
+    symbol.textContent=labels[key];symbol.setAttribute('aria-hidden','true');
+    button.append(symbol,document.createTextNode(title));
+    button.onclick=()=>{
+      const item=doc.items.find(i=>i.id===target.id);
+      if(item&&arrowableShapes.includes(item.style)) commit(()=>{item.pathArrow=key;});
+      closePathArrows();
+    };
+    return button;
+  });
+  area.replaceChildren(...buttons);area.hidden=false;
+  const width=area.offsetWidth||260,height=area.offsetHeight||220;
+  area.style.left=Math.max(15,Math.min(p.x+12,stage.clientWidth-width-4))+'px';
+  area.style.top=Math.max(16,Math.min(p.y+14,stage.clientHeight-height-4))+'px';
+}
+
 stage.oncontextmenu=e=>e.preventDefault();
 stage.addEventListener('pointerdown',e=>{
   if(drag||e.button>1) return;
   stage.focus({preventScroll:true});
   const p=stagePoint(e),w=world(p),t=hit(e.target);
+  if(!arrowableHit(t)) closePathArrows();
   const curveId=e.target.closest?.('[data-curve-id]')?.getAttribute('data-curve-id');
   const handle=e.target.closest?.('[data-draw-handle]');
   const plateControl=['select','nodes'].includes(tool)&&!e.shiftKey?e.target.closest?.('[data-plate-control]'):null;
@@ -11720,6 +12374,13 @@ stage.addEventListener('pointerdown',e=>{
   stage.setPointerCapture(e.pointerId);
 });
 stage.addEventListener('pointermove',e=>{
+  if(!drag) {
+    const target=arrowableHit(hit(e.target)),id=target?.id??null;
+    if(pathArrowHover!==id) {
+      clearTimeout(pathArrowTimer);pathArrowHover=id;
+      if(target) pathArrowTimer=setTimeout(()=>openPathArrows(target,stagePoint(e)),220);
+    }
+  } else if(pathArrowTarget) closePathArrows();
   if(draftPath.length||contour.length) {draftEnd=tool==='contour'?world(stagePoint(e)):snap(world(stagePoint(e)));schedule();}
   if(drag?.id!==e.pointerId) return;
   const p=stagePoint(e),dx=p.x-drag.screen.x,dy=p.y-drag.screen.y;
@@ -11786,6 +12447,8 @@ stage.addEventListener('pointerup',e=>{
   if(drag.mode==='plateControl'&&drag.moved) movePlateControl(drag,world(stagePoint(e)));
   const d=drag; drag=null;
   const p=snap(world(stagePoint(e)));
+  const traced=!d.moved&&arrowableHit(d.hit);
+  if(traced) {clearTimeout(pathArrowTimer);openPathArrows(traced,stagePoint(e));}
   if(d.before) { syncAnchors(doc,true);pushHistory(d.before);changed(); }
   if(d.mode==='curve'&&d.moved) setStatus('Courbure enregistrée');
   if(d.mode==='contour'&&!d.moved&&contour.length<1024) {
@@ -12195,6 +12858,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(e.altKey||mountMode) return;
+  if(e.key==='Escape'&&pathArrowTarget) {closePathArrows();e.preventDefault();return;}
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(e.target===stage&&selection.size&&['select','lasso'].includes(tool)&&arrows[e.key]) {
     const [x,y]=arrows[e.key],distance=e.shiftKey?10:1;
@@ -14584,7 +15248,7 @@ new ResizeObserver(()=>{
 }).observe(stage);
 
 mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
-  status:setStatus,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
+  status:setStatus,modal,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
 $('mountMode').onclick=()=>openMountMode('physics');
 $('chemMountMode').onclick=()=>openMountMode('chemistry');
 $('chemistryTab').onclick=()=>{if(mountMode&&mountDomain==='physics') setWorkMode(chemistryView);};

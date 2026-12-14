@@ -1,5 +1,5 @@
 
-## 15. Index des menus de la version 19.7
+## 15. Index des menus de la version 19.8
 
 Index extrait de l’interface de la version livrée. Les commandes de changement de page reflètent le projet ouvert. Le menu Objets apparaît en mode Dessin.
 

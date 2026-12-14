@@ -1,5 +1,6 @@
+import {numberCircuit,circuitPinKey} from './electric.js';
 import {schematicArt} from './mountart.js';
-import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabels,mountLabelPosition,mountLabelText} from './mounts.js';
+import {mountSymbols,mountPort,mountKinds,mountBounds,mountLinkPath,quarter,mountLabels,mountLabelPosition,mountLabelText,mountCallouts} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -120,6 +121,59 @@ function visibleElectricWire(path,horizontal,joined) {
   return fragments;
 }
 
+function drawMountCallouts(root,data,p,st,color,interactive) {
+  for(const {node,index,tip,leader,lines,box} of mountCallouts(data)) {
+    const group=vector('g',interactive?{'data-mount-callout':index,'data-callout-node':node.id}:{});
+    const angle=Math.atan2(leader[0][1]-tip[1],leader[0][0]-tip[0]);
+    const wing=sign=>[tip[0]+8*Math.cos(angle+sign*.4),tip[1]+8*Math.sin(angle+sign*.4)];
+    const points=coords=>coords.map(([x,y])=>p(x,y).join(',')).join(' ');
+    group.append(vector('polyline',{points:points([tip,...leader]),stroke:color,fill:'none','stroke-width':1.3*st}),
+      vector('polygon',{points:points([tip,wing(-1),wing(1)]),fill:color}));
+    if(interactive) {
+      const [x,y]=p(box.left-3,box.top-2);
+      group.append(vector('rect',{x,y,width:(box.right-box.left+6)*st,height:(box.bottom-box.top+4)*st,fill:'transparent','pointer-events':'all'}));
+    }
+    const alignRight=node.callouts[index].side==='left';
+    for(const [row,line] of lines.entries()) {
+      let x=alignRight?box.right-line.reduce((total,run)=>total+run.width,0):box.left;
+      for(const run of line) {
+        const [px,py]=p(x,box.top+7+row*16-run.script*4);
+        group.append(vector('text',{x:px,y:py,fill:color,'font-family':'Arial, sans-serif','font-size':run.size*st,
+          'dominant-baseline':'central','xml:space':'preserve'},run.text));
+        x+=run.width;
+      }
+    }
+    root.append(group);
+  }
+}
+
+function drawCircuitNumbers(root,data,traces,p,st,ink,mono) {
+  if(!data.numbered) return;
+  const {networks,byPin}=numberCircuit(data);
+  const spots=new Map();
+  for(const {link,path} of traces) {
+    const net=byPin.get(circuitPinKey(link.a));
+    if(!net) continue;
+    for(let i=1;i<path.length;i++) {
+      const [ax,ay]=path[i-1],[bx,by]=path[i],length=Math.hypot(ax-bx,ay-by);
+      const score=length+(ay===by?28:0);
+      if(length<12||score<=(spots.get(net)?.score??0)) continue;
+      spots.set(net,{x:(ax+bx)/2+(ay===by?0:8),y:(ay+by)/2-(ay===by?8:0),score,anchor:ay===by?'middle':'start'});
+    }
+  }
+  for(const net of networks) {
+    let spot=spots.get(net);
+    if(!spot) {
+      const {node,port}=net.contacts[0],q=mountPort(node,port);
+      spot={x:q.x+(q.dx||1)*8,y:q.y+q.dy*4-7,anchor:q.dx<0?'end':'start'};
+    }
+    const [x,y]=p(spot.x,spot.y);
+    root.append(vector('text',{x,y,'text-anchor':spot.anchor,'dominant-baseline':'central','font-size':10*st,
+      'font-family':'Arial, sans-serif','font-weight':700,fill:mono?ink:'#17649d',
+      stroke:'#fff','stroke-width':2.8*st,'paint-order':'stroke','pointer-events':'none'},net.number));
+  }
+}
+
 export function paintMount(data,map={}) {
   const {p=(x,y)=>[x,y],st=1,ink='#26384d',mono=false,interactive=false,selected=null,from=null}=map;
   const root=vector('g'),ports=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
@@ -209,6 +263,8 @@ export function paintMount(data,map={}) {
       root.append(handle);
     });
   }
+  drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
+  drawCircuitNumbers(root,data,traces,p,st,ink,mono);
   root.append(ports);
   return root;
 }

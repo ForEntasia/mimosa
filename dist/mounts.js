@@ -200,9 +200,13 @@ export function validateMount(data) {
       typeof n.label==='string'&&n.label.length<=100&&[n.value,n.note].every(value=>value==null||field(value))&&
       (n.labelSide==null||mountLabelSides.includes(n.labelSide))&&
       (n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
+    assert(n.callouts==null||Array.isArray(n.callouts)&&n.callouts.length<=16&&n.callouts.every(c=>
+      c&&bounded(c.x)&&bounded(c.y)&&Math.abs(c.x)<=1000&&Math.abs(c.y)<=1000&&['left','right'].includes(c.side)&&
+      typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
     const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
-      ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.portType?{portType:n.portType}:{})};
+      ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),
+      ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text})=>({x,y,side,text}))}:{}),...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
   });
   const point=ref=>{
@@ -226,7 +230,7 @@ export function validateMount(data) {
     edges.add(key);
     return {id:l.id,a,b,...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{})};
   });
-  return {...blankMount(domain),nodes,links};
+  return {...blankMount(domain),nodes,links,...(domain==='physics'&&data.numbered===true?{numbered:true}:{})};
 }
 export function quarter(x,y,turn) {
   switch(turn) {case 1:return [-y,x];case 2:return [-x,-y];case 3:return [y,-x];default:return [x,y];}
@@ -294,6 +298,22 @@ export function connectMount(data,a,b,id,{rigid=null}={}) {
   }
   const link={id,a:{id:a.id,port:a.port},b:{id:b.id,port:b.port},...(attach?{rigid:true}:{})};
   return {...positioned,links:[...positioned.links.filter(l=>l!==existing),link]};
+}
+export function chooseMountConnection(data,from,to) {
+  const first=data.nodes.find(n=>n.id===from.id),second=data.nodes.find(n=>n.id===to.id);
+  if(!first||!second||first===second) throw Error('Choisis deux objets distincts.');
+  const candidates=(node,ref)=>mountSymbols.get(node.key).ports.flatMap((_,i)=>ref.port==null||ref.port===i?[mountPort(node,i)]:[]);
+  let best=null,score=Infinity;
+  for(const a of candidates(first,from)) for(const b of candidates(second,to)) {
+    if(a.kind!==b.kind||(rigidKind(a.kind)&&(portIsOccupied(data,a)||portIsOccupied(data,b)))) continue;
+    if(data.links.some(link=>edgeKey(link.a,link.b)===edgeKey(a,b))) continue;
+    const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
+    const penalty=distance?(Math.max(0,-(a.dx*dx+a.dy*dy))+Math.max(0,b.dx*dx+b.dy*dy))/distance*18:0;
+    if(distance+penalty>=score) continue;
+    score=distance+penalty;best={a,b,kind:a.kind};
+  }
+  if(!best) throw Error('Aucun raccord compatible et libre. Tu peux viser une borne précise.');
+  return best;
 }
 export function detachMountNode(data,id) {
   return {...data,links:data.links.filter(l=>!l.rigid||l.a.id!==id&&l.b.id!==id)};
@@ -374,6 +394,50 @@ function mountExtent(n) {
   }
   return n.turn%2?[h,w]:[w,h];
 }
+const superscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾'[i]]));
+const subscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎'[i]]));
+export function mountNotation(line) {
+  const runs=[];
+  let at=0;
+  const append=(text,script=0)=>{
+    if(!text) return;
+    if(runs.at(-1)?.script===script) runs.at(-1).text+=text;
+    else runs.push({text,script});
+  };
+  for(const token of line.matchAll(/([_^])(?:\{([^{}\n]+)\}|([+-]?\d+|[\p{L}]))/gu)) {
+    const [source,mark,group,single]=token,str=group??single,alphabet=mark==='^'?superscript:subscript;
+    append(line.slice(at,token.index));
+    const mapped=Array.from(str).map(c=>alphabet[c]);
+    if(mapped.every(Boolean)) append(mapped.join(''));
+    else append(str,mark==='^'?1:-1);
+    at=token.index+source.length;
+  }
+  append(line.slice(at));
+  return runs;
+}
+
+export function mountCallouts(data) {
+  const result=[],placed=[];
+  for(const node of data.nodes) {
+    const [extent]=mountExtent(node);
+    for(const [index,note] of (node.callouts??[]).entries()) {
+      const [x,y]=quarter(note.x,note.y,node.turn),tip=[node.x+x,node.y+y];
+      const side=note.side==='left'?-1:1,edge=node.x+side*(extent+28),tx=edge+side*25;
+      const lines=note.text.split('\n').map(line=>mountNotation(line).map(run=>({
+        ...run,size:run.script?9:12,width:Array.from(run.text).length*(run.script?5:7)
+      })));
+      const width=Math.max(2,...lines.map(line=>line.reduce((sum,run)=>sum+run.width,0))),h=lines.length*16;
+      const left=side>0?tx:tx-width;
+      let top=tip[1]-24;
+      while(placed.some(box=>left<box.right+8&&left+width>box.left-8&&top<box.bottom+8&&top+h>box.top-8)) top-=h+10;
+      const box={left,right:left+width,top,bottom:top+h};
+      placed.push(box);
+      result.push({node,index,tip,leader:[[edge,top+7],[tx-side*5,top+7]],lines,box});
+    }
+  }
+  return result;
+}
+
 export function mountBounds(data) {
   if(!data.nodes.length) return {x:0,y:0,w:1,h:1};
   let x=Infinity,y=Infinity,x2=-Infinity,y2=-Infinity;
@@ -390,6 +454,10 @@ export function mountBounds(data) {
     for(const [index] of mountSymbols.get(n.key).ports.entries()) {
       const p=mountPort(n,index);include(p.x-10,p.y-10);include(p.x+10,p.y+10);
     }
+  }
+  for(const {box,tip,leader} of mountCallouts(data)) {
+    include(box.left-8,box.top-6);include(box.right+8,box.bottom+6);
+    for(const [a,b] of [tip,...leader]) include(a,b);
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
   for(const l of data.links) for(const [a,b] of mountLinkPath(l,data,known)) {include(a-8,b-8);include(a+8,b+8);}

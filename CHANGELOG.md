@@ -2,6 +2,51 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v27
+
+Ancienne version **Orbital Studio 19.8**. Évolution depuis **mimosa v26**.
+
+Amélioration des montages et des outils de tracé.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Voir [Numérotation, calcul symbolique et légendes](docs/Montages-Et-Traces-19.8.md).
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/circuitalgebra.js`
+- `dist/circuitsolve.js`
+- `docs/Montages-Et-Traces-19.8.md`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/electric.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/mounteditor.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/render.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `scripts/offline.py`
+- `test/electric.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v26 et v27](https://github.com/ForEntasia/mimosa/compare/v26...v27)
+
+</details>
+
 ## mimosa v26
 
 Ancienne version **Orbital Studio 19.7**. Évolution depuis **mimosa v25**.

@@ -904,3 +904,56 @@ test('structure text and atom lettering stay in Structure and reopen after savin
     assert.equal(ui.save().atoms[0].el,'C');
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('schematics offer symbolic analysis and multiple labelled anchors from the normal toolbar',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-symbolic-ui-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();
+    const search=id('mountTemplateSearch');
+    search.value='Filtre RC passe-bas, sortie sur C';search.oninput();
+    id('mountUseTemplate').click();
+    id('mountSolveCircuit').click();
+    assert.match(id('dialogBody').querySelector('pre').textContent,/uₑ \/ \(p·R₁·C₂ \+ 1\)/);
+    assert.ok(ui.save().items[0].mount.numbered);
+    id('dialog').close();
+    const resistor=ui.save().items[0].mount.nodes.find(n=>n.key==='resistor'),find=()=>id('mountScene')
+      .querySelectorAll('[data-mount-node]').find(n=>n.tag==='g'&&n.getAttribute('data-mount-node')===resistor.id);
+    const [left,top,w,h]=canvas.getAttribute('viewBox').split(' ').map(Number),scale=Math.min(960/w,600/h);
+    const add=(dx,dy,text,side)=>{
+      const x=(resistor.x+dx-left)*scale+(960-w*scale)/2,y=(resistor.y+dy-top)*scale+(600-h*scale)/2;
+      canvas.onpointerdown({target:find(),clientX:x,clientY:y,button:0,pointerId:1});
+      ui.submit({text,side});
+    };
+    id('mountCallout').click();
+    add(-8,-3,'Résistance','left');
+    add(4,4,'1^{2} et 1_{2}','right');
+    const stored=ui.save().items[0].mount.nodes.find(n=>n.id===resistor.id).callouts;
+    assert.equal(stored.length,2);
+    assert.notEqual(stored[0].x,stored[1].x);
+    assert.ok(id('mountScene').querySelectorAll('text').some(n=>n.textContent==='1² et 1₂'));
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('a selected arc can become an arrow without changing its control point',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-arrow-ui-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const points=[[0,0],[56,-55],[100,0]],ui=createHarness(fs.readFileSync(file,'utf8'),{
+      version:1,title:'Arc',atoms:[],bonds:[],items:[{id:'arc',type:'shape',style:'arc',x:0,y:0,x2:100,y2:0,points}]
+    });
+    ui.ids.get('drawMode').click();
+    const shape=ui.findAtom('arc');
+    ui.pointer('pointerdown',shape,300,240);
+    ui.pointer('pointerup',shape,300,240);
+    const menu=ui.ids.get('pathArrows');
+    assert.equal(menu.hidden,false);
+    menu.querySelectorAll('button').find(b=>b.getAttribute('data-path-arrow')==='filled').click();
+    assert.equal(ui.save().items[0].pathArrow,'filled');
+    assert.deepEqual(ui.save().items[0].points,points);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

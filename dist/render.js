@@ -1,6 +1,6 @@
 import {renderMountItem} from './mountview.js';
 import {plateRows} from './chromatography.js';
-import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout} from './model.js';
+import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout,arrowableShapes} from './model.js';
 import {electronPositions} from './geometry.js';
 import {anchoredGraph,anchoredItem} from './anchors.js';
 import {stereoDescriptors} from './stereo.js';
@@ -255,6 +255,46 @@ export function drawItem(i,options) {
   }
   return group;
 }
+function graphicArrowEnds(group,i,points,ink,width) {
+  const style=i.pathArrow??(i.style==='arrowLine'?'forward':'none');
+  if(style==='none') return;
+  const start=points[0],end=points.at(-1),first=points.find(p=>p[0]!==start[0]||p[1]!==start[1]);
+  const last=[...points].reverse().find(p=>p[0]!==end[0]||p[1]!==end[1]);
+  if(!first||!last) return;
+  function geometry(p,q,size=11) {
+    const d=Math.hypot(p[0]-q[0],p[1]-q[1]),ux=(p[0]-q[0])/d,uy=(p[1]-q[1])/d;
+    const at=(back,side)=>[p[0]-back*ux-side*uy,p[1]-back*uy+side*ux];
+    return {p,at,size};
+  }
+  const a=geometry(start,first),b=geometry(end,last);
+  const marker=(tip,kind,shift=0)=>{
+    const {at,size}=tip,p=at(0,shift),w=size*.43;
+    const shape=coords=>coords.map(q=>q.join(',')).join(' ');
+    const attrs={stroke:ink,'stroke-width':Math.max(width,1.3),'stroke-linecap':'round','stroke-linejoin':'round'};
+    if(kind==='full') group.append(svg('polygon',{points:shape([at(size,w+shift),p,at(size,-w+shift)]),fill:ink}));
+    else if(kind==='circle') group.append(svg('circle',{cx:p[0],cy:p[1],r:3.5,fill:ink}));
+    else if(kind==='diamond') group.append(svg('polygon',{points:shape([p,at(size*.55,w),at(size,0),at(size*.55,-w)]),fill:ink}));
+    else {
+      const corners=kind==='bar'?[at(0,w),at(0,-w)]:kind==='half'?[at(size,w+shift),p]:
+        kind==='halfOther'?[at(size,-w+shift),p]:[at(size,-w+shift),p,at(size,w+shift)];
+      group.append(svg('polyline',{points:shape(corners),...attrs,fill:'none'}));
+    }
+  };
+  if(style==='equilibrium'||style==='retro') {
+    const shifted=points.map((p,j)=>{
+      const s=points[Math.max(0,j-1)],z=points[Math.min(points.length-1,j+1)];
+      const dx=z[0]-s[0],dy=z[1]-s[1],d=Math.hypot(dx,dy)||1;
+      return [p[0]+dy/d*5,p[1]-dx/d*5];
+    });
+    group.append(svg('polyline',{points:shifted.map(p=>p.join(',')).join(' '),fill:'none',stroke:ink,'stroke-width':width}));
+    if(style==='equilibrium') {marker(b,'half');marker(a,'half',5);}
+    else marker(b,'open',-2.5);
+    return;
+  }
+  if(['reverse','double','doubleFilled','resonance'].includes(style)) marker(a,style==='doubleFilled'?'full':'open');
+  if(style!=='reverse') marker(b,({filled:'full',doubleFilled:'full',fishhook:'half',fishhookOther:'halfOther'})[style]??style);
+}
+
 function drawGraphic(i,ink,options) {
   const x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2),w=Math.abs(i.x2-i.x),h=Math.abs(i.y2-i.y);
   const g=svg('g'),fill=options.monochrome?'none':i.fill??'none',strokeSize=i.strokeSize??1.65;
@@ -266,10 +306,7 @@ function drawGraphic(i,ink,options) {
   if(i.style==='ellipse') outline=svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...attrs});
   else if(i.style==='line'||i.style==='arrowLine') {
     outline=drawLine(i.x,i.y,i.x2,i.y2,attrs);
-    if(i.style==='arrowLine') {
-      const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d,n=Math.min(12,d*.34);
-      g.append(svg('path',{d:`M ${i.x2-u*n+v*n*.4} ${i.y2-v*n-u*n*.4} L ${i.x2} ${i.y2} L ${i.x2-u*n-v*n*.4} ${i.y2-v*n+u*n*.4}`,...attrs,fill:'none'}));
-    }
+
   } else if(i.style==='bracket') {
     const t=Math.min(11,w*.3);
     outline=svg('path',{d:`M ${x+t} ${y} H ${x} V ${y+h} H ${x+t} M ${x+w-t} ${y} H ${x+w} V ${y+h} H ${x+w-t}`,...attrs,fill:'none'});
@@ -297,6 +334,19 @@ function drawGraphic(i,ink,options) {
     }
   }
   if(outline) g.prepend(outline);
+  if(arrowableShapes.includes(i.style)) {
+    const points=i.points??[[i.x,i.y],[i.x2,i.y2]];
+    const [a,b,c]=points;
+    const sampled=i.style==='arc'&&c?Array.from({length:25},(_,j)=>{
+      const t=j/24,u=1-t;return [u*u*a[0]+2*u*t*b[0]+t*t*c[0],u*u*a[1]+2*u*t*b[1]+t*t*c[1]];
+    }):points;
+    graphicArrowEnds(g,i,sampled,ink,strokeSize);
+    if(options.interactive&&outline) {
+      const hit=outline.cloneNode();
+      for(const [key,value] of Object.entries({stroke:'transparent','stroke-width':14,'stroke-dasharray':'none',fill:'none','pointer-events':'stroke'})) hit.setAttribute(key,value);
+      g.append(hit);
+    }
+  }
   if(['textbox','callout'].includes(i.style)) {
     const align=i.align??'start',font=i.textSize??15,spacing=font*1.22;
     const limit=Math.max(1,Math.floor((w-10)/(font*.58)));
