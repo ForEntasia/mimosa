@@ -80,10 +80,12 @@
       "editing"
     ],
     "task": "Partager les commandes avec les menus existants, gérer clic droit, clavier, focus et fermeture",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M45-A"
-    ]
+    ],
+    "issue": 12,
+    "branch": "ia/v45/M45-B-menus"
   },
   {
     "id": "M45-C",
@@ -95,10 +97,12 @@
       "editing"
     ],
     "task": "Tester cible vide, liaison et sélection multiple aux quatre coins, Échap restitue le focus sans mutation",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M45-B"
-    ]
+    ],
+    "issue": 14,
+    "branch": "ia/v45/M45-C-recette"
   },
   {
     "id": "M46-A",

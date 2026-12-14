@@ -46,5 +46,6 @@
 | [mimosa v42](mimosa-v42.html) | — |
 | [mimosa v43](mimosa-v43.html) | — |
 | [mimosa v44](mimosa-v44.html) | [Sources](mimosa-v44-sources.zip) |
+| [mimosa v45 · candidate](mimosa-v45.html) | [Sources testées](https://github.com/ForEntasia/mimosa/archive/25c8fef9654b2aa513dedd4e395a79018c1af7bf.zip) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires correspondent à la v44.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v45 candidate.

@@ -2,6 +2,13 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v45 · candidate
+
+- Menus contextuels communs aux deux canevas. Clic secondaire, Maj+F10 et touche Menu. Le fond cible le document. Une cible hors du groupe propose ses propres commandes et la validation applique la sélection provisoire.
+- Atomes, liaisons et dessins proposent leurs commandes spécifiques. Les montages permettent notamment rotation, légende, cadrage et sélection du système relié. La suppression contrôle aussi les objets indirectement touchés sur les calques protégés.
+- Navigation par initiale, flèches, Début et Fin sur les actions disponibles. Les raccourcis affichés fonctionnent dans le menu. Échap rend le focus à la feuille.
+- Aucun changement de format. [Contrôles et limites](reports/v45/M45-C-recette.md).
+
 ## mimosa v44
 
 - Les domaines Chimie et Physique précèdent les ateliers sur une rangée commune. Le domaine, l’atelier et l’outil actifs sont signalés séparément. Les quatre actions sur les fichiers forment un groupe, suivi de l’historique.
