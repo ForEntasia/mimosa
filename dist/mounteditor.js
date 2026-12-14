@@ -3,7 +3,7 @@ import {inspectorPanel} from './inspectorpanel.js';
 import {contextIds} from './contextmenu.js';
 import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {scientificArt} from './scientificcatalog.js';
-import {groupFrame,transformGroup,connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
+import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
 import {exportMountTikz} from './tikz.js';
 import {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
@@ -119,6 +119,7 @@ export function initMountEditor(api) {
     const onAxis=opticalProperties[node.key]?.includes('focal')||['laser','rayObject','screen','slit','doubleSlit','grating','pointLight','plate'].includes(node.key);
     return {node:{...node,...snapGrid(node,magnet,onAxis)}};
   }
+  let insideGroup=null;
   let multi=new Set(),overlap=null,clipboard=null,pasting=0,layerSignature='';
   const selectedIds=()=>multi.size?new Set(multi):new Set(selection?[selection]:[]);
   function selectMany(ids) {
@@ -146,11 +147,11 @@ export function initMountEditor(api) {
   }
   function commit(data,{layerChange=false}={}) {
     const next=validateMount(data);
-    if(mechanicalMode()&&!layerChange) {
+    if(!layerChange) {
       const currentData=current(),layer=mountLayerState(currentData),nextLayer=mountLayerState(next);
       const before=new Map(mountItems(currentData).map(item=>[item.id,item]));
       const after=new Map(mountItems(next).map(item=>[item.id,item]));
-      const lockedChanged=[...before.values()].some(item=>layer(item).locked&&JSON.stringify(item)!==JSON.stringify(after.get(item.id)));
+      const lockedChanged=[...before.values()].some(item=>(layer(item).locked||layer(item).hidden)&&JSON.stringify(item)!==JSON.stringify(after.get(item.id)));
       const lockedAdded=[...after.values()].some(item=>nextLayer(item).locked&&
         (!before.has(item.id)||mountLayerFor(item)!==mountLayerFor(before.get(item.id))));
       if(lockedChanged||lockedAdded) {
@@ -234,7 +235,12 @@ export function initMountEditor(api) {
     if(!drag?.pan) api.views().set(viewKey(),{...camera});
     if(drawingSelect.value!==selectedDrawing) drawingSelect.value=selectedDrawing??'';
     const d=current();
-    if(mechanicalMode()||multi.size) {
+    const parent=d.groups?.find(g=>g.id===insideGroup);
+    if(!parent||parent.hidden||parent.locked) insideGroup=null;
+    byId('mountLeaveGroup').hidden=!insideGroup;
+    byId('mountLeaveGroup').textContent=insideGroup?'↑ '+parent.name:'Remonter';
+    byId('mountLayers').hidden=domain!=='physics';
+    if(mechanicalMode()||multi.size||d.groups||d.layers) {
       const layer=mountLayerState(d),available=new Set(mountItems(d).filter(item=>!layer(item).locked&&!layer(item).hidden).map(item=>item.id));
       selectMany([...selectedIds()].filter(id=>available.has(id)));
     }
@@ -342,21 +348,103 @@ export function initMountEditor(api) {
     if(target||multi.size) action('Dupliquer',duplicate);
     if(target||multi.size) action('Supprimer',remove);
   }
-  function renderLayers(d) {
+  function groupDialog() {
+    const d=current(),groups=d.groups??[],ids=selectedIds();
+    const parent=groups.find(g=>g.id===insideGroup);
+    const children=groups.filter(g=>(g.parent??null)===insideGroup);
+    const caption=parent?'Dans '+parent.name:'Groupes du montage';
+    modal(caption,'<p class="muted">Maj + clic ajoute ou retire un élément. Entre dans un groupe pour modifier ses membres.</p>'+
+      '<div class="small-actions" id="groupActions"></div><div id="groupList"></div>',null);
+    const actions=byId('groupActions'),list=byId('groupList');
+    function button(container,text,action,disabled=false) {
+      const b=el('button',text);
+      b.type='button';b.disabled=disabled;
+      b.onclick=()=>safely(()=>{
+        if(current()!==d&&d.nodes.length) throw Error('Le montage a changé.');
+        byId('dialog').close();action();
+      });
+      container.append(b);
+    }
+    button(actions,'Grouper',()=>modal('Grouper la sélection',
+      '<label>Nom du groupe<input name="name" required maxlength="100" value="Groupe '+(groups.length+1)+'"></label>',input=>{
+        const name=input.get('name').trim();
+        if(!name) throw Error('Indique un nom de groupe.');
+        commit(groupSelection(d,ids,insideGroup,newId(),name));
+        pick('select');
+      },'Grouper'),ids.size<2);
+    button(actions,'Premier plan',()=>commit(stackSelection(d,ids,true)),!ids.size);
+    button(actions,'Arrière-plan',()=>commit(stackSelection(d,ids,false)),!ids.size);
+    button(actions,'Aligner et répartir…',arrangeSelection,!selectedNodeIds(d,ids).length);
+    if(parent) {
+      button(actions,'Sortir la sélection',()=>{
+        const result=extractMembers(d,ids,insideGroup);
+        commit(result);insideGroup=parent.parent??null;selectMany(ids);pick('select');
+      },!ids.size);
+      button(actions,'Remonter',()=>enterGroup(parent.parent??null));
+    }
+    for(const g of children) {
+      const row=el('section','');row.className='group-row';
+      row.append(el('strong',g.name));
+      const tools=el('div','');tools.className='small-actions';row.append(tools);
+      const toggle=key=>{
+        commit({...d,groups:groups.map(o=>o===g?{...g,[key]:!g[key]}:o)},{layerChange:true});
+        groupDialog();
+      };
+      button(tools,'Sélectionner',()=>{selectMany(groupMembers(d,[g.id],insideGroup));pick('select');canvas.focus();},g.hidden||g.locked);
+      button(tools,'Entrer',()=>enterGroup(g.id),g.hidden||g.locked);
+      button(tools,g.hidden?'Afficher':'Masquer',()=>toggle('hidden'));
+      button(tools,g.locked?'Déverrouiller':'Verrouiller',()=>toggle('locked'));
+      button(tools,'Dégrouper',()=>{commit(ungroup(d,g.id));pick('select');},g.hidden||g.locked);
+      list.append(row);
+    }
+    if(!children.length) list.append(el('p','Aucun sous-groupe à ce niveau.'));
+  }
+  function enterGroup(id) {
+    insideGroup=id;selectMany([]);pick('select');canvas.focus();
+  }
+  function layerDialog() {
+    const d=current(),ids=selectedIds(),layers=mountLayers(d);
+    modal('Calques du montage','<div class="small-actions"><button type="button" id="newLayerDialog">Nouveau calque</button></div>'+
+      (ids.size?'<label>Déplacer la sélection vers<select id="moveToLayer"><option value="">Choisir un calque</option>'+
+        layers.map(l=>'<option value="'+safeText(l.id)+'" '+(l.hidden||l.locked?'disabled':'')+'>'+safeText(l.name)+'</option>').join('')+
+        '</select></label>':'')+'<div id="layerDialogList"></div>'+
+      '<p class="muted">La copie inclut les supports nécessaires aux liaisons. Un raccord disparaît si une extrémité est masquée.</p>',null);
+    byId('newLayerDialog').onclick=()=>nameLayer();
+    if(ids.size) byId('moveToLayer').onchange=e=>{
+      if(!e.target.value) return;
+      byId('dialog').close();byId('mountSelectionLayer').onchange(e);
+    };
+    renderLayers(d,byId('layerDialogList'));
+  }
+  byId('mountGroups').onclick=()=>safely(groupDialog);
+  byId('mountLayers').onclick=()=>safely(layerDialog);
+  byId('mountLeaveGroup').onclick=()=>enterGroup(current().groups?.find(g=>g.id===insideGroup)?.parent??null);
+  function copyLayer(layer) {
+    const d=current(),next=duplicateLayer(d,layer.id,newId);
+    if(electricMode()) renewCircuitReferences(d.nodes,next.data.nodes.slice(d.nodes.length));
+    commit(next.data);insideGroup=null;selectMany(next.ids);pick('select');canvas.focus();
+    status('Calque dupliqué. Les objets de la copie sont sélectionnés.');
+  }
+  function renderLayers(d,dialogList=null) {
     const layers=mountLayers(d),signature=JSON.stringify(layers);
-    if(signature===layerSignature) return;
-    layerSignature=signature;
-    byId('mountLayerList').replaceChildren(...layers.map(layer=>{
+    if(!dialogList&&signature===layerSignature) return;
+    if(!dialogList) layerSignature=signature;
+    (dialogList??byId('mountLayerList')).replaceChildren(...layers.map(layer=>{
       const row=el('div','');row.className='mount-layer-row';row.append(el('span',layer.name));
       const button=(caption,title,pressed,run)=>{
         const b=el('button',caption);b.type='button';b.setAttribute('title',title);
         if(pressed!=null) b.setAttribute('aria-pressed',String(pressed));
-        b.onclick=()=>safely(run);row.append(b);
+        b.onclick=()=>safely(()=>{
+          if(dialogList) byId('dialog').close();
+          run();
+          if(dialogList&&pressed!=null) layerDialog();
+        });row.append(b);
       };
       button(layer.hidden?'Voir':'Masquer',layer.hidden?'Afficher le calque':'Masquer le calque',!!layer.hidden,
         ()=>updateLayer({...layer,hidden:!layer.hidden}));
       button(layer.locked?'Ouvrir':'Figer',layer.locked?'Déverrouiller le calque':'Verrouiller le calque',!!layer.locked,
         ()=>updateLayer({...layer,locked:!layer.locked}));
+      button('Copier','Dupliquer le calque',null,()=>copyLayer(layer));
       button('Nom','Renommer le calque',null,()=>nameLayer(layer));
       return row;
     }));
@@ -378,6 +466,7 @@ export function initMountEditor(api) {
   byId('mountSelectionLayer').onchange=event=>safely(()=>{
     const d=current(),layer=event.target.value,ids=selectedIds();
     if(!layer||!ids.size) return;
+    if(mountLayers(d).some(l=>l.id===layer&&(l.hidden||l.locked))) throw Error('Choisis un calque visible et déverrouillé.');
     const assign=item=>ids.has(item.id)?{...item,layer}:item;
     commit({...d,nodes:d.nodes.map(assign),links:d.links.map(assign),guides:d.guides?.map(assign)});
   });
@@ -431,19 +520,12 @@ export function initMountEditor(api) {
     ].filter(option=>nodes.length>=option[2]);
     modal('Organiser la sélection','<label>Opération <select name="operation">'+options.map(([id,name])=>
       '<option value="'+id+'">'+name+'</option>').join('')+'</select></label>',input=>{
-      const operation=input.get('operation'),[l,t,r,b]=geometryBounds(d,ids),centerX=(l+r)/2,centerY=(t+b)/2;
+      const operation=input.get('operation');
       if(operation==='mirrorX'||operation==='mirrorY') {
         const x=operation==='mirrorX',pivot=groupFrame(d,selectedIds());
         commit(transformMountSelection(d,new Map(nodes.map(n=>[n.id,n])),{mirror:{axis:x?'x':'y',value:x?pivot.x:pivot.y}}));return;
       }
-      const horizontal=['left','right','centerX','spaceX'].includes(operation),axis=horizontal?'x':'y';
-      const sorted=[...nodes].sort((a,b)=>a[axis]-b[axis]),min=sorted[0][axis],max=sorted.at(-1)[axis];
-      const targets=new Map(sorted.map((n,index)=>{
-        const [w,h]=mountExtent(n),coord={left:l+w,right:r-w,centerX,top:t+h,bottom:b-h,centerY}[operation]
-          ??min+(max-min)*index/(sorted.length-1);
-        return [n.id,{...n,[axis]:coord}];
-      }));
-      commit(transformMountSelection(d,targets));
+      commit(arrangeUnits(d,selectedIds(),insideGroup,operation));
     });
   }
   byId('mountCopySelection').onclick=()=>safely(copySelection);
@@ -678,8 +760,8 @@ export function initMountEditor(api) {
   });
   function selectAll() {
     if(cleanView()||drag) return;
-    const d=current(),layer=mountLayerState(d);
-    selectMany(mountItems(d).filter(item=>!freeEndpoints.has(item.key)&&!item.rigid&&!layer(item).hidden&&!layer(item).locked).map(item=>item.id));
+    const d=current();
+    selectMany(groupMembers(d,mountItems(d).map(item=>item.id),insideGroup));
     openInspector();pick('select');
   }
   function rotateStep(angle=rotationStep) {
@@ -888,7 +970,7 @@ export function initMountEditor(api) {
   portType.onchange=()=>safely(()=>alterNode(()=>({portType:portType.value})));
   search.oninput=family.onchange=buildPalette;
   search.onkeydown=e=>navigateSymbols(e);
-  function changeScope(next) {subject=next;selectMany([]);drag=null;populateProfile();buildPalette();restoreView();pick('select');onScopeChange?.();}
+  function changeScope(next) {insideGroup=null;subject=next;selectMany([]);drag=null;populateProfile();buildPalette();restoreView();pick('select');onScopeChange?.();}
   for(const [key,section] of Object.entries(physicsSections)) byId(section.button).onclick=()=>changeScope(key);
   function opticalPoint(d,p,port,e) {
     if(port) {
@@ -1486,7 +1568,9 @@ export function initMountEditor(api) {
   }
   function toggleSelected(id) {
     const ids=selectedIds();
-    if(ids.has(id)) ids.delete(id);else ids.add(id);
+    for(const next of groupMembers(current(),[id],insideGroup)) {
+      if(ids.has(next)) ids.delete(next);else ids.add(next);
+    }
     selectMany(ids);openInspector();refresh();
   }
   canvas.onpointerdown=e=>safely(()=>{
@@ -1523,7 +1607,12 @@ export function initMountEditor(api) {
       if(e.shiftKey&&id) {toggleSelected(id);return;}
       const behind=e.altKey?overlapTarget(d,e,p):null;
       if(!e.altKey) overlap=null;
-      if(behind) {selectMany([behind]);openInspector();refresh();return;}
+      if(behind) {selectMany(groupMembers(d,[behind],insideGroup));openInspector();refresh();return;}
+      if(id&&d.groups&&!multi.has(id)) {
+        const members=groupMembers(d,[id],insideGroup);
+        if(!members.length) {status('Remonte au groupe parent pour sélectionner cet objet.');return;}
+        if(members.length>1) {selectMany(members);openInspector();refresh();}
+      }
       if(id&&multi.has(id)) {
         drag={id:e.pointerId,group:[...multi],p,source:d};
         canvas.setPointerCapture(e.pointerId);refresh();return;
@@ -1819,7 +1908,7 @@ export function initMountEditor(api) {
       const moved=state.path.some(([a,b])=>Math.hypot(a-x,b-y)>=3*handleScale());
       const ids=moved?selectionInArea(state.source,areaPolygon(state),byId('selectionRule').value):[];
       const result=state.additive?selectedIds():new Set();
-      for(const id of ids) {
+      for(const id of groupMembers(state.source,ids,insideGroup)) {
         if(state.additive&&result.has(id)) result.delete(id);else result.add(id);
       }
       selectMany(result);openInspector();pick('select');return;
@@ -1850,7 +1939,7 @@ export function initMountEditor(api) {
   function mountContext(target,keyboard) {
     if(!opened||cleanView()||drag||anchor||staged||bodyFrom||opticalStart) return null;
     const owner=target?.closest('[data-callout-node]')?.getAttribute('data-callout-node');
-    const ids=contextIds(selectedIds(),owner||(target&&targetId(target)),keyboard);
+    const ids=new Set(groupMembers(current(),contextIds(selectedIds(),owner||(target&&targetId(target)),keyboard),insideGroup));
     const currentScope=scope();
     if(!ids.size) return api.documentContext(()=>safely(()=>pasteSelection()),clipboard?.scope===currentScope);
     const data=current(),layer=mountLayerState(data);
@@ -1908,7 +1997,7 @@ export function initMountEditor(api) {
     show(nextDomain='physics',nextSubject) {
       domain=nextDomain;
       if(nextSubject&&Object.hasOwn(physicsSections,nextSubject)) subject=nextSubject;
-      opened=true;panel.hidden=false;selectMany([]);drag=null;
+      insideGroup=null;opened=true;panel.hidden=false;selectMany([]);drag=null;
       populateProfile();buildPalette();restoreView();pick('select');
     },
     hide() {opened=false;groupInspector.clear();panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
@@ -1916,6 +2005,6 @@ export function initMountEditor(api) {
     scope,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},
-    page() {selectMany([]);anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;if(opened) restoreView();}
+    page() {insideGroup=null;selectMany([]);anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;if(opened) restoreView();}
   };
 }

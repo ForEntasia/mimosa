@@ -624,7 +624,7 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 [data-subject="mechanics"] .mechanics-tabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
 #mountStage[data-tool="rectangle"],#mountStage[data-tool="lasso"] { cursor:crosshair }
 #mountLayerList { display:grid; gap:7px }
-.mount-layer-row { display:grid; grid-template-columns:minmax(0,1fr) repeat(3,auto); gap:3px; align-items:center;
+.mount-layer-row { display:grid; grid-template-columns:minmax(0,1fr) repeat(4,auto); gap:3px; align-items:center;
   padding:5px; border:1px solid var(--edge); border-radius:7px; background:var(--raised) }
 .mount-layer-row span { font-size:.78rem; min-width:0; overflow-wrap:anywhere }
 .mount-layer-row button { padding:4px; font-size:.69rem }
@@ -797,3 +797,9 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 }
 #storageWarning button { border-color:var(--edge); background:var(--raised) }
 #storageWarning #rescueSave { color:white; background:#126149 }
+
+.group-row { border-top:1px solid var(--edge); margin-top:12px; padding-top:12px; overflow-wrap:anywhere }
+#layerDialogList .mount-layer-row { padding-block:8px; border-bottom:1px solid var(--edge) }
+#mountLeaveGroup { max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#mountLayerList .mount-layer-row span { grid-column:1/-1 }
+#mountLayerList .mount-layer-row { grid-template-columns:repeat(4,1fr) }
