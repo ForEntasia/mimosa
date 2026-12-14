@@ -1,10 +1,14 @@
-# Fonctionnement de la v43
+# Fonctionnement de la v44
 
 ## Point d’entrée et construction
 
 Les sources éditables sont dans **dist/**. index.html fournit les contrôles et les deux surfaces SVG. app.js orchestre l’état, les événements, les menus et le rendu. refreshWorkspace bascule les ateliers. style.css gère les thèmes et dimensions, icons.js les pictogrammes. Pour travailler sur les modules, lancer `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` et ouvrir http://127.0.0.1:8000/.
 
 scripts/offline.py lit les modules dans un ordre explicite, transforme leurs imports et exports nommés, rassemble scripts et styles et écrit le HTML. Ajouter tout nouveau module avant ses consommateurs et respecter la syntaxe reconnue par le script. Tester les deux modes. Modifier le HTML produit directement perdrait les changements au prochain assemblage.
+
+## Panneaux et navigation
+
+Dans app.js, refreshWorkspace sépare les outils actifs et syncPanels applique les préférences symbols et models. La grille de mountsWorkspace transforme chaque colonne fermée en largeur nulle. Les attributs hidden retirent les panneaux du parcours clavier. focusMountSearch dans app.js et focusLabel dans mounteditor.js rétablissent le panneau cible avant le focus. Les menus sont bornés par la fenêtre. Les commandes internes restent accessibles par défilement.
 
 ## Cycle d’une modification
 

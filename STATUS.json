@@ -1,10 +1,14 @@
 {
   "baseline": 43,
   "next": 44,
-  "state": "paused",
-  "active": [],
+  "state": "in_review",
+  "active": [
+    "M44-A",
+    "M44-B",
+    "M44-C"
+  ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v43/transfert.md",
-  "resume": "Attendre la reprise explicite de la v44, puis ouvrir M44-A."
+  "lastReport": "reports/v44/M44-C-codex.md",
+  "resume": "Branche candidate v44. Vérifier les PR #4, #6 et #8 avant intégration autorisée. La base main demeure v43 tant que la fusion reste en attente."
 }

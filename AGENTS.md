@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-Lire [la passation](HANDOFF.md), [le contexte](CONTEXT.md), [l’architecture](ARCHITECTURE.md), [la feuille de route](ROADMAP.md) puis les [rapports](reports/). La v44 est suspendue jusqu’à reprise explicite. Ce dépôt public ne donne aucun droit d’écriture supplémentaire.
+Lire [la passation](HANDOFF.md), [le contexte](CONTEXT.md), [l’architecture](ARCHITECTURE.md), [la feuille de route](ROADMAP.md) puis les [rapports](reports/). La reprise de la v44 a été autorisée le 14 décembre 2026. Vérifier les PR avant toute nouvelle réservation. Ce dépôt public ne donne aucun droit d’écriture supplémentaire.
 
 ## Prendre une tâche
 

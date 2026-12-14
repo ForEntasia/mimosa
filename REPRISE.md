@@ -50,7 +50,11 @@ Dans une copie propre de la révision retenue, lancer `python3 scripts/check_spe
 
 Avant interruption, faire un commit du code, relever son SHA puis produire le rapport dans un commit suivant. Le rapport indique ainsi une révision vérifiable sans avoir à prédire son propre SHA. Vérifier la branche distante et indiquer son URL. Ne pas conserver une information essentielle uniquement dans le chat. Le travail jamais poussé ou l’état privé d’un navigateur ne peuvent pas être récupérés depuis GitHub.
 
-## Première reprise après le transfert
+## État après la reprise du 14 décembre 2026
+
+La reprise autorisée a produit les PR [#4](https://github.com/ForEntasia/mimosa/pull/4), [#6](https://github.com/ForEntasia/mimosa/pull/6) et [#8](https://github.com/ForEntasia/mimosa/pull/8). Lire le [rapport v44](reports/v44/M44-C-codex.md) avant de reprendre une tâche. Vérifier leur intégration effective.
+
+## Première reprise après le transfert (historique)
 
 La v43 est la base de livraison initiale. La v44 a été suspendue avant la refonte. Si cet état est toujours actuel et si la reprise est explicitement autorisée, commencer par **M44-A**, la matrice des onze ateliers de [v44](specifications/v44.md). Le premier livrable est un rapport de mesures. Aucun changement graphique n’est requis pour ce lot.
 

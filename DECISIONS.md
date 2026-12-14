@@ -8,6 +8,8 @@
 | D04 | Mécanique limitée au dessin | Autoriser projections et tangences, exclure simulation et calcul automatique de forces |
 | D05 | Sources de référence dans dist/ | Produire chaque autonome avec scripts/offline.py |
 | D06 | Une branche, une issue et un rapport par tâche | Réserver les fichiers partagés, consolider les statuts à l’intégration |
-| D07 | Suspension avant la refonte v44 | Garder la v43 comme référence et attendre le feu vert |
+| D07 | Suspension avant la refonte v44, levée par D08 | Garder la v43 comme référence et attendre le feu vert |
+| D08 | 14 décembre 2026 · Reprise autorisée, [mesures #4](https://github.com/ForEntasia/mimosa/pull/4) puis [interface #6](https://github.com/ForEntasia/mimosa/pull/6) | La v43 perd toute la hauteur du dessin dans deux ateliers. Borner les barres et replier les panneaux préserve les commandes. Une réduction uniforme des caractères dégraderait la lecture. |
+| D09 | 14 décembre 2026 · [Recette #8](https://github.com/ForEntasia/mimosa/pull/8) et état des panneaux dans les préférences locales | Ne pas imposer la disposition de l’auteur aux lecteurs. Les anciennes préférences reçoivent des valeurs par défaut selon la largeur. Documents et exports inchangés, aucune migration. |
 
 Pour toute évolution ajouter une entrée datée avec motif, alternatives, compatibilité, migration et lien vers la PR. Conserver les décisions remplacées avec un renvoi.
