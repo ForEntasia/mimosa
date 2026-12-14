@@ -234,7 +234,7 @@ function relax(a,b,target,strength,repel=false) {
 export function toSmiles(doc) {
   if(!doc.atoms.length) error('Aucun atome à exporter.');
   if(doc.atoms.length>999) error('Limite SMILES de 999 atomes par structure.');
-  if(doc.atoms.some(a=>a.radical)) error('Choisis MOL ou Orbital pour conserver les radicaux explicites.');
+  if(doc.atoms.some(a=>a.radical)) error('Choisis MOL ou Mimosa pour conserver les radicaux explicites.');
   const g=graph(doc),{atoms,adj}=g,visited=new Set(),usedEdges=new Set(),branches=new Map(),rings=new Map(),roots=[];
   const directed=new Map(),encodedWedges=new Set(),geometry=stereoDescriptors(doc,g);
   for(const b of doc.bonds) {
@@ -279,7 +279,7 @@ export function toSmiles(doc) {
       const sequence=[...(incoming?[incoming.id]:[]),...ringEdges.map(r=>r.b.id),...children.map(r=>r.b.id)];
       const ligands=orderedLigands(g,a,sequence,!incoming);
       const projection=a.el==='C'&&!a.charge&&ligands&&!wedges.some(({b})=>b.stereo==='either')&&tetraProjection(a,ligands);
-      if(!projection) error('Choisis MOL ou Orbital pour conserver les liaisons stéréochimiques ambiguës.');
+      if(!projection) error('Choisis MOL ou Mimosa pour conserver les liaisons stéréochimiques ambiguës.');
       chirality=projection.descriptor==='R'?'@@':'@';
       wedges.forEach(({b})=>encodedWedges.add(b.id));
     }
@@ -293,7 +293,7 @@ export function toSmiles(doc) {
   }
   for(const a of doc.atoms) if(!visited.has(a.id)) {roots.push(a.id);walk(a.id);}
   const result=roots.map(id=>encode(id)).join('.');
-  if(doc.bonds.some(b=>b.stereo&&!encodedWedges.has(b.id))) error('Choisis MOL ou Orbital pour conserver les liaisons stéréochimiques ambiguës.');
+  if(doc.bonds.some(b=>b.stereo&&!encodedWedges.has(b.id))) error('Choisis MOL ou Mimosa pour conserver les liaisons stéréochimiques ambiguës.');
   return result;
 }
 
@@ -305,7 +305,7 @@ export function toMol(doc) {
   if(doc.atoms.some(a=>a.h>4)) error('Ce MOL V2000 accepte au plus quatre hydrogènes spécifiés par atome.');
   const center=doc.atoms[0];
   const pos=new Map(doc.atoms.map((a,i)=>[a.id,i+1]));
-  const lines=[(doc.title||'Orbital Studio').replace(/[\r\n]/g,' '),'  Orbital Studio    2D','',
+  const lines=[(doc.title||'Mimosa').replace(/[\r\n]/g,' '),'  Mimosa    2D','',
     field(doc.atoms.length,3)+field(doc.bonds.length,3)+'  0  0  '+(doc.bonds.some(b=>b.stereo)?'1':'0')+'  0            999 V2000'];
   for(const a of doc.atoms) {
     const coords=[(a.x-center.x)/32,(center.y-a.y)/32,0].map(x=>x.toFixed(4));
@@ -376,7 +376,7 @@ export function fromMol(text) {
 export function toV3000(doc) {
   if(!doc.atoms.length) error('Aucun atome à exporter.');
   const center=doc.atoms[0],ids=new Map(doc.atoms.map((a,i)=>[a.id,i+1]));
-  const lines=[doc.title.replace(/[\r\n]/g,' '),'  Orbital Studio    2D','',
+  const lines=[doc.title.replace(/[\r\n]/g,' '),'  Mimosa    2D','',
     '  0  0  0     0  0            999 V3000','M  V30 BEGIN CTAB',
     `M  V30 COUNTS ${doc.atoms.length} ${doc.bonds.length} 0 0 ${doc.bonds.some(b=>b.stereo)?1:0}`,'M  V30 BEGIN ATOM'];
   for(const a of doc.atoms) {
@@ -499,7 +499,7 @@ export function toRxn(doc) {
     else error('Chaque molécule doit être entièrement située d’un côté de la flèche RXN.');
   }
   if(sides.some(s=>!s.length||s.length>999)) error('Dispose au moins une molécule de chaque côté de la flèche.');
-  return ['$RXN',doc.title.replace(/[\r\n]/g,' '),'  Orbital Studio','',field(sides[0].length,3)+field(sides[1].length,3),
+  return ['$RXN',doc.title.replace(/[\r\n]/g,' '),'  Mimosa','',field(sides[0].length,3)+field(sides[1].length,3),
     ...sides.flat().map(part=>'$MOL\n'+toMol({...part,title:'Structure'}).trimEnd()),''].join('\n');
 }
 export function importText(text,ext='') {
@@ -520,7 +520,7 @@ const xmlEscape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':
 
 export function toCdxml(doc) {
   if(!doc.atoms.length) error('Aucun atome à exporter.');
-  if(doc.atoms.some(a=>a.map||a.radical)) error('Choisis MOL ou Orbital pour conserver radicaux et numéros de correspondance.');
+  if(doc.atoms.some(a=>a.map||a.radical)) error('Choisis MOL ou Mimosa pour conserver radicaux et numéros de correspondance.');
   let count=1;
   const fragments=[];
   for(const part of components(doc)) {

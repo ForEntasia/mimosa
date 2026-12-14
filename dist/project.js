@@ -13,13 +13,13 @@ export function pageSize(page) {
 }
 export function validateProject(input) {
   if(input?.format!=='orbital-project'||input.version!==1||!Array.isArray(input.pages)||input.pages.length<1||input.pages.length>40) {
-    throw Error('Projet Orbital invalide ou contenant plus de 40 pages.');
+    throw Error('Projet Mimosa invalide ou contenant plus de 40 pages.');
   }
   const ids=new Set();
   const pages=input.pages.map(page=>{
     if(!page||typeof page.id!=='string'||!page.id||page.id.length>96||ids.has(page.id)||!Object.hasOwn(paperSizes,page.paper)||
       !['portrait','landscape'].includes(page.orientation)||!Number.isFinite(page.margin)||page.margin<0||page.margin>45) {
-      throw Error('Mise en page Orbital invalide.');
+      throw Error('Mise en page Mimosa invalide.');
     }
     ids.add(page.id);
     return {...page,document:validateDoc(page.document)};

@@ -41,8 +41,8 @@ import {isotopeReference} from './isotopes.js';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),scene=$('scene'),overlay=$('overlay');
-const key='orbital-studio-v1',preferencesKey='orbital-preferences-v1';
-const projectKey='orbital-studio-project-v3',catalogKey='orbital-studio-library-v3',abbreviationKey='orbital-studio-abbreviations-v1';
+const key='mimosa-document-v1',preferencesKey='orbital-preferences-v1';
+const projectKey='mimosa-project-v3',catalogKey='mimosa-library-v3',abbreviationKey='mimosa-abbreviations-v1';
 let personalAbbreviations=new Map();
 try {
   const local=JSON.parse(localStorage.getItem(abbreviationKey)??'[]');
@@ -1588,17 +1588,17 @@ function saveFile() {
   autosave();
   const many=project.pages.length>1;
   download(JSON.stringify(many?project:doc,null,2),many?'orbproj':'orbital','application/json');
-  setStatus(many?'Projet multipage téléchargé':'Document Orbital téléchargé');
+  setStatus(many?'Projet multipage téléchargé':'Document Mimosa téléchargé');
 }
 function openDialog() {
   if(workspaceMode()!=='structure') {
     modal('Ouvrir ou importer un document',
       '<div class="small-actions"><button type="button" id="browse">Choisir un fichier</button></div>'+
-      '<p class="muted">Document Orbital, projet multipage ou fichier Draw / Writer exporté par Orbital Studio.</p>'+
+      '<p class="muted">Document Mimosa, projet multipage ou fichier Draw / Writer exporté par Mimosa.</p>'+
       '<label class="toggle"><input type="checkbox" name="append"> Ajouter au document courant</label>',null);
     $('browse').onclick=()=>$('fileInput').click();return;
   }
-  modal('Importer une structure','<div class="small-actions"><button type="button" id="browse">Choisir un fichier</button></div><p class="muted">Orbital, SMILES, MOL, SDF, RXN, CDXML, CML, XYZ ou ODT/ODG exporté par Orbital Studio</p><label>Coller un SMILES<textarea name="smiles" placeholder="CC(=O)O" required></textarea></label><label class="toggle"><input type="checkbox" name="append"> Ajouter au document courant</label>',data=>{
+  modal('Importer une structure','<div class="small-actions"><button type="button" id="browse">Choisir un fichier</button></div><p class="muted">Mimosa, SMILES, MOL, SDF, RXN, CDXML, CML, XYZ ou ODT/ODG exporté par Mimosa</p><label>Coller un SMILES<textarea name="smiles" placeholder="CC(=O)O" required></textarea></label><label class="toggle"><input type="checkbox" name="append"> Ajouter au document courant</label>',data=>{
     const incoming=fromSmiles(data.get('smiles'));
     importDoc(incoming,data.has('append'));
   },'Importer');
@@ -1664,14 +1664,14 @@ function exportDialog(initial='svg') {
   modal('Exporter le document',`<label>Format<select name="format" id="format">
     <option value="odt">LibreOffice Writer · objet Draw incorporé</option><option value="odg">LibreOffice Draw · dessin modifiable</option>
     <option value="svg">SVG · image vectorielle</option><option value="pdf">PDF · impression vectorielle</option><option value="png">PNG · image haute résolution</option>
-    <option value="orbital">Orbital · page active</option><option value="orbproj">Orbital · toutes les pages</option>${workspaceMode()==='structure'?`<option value="csv">CSV · propriétés des molécules</option><option value="smi">SMILES · structure et stéréochimie</option>
+    <option value="orbital">Mimosa · page active</option><option value="orbproj">Mimosa · toutes les pages</option>${workspaceMode()==='structure'?`<option value="csv">CSV · propriétés des molécules</option><option value="smi">SMILES · structure et stéréochimie</option>
     <option value="mol">MOL · structure V2000</option><option value="v3000">MOL · structure V3000</option><option value="sdf">SDF · collection V2000</option>
     <option value="rxn">RXN · réaction V2000</option><option value="cdxml">CDXML · structures 2D</option><option value="cml">CML · structures 2D et 3D</option><option value="xyz">XYZ · coordonnées 3D</option>`:''}</select></label>
     <label class="toggle" id="allPagesOption" hidden><input name="allPages" type="checkbox"> Imprimer toutes les pages</label>
     <label class="toggle" id="transparentOption"><input name="transparent" type="checkbox"> Fond transparent</label>
     <label id="scaleOption" hidden>Résolution<select name="scale"><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option><option value="6">6×</option></select></label>
     <label class="toggle" ${selection.size?'':'hidden'}><input type="checkbox" name="selected"> Sélection uniquement</label>
-    <p id="formatHint" class="muted">Conserve le texte et les traits vectoriels.</p><p id="formatLoss" class="muted" hidden>Les annotations graphiques et doublets réglés manuellement sont conservés dans le format Orbital.</p>`,data=>{
+    <p id="formatHint" class="muted">Conserve le texte et les traits vectoriels.</p><p id="formatLoss" class="muted" hidden>Les annotations graphiques et doublets réglés manuellement sont conservés dans le format Mimosa.</p>`,data=>{
     const source=data.has('selected')?exportSubset():doc;
     const fmt=data.get('format'),encoder={smi:toSmiles,mol:toMol,v3000:toV3000,sdf:toSdf,rxn:toRxn,cdxml:toCdxml,cml:toCml,xyz:toXyz,csv:propertyCsv}[fmt];
     if(fmt==='orbproj') {
@@ -1696,8 +1696,8 @@ function exportDialog(initial='svg') {
     }
     setStatus('Export '+fmt.toUpperCase()+' téléchargé');
   },'Exporter');
-  const hints={odt:'Crée un document Writer avec un dessin Draw incorporé. Double-clique sur le dessin pour modifier ses éléments. Orbital Studio peut rouvrir le graphe exporté depuis ce fichier.',
-    odg:'Crée un dessin vectoriel modifiable dans Draw, insérable dans Writer comme objet OLE depuis un fichier. Orbital Studio peut rouvrir le graphe exporté depuis ce fichier.',
+  const hints={odt:'Crée un document Writer avec un dessin Draw incorporé. Double-clique sur le dessin pour modifier ses éléments. Mimosa peut rouvrir le graphe exporté depuis ce fichier.',
+    odg:'Crée un dessin vectoriel modifiable dans Draw, insérable dans Writer comme objet OLE depuis un fichier. Mimosa peut rouvrir le graphe exporté depuis ce fichier.',
     orbproj:'Inclut toutes les pages, les annotations et la mise en page.',
     csv:'Une ligne par molécule, avec les principales propriétés calculées.',
     cml:'Conserve les coordonnées, charges, isotopes et coins stéréochimiques pris en charge.',
@@ -1705,7 +1705,7 @@ function exportDialog(initial='svg') {
     pdf:'Ouvre l’impression du navigateur. Choisis Enregistrer au format PDF.',svg:'Conserve le texte et les traits vectoriels.',png:'L’image est cadrée sur le dessin, sans la grille ni l’interface.',
     orbital:'Conserve les molécules, flèches et annotations.',smi:'Exporte les molécules sans coordonnées ni annotations.',
     mol:'Exporte les atomes, les liaisons et les coordonnées 2D.',v3000:'Adapté aux structures qui dépassent les limites du V2000.',sdf:'Un enregistrement par composant moléculaire.',
-    rxn:'Une flèche directe, avec des molécules de chaque côté.',cdxml:'Exporte les structures 2D et les liaisons en coin. Les annotations et flèches restent dans Orbital.'};
+    rxn:'Une flèche directe, avec des molécules de chaque côté.',cdxml:'Exporte les structures 2D et les liaisons en coin. Les annotations et flèches restent dans Mimosa.'};
   $('format').onchange=e=>{
     const fmt=e.target.value;
     $('allPagesOption').hidden=fmt!=='pdf'||project.pages.length<2;
@@ -1906,7 +1906,7 @@ document.addEventListener('keydown',e=>{
     const action={
       s:saveFile,o:openDialog,k:commandPalette,z:()=>undo(e.shiftKey),y:()=>undo(true),
       a:mountMode?null:()=>select(new Set([...doc.atoms,...doc.bonds,...doc.items].map(x=>x.id))),
-      
+
     }[char];
     if(action) {e.preventDefault();action();}
     return;
@@ -1993,7 +1993,7 @@ function appendPage(next=blank('Page '+(project.pages.length+1)),source=null) {
   project.pages.push(page);changePage(page.id);
 }
 let previousProject=null;
-const snapshotKey='orbital-studio-snapshots-v1';
+const snapshotKey='mimosa-snapshots-v1';
 function snapshotsDialog() {
   let records=[];
   try {
@@ -2006,7 +2006,7 @@ function snapshotsDialog() {
     if(!name) throw Error('Saisis un nom.');
     const next=[{name,when:new Date().toISOString(),project:checked},...records].slice(0,6);
     try {localStorage.setItem(snapshotKey,JSON.stringify(next));}
-    catch {throw Error('Espace local insuffisant. Enregistre le projet au format Orbital.');}
+    catch {throw Error('Espace local insuffisant. Enregistre le projet au format Mimosa.');}
     setStatus('Version enregistrée');snapshotsDialog();return false;
   },'Enregistrer la version');
   const list=document.createElement('div');list.className='command-list';
@@ -3297,7 +3297,7 @@ function commandPalette() {
 }
 function copyAsDialog(initial='orbital') {
   modal('Copier une représentation',`<label>Format<select name="format" id="copyFormat">
-    <option value="orbital">Orbital JSON</option><option value="smi">SMILES</option><option value="mol">MOL V2000</option>
+    <option value="orbital">Mimosa JSON</option><option value="smi">SMILES</option><option value="mol">MOL V2000</option>
     <option value="v3000">MOL V3000</option><option value="cml">CML</option><option value="cdxml">CDXML</option></select></label>
     <label>Texte à copier<textarea id="copyText" readonly></textarea></label>`,null);
   const refresh=()=>{

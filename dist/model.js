@@ -121,7 +121,7 @@ export function bondAppearance(b) {
     hatches:num('hatches',2,20),opacity:num('opacity',.05,1),side:b.side,stroke:b.stroke};
 }
 export function validateDoc(input) {
-  function assert(value) { if(!value) throw Error('Document Orbital invalide ou version non prise en charge.'); }
+  function assert(value) { if(!value) throw Error('Document Mimosa invalide ou version non prise en charge.'); }
   assert(input?.version===1 && typeof input.title==='string');
   const doc=blank(input.title.slice(0,96));
   const ids=new Set();

@@ -1,12 +1,12 @@
 ---
-title: "Orbital Studio 19.12"
+title: "Mimosa 19.12"
 subtitle: "Manuel des commandes, des options et des propriétés"
 lang: fr-FR
 ---
 
 ## 1. Démarrer et s’orienter
 
-Orbital Studio est un éditeur local de structures chimiques, de mécanismes et de schémas scientifiques. Ouvre le fichier HTML autonome dans un navigateur. Les outils de dessin, les bibliothèques et les calculs décrits ici fonctionnent sans connexion. Les liens de référence de l’aide ouvrent des pages externes.
+Mimosa est un éditeur local de structures chimiques, de mécanismes et de schémas scientifiques. Ouvre le fichier HTML autonome dans un navigateur. Les outils de dessin, les bibliothèques et les calculs décrits ici fonctionnent sans connexion. Les liens de référence de l’aide ouvrent des pages externes.
 
 **Pour commencer rapidement**, crée une page vide, choisis **Structure**, puis trace un squelette avec la souris. Utilise **Analyse** pour examiner la molécule et **Exporter** pour choisir le format adapté. Le document d’exemple à l’ouverture contient de l’aspirine. **Nouveau** propose un plan vierge, l’aspirine, une réaction ou une voie métabolique. Une nouvelle page est créée si le dessin existant contient déjà des objets.
 
@@ -41,7 +41,7 @@ Orbital Studio est un éditeur local de structures chimiques, de mécanismes et 
 | Molette, boutons de zoom | Ajustent la vue. Le cadrage adapte la vue à l’étendue du dessin. **100 %** rétablit l’échelle de vue. **Largeur de page** adapte la vue à la feuille. |
 | Espace momentanément ou **H** | Déplacement du plan sans déplacer les objets. **V** revient à l’outil Sélection. |
 | **Ctrl+A**, **Suppr** | Sélection globale, suppression de la sélection. Les liaisons incidentes d’un atome supprimé sont retirées avec lui. |
-| **Ctrl+C / X / V** | Copier, couper, coller des objets Orbital. Le collage accepte aussi les représentations chimiques reconnues, dont le SMILES. |
+| **Ctrl+C / X / V** | Copier, couper, coller des objets Mimosa. Le collage accepte aussi les représentations chimiques reconnues, dont le SMILES. |
 | **Ctrl+Z / Ctrl+Maj+Z / Ctrl+Y** | Annuler, rétablir. L’historique de dessin est propre à chaque page. |
 | **Ctrl+O / Ctrl+S / Ctrl+K** | Importer, enregistrer, chercher une commande. |
 | **Échap** | Termine ou annule un tracé en cours, ou quitte la sélection selon l’outil. |
@@ -323,13 +323,13 @@ Sources des données du catalogue dans l’archive des sources, dossier **data**
 | **PDF** | Imprimer ou enregistrer depuis le navigateur. | Présentation vectorielle via l’impression. Choix de la page ou de toutes les pages quand le projet le permet. Vérifie le format et l’orientation dans le dialogue d’impression. |
 | **CSV** | Exploiter les résultats dans un tableur. | Propriétés par molécule, bilan stœchiométrique et certaines tables des modules de solution, cinétique et spectroscopie. |
 | **ODG** | Modifier les traits, textes et formes dans LibreOffice Draw. | Dessin vectoriel avec éléments natifs. Peut être incorporé dans un Writer existant comme objet OLE. |
-| **ODT** | Ouvrir le schéma déjà incorporé dans LibreOffice Writer. | Objet Draw éditable et aperçu. L’objet représente le dessin et l’édition chimique reste dans le projet Orbital. |
+| **ODT** | Ouvrir le schéma déjà incorporé dans LibreOffice Writer. | Objet Draw éditable et aperçu. L’objet représente le dessin et l’édition chimique reste dans le projet Mimosa. |
 | **Fiche d’analyse HTML** | Partager un rapport autonome. | Structure SVG et tableaux de propriétés, N.O. moyens et descripteurs couverts. |
 | **LibreOffice Math / LaTeX mhchem** | Générer du code à coller dans l’éditeur d’équations. | Formules, indices et charges de l’équation textuelle saisie. Le code LaTeX utilise le paquet mhchem. |
 
 ### Insérer dans un rapport LibreOffice
 
-1. Sélectionne le schéma à publier dans Orbital.
+1. Sélectionne le schéma à publier dans Mimosa.
 2. Choisis **Fichier → Exporter vers LibreOffice**, puis **Sélection uniquement** si nécessaire. Pour un rapport Writer existant, choisis **ODG**. Pour un nouveau document avec le schéma déjà incorporé, choisis **ODT**.
 3. Dans le document Writer existant, utilise **Insertion → Objet OLE → Créer à partir d’un fichier** et sélectionne l’ODG. Laisse la liaison au fichier décochée pour une incorporation.
 4. Le double-clic dans Writer ouvre l’édition du dessin selon la version de LibreOffice. Les traits et labels sont éditables graphiquement. Réimporte l’ODT ou l’ODG original pour retrouver le graphe et les annotations au moment de l’export. Les retouches dans LibreOffice ne modifient pas ce graphe incorporé. [Aide LibreOffice, objet incorporé](https://help.libreoffice.org/latest/fr/text/shared/01/04150100.html)

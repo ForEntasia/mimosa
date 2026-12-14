@@ -1,0 +1,5763 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "chemBeaker",
+      "symbols": [
+        "chemBeaker",
+        "beaker"
+      ],
+      "discipline": "chemistry",
+      "category": "beaker",
+      "english": "beaker glass cup",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/beaker-empty.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "6f76f55a3905858cc64ac90e3018b9b3bb57af84e5e4965074c59330faa0935d",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemBeaker.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemBeaker",
+          "french": "Bécher",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "liquid"
+            }
+          ]
+        },
+        {
+          "key": "beaker",
+          "french": "Bécher",
+          "discipline": "physics",
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "id": "chemErlen",
+      "symbols": [
+        "chemErlen"
+      ],
+      "discipline": "chemistry",
+      "category": "flask",
+      "english": "erlenmeyer conical flask",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/erlenmeyer-glass.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "597903b2fb9d9069c573d50feaf6b9547fd45485e9ff3342b431160cc1b7cfbe",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemErlen.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemErlen",
+          "french": "Erlenmeyer",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemCylinder",
+      "symbols": [
+        "chemCylinder"
+      ],
+      "discipline": "chemistry",
+      "category": "glassware",
+      "english": "graduated cylinder measuring cylinder",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/measuringcylinder-empty.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "303a433a779bbf527cc79a00549d35ef0c4b29d44dd9489091c8f882a911783e",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemCylinder.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemCylinder",
+          "french": "Éprouvette graduée",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemTube",
+      "symbols": [
+        "chemTube"
+      ],
+      "discipline": "chemistry",
+      "category": "glassware",
+      "english": "test tube",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/testtube-glass.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "31009c5d3f892319d6ba902eb8ded2d97685bbaec45d6745528637854b331ca6",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemTube.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemTube",
+          "french": "Tube à essai",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemBurette",
+      "symbols": [
+        "chemBurette",
+        "burette"
+      ],
+      "discipline": "chemistry",
+      "category": "titration",
+      "english": "burette titration",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/burette-glass.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "7077d0bf4c493a11972f14a6132661541d38e75248a6ce04c6fe5abc529a3f33",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemBurette.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemBurette",
+          "french": "Burette graduée",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "liquid"
+            }
+          ]
+        },
+        {
+          "key": "burette",
+          "french": "Burette",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "tube"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemFunnel",
+      "symbols": [
+        "chemFunnel"
+      ],
+      "discipline": "chemistry",
+      "category": "filtration",
+      "english": "filter funnel glass funnel",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/funnel-glass.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "42b2ffd92dce2be34f7820d9a330a395a7dc71d3080f495a56c97815a8096256",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemFunnel.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemFunnel",
+          "french": "Entonnoir",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "liquid"
+            },
+            {
+              "port": 1,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemBuchner",
+      "symbols": [
+        "chemBuchner"
+      ],
+      "discipline": "chemistry",
+      "category": "filtration",
+      "english": "buchner funnel",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/buechnerfunnel.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "262e345720a398cb6de486690ac70f7c07768cc6b409636ab097b5fbc3630e17",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemBuchner.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemBuchner",
+          "french": "Entonnoir de Büchner",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "liquid"
+            },
+            {
+              "port": 1,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "joint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemKitasato",
+      "symbols": [
+        "chemKitasato"
+      ],
+      "discipline": "chemistry",
+      "category": "filtration",
+      "english": "kitasato vacuum flask sidearm",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/vacuum-flask.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "547b7d3484465d612624e352ea84b95d8e16ff2a9c6512919422c19054c9e368",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemKitasato.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemKitasato",
+          "french": "Fiole à vide",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "joint"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "vacuum"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemSep",
+      "symbols": [
+        "chemSep"
+      ],
+      "discipline": "chemistry",
+      "category": "extraction",
+      "english": "separatory funnel separation funnel",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/separating-funnel.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "1a6b1357b7c7f0b853348ada4206bb7d61e6fb48070594fb77f6971d4bdb9f55",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemSep.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemSep",
+          "french": "Ampoule à décanter",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "joint"
+            },
+            {
+              "port": 1,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemCondenser",
+      "symbols": [
+        "chemCondenser"
+      ],
+      "discipline": "chemistry",
+      "category": "distillation",
+      "english": "liebig straight condenser",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/condenser-straigh.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "57f13838c1760c0ee8934ba44306d47aab5a8cbfc75c8eb66723fd1bf0ac08db",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemCondenser.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemCondenser",
+          "french": "Réfrigérant droit (Liebig)",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "joint"
+            },
+            {
+              "port": 1,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "joint"
+            },
+            {
+              "port": 2,
+              "x": 36,
+              "y": -12,
+              "dx": 1,
+              "dy": 0,
+              "kind": "coolant"
+            },
+            {
+              "port": 3,
+              "x": 36,
+              "y": 12,
+              "dx": 1,
+              "dy": 0,
+              "kind": "coolant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemReflux",
+      "symbols": [
+        "chemReflux"
+      ],
+      "discipline": "chemistry",
+      "category": "distillation",
+      "english": "allihn bulb condenser reflux",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/condenser-bubble.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "43c71a691b463bd13a39e870d2d474e65c4741354d6f68b564a0d72bd9fda3bb",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemReflux.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemReflux",
+          "french": "Réfrigérant à boules (Allihn)",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "joint"
+            },
+            {
+              "port": 1,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "joint"
+            },
+            {
+              "port": 2,
+              "x": 36,
+              "y": -12,
+              "dx": 1,
+              "dy": 0,
+              "kind": "coolant"
+            },
+            {
+              "port": 3,
+              "x": 36,
+              "y": 12,
+              "dx": 1,
+              "dy": 0,
+              "kind": "coolant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemCoil",
+      "symbols": [
+        "chemCoil"
+      ],
+      "discipline": "chemistry",
+      "category": "distillation",
+      "english": "graham coil condenser",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/condensers-spiral.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "4a524606ac4dcf6d517e9cf0a490137721f0ee766d472f196bbd774a4be82c3a",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemCoil.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemCoil",
+          "french": "Réfrigérant à serpentin",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "joint"
+            },
+            {
+              "port": 1,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "joint"
+            },
+            {
+              "port": 2,
+              "x": 36,
+              "y": -12,
+              "dx": 1,
+              "dy": 0,
+              "kind": "coolant"
+            },
+            {
+              "port": 3,
+              "x": 36,
+              "y": 12,
+              "dx": 1,
+              "dy": 0,
+              "kind": "coolant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemVolPipette",
+      "symbols": [
+        "chemVolPipette"
+      ],
+      "discipline": "chemistry",
+      "category": "titration",
+      "english": "volumetric pipette",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/pipette-glass.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "53eca9d98ace6035cbc4abf6978ed50fcb545a1006864a385ef42d0e2aa94e93",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemVolPipette.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemVolPipette",
+          "french": "Pipette jaugée",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemPasteur",
+      "symbols": [
+        "chemPasteur"
+      ],
+      "discipline": "chemistry",
+      "category": "titration",
+      "english": "pasteur pipette dropper",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/pipette-bulb.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "612f407e8b1b84f91bd173ad6a078e3606ec089d5d79650feb1dd1d77d151223",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemPasteur.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemPasteur",
+          "french": "Pipette Pasteur",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemMicropipette",
+      "symbols": [
+        "chemMicropipette"
+      ],
+      "discipline": "chemistry",
+      "category": "titration",
+      "english": "micropipette",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/micropipette.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "88029da12d315fd46e6a8804b98ae4a78a2801414ae1b35e2647817fcf46dfac",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemMicropipette.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemMicropipette",
+          "french": "Micropipette",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemMortar",
+      "symbols": [
+        "chemMortar"
+      ],
+      "discipline": "chemistry",
+      "category": "tools",
+      "english": "mortar pestle",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Chemistry/Servier/mortar.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "b7e73cebf5fc0d1384267f0fe8564e675add4c08f272b3368f351cabcc6275e1",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemMortar.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemMortar",
+          "french": "Mortier et pilon",
+          "discipline": "chemistry",
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "id": "chemRound",
+      "symbols": [
+        "chemRound"
+      ],
+      "discipline": "chemistry",
+      "category": "flask",
+      "english": "round bottom flask single neck",
+      "author": "OpenClipart",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Chemistry/OpenClipart/round-bottomed-flask-1-250ml.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "02b319f264d1a74eb14b891d959f4dab0dbc631e7a602e4c2b855dd1cdcba072",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemRound.svg",
+      "authorUrl": "https://openclipart.org/",
+      "objects": [
+        {
+          "key": "chemRound",
+          "french": "Ballon monocol",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "joint"
+            },
+            {
+              "port": 1,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "thermal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemTwoNeck",
+      "symbols": [
+        "chemTwoNeck"
+      ],
+      "discipline": "chemistry",
+      "category": "flask",
+      "english": "two neck round bottom flask",
+      "author": "OpenClipart",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Chemistry/OpenClipart/round-bottomed-flask-2-250ml.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "002eaac5e021fedb6cb808404d521599bbb40730b4583d728b3d4a221cc8f876",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemTwoNeck.svg",
+      "authorUrl": "https://openclipart.org/",
+      "objects": [
+        {
+          "key": "chemTwoNeck",
+          "french": "Ballon bicol",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "joint"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": -21,
+              "dx": 1,
+              "dy": 0,
+              "kind": "joint"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "thermal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemAmber",
+      "symbols": [
+        "chemAmber"
+      ],
+      "discipline": "chemistry",
+      "category": "glassware",
+      "english": "amber bottle reagent bottle",
+      "author": "OpenClipart",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Chemistry/OpenClipart/bottle-brown-protected.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "6db02a6e118c00ac87ab99e6ac5cd67b786f784994051f055199f1d761a86fcc",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemAmber.svg",
+      "authorUrl": "https://openclipart.org/",
+      "objects": [
+        {
+          "key": "chemAmber",
+          "french": "Flacon ambré",
+          "discipline": "chemistry",
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "id": "chemTubeRack",
+      "symbols": [
+        "chemTubeRack"
+      ],
+      "discipline": "chemistry",
+      "category": "glassware",
+      "english": "test tube rack",
+      "author": "DBCLS",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-4.0/Lab_apparatus/DBCLS/tube-rack.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "76f6ce7f97cfb8b8b1895cd6309a18dcc918dc36a693a373d343fc26b71fa97b",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemTubeRack.svg",
+      "authorUrl": "https://togotv.dbcls.jp/en/pics.html",
+      "objects": [
+        {
+          "key": "chemTubeRack",
+          "french": "Portoir à tubes",
+          "discipline": "chemistry",
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "id": "chemMicrotube",
+      "symbols": [
+        "chemMicrotube"
+      ],
+      "discipline": "chemistry",
+      "category": "glassware",
+      "english": "microcentrifuge tube eppendorf",
+      "author": "DBCLS",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-4.0/Lab_apparatus/DBCLS/microtube-closed.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "057a7c35f61a2103c2b75e357a807bf336323dfe27cda781070aadf9a51b28b4",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemMicrotube.svg",
+      "authorUrl": "https://togotv.dbcls.jp/en/pics.html",
+      "objects": [
+        {
+          "key": "chemMicrotube",
+          "french": "Microtube conique",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemPetri",
+      "symbols": [
+        "chemPetri"
+      ],
+      "discipline": "chemistry",
+      "category": "glassware",
+      "english": "petri dish",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Microbiology/Servier/petri-dish-blue.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "1a5eb73244d5846fd0ede5a0b066de14410d71ec0d58974408ff3c3b2dc9f791",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemPetri.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemPetri",
+          "french": "Boîte de Petri",
+          "discipline": "chemistry",
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "id": "chemBurner",
+      "symbols": [
+        "chemBurner"
+      ],
+      "discipline": "chemistry",
+      "category": "heating",
+      "english": "bunsen burner",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Microbiology/Servier/bunsen-burner.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "0373dcb43dfb9ca25ecc943a0061a5d58c73aa2e70af7615692599af3ccfa940",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemBurner.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemBurner",
+          "french": "Bec de chauffage",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "thermal"
+            },
+            {
+              "port": 1,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "gas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemLabJack",
+      "symbols": [
+        "chemLabJack"
+      ],
+      "discipline": "chemistry",
+      "category": "tools",
+      "english": "scissor lab jack",
+      "author": "OpenClipart",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/OpenClipart/laboratory-scissor-jack.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "5b5f8f77bc56034cd7bd109743ffb9d08587b0fa7c61c91f1fb3abc92bea59b6",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemLabJack.svg",
+      "authorUrl": "https://openclipart.org/",
+      "objects": [
+        {
+          "key": "chemLabJack",
+          "french": "Support élévateur",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "support"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemWaterbath",
+      "symbols": [
+        "chemWaterbath"
+      ],
+      "discipline": "chemistry",
+      "category": "heating",
+      "english": "thermostatic water bath",
+      "author": "KeHan",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/KeHan/water_bath.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "cebd4a555c5ec9e79d98c066ef1537f01a77ee856004e49eaad7e2ccdeef6c0c",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemWaterbath.svg",
+      "authorUrl": "https://github.com/kehantan",
+      "objects": [
+        {
+          "key": "chemWaterbath",
+          "french": "Bain-marie thermostaté",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "thermal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemVortex",
+      "symbols": [
+        "chemVortex"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "vortex mixer",
+      "author": "KeHan",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/KeHan/vortex_mixer.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "eb1e16d3d3ab5cc095c9788a633d29e4892f88807a832b01a10f67514b85c007",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemVortex.svg",
+      "authorUrl": "https://github.com/kehantan",
+      "objects": [
+        {
+          "key": "chemVortex",
+          "french": "Mélangeur vortex",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemIncubator",
+      "symbols": [
+        "chemIncubator"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "incubator",
+      "author": "KeHan",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/KeHan/incubator.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "c05a124d270193d7720b6684f23d8ed310a3b23b1d6b4a4d63d6c2ddbb2f8888",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemIncubator.svg",
+      "authorUrl": "https://github.com/kehantan",
+      "objects": [
+        {
+          "key": "chemIncubator",
+          "french": "Incubateur",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemCentrifuge",
+      "symbols": [
+        "chemCentrifuge"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "bench centrifuge",
+      "author": "DBCLS",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-4.0/Lab_apparatus/DBCLS/Low_speed_centrifuge.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "ebf2d4f256a66ab89651b9e2c569178496ed4585c59cfd0b0c8f6b489f9719ce",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemCentrifuge.svg",
+      "authorUrl": "https://togotv.dbcls.jp/en/pics.html",
+      "objects": [
+        {
+          "key": "chemCentrifuge",
+          "french": "Centrifugeuse de paillasse",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemRapidCentrifuge",
+      "symbols": [
+        "chemRapidCentrifuge"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "microcentrifuge",
+      "author": "Andi-Wilson",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-4.0/Microbiology/Andi-Wilson/Centrifuge.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "6695ceb553ba02c160dacb7ed1044d43ce941730858a9de5a40d577a90c6abc1",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemRapidCentrifuge.svg",
+      "authorUrl": "https://twitter.com/DrAndiWilson",
+      "objects": [
+        {
+          "key": "chemRapidCentrifuge",
+          "french": "Microcentrifugeuse",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemAutoclave",
+      "symbols": [
+        "chemAutoclave"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "autoclave sterilizer",
+      "author": "DBCLS",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-4.0/Lab_apparatus/DBCLS/autoclave.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "4256cd5f7575901b0fe3e9af5ceb2ec452d4fa678956d78b988ff01459700cf6",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemAutoclave.svg",
+      "authorUrl": "https://togotv.dbcls.jp/en/pics.html",
+      "objects": [
+        {
+          "key": "chemAutoclave",
+          "french": "Autoclave",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemPhMeter",
+      "symbols": [
+        "chemPhMeter"
+      ],
+      "discipline": "chemistry",
+      "category": "measurement",
+      "english": "ph meter acidity probe",
+      "author": "DBCLS",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-4.0/Lab_apparatus/DBCLS/ph-meter.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "35d802dba6ba3c71590241543cc29dfbcdac3221b832d2c96784345bb8d9e8d5",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemPhMeter.svg",
+      "authorUrl": "https://togotv.dbcls.jp/en/pics.html",
+      "objects": [
+        {
+          "key": "chemPhMeter",
+          "french": "pH-mètre",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "probe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemUvVis",
+      "symbols": [
+        "chemUvVis"
+      ],
+      "discipline": "chemistry",
+      "category": "measurement",
+      "english": "uv visible spectrophotometer",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Lab_apparatus/Servier/spectrophotometer.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "ce1321b63264f9797666434d597f2a71c74d081533e53966aa63ca976481abe9",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemUvVis.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemUvVis",
+          "french": "Spectrophotomètre UV-visible",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemMicroscope",
+      "symbols": [
+        "chemMicroscope"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "light microscope",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Lab_apparatus/Servier/microscope.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "2ed0c8dfa7ebdbb3eef88adeadac0499a23583ca04bad4cba0ed7cd3ba24098a",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemMicroscope.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemMicroscope",
+          "french": "Microscope optique",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemReagent",
+      "symbols": [
+        "chemReagent"
+      ],
+      "discipline": "chemistry",
+      "category": "glassware",
+      "english": "reagent bottle",
+      "author": "DBCLS",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-4.0/Chemistry/DBCLS/Reagent_bottle.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "6ab5f0e3319fb956eea9a015d6e797b986c6a57d920173c75d81bb57990f744d",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemReagent.svg",
+      "authorUrl": "https://togotv.dbcls.jp/en/pics.html",
+      "objects": [
+        {
+          "key": "chemReagent",
+          "french": "Flacon à réactif",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemSpatula",
+      "symbols": [
+        "chemSpatula"
+      ],
+      "discipline": "chemistry",
+      "category": "tools",
+      "english": "lab spatula",
+      "author": "OpenClipart",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/OpenClipart/spatula-side.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "cfd347ce02a401dd12a4a9848c78100dc56b7c90270261ef3f3980e7f8d63fb7",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemSpatula.svg",
+      "authorUrl": "https://openclipart.org/",
+      "objects": [
+        {
+          "key": "chemSpatula",
+          "french": "Spatule de pesée",
+          "discipline": "chemistry",
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "id": "chemClamp",
+      "symbols": [
+        "chemClamp"
+      ],
+      "discipline": "chemistry",
+      "category": "tools",
+      "english": "laboratory clamp holder bosshead",
+      "author": "OpenClipart",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/OpenClipart/clamp-2d-open.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "0fea3cf0ccbf5c24c8a22d81ded20d3ab923d4453202de7d90e19c2daf17b655",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemClamp.svg",
+      "authorUrl": "https://openclipart.org/",
+      "objects": [
+        {
+          "key": "chemClamp",
+          "french": "Pince et noix",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "support"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "support"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemStirrer",
+      "symbols": [
+        "chemStirrer"
+      ],
+      "discipline": "chemistry",
+      "category": "heating",
+      "english": "magnetic stirrer hotplate",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Lab_apparatus/Servier/magnet-stirringplate.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "abfbfdd2aeb8cbd0148491024b6317adeee6cfc2e0a5dffd6444dd21619fada0",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemStirrer.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemStirrer",
+          "french": "Agitateur magnétique chauffant",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "thermal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemBalance",
+      "symbols": [
+        "chemBalance"
+      ],
+      "discipline": "chemistry",
+      "category": "measurement",
+      "english": "balance scale weighing",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Lab_apparatus/Servier/scale.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "31b9750a59e216eb913b13496134fbcbd935851772c956e1f94d0531ae955d35",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemBalance.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemBalance",
+          "french": "Balance de précision",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemGelTank",
+      "symbols": [
+        "chemGelTank"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "gel electrophoresis chamber",
+      "author": "Servier",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-3.0/Lab_apparatus/Servier/electrophoresis-chamber.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "e6e45b41d2a26a1da75ba775faaa545ee4a178b7bc38a270910c96e8a9a8d8a6",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemGelTank.svg",
+      "authorUrl": "https://smart.servier.com/",
+      "objects": [
+        {
+          "key": "chemGelTank",
+          "french": "Cuve d’électrophorèse",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemFTIR",
+      "symbols": [
+        "chemFTIR"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "ftir infrared spectrometer",
+      "author": "Sasha_Sundstrom",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/Sasha_Sundstrom/FTIR-spectrometer.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "90f5af971799cafe1e770fe73c86cdcf85c7d76d2b1b08f1606449caf7027936",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemFTIR.svg",
+      "authorUrl": null,
+      "objects": [
+        {
+          "key": "chemFTIR",
+          "french": "Spectromètre infrarouge FTIR",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemNmr",
+      "symbols": [
+        "chemNmr"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "nmr nuclear magnetic resonance spectrometer",
+      "author": "Sasha_Sundstrom",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/Sasha_Sundstrom/NMR-spectrometer-2.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "de8991d5124b2913b4ee8a38c39da58e61fb695bb969cd454317cc0c2241253e",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemNmr.svg",
+      "authorUrl": null,
+      "objects": [
+        {
+          "key": "chemNmr",
+          "french": "Spectromètre RMN",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemGC",
+      "symbols": [
+        "chemGC"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "gas chromatograph gc",
+      "author": "Sasha_Sundstrom",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/Sasha_Sundstrom/gas-chromatograph-GC.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "ca3ccbb7f7022520f5ddf9b330c351eea3ea28679a4ac83d7730b510ed587117",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemGC.svg",
+      "authorUrl": null,
+      "objects": [
+        {
+          "key": "chemGC",
+          "french": "Chromatographe en phase gazeuse",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "gas"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "sample"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemMs",
+      "symbols": [
+        "chemMs"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "mass spectrometer ms",
+      "author": "Sasha_Sundstrom",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/Sasha_Sundstrom/mass-spectrometer-MS.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "6ba7d7101d893ca37d4a2e25847153075907a660d703706e422cbbaa8e2c349e",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemMs.svg",
+      "authorUrl": null,
+      "objects": [
+        {
+          "key": "chemMs",
+          "french": "Spectromètre de masse",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "sample"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "vacuum"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemBomb",
+      "symbols": [
+        "chemBomb"
+      ],
+      "discipline": "chemistry",
+      "category": "instrument",
+      "english": "bomb calorimeter",
+      "author": "Luis-Vollmers",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/Luis-Vollmers/bomb-caloriemeter.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "b35c4c4e4a5062439844fef10c3db37d894a575e4342afbe07f3609d5e6e1602",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemBomb.svg",
+      "authorUrl": "https://github.com/Foly93",
+      "objects": [
+        {
+          "key": "chemBomb",
+          "french": "Calorimètre à bombe",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemPlate",
+      "symbols": [
+        "chemPlate"
+      ],
+      "discipline": "chemistry",
+      "category": "glassware",
+      "english": "96 well plate microplate",
+      "author": "Xi-Chen",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/Xi-Chen/96well_pcr_plate_sky.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "3c28fb73f4b6b7e88b058b754cc789dd8c81e4e950d4e4dbabd7465ac5a86db9",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemPlate.svg",
+      "authorUrl": "https://notarocketscientist.xyz",
+      "objects": [
+        {
+          "key": "chemPlate",
+          "french": "Microplaque",
+          "discipline": "chemistry",
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "id": "chemSyringe",
+      "symbols": [
+        "chemSyringe"
+      ],
+      "discipline": "chemistry",
+      "category": "tools",
+      "english": "syringe plunger",
+      "author": "Derek-Croote",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Lab_apparatus/Derek-Croote/simple-syringe-cartoon.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "c2013b3a3c7e6f9a909536299ad20abd23d8161e997c5c5333d703457bfd2f4d",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemSyringe.svg",
+      "authorUrl": "https://derekcroote.com",
+      "objects": [
+        {
+          "key": "chemSyringe",
+          "french": "Seringue",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "utube",
+      "symbols": [
+        "utube"
+      ],
+      "discipline": "physics",
+      "category": "fluids",
+      "english": "u tube manometer",
+      "author": "OpenClipart",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Chemistry/OpenClipart/u-tube.svg",
+      "provider": "Bioicons",
+      "revision": "30f1dd71314bf99d22668318769e5f91834660ee",
+      "sourceSha256": "98efc658615c9a3979abcdfc0c6c22f817ef3e5571209183a57661aec4eefbe8",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "utube.svg",
+      "authorUrl": "https://openclipart.org/",
+      "objects": [
+        {
+          "key": "utube",
+          "french": "Tube en U",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -24,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "tube"
+            },
+            {
+              "port": 1,
+              "x": 24,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "tube"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resistor",
+      "symbols": [
+        "resistor"
+      ],
+      "discipline": "physics",
+      "category": "passive",
+      "english": "resistor IEC rectangular resistance",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "c9a8264a10295eba0e52fcb18bbb6f9cb5079ab04e8bbcc4ab26d4a73d105692",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "resistor.svg",
+      "objects": [
+        {
+          "key": "resistor",
+          "french": "Résistance",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "variable",
+      "symbols": [
+        "variable"
+      ],
+      "discipline": "physics",
+      "category": "passive",
+      "english": "variable resistor rheostat",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "a656dcb1a40841a9616ea0f6ceb52955849878dce5da1f3a1fe8ed4fc7866b05",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "variable.svg",
+      "objects": [
+        {
+          "key": "variable",
+          "french": "Résistance variable",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pot",
+      "symbols": [
+        "pot"
+      ],
+      "discipline": "physics",
+      "category": "passive",
+      "english": "potentiometer wiper",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "ae43e72dae7bb8707948d885631a7ff9c10b4965e7b0753e31db7da87d1f5cb4",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "pot.svg",
+      "objects": [
+        {
+          "key": "pot",
+          "french": "Potentiomètre",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capacitor",
+      "symbols": [
+        "capacitor"
+      ],
+      "discipline": "physics",
+      "category": "passive",
+      "english": "capacitor capacitance",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "6684ffe3878ceed0c33312690420ef01781573869423a86eab3b00883edd2613",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "capacitor.svg",
+      "objects": [
+        {
+          "key": "capacitor",
+          "french": "Condensateur",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polarcap",
+      "symbols": [
+        "polarcap"
+      ],
+      "discipline": "physics",
+      "category": "passive",
+      "english": "polarized electrolytic capacitor",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "7c3e45548f855d845cd61d35612841ae0f31503a1ed6ec1bc32b9fc04f623731",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "polarcap.svg",
+      "objects": [
+        {
+          "key": "polarcap",
+          "french": "Condensateur polarisé",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inductor",
+      "symbols": [
+        "inductor"
+      ],
+      "discipline": "physics",
+      "category": "passive",
+      "english": "inductor coil inductance",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "11a9a268d6840bf41d5bf5a2bd64d4a30c09d53585e93fe13ce847885f54a746",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "inductor.svg",
+      "objects": [
+        {
+          "key": "inductor",
+          "french": "Bobine",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "symbols": [
+        "battery"
+      ],
+      "discipline": "physics",
+      "category": "source",
+      "english": "cell battery direct current",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/sources.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "8e9de32f2b5e9ac2032b602384123b46c41de68a86b081cb329653f471704b2b",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "battery.svg",
+      "objects": [
+        {
+          "key": "battery",
+          "french": "Pile",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cellpack",
+      "symbols": [
+        "cellpack"
+      ],
+      "discipline": "physics",
+      "category": "source",
+      "english": "battery pack",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/sources.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "3add9091ae08f2e262425a9bff83c681588b058591857af6fd4f6183990df528",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "cellpack.svg",
+      "objects": [
+        {
+          "key": "cellpack",
+          "french": "Batterie de piles",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dc",
+      "symbols": [
+        "dc"
+      ],
+      "discipline": "physics",
+      "category": "source",
+      "english": "dc voltage source",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/sources.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "778ae0d4123c0f86837c65905aa4557be53ef481ca0ea7798c3f7870d5df6e33",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "dc.svg",
+      "objects": [
+        {
+          "key": "dc",
+          "french": "Source continue",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ac",
+      "symbols": [
+        "ac"
+      ],
+      "discipline": "physics",
+      "category": "source",
+      "english": "ac sinusoidal voltage source",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/sources.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "7e1eed358078070dce9c07533f7b9d1c5aaee5f1c0db12173ccea7b98f3804b3",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "ac.svg",
+      "objects": [
+        {
+          "key": "ac",
+          "french": "Générateur sinusoïdal",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "current",
+      "symbols": [
+        "current"
+      ],
+      "discipline": "physics",
+      "category": "source",
+      "english": "current source",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/sources.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "2643f971184a8418941cbae265bb573d8b2a26891cc877985e979403f8a10dd9",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "current.svg",
+      "objects": [
+        {
+          "key": "current",
+          "french": "Source de courant",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bulb",
+      "symbols": [
+        "bulb"
+      ],
+      "discipline": "physics",
+      "category": "passive",
+      "english": "lamp light bulb",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/sources.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "1b0961e1fd20782287d4f4ad58b310e000d4b86d65b9cd81770cb4b890213068",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "bulb.svg",
+      "objects": [
+        {
+          "key": "bulb",
+          "french": "Lampe",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fuse",
+      "symbols": [
+        "fuse"
+      ],
+      "discipline": "physics",
+      "category": "protection",
+      "english": "fuse IEC",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "9379253a7d3ae850ec85f0b4e7e4b1f1dad7d5d6af5a546cffc0b24c07fb7c0b",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "fuse.svg",
+      "objects": [
+        {
+          "key": "fuse",
+          "french": "Fusible",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "symbols": [
+        "open"
+      ],
+      "discipline": "physics",
+      "category": "switch",
+      "english": "open switch",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/switches.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "144ecb4bc4a4055c317ff621642049e1ad4b60f7a2ae3da06f5f2c7246b9d15f",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "open.svg",
+      "objects": [
+        {
+          "key": "open",
+          "french": "Interrupteur ouvert",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "switcher",
+      "symbols": [
+        "switcher"
+      ],
+      "discipline": "physics",
+      "category": "switch",
+      "english": "changeover SPDT switch",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/switches.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "7b61c2d8dbd03b5d515893114647960450dc6b2788b7b2d38026ddde3c03750c",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "switcher.svg",
+      "objects": [
+        {
+          "key": "switcher",
+          "french": "Inverseur électrique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": -12,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 2,
+              "x": 36,
+              "y": 12,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diode",
+      "symbols": [
+        "diode"
+      ],
+      "discipline": "physics",
+      "category": "semiconductor",
+      "english": "diode rectifier",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "8c78fabfee5d3e4116d3d70521ef0ad04596aca8fca68f6a25230482b9b1b71a",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "diode.svg",
+      "objects": [
+        {
+          "key": "diode",
+          "french": "Diode",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "led",
+      "symbols": [
+        "led"
+      ],
+      "discipline": "physics",
+      "category": "semiconductor",
+      "english": "led light emitting diode",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "e623ffcfa79dba4de28696c2d9a26d86c6167ec3957872cdf27a8f4f2b17271f",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "led.svg",
+      "objects": [
+        {
+          "key": "led",
+          "french": "LED",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zener",
+      "symbols": [
+        "zener"
+      ],
+      "discipline": "physics",
+      "category": "semiconductor",
+      "english": "zener diode",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "fbaaa464f0a4740502f8b05d6c7b3a893eee3b784e924240b7213945f7d733d9",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "zener.svg",
+      "objects": [
+        {
+          "key": "zener",
+          "french": "Diode Zener",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "symbols": [
+        "photo"
+      ],
+      "discipline": "physics",
+      "category": "semiconductor",
+      "english": "photodiode photo sensor",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "80605a7199d905b0633ae31239d084757e20d741a70049bd99a9e679e6cc3fad",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "photo.svg",
+      "objects": [
+        {
+          "key": "photo",
+          "french": "Photodiode",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ammeter",
+      "symbols": [
+        "ammeter"
+      ],
+      "discipline": "physics",
+      "category": "measurement",
+      "english": "ammeter current meter",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/sources.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "22d5be5ee36680d5792bea5645558766742ee5cb4f3803c94424949fcf270860",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "ammeter.svg",
+      "objects": [
+        {
+          "key": "ammeter",
+          "french": "Ampèremètre",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voltmeter",
+      "symbols": [
+        "voltmeter"
+      ],
+      "discipline": "physics",
+      "category": "measurement",
+      "english": "voltmeter voltage meter",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/sources.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "0e8d4276e6c2b45af529841b89efdd9d9e53ec2edadf77014d8abf6ecaf264f9",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "voltmeter.svg",
+      "objects": [
+        {
+          "key": "voltmeter",
+          "french": "Voltmètre",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ohmmeter",
+      "symbols": [
+        "ohmmeter"
+      ],
+      "discipline": "physics",
+      "category": "measurement",
+      "english": "ohmmeter resistance meter",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/sources.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "26e63b75d85b3e37ea703ecbdd60106f926cb72ad67abed58a5b5d2854ec768b",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "ohmmeter.svg",
+      "objects": [
+        {
+          "key": "ohmmeter",
+          "french": "Ohmmètre",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motor",
+      "symbols": [
+        "motor"
+      ],
+      "discipline": "physics",
+      "category": "source",
+      "english": "electric motor",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/misc.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "a4f165413ff51408fc397cc502da6c5ead723688ba86918c2f70357a1a42717c",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "motor.svg",
+      "objects": [
+        {
+          "key": "motor",
+          "french": "Moteur",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "earth",
+      "symbols": [
+        "earth"
+      ],
+      "discipline": "physics",
+      "category": "source",
+      "english": "electrical ground earth",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/oneterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "c716d7b61ac8c0d4b1fdb0e0a656a0e30222c300bc694b5134f5c9ec94fdbbe7",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "earth.svg",
+      "objects": [
+        {
+          "key": "earth",
+          "french": "Masse électrique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -24,
+              "dx": 0,
+              "dy": -1,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opampTriangle",
+      "symbols": [
+        "opampTriangle"
+      ],
+      "discipline": "physics",
+      "category": "amplifier",
+      "english": "operational amplifier op amp triangle",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/opamp.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "0fe7a9dffc25eb2afdda278f30045b6cf9a57db7af5863642a6f805b30ffc4bf",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "opampTriangle.svg",
+      "objects": [
+        {
+          "key": "opampTriangle",
+          "french": "ALI triangulaire",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": -12,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": -36,
+              "y": 12,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 2,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thermalres",
+      "symbols": [
+        "thermalres"
+      ],
+      "discipline": "physics",
+      "category": "thermal",
+      "english": "thermal resistance",
+      "author": "Collin J. Delker et contributeurs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/cdelker/schemdraw/blob/761f92d604003f35c6d9fecc70059bafac54ac8e/schemdraw/elements/twoterm.py",
+      "provider": "Schemdraw",
+      "revision": "761f92d604003f35c6d9fecc70059bafac54ac8e",
+      "sourceSha256": "c9a8264a10295eba0e52fcb18bbb6f9cb5079ab04e8bbcc4ab26d4a73d105692",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "thermalres.svg",
+      "objects": [
+        {
+          "key": "thermalres",
+          "french": "Résistance thermique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "thermal"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "thermal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "symbols": [
+        "spring"
+      ],
+      "discipline": "physics",
+      "category": "elastic",
+      "english": "coil spring helical spring",
+      "author": "Alexander Voigt",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://github.com/Expander/tikz-images/blob/bc4447d7ee32f72d11ba90b540e1df2fd7f2a9ea/mechanics/spring/spring.svg",
+      "provider": "Scientific TikZ images",
+      "revision": "bc4447d7ee32f72d11ba90b540e1df2fd7f2a9ea",
+      "sourceSha256": "ee492c58fc1eb1c30ed0cc4580423a0879c95c1ed7bb5ae9abd7c42e6411dcd7",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "spring.svg",
+      "objects": [
+        {
+          "key": "spring",
+          "french": "Ressort",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "support"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "support"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemGraduatedPipette",
+      "symbols": [
+        "chemGraduatedPipette"
+      ],
+      "discipline": "chemistry",
+      "category": "titration",
+      "english": "graduated pipette measuring pipette",
+      "author": "Aihua Wang, Denis Girou, Christophe Jorssen, Manuel Luque et Herbert Voß",
+      "license": "LPPL-1.3c",
+      "licenseUrl": "https://www.latex-project.org/lppl/lppl-1-3c/",
+      "page": "https://github.com/aihua/tikz-chemlab/blob/38b5d4467880247df4c50fddbefeb61d4004bfad/tikz-chemlabObj.tex",
+      "provider": "tikz-chemlab",
+      "revision": "38b5d4467880247df4c50fddbefeb61d4004bfad",
+      "sourceSha256": "a5aeac460f3d0fdec750e190d96318406307af9c8fcbc9d533dac3907c9b1a4f",
+      "usage": "object",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "chemGraduatedPipette.svg",
+      "objects": [
+        {
+          "key": "chemGraduatedPipette",
+          "french": "Pipette graduée",
+          "discipline": "chemistry",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "liquid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flask",
+      "symbols": [
+        "flask"
+      ],
+      "discipline": "physics",
+      "category": "laboratory",
+      "english": "erlenmeyer conical flask",
+      "author": "SVG Repo (publication)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://www.svgrepo.com/svg/521650/erlenmeyer-flask",
+      "provider": "SVG Repo",
+      "revision": null,
+      "sourceSha256": "0335b1496cf3c69466f01b75125dc2adf681d3aaf2149b59c1cb45c2aeddc9f4",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "flask.svg",
+      "objects": [
+        {
+          "key": "flask",
+          "french": "Erlenmeyer",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "tube"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mos",
+      "symbols": [
+        "mos"
+      ],
+      "discipline": "physics",
+      "category": "semiconductor",
+      "english": "mosfet field effect transistor cross section",
+      "author": "Janosh Riebesell",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "page": "https://github.com/janosh/diagrams/blob/df46c8b7174265fb6b626ca6696d177d3e0c533a/assets/mosfet/mosfet.svg",
+      "provider": "janosh/diagrams",
+      "revision": "df46c8b7174265fb6b626ca6696d177d3e0c533a",
+      "sourceSha256": "9b25de3f60c34248f6df540819c5086a936495f624dc92f4f80cc599889e5f9b",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "mos.svg",
+      "objects": [
+        {
+          "key": "mos",
+          "french": "MOSFET",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "electric"
+            },
+            {
+              "port": 1,
+              "x": 24,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "electric"
+            },
+            {
+              "port": 2,
+              "x": 24,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "electric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pulley",
+      "symbols": [
+        "pulley"
+      ],
+      "discipline": "physics",
+      "category": "transmission",
+      "english": "pulley sheave atwood",
+      "author": "Carultch",
+      "license": "PD-self",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+      "page": "https://commons.wikimedia.org/wiki/File:Atwood.svg",
+      "provider": "Wikimedia Commons",
+      "revision": null,
+      "sourceSha256": "3dd48a3b0793b68a7007292a4384e2e49f70ee022c5a2a7313d4293e9d6ed3c3",
+      "usage": "palette",
+      "changes": "Isolation vectorielle, normalisation de la géométrie et des traits, et association aux ancres Mimosa.",
+      "file": "pulley.svg",
+      "objects": [
+        {
+          "key": "pulley",
+          "french": "Poulie",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -24,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "support"
+            },
+            {
+              "port": 1,
+              "x": 24,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "support"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "support"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f-collimator",
+      "symbols": [
+        "collimator"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "collimator",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/fiber/11_beam_delivery/f-collimator.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "7aaa3837c77207a19a16990495acbf7d7ea7edd8d42bd8521b7040e222b18972",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/f-collimator.svg",
+      "objects": [
+        {
+          "key": "collimator",
+          "french": "Collimateur",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f-smf28-side",
+      "symbols": [
+        "fiber"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "smf28 side",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/fiber/01_standard_fibers/f-smf28-side.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "2753b5e8bf991c80d4ebebb68939c2a51aec9f5883c783a84caffc14d643ee65",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/f-smf28-side.svg",
+      "objects": [
+        {
+          "key": "fiber",
+          "french": "Fibre optique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-adjustable-slit",
+      "symbols": [
+        "slit"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "adjustable slit",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/30_sample_handling/fs-adjustable-slit.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "df5f86bf87ffc13240b5baefd0d454b2e2d6e3076df6ac78b86503e8a9db62e1",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-adjustable-slit.svg",
+      "objects": [
+        {
+          "key": "slit",
+          "french": "Fente",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-aspheric-lens",
+      "symbols": [
+        "customLens"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "aspheric lens",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/13_aspheric_specialty/fs-aspheric-lens.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "80a0e001ca6408a8c262e8f6a940764fb87c4ed6aea160a5409f9261db1a02e1",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-aspheric-lens.svg",
+      "objects": [
+        {
+          "key": "customLens",
+          "french": "Lentille personnalisable",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-autocollimator",
+      "symbols": [
+        "opticAutocollimator"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "autocollimator",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/28_alignment/fs-autocollimator.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "434027783db22f2a70be05edad63965c8422ca5f670ee20ec5e5dd3cb6a3a160",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-autocollimator.svg",
+      "objects": [
+        {
+          "key": "opticAutocollimator",
+          "french": "Autocollimateur",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-bcv-lens",
+      "symbols": [
+        "diverge",
+        "thickDiverge"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "bcv lens",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/13_singlet_lenses/fs-bcv-lens.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "55c627344afa4fa38ef2ff649fdab31d6337aae89efbefb4d8c47f3b657d3b92",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-bcv-lens.svg",
+      "objects": [
+        {
+          "key": "diverge",
+          "french": "Lentille divergente",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        },
+        {
+          "key": "thickDiverge",
+          "french": "Lentille biconcave",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-bcx-lens",
+      "symbols": [
+        "converge",
+        "thickConverge"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "bcx lens",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/13_singlet_lenses/fs-bcx-lens.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "712ca515d7a80d3b0fd4c484fdd83b76c99a5b0f24ea5aa55de5640670665030",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-bcx-lens.svg",
+      "objects": [
+        {
+          "key": "converge",
+          "french": "Lentille convergente",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        },
+        {
+          "key": "thickConverge",
+          "french": "Lentille biconvexe",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-beam-dump",
+      "symbols": [
+        "opaque"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "beam dump",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/23_apertures_beam_control/fs-beam-dump.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "3097cd9d42169d082107e2a2a5cbd5c7857fda35942e89e9131457a9b2494033",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-beam-dump.svg",
+      "objects": [
+        {
+          "key": "opaque",
+          "french": "Obstacle opaque",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-beam-profiler",
+      "symbols": [
+        "opticBeamProfile"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "beam profiler",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/25_cameras/fs-beam-profiler.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "2e6944e16e47477ddc2016320accf13be2f977b04d9b72997d1564503e3f6454",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-beam-profiler.svg",
+      "objects": [
+        {
+          "key": "opticBeamProfile",
+          "french": "Profileur de faisceau",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-blazed-grating",
+      "symbols": [
+        "opticReflectiveGrating"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "blazed grating",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/19_gratings/fs-blazed-grating.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "129483c69961b0a7b5237926b7d3ed37eac899d6fb800ed6ae6a5d1713db1125",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-blazed-grating.svg",
+      "objects": [
+        {
+          "key": "opticReflectiveGrating",
+          "french": "Réseau blazé",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-breadboard-small",
+      "symbols": [
+        "benchOptic"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "breadboard small",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/27_structural/fs-breadboard-small.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "4768bb6b33c0616ead363502b4a732063b576156ba83179911f402a63d111910",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-breadboard-small.svg",
+      "objects": [
+        {
+          "key": "benchOptic",
+          "french": "Table optique",
+          "discipline": "physics",
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "id": "fs-bs-cube",
+      "symbols": [
+        "beam"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "bs cube",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/15_nonpolarizing/fs-bs-cube.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "68a99b6993660466880262011541efce9a6451a3f5e897629675d9dfee6c1de9",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-bs-cube.svg",
+      "objects": [
+        {
+          "key": "beam",
+          "french": "Séparatrice",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": -36,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": 36,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-ccd-camera",
+      "symbols": [
+        "ccd"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "ccd camera",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/25_cameras/fs-ccd-camera.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "7213b4e1f01b3d3f28d8a2ade2ec878923b62106bcc78a6e54bd32c037a22485",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-ccd-camera.svg",
+      "objects": [
+        {
+          "key": "ccd",
+          "french": "Caméra CCD",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-compact-spectrometer",
+      "symbols": [
+        "opticSpectrometer"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "compact spectrometer",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/30_instruments/fs-compact-spectrometer.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "0a527067129b1958f3cd41e0bfafef294f61171c1af1093b5a3aa10dc368c873",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-compact-spectrometer.svg",
+      "objects": [
+        {
+          "key": "opticSpectrometer",
+          "french": "Spectromètre compact",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-concave-mirror",
+      "symbols": [
+        "concave"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "concave mirror",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/14_curved_mirrors/fs-concave-mirror.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "82d465604db3d9a5fbc23c654a53c5c6d3274565ff874889d1249920e751fd3d",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-concave-mirror.svg",
+      "objects": [
+        {
+          "key": "concave",
+          "french": "Miroir concave",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-convex-mirror",
+      "symbols": [
+        "convexMirror"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "convex mirror",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/14_curved_mirrors/fs-convex-mirror.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "cc8474f8e42ac17d67e060e2920236cfd866e401a67119d0cda7b54d35bca2c0",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-convex-mirror.svg",
+      "objects": [
+        {
+          "key": "convexMirror",
+          "french": "Miroir convexe",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-cylindrical-pcx",
+      "symbols": [
+        "cylinderLens"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "cylindrical pcx",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/13_cylindrical/fs-cylindrical-pcx.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "12693799601a23263a1ce744b5b0a5fb6a693500b5b02c1e94258dfbe00456bc",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-cylindrical-pcx.svg",
+      "objects": [
+        {
+          "key": "cylinderLens",
+          "french": "Lentille cylindrique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-equilateral-prism",
+      "symbols": [
+        "prism"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "equilateral prism",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/16_dispersive_prisms/fs-equilateral-prism.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "21f6efeb797df865f790cc54f261c8a76212d8a3640cb659aa60a6211961ca26",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-equilateral-prism.svg",
+      "objects": [
+        {
+          "key": "prism",
+          "french": "Prisme",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-fizeau-interferometer",
+      "symbols": [
+        "opticFizeau"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "fizeau interferometer",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/29_configurations/fs-fizeau-interferometer.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "f1361c3bdec09ec23afea966fee0ce14da03abcf89cb62e4988f6fab02d7d21f",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-fizeau-interferometer.svg",
+      "objects": [
+        {
+          "key": "opticFizeau",
+          "french": "Interféromètre de Fizeau",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-flat-mirror",
+      "symbols": [
+        "mirror"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "flat mirror",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/14_flat_mirrors/fs-flat-mirror.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "3936e21371f1e56bb3b6bd74dbf58e3c14a1fddf39665d1d080e58c2eb319db5",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-flat-mirror.svg",
+      "objects": [
+        {
+          "key": "mirror",
+          "french": "Miroir plan",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-goniometer",
+      "symbols": [
+        "opticGoniometer"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "goniometer",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/27_stages/fs-goniometer.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "2ba7a108e735d3a7de33cc0a63ff5ff3ea0d4d3cde65ee4dd1ab170fe3f0c982",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-goniometer.svg",
+      "objects": [
+        {
+          "key": "opticGoniometer",
+          "french": "Goniomètre",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-hene-laser",
+      "symbols": [
+        "laser"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "hene laser",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/26_gas_lasers/fs-hene-laser.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "a4724280cbda5f9951df91c010f0c4e48192624ff7644a5de7f28a90f4a0471e",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-hene-laser.svg",
+      "objects": [
+        {
+          "key": "laser",
+          "french": "Laser",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-ir-card",
+      "symbols": [
+        "screen",
+        "fringeScreen"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "ir card",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/28_alignment/fs-ir-card.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "00c45b528b6c5e04d77970eef683ec4383d5130107601938bf56b01fa3701a18",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-ir-card.svg",
+      "objects": [
+        {
+          "key": "screen",
+          "french": "Écran",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        },
+        {
+          "key": "fringeScreen",
+          "french": "Écran à franges",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-iris",
+      "symbols": [
+        "iris",
+        "apertureRound"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "iris",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/23_apertures_beam_control/fs-iris.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "e7fa8c5b6770b4625a927b869ebe85e5b0c470d8afa45c876a7aafbbc1dc1a83",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-iris.svg",
+      "objects": [
+        {
+          "key": "iris",
+          "french": "Diaphragme iris",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        },
+        {
+          "key": "apertureRound",
+          "french": "Ouverture circulaire",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-keplerian-expander",
+      "symbols": [
+        "telescope"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "keplerian expander",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/28_expanders/fs-keplerian-expander.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "277539e5b43bd8267eefc3ca33c6ee8702253db3259f4c6ea366adbbbb7cbb5c",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-keplerian-expander.svg",
+      "objects": [
+        {
+          "key": "telescope",
+          "french": "Lunette / télescope",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-laser-line-filter",
+      "symbols": [
+        "opticFilter"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "laser line filter",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/18_interference_filters/fs-laser-line-filter.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "a20aeff9f968de3c23a7f01f5f4adf3bd063e25df6d579057ddfbb472cda013b",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-laser-line-filter.svg",
+      "objects": [
+        {
+          "key": "opticFilter",
+          "french": "Filtre optique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-mach-zehnder",
+      "symbols": [
+        "opticMachZehnder"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "mach zehnder",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/29_configurations/fs-mach-zehnder.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "e2f406ef883c003d2a6e3c915b38c664ae8422ceed58bf2b14a63ad3558a4f83",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-mach-zehnder.svg",
+      "objects": [
+        {
+          "key": "opticMachZehnder",
+          "french": "Interféromètre Mach–Zehnder",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-meniscus-lens",
+      "symbols": [
+        "meniscusPlus",
+        "meniscusMinus"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "meniscus lens",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/13_singlet_lenses/fs-meniscus-lens.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "6465c7ba614a002b8bbbc6d6e224622e2ef51f16dce18f763bae9a0c47d8f03f",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-meniscus-lens.svg",
+      "objects": [
+        {
+          "key": "meniscusPlus",
+          "french": "Ménisque convergent",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        },
+        {
+          "key": "meniscusMinus",
+          "french": "Ménisque divergent",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-mercury-lamp",
+      "symbols": [
+        "spectralLamp"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "mercury lamp",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/30_spectroscopy_sources/fs-mercury-lamp.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "52764e8af5e42f62084a2535ce12c495abab718a15c76d93224177d70ad9db85",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-mercury-lamp.svg",
+      "objects": [
+        {
+          "key": "spectralLamp",
+          "french": "Lampe spectrale",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-michelson-interferometer",
+      "symbols": [
+        "interferometer"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "michelson interferometer",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/29_configurations/fs-michelson-interferometer.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "c0f0457236368b72aa80aafda00a4f0e77fc917d1aa11d61992d0868e0097c34",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-michelson-interferometer.svg",
+      "objects": [
+        {
+          "key": "interferometer",
+          "french": "Interféromètre",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-microscope-objective",
+      "symbols": [
+        "objective"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "microscope objective",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/13_objectives_imaging/fs-microscope-objective.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "b303ddf5616a856115d9b0019ae23dea7faa8f051001397eb47c857c0b34c294",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-microscope-objective.svg",
+      "objects": [
+        {
+          "key": "objective",
+          "french": "Objectif optique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-mirror-mount",
+      "symbols": [
+        "opticMirrorMount"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "mirror mount",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/27_mounts/fs-mirror-mount.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "0237e92dd686655a5a723e986e932e0e78b2a9c8b9592f5854302dd9596b8e39",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-mirror-mount.svg",
+      "objects": [
+        {
+          "key": "opticMirrorMount",
+          "french": "Monture de miroir",
+          "discipline": "physics",
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "id": "fs-nd-filter",
+      "symbols": [
+        "opticNeutralDensity"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "nd filter",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/18_nd_filters/fs-nd-filter.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "1ab4349bd5a5e0e833c13416db336f1c3f99d22ad47eb55556ff9a183106d12f",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-nd-filter.svg",
+      "objects": [
+        {
+          "key": "opticNeutralDensity",
+          "french": "Filtre à densité neutre",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-oap-mirror",
+      "symbols": [
+        "parabolicMirror"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "oap mirror",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/14_curved_mirrors/fs-oap-mirror.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "696d413f59b6ea3359633f466359f8e35aa3131811c4558d6a1c2ffd6f1ecbd9",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-oap-mirror.svg",
+      "objects": [
+        {
+          "key": "parabolicMirror",
+          "french": "Miroir parabolique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-optical-window",
+      "symbols": [
+        "plate",
+        "medium"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "optical window",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/24_windows/fs-optical-window.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "bd6ef9d913ca2de2793285357ffc146ecb64d583e6c52d1b8290edc91a346ec1",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-optical-window.svg",
+      "objects": [
+        {
+          "key": "plate",
+          "french": "Lame à faces parallèles",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        },
+        {
+          "key": "medium",
+          "french": "Milieu transparent",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-pcv-lens",
+      "symbols": [
+        "planoConcave"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "pcv lens",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/13_singlet_lenses/fs-pcv-lens.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "8f1bb6a5c1e196dbaa05eb81ca0ab817fd02ecb52dd3f6a076c88b555794f5a4",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-pcv-lens.svg",
+      "objects": [
+        {
+          "key": "planoConcave",
+          "french": "Lentille plan-concave",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-pcx-lens",
+      "symbols": [
+        "planoConvex"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "pcx lens",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/13_singlet_lenses/fs-pcx-lens.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "0f1ef424a66ffcc7d010be296d8ecd0da745ff77d5e572a5b75d87599c31e36e",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-pcx-lens.svg",
+      "objects": [
+        {
+          "key": "planoConvex",
+          "french": "Lentille plan-convexe",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 2,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 3,
+              "x": 0,
+              "y": -28,
+              "dx": 0,
+              "dy": -1,
+              "kind": "optical"
+            },
+            {
+              "port": 4,
+              "x": 0,
+              "y": 28,
+              "dx": 0,
+              "dy": 1,
+              "kind": "optical"
+            },
+            {
+              "port": 5,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 6,
+              "x": 0,
+              "y": 0,
+              "dx": 0,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-photodiode",
+      "symbols": [
+        "detectorLight",
+        "photodiode"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "photodiode",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/25_photodiodes/fs-photodiode.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "1fa2c9dc9ed658569b0b60bcf671c751eabd12a6fb285280c916959f8d485301",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-photodiode.svg",
+      "objects": [
+        {
+          "key": "detectorLight",
+          "french": "Capteur optique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "signal"
+            }
+          ]
+        },
+        {
+          "key": "photodiode",
+          "french": "Photodiode",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-power-meter",
+      "symbols": [
+        "beamPower"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "power meter",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/25_power_energy/fs-power-meter.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "cb7e370f442db7d29e3caa2fa656b0179c7a9da95e3bca1967f3cd643c592515",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-power-meter.svg",
+      "objects": [
+        {
+          "key": "beamPower",
+          "french": "Puissancemètre optique",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "signal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-qwp",
+      "symbols": [
+        "wavePlate"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "qwp",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/17_waveplates/fs-qwp.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "d7488d5bd47de2e15e64d4ca51959fc134577fe33e2423ea6ccc0d775ad8d85f",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-qwp.svg",
+      "objects": [
+        {
+          "key": "wavePlate",
+          "french": "Lame retardatrice",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-sheet-polarizer",
+      "symbols": [
+        "polarizer"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "sheet polarizer",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/17_polarizers/fs-sheet-polarizer.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "3e5b105cbb38c585bd8b35c29ed735ef4cc7ed03ed382f086288c50559f9c739",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-sheet-polarizer.svg",
+      "objects": [
+        {
+          "key": "polarizer",
+          "french": "Polariseur",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-transmission-grating",
+      "symbols": [
+        "grating"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "transmission grating",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/19_gratings/fs-transmission-grating.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "d9c85dff6289994f8020ad96e0cbc8d736df77a00901969b0dc9b3022104c45b",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-transmission-grating.svg",
+      "objects": [
+        {
+          "key": "grating",
+          "french": "Réseau de diffraction",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-wire-grid-polarizer",
+      "symbols": [
+        "analyzer"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "wire grid polarizer",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/17_polarizers/fs-wire-grid-polarizer.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "a0fbdd915a9c2e1297cd8c673b5df4771ffcc4af9919569df623c5dd82785bb7",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-wire-grid-polarizer.svg",
+      "objects": [
+        {
+          "key": "analyzer",
+          "french": "Analyseur",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs-wollaston-prism",
+      "symbols": [
+        "jonesPrism"
+      ],
+      "discipline": "physics",
+      "category": "optics",
+      "english": "wollaston prism",
+      "author": "Photonics Component Library Contributors",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://github.com/itgall/photonics-component-library/blob/7e44e14341489b067d7c8e1390af87b9c423103e/unified/flat_2d/svg/freespace/16_polarizing_prisms/fs-wollaston-prism.svg",
+      "provider": "Photonics Component Library",
+      "revision": "7e44e14341489b067d7c8e1390af87b9c423103e",
+      "sourceSha256": "5396f7713ed18329eae7b0bc33eeacf69ebda51aa20a856a0b82f2adacdee98f",
+      "usage": "optical",
+      "changes": "Normalisation du cadrage et retrait des rayons et annotations auxiliaires.",
+      "file": "../optics/photonics/fs-wollaston-prism.svg",
+      "objects": [
+        {
+          "key": "jonesPrism",
+          "french": "Prisme de Wollaston",
+          "discipline": "physics",
+          "anchors": [
+            {
+              "port": 0,
+              "x": -36,
+              "y": 0,
+              "dx": -1,
+              "dy": 0,
+              "kind": "optical"
+            },
+            {
+              "port": 1,
+              "x": 36,
+              "y": 0,
+              "dx": 1,
+              "dy": 0,
+              "kind": "optical"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

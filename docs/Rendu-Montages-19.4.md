@@ -1,4 +1,4 @@
-# Orbital Studio 19.4 — Rendu des montages
+# Mimosa 19.4 — Rendu des montages
 
 ## Chimie
 
@@ -14,7 +14,7 @@
 
 ## Export et compatibilité
 
-Le menu **Couleurs / Impression noir et blanc** pilote le rendu de l’atelier et son export SVG direct. Les dessins restés au style de base reprennent les traits communs. Les 112 modèles existants restent éditables ; la palette et les anciens fichiers Orbital utilisent le nouveau rendu. Les points d’ancrage, les raccordements enregistrés et les schémas chimiques restent des objets modifiables.
+Le menu **Couleurs / Impression noir et blanc** pilote le rendu de l’atelier et son export SVG direct. Les dessins restés au style de base reprennent les traits communs. Les 112 modèles existants restent éditables ; la palette et les anciens fichiers Mimosa utilisent le nouveau rendu. Les points d’ancrage, les raccordements enregistrés et les schémas chimiques restent des objets modifiables.
 
 La V19.4 utilise des tracés SVG originaux intégrés au HTML. Les ressources ci-dessous ont servi à comparer les possibilités et les conventions de dessin. Aucun paquet TeX ou asset tiers n’est embarqué.
 

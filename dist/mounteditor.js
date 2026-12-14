@@ -1,3 +1,4 @@
+import {scientificArt,scientificOpticalKeywords} from './scientificcatalog.js';
 import {copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
 import {exportMountTikz} from './tikz.js';
 import {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
@@ -29,9 +30,13 @@ export function initMountEditor(api) {
   const grids={points:'Cartésienne pointillée',cartesian:'Cartésienne',axis:'Optique',polar:'Polaire',
     iso:'Isométrique',time:'Temporelle',space:'Spatiale',scientific:'Scientifique',none:'Plan libre'};
   const mechanicalGrids=Object.fromEntries(['points','cartesian','polar','iso','none'].map(type=>[type,grids[type]]));
-  const favorites=new Set();
+  const favorites=new Set(), mechanicalFavorites=new Set();
+  let recentMechanical=[];
   try {
     for(const key of JSON.parse(localStorage.getItem('orbital-optics-favorites')??'[]')) favorites.add(key);
+    for(const key of JSON.parse(localStorage.getItem('mimosa-mechanics-favorites')??'[]')) mechanicalFavorites.add(key);
+    recentMechanical=JSON.parse(localStorage.getItem('mimosa-mechanics-recent')??'[]');
+    if(!Array.isArray(recentMechanical)) recentMechanical=[];
     const saved=JSON.parse(localStorage.getItem('orbital-optics-grid')??'null');
     if(saved&&Object.hasOwn(grids,saved.type)&&saved.step>=1&&saved.step<=200&&saved.angle>=5&&saved.angle<=90) opticalGrid=saved;
     const geometry=JSON.parse(localStorage.getItem('orbital-mechanics-grid')??'null');
@@ -139,7 +144,7 @@ export function initMountEditor(api) {
     byId('mountAxis').setAttribute('aria-pressed',String(mode==='axis'));
     byId('mountBeam').setAttribute('aria-pressed',String(mode==='beam'));
     byId('mountRay').setAttribute('aria-pressed',String(mode==='ray'));
-    for(const button of palette.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.getAttribute('data-mount-choice')===chosen));
+    for(const button of palette.querySelectorAll('[data-mount-choice]')) button.setAttribute('aria-pressed',String(button.getAttribute('data-mount-choice')===chosen));
     refresh();
   }
   function updateHint() {
@@ -190,6 +195,7 @@ export function initMountEditor(api) {
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
     label.disabled=value.disabled=note.disabled=side.disabled=!selected;
+    byId('mountScientificStyle').hidden=scientificArt.get(selected?.key)?.usage!=='object';
     byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
     const link=d.links.find(l=>l.id===selection);
     byId('mountMechanicalConnection').hidden=!(mechanicalMode()||link?.mechanical);
@@ -406,19 +412,26 @@ export function initMountEditor(api) {
       scene.append(cursor);
     }
   }
+  function rememberMechanicalSymbol(key) {
+    if(!mechanicalMode()) return;
+    recentMechanical=[key,...recentMechanical.filter(item=>item!==key)].slice(0,8);
+    try {localStorage.setItem('mimosa-mechanics-recent',JSON.stringify(recentMechanical));} catch {}
+    buildPalette();
+  }
   function buildPalette() {
-    const term=normalize(search.value??'');
+    const terms=normalize(search.value??'').trim().split(/\s+/).filter(Boolean);
     const groups=[];
     function makeChoice(key) {
       const s=mountSymbols.get(key);
       const button=el('button','');button.type='button';
       button.setAttribute('data-mount-choice',key);
       button.setAttribute('aria-pressed',String(chosen===key));
-      button.setAttribute('title',s.name+(catalogProvenance(key)?' · Photonics Component Library':''));
+      const source=scientificArt.get(key)??catalogProvenance(key);
+      button.setAttribute('title',[s.name,source?.provider,source?.author,source?.license].filter(Boolean).join(' · '));
       button.draggable=!['opticImported','opticStudy'].includes(key);
       button.ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-orbital-symbol',key);};
       const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
-      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,mechanic:mechanicalMode()}));
+      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,mechanic:mechanicalMode(),thumbnail:true}));
       if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
       button.append(thumb,el('span',s.name));
       button.onclick=()=>{if(key==='opticStudy') {editStudy();return;}if(key==='opticImported') {importOpticSvg();return;}chosen=key;pick('place');canvas.focus();};
@@ -429,12 +442,36 @@ export function initMountEditor(api) {
         status(favorites.has(key)?s.name+' ajouté aux favoris.':s.name+' retiré des favoris.');
         buildPalette();
       };
-      return button;
+      if(!mechanicalMode()) return button;
+      const card=el('div','');card.className='mount-symbol-card';
+      const marked=mechanicalFavorites.has(key),star=el('button',marked?'★':'☆');
+      star.type='button';star.className='mount-symbol-star';
+      star.setAttribute('data-mount-favorite',key);
+      star.setAttribute('aria-label','Favori · '+s.name);
+      star.setAttribute('aria-pressed',String(marked));
+      star.setAttribute('title',marked?'Retirer des favoris':'Ajouter aux favoris');
+      star.onclick=()=>{
+        if(marked) mechanicalFavorites.delete(key);else mechanicalFavorites.add(key);
+        try {localStorage.setItem('mimosa-mechanics-favorites',JSON.stringify([...mechanicalFavorites]));} catch {}
+        status(s.name+(marked?' retiré des favoris.':' ajouté aux favoris.'));
+        buildPalette();
+        [...palette.querySelectorAll('[data-mount-favorite]')]
+          .find(item=>item.getAttribute('data-mount-favorite')===key)?.focus();
+      };
+      card.append(button,star);
+      return card;
     }
-    const source=opticalMode()&&favorites.size?[['Favoris',[...favorites].filter(key=>libraryGroups.some(([,keys])=>keys.includes(key)))],...libraryGroups]:libraryGroups;
-    for(const [name,keys] of source) {
+    const categories=new Map(libraryGroups.flatMap(([name,keys])=>keys.map(key=>[key,name])));
+    const validKeys=keys=>[...keys].filter(key=>categories.has(key));
+    const shelves=mechanicalMode()?[['Favoris',validKeys(mechanicalFavorites)],['Récents',validKeys(recentMechanical)]]:
+      opticalMode()?[['Favoris',validKeys(favorites)]]:[];
+    for(const [name,keys] of [...shelves,...libraryGroups]) {
       if(family.value!=='all'&&family.value!==name) continue;
-      const matches=keys.filter(key=>!term||normalize(mountSymbols.get(key).name+' '+key+' '+name).includes(term));
+      const matches=keys.filter(key=>{
+        const keywords=scientificArt.get(key)?.english??scientificOpticalKeywords[key]??'';
+        const index=normalize([mountSymbols.get(key).name,key,name,categories.get(key),keywords].join(' '));
+        return terms.every(term=>index.includes(term));
+      });
       if(!matches.length) continue;
       const buttons=matches.map(makeChoice);
       if(domain==='chemistry') {
@@ -633,7 +670,7 @@ export function initMountEditor(api) {
       name,[...mountSymbols].filter(([,spec])=>spec.domain===domain&&spec.family===index).map(([key])=>key)
     ]).filter(([,keys])=>keys.length);
     byId('mountLibraryHeading').textContent=sections?.name??'Verrerie et matériel';
-    family.replaceChildren(...[['Toutes les catégories','all'],...libraryGroups.map(([name])=>[name,name])].map(([name,value])=>{
+    family.replaceChildren(...[['Toutes les catégories','all'],...(mechanicalMode()?[['Favoris','Favoris'],['Récents','Récents']]:[]),...libraryGroups.map(([name])=>[name,name])].map(([name,value])=>{
       const option=el('option',name);option.value=value;return option;
     }));
     family.value='all';family.hidden=false;search.value='';
@@ -936,7 +973,7 @@ export function initMountEditor(api) {
           style,label:fields.get('label').trim(),
           ...(style==='spring'?{coils:Number(fields.get('coils')||7)}:{}),
           ...(style==='spring'||style==='damper'?{amplitude:Number(fields.get('amp')||9)}:{}),
-          ...(style==='arc'?{curve:Number(fields.get('curve')||0)}:{}),
+          ...(['arc','trajectory'].includes(style)?{curve:Number(fields.get('curve')||0)}:{}),
           ...(style==='rope'&&pulley?{pulley,clockwise:!!fields.get('clockwise')!==!!fields.get('reverse')}:{})
         }};
         for(const guide of d.guides??[]) {
@@ -1098,6 +1135,24 @@ export function initMountEditor(api) {
       inputs.vergence.oninput=()=>sync(inputs.vergence,inputs.focal);
     }
   }
+  byId('mountScientificStyle').onclick=()=>safely(()=>{
+    const d=current(),node=d.nodes.find(n=>n.id===selection),art=scientificArt.get(node?.key);
+    if(art?.usage!=='object') return;
+    const style=node.paint??{color:node.key.startsWith('chem')?'#224a58':'#26384d',opacity:1,scale:1,weight:1};
+    const attached=d.links.some(link=>link.rigid&&(link.a.id===node.id||link.b.id===node.id));
+    const checkbox=(key,label)=>'<label><input type="checkbox" name="'+key+'" '+
+      (node[key]?'checked ':'')+(attached?'disabled':'')+'> '+label+'</label>';
+    modal('Style du symbole',
+      '<label>Couleur du trait <input type="color" name="color" value="'+style.color+'"></label>'+
+      '<label>Épaisseur relative <input type="number" name="weight" min=".4" max="5" step=".1" value="'+style.weight+'"></label>'+
+      '<label>Opacité <input type="number" name="opacity" min=".05" max="1" step=".05" value="'+style.opacity+'"></label>'+
+      checkbox('flipX','Miroir gauche / droite')+checkbox('flipY','Miroir haut / bas')+
+      '<p class="muted">'+safeText([art.provider,art.author,art.license].join(' · '))+'</p>'+
+      '<p><a href="'+safeText(art.page)+'" rel="noopener noreferrer" target="_blank">Illustration source</a></p>',
+      fields=>alterNode(()=>({paint:{color:String(fields.get('color')),weight:Number(fields.get('weight')),
+        opacity:Number(fields.get('opacity')),scale:style.scale},
+        ...(attached?{}:{flipX:fields.has('flipX'),flipY:fields.has('flipY')})})));
+  });
   byId('mountOpticalProperties').onclick=()=>safely(editOptics);
   byId('mountAxis').onclick=()=>pick(mode==='axis'?'select':'axis');
   byId('mountBeam').onclick=()=>pick(mode==='beam'?'select':'beam');
@@ -1193,7 +1248,7 @@ export function initMountEditor(api) {
     e.preventDefault();
     const d=current(),node=makeNode(key,coords(e),d);
     const next=place(d,node,!e.altKey);
-    selection=node.id;commit(next);pick('select');canvas.focus();
+    selection=node.id;commit(next);rememberMechanicalSymbol(key);pick('select');canvas.focus();
   });
   function areaPolygon(state) {
     if(state.area==='lasso') return state.path;
@@ -1322,7 +1377,7 @@ export function initMountEditor(api) {
       }
       const node=makeNode(chosen,p,d);
       const next=place(d,node,!e.altKey);
-      selection=node.id;openInspector();commit(next);pick('select');return;
+      selection=node.id;openInspector();commit(next);rememberMechanicalSymbol(node.key);pick('select');return;
     }
     if(port) {
       const id=port.getAttribute('data-mount-node'),index=Number(port.getAttribute('data-mount-port'));

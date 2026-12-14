@@ -1,7 +1,7 @@
 import {explainedMountTemplates} from '../dist/mountlibrary.js';
 
 const physics=explainedMountTemplates('physics'),chemistry=explainedMountTemplates('chemistry');
-console.log('# Orbital Studio 19.3 — Catalogue des montages');
+console.log('# Mimosa 19.3 — Catalogue des montages');
 console.log('\nL’atelier propose '+(physics.length+chemistry.length)+' modèles modifiables. Chacun a un aperçu et une fiche dans le panneau **Modèles**.');
 console.log('\n## Emboîter, déplacer et détacher');
 console.log('\n1. Va dans **Chimie → Montages de chimie** et filtre les modèles avec « ballon bicol ». Insère **Ballon bicol et deux embouts**.');

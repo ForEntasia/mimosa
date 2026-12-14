@@ -61,7 +61,7 @@ function createHarness(html,initialDocument) {
   const ids=new Map(special.filter(x=>x.attributes.id).map(x=>[x.attributes.id,x]));
   for(const el of special.filter(el=>el.attributes['data-bond-order'])) ids.get('bondOrders').append(el);
   const values=new Map([['orbital-preferences-v1',JSON.stringify({representation:'lewis'})]]),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
-  if(initialDocument) values.set('orbital-studio-v1',JSON.stringify(initialDocument));
+  if(initialDocument) values.set('mimosa-document-v1',JSON.stringify(initialDocument));
   const document={
     documentElement:new Element('html'),body:new Element('body'),events:{},
     getElementById:id=>ids.get(id),querySelectorAll:s=>special.filter(el=>el.matches(s)),
@@ -91,7 +91,7 @@ function createHarness(html,initialDocument) {
     document.events.keydown({target:ids.get('stage'),key,preventDefault(){}});
     paint();
   }
-  function saveProject() { handlers.pagehide();return JSON.parse(storage.getItem('orbital-studio-project-v3')); }
+  function saveProject() { handlers.pagehide();return JSON.parse(storage.getItem('mimosa-project-v3')); }
   function submit(fields) {
     const form=ids.get('dialogForm');form.testValues=new Map(Object.entries(fields));
     form.onsubmit({submitter:{value:'ok'},currentTarget:form,preventDefault(){}});
@@ -1313,10 +1313,20 @@ test('mechanics creates an anchored spring and edits a curved arrow with the mid
     function pointer(type,target,x,y) {
       canvas['onpointer'+type]({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
     }
-    for(const x of [180,380]) {
-      id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='block').click();
-      pointer('down',canvas,x,250);
-    }
+    const palette=id('mountSymbols'),family=id('mountFamily');
+    const block=()=>palette.querySelectorAll('[data-mount-choice]').find(b=>b.getAttribute('data-mount-choice')==='block');
+    const star=()=>palette.querySelectorAll('[data-mount-favorite]').find(b=>b.getAttribute('data-mount-favorite')==='block');
+    star().click();
+    family.value='Favoris';family.onchange();
+    assert.equal(star().getAttribute('aria-pressed'),'true');
+    block().click();pointer('down',canvas,180,250);
+    family.value='Récents';family.onchange();
+    assert.ok(block());
+    star().click();
+    family.value='Favoris';family.onchange();
+    assert.equal(block(),undefined);
+    family.value='Récents';family.onchange();
+    block().click();pointer('down',canvas,380,250);
     id('mountConnect').click();
     const model=()=>ui.save().items[0].mount;
     const target=(node,port)=>scene.querySelectorAll('[data-mount-port]').find(e=>
@@ -1336,6 +1346,9 @@ test('mechanics creates an anchored spring and edits a curved arrow with the mid
     const x=Number(control.getAttribute('cx')),y=Number(control.getAttribute('cy'));
     pointer('down',control,x,y);pointer('move',canvas,x,y-25);pointer('up',canvas,x,y-25);
     assert.ok(Math.abs(model().links[0].mechanical.curve-originalCurve)>.02);
+    id('mountMechanicalConnection').click();
+    ui.submit({style:'trajectory',label:'Trajectoire',curve:'.45',reverse:'on'});
+    assert.equal(model().links[0].mechanical.curve,-.45);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
 

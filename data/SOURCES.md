@@ -1,12 +1,12 @@
-# Sources du catalogue Orbital Studio
+# Sources du catalogue Mimosa
 
 | Collection | Fichier original | Entrées intégrées |
 | --- | --- | ---: |
 | NCI dans RDKit | [Data/NCI/first_5K.smi](https://raw.githubusercontent.com/rdkit/rdkit/master/Data/NCI/first_5K.smi) | 4 866 |
 | ESOL, Delaney 2004, distribution DeepChem | [datasets/delaney-processed.csv](https://raw.githubusercontent.com/deepchem/deepchem/master/datasets/delaney-processed.csv) | 866 |
-| Essentiels | `essentiels.tsv` préparé pour Orbital Studio | 115 |
+| Essentiels | `essentiels.tsv` préparé pour Mimosa | 115 |
 
-ESOL provient du travail de John S. Delaney sur la solubilité aqueuse. [DOI 10.1021/ci034243x](https://doi.org/10.1021/ci034243x). Le catalogue reprend les noms et SMILES d’ESOL et les identifiants et SMILES de NCI. Les formules sont déduites par Orbital Studio. Des doublons entre collections peuvent subsister, notamment pour conserver les identifiants d’origine. Les écritures que le moteur ne représente pas correctement, dont les marqueurs stéréochimiques SMILES non pris en charge et certaines valences aromatiques fusionnées, ont été écartées.
+ESOL provient du travail de John S. Delaney sur la solubilité aqueuse. [DOI 10.1021/ci034243x](https://doi.org/10.1021/ci034243x). Le catalogue reprend les noms et SMILES d’ESOL et les identifiants et SMILES de NCI. Les formules sont déduites par Mimosa. Des doublons entre collections peuvent subsister, notamment pour conserver les identifiants d’origine. Les écritures que le moteur ne représente pas correctement, dont les marqueurs stéréochimiques SMILES non pris en charge et certaines valences aromatiques fusionnées, ont été écartées.
 
 Les abréviations sont basées en partie sur les définitions de [RDKit AbbreviationsUtils](https://github.com/rdkit/rdkit/blob/master/Code/GraphMol/Abbreviations/AbbreviationsUtils.cpp), elles-mêmes adaptées d’[Open Babel Superatoms](https://github.com/openbabel/superatoms/blob/master/superatom.txt), et complétées avec des groupes à une seule attache. Les libellés, alias et familles sont adaptés à l’interface française.
 
@@ -21,7 +21,7 @@ Reconstruction depuis la racine du dossier
 
 ```sh
 python3 scripts/catalog_input.py | node scripts/build_catalog.mjs
-python3 scripts/offline.py Orbital-Studio-16.html
+python3 scripts/offline.py mimosa.html
 ```
 
 ## Physique — Optique (19.10)
@@ -41,9 +41,9 @@ python3 scripts/offline.py Orbital-Studio-16.html
 - Photonics Component Library Contributors (2025), CC BY 4.0. Les 44 SVG sources viennent de la vue 2D et ont été épinglés à la révision Git 7e44e14341489b067d7c8e1390af87b9c423103e. Les fichiers sources et la licence figurent dans \`optics/photonics/\`. Les 51 entrées de palette réutilisent ces tracés. Les adaptations recentrent et mettent à l’échelle les composants, puis retirent les légendes anglaises et rayons indicatifs. Les crédits sont intégrés aux objets et aux exports vectoriels.
   - https://github.com/itgall/photonics-component-library
   - https://creativecommons.org/licenses/by/4.0/
-- Le montage Dean–Stark reprend le principe et la disposition de la verrerie décrits par les Chemistry Teaching Labs de l’University of York. Le dessin du récepteur est un schéma éditable d’Orbital.
+- Le montage Dean–Stark reprend le principe et la disposition de la verrerie décrits par les Chemistry Teaching Labs de l’University of York. Le dessin du récepteur est un schéma éditable d’Mimosa.
   - https://chemtl.york.ac.uk/techniques/specialist/deanstark/trap
-- Les exemples de TP mobilisent les familles de techniques de la formation expérimentale PC. Les dénominations des exemples sont celles du catalogue Orbital.
+- Les exemples de TP mobilisent les familles de techniques de la formation expérimentale PC. Les dénominations des exemples sont celles du catalogue Mimosa.
   - https://prepas.org/index.php?document=90
 
 ## Tracé des rayons — 19.12
@@ -52,6 +52,6 @@ python3 scripts/offline.py Orbital-Studio-16.html
 
 ## Dessin mécanique — 19.13
 
-- **Atwood.svg**, Carultch, Wikimedia Commons, domaine public (PD-self). Les courbes de la roue, de l’axe et de l’étrier ont été extraites du fichier conservé sous `mechanics/Atwood.svg`. Les coordonnées sont recentrées sur l’axe, le rayon est normalisé à 22 unités et les couleurs suivent le thème Orbital. La corde, les forces et les textes d’origine sont remplacés par des éléments éditables. La référence figure dans la description des SVG exportés. L’auteur autorise tout usage, sous réserve de la loi applicable. https://commons.wikimedia.org/wiki/File:Atwood.svg
+- **Atwood.svg**, Carultch, Wikimedia Commons, domaine public (PD-self). Les courbes de la roue, de l’axe et de l’étrier ont été extraites du fichier conservé sous `mechanics/Atwood.svg`. Les coordonnées sont recentrées sur l’axe, le rayon est normalisé à 22 unités et les couleurs suivent le thème Mimosa. La corde, les forces et les textes d’origine sont remplacés par des éléments éditables. La référence figure dans la description des SVG exportés. L’auteur autorise tout usage, sous réserve de la loi applicable. https://commons.wikimedia.org/wiki/File:Atwood.svg
 - **TikZPhysics**, Vaibhav Blayer, LPPL 1.3c. Son manuel, notamment les chapitres « Blocks, springs, and pulleys », « Mechanics primitives » et les entrées « pendulum » et « damper », a servi de référence graphique et géométrique. Les tracés paramétriques JavaScript reprennent les conventions illustrées. L’application n’embarque aucun code TeX. https://ctan.org/pkg/tikzphysics
 - **Physketch**, Azamat Gimaev, LPPL 1.3c. Référence secondaire pour les symboles de ressort, d’amortisseur et les cotations. Les tracés sont calculés dans le moteur SVG partagé. https://ctan.org/pkg/physketch

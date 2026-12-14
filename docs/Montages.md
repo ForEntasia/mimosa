@@ -1,4 +1,4 @@
-# Orbital Studio 19.1 — Atelier Montages
+# Mimosa 19.1 — Atelier Montages
 
 L’onglet **Montages** comporte 114 symboles et 11 montages modifiables. Les familles couvrent l’électricité, l’électronique, la mécanique, l’optique, les fluides, la thermique et le laboratoire. Des axes, vecteurs, trajectoires, points de mesure et étiquettes complètent la bibliothèque.
 

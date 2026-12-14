@@ -1,4 +1,4 @@
-# Orbital Studio 19.12 · Physique — Optique
+# Mimosa 19.12 · Physique — Optique
 
 ## Démarrage
 
@@ -22,7 +22,7 @@
 | 36–38 · Modèles | 61 modèles optiques éditables, dont constructions liées, conditions d’interférence, trains d’ondes, lumière polarisée et diffraction. Les modèles antérieurs sont disponibles. | Couverture de tous les modèles nommés du cahier. Certains exemples sont des études graphiques ou des modèles topologiques, et leurs paramètres se règlent sur la carte de calcul. |
 | 39–44 · Graphisme, notation et données | Tracés optiques stylés, cotations à l’échelle de l’atelier, annotations avec `^{…}` et `_{…}`, graphiques modifiables, points expérimentaux saisis et régression linéaire non pondérée, CSV de résultats. | Mesures géométriques générales, calques, moteur symbolique général, import CSV par fichier, axes log et barres d’incertitude. |
 | 45–49 · Modes et hypothèses | Dessin libre avec accrochage désactivable, dessin assisté par ancres et calcul physique à la demande. Les études indiquent les conventions, hypothèses et ordres de grandeur utilisés. | Vérification globale continue de la cohérence physique d’un montage complet. |
-| 50–54 · Sauvegarde, exports et validation | HTML autonome, projet natif multipage, SVG vectoriel, PNG, impression PDF, ODG et ODT avec données natives embarquées, CSV, formules texte et une sélection de formules LaTeX et LibreOffice Math. Style d’impression monochrome et Vue propre. | Export à l’échelle d’un calque. Les cartes tournées sont incorporées sous forme de SVG dans ODG et ODT et restent éditables dans Orbital. La vérification des paquets ODF est automatisée. L’ouverture visuelle dans LibreOffice et le contrôle de l’interface dans Chrome restent à vérifier sur un poste graphique. |
+| 50–54 · Sauvegarde, exports et validation | HTML autonome, projet natif multipage, SVG vectoriel, PNG, impression PDF, ODG et ODT avec données natives embarquées, CSV, formules texte et une sélection de formules LaTeX et LibreOffice Math. Style d’impression monochrome et Vue propre. | Export à l’échelle d’un calque. Les cartes tournées sont incorporées sous forme de SVG dans ODG et ODT et restent éditables dans Mimosa. La vérification des paquets ODF est automatisée. L’ouverture visuelle dans LibreOffice et le contrôle de l’interface dans Chrome restent à vérifier sur un poste graphique. |
 
 ## Valeurs de vérification
 

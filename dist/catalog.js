@@ -9,7 +9,7 @@ export function catalogEntry(name,tags,doc) {
 }
 export function validateCatalog(input) {
   if(input?.format!=='orbital-library'||input.version!==1||!Array.isArray(input.entries)||input.entries.length>200) {
-    throw Error('Bibliothèque Orbital invalide ou contenant plus de 200 modèles.');
+    throw Error('Bibliothèque Mimosa invalide ou contenant plus de 200 modèles.');
   }
   const ids=new Set();
   return input.entries.map(entry=>{

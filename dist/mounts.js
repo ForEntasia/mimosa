@@ -1,3 +1,4 @@
+import {scientificArt} from './scientificcatalog.js';
 import {guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
 import {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} from './optics.js';
 import {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
@@ -350,11 +351,11 @@ export function validateMount(data) {
     assert(!vector||opticVectors[n.key]||n.key==='opticImported'&&provenance);
     assert(!provenance||n.key==='opticImported'&&vector);
     const paint=n.paint;
-    assert(paint===undefined||opticalProperties[n.key]&&paint&&
+    assert(paint===undefined||(opticalProperties[n.key]||scientificArt.get(n.key)?.usage==='object')&&paint&&
       /^[#][0-9a-f]{6}$/i.test(paint.color)&&Number.isFinite(paint.opacity)&&paint.opacity>=.05&&paint.opacity<=1&&
       Number.isFinite(paint.scale)&&paint.scale>=.25&&paint.scale<=4&&Number.isFinite(paint.weight)&&paint.weight>=.4&&paint.weight<=5);
     assert(n.scale==null||Number.isFinite(n.scale)&&n.scale>=.25&&n.scale<=4);
-    assert([n.flipX,n.flipY].every(value=>value==null||domain==='physics'&&typeof value==='boolean'));
+    assert([n.flipX,n.flipY].every(value=>value==null||(domain==='physics'||scientificArt.get(n.key)?.usage==='object')&&typeof value==='boolean'));
     const copy={...layerFor(n),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.angle?{angle:n.angle}:{}),...(n.pendulumAngle!=null?{pendulumAngle:n.pendulumAngle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
@@ -651,7 +652,10 @@ export function mountExtent(n) {
   const {glyph}=mountSymbols.get(n.key);
   if(['junction','corner'].includes(n.key)) return [4,4];
   const art=catalogOptic(n.key);
-  let w=n.key==='opticStudy'?180:Math.max(16,(art?.size[0]??0)/2),h=n.key==='opticStudy'?118:Math.max(10,(art?.size[1]??0)/2);
+  const imported=scientificArt.get(n.key);
+  const [width,height]=imported?.usage==='object'?imported.extent:[0,0];
+  let w=n.key==='opticStudy'?180:Math.max(16,width,(art?.size[0]??0)/2);
+  let h=n.key==='opticStudy'?118:Math.max(10,height,(art?.size[1]??0)/2);
   for(const [x,y] of sphericalOpticProfile(n)) {
     w=Math.max(w,Math.abs(x)/mountSize(n));h=Math.max(h,Math.abs(y)/mountSize(n));
   }

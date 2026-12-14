@@ -1,4 +1,4 @@
-# Orbital Studio 19.3 — Catalogue des montages
+# Mimosa 19.3 — Catalogue des montages
 
 L’atelier propose 112 modèles modifiables. Chacun a un aperçu et une fiche dans le panneau **Modèles**.
 

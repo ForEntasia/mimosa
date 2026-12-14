@@ -37,7 +37,7 @@ export function toCml(doc) {
     lines.push('</atomArray><bondArray>');
     for(const b of m.bonds) {
       const order=b.order===1.5?'A':b.order,base=`<bond atomRefs2="${ids.get(b.a)} ${ids.get(b.b)}" order="${order}"`;
-      if(b.stereo==='either') throw Error('Utilise Orbital pour conserver les liaisons ondulées.');
+      if(b.stereo==='either') throw Error('Utilise Mimosa pour conserver les liaisons ondulées.');
       if(b.stereo) lines.push(base+`><bondStereo>${b.stereo==='up'?'W':'H'}</bondStereo></bond>`);
       else lines.push(base+'/>');
     }

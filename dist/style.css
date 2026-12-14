@@ -210,7 +210,7 @@ body[data-compact="true"] .tool { height:31px }
 #atomPalette [data-element="I"] { --atom-color:#7738ad }
 #atomPalette :is([data-element="P"],[data-element="S"]) { --atom-color:#8c5c15 }
 
-/* Orbital desktop workspace */
+/* Mimosa desktop workspace */
 :root { --rail:48px; --reference:64px; --ruler-x:24px; --ruler-y:19px }
 :root[data-theme="light"] {
   --bg:#edf3f1; --panel:#f6faf8; --raised:#e8f1ed; --edge:#cedfd7;
@@ -628,3 +628,11 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .mount-layer-row span { font-size:.78rem; min-width:0; overflow-wrap:anywhere }
 .mount-layer-row button { padding:4px; font-size:.69rem }
 .mount-layer-row button[aria-pressed="true"] { color:var(--accent); background:var(--active) }
+
+[data-subject="mechanics"] .mount-symbol-card { position:relative; min-width:0 }
+[data-subject="mechanics"] .mount-symbol-card [data-mount-choice] { width:100%; padding-inline:11px }
+[data-subject="mechanics"] .mount-symbol-card .mount-symbol-star {
+  position:absolute; inset:3px 3px auto auto; min-height:24px; min-width:24px;
+  padding:0; justify-content:center; border-radius:5px; font-size:1rem;
+}
+[data-subject="mechanics"] .mount-symbol-star[aria-pressed=true] { color:#986600 }

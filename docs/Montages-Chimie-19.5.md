@@ -1,4 +1,4 @@
-# Orbital Studio 19.5 — Montages de chimie
+# Mimosa 19.5 — Montages de chimie
 
 Ouvre **Chimie → Montages de chimie → Modèles**. Recherche un montage, lis sa fiche et choisis **Insérer**. Les légendes et les pièces de verrerie sont modifiables. Les rodages indépendants restent emboîtés quand tu déplaces la verrerie. Les tuyaux et les câbles utilisent leurs propres raccords. Le préréglage d’impression rend le dessin en noir et blanc.
 

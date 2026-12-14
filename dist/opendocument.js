@@ -227,7 +227,7 @@ export function exportOpenDocument(doc,format,options={}) {
   if(writer) {
     manifestEntries.push([prefix,drawingMime]);
     const preview='ObjectReplacements/orbital.svg';
-    const frame=tag('draw:frame',{'draw:name':'Schéma Orbital Studio','draw:style-name':'ObjectFrame','text:anchor-type':'as-char',
+    const frame=tag('draw:frame',{'draw:name':'Schéma Mimosa','draw:style-name':'ObjectFrame','text:anchor-type':'as-char',
       'svg:width':mm(draw.width),'svg:height':mm(draw.height)},tag('draw:object',xlink('./Object 1'))+tag('draw:image',xlink(preview)));
     const frameStyle=tag('style:style',{'style:name':'ObjectFrame','style:family':'graphic'},tag('style:graphic-properties',
       {'style:vertical-pos':'top','style:vertical-rel':'baseline','draw:ole-draw-aspect':'1',
@@ -271,7 +271,7 @@ export const importOpenDocument = async bytes=>{
     }
     at=next;
   }
-  if(candidate===null) throw Error('Aucun document Orbital incorporé. Utilise un fichier exporté par Orbital Studio 17 ou version ultérieure.');
+  if(candidate===null) throw Error('Aucun document Mimosa incorporé. Utilise un fichier exporté avec un document source incorporé.');
   const at=candidate,flags=u16(at+8),method=u16(at+10),compressed=u32(at+20),size=u32(at+24),local=u32(at+42);
   if(flags&1||![0,8].includes(method)||size>maxOrbitalBytes||local+30>directory||u32(local)!==0x04034b50) throw invalid();
   const nameSize=u16(local+26),start=local+30+nameSize+u16(local+28);

@@ -1,4 +1,4 @@
-# Orbital Studio 18
+# Mimosa 18
 
 La V18 poursuit la V17 et ajoute des outils dans les chapitres 26 (cinétique et thermodynamique), 27 (chromatographie) et 28 (électrophorèse). Le cahier des charges contient 50 chapitres. Le bilan de la V17 joint aux sources décrit les ajouts déjà livrés. Les chapitres cités ici restent partiellement couverts.
 
@@ -8,7 +8,7 @@ La V18 poursuit la V17 et ajoute des outils dans les chapitres 26 (cinétique et
 
 - Glisse une tache pour changer sa position ou la déplacer vers une autre piste. Glisse la ligne pointillée pour ajuster le dépôt ou le front. Les positions des taches restent exprimées comme des fractions de cette distance.
 - Survole une tache pour lire son Rf et la distance parcourue depuis le dépôt. Le double-clic sur la plaque rouvre les paramètres. L’inspecteur permet d’exporter le tableau de positions en CSV.
-- Les tracés restent vectoriels en SVG et dans le dessin exporté pour LibreOffice. Les données restent éditables dans le fichier Orbital. L’import de photographies et leur calibration restent à ajouter.
+- Les tracés restent vectoriels en SVG et dans le dessin exporté pour LibreOffice. Les données restent éditables dans le fichier Mimosa. L’import de photographies et leur calibration restent à ajouter.
 
 ## Gel d’électrophorèse
 
@@ -40,4 +40,4 @@ Les 79 tests automatisés passent, dont 72 repris de la V17. Les nouveaux cas co
 
 Le fichier HTML autonome est exécuté dans un DOM simulé. Le test ouvre les menus, insère une plaque, vérifie la persistance de la tache après glissement et lance une analyse chromatographique depuis des données collées. Les tests OpenDocument contrôlent les fichiers Writer et Draw générés et la réimportation des données de la plaque. L’essai visuel dans un navigateur et l’ouverture interactive dans LibreOffice restent à confirmer.
 
-Les V17 et versions antérieures restent disponibles. Les nouveaux objets sont pris en charge à partir de la V18. Pour reprendre un document, ouvre-le dans la V18 ou exporte-le au format Orbital depuis la version où il a été créé.
+Les V17 et versions antérieures restent disponibles. Les nouveaux objets sont pris en charge à partir de la V18. Pour reprendre un document, ouvre-le dans la V18 ou exporte-le au format Mimosa depuis la version où il a été créé.

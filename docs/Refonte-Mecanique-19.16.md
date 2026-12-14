@@ -1,4 +1,4 @@
-# Orbital Studio 19.16 — Refonte de l’atelier mécanique
+# Mimosa 19.16 — Refonte de l’atelier mécanique
 
 ## Parcours principaux
 
@@ -11,7 +11,7 @@
 | Modifier un solide | Le faire glisser ou utiliser ses champs X, Y, angle et échelle dans le panneau **Sélection**. |
 | Insérer un exemple | Cliquer sur **Modèles**. Le bloc sur pente est proposé à l’ouverture. |
 | Construire un repère spatial | Ouvrir **Construction…**. Placer O et H, puis faire glisser M verticalement. Le repère sphérique propose la colatitude et l’élévation. |
-| Exporter | **SVG** et **TikZ** exportent le montage courant. Le format Orbital conserve les objets, les ancres et les constructions. |
+| Exporter | **SVG** et **TikZ** exportent le montage courant. Le format Mimosa conserve les objets, les ancres et les constructions. |
 
 ## Rendu et modèles
 
@@ -24,7 +24,7 @@ Six modèles hérités ont été remontés avec des liaisons et des points d’a
 - **PhysicsDraw** a servi de référence pour la distinction entre la bibliothèque de matériel et le tracé direct des forces. https://github.com/trevorregister/physics-draw
 - **Freebody Diagram Studio** a servi de référence pour le glisser-tracer et les réglages géométriques près de la sélection. https://github.com/Mindersteve/freebody-diagram-studio
 - **Ordinate 2D** a servi de référence pour les liaisons entre pièces et le démarrage par modèle. https://ordinate2d.com/docs/
-- Les manuels **TikZPhysics** et **Physketch** servent de références pour les aplats, traits, fixations hachurées et pointes de vecteurs. Le code de l’interface et les dessins ont été réalisés dans Orbital Studio. La poulie Atwood conserve l’attribution de la source indiquée dans le dossier des ressources. https://ctan.org/pkg/tikzphysics · https://ctan.org/pkg/physketch
+- Les manuels **TikZPhysics** et **Physketch** servent de références pour les aplats, traits, fixations hachurées et pointes de vecteurs. Le code de l’interface et les dessins ont été réalisés dans Mimosa. La poulie Atwood conserve l’attribution de la source indiquée dans le dossier des ressources. https://ctan.org/pkg/tikzphysics · https://ctan.org/pkg/physketch
 
 ## Périmètre
 

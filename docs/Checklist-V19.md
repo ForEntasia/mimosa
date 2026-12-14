@@ -1,4 +1,4 @@
-# Checklist Orbital Studio — état vérifié en V19
+# Checklist Mimosa — état vérifié en V19
 
 Les 1 771 cases originales sont reprises dans leur ordre d’origine. La V19 a été comparée à la checklist annotée de la V18. Les statuts repris de cette dernière conservent le même périmètre et leur niveau de vérification. Le total « couvert » est un minimum documenté. Les cas « non évalués » demandent une revue individuelle.
 
@@ -1765,13 +1765,13 @@ Les 1 771 cases originales sont reprises dans leur ordre d’origine. La V19 a
 - [ ] **1523.** Export glTF. — Non évalué
 - [ ] **1524.** Export des animations moléculaires. — Non évalué
 - [ ] **1525.** Conservation du graphe chimique dans l'objet incorporé. — Partiel · Le fichier bureautique contient le graphe original comme entrée distincte et un objet Draw éditable. Le graphe ne se modifie pas dans l’objet Writer.
-- [x] **1526.** Association de l'aperçu vectoriel au document Orbital. — V17 · Source chimique et aperçu inclus dans les exports ODT/ODG, réimport vérifié sur les fichiers générés. Voir test/opendocument.test.js.
-- [x] **1527.** Réouverture de la structure dans Orbital Studio. — V17 · Source chimique et aperçu inclus dans les exports ODT/ODG, réimport vérifié sur les fichiers générés. Voir test/opendocument.test.js.
-- [ ] **1528.** Mise à jour de l'aperçu après modification. — Ouvert · Cycle de réédition et synchronisation avec LibreOffice absent. L’export ODT/ODG et la réimportation dans Orbital existent.
-- [ ] **1529.** Extension LibreOffice facultative. — Ouvert · Cycle de réédition et synchronisation avec LibreOffice absent. L’export ODT/ODG et la réimportation dans Orbital existent.
+- [x] **1526.** Association de l'aperçu vectoriel au document Mimosa. — V17 · Source chimique et aperçu inclus dans les exports ODT/ODG, réimport vérifié sur les fichiers générés. Voir test/opendocument.test.js.
+- [x] **1527.** Réouverture de la structure dans Mimosa. — V17 · Source chimique et aperçu inclus dans les exports ODT/ODG, réimport vérifié sur les fichiers générés. Voir test/opendocument.test.js.
+- [ ] **1528.** Mise à jour de l'aperçu après modification. — Ouvert · Cycle de réédition et synchronisation avec LibreOffice absent. L’export ODT/ODG et la réimportation dans Mimosa existent.
+- [ ] **1529.** Extension LibreOffice facultative. — Ouvert · Cycle de réédition et synchronisation avec LibreOffice absent. L’export ODT/ODG et la réimportation dans Mimosa existent.
 - [ ] **1530.** Intégration Writer. — Partiel · Le fichier bureautique contient le graphe original comme entrée distincte et un objet Draw éditable. Le graphe ne se modifie pas dans l’objet Writer.
-- [ ] **1531.** Intégration Impress. — Ouvert · Cycle de réédition et synchronisation avec LibreOffice absent. L’export ODT/ODG et la réimportation dans Orbital existent.
-- [ ] **1532.** Intégration Calc. — Ouvert · Cycle de réédition et synchronisation avec LibreOffice absent. L’export ODT/ODG et la réimportation dans Orbital existent.
+- [ ] **1531.** Intégration Impress. — Ouvert · Cycle de réédition et synchronisation avec LibreOffice absent. L’export ODT/ODG et la réimportation dans Mimosa existent.
+- [ ] **1532.** Intégration Calc. — Ouvert · Cycle de réédition et synchronisation avec LibreOffice absent. L’export ODT/ODG et la réimportation dans Mimosa existent.
 
 
 ### 43. PRESSE-PAPIERS AVANCÉ
@@ -1980,7 +1980,7 @@ Les 1 771 cases originales sont reprises dans leur ordre d’origine. La V19 a
 ### 49. INTÉGRATION DES MOTEURS SCIENTIFIQUES
 
 - [ ] **1712.** Éviter la réimplémentation inutile d'algorithmes complexes. — Non évalué
-- [ ] **1713.** Conserver le graphe Orbital comme modèle central. — Non évalué
+- [ ] **1713.** Conserver le graphe Mimosa comme modèle central. — Non évalué
 - [ ] **1714.** Mettre en place des adaptateurs vers les moteurs. — Non évalué
 - [ ] **1715.** Vérifier les conversions entre représentations. — Non évalué
 - [ ] **1716.** Gérer les erreurs des moteurs externes. — Non évalué

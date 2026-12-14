@@ -2,9 +2,22 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v40
+
+- Bibliothèque vectorielle scientifique commune aux ateliers, avec recherche français–anglais, crédits par illustration et fonctionnement hors ligne. Les nouveaux dessins calibrés utilisent les ancres existantes. Les autres illustrations renouvelées servent de miniatures.
+- Les symboles calibrés disposent d’un réglage du trait, de l’opacité et de la symétrie. Les SVG exportés incorporent leurs attributions.
+- Les nouvelles sauvegardes automatiques prennent le nom de Mimosa. Pour transférer les sauvegardes automatiques précédentes, exporte-les depuis la version d’origine puis importe les fichiers.
+
+- Nouveau logo en forme de brin de mimosa dans l’application et dans l’onglet du navigateur. Le fichier autonome embarque l’icône.
+- Le nom Mimosa est utilisé dans l’interface, la documentation et les en-têtes des nouveaux exports. Les fichiers exportés par les anciennes versions restent lisibles.
+- Dans **Physique → Mécanique**, les étoiles enregistrent les symboles favoris. **Récents** affiche les huit derniers types de symboles posés, par clic ou glisser-déposer. Ces listes sont mémorisées dans le navigateur.
+- La courbure choisie dans le dialogue d’une trajectoire est enregistrée. L’inversion du tracé conserve sa forme et la position du repère de Frenet associé.
+
+[Comparer les sources v39 et v40](https://github.com/ForEntasia/mimosa/compare/v39...v40)
+
 ## mimosa v39
 
-Ancienne version **Orbital Studio 19.17**. Évolution depuis **mimosa v38**.
+Instantané historique **19.17**. Évolution depuis **mimosa v38**.
 
 Sélection multiple, déplacement groupé, calques, organisation des objets et vue propre en mécanique.
 
@@ -42,7 +55,7 @@ L’onglet **Calques** permet de masquer, verrouiller, renommer et créer des ca
 
 ## mimosa v38
 
-Ancienne version **Orbital Studio 19.16**. Évolution depuis **mimosa v37**.
+Instantané historique **19.16**. Évolution depuis **mimosa v37**.
 
 Refonte de l’atelier mécanique, tracé direct, inspecteur et nouveaux schémas de base.
 
@@ -80,7 +93,7 @@ Dans **Physique → Mécanique**, **Construction…** crée des repères cylindr
 
 ## mimosa v37
 
-Ancienne version **Orbital Studio 19.15**. Évolution depuis **mimosa v36**.
+Instantané historique **19.15**. Évolution depuis **mimosa v36**.
 
 Repères cylindrique et sphérique à point mobile et export TikZ du montage courant.
 
@@ -119,7 +132,7 @@ Dans **Physique → Mécanique**, **Construction…** crée des repères cylindr
 
 ## mimosa v36
 
-Ancienne version **Orbital Studio 19.14**. Évolution depuis **mimosa v35**.
+Instantané historique **19.14**. Évolution depuis **mimosa v35**.
 
 Constructions mécaniques, repères polaire et de Frenet, projections, sommes de vecteurs et cotations.
 
@@ -155,7 +168,7 @@ Le bouton **Construction…** crée des repères cartésiens, polaires et de Fre
 
 ## mimosa v35
 
-Ancienne version **Orbital Studio 19.13**. Évolution depuis **mimosa v34**.
+Instantané historique **19.13**. Évolution depuis **mimosa v34**.
 
 Liaisons mécaniques, ressorts, amortisseurs, poulies, pendules et modèles de départ.
 
@@ -196,7 +209,7 @@ Le suivi détaillé des 66 sections figure dans `docs/Bilan-Mecanique-19.13.md`.
 
 ## mimosa v34
 
-Ancienne version **Orbital Studio 19.12**. Évolution depuis **mimosa v33**.
+Instantané historique **19.12**. Évolution depuis **mimosa v33**.
 
 Faisceaux parallèles éditables, propagation de rayons et surfaces optiques sphériques.
 
@@ -243,7 +256,7 @@ Pour un miroir concave ou convexe, renseigne le rayon de courbure et, si nécess
 
 ## mimosa v33
 
-Ancienne version **Orbital Studio 19.11**. Évolution depuis **mimosa v32**.
+Instantané historique **19.11**. Évolution depuis **mimosa v32**.
 
 Catalogue photonique, montage Dean–Stark, doublets non liants et corrections de rendu et de circuits.
 
@@ -394,7 +407,7 @@ Le fichier `docs/Bilan-Optique-19.11.md` détaille les fonctions vérifiées et 
 
 ## mimosa v32
 
-Ancienne version **Orbital Studio 19.10.1**. Évolution depuis **mimosa v31**.
+Instantané historique **19.10.1**. Évolution depuis **mimosa v31**.
 
 Instantané intermédiaire de l’atelier optique avec intégration du catalogue de symboles photoniques et son générateur.
 Instantané de travail conservé dans les sources locales.
@@ -567,7 +580,7 @@ Instantané de travail conservé dans les sources locales.
 
 ## mimosa v31
 
-Ancienne version **Orbital Studio 19.10**. Évolution depuis **mimosa v30**.
+Instantané historique **19.10**. Évolution depuis **mimosa v30**.
 
 Atelier optique, figures et constructions liées, import de symboles et réglage des surfaces.
 
@@ -624,7 +637,7 @@ Le fichier `docs/Bilan-Optique-19.10.md` détaille les fonctions vérifiées et 
 
 ## mimosa v30
 
-Ancienne version **Orbital Studio 19.9.2**. Évolution depuis **mimosa v29**.
+Instantané historique **19.9.2**. Évolution depuis **mimosa v29**.
 
 Deux entrées Chimie et Physique, avec catégories de symboles et modèles par discipline.
 
@@ -658,7 +671,7 @@ Un ancien montage mixte est rangé selon la discipline la plus représentée par
 
 ## mimosa v29
 
-Ancienne version **Orbital Studio 19.9.1**. Évolution depuis **mimosa v28**.
+Instantané historique **19.9.1**. Évolution depuis **mimosa v28**.
 
 Menus contextualisés, espaces de travail disciplinaires et rotation.
 
@@ -667,7 +680,7 @@ Menus contextualisés, espaces de travail disciplinaires et rotation.
 Structure, Dessin, Montages de chimie et Physique ont des menus et des panneaux adaptés à leur usage. Le moteur d’analyse et les spectres moléculaires sont accessibles dans **Structure**. La palette de commandes recherche dans l’espace actif.
 Sous **Physique**, choisis Électricité, Optique, Mécanique, Thermodynamique, Fluides, Ondes et acoustique, Électromagnétisme ou Capteurs et mesures. Chaque discipline conserve son propre montage sur la page du projet et affiche sa bibliothèque de modèles. **Toute la physique** permet de dessiner un montage mixte et affiche l’ensemble des modèles. Les anciens dessins sans discipline sont classés d’après leurs composants. Les anciens montages de plusieurs disciplines apparaissent dans Toute la physique.
 Sélectionne un objet, puis tire la poignée ronde. **Maj** donne des pas de 15°. Pour saisir un nombre de degrés, utilise **Objets → Rotation…** dans Dessin, ou **Angle…** dans un atelier de montage. Le sens positif est horaire. Les assemblages rigides pivotent ensemble.
-Dans les exports Draw et Writer, les formes et textes dont le cadre a pivoté sont incorporés sous forme de SVG. Ils restent modifiables comme objets Orbital après réimport.
+Dans les exports Draw et Writer, les formes et textes dont le cadre a pivoté sont incorporés sous forme de SVG. Ils restent modifiables comme objets Mimosa après réimport.
 
 </details>
 
@@ -702,7 +715,7 @@ Dans les exports Draw et Writer, les formes et textes dont le cadre a pivoté so
 
 ## mimosa v28
 
-Ancienne version **Orbital Studio 19.9**. Évolution depuis **mimosa v27**.
+Instantané historique **19.9**. Évolution depuis **mimosa v27**.
 
 Propriétés optiques, guides et tracés plus précis.
 
@@ -738,7 +751,7 @@ Les numéros électriques sont placés près des jonctions dessinées ou des bor
 
 ## mimosa v27
 
-Ancienne version **Orbital Studio 19.8**. Évolution depuis **mimosa v26**.
+Instantané historique **19.8**. Évolution depuis **mimosa v26**.
 
 Amélioration des montages et des outils de tracé.
 
@@ -783,13 +796,13 @@ Voir [Numérotation, calcul symbolique et légendes](docs/Montages-Et-Traces-19.
 
 ## mimosa v26
 
-Ancienne version **Orbital Studio 19.7**. Évolution depuis **mimosa v25**.
+Instantané historique **19.7**. Évolution depuis **mimosa v25**.
 
 Outils de texte, symboles et annotations en mode Structure.
 
 <details><summary>Détails documentés à l’époque</summary>
 
-Les outils **T** et **A** sont en bas de la barre d’atomes. **T** place une annotation multiligne avec choix de police, taille, gras, italique et soulignement. Clique sur un texte existant avec **T** pour l’éditer. **A** remplace l’étiquette graphique d’un atome. Efface le champ pour rétablir l’affichage habituel. Le fichier Orbital conserve ces annotations. Les formats chimiques continuent à utiliser les éléments réels.
+Les outils **T** et **A** sont en bas de la barre d’atomes. **T** place une annotation multiligne avec choix de police, taille, gras, italique et soulignement. Clique sur un texte existant avec **T** pour l’éditer. **A** remplace l’étiquette graphique d’un atome. Efface le champ pour rétablir l’affichage habituel. Le fichier Mimosa conserve ces annotations. Les formats chimiques continuent à utiliser les éléments réels.
 
 </details>
 
@@ -817,7 +830,7 @@ Les outils **T** et **A** sont en bas de la barre d’atomes. **T** place une an
 
 ## mimosa v25
 
-Ancienne version **Orbital Studio 19.6**. Évolution depuis **mimosa v24**.
+Instantané historique **19.6**. Évolution depuis **mimosa v24**.
 
 Atelier électrique, calcul de circuits et modèles électriques supplémentaires.
 
@@ -949,7 +962,7 @@ La vue **Physique → Électricité** rassemble 87 montages modifiables. Les sym
 
 ## mimosa v24
 
-Ancienne version **Orbital Studio 19.5**. Évolution depuis **mimosa v23**.
+Instantané historique **19.5**. Évolution depuis **mimosa v23**.
 
 Enrichissement et correction des montages de chimie.
 
@@ -987,7 +1000,7 @@ La bibliothèque réunit 26 schémas de chimie modifiables. La refonte couvre le
 
 ## mimosa v23
 
-Ancienne version **Orbital Studio 19.4**. Évolution depuis **mimosa v22**.
+Instantané historique **19.4**. Évolution depuis **mimosa v22**.
 
 Refonte du rendu des montages et styles de diagrammes.
 
@@ -1027,7 +1040,7 @@ Le rendu par défaut illustre la verrerie, la plupart des appareils de laboratoi
 
 ## mimosa v22
 
-Ancienne version **Orbital Studio 19.3**. Évolution depuis **mimosa v21**.
+Instantané historique **19.3**. Évolution depuis **mimosa v21**.
 
 Assemblages flexibles, nouveaux modèles et explications intégrées.
 
@@ -1069,13 +1082,13 @@ Les rodages et attaches mécaniques forment des assemblages solidaires. Le racco
 
 ## mimosa v21
 
-Ancienne version **Orbital Studio 19.2**. Évolution depuis **mimosa v20**.
+Instantané historique **19.2**. Évolution depuis **mimosa v20**.
 
 Organisation des montages entre Chimie et Physique.
 
 <details><summary>Détails documentés à l’époque</summary>
 
-**Chimie** regroupe les sous-modes **Structure**, **Dessin** et **Montages de chimie**. Les deux ateliers de montages ont leur bibliothèque, leurs modèles et leur plan de travail. Ils restent enregistrés dans le fichier Orbital. Les montages V19.1 sont reconnus dans l’onglet Physique.
+**Chimie** regroupe les sous-modes **Structure**, **Dessin** et **Montages de chimie**. Les deux ateliers de montages ont leur bibliothèque, leurs modèles et leur plan de travail. Ils restent enregistrés dans le fichier Mimosa. Les montages V19.1 sont reconnus dans l’onglet Physique.
 [Guide Chimie et Physique](docs/Chimie-Physique.md)
 
 </details>
@@ -1109,13 +1122,13 @@ Organisation des montages entre Chimie et Physique.
 
 ## mimosa v20
 
-Ancienne version **Orbital Studio 19.1**. Évolution depuis **mimosa v19**.
+Instantané historique **19.1**. Évolution depuis **mimosa v19**.
 
 Premier atelier de montages avec symboles, connexions et modèles.
 
 <details><summary>Détails documentés à l’époque</summary>
 
-**Montages** ouvre la bibliothèque de physique. Sélectionne un symbole puis clique sur la grille, ou fais un glisser-déposer. Les bornes compatibles opposées s’aimantent à proximité et créent une liaison. Deux clics sur des bornes compatibles permettent de tracer une connexion plus longue. Le schéma reste éditable dans le document Orbital.
+**Montages** ouvre la bibliothèque de physique. Sélectionne un symbole puis clique sur la grille, ou fais un glisser-déposer. Les bornes compatibles opposées s’aimantent à proximité et créent une liaison. Deux clics sur des bornes compatibles permettent de tracer une connexion plus longue. Le schéma reste éditable dans le document Mimosa.
 [Guide de l’atelier Montages](docs/Montages.md)
 
 </details>
@@ -1153,7 +1166,7 @@ Premier atelier de montages avec symboles, connexions et modèles.
 
 ## mimosa v19
 
-Ancienne version **Orbital Studio 19**. Évolution depuis **mimosa v18**.
+Instantané historique **19**. Évolution depuis **mimosa v18**.
 
 Outils d’édition supplémentaires et amélioration du catalogue, des réactions et de la chromatographie.
 Instantané de travail conservé dans les sources locales.
@@ -1182,7 +1195,7 @@ Instantané de travail conservé dans les sources locales.
 
 ## mimosa v18
 
-Ancienne version **Orbital Studio 18**. Évolution depuis **mimosa v17**.
+Instantané historique **18**. Évolution depuis **mimosa v17**.
 
 Plaques CCM et gels paramétrables, annotations et outils de traitement des résultats.
 
@@ -1227,7 +1240,7 @@ Plaques CCM et gels paramétrables, annotations et outils de traitement des rés
 
 ## mimosa v17
 
-Ancienne version **Orbital Studio 17**. Évolution depuis **mimosa v16**.
+Instantané historique **17**. Évolution depuis **mimosa v16**.
 
 Lasso et filtres de sélection chimique, duplication et nouvelles opérations d’édition.
 
@@ -1237,7 +1250,7 @@ Lasso et filtres de sélection chimique, duplication et nouvelles opérations d�
 - **Outils → Structures** ajoute les transformations numériques, l’orientation sur une liaison et les interactions ancrées à deux atomes. L’inspecteur affiche les mesures du trait et propose ses réglages d’apparence.
 - **Outils → Conformations** donne accès au calcul de Hückel. **Outils → Calculer** ajoute les descripteurs topologiques et présente les calculateurs de solutions.
 - **Outils → Analyses expérimentales** inclut les ajustements d’étalonnage et d’Arrhenius.
-- Les nouveaux ODT et ODG incorporent une copie du fichier Orbital réimportable depuis **Fichier → Ouvrir / Importer**.
+- Les nouveaux ODT et ODG incorporent une copie du fichier Mimosa réimportable depuis **Fichier → Ouvrir / Importer**.
 Le périmètre, les modes d’emploi et le résultat des vérifications figurent dans [le bilan de la V17](docs/Bilan-V17.md).
 
 </details>
@@ -1273,7 +1286,7 @@ Le périmètre, les modes d’emploi et le résultat des vérifications figurent
 
 **Retirés**
 
-- `docs/Guide-Orbital-Studio-16.html`
+- Guide HTML de la v16
 
 [Comparer les sources v16 et v17](https://github.com/ForEntasia/mimosa/compare/v16...v17)
 
@@ -1281,7 +1294,7 @@ Le périmètre, les modes d’emploi et le résultat des vérifications figurent
 
 ## mimosa v16
 
-Ancienne version **Orbital Studio 16**. Évolution depuis **mimosa v15**.
+Instantané historique **16**. Évolution depuis **mimosa v15**.
 
 Projections Fischer et Haworth, nomenclature assistée, import de spectres et cartes RMN 2D.
 
@@ -1298,7 +1311,7 @@ La version 16 ajoute **Fischer et Haworth** pour les huit aldohexoses D et L en 
 - `dist/carbohydrates.js`
 - `dist/jcamp.js`
 - `dist/nomenclature.js`
-- `docs/Guide-Orbital-Studio-16.html`
+- Guide HTML de la v16
 - `docs/Guide.md`
 - `docs/Inventaire.md`
 - `docs/style.html`
@@ -1322,7 +1335,7 @@ La version 16 ajoute **Fischer et Haworth** pour les huit aldohexoses D et L en 
 
 ## mimosa v15
 
-Ancienne version **Orbital Studio 15**. Évolution depuis **mimosa v14**.
+Instantané historique **15**. Évolution depuis **mimosa v14**.
 
 Atelier de chimie, vérification des structures, nettoyage 2D et abréviations repliables.
 
@@ -1384,7 +1397,7 @@ Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et d
 
 ## mimosa v14
 
-Ancienne version **Orbital Studio 14**. Évolution depuis **mimosa v13**.
+Instantané historique **14**. Évolution depuis **mimosa v13**.
 
 Exports LibreOffice Writer et Draw et équilibrage rédox en milieu acide ou basique.
 
@@ -1422,7 +1435,7 @@ Les objets Draw restent des éléments graphiques. Pour modifier la structure ch
 
 ## mimosa v13
 
-Ancienne version **Orbital Studio 13**. Évolution depuis **mimosa v12**.
+Instantané historique **13**. Évolution depuis **mimosa v12**.
 
 Décomposition des nombres d’oxydation liaison par liaison et moyennes par élément.
 
@@ -1452,7 +1465,7 @@ Décomposition des nombres d’oxydation liaison par liaison et moyennes par él
 
 ## mimosa v12
 
-Ancienne version **Orbital Studio 12**. Évolution depuis **mimosa v11**.
+Instantané historique **12**. Évolution depuis **mimosa v11**.
 
 Catalogue moléculaire hors ligne et bibliothèque d’abréviations, avec provenance des données.
 
@@ -1497,7 +1510,7 @@ Les fichiers sources, les notices et la procédure de reconstruction du catalogu
 
 ## mimosa v11
 
-Ancienne version **Orbital Studio 11**. Évolution depuis **mimosa v10**.
+Instantané historique **11**. Évolution depuis **mimosa v10**.
 
 Estimation de la polarité et des charges partielles, et prédiction de transformations par règles.
 
@@ -1532,7 +1545,7 @@ Estimation de la polarité et des charges partielles, et prédiction de transfor
 
 ## mimosa v10
 
-Ancienne version **Orbital Studio 10**. Évolution depuis **mimosa v9**.
+Instantané historique **10**. Évolution depuis **mimosa v9**.
 
 Rapport de nombres d’oxydation avec annotation par atome et hydrogènes implicites.
 
@@ -1566,7 +1579,7 @@ Le nombre d’oxydation est calculé d’après le graphe de Lewis dessiné. La 
 
 ## mimosa v9
 
-Ancienne version **Orbital Studio 9**. Évolution depuis **mimosa v8**.
+Instantané historique **9**. Évolution depuis **mimosa v8**.
 
 Ajout du spectre IR indicatif, des formes mésomères et de l’énumération des stéréoisomères.
 
@@ -1606,7 +1619,7 @@ Les flèches courbes générées par **Mésomérie** ont des arcs plus larges. L
 
 ## mimosa v8
 
-Ancienne version **Orbital Studio 8**. Évolution depuis **mimosa v7**.
+Instantané historique **8**. Évolution depuis **mimosa v7**.
 
 Instantané du dessin de structures et d’annotations. Le titre et le manifeste historiques affichaient encore 7.
 
@@ -1627,7 +1640,7 @@ Instantané du dessin de structures et d’annotations. Le titre et le manifeste
 
 ## mimosa v7
 
-Ancienne version **Orbital Studio 7**. Évolution depuis **mimosa v6**.
+Instantané historique **7**. Évolution depuis **mimosa v6**.
 
 Arbres de priorité détaillés et nouveaux outils en mode Dessin.
 
@@ -1637,7 +1650,7 @@ Arbres de priorité détaillés et nouveaux outils en mode Dessin.
 5. Le schéma de projection est téléchargeable en SVG. **Modèles → Stéréochimie** propose les deux énantiomères du butan-2-ol et les deux configurations du but-2-ène, ainsi que le (2R,3R)-3-méthylpent-4-én-2-ol du modèle de cours.
 Passe à **Dessin** pour afficher la palette vectorielle à gauche. Les formes fermées, les lignes, les arcs et les crochets se tracent en glissant. La polyligne et le polygone se construisent sommet par sommet et se terminent avec Entrée ou un double-clic. La courbe libre adoucit le trait. Le crayon suit le déplacement du pointeur.
 **Nœuds** donne accès aux points de contrôle des tracés. Les poignées de sélection redimensionnent les formes. **Texte** et **Style** donnent accès au contenu, à la police, à l’épaisseur, aux tirets et au remplissage. Pour un tableau, les colonnes peuvent être saisies ou collées avec des tabulations ou des points-virgules. Les images raster PNG, JPEG, GIF et WebP sont incorporées au document natif et aux exports graphiques.
-**Objets** regroupe les commandes de groupement, d’empilement entre objets graphiques, d’alignement, de répartition, d’ajustement, de rotation et de symétrie. Deux tracés ouverts peuvent être reliés par leurs extrémités les plus proches. Une ellipse, un arc et certaines formes peuvent être convertis en polylignes. Le mode utilise l’interface et les icônes propres à Orbital Studio. Les styles propriétaires, les objets intégrés par OLE et les fonctions d’édition spectrale de ChemSketch restent hors périmètre.
+**Objets** regroupe les commandes de groupement, d’empilement entre objets graphiques, d’alignement, de répartition, d’ajustement, de rotation et de symétrie. Deux tracés ouverts peuvent être reliés par leurs extrémités les plus proches. Une ellipse, un arc et certaines formes peuvent être convertis en polylignes. Le mode utilise l’interface et les icônes propres à Mimosa. Les styles propriétaires, les objets intégrés par OLE et les fonctions d’édition spectrale de ChemSketch restent hors périmètre.
 [Manuel de référence ACD/ChemSketch 12.0, mode Draw](https://manualzz.com/doc/o/oltz4/acd-labs-acd-chemsketch-12.0-software-reference-manual-objectives)
 
 </details>
@@ -1664,7 +1677,7 @@ Passe à **Dessin** pour afficher la palette vectorielle à gauche. Les formes f
 
 ## mimosa v6
 
-Ancienne version **Orbital Studio 6**. Évolution depuis **mimosa v5**.
+Instantané historique **6**. Évolution depuis **mimosa v5**.
 
 Justification interactive des descripteurs R/S et E/Z.
 
@@ -1709,13 +1722,13 @@ Un SMILES importé sans stéréochimie produit une géométrie 2D illustrative. 
 
 ## mimosa v5
 
-Ancienne version **Orbital Studio 5**. Évolution depuis **mimosa v4**.
+Instantané historique **5**. Évolution depuis **mimosa v4**.
 
 Séparation des modes Structure et Dessin, nouveaux menus et réglages du dessin.
 
 <details><summary>Détails documentés à l’époque</summary>
 
-L’espace de travail utilise une barre de menus, deux modes, des règles en millimètres, des atomes à gauche et des formes prémontées à droite. Les icônes et les couleurs portent l’identité d’Orbital Studio. Le mode **Structure** rassemble le dessin moléculaire, le mode **Dessin** affiche les outils d’annotation et ajoute le menu **Objets**.
+L’espace de travail utilise une barre de menus, deux modes, des règles en millimètres, des atomes à gauche et des formes prémontées à droite. Les icônes et les couleurs portent l’identité d’Mimosa. Le mode **Structure** rassemble le dessin moléculaire, le mode **Dessin** affiche les outils d’annotation et ajoute le menu **Objets**.
 | Menu | Fonctions |
 | Fichier | Créer, importer, enregistrer, exporter, régler le format et imprimer. |
 | Édition | Historique, presse-papiers, sélection et suppression. **Copier dans un format chimique** affiche une version textuelle. |
@@ -1763,7 +1776,7 @@ Les fiches distinguent les masses atomiques standard, les nombres de masse d’i
 
 ## mimosa v4
 
-Ancienne version **Orbital Studio 4**. Évolution depuis **mimosa v3**.
+Instantané historique **4**. Évolution depuis **mimosa v3**.
 
 Ajout du tableau périodique et amélioration du placement au clic et du remplacement d’atomes.
 
@@ -1805,7 +1818,7 @@ Les fiches distinguent les masses atomiques standard, les nombres de masse d’i
 
 ## mimosa v3
 
-Ancienne version **Orbital Studio 3**. Évolution depuis **mimosa v2**.
+Instantané historique **3**. Évolution depuis **mimosa v2**.
 
 Ajout des projets multipages, de l’historique par page et d’outils d’analyse et d’annotation.
 
@@ -1828,11 +1841,11 @@ Chaque page a son propre historique de dessin. **Enregistrer** télécharge un f
 | Calculs de laboratoire | Dilution, préparation à partir d’un solide, titrage à l’équivalence, Beer–Lambert, rapport frontal et rendement. Les unités sont indiquées à côté des champs. |
 | Aperçu spatial | Rotation de coordonnées CML ou XYZ. Sept modèles VSEPR idéalisés sont insérables et exportables. Un dessin dépourvu de coordonnées spatiales reste une projection plane. |
 | Modèles et dessins scientifiques | Modèles chimiques et réactionnels, plaque de CCM et montage de reflux éditables. Enregistrer ses propres modèles et les retrouver par nom, étiquette, formule, graphe exact ou sous-structure. Le filtre de graphe compare connectivité, ordre des liaisons, éléments, charges et isotopes. |
-| Presse-papiers | Ctrl+C/X/V pour les objets Orbital. **Copier sous un format chimique** propose une représentation textuelle. Coller un texte SMILES sur le plan permet de l’insérer. |
-- **Orbital** `.orbital` conserve le dessin et la chimie. **Projet** `.orbproj` conserve toutes les pages. **Bibliothèque** `.orbcat` conserve les modèles et les étiquettes.
+| Presse-papiers | Ctrl+C/X/V pour les objets Mimosa. **Copier sous un format chimique** propose une représentation textuelle. Coller un texte SMILES sur le plan permet de l’insérer. |
+- **Mimosa** `.orbital` conserve le dessin et la chimie. **Projet** `.orbproj` conserve toutes les pages. **Bibliothèque** `.orbcat` conserve les modèles et les étiquettes.
 - **SMILES** couvre un sous-ensemble de graphes simples. L’écriture est non canonique. Les marqueurs chiraux ou directionnels restent en dehors du sous-ensemble pris en charge.
 - **MOL** V2000 et V3000, **SDF** pour des collections, **RXN** V2000 pour une étape. Les champs SDF additionnels, les requêtes avancées et les agents RXN séparés requièrent un convertisseur plus complet.
-- **CDXML** et **CML** assurent des échanges pour un sous-ensemble de structures simples. CML peut conserver les coordonnées spatiales. La mise en page Orbital, les flèches et les styles électroniques ne sont pas inclus dans ces représentations chimiques.
+- **CDXML** et **CML** assurent des échanges pour un sous-ensemble de structures simples. CML peut conserver les coordonnées spatiales. La mise en page Mimosa, les flèches et les styles électroniques ne sont pas inclus dans ces représentations chimiques.
 - **XYZ** lit ou exporte les coordonnées cartésiennes d’une seule géométrie. Le format n’encode pas les liaisons. Une importation XYZ seule crée des atomes et ne déduit aucun ordre de liaison.
 - **SVG**, **PNG**, impression vectorielle **PDF**, et **CSV** des propriétés ou du bilan stœchiométrique. L’impression multipage utilise les paramètres du navigateur, dont la gestion des formats par page peut varier.
 Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et de mécanismes ont un domaine explicite. Une flèche électroniquement cohérente ne démontre ni mécanisme ni faisabilité expérimentale. Le rendu 3D affiche des coordonnées fournies ou des modèles idéaux. Le moteur ne calcule pas de conformères optimisés. Les repères RMN existants restent indicatifs. La nomenclature générale, les formats binaires propriétaires CDX et SK2 et une interprétation spectroscopique avancée sont hors du périmètre livré.
@@ -1882,15 +1895,15 @@ Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvr
 
 ## mimosa v2
 
-Ancienne version **Orbital Studio 2**. Évolution depuis **mimosa v1**.
+Instantané historique **2**. Évolution depuis **mimosa v1**.
 
 Ajout d’outils de dessin, de mécanismes et d’échanges de structures.
 
 <details><summary>Détails documentés à l’époque</summary>
 
-Éditeur chimique en français, exécuté dans le navigateur sans dépendances ni service de calcul. Le format Orbital est un document JSON versionné compatible avec les fichiers de la première version. Le document courant et les préférences sont enregistrés dans le navigateur lorsque le stockage local est disponible.
-Ouvrir `Orbital-Studio-2.html` dans Chrome ou Firefox. Le fichier contient l’application complète sous forme de script intégré. Pour modifier et servir les modules séparément, lancer `python3 -m http.server 8000 --directory dist` depuis la racine du projet, puis ouvrir [localhost:8000](http://localhost:8000). Pour reconstruire le fichier autonome, lancer `python3 scripts/offline.py Orbital-Studio-2.html`.
-Pour reprendre un dessin créé dans la première version, télécharger un document **Orbital** avec le bouton **Enregistrer** de l’ancienne version, puis l’ouvrir avec **Importer**. Selon le navigateur, le stockage associé à deux fichiers HTML locaux peut être distinct.
+Éditeur chimique en français, exécuté dans le navigateur sans dépendances ni service de calcul. Le format Mimosa est un document JSON versionné compatible avec les fichiers de la première version. Le document courant et les préférences sont enregistrés dans le navigateur lorsque le stockage local est disponible.
+Ouvrir `mimosa-v2.html` dans Chrome ou Firefox. Le fichier contient l’application complète sous forme de script intégré. Pour modifier et servir les modules séparément, lancer `python3 -m http.server 8000 --directory dist` depuis la racine du projet, puis ouvrir [localhost:8000](http://localhost:8000). Pour reconstruire le fichier autonome, lancer `python3 scripts/offline.py mimosa-v2.html`.
+Pour reprendre un dessin créé dans la première version, télécharger un document **Mimosa** avec le bouton **Enregistrer** de l’ancienne version, puis l’ouvrir avec **Importer**. Selon le navigateur, le stockage associé à deux fichiers HTML locaux peut être distinct.
 - **Atome et liaison rapide** (`A`). Choisir un élément et cliquer pour poser un atome ou remplacer celui sous le pointeur. Glisser depuis un atome pour le prolonger avec l’élément choisi. Les éléments courants sont aussi accessibles avec `C`, `N`, `O`, `S` et `I`.
 - **Liaison** (`B`, `1`, `2`, `3`). Glisser entre deux atomes pour les relier. En terminant dans le vide, le tracé utilise une longueur standard et un angle par pas de 30°. Maintenir Alt pour un tracé libre. Cliquer sur un atome ouvre une liaison dans une direction dégagée. L’outil `G` trace directement une chaîne carbonée en zigzag.
 - **Cycle** (`R`). Poser un cycle sur le plan, sur un atome ou le fusionner à une liaison. Le côté du clic choisit le côté de placement.
@@ -1898,7 +1911,7 @@ Pour reprendre un dessin créé dans la première version, télécharger un docu
 - **Charge formelle** (`Q`). Choisir l’action puis cliquer sur un atome. Sur un atome sélectionné, `+` et `−` ajustent aussi directement la charge. Elle est affichée dans un cercle.
 - **Réactions et annotations**. Choisir une flèche directe, d’équilibre, de rétrosynthèse ou de mécanisme. Double-cliquer sur la flèche pour ajouter ses conditions. Le nœud sert aux voies biologiques. L’outil Objet trace des rectangles, ellipses, lignes et crochets.
 - **Structure**. Harmoniser les longueurs de liaison, tourner, retourner, matérialiser ou replier les hydrogènes et numéroter les atomes. L’inspecteur accepte aussi un numéro de correspondance par atome.
-| Orbital | Conserve le dessin, les annotations électroniques manuelles, les conditions, les objets graphiques et les identifiants. |
+| Mimosa | Conserve le dessin, les annotations électroniques manuelles, les conditions, les objets graphiques et les identifiants. |
 | SMILES | Sous-ensemble avec liaisons, cycles, branches, aromaticité, charges et isotopes. Sortie non canonique. Les notations chirales et directionnelles SMILES sont rejetées. |
 | MOL / SDF | MOL V2000 et V3000 pour les graphes simples. Les fichiers SDF V2000 ou V3000 s’importent en collection. L’export SDF écrit un enregistrement V2000 par composant sans métadonnées additionnelles. |
 | RXN | V2000, une étape avec réactifs et produits. À l’export, la flèche sépare spatialement les molécules. Les agents séparés et la cartographie structurée des étapes demandent une extension. |
@@ -1943,19 +1956,19 @@ Références de formats : [SMILES Daylight](https://daylight.com/dayhtml_tutor
 
 ## mimosa v1
 
-Ancienne version **Orbital Studio 1**. Première version conservée.
+Instantané historique **1**. Première version conservée.
 
 Éditeur chimique local avec dessin d’atomes, de liaisons et de cycles, sélection, modèles et export.
 
 <details><summary>Détails documentés à l’époque</summary>
 
 Éditeur chimique en français, exécuté dans le navigateur sans dépendances ni service de calcul. Le document complet est stocké dans un format JSON versionné. L’application sauvegarde le document courant et les préférences dans le navigateur lorsque le stockage local est disponible.
-Ouvrir le fichier autonome `Orbital-Studio.html` dans Chrome ou Firefox. Pour modifier et servir les modules séparément, depuis la racine du projet, lancer `python3 -m http.server 8000 --directory dist`, puis ouvrir [localhost:8000](http://localhost:8000). Pour reconstruire le fichier autonome, lancer `python3 scripts/offline.py Orbital-Studio.html`.
+Ouvrir le fichier autonome `mimosa.html` dans Chrome ou Firefox. Pour modifier et servir les modules séparément, depuis la racine du projet, lancer `python3 -m http.server 8000 --directory dist`, puis ouvrir [localhost:8000](http://localhost:8000). Pour reconstruire le fichier autonome, lancer `python3 scripts/offline.py mimosa.html`.
 - Choisir une liaison, puis glisser pour tracer. En partant d’un atome existant et en terminant sur un autre, les deux extrémités sont reliées. Un clic sur une liaison existante change son ordre.
 - Poser un cycle sur le plan, sur un atome ou sur une liaison. Pour fusionner sur une liaison, le côté du clic choisit le côté de placement.
 - Choisir une flèche droite, d’équilibre, de rétrosynthèse ou de mécanisme. L’outil Nœud ajoute des étapes nommées pour les voies biologiques.
 - Sélectionner par clic ou encadrement, déplacer par glisser et double-cliquer sur un atome pour sélectionner le composant moléculaire. Le panneau Analyse permet de définir charge, isotope et hydrogènes explicites sur l’atome choisi.
-- Utiliser Exporter pour obtenir du SVG vectoriel, du PNG jusqu’à 6×, ou un format chimique. Le format Orbital conserve les annotations, les flèches et les identifiants.
+- Utiliser Exporter pour obtenir du SVG vectoriel, du PNG jusqu’à 6×, ou un format chimique. Le format Mimosa conserve les annotations, les flèches et les identifiants.
 | Fonction | Périmètre |
 | SMILES | Sous-ensemble avec liaisons, cycles, branches, aromaticité explicite, charges et isotopes. Les notations chirales et directionnelles SMILES sont rejetées. La sortie est non canonique. |
 | MOL / SDF | CTfile V2000, coordonnées 2D et styles de liaison en coin. Les propriétés additionnelles SDF ne sont pas conservées. Respecte les limites V2000 pour les nombres d’atomes et de liaisons. |

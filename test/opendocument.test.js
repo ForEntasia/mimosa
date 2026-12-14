@@ -164,7 +164,7 @@ with zipfile.ZipFile(root / 'schema.odt') as source:
     assert.equal(result.status,0,result.stderr);
     const read=stem=>readFileSync(join(directory,stem+'.odt'));
     assert.deepEqual(await importOpenDocument(read('compressed')),validateDoc(doc));
-    await assert.rejects(importOpenDocument(read('missing')),/Aucun document Orbital/);
+    await assert.rejects(importOpenDocument(read('missing')),/Aucun document Mimosa/);
     await assert.rejects(importOpenDocument(read('duplicate')),/endommagée/);
     const marker=Buffer.from('Orbital/document.orbital'),start=Buffer.from(bytes).indexOf(marker)+marker.length;
     bytes[start]^=1;

@@ -2,10 +2,11 @@
 import re
 from pathlib import Path
 import sys
+from urllib.parse import quote
 
 dist = Path(__file__).resolve().parents[1] / "dist"
-output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("Orbital-Studio.html")
-names = ["opticcatalog", "opticassets", "optics", "opticsview", "periodic", "isotopes", "chromatography", "mechanics", "mounts", "mountselection", "electric", "circuitalgebra", "circuitsolve", "circuits", "mountlibrary", "mountart", "model", "oxidation", "polarity", "geometry", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "inspection", "editorplus", "huckel", "stereoisomers", "anchors", "editing", "formats", "reference", "referenceview", "fragments", "extras", "spatial", "project", "catalog", "discovery", "workbench", "conformations", "carbohydrates", "nomenclature", "spectral", "jcamp", "prediction", "lab", "mountview", "render", "reporting", "opendocument", "tikz", "templates", "icons", "stereoview", "workbenchview", "mounteditor", "app"]
+output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("mimosa.html")
+names = ["scientificcatalog", "opticcatalog", "opticassets", "optics", "opticsview", "periodic", "isotopes", "chromatography", "mechanics", "mounts", "mountselection", "electric", "circuitalgebra", "circuitsolve", "circuits", "mountlibrary", "mountart", "model", "oxidation", "polarity", "geometry", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "inspection", "editorplus", "huckel", "stereoisomers", "anchors", "editing", "formats", "reference", "referenceview", "fragments", "extras", "spatial", "project", "catalog", "discovery", "workbench", "conformations", "carbohydrates", "nomenclature", "spectral", "jcamp", "prediction", "lab", "mountview", "render", "reporting", "opendocument", "tikz", "templates", "icons", "stereoview", "workbenchview", "mounteditor", "app"]
 modules = ["const modules = Object.create(null);"]
 for name in names:
     source = (dist / f"{name}.js").read_text()
@@ -25,11 +26,13 @@ script = "\n".join(modules).replace("</script", "<\\/script")
 bootstrap = f'<script>\n"use strict";\n(() => {{\n{script}\n}})();\n</script>'
 html = (dist / "index.html").read_text()
 css = (dist / "style.css").read_text()
+logo_url = "data:image/svg+xml," + quote((dist / "mimosa.svg").read_text(), safe="")
+html = html.replace('href="mimosa.svg"', f'href="{logo_url}"').replace('src="mimosa.svg"', f'src="{logo_url}"')
 html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}\n</style>")
 html = html.replace('<script type="module" src="app.js"></script>', "")
 html = html.replace("</body>", f"{bootstrap}\n</body>")
 data = dist.parent / "data"
-notices = "\n\n".join((data / name).read_text() for name in ["SOURCES.md", "LICENSE-RDKIT.txt", "LICENSE-DEEPCHEM.txt", "optics/LICENSE-APACHE.txt","optics/photonics/LICENSE"])
+notices = "\n\n".join((data / name).read_text() for name in ["SOURCES.md", "LICENSE-RDKIT.txt", "LICENSE-DEEPCHEM.txt", "optics/LICENSE-APACHE.txt","optics/photonics/LICENSE","scientific/LICENSE-SCHEMDRAW.txt","scientific/LICENSE-DIAGRAMS.txt"])
 notice = notices.replace("--", "—")
 html = html.replace("</body>", f"<!-- Catalogue et attributions\n{notice}\n-->\n</body>")
 output.write_text(html)

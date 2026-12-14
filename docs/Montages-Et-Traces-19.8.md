@@ -1,4 +1,4 @@
-# Montages et tracés dans Orbital Studio 19.8
+# Montages et tracés dans Mimosa 19.8
 
 ## Nœuds et analyse électrique
 

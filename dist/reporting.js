@@ -52,5 +52,5 @@ export function moleculeReport(doc,options={}) {
   <h1>${escape(doc.title)}</h1>${image.svg}<h2>Propriétés</h2>${table(['Propriété','Valeur'],metrics)}
   <h2>Nombres d’oxydation moyens</h2>${table(['Élément','Effectif','Moyenne'],ox.averages.map(a=>[a.element,a.count,number(a.mean)]))}
   <h2>Stéréodescripteurs</h2>${stereochemistry.length?table(['Site','Configuration'],stereochemistry):'<p>Aucun descripteur attribué.</p>'}
-  <p>Résultats d’Orbital Studio. Les valeurs modélisées dépendent du graphe et de la géométrie fournis.</p></html>`;
+  <p>Résultats d’Mimosa. Les valeurs modélisées dépendent du graphe et de la géométrie fournis.</p></html>`;
 }

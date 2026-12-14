@@ -1,4 +1,4 @@
-# Orbital Studio 17 — Bilan de vérification
+# Mimosa 17 — Bilan de vérification
 
 ## Périmètre
 
@@ -16,14 +16,14 @@ Le fichier HTML fonctionne en ouvrant directement le fichier dans un navigateur.
 | Hückel | **Outils → Conformations → Orbitales π · Hückel**. Sélectionne la molécule. Fournis α et β, avec β < 0, dans la même unité d’énergie. Le module numérote les sites du dessin et indique l’ordre des coefficients. |
 | Descripteurs | **Outils → Calculer → Descripteurs topologiques**. Le calcul part du graphe sélectionné. Le degré utilisé pour Zagreb exclut les hydrogènes. La fraction sp³ repose sur le dessin et les charges et radicaux déclarés. |
 | Laboratoire | **Outils → Calculer → Calculs de laboratoire**. Les unités figurent à côté des champs. Le tampon suppose une solution idéale. Le mélange suppose des volumes additifs et un soluté commun. Le seuil de précipitation suppose des activités approchées par les concentrations réduites et une concentration libre connue pour l’ion déjà présent. |
-| LibreOffice | **Fichier → Exporter vers LibreOffice** crée un ODT avec le dessin Draw incorporé ou un ODG. Le fichier contient aussi une copie du graphe au moment de l’export, que **Fichier → Ouvrir / Importer** récupère dans Orbital Studio. |
+| LibreOffice | **Fichier → Exporter vers LibreOffice** crée un ODT avec le dessin Draw incorporé ou un ODG. Le fichier contient aussi une copie du graphe au moment de l’export, que **Fichier → Ouvrir / Importer** récupère dans Mimosa. |
 | Ajustements | **Outils → Analyses expérimentales → Droite d’étalonnage** ou **Ajustement d’Arrhenius**. Colle au moins trois lignes avec deux valeurs séparées par un point-virgule. Les décimales françaises sont acceptées. L’étalonnage signale une extrapolation lors de la conversion d’un signal inconnu. Arrhenius ajuste ln(k) en fonction de 1/T, avec T en kelvins. |
 
 ## Limites et contrôle qualité
 
 - Hückel retient 2 à 24 carbones π, à un électron par carbone. Il utilise un seul α et un seul β et répartit les occupations à égalité dans un niveau dégénéré. Le modèle refuse les systèmes testés hors domaine, dont les cumulènes et les systèmes π disjoints. Les niveaux dégénérés peuvent changer de base sans changer les résultats observables du modèle.
-- Les interactions graphiques n’entraînent aucun calcul de valence, d’énergie, de distance optimale ou de stabilité. Les styles de liaison sont conservés dans le fichier Orbital et la sortie SVG. Les formats d’échange chimique centrés sur le graphe perdent ces annotations graphiques.
-- Le document Writer ODT contient un dessin Draw modifiable et l’ODG permet d’éditer les formes. Le retour dans Orbital relit la copie incorporée, limitée à 8 Mo, avec une limite de 32 Mo pour le fichier bureautique à l’import. Les retouches graphiques effectuées dans LibreOffice ne changent pas le graphe. La présence de la copie après réenregistrement dans LibreOffice reste à vérifier.
+- Les interactions graphiques n’entraînent aucun calcul de valence, d’énergie, de distance optimale ou de stabilité. Les styles de liaison sont conservés dans le fichier Mimosa et la sortie SVG. Les formats d’échange chimique centrés sur le graphe perdent ces annotations graphiques.
+- Le document Writer ODT contient un dessin Draw modifiable et l’ODG permet d’éditer les formes. Le retour dans Mimosa relit la copie incorporée, limitée à 8 Mo, avec une limite de 32 Mo pour le fichier bureautique à l’import. Les retouches graphiques effectuées dans LibreOffice ne changent pas le graphe. La présence de la copie après réenregistrement dans LibreOffice reste à vérifier.
 - Les 72 tests automatisés passent, dont 59 repris de la V16 et 13 ajoutés. Les tests exécutent le script du HTML autonome dans un environnement DOM simulé. Ils vérifient notamment que le lasso sélectionne la bonne structure, que le déplacement et la duplication préservent les liaisons et que les menus de calcul ouvrent les bons rapports. Les tests de format vérifient la structure des ODT et ODG, la réimportation du graphe, la lecture ZIP Deflate et le refus d’archives corrompues.
 - Les cas numériques utilisent l’éthène, le butadiène et le benzène pour Hückel. L’étalonnage et Arrhenius sont comparés à des données synthétiques de résultat connu. Des tests couvrent les erreurs de saisie, les fichiers natifs antérieurs et la persistance des styles et des attaches.
 - L’ouverture du fichier local dans un vrai navigateur a été bloquée dans l’environnement de validation. Le contrôle visuel interactif dans Chrome et Firefox et un essai d’ouverture dans LibreOffice restent à effectuer. La tentative de conversion en PDF sous LibreOffice en mode sans interface n’a produit aucun fichier.
@@ -73,7 +73,7 @@ Le fichier HTML fonctionne en ouvrant directement le fichier dans un navigateur.
 | 39. Mise en page et publication | Sans ajout V17. |
 | 40. Feuilles de style chimiques | Sans ajout V17. |
 | 41. Exportation et importation chimiques | Sans ajout V17. |
-| 42. Exportation graphique et bureautique | Export SVG des nouvelles propriétés de trait. Le graphe d’origine est incorporé dans les nouveaux exports Writer et Draw et peut être réimporté dans Orbital. La synchronisation après modifications dans LibreOffice reste à faire. |
+| 42. Exportation graphique et bureautique | Export SVG des nouvelles propriétés de trait. Le graphe d’origine est incorporé dans les nouveaux exports Writer et Draw et peut être réimporté dans Mimosa. La synchronisation après modifications dans LibreOffice reste à faire. |
 | 43. Presse-papiers avancé | Sans ajout V17. |
 | 44. Reconnaissance de structures chimiques | Sans ajout V17. |
 | 45. Gestion des documents et stockage | Sans ajout V17. |

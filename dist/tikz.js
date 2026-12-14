@@ -54,7 +54,7 @@ export function exportMountTikz(data,options={}) {
   const color=value=>{
     const hex=colorHex(value);
     if(!hex) return 'none';
-    const name='Orbital'+hex.toUpperCase();
+    const name='Mimosa'+hex.toUpperCase();
     definitions.add(hex);
     return name;
   };
@@ -136,9 +136,9 @@ export function exportMountTikz(data,options={}) {
   }
   visit(svg);
   return [
-    '% Orbital Studio — montage mécanique',
+    '% Mimosa — montage mécanique',
     '% À insérer dans un fichier LaTeX avec '+bs+'usepackage{tikz}, de préférence sous LuaLaTeX ou XeLaTeX.',
-    ...[...definitions].sort().map(hex=>bs+'definecolor{Orbital'+hex.toUpperCase()+'}{HTML}{'+hex.toUpperCase()+'}'),
+    ...[...definitions].sort().map(hex=>bs+'definecolor{Mimosa'+hex.toUpperCase()+'}{HTML}{'+hex.toUpperCase()+'}'),
     bs+'begin{tikzpicture}[x=1pt,y=-1pt]',
     ...lines,bs+'end{tikzpicture}',''
   ].join('\n');

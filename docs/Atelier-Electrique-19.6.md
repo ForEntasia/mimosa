@@ -1,4 +1,4 @@
-# Orbital Studio 19.6 — Atelier électrique
+# Mimosa 19.6 — Atelier électrique
 
 Dans **Physique → Électricité**, filtre les modèles par nom ou par matière. Tu peux rechercher « Schmitt », « régime transitoire », « Graetz », « Hall » ou « Sallen ». Sélectionne un montage, lis sa fiche, puis clique sur **Insérer le modèle**. **Toute la physique** redonne accès aux autres bibliothèques.
 
@@ -9,7 +9,7 @@ Dans **Physique → Électricité**, filtre les modèles par nom ou par matière
 3. **Câbler.** Appuie sur **W**, clique sur la borne de départ, puis sur l’arrivée. Un clic sur la grille pendant le tracé fixe un coude. Pour déplacer un coude existant, sélectionne le fil et glisse sa poignée. Les coudes suivent la grille.
 4. **Créer une dérivation.** Dans l’outil de câblage, clique sur un fil pour y raccorder la dérivation. **J** insère une jonction sur un fil ou pose un nœud sur la grille. Deux fils qui se croisent restent indépendants en l’absence d’un raccord. Un espace dans le trait vertical signale un croisement sans connexion.
 5. **Nommer un réseau.** Pose une **Étiquette de réseau** en cliquant directement sur chaque fil concerné, ou relie son point d’ancrage à une borne. Des étiquettes identiques appartiennent au même réseau dans ce dessin. Un nom affiché à côté d’une jonction est une annotation. Le panneau **Réseaux** liste les groupes de bornes câblées, les noms multiples et les bornes libres.
-6. **Exporter.** Le bouton **SVG** exporte le schéma à sa taille. Le menu de dessin propose également les exports OpenDocument pour Draw et Writer. Le style **Impression noir et blanc** garde les jonctions et les légendes. Enregistre le document Orbital pour reprendre ultérieurement les connexions et les propriétés.
+6. **Exporter.** Le bouton **SVG** exporte le schéma à sa taille. Le menu de dessin propose également les exports OpenDocument pour Draw et Writer. Le style **Impression noir et blanc** garde les jonctions et les légendes. Enregistre le document Mimosa pour reprendre ultérieurement les connexions et les propriétés.
 
 | Famille | Exemples |
 | --- | --- |

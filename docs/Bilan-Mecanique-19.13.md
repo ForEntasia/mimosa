@@ -1,4 +1,4 @@
-# Orbital Studio 19.13 — Bilan du cahier des charges Mécanique
+# Mimosa 19.13 — Bilan du cahier des charges Mécanique
 
 Les 66 sections ont été examinées. La 19.13 livre une première version du dessin mécanique assisté dans **Physique → Mécanique**, avec quatre montages qui mettent en œuvre les nouvelles liaisons. Une ligne marquée « partiel » couvre les possibilités indiquées dans la colonne centrale. Les critères restant à satisfaire figurent dans la dernière colonne.
 
@@ -10,7 +10,7 @@ Les 66 sections ont été examinées. La 19.13 livre une première version du de
 4. Pour une force qui suit un solide, placer le départ sur le solide et l’arrivée dans le vide. L’option **Fixe dans la page** conserve la direction pendant une rotation du solide. **Suit l’orientation du solide** tourne avec lui. La direction de départ est celle dessinée par l’utilisateur.
 5. Double-cliquer sur la liaison pour modifier ses propriétés. Choisir **Libérer une extrémité** pour convertir une attache en point indépendant. Sélectionner une flèche courbe et déplacer sa poignée centrale pour modifier sa courbure.
 6. Sélectionner un pendule puis **Angle du pendule…** pour déplacer sa masse autour du pivot. Utiliser **Grille mécanique…** pour choisir le repère et ses pas. **Alt** suspend l’accrochage pendant le geste.
-7. Utiliser le format Orbital pour conserver les liaisons. Les formats ODG et ODT gardent les primitives graphiques et permettent à Orbital de rouvrir les données de son document. Enregistrer en SVG pour réutiliser le tracé vectoriel.
+7. Utiliser le format Mimosa pour conserver les liaisons. Les formats ODG et ODT gardent les primitives graphiques et permettent à Mimosa de rouvrir les données de son document. Enregistrer en SVG pour réutiliser le tracé vectoriel.
 
 ## Couverture des 66 sections
 
@@ -77,8 +77,8 @@ Les 66 sections ont été examinées. La 19.13 livre une première version du de
 | 59 Manipulation | Sélection simple, déplacement, rotation, redimensionnement, duplication et suppression dans le montage. | Sélection multiple, lasso, presse-papiers de sous-montage, groupement, symétrie, verrouillage, alignement et ordre. |
 | 60 Calques | Organisation en documents et pages partagés. | Calques mécaniques et toutes leurs opérations. |
 | 61 Styles | Rendu habituel et préréglage d’impression de l’atelier. | Préréglages concours, pédagogique, expérimental, publication et styles par objet. |
-| 62 Export | SVG, PNG, impression PDF, ODG et ODT au niveau du document. Le format Orbital conserve les connexions. | TikZ mécanique structuré, export par région/calque/groupe, et vérification de l’impression dans un navigateur. |
-| 63 Bibliothèque personnelle | Des montages peuvent être sauvegardés dans un projet Orbital. | Création de bibliothèques, catégories et réinsertion de montages avec remappage des ancres. |
+| 62 Export | SVG, PNG, impression PDF, ODG et ODT au niveau du document. Le format Mimosa conserve les connexions. | TikZ mécanique structuré, export par région/calque/groupe, et vérification de l’impression dans un navigateur. |
+| 63 Bibliothèque personnelle | Des montages peuvent être sauvegardés dans un projet Mimosa. | Création de bibliothèques, catégories et réinsertion de montages avec remappage des ancres. |
 | 64 Validation | Campagne détaillée ci-dessous. | Matrice complète des gestes utilisateur et validation visuelle dans le navigateur. |
 | 65 Exclusions | Le module mécanique ajouté se limite au dessin et aux constructions géométriques. | Maintenir ce périmètre sur les prochains lots. |
 | 66 Principes | Intégration, dessin éditable, connexions, géométrie et données locales. | Atteindre la couverture des objets, des montages, des repères et des exports indiquée section par section. |
@@ -96,7 +96,7 @@ Les 66 sections ont été examinées. La 19.13 livre une première version du de
 | 7. Repère de Frenet | Repère et test à réaliser. |
 | 8. Connexions multiples | Déplacement, rotation et changement d’échelle vérifiés avec un ressort et un amortisseur sur un bloc. Le scénario combiné ressort, fil, force et cotation reste à rejouer. |
 | 9. Flèches courbes | L’interface de test convertit un ressort en flèche courbe, inverse les extrémités et modifie la courbure via la poignée. Les variantes de pointe restent à développer. |
-| 10. Export | SVG, ODG et ODT vérifiés sur un montage avec une poulie, un ressort et des indices/exposants. Les archives contiennent des primitives vectorielles et le modèle Orbital. Conversion du SVG en PDF vectoriel vérifiée séparément. L’impression depuis le navigateur et la modification en session LibreOffice restent à vérifier. |
+| 10. Export | SVG, ODG et ODT vérifiés sur un montage avec une poulie, un ressort et des indices/exposants. Les archives contiennent des primitives vectorielles et le modèle Mimosa. Conversion du SVG en PDF vectoriel vérifiée séparément. L’impression depuis le navigateur et la modification en session LibreOffice restent à vérifier. |
 
 ## Ressources et réutilisation
 
@@ -109,6 +109,6 @@ Les 66 sections ont été examinées. La 19.13 livre une première version du de
 | [Ordinate 2D](https://ordinate2d.com/docs/) | Documentation des corps, liaisons, annotations et modèles consultée. Licence de redistribution des ressources à établir séparément. |
 | [KDE Step](https://apps.kde.org/fr/step/) | Licence du logiciel GPL-2.0+ affichée par KDE. Un examen individuel des ressources graphiques reste nécessaire avant réutilisation. |
 | [Schéma cinématique](https://schema-cinematique.com/) | Vues et liaisons selon NF EN ISO 3952 indiquées par le site. Les droits de réutilisation des tracés restent à établir. |
-| [Wikimedia Commons — Atwood.svg](https://commons.wikimedia.org/wiki/File:Atwood.svg) | Carultch, domaine public. Roue, étrier et axe extraits et recentrés; couleurs normalisées. Les objets éditables d’Orbital portent les crédits dans le SVG. Source conservée dans `data/mechanics/`. |
+| [Wikimedia Commons — Atwood.svg](https://commons.wikimedia.org/wiki/File:Atwood.svg) | Carultch, domaine public. Roue, étrier et axe extraits et recentrés; couleurs normalisées. Les objets éditables d’Mimosa portent les crédits dans le SVG. Source conservée dans `data/mechanics/`. |
 
 L’achèvement du cahier des charges se vérifie après la fermeture des écarts de la matrice et la réussite des dix scénarios du §64. La 19.13 permet déjà de vérifier les gestes fondamentaux sur des exemples intégrés.
