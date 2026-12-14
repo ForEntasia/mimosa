@@ -416,3 +416,37 @@ test('the resonance gallery and inserted view retain wide, editable arcs',()=>{
     assert.equal(saved.items.filter(i=>i.style==='resonance').length,1);
   } finally {fs.rmSync(folder,{recursive:true,force:true});}
 });
+
+test('the offline polarity and reaction buttons show analysis and insert editable mechanisms',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-prediction-'));
+  try {
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    const file=path.join(directory,'app.html');
+    const result=spawnSync('python3',[bundler,file],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    const html=fs.readFileSync(file,'utf8');
+    const ui=createHarness(html);
+    ui.ids.get('polarity').click();
+    assert.equal(ui.ids.get('dialogTitle').textContent,'Charges partielles et polarité');
+    assert.equal(ui.ids.get('dialogBody').querySelectorAll('tr').length,13);
+
+    const other=createHarness(html);
+    other.ids.get('predict').click();
+    assert.equal(other.ids.get('dialogTitle').textContent,'Prédire une réaction');
+    const body=other.ids.get('dialogBody');
+    const [medium,,examples]=body.querySelectorAll('select');
+    examples.value='ester';examples.onchange();
+    assert.equal(medium.value,'base');
+    assert.equal(body.querySelector('input').value,'CC(=O)OC');
+    body.querySelectorAll('button').find(b=>b.textContent==='Proposer les mécanismes').click();
+    assert.equal(body.querySelectorAll('svg').length,2);
+    const steps=body.querySelectorAll('select').at(-1);
+    assert.equal(steps.children.length,3);
+    steps.value='2';steps.onchange();
+    body.querySelectorAll('button').find(b=>b.textContent==='Insérer le mécanisme complet').click();
+    assert.equal(other.ids.get('dialog').open,false);
+    const saved=other.save();
+    assert.equal(saved.items.filter(i=>i.style==='forward').length,3);
+    assert.equal(saved.items.filter(i=>i.style==='curved'&&i.startRef&&i.endRef).length,6);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

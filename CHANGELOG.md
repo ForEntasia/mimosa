@@ -2,6 +2,41 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v11
+
+Ancienne version **Orbital Studio 11**. Évolution depuis **mimosa v10**.
+
+Estimation de la polarité et des charges partielles, et prédiction de transformations par règles.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+**Analyse → Polarité** affiche les signes δ⁺ et δ⁻ sur le dessin, les charges partielles estimées en unités de charge élémentaire et les dipôles de liaison. Le moment total en debyes est une somme vectorielle calculée avec des coordonnées 3D importées, un modèle VSEPR ou un conformère acyclique idéalisé. La méthode emploie la fraction de caractère ionique de Pauling comme charge effective de liaison. Elle ne modélise pas la densité électronique ni tous les conformères. Un ion ou une structure dont la géométrie est insuffisante reçoit la mention **indéterminée**. [Structure et polarité moléculaires](https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity)
+**Analyse → Prédire une réaction** utilise les molécules sélectionnées ou les réactifs saisis en SMILES, séparés par des points. Choisir le milieu et indiquer un chauffage éventuel. Le moteur explore les transferts de proton, les substitutions SN1/SN2, les éliminations E1/E2, certaines additions nucléophiles sur carbonyle, l’hydratation acide des carbonyles et la saponification. Les voies plausibles s’affichent selon les conditions et les fonctions détectées. Chaque étape comporte les flèches électroniques, le produit ou l’intermédiaire et les sous-produits du modèle. **Insérer le mécanisme complet** ajoute les étapes au dessin avec des flèches éditables. Les règles ne calculent ni rendement, ni cinétique, ni distribution expérimentale des produits. La géométrie antipériplanaire d’une E2 et les réarrangements de carbocations restent à vérifier. [Compétition substitution–élimination](https://openstax.org/books/organic-chemistry/pages/11-12-a-summary-of-reactivity-sn1-sn2-e1-e1cb-and-e2)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/polarity.js`
+- `dist/prediction.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/style.css`
+- `package.json`
+- `scripts/offline.py`
+- `test/analysis.test.js`
+- `test/offline.test.js`
+
+[Comparer les sources v10 et v11](https://github.com/ForEntasia/mimosa/compare/v10...v11)
+
+</details>
+
 ## mimosa v10
 
 Ancienne version **Orbital Studio 10**. Évolution depuis **mimosa v9**.

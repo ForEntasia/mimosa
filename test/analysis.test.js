@@ -1,7 +1,9 @@
+import {predictReactions} from '../dist/prediction.js';
+import {analyzePolarity} from '../dist/polarity.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fromSmiles} from '../dist/formats.js';
-import {arrowGeometry,getBounds,merge,blank,validateDoc} from '../dist/model.js';
+import {analyze,arrowGeometry,getBounds,merge,blank,validateDoc} from '../dist/model.js';
 import {anchoredGraph,anchoredItem} from '../dist/anchors.js';
 import {electronProduct} from '../dist/mechanism.js';
 import {generateResonance} from '../dist/resonance.js';
@@ -79,4 +81,60 @@ test('oxidation leaves unresolved heteronuclear aromatic links and unknown elect
   assert.equal(aromatic.total,null);
   assert.equal(calculateOxidation(fromSmiles('[U]Cl')).unknown,2);
   assert.equal(calculateOxidation(fromSmiles('[U+3]')).total,3);
+});
+
+test('partial charges conserve charge and 3D dipoles distinguish H2O from symmetric molecules',()=>{
+  const water=analyzePolarity(fromSmiles('O'));
+  assert.equal(water.classification,'polaire');
+  assert.ok(water.debye>1.7&&water.debye<1.9);
+  assert.ok(water.rows[0].partial<0&&water.rows[0].hydrogen>0);
+  assert.ok(Math.abs(water.rows[0].partial+2*water.rows[0].hydrogen)<1e-12);
+  for(const smiles of ['O=C=O','C','ClCl','c1ccccc1','C1=CC=CC=C1','C=C']) {
+    assert.ok(analyzePolarity(fromSmiles(smiles)).debye<1e-10,smiles);
+  }
+  assert.equal(analyzePolarity(fromSmiles('CCO')).classification,'polaire');
+  assert.equal(analyzePolarity(fromSmiles('[NH4+]')).debye,null);
+  assert.equal(analyzePolarity(fromSmiles('CC=CC')).classification,'indéterminée');
+  const linear=fromSmiles('O=C=O');
+  linear.atoms.forEach((a,i)=>{a.xyz=[[0,1.2,0],[0,0,0],[1.2,0,0]][i];});
+  const imported=analyzePolarity(linear);
+  assert.equal(imported.geometry,'Coordonnées 3D du document');
+  assert.ok(imported.debye>1);
+});
+
+test('the reaction engine ranks competing pathways according to medium and heating',()=>{
+  const sn2=predictReactions(fromSmiles('CBr.[OH-]'),{medium:'aprotic'});
+  assert.equal(sn2.routes[0].name,'Substitution SN2');
+  const products=sn2.routes[0].steps[0].after;
+  assert.ok(products.atoms.some(a=>a.el==='Br'&&a.charge===-1));
+  assert.ok(products.bonds.some(b=>[b.a,b.b].map(id=>products.atoms.find(a=>a.id===id).el).sort().join('')==='CO'));
+  const mix=fromSmiles('CC(Br)C.[OH-]');
+  assert.equal(predictReactions(mix,{medium:'aprotic'}).routes[0].name,'Substitution SN2');
+  const heated=predictReactions(mix,{medium:'base',warm:true});
+  assert.equal(heated.routes[0].name,'Élimination E2');
+  assert.equal(heated.routes.filter(r=>r.name==='Élimination E2').length,1);
+  assert.equal(heated.routes[0].steps[0].before.items.length,3);
+  assert.equal(predictReactions(mix,{medium:'acid'}).routes.length,0);
+  const tertiary=fromSmiles('CC(Br)(C)C');
+  assert.equal(predictReactions(tertiary,{medium:'water'}).routes[0].steps.length,3);
+  assert.equal(predictReactions(tertiary,{medium:'water',warm:true}).routes[0].name,'Élimination E1');
+});
+
+test('aqueous acid and base mechanisms include traceable atoms, intermediates and conserved charge',()=>{
+  for(const [smiles,medium,name,stepCount] of [
+    ['CC(=O)O','base','Transfert de proton',1],
+    ['CC=O','acid','Hydratation acido-catalysée du carbonyle',3],
+    ['CC(=O)OC','base','Saponification de l’ester',3]
+  ]) {
+    const {routes}=predictReactions(fromSmiles(smiles),{medium});
+    const route=routes.find(r=>r.name===name);
+    assert.ok(route,name);
+    assert.equal(route.steps.length,stepCount);
+    for(const {before,after} of route.steps) {
+      assert.equal(analyze(before).formula,analyze(after).formula);
+      assert.equal(analyze(before).charge,analyze(after).charge);
+      assert.deepEqual(before.atoms.map(a=>a.id),after.atoms.map(a=>a.id));
+      for(const a of before.items) assert.equal(a.style,'curved');
+    }
+  }
 });

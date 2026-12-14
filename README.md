@@ -1,14 +1,14 @@
-# mimosa v10
+# mimosa v11
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v10.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v11.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v10.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v11.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -58,6 +58,12 @@ Les intégrations historiques PubChem, ChemSpider, eMolecules et SciFinder dépe
 | Presse-papiers | Ctrl+C/X/V pour les objets Orbital. **Copier sous un format chimique** propose une représentation textuelle. Coller un texte SMILES sur le plan permet de l’insérer. |
 
 Le nombre d’oxydation est calculé d’après le graphe de Lewis dessiné. La charge formelle reçoit une correction par liaison, de valeur absolue égale à l’ordre de liaison, selon l’électronégativité d’Allen. Les liaisons entre deux atomes du même élément contribuent pour zéro. Les liaisons aromatiques délocalisées entre éléments différents et les électronégativités manquantes ou indiscernables dans la table peuvent laisser des valeurs indéterminées. Les exceptions propres à certains ligands de coordination demandent une attribution manuelle. [Définition IUPAC](https://goldbook.iupac.org/terms/view/O04365)
+
+## Polarité et prédiction de réactions
+
+**Analyse → Polarité** affiche les signes δ⁺ et δ⁻ sur le dessin, les charges partielles estimées en unités de charge élémentaire et les dipôles de liaison. Le moment total en debyes est une somme vectorielle calculée avec des coordonnées 3D importées, un modèle VSEPR ou un conformère acyclique idéalisé. La méthode emploie la fraction de caractère ionique de Pauling comme charge effective de liaison. Elle ne modélise pas la densité électronique ni tous les conformères. Un ion ou une structure dont la géométrie est insuffisante reçoit la mention **indéterminée**. [Structure et polarité moléculaires](https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity)
+
+**Analyse → Prédire une réaction** utilise les molécules sélectionnées ou les réactifs saisis en SMILES, séparés par des points. Choisir le milieu et indiquer un chauffage éventuel. Le moteur explore les transferts de proton, les substitutions SN1/SN2, les éliminations E1/E2, certaines additions nucléophiles sur carbonyle, l’hydratation acide des carbonyles et la saponification. Les voies plausibles s’affichent selon les conditions et les fonctions détectées. Chaque étape comporte les flèches électroniques, le produit ou l’intermédiaire et les sous-produits du modèle. **Insérer le mécanisme complet** ajoute les étapes au dessin avec des flèches éditables. Les règles ne calculent ni rendement, ni cinétique, ni distribution expérimentale des produits. La géométrie antipériplanaire d’une E2 et les réarrangements de carbocations restent à vérifier. [Compétition substitution–élimination](https://openstax.org/books/organic-chemistry/pages/11-12-a-summary-of-reactivity-sn1-sn2-e1-e1cb-and-e2)
 
 ## Justifier les stéréodescripteurs
 
@@ -111,7 +117,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v10.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v11.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
