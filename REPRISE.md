@@ -52,7 +52,7 @@ Avant interruption, faire un commit du code, relever son SHA puis produire le ra
 
 ## État après la reprise du 14 décembre 2026
 
-La reprise autorisée a produit les PR [#4](https://github.com/ForEntasia/mimosa/pull/4), [#6](https://github.com/ForEntasia/mimosa/pull/6) et [#8](https://github.com/ForEntasia/mimosa/pull/8). Lire le [rapport v44](reports/v44/M44-C-codex.md) avant de reprendre une tâche. Vérifier leur intégration effective.
+La reprise autorisée a produit les PR [#4](https://github.com/ForEntasia/mimosa/pull/4), [#6](https://github.com/ForEntasia/mimosa/pull/6) et [#8](https://github.com/ForEntasia/mimosa/pull/8). Lire le [rapport v44](reports/v44/M44-C-codex.md) avant de reprendre une tâche. Les trois PR ont été intégrées le 14 décembre 2026. La reprise suivante commence par [M45-A](https://github.com/ForEntasia/mimosa/issues/9).
 
 ## Première reprise après le transfert (historique)
 

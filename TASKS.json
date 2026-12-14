@@ -10,7 +10,7 @@
       "app"
     ],
     "task": "Inventorier chaque commande et son atelier, relever la taille du dessin avant modification",
-    "status": "in_review",
+    "status": "integrated",
     "issue": 3,
     "pr": 4,
     "requires": [
@@ -28,7 +28,7 @@
       "app"
     ],
     "task": "Regrouper fichier et navigation, harmoniser thèmes, icônes et bibliothèques, rendre les panneaux repliables",
-    "status": "in_review",
+    "status": "integrated",
     "issue": 5,
     "pr": 6,
     "requires": [
@@ -46,7 +46,7 @@
       "app"
     ],
     "task": "À 1366 × 768 les onze ateliers restent accessibles sans défilement horizontal de la page, aucune commande perdue et surface utile mesurée avant/après",
-    "status": "in_review",
+    "status": "integrated",
     "issue": 7,
     "pr": 8,
     "requires": [
@@ -63,7 +63,9 @@
       "editing"
     ],
     "task": "Définir les actions par cible, sélection et verrouillage",
-    "status": "planned",
+    "status": "in_progress",
+    "issue": 9,
+    "branch": "ia/v45/M45-A-cibles",
     "requires": [
       "v44"
     ]
