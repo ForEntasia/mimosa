@@ -4,6 +4,29 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from context45 import saved
+from interface44 import modes
+
+
+def workshops(page):
+    page.set_default_timeout(4500)
+    page.goto(Path(sys.argv[1]).resolve().as_uri())
+    page.set_viewport_size(dict(width=600, height=520))
+    for index, mode in enumerate(modes):
+        if index==3:
+            page.click('#mountMode')
+        page.click('#'+mode)
+        canvas = page.locator('#stage' if index<2 else '#mountStage')
+        canvas.focus()
+        page.keyboard.press('Shift+F10')
+        menu = page.locator('.canvas-context')
+        menu.wait_for()
+        assert menu.get_attribute('aria-label') == 'Document', mode
+        box = menu.bounding_box()
+        assert box['x']>=0 and box['x']+box['width']<=600
+        assert box['y']>=0 and box['y']+box['height']<=520
+        page.keyboard.press('Escape')
+        assert not menu.count() and canvas.evaluate('e=>document.activeElement===e')
+    print('11 ateliers OK', flush=True)
 
 
 def check(page, mount):
@@ -73,6 +96,37 @@ def check(page, mount):
     page.click('#undo')
     page.reload()
     assert saved(page) == before
+    # Retourner au montage mécanique et protéger les liaisons induites.
+    if mount:
+        page.click('#mountMode')
+        page.click('#mountMechanics')
+        page.select_option('#mountTemplate', label='Ressort et amortisseur en parallèle')
+        page.click('#mountUseTemplate')
+        page.click('#mountLayersTab')
+        page.locator('[title="Verrouiller le calque"]').nth(1).click()
+        protected = saved(page)
+        canvas.focus()
+        press('Control+a')
+        press('Shift+F10')
+        discard = menu.get_by_role('menuitem', name='Supprimer', exact=True)
+        assert discard.get_attribute('aria-disabled') == 'true'
+        discard.evaluate('b=>b.click()')
+        assert menu.is_visible()
+        press('End')
+        assert not menu.locator('[aria-disabled=true]:focus').count()
+        dismiss()
+        press('Delete')
+        assert saved(page) == protected
+    else:
+        canvas.focus()
+        press('Control+a')
+        press('Shift+F10')
+        press('s')
+        assert menu.locator(':focus').get_attribute('aria-label') == 'Supprimer'
+        press('Delete')
+        assert not menu.count() and saved(page) == removed
+        page.click('#undo')
+        assert saved(page) == before
     assert not errors, errors
     print('Montage' if mount else 'Structure', 'OK', flush=True)
 
@@ -86,4 +140,5 @@ if __name__ == '__main__':
                 page = browser.new_page(offline=True, viewport=dict(width=1366, height=768))
                 check(page, mount)
                 page.close()
+            workshops(browser.new_page(offline=True))
             browser.close()
