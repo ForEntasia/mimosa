@@ -87,8 +87,8 @@ function createHarness(html,initialDocument) {
     ids.get('stage').events[name]({target,clientX:x,clientY:y,pointerId:1,button:0,altKey:alt,shiftKey:shift});
     paint();
   }
-  function key(key) {
-    document.events.keydown({target:ids.get('stage'),key,preventDefault(){}});
+  function key(key,ctrlKey=false) {
+    document.events.keydown({target:ids.get('stage'),key,ctrlKey,preventDefault(){}});
     paint();
   }
   function saveProject() { handlers.pagehide();return JSON.parse(storage.getItem('mimosa-project-v3')); }
@@ -1760,4 +1760,99 @@ test('mount editing reconnects one endpoint, selects only the connected network 
     key('d',true);
     assert.equal(lab().links.filter(l=>l.rigid).length,4);
   } finally {fs.rmSync(directory,{recursive:true,force:true});}
+});
+
+test('v46 · groupe électrique, aperçu sans écriture, Échap, Entrée puis une annulation',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-inspector-'));
+  try {
+    const file=path.join(dir,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file]).status,0);
+    const html=fs.readFileSync(file,'utf8'),ui=createHarness(html),id=k=>ui.ids.get(k);
+    const canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();
+    const assembly=()=>ui.save().items.find(i=>i.style==='physics').mount;
+    const point=(target,clientX,shiftKey=false)=>({target,clientX,clientY:240,button:0,pointerId:1,shiftKey,preventDefault(){}});
+    for(const [x,v] of [[240,'1 kΩ'],[480,'4,7 kΩ']]) {
+      id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='resistor').click();
+      canvas.onpointerdown(point(canvas,x));
+      id('mountValue').value=v;id('mountValue').onchange();
+    }
+    id('mountSelect').click();
+    const [a,b]=assembly().nodes;
+    assert.deepEqual([a.value,b.value],['1 kΩ','4,7 kΩ']);
+    const target=n=>id('mountScene').querySelectorAll('[data-mount-node]').find(el=>el.getAttribute('data-mount-node')===n.id);
+    canvas.onpointerdown(point(target(a),a.x));
+    canvas.onpointerup(point(canvas,a.x));
+    canvas.onpointerdown(point(target(b),b.x,true));
+    const input=key=>id('mountGroupInspector').querySelectorAll('input').find(i=>i.dataset.field===key);
+    assert.equal(input('value').placeholder,'valeurs multiples');
+    const before=assembly(),type=(el,v)=>{el.value=v;el.oninput();};
+    const key=(el,key)=>el.onkeydown({key,preventDefault(){},stopPropagation(){}});
+    const color=input('color');
+    const painted=()=>[a,b].every(n=>target(n).querySelectorAll('path').some(path=>
+      ['stroke','fill'].some(attr=>path.getAttribute(attr)==='#008866')));
+    type(color,'#008866');
+    assert.ok(painted());
+    assert.deepEqual(assembly(),before);
+    key(color,'Escape');color.onblur();
+    assert.ok(!painted());
+    assert.deepEqual(assembly(),before);
+    const again=input('color');
+    type(again,'#aa0000');type(again,'#008866');key(again,'Enter');again.onblur();
+    const after=assembly();
+    assert.deepEqual(after.nodes.map(n=>n.paint.color),['#008866','#008866']);
+    assert.deepEqual(after.nodes.map(n=>n.value),[a.value,b.value]);
+    id('undo').click();ui.paint();assert.deepEqual(assembly(),before);
+    id('redo').click();ui.paint();assert.deepEqual(assembly(),after);
+    const swatch=()=>id('mountGroupInspector').querySelectorAll('input').find(i=>i.type==='color');
+    const picker=swatch();
+    picker.value='#ac3520';picker.oninput();
+    assert.deepEqual(assembly(),after);
+    picker.onchange();picker.onblur();
+    assert.deepEqual(assembly().nodes.map(n=>n.paint.color),['#ac3520','#ac3520']);
+    id('undo').click();ui.paint();assert.deepEqual(assembly(),after);
+    const panel=id('mountGroupInspector'),name=input('label'),note=input('note');
+    let focused;
+    panel.contains=el=>panel.querySelectorAll('input').includes(el);
+    const previous=Element.prototype.focus;
+    try {
+      Element.prototype.focus=function(){focused=this;};
+      type(name,'Groupe');name.onblur({relatedTarget:note});
+      assert.equal(focused,input('note'));
+      assert.deepEqual(assembly().nodes.map(n=>n.label),['Groupe','Groupe']);
+    } finally {Element.prototype.focus=previous;}
+    id('undo').click();ui.paint();assert.deepEqual(assembly(),after);
+    const reopened=createHarness(html,ui.save());
+    assert.deepEqual(reopened.save().items.find(i=>i.style==='physics').mount,after);
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('v46 · couleur commune en structure, refus, perte de focus et cible périmée',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-inspector-'));
+  try {
+    const file=path.join(dir,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=k=>ui.ids.get(k);
+    const field=()=>id('drawingGroupInspector').querySelectorAll('input').find(i=>i.dataset.field==='color');
+    const type=v=>{const el=field();el.value=v;el.oninput();return el;};
+    const before=ui.save();
+    ui.key('a',true);
+    const bad=type('#xx');
+    assert.equal(bad.getAttribute('aria-invalid'),'true');
+    bad.onblur();ui.paint();
+    assert.deepEqual(ui.save(),before);
+    const stale=type('#123456');
+    ui.key('Escape');ui.key('a',true);stale.onblur();
+    assert.deepEqual(ui.save(),before);
+    const valid=type('#ac3520');
+    assert.deepEqual(ui.save(),before);
+    valid.onblur();ui.paint();
+    const after=ui.save();
+    assert.ok([...after.atoms,...after.bonds].every(o=>o.color==='#ac3520'));
+    id('undo').click();ui.paint();assert.deepEqual(ui.save(),before);
+    id('redo').click();ui.paint();assert.deepEqual(ui.save(),after);
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
