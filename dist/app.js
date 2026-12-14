@@ -214,9 +214,9 @@ function activateMount(item) {
 function writeMount(data) {
   const subject=mountEditor.scope(),prior=currentMount(),box=mountBounds(data);
   if(mountDomain==='physics') data={...data,subject};
-  if(!prior&&!data.nodes.length) return;
+  if(!prior&&!data.nodes.length&&!data.layers?.length) return;
   commit(()=>{
-    if(!data.nodes.length) {
+    if(!data.nodes.length&&!data.layers?.length) {
       doc.items=doc.items.filter(i=>i!==prior);activeMountIds.delete(subject);return;
     }
     const before=prior?mountBounds(prior.mount):{x:0,y:0,w:1,h:1};

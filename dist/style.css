@@ -619,3 +619,12 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
   #mountsWorkspace:not([data-subject="mechanics"]) .mount-models-pane { display:contents }
 }
 [data-subject="mechanics"] label[for="mountTemplate"] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+
+[data-subject="mechanics"] .mechanics-tabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+[data-subject="mechanics"] #mountStage[data-tool="rectangle"],[data-subject="mechanics"] #mountStage[data-tool="lasso"] { cursor:crosshair }
+#mountLayerList { display:grid; gap:7px }
+.mount-layer-row { display:grid; grid-template-columns:minmax(0,1fr) repeat(3,auto); gap:3px; align-items:center;
+  padding:5px; border:1px solid var(--edge); border-radius:7px; background:var(--raised) }
+.mount-layer-row span { font-size:.78rem; min-width:0; overflow-wrap:anywhere }
+.mount-layer-row button { padding:4px; font-size:.69rem }
+.mount-layer-row button[aria-pressed="true"] { color:var(--accent); background:var(--active) }

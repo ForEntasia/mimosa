@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {copyMountSelection,pasteMountSelection,selectionInArea,transformMountSelection} from '../dist/mountselection.js';
 import {nearestTrajectoryParameter,spatialCoordinates,trajectoryFrame} from '../dist/mechanics.js';
 import {explainedMountTemplates} from '../dist/mountlibrary.js';
 import {instantiateMount,mountBounds,mountGuides,mountLinkPath,mountPort,mountOrientation,moveMountNode,validateMount} from '../dist/mounts.js';
@@ -197,4 +198,46 @@ test('spherical elevation and colatitude keep M fixed and reverse the meridional
   const coords=spatialCoordinates([0,0],[30,12],g.height);
   close(coords.colatitude+coords.elevation,Math.PI/2);
   assert.ok(mountBounds(model).w>100);
+});
+
+test('group transforms keep supports assembled and respect indirectly locked pieces',()=>{
+  const model=example('Bloc sur pente ·');
+  const rigid=model.links.find(l=>l.rigid);
+  const a=model.nodes.find(n=>n.id===rigid.a.id),b=model.nodes.find(n=>n.id===rigid.b.id);
+  const moved=validateMount(transformMountSelection(model,new Map([[a.id,{x:a.x+42,y:a.y-31}]])));
+  assert.equal(moved.nodes.find(n=>n.id===b.id).x,b.x+42);
+  const mirrored=validateMount(transformMountSelection(moved,new Map([[a.id,a]]),{mirror:{axis:'x',value:420}}));
+  for(const reference of [rigid.a,rigid.b]) {
+    const start=mountPort(moved.nodes.find(n=>n.id===reference.id),reference.port);
+    const end=mountPort(mirrored.nodes.find(n=>n.id===reference.id),reference.port);
+    close(end.x,840-start.x);close(end.y,start.y);close(end.dx,-start.dx);close(end.dy,start.dy);
+  }
+  const locked={...model,layers:[{id:'support',name:'Support',locked:true}],
+    nodes:model.nodes.map(n=>n.id===b.id?{...n,layer:'support'}:n)};
+  assert.throws(()=>transformMountSelection(locked,new Map([[a.id,{x:a.x+1,y:a.y}]])),/verrouill/);
+});
+
+test('clipboard copies an Atwood rope with its pulley and renews all references',()=>{
+  const original=example('Atwood · fil');
+  const rope=original.links.find(l=>l.mechanical?.pulley);
+  const sample=copyMountSelection(original,[rope.id]);
+  let id=150;
+  const pasted=validateMount(pasteMountSelection(original,sample,()=>String(++id),{x:70,y:42}).data);
+  const other=pasted.links.at(-1),wheel=pasted.nodes.find(n=>n.id===other.mechanical.pulley);
+  assert.notEqual(wheel.id,rope.mechanical.pulley);
+  assert.notEqual(other.a.id,rope.a.id);
+  const old=mountLinkPath(rope,original),next=mountLinkPath(other,pasted);
+  assert.equal(old.length,next.length);
+  old.forEach(([x,y],i)=>{close(next[i][0],x+70);close(next[i][1],y+42);});
+});
+
+test('area selection honours visibility and locking for inherited mechanical layers',()=>{
+  const model=example('Bloc sur pente ·');
+  const area=[[-1000,-1000],[1300,-1000],[1300,1300],[-1000,1300]];
+  const concealed=validateMount({...model,layers:[{id:'forces',name:'Charges',hidden:true},{id:'objects',name:'Pièces',locked:true}]});
+  const ids=selectionInArea(concealed,area);
+  assert.equal(ids.length,0);
+  assert.ok(selectionInArea(model,area).length>2);
+  assert.deepEqual(concealed.layers,[{id:'forces',name:'Charges',hidden:true},{id:'objects',name:'Pièces',locked:true}]);
+  assert.ok(mountBounds(concealed,{visible:true}).h<=mountBounds(concealed).h);
 });

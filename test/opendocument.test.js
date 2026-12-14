@@ -339,3 +339,20 @@ test('TikZ exports mechanical shapes, Bézier paths, scientific labels and safe 
     ].join('\n'));
   }
 });
+
+test('mechanical layers carry through SVG and TikZ exports while ODG retains editable source',async()=>{
+  let next=0;
+  const recipe=explainedMountTemplates('physics').find(t=>t.name.startsWith('Bloc sur pente ·'));
+  const model=instantiateMount(recipe,()=>String(++next));
+  const filtered={...model,subject:'mechanics',layers:[{id:'forces',name:'Charges',hidden:true}]};
+  const exportSvg=props=>new XMLSerializer().serializeToString(mountSvgExport(props));
+  assert.match(exportSvg(model),/>P<\/text>/);
+  assert.doesNotMatch(exportSvg(filtered),/>P<\/text>|data-mount-port|data-mount-frame/);
+  assert.doesNotMatch(exportMountTikz(filtered),/AD4537/);
+  assert.match(exportMountTikz(model),/AD4537/);
+  const doc=validateDoc({version:1,title:'Pente',atoms:[],bonds:[],
+    items:[item('shape',0,0,{x2:760,y2:340,style:'physics',mount:filtered})]});
+  const bytes=Buffer.from(await exportOpenDocument(doc,'odg').arrayBuffer());
+  assert.doesNotMatch(bytes.toString('utf8'),/>P<\/text:p>/);
+  assert.deepEqual((await importOpenDocument(bytes)).items[0].mount.layers,filtered.layers);
+});

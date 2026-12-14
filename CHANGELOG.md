@@ -2,6 +2,44 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v39
+
+Ancienne version **Orbital Studio 19.17**. Évolution depuis **mimosa v38**.
+
+Sélection multiple, déplacement groupé, calques, organisation des objets et vue propre en mécanique.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Dans **Physique → Mécanique**, utilise **Rectangle**, **Lasso** ou **Maj + clic** pour sélectionner plusieurs éléments. Glisse ensuite un élément sélectionné pour déplacer l’ensemble. **Alt + clic** parcourt les éléments superposés. Le panneau **Sélection** contient le copier-coller, la duplication et les opérations d’alignement, de répartition et de symétrie.
+L’onglet **Calques** permet de masquer, verrouiller, renommer et créer des calques. Le calque d’une sélection se règle dans **Sélection**. Les exports affichent les calques visibles. **Vue propre** masque la grille et les poignées à l’écran.
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/mountselection.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/style.css`
+- `package.json`
+- `scripts/offline.py`
+- `test/mechanics.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v38 et v39](https://github.com/ForEntasia/mimosa/compare/v38...v39)
+
+</details>
+
 ## mimosa v38
 
 Ancienne version **Orbital Studio 19.16**. Évolution depuis **mimosa v37**.

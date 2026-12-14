@@ -70,8 +70,9 @@ function createHarness(html,initialDocument) {
     addEventListener(name,handler){this.events[name]=handler;}
   };
   const handlers={},frames=[];
-  let hit=ids.get('stage');
+  let hit=ids.get('stage'),hits=null;
   document.elementFromPoint=()=>hit;
+  document.elementsFromPoint=()=>hits??[hit];
   const context={document,TextEncoder,Blob,atob,FileReader:class {
       readAsDataURL(file){this.result=file.sample;this.onload();}
     },Image:class {
@@ -108,7 +109,7 @@ function createHarness(html,initialDocument) {
   function save() { const project=saveProject();return project.pages.find(page=>page.id===project.active).document; }
   function findAtom(id) { return ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===id); }
   paint();
-  return {ids,pointer,key,save,saveProject,findAtom,paint,submit,menu};
+  return {ids,pointer,key,save,saveProject,findAtom,paint,submit,menu,setHits:items=>{hits=items;}};
 }
 
 test('standalone page boots without an imported script and edits the document',()=>{
@@ -1470,5 +1471,85 @@ test('mechanics draws a force by dragging from a visible anchor and edits its fr
     assert.equal(id('mountMechanicsInspector').hidden,true);
     assert.equal(id('mountQuickLink').hidden,true);
     assert.equal(id('mountModelsPane').hidden,false);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('mechanics selects by rectangle and lasso, moves and duplicates a group, and cycles through overlapping solids',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-area-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();id('mountMechanics').click();
+    const scene=id('mountScene'),model=()=>ui.save().items[0].mount;
+    const ptr=(type,target,x,y,extra={})=>canvas['onpointer'+type]({target,clientX:x,clientY:y,
+      button:0,pointerId:1,altKey:true,...extra});
+    const shortcut=key=>canvas.onkeydown({key,ctrlKey:true,preventDefault(){},stopPropagation(){}});
+    const symbol=()=>id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='block');
+    for(const [x,y] of [[160,240],[350,255],[610,315]]) {symbol().click();ptr('down',canvas,x,y);}
+    const byNode=nodeId=>scene.querySelectorAll('[data-mount-node]').find(n=>n.getAttribute('data-mount-node')===nodeId);
+    const [a,b,c]=model().nodes;
+    id('mountRectangleSelect').click();
+    ptr('down',canvas,120,207);ptr('move',canvas,410,298);ptr('up',canvas,410,298);
+    assert.equal(id('mountInspectTitle').textContent,'2 éléments');
+    ptr('down',byNode(a.id),160,240);ptr('move',canvas,195,280);ptr('up',canvas,195,280);
+    assert.deepEqual(model().nodes.map(n=>[n.x,n.y]),[[195,280],[385,295],[610,315]]);
+    shortcut('c');shortcut('v');
+    assert.equal(model().nodes.length,5);
+    assert.deepEqual(model().nodes.slice(-2).map(n=>[n.x,n.y]),[[219,304],[409,319]]);
+    id('mountArrangeSelection').click();ui.submit({operation:'centerY'});
+    const copies=model().nodes.slice(-2);
+    assert.equal(copies[0].y,copies[1].y);
+    id('mountLassoSelect').click();
+    ptr('down',canvas,586,289);
+    for(const [x,y] of [[641,290],[650,345],[582,347]]) ptr('move',canvas,x,y);
+    ptr('up',canvas,586,289);
+    assert.equal(id('mountSelect').getAttribute('aria-pressed'),'true');
+    assert.ok(scene.querySelectorAll('[data-mount-frame]').some(n=>n.getAttribute('data-mount-frame')===c.id));
+    ui.setHits([byNode(b.id),byNode(a.id)]);
+    ptr('down',byNode(b.id),370,290);
+    assert.ok(scene.querySelectorAll('[data-mount-frame]').some(n=>n.getAttribute('data-mount-frame')===b.id));
+    ptr('down',byNode(b.id),370,290);
+    assert.ok(scene.querySelectorAll('[data-mount-frame]').some(n=>n.getAttribute('data-mount-frame')===a.id));
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('mechanical layers can be created, assigned, renamed, locked and hidden with a clean grid-free preview',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-layers-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name),canvas=id('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    id('mountMode').click();id('mountMechanics').click();
+    id('mountLayersTab').click();id('mountNewLayer').click();ui.submit({name:'Chariot'});
+    const scene=id('mountScene'),model=()=>ui.save().items[0].mount;
+    const movable=id('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')==='block');
+    const ptr=(type,target,x,y)=>canvas['onpointer'+type]({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
+    movable.click();ptr('down',canvas,230,240);
+    const currentLayer=model().layers[0];
+    const assign=id('mountSelectionLayer');assign.value=currentLayer.id;assign.onchange({target:assign});
+    assert.equal(model().nodes[0].layer,currentLayer.id);
+    id('mountLayersTab').click();
+    const row=name=>id('mountLayerList').children.find(r=>r.children[0].textContent===name);
+    const click=(name,action)=>row(name).children.find(b=>b.textContent===action).click();
+    click('Chariot','Nom');ui.submit({name:'Masses'});
+    click('Masses','Figer');
+    assert.equal(scene.querySelector('[data-mount-node]'),null);
+    assert.equal(model().layers.find(v=>v.name==='Masses').locked,true);
+    click('Masses','Ouvrir');
+    assert.ok(scene.querySelector('[data-mount-node]'));
+    click('Masses','Masquer');
+    assert.equal(scene.querySelector('[data-mount-node]'),null);
+    assert.equal(model().nodes.length,1);
+    click('Masses','Voir');
+    assert.ok(scene.querySelector('[data-mount-node]'));
+    id('cleanView').click();
+    assert.equal(id('mountGridOverlay').style.display,'none');
+    assert.equal(scene.querySelector('[data-mount-node]'),null);
+    id('cleanView').click();
+    assert.equal(id('mountGridOverlay').style.display,'');
+    assert.ok(scene.querySelector('[data-mount-node]'));
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

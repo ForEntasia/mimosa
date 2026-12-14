@@ -40,3 +40,4 @@
 | [mimosa v36](https://github.com/ForEntasia/mimosa/tree/v36) | Orbital Studio 19.14 |
 | [mimosa v37](https://github.com/ForEntasia/mimosa/tree/v37) | Orbital Studio 19.15 |
 | [mimosa v38](https://github.com/ForEntasia/mimosa/tree/v38) | Orbital Studio 19.16 |
+| [mimosa v39](https://github.com/ForEntasia/mimosa/tree/v39) | Orbital Studio 19.17 |

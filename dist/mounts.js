@@ -292,12 +292,45 @@ const field=s=>typeof s==='string'&&s.length<=100&&!/[\x00-\x1f]/.test(s);
 export const mountLabelSides=['auto','haut','droite','bas','gauche'];
 const goodId=s=>typeof s==='string'&&/^[\w-]{1,96}$/.test(s);
 export const gridCoordinate=n=>Math.round(n/mountGrid)*mountGrid;
+const standardLayers=[
+  ['objects','Objets'],['connections','Liaisons'],['forces','Forces'],
+  ['vectors','Vecteurs'],['guides','Constructions']
+];
+export function mountLayers(data) {
+  const saved=new Map((data.layers??[]).map(layer=>[layer.id,layer]));
+  return [...standardLayers.map(([id,name])=>saved.get(id)??{id,name}),
+    ...(data.layers??[]).filter(layer=>!standardLayers.some(([id])=>id===layer.id))];
+}
+export function mountLayerFor(item) {
+  if(item.layer) return item.layer;
+  const type=item.mechanical?.style??item.key;
+  if(['weight','force'].includes(type)) return 'forces';
+  if(['velocity','vector'].includes(type)) return 'vectors';
+  if(item.a) return 'connections';
+  return item.refs?'guides':'objects';
+}
+export function mountLayerState(data) {
+  const layers=new Map(mountLayers(data).map(layer=>[layer.id,layer]));
+  return item=>layers.get(mountLayerFor(item))??{};
+}
 export function validateMount(data) {
   function assert(test) {if(!test) throw Error('Montage invalide.');}
   assert(Array.isArray(data?.nodes)&&Array.isArray(data?.links)&&data.nodes.length<=400&&data.links.length<=900);
   const domain=data.domain??'physics';
   assert(['physics','chemistry'].includes(domain));
   assert(data.subject==null||domain==='physics'&&physicsMountSubjects.includes(data.subject));
+  assert(data.layers==null||domain==='physics'&&Array.isArray(data.layers)&&data.layers.length<=32);
+  const layerIds=new Set(standardLayers.map(([id])=>id)),customLayerIds=new Set();
+  const layers=(data.layers??[]).map(layer=>{
+    assert(layer&&goodId(layer.id)&&!customLayerIds.has(layer.id)&&field(layer.name)&&layer.name.trim()&&
+      (layer.hidden==null||typeof layer.hidden==='boolean')&&(layer.locked==null||typeof layer.locked==='boolean'));
+    customLayerIds.add(layer.id);layerIds.add(layer.id);
+    return {id:layer.id,name:layer.name,...(layer.hidden?{hidden:true}:{}),...(layer.locked?{locked:true}:{})};
+  });
+  const layerFor=item=>{
+    assert(item.layer==null||domain==='physics'&&layerIds.has(item.layer));
+    return item.layer?{layer:item.layer}:{};
+  };
   const known=new Map(),edges=new Set();
   const nodes=data.nodes.map(n=>{
     assert(n&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.get(n.key)?.domain===domain&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
@@ -321,7 +354,8 @@ export function validateMount(data) {
       /^[#][0-9a-f]{6}$/i.test(paint.color)&&Number.isFinite(paint.opacity)&&paint.opacity>=.05&&paint.opacity<=1&&
       Number.isFinite(paint.scale)&&paint.scale>=.25&&paint.scale<=4&&Number.isFinite(paint.weight)&&paint.weight>=.4&&paint.weight<=5);
     assert(n.scale==null||Number.isFinite(n.scale)&&n.scale>=.25&&n.scale<=4);
-    const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
+    assert([n.flipX,n.flipY].every(value=>value==null||domain==='physics'&&typeof value==='boolean'));
+    const copy={...layerFor(n),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.angle?{angle:n.angle}:{}),...(n.pendulumAngle!=null?{pendulumAngle:n.pendulumAngle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
@@ -363,7 +397,7 @@ export function validateMount(data) {
     assert(l.opticStyle==null||p.kind==='optical'&&Object.hasOwn(opticConnectionStyles,l.opticStyle));
     assert(l.simulated==null||p.kind==='optical'&&l.simulated===true);
     edges.add(key);
-    return {id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
+    return {...layerFor(l),id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
       ...(mechanical?{mechanical:Object.fromEntries(['style','label','coils','amplitude','curve','pulley','clockwise','follow']
         .filter(key=>mechanical[key]!=null).map(key=>[key,mechanical[key]]))}:{})};
   });
@@ -381,7 +415,7 @@ export function validateMount(data) {
         return kind==='curve'?isMechanicalTrajectory(linkRefs.get(id)):isMechanicalVector(linkRefs.get(id));
       }));
       known.set(guide.id,null);
-      const copy={id:guide.id,type:guide.type,refs:[...guide.refs]};
+      const copy={...layerFor(guide),id:guide.id,type:guide.type,refs:[...guide.refs]};
       if(isSpatialGuide(guide.type)) {
         assert(Number.isFinite(guide.height)&&Math.abs(guide.height)<=5000&&(guide.topView==null||typeof guide.topView==='boolean'));
         assert(guide.angularMode==null||guide.type==='spherical'&&['colatitude','elevation'].includes(guide.angularMode));
@@ -405,7 +439,7 @@ export function validateMount(data) {
       return copy;
     });
   }
-  return {...blankMount(domain),nodes,links,...(guides.length?{guides}:{}),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
+  return {...blankMount(domain),nodes,links,...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
     ...(data.subject?{subject:data.subject}:{})};
 }
 export function quarter(x,y,turn) {
@@ -437,6 +471,9 @@ export function pendulumGlyph(node) {
   const [x,y]=pendulumBob(node);
   return [line(-15,-24,15,-24),line(0,-36,0,-24,x,y),ellipse(x,y,8)];
 }
+export function mountLocal(node,x,y) {
+  return rotateCoordinates(node.flipX?-x:x,node.flipY?-y:y,mountAngle(node));
+}
 export function mountPort(n,index) {
   let [x,y,nominal,direction]=mountSymbols.get(n.key).ports[index];
   if(n.key==='pendulum'&&index===2) [x,y]=pendulumBob(n);
@@ -446,11 +483,11 @@ export function mountPort(n,index) {
     if(focal===undefined) x=0;
   } else {x*=mountSize(n);y*=mountSize(n);}
   const kind=n.portType??nominal;
-  const [a,b]=rotateCoordinates(x,y,mountAngle(n));
+  const [a,b]=mountLocal(n,x,y);
   const horizontal=direction==='horizontal'||(direction!=='vertical'&&Math.abs(x)>=Math.abs(y));
   const explicit=typeof direction==='number';
-  const [dx,dy]=explicit?rotateCoordinates(1,0,mountAngle(n)+direction):
-    rotateCoordinates(horizontal?Math.sign(x):0,horizontal?0:Math.sign(y),mountAngle(n));
+  const local=explicit?rotateCoordinates(1,0,direction):[horizontal?Math.sign(x):0,horizontal?0:Math.sign(y)];
+  const [dx,dy]=mountLocal(n,...local);
   return {x:n.x+a,y:n.y+b,dx,dy,kind,id:n.id,port:index};
 }
 const portKey=ref=>ref.id+':'+ref.port;
@@ -666,7 +703,7 @@ export function mountCallouts(data) {
   for(const node of data.nodes) {
     const [extent]=mountExtent(node);
     for(const [index,note] of (node.callouts??[]).entries()) {
-      const [x,y]=rotateCoordinates(note.x,note.y,mountAngle(node)),tip=[node.x+x,node.y+y];
+      const [x,y]=mountLocal(node,note.x,note.y),tip=[node.x+x,node.y+y];
       const side=note.side==='left'?-1:1,edge=node.x+side*(extent+28),tx=edge+side*25;
       const lines=note.text.split('\n').map(line=>mountNotation(line).map(run=>({
         ...run,size:run.script?9:12,width:Array.from(run.text).length*(run.script?5:7)
@@ -712,12 +749,13 @@ export function mountGuides(data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
   });
 }
 
-export function mountBounds(data) {
+export function mountBounds(data,{visible=false}={}) {
   if(!data.nodes.length) return {x:0,y:0,w:1,h:1};
   let x=Infinity,y=Infinity,x2=-Infinity,y2=-Infinity;
   const include=(a,b)=>{x=Math.min(x,a);y=Math.min(y,b);x2=Math.max(x2,a);y2=Math.max(y2,b);};
-  const labels=mountLabels(data);
-  for(const n of data.nodes) {
+  const layer=mountLayerState(data),shown=item=>!visible||!layer(item).hidden;
+  const nodes=data.nodes.filter(shown),labels=mountLabels({...data,nodes});
+  for(const n of nodes) {
     const [w,h]=mountExtent(n),label=mountLabelText(n).length*3.8;
     include(n.x-w-10,n.y-h-14);include(n.x+w+10,n.y+h+14);
     if(mountLabelText(n)) {
@@ -729,16 +767,16 @@ export function mountBounds(data) {
       const p=mountPort(n,index);include(p.x-10,p.y-10);include(p.x+10,p.y+10);
     }
   }
-  for(const {box,tip,leader} of mountCallouts(data)) {
+  for(const {box,tip,leader} of mountCallouts({...data,nodes})) {
     include(box.left-8,box.top-6);include(box.right+8,box.bottom+6);
     for(const [a,b] of [tip,...leader]) include(a,b);
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
-  for(const node of data.nodes) if(node.study?.refs?.every(id=>known.has(id))) {
+  for(const node of nodes) if(node.study?.refs?.every(id=>known.has(id))) {
     const construction=projectLensConstruction(...node.study.refs.map(id=>known.get(id)));
     for(const line of construction?.lines??[]) for(const [a,b] of line.points) {include(a-12,b-12);include(a+12,b+12);}
   }
-  for(const l of data.links) {
+  for(const l of data.links.filter(shown)) {
     for(const [a,b] of (l.mechanical?mountMechanicalPaths(l,known).flat():mountLinkPath(l,data,known))) {include(a-8,b-8);include(a+8,b+8);}
     if(l.mechanical?.label||l.mechanical?.style==='dimension') {
       const path=mountMechanicalPaths(l,known)[0],a=path[0],b=path.at(-1);
@@ -751,7 +789,7 @@ export function mountBounds(data) {
       const [a,b]=segment.to;include(a-8,b-8);include(a+8,b+8);
     }
   }
-  for(const geometry of mountGuides(data,known)) {
+  for(const geometry of mountGuides(data,known).filter(item=>shown(item.guide))) {
     for(const {a,b} of geometry.paths) for(const [x,y] of [a,b]) {
       include(x-10,y-10);include(x+10,y+10);
     }
@@ -766,6 +804,7 @@ export function mountBounds(data) {
       include(x-half,y-12);include(x+half,y+12);
     }
   }
+  if(!Number.isFinite(x)) return {x:0,y:0,w:1,h:1};
   const extension=data.numbered?18:0;
   return {x:x-extension,y:y-extension,w:x2-x+2*extension,h:y2-y+2*extension};
 }

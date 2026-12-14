@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v38</title>
+<title>mimosa v39</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v38</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v39</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -125,6 +125,8 @@
     <div class="mount-toolbar" aria-label="Outils du montage">
       <div class="mount-actions">
         <button id="mountSelect" aria-pressed="true" data-icon="scan">Sélection</button>
+        <button id="mountRectangleSelect" aria-pressed="false" hidden>Rectangle</button>
+        <button id="mountLassoSelect" aria-pressed="false" hidden>Lasso</button>
         <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
         <select id="mountQuickLink" hidden aria-label="Type de liaison à tracer"></select>
         <button id="mountJunction" title="Insérer une jonction (J)" hidden>Jonction</button>
@@ -183,6 +185,7 @@
     <div id="mountMechanicsTabs" class="mechanics-tabs" hidden aria-label="Panneau de mécanique">
       <button id="mountInspectTab" type="button" aria-pressed="false">Sélection</button>
       <button id="mountModelsTab" type="button" aria-pressed="true">Modèles</button>
+      <button id="mountLayersTab" type="button" aria-pressed="false">Calques</button>
     </div>
     <section id="mountMechanicsInspector" class="mechanics-inspector" hidden aria-label="Propriétés de la sélection">
       <h2 id="mountInspectTitle">Sélection</h2>
@@ -197,7 +200,19 @@
         <label>Légende <input id="mountInspectLinkLabel" maxlength="100"></label>
         <output id="mountInspectLinkLength"></output>
       </div>
+      <label id="mountSelectionLayerRow" hidden>Calque de la sélection <select id="mountSelectionLayer"></select></label>
+      <div class="mechanics-field-actions" id="mountSelectionTools">
+        <button id="mountCopySelection" type="button">Copier</button>
+        <button id="mountPasteSelection" type="button" disabled>Coller</button>
+        <button id="mountArrangeSelection" type="button" disabled>Organiser…</button>
+      </div>
       <div id="mountInspectActions" class="mechanics-field-actions"></div>
+    </section>
+    <section id="mountLayersPane" class="mechanics-inspector" hidden aria-label="Calques du montage">
+      <div class="mechanics-field-actions">
+        <button id="mountNewLayer" type="button">Nouveau calque</button>
+      </div>
+      <div id="mountLayerList"></div>
     </section>
     <div id="mountModelsPane" class="mount-models-pane">
     <section id="opticalTools" class="optical-tools" hidden aria-label="Études d’optique">

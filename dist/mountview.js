@@ -4,7 +4,7 @@ import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from 
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {mechanicalSchematic,schematicArt} from './mountart.js';
-import {mountSymbols,mountPort,mountKinds,mountNotation,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {mountSymbols,mountPort,mountKinds,mountNotation,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -55,7 +55,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
   const source=(art?catalogProvenance(node.key):opticSources[node.key])??node.provenance;
   if(source) g.append(vector('desc',{},[source.title,source.author,source.license,source.licenseUrl,source.page,source.changes].filter(Boolean).join(' — ')));
   const xy=(x,y)=>{
-    const [a,b]=rotateCoordinates(x*size,y*size,mountAngle(node));
+    const [a,b]=mountLocal(node,x*size,y*size);
     return p(node.x+a,node.y+b);
   };
   let declared=node.key==='pendulum'&&node.pendulumAngle!=null?pendulumGlyph(node):schematicArt(node.key,spec);
@@ -211,9 +211,10 @@ function lightArrow(points,color,st) {
     'stroke-linecap':'round','stroke-linejoin':'round'});
 }
 
-function drawMountCallouts(root,data,p,st,color,interactive) {
+function drawMountCallouts(root,data,p,st,color,editable,layerState) {
   for(const {node,index,tip,leader,lines,box} of mountCallouts(data)) {
-    const group=vector('g',interactive?{'data-mount-callout':index,'data-callout-node':node.id}:{});
+    const interactive=editable&&!layerState(node).locked;
+    const group=vector('g',interactive?{'data-mount-callout':index,'data-callout-node':node.id}:{'pointer-events':'none'});
     const angle=Math.atan2(leader[0][1]-tip[1],leader[0][0]-tip[0]);
     const wing=sign=>[tip[0]+8*Math.cos(angle+sign*.4),tip[1]+8*Math.sin(angle+sign*.4)];
     const points=coords=>coords.map(([x,y])=>p(x,y).join(',')).join(' ');
@@ -282,7 +283,7 @@ function drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono) {
   }
 }
 
-function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,controls,controlScale,mono}) {
+function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,controls,controlScale,mono,endpointEditable}) {
   const {style,label}=link.mechanical;
   const color=selected?'#076dd0':mono?ink:style==='force'?'#ad4537':style==='vector'?'#147064':ink;
   const sourcePaths=mountMechanicalPaths(link,known),paths=sourcePaths.map(path=>path.map(point=>p(...point)));
@@ -321,7 +322,7 @@ function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,contr
   if(interactive&&selected) {
     for(const ref of [link.a,link.b]) {
       const node=known.get(ref.id);
-      if(node.key!=='mechanicalEnd') continue;
+      if(node.key!=='mechanicalEnd'||!endpointEditable(node)) continue;
       const [cx,cy]=p(node.x,node.y);
       controls.append(vector('circle',{cx,cy,r:5*controlScale,fill:'#fff',stroke:color,
         'stroke-width':1.5*controlScale,'data-mechanical-endpoint':node.id}));
@@ -329,17 +330,20 @@ function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,contr
   }
 }
 
-function drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected}) {
+function drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected,multi,layerState}) {
   for(const {guide,paths,labels,circles,marker} of mountGuides(data,known)) {
-    const color=guide.id===selected?'#076dd0':mono?ink:'#155b60';
-    const group=vector('g',interactive?{'data-mount-guide':guide.id}:{});
+    const layer=layerState(guide);
+    if(layer.hidden) continue;
+    const hit=interactive&&!layer.locked;
+    const color=guide.id===selected||multi?.has(guide.id)?'#076dd0':mono?ink:'#155b60';
+    const group=vector('g',hit?{'data-mount-guide':guide.id}:layer.locked?{'pointer-events':'none'}:{});
     function line(a,b,{dashed=false,arrow=false}={}) {
       const [x1,y1]=p(...a),[x2,y2]=p(...b),len=Math.hypot(x2-x1,y2-y1);
       if(len<.01*st) return;
       const coords={x1,y1,x2,y2};
       group.append(vector('line',{...coords,stroke:color,'stroke-width':(dashed?1.1:1.75)*st,
         ...(dashed?{'stroke-dasharray':`${5*st} ${4*st}`}:{})}));
-      if(interactive) group.append(vector('line',{...coords,stroke:'transparent','stroke-width':10*st,'pointer-events':'stroke'}));
+      if(hit) group.append(vector('line',{...coords,stroke:'transparent','stroke-width':10*st,'pointer-events':'stroke'}));
       if(!arrow) return;
       const ux=(x2-x1)/len,uy=(y2-y1)/len,tip=Math.min(st*8,len*.25),half=tip*.42;
       const points=[[x2-tip*ux+half*uy,y2-tip*uy-half*ux],[x2,y2],
@@ -356,8 +360,8 @@ function drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected}) {
     if(marker) {
       const [cx,cy]=p(...marker);
       group.append(vector('circle',{cx,cy,r:4*st,fill:'#fff',stroke:color,'stroke-width':1.6*st,
-        ...(interactive&&guide.type==='frenet'?{'data-guide-point':guide.id,style:'cursor:grab'}:
-          interactive&&guide.height!=null?{'data-guide-height':guide.id,style:'cursor:ns-resize'}:{})}));
+        ...(hit&&guide.type==='frenet'?{'data-guide-point':guide.id,style:'cursor:grab'}:
+          hit&&guide.height!=null?{'data-guide-height':guide.id,style:'cursor:ns-resize'}:{})}));
     }
     root.append(group);
   }
@@ -366,8 +370,11 @@ function drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected}) {
 export function paintMount(data,map={}) {
   const {p=(x,y)=>[x,y],st=1,ink='#26384d',mono=false,interactive=false,selected=null,from=null,rotationPoint=null}=map;
   const mechanic=map.mechanic??(data.subject==='mechanics'||data.nodes.some(n=>mountSymbols.get(n.key).family===2));
+  const layerState=mountLayerState(data),visibleNodes=data.nodes.filter(node=>!layerState(node).hidden);
+  const visibleLinks=data.links.filter(link=>!layerState(link).hidden);
+  const multi=map.multi,selectedId=id=>selected===id||multi?.has(id);
   const root=vector('g'),forces=vector('g'),ports=vector('g'),controls=vector('g'),known=new Map(data.nodes.map(n=>[n.id,n])),junctions=new Map();
-  const traces=data.links.filter(link=>!link.rigid).map(link=>({
+  const traces=visibleLinks.filter(link=>!link.rigid).map(link=>({
     link,start:mountPort(known.get(link.a.id),link.a.port),path:mountLinkPath(link,data,known)
   }));
   const horizontal=traces.filter(trace=>trace.start.kind==='electric').flatMap(({path})=>path.slice(1).flatMap(([x,y],i)=>{
@@ -377,8 +384,12 @@ export function paintMount(data,map={}) {
   const joined=new Set(data.nodes.filter(n=>n.key==='junction').map(n=>n.x+','+n.y));
   for(const {link,start,path} of traces) {
     if(link.mechanical) {
+      const locked=layerState(link).locked,group=vector('g',locked?{'pointer-events':'none'}:{});
       const layer=['force','vector'].includes(link.mechanical.style)?forces:root;
-      drawMechanicalLink(layer,link,known,{p,st,ink,interactive,selected:selected===link.id,controls,controlScale:map.controlScale??1,mono});
+      drawMechanicalLink(group,link,known,{p,st,ink,interactive:interactive&&!locked,
+        selected:selectedId(link.id),controls,controlScale:map.controlScale??1,mono,
+        endpointEditable:n=>!layerState(n).locked&&!layerState(n).hidden});
+      layer.append(group);
       continue;
     }
     const clr=mono?ink:mountColors[start.kind];
@@ -461,7 +472,7 @@ export function paintMount(data,map={}) {
     const [x1,y1]=p(point.x,point.y),[x2,y2]=p(n.x+face*point.dx,n.y+face*point.dy);
     root.append(vector('line',{x1,y1,x2,y2,stroke:mono?ink:mountColors.optical,'stroke-width':1.65*st,'stroke-linecap':'round'}));
   }
-  for(const n of data.nodes) if(n.study?.refs?.every(id=>known.has(id))) {
+  for(const n of visibleNodes) if(n.study?.refs?.every(id=>known.has(id))) {
     const construction=projectLensConstruction(...n.study.refs.map(id=>known.get(id)));
     if(!construction) continue;
     paintOpticLines(root,vector,construction.lines,point=>p(...point),mono,1.35*st);
@@ -470,11 +481,12 @@ export function paintMount(data,map={}) {
       root.append(vector('text',{x:x+6*st,y:y+12*st,fill:ink,'font-size':11*st},'A′B′ · '+construction.nature.toLowerCase()));
     }
   }
-  const labels=mountLabels(data),routed=new Set(data.links.map(link=>link.mechanical?.pulley));
+  const labels=mountLabels({...data,nodes:visibleNodes}),routed=new Set(data.links.map(link=>link.mechanical?.pulley));
   const mechanicalBodies=new Set(data.links.filter(l=>l.mechanical).flatMap(l=>[l.a.id,l.b.id]));
   const sideLeads=new Set(data.links.flatMap(l=>[l.a,l.b]).filter(ref=>ref.port<2).map(ref=>ref.id));
   const centerForces=new Set(data.links.filter(l=>l.mechanical?.style==='force'&&l.a.port===2).map(l=>l.a.id));
-  for(const n of data.nodes) {
+  for(const n of visibleNodes) {
+    const locked=layerState(n).locked,hitEnabled=interactive&&!locked;
     let displayed=mechanic?{...n,mechLeads:sideLeads.has(n.id),mechCenterForce:centerForces.has(n.id)}:n;
     if(routed.has(n.id)) displayed={...displayed,routedRope:true};
     else if(n.key==='block'&&mechanicalBodies.has(n.id)&&!sideLeads.has(n.id)&&!map.mechanicalPorts)
@@ -483,8 +495,9 @@ export function paintMount(data,map={}) {
       try {displayed={...n,study:resolveOpticalStudy(n.study,data.nodes)};}
       catch(e) {displayed={...n,studyError:e.message};}
     }
-    const g=mountSymbolSvg(displayed,{stroke:selected===n.id?'#076dd0':mono?ink:null,st,p,interactive,mono,mechanic,labelPosition:labels.get(n.id)});
-    if(interactive) {
+    const g=mountSymbolSvg(displayed,{stroke:selectedId(n.id)?'#076dd0':mono?ink:null,st,p,interactive:hitEnabled,mono,mechanic,labelPosition:labels.get(n.id)});
+    if(locked) g.setAttribute('pointer-events','none');
+    if(hitEnabled) {
       const [x,y]=p(n.x,n.y);
       const [w,h]=mountExtent(n),extentX=Math.max(7,w),extentY=Math.max(7,h);
       const hit=vector('rect',{x:x-extentX*st,y:y-extentY*st,width:2*extentX*st,height:2*extentY*st,
@@ -527,7 +540,7 @@ export function paintMount(data,map={}) {
       root.append(handle);
     });
   }
-  if(interactive&&selected&&known.has(selected)&&map.transformHandles!==false) {
+  if(interactive&&selected&&known.has(selected)&&!layerState(known.get(selected)).locked&&!layerState(known.get(selected)).hidden&&map.transformHandles!==false) {
     const node=known.get(selected),[w,h]=mountExtent(node),size=map.controlScale??1,pad=6*size;
     const [left,top]=p(node.x-w-pad,node.y-h-pad),[right,bottom]=p(node.x+w+pad,node.y+h+pad);
     controls.append(vector('rect',{x:left,y:top,width:right-left,height:bottom-top,rx:2*size,fill:'none',
@@ -549,8 +562,8 @@ export function paintMount(data,map={}) {
     controls.append(grip);
   }
   root.append(forces);
-  drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected});
-  drawMountCallouts(root,data,p,st,mono?ink:styles[data.domain??'physics'].label,interactive);
+  drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected,multi,layerState});
+  drawMountCallouts(root,{...data,nodes:visibleNodes},p,st,mono?ink:styles[data.domain??'physics'].label,interactive,layerState);
   drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono);
   root.append(ports,controls);
   return root;
@@ -561,7 +574,7 @@ export function renderMountItem(item,options={}) {
   return paintMount(item.mount,{p:(a,c)=>[x+(a-b.x)*s,y+(c-b.y)*s],st:s,ink:options.ink,mono:options.monochrome});
 }
 export function mountSvgExport(data,{mono=false}={}) {
-  const b=mountBounds(data);
+  const b=mountBounds(data,{visible:true});
   const root=vector('svg',{xmlns:ns,viewBox:`${b.x} ${b.y} ${b.w} ${b.h}`,width:b.w,height:b.h,role:'img','aria-label':'Schéma de montage'});
   root.append(paintMount(data,{mono}));return root;
 }

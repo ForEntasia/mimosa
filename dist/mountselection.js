@@ -1,0 +1,146 @@
+import {mountAngle,mountExtent,mountLayers,mountLayerState,mountLinkPath,mountMechanicalPaths,mountOrientation,mountPort,mountGuides,rigidMembers} from './mounts.js';
+
+export function mountItems(data) {
+  return [...data.nodes,...data.links,...(data.guides??[])];
+}
+
+export function selectionInArea(data,polygon) {
+  if(polygon.length<3) return [];
+  const layer=mountLayerState(data),usable=item=>!layer(item).locked&&!layer(item).hidden;
+  const known=new Map(data.nodes.map(node=>[node.id,node]));
+  function inside([x,y]) {
+    let found=false;
+    for(let i=0,j=polygon.length-1;i<polygon.length;j=i++) {
+      const [a,b]=polygon[i],[c,d]=polygon[j];
+      if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a) found=!found;
+    }
+    return found;
+  }
+  const nodes=data.nodes.filter(n=>n.key!=='mechanicalEnd'&&usable(n)&&inside([n.x,n.y]));
+  const links=data.links.filter(l=>!l.rigid&&usable(l)&&
+    (l.mechanical?mountMechanicalPaths(l,known).flat():mountLinkPath(l,data,known)).every(inside));
+  const guides=mountGuides(data,known).filter(({guide,marker,paths,circles,labels})=>usable(guide)&&
+    [...(marker?[marker]:[]),...paths.flatMap(({a,b})=>[a,b]),...labels.map(({point})=>point),
+      ...circles.flatMap(({point:[x,y],radius:r})=>[[x-r,y],[x+r,y],[x,y-r],[x,y+r]])].every(inside)).map(v=>v.guide);
+  return [...nodes,...links,...guides].map(item=>item.id);
+}
+
+export function selectedNodeIds(data,ids) {
+  const known=new Map(data.nodes.map(node=>[node.id,node])),nodes=new Set([...ids].filter(id=>known.has(id)));
+  for(const link of data.links.filter(link=>ids.has(link.id))) {
+    for(const ref of [link.a,link.b]) if(known.get(ref.id).key==='mechanicalEnd') nodes.add(ref.id);
+  }
+  return [...nodes];
+}
+
+export function geometryBounds(data,ids) {
+  const nodes=data.nodes.filter(n=>ids.includes(n.id));
+  if(!nodes.length) return null;
+  const boxes=nodes.map(n=>{const [w,h]=mountExtent(n);return [n.x-w,n.y-h,n.x+w,n.y+h];});
+  return [Math.min(...boxes.map(b=>b[0])),Math.min(...boxes.map(b=>b[1])),
+    Math.max(...boxes.map(b=>b[2])),Math.max(...boxes.map(b=>b[3]))];
+}
+
+export function transformMountSelection(data,targets,{mirror=null}={}) {
+  const known=new Map(data.nodes.map(n=>[n.id,n])),delta=new Map(),layer=mountLayerState(data);
+  const companions=new Map();
+  for(const [id,position] of targets) {
+    const n=known.get(id);
+    if(!n) continue;
+    const dx=position.x-n.x,dy=position.y-n.y;
+    const members=rigidMembers(data,id);
+    for(const member of members) {
+      companions.set(member,known.get(member));
+      const prior=delta.get(member);
+      if(!mirror&&prior&&Math.hypot(prior.dx-dx,prior.dy-dy)>1e-7)
+        throw Error('Les pièces emboîtées doivent se déplacer ensemble.');
+      delta.set(member,{dx,dy});
+    }
+  }
+  if(!mirror) for(const [id,{dx,dy}] of delta) {
+    if(Math.hypot(dx,dy)<1e-8) {delta.delete(id);companions.delete(id);}
+  }
+  const reflected=(x,y)=>mirror.axis==='x'?[2*mirror.value-x,y]:[x,2*mirror.value-y];
+  function mapPoint(x,y,id) {
+    const shift=delta.get(id);
+    if(!shift) return [x,y];
+    return mirror?reflected(x,y):[x+shift.dx,y+shift.dy];
+  }
+  for(const link of data.links) {
+    if(!link.mechanical?.follow||!delta.has(link.a.id)||delta.has(link.b.id)) continue;
+    const prior=known.get(link.b.id),source=known.get(link.a.id),port=mountPort(source,link.a.port);
+    const [x,y]=mapPoint(port.x,port.y,source.id);
+    companions.set(prior.id,prior);
+    delta.set(prior.id,{dx:x-port.x,dy:y-port.y});
+  }
+  if([...companions.values()].some(n=>layer(n).locked)) throw Error('Déverrouille le calque des pièces solidaires avant de les déplacer.');
+  const nodes=data.nodes.map(n=>{
+    if(!delta.has(n.id)) return n;
+    const [x,y]=mapPoint(n.x,n.y,n.id);
+    if(!mirror) return {...n,x,y};
+    const flip=mirror.axis==='x'?'flipX':'flipY';
+    const side=mirror.axis==='x'?{gauche:'droite',droite:'gauche'}:{haut:'bas',bas:'haut'};
+    return {...n,x,y,...mountOrientation(-mountAngle(n)),[flip]:!n[flip],
+      ...(n.labelSide?{labelSide:side[n.labelSide]??n.labelSide}:{}),
+      ...(mirror.axis==='x'&&n.callouts?{callouts:n.callouts.map(c=>({...c,side:c.side==='left'?'right':'left'}))}:{})};
+  });
+  const links=data.links.map(link=>{
+    const a=delta.get(link.a.id),b=delta.get(link.b.id);
+    if(!a||!b) return link;
+    if(mirror&&link.mechanical) {
+      const {style,pulley,curve,clockwise}=link.mechanical;
+      if(['arc','trajectory'].includes(style)) return {...link,mechanical:{...link.mechanical,curve:-(curve??.28)}};
+      if(pulley&&delta.has(pulley)) return {...link,mechanical:{...link.mechanical,clockwise:!clockwise}};
+    }
+    if(!link.bends||!mirror&&(a.dx!==b.dx||a.dy!==b.dy)) return link;
+    return {...link,bends:link.bends.map(point=>mapPoint(...point,link.a.id))};
+  });
+  return {...data,nodes,links};
+}
+
+export function copyMountSelection(data,ids) {
+  const selected=new Set(ids);
+  for(const guide of data.guides??[]) if(selected.has(guide.id)) for(const ref of guide.refs) selected.add(ref);
+  const nodes=new Set(data.nodes.filter(n=>selected.has(n.id)).map(n=>n.id));
+  for(const link of data.links) {
+    if(!selected.has(link.id)&&!(link.mechanical?.follow&&nodes.has(link.a.id))) continue;
+    nodes.add(link.a.id);nodes.add(link.b.id);
+    if(link.mechanical?.pulley) nodes.add(link.mechanical.pulley);
+  }
+  const links=data.links.filter(l=>nodes.has(l.a.id)&&nodes.has(l.b.id)&&
+    (!l.mechanical?.pulley||nodes.has(l.mechanical.pulley)));
+  const available=new Set([...nodes,...links.map(l=>l.id)]);
+  return {nodes:data.nodes.filter(n=>nodes.has(n.id)),links,
+    guides:(data.guides??[]).filter(g=>g.refs.every(ref=>available.has(ref)))};
+}
+
+export function pasteMountSelection(data,sample,newId,offset) {
+  const ids=new Map(mountItems(sample).map(item=>[item.id,newId()]));
+  const byId=item=>ids.get(item.id);
+  const destinationLayers=new Set(mountLayers(data).filter(layer=>!layer.hidden&&!layer.locked).map(layer=>layer.id));
+  const keepLayer=layer=>destinationLayers.has(layer)?{layer}:{};
+  const {x:dx,y:dy}=offset;
+  const nodes=sample.nodes.map(n=>{
+    const {layer,study,...copy}=n;
+    if(study) {
+      const refs=study.refs?.map(id=>ids.get(id)),diffractionRefs=study.diffractionRefs&&
+        Object.fromEntries(Object.entries(study.diffractionRefs).map(([role,id])=>[role,ids.get(id)]));
+      const {refs:oldRefs,diffractionRefs:oldDiffraction,...params}=study;
+      copy.study={...params,...(refs?.every(Boolean)?{refs}:{}),
+        ...(diffractionRefs&&Object.values(diffractionRefs).every(Boolean)?{diffractionRefs}:{})};
+    }
+    return {...copy,...keepLayer(layer),id:byId(n),x:n.x+dx,y:n.y+dy};
+  });
+  const links=sample.links.map(l=>{
+    const {layer,...copy}=l;
+    return {...copy,...keepLayer(layer),id:byId(l),a:{...l.a,id:ids.get(l.a.id)},b:{...l.b,id:ids.get(l.b.id)},
+      ...(l.bends?{bends:l.bends.map(([x,y])=>[x+dx,y+dy])}:{}),
+      ...(l.mechanical?.pulley?{mechanical:{...l.mechanical,pulley:ids.get(l.mechanical.pulley)}}:{})};
+  });
+  const guides=sample.guides.map(g=>{
+    const {layer,...copy}=g;
+    return {...copy,...keepLayer(layer),id:byId(g),refs:g.refs.map(id=>ids.get(id))};
+  });
+  return {data:{...data,nodes:[...data.nodes,...nodes],links:[...data.links,...links],guides:[...(data.guides??[]),...guides]},
+    ids:[...nodes.filter(n=>n.key!=='mechanicalEnd'),...links,...guides].map(item=>item.id)};
+}
