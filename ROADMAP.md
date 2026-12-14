@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v44 en revue après reprise autorisée.** Voir le [rapport de recette](reports/v44/M44-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**v44 intégrée. M45-A en cours dans [#9](https://github.com/ForEntasia/mimosa/issues/9).** Voir le [rapport de recette](reports/v44/M44-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -32,9 +32,9 @@ Chaque lot C comprend aussi annulation, sauvegarde et réouverture, contrôle ho
 
 Préparation à partir de v43 · Périmètre `index.html`, `style.css`, `icons`, `app`
 
-- [ ] **M44-A** · Inventorier chaque commande et son atelier, relever la taille du dessin avant modification.
-- [ ] **M44-B** · Regrouper fichier et navigation, harmoniser thèmes, icônes et bibliothèques, rendre les panneaux repliables.
-- [ ] **M44-C** · À 1366 × 768 les onze ateliers restent accessibles sans défilement horizontal de la page, aucune commande perdue et surface utile mesurée avant/après.
+- [x] **M44-A** · Inventorier chaque commande et son atelier, relever la taille du dessin avant modification.
+- [x] **M44-B** · Regrouper fichier et navigation, harmoniser thèmes, icônes et bibliothèques, rendre les panneaux repliables.
+- [x] **M44-C** · À 1366 × 768 les onze ateliers restent accessibles sans défilement horizontal de la page, aucune commande perdue et surface utile mesurée avant/après.
 
 ### mimosa v45 — Menus contextuels
 

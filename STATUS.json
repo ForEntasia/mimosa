@@ -1,14 +1,12 @@
 {
-  "baseline": 43,
-  "next": 44,
-  "state": "in_review",
+  "baseline": 44,
+  "next": 45,
+  "state": "in_progress",
   "active": [
-    "M44-A",
-    "M44-B",
-    "M44-C"
+    "M45-A"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v44/M44-C-codex.md",
-  "resume": "Branche candidate v44. Vérifier les PR #4, #6 et #8 avant intégration autorisée. La base main demeure v43 tant que la fusion reste en attente."
+  "resume": "M44-A à C intégrés. M45-A réservé dans #9. Vérifier sa branche et son rapport avant de poursuivre M45-B."
 }

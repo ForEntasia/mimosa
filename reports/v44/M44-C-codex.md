@@ -77,3 +77,7 @@ python3 reports/v44/M44-C/comparer.py ../reference-v43 ../controle-v44
 Les captures ont été examinées sur planches, avec inspection complémentaire de petits écrans et de l’optique. Une relecture visuelle indépendante, le pavé tactile physique et Chrome de marque restent non vérifiés. La présence d’une commande ne prouve pas tous ses effets. Les formats autres que SVG et Mimosa ne sont pas tous rejoués dans un navigateur. Aucun audit scientifique exhaustif. La première tentative Firefox en mode modulaire bloquait l’origine HTTP fictive. Les modules sont fournis par interception avec rejet de toute autre requête. L’autonome utilise directement le réseau désactivé.
 
 Prochain geste pour l’intégrateur après revue et autorisation, vérifier les écarts des trois PR selon HANDOFF.md, puis synchroniser les états lors de l’intégration. Pour revenir en arrière, conserver une sauvegarde et ouvrir mimosa-v43.html. Ne pas écraser les autonomes historiques.
+
+### 2026-12-14 16:18 UTC · Intégration autorisée et réalisée
+
+Les PR #4, #6 et #8 sont intégrées à main (dd0e4f4, e8e5e9a, ae65755). L’état « à relire » ci-dessus est historique. Sur ae65755c97c17411c4db443f2d97e96409076d60, 178/178 tests Node, contrôle de 57 versions et 171 lots, reconstruction binaire identique. SHA-256 de mimosa-v44-sources.zip 9596352b87c15ad4709872a860795a93f90d55e957f152a229c25336d7ac6712. Suivi synchronisé dans HANDOFF, STATUS, TASKS, REPRISE et ROADMAP. Aucun changement de programme après recette. Prochain lot M45-A, issue #9.

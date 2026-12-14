@@ -1,10 +1,13 @@
 # Passation · 14 décembre 2026
 
-**v44 candidate à l’intégration.** La pause initiale a été levée. La base intégrée reste v43 tant que la [PR de livraison](https://github.com/ForEntasia/mimosa/pull/8) et ses dépendances ne sont pas fusionnées. Aucune fusion n’est autorisée à ce stade.
+**Version fonctionnelle intégrée · v44** — [autonome](mimosa-v44.html) · [sources](mimosa-v44-sources.zip) · [recette](reports/v44/M44-C-codex.md)
 
-1. Lire [AGENTS.md](AGENTS.md), [REPRISE.md](REPRISE.md), [la recette](reports/v44/M44-C-codex.md), [les tâches](TASKS.json) et [l’état](STATUS.json).
-2. Comparer les têtes et commentaires des PR [#4 · référence](https://github.com/ForEntasia/mimosa/pull/4), [#6 · interface](https://github.com/ForEntasia/mimosa/pull/6) et [#8 · recette](https://github.com/ForEntasia/mimosa/pull/8). La dernière cible la branche de #6. Récupérer la tête de #8 pour tester l’ensemble applicatif. La référence indépendante est dans #4.
-3. Rejouer les commandes du rapport, comparer les captures et vérifier sur un pavé tactile physique. Ne pas refaire les mesures de départ sauf divergence de base. Aucune autre IA n’a de lot attribué par cette passation.
-4. Après autorisation, intégrer #4 puis #6, vérifier la cible et le diff de #8 contre main avant son intégration. Synchroniser alors les statuts, la version de référence et les cases de ROADMAP.md. Ne pas commencer la v45 sans ouverture du lot correspondant.
+La reprise v44 puis son intégration ont été autorisées. Les PR [#4](https://github.com/ForEntasia/mimosa/pull/4), [#6](https://github.com/ForEntasia/mimosa/pull/6) et [#8](https://github.com/ForEntasia/mimosa/pull/8) ont été fusionnées dans main, respectivement dd0e4f4, e8e5e9a et ae65755. Contrôles sur ae65755 réussis, 178 tests Node et autonome identique après reconstruction. Une relecture visuelle indépendante et le pavé tactile physique restent hors de cette validation. Les notes de préintégration de l’archive reflètent sa date de création.
 
-Retour arrière par [l’autonome v43](mimosa-v43.html). Les trois anciens autonomes du transfert restent intacts.
+## Reprise v45 · Menus contextuels
+
+1. Lire [AGENTS.md](AGENTS.md), [REPRISE.md](REPRISE.md), [les contrats](specifications/COMMUN.md) et [la fiche v45](specifications/v45.md).
+2. M45-A est réservé à Codex sur [#9](https://github.com/ForEntasia/mimosa/issues/9), branche ia/v45/M45-A-cibles. Vérifier le rapport reports/v45/M45-A-codex.md sur cette branche et sa PR avant de reprendre. Les statuts intégrés peuvent précéder les avancées de la branche.
+3. Définir les actions disponibles par cible, sélection et verrouillage. Conserver les menus natifs des champs et le clic secondaire des favoris d’optique. M45-B et C restent dépendants des lots précédents. Aucune fusion v45 autorisée.
+
+En cas de régression, conserver une sauvegarde et rouvrir [la v43](mimosa-v43.html). Ne modifier aucun autonome historique.
