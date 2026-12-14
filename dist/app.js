@@ -13,6 +13,8 @@ import {catalogEntry,validateCatalog,matchGraph} from './catalog.js';
 import {vseprModels,vseprModel} from './spatial.js';
 import {labTools,labResult} from './lab.js';
 import {icon} from './icons.js';
+import {analyzeStereo} from './stereo.js';
+import {populateStereoReport} from './stereoview.js';
 import {periodicElements,periodicBySymbol} from './periodic.js';
 import {isotopeReference} from './isotopes.js';
 
@@ -97,6 +99,7 @@ function applyPreferences() {
   $('panel').setAttribute('aria-pressed',String(preferences.panel));
   $('workspace').classList.toggle('expanded',!preferences.panel);
   $('pairs').setAttribute('aria-pressed',String(preferences.autoPairs));
+  $('stereoOverlay').setAttribute('aria-pressed',String(preferences.stereoLabels));
   $('grid').setAttribute('aria-pressed',String(preferences.grid));
   $('paperGrid').style.display=preferences.grid?'':'none';
   try { localStorage.setItem(preferencesKey,JSON.stringify(preferences)); } catch {}
@@ -509,7 +512,7 @@ function renderCards() {
 $('templateSearch').addEventListener('input',renderCards);
 function modal(title,body,action,confirm='Valider') {
   const dialog=$('dialog');
-  dialog.classList.remove('periodic-dialog');
+  dialog.classList.remove('periodic-dialog','stereo-dialog');
   $('dialogTitle').textContent=title; $('dialogBody').innerHTML=body;
   $('confirm').textContent=confirm; $('confirm').hidden=!action;
   $('dialogForm').onsubmit=e=>{
@@ -571,6 +574,10 @@ function renderSelection() {
     if(b) {
       add('Retourner la liaison',()=>commit(()=>{[b.a,b.b]=[b.b,b.a];}));
       add('Ordre suivant',()=>cycleBond(b));
+      if(b.order===2) {
+        if(b.ezUnspecified) add('Lire E/Z d’après le dessin',()=>commit(()=>{delete b.ezUnspecified;}));
+        else add('Marquer E/Z indéterminé',()=>commit(()=>{b.ezUnspecified=true;}));
+      }
     }
     if(i?.type==='node'||i?.type==='text') add('Modifier le texte',()=>editLabels(i,i.type));
     if(i?.type==='arrow') {
@@ -824,14 +831,14 @@ function drawingAtom(point,symbol=element) {
 function cycleBond(link) {
   commit(()=>{
     link.order=link.order===1?2:link.order===2?3:1;
-    link.stereo='';
+    link.stereo='';delete link.ezUnspecified;
   });
 }
 function placementBond(d,e) {
   const ending=mouseHit(e),start=d.startAtom;
   if(!d.moved&&d.hit?.kind==='bond') {
     const link=itemByHit(d.hit);
-    if(d.mode==='stereo') commit(()=>{link.stereo=stereo;link.order=1;});
+    if(d.mode==='stereo') commit(()=>{link.stereo=stereo;link.order=1;delete link.ezUnspecified;});
     else cycleBond(link);
     return;
   }
@@ -853,7 +860,7 @@ function placementBond(d,e) {
       if(z!==b) doc.atoms.push(z);
       const existing=doc.bonds.find(v=>(v.a===a.id&&v.b===z.id)||(v.a===z.id&&v.b===a.id));
       const o=['atom','bond'].includes(d.mode)?order:1;
-      if(existing) { existing.a=a.id;existing.b=z.id;existing.order=o;existing.stereo=d.mode==='stereo'?stereo:''; }
+      if(existing) { existing.a=a.id;existing.b=z.id;existing.order=o;existing.stereo=d.mode==='stereo'?stereo:'';delete existing.ezUnspecified; }
       else doc.bonds.push(bond(a,z,o,d.mode==='stereo'?stereo:''));
       a=z;
     }
@@ -1683,6 +1690,7 @@ function commandPalette() {
     ['Formes mésomères','Structure',()=>resonanceDialog()],
     ['Tautomères carbonyle et énol','Structure',()=>resonanceDialog(true)],
     ['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
+    ['Stéréodescripteurs justifiés','Structure',stereoReportDialog],
     ['Afficher les descripteurs R/S et E/Z','Structure',()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();}],
     ['Mode Lewis','Affichage',()=>representation('lewis')],['Mode topologique','Affichage',()=>representation('topological')],
     ['Mode semi-développé','Affichage',()=>representation('semi')],
@@ -1829,6 +1837,22 @@ async function pasteFromMenu() {
     if(!pasteDrawing(text)) setStatus('Utilise Ctrl+V pour coller depuis le presse-papiers du système.');
   } catch(error) { showError(error); }
 }
+function stereoReportDialog() {
+  const source=activeMolecule();
+  const hasMolecularSelection=source!==doc||selection.size===0;
+  if(!hasMolecularSelection||!source.atoms.length) {
+    setStatus('Sélectionne un atome ou une liaison de la molécule à analyser.');
+    return;
+  }
+  const {reports}=analyzeStereo(source);
+  modal('Stéréodescripteurs justifiés',
+    '<div id="stereoReportBody"></div><p class="muted">Classement d’après les règles CIP 1a, 1b et 2. La projection est reconstruite à partir du schéma 2D et des liaisons stéréochimiques.</p>',null);
+  $('dialog').classList.add('stereo-dialog');
+  populateStereoReport($('stereoReportBody'),source,reports,{...paintOpts(),ink:'#1c2938',paper:'#fff',dark:false},(figure,descriptor)=>{
+    const str=new XMLSerializer().serializeToString(figure);
+    download(str,descriptor+'.svg','image/svg+xml;charset=utf-8');
+  });
+}
 function studioMenuGroups() {
   const open=id=>()=>$(id).click();
   const use=id=>()=>setTool(id);
@@ -1879,7 +1903,7 @@ function studioMenuGroups() {
       ]],
       ['Générer',[
         ['Notation SMILES…',()=>copyAsDialog('smi')],['Structure depuis un SMILES…',openDialog],
-        ['Descripteurs R/S et E/Z',pref('stereoLabels')]
+        ['Descripteurs R/S et E/Z',pref('stereoLabels')],['Stéréodescripteurs justifiés…',stereoReportDialog]
       ]]
     ]],
     ...(workMode==='draw'?[['Objets',[
@@ -1890,6 +1914,7 @@ function studioMenuGroups() {
       ['Bibliothèque de modèles',showTemplates],['Rechercher / gérer…',catalogDialog],['Enregistrer la sélection…',saveCatalogDialog],
       ['Cycles',templates.slice(0,4).map(([name])=>[name,()=>insertNamedTemplate(name)])],
       ['Groupements',Object.entries(fragmentNames).map(([key,name])=>[name,()=>pickFragment(key)])],
+      ['Stéréochimie',templates.filter(([name])=>/^\([RSEZ]\)/.test(name)).map(([name])=>[name,()=>insertNamedTemplate(name)])],
       ['Montages et schémas',templates.slice(-4).map(([name])=>[name,()=>insertNamedTemplate(name)])]
     ]],
     ['Options',[
@@ -2000,6 +2025,8 @@ $('addPage').onclick=()=>appendPage();
 $('pageSettings').onclick=pageDialog;
 $('palette').onclick=commandPalette;
 $('reaction').onclick=reactionDialog;
+$('stereoReport').onclick=stereoReportDialog;
+$('stereoOverlay').onclick=()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();};
 $('spatial').onclick=spatialDialog;
 $('calculators').onclick=labDialog;
 $('catalogSave').onclick=saveCatalogDialog;

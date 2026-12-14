@@ -1,89 +1,193 @@
-import {atomicNumbers,graph,valence} from './model.js';
+import {atomicNumbers,elements,graph,valence} from './model.js';
 
-const defaultIsotope={H:1,Li:7,Be:9,B:11,C:12,N:14,O:16,F:19,Ne:20,Na:23,Mg:24,Al:27,Si:28,P:31,S:32,
-  Cl:35,Ar:40,K:39,Ca:40,Ti:48,V:51,Cr:52,Mn:55,Fe:56,Co:59,Ni:58,Cu:63,Zn:64,As:75,Se:80,Br:79,
-  Kr:84,Sr:88,Mo:98,Pd:106,Ag:107,Cd:114,Sn:120,I:127,Xe:132,Ba:138,W:184,Pt:195,Au:197,Hg:202,Pb:208,Bi:209};
-const priorityOf=a=>[atomicNumbers[a.el],a.isotope??defaultIsotope[a.el]];
-const ligand=(atom,root,g)=>{
-  if(!atom) return {head:[1,1],shell:[]};
-  const adj=g.adj.get(atom.id),shell=[];
-  for(const {other,b} of adj) {
-    if(b.order===1.5) return null;
-    const a=g.atoms.get(other);
-    const copies=b.order-(other===root.id?1:0);
-    for(let i=0;i<copies;i++) shell.push(priorityOf(a));
+// IUPAC Blue Book P-92. This engine uses constitutional and isotopic
+// comparisons. Auxiliary stereodescriptors and delocalized duplicate nodes
+// require further sequence rules and are reported as unresolved.
+const hydrogen={el:'H',isotope:null};
+const node=(atom,extra={})=>({...extra,atom,z:atomicNumbers[atom.el],mass:atom.isotope??Math.round(elements[atom.el][0]),children:[]});
+const compareNumber=(a,b)=>a-b;
+const rules=[
+  {id:'1a',label:'Numéro atomique Z',value:n=>n?.z??0},
+  {id:'1b',label:'Distance de l’original à la racine',value:n=>n?.duplicateDepth==null?0:100-n.duplicateDepth},
+  {id:'2',label:'Nombre de masse isotopique',value:n=>n?.duplicateDepth!=null?0:n?.mass??0}
+];
+
+function compareSpheres(left,right,rule) {
+  let front=[[left,right]],sphere=1;
+  while(front.length) {
+    const next=[];
+    for(const [a,b] of front) {
+      const bothDuplicates=a?.duplicateDepth!=null&&b?.duplicateDepth!=null;
+      const first=rule.id==='1b'&&!bothDuplicates?0:rule.value(a);
+      const second=rule.id==='1b'&&!bothDuplicates?0:rule.value(b);
+      if(first!==second) return {sign:Math.sign(compareNumber(first,second)),sphere,rule:rule.id,first,second,left:a,right:b};
+      if(a?.blocked||b?.blocked) return {sign:0,blocked:true};
+      const l=a?.children??[],r=b?.children??[];
+      for(let i=0;i<Math.max(l.length,r.length);i++) next.push([l[i],r[i]]);
+    }
+    front=next;sphere++;
   }
-  for(let i=0;i<valence(atom,adj).h;i++) shell.push([1,1]);
-  shell.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
-  return {head:priorityOf(atom),shell};
+  return {sign:0};
+}
+function compareBranches(a,b,max=rules.length) {
+  for(const rule of rules.slice(0,max)) {
+    const result=compareSpheres(a,b,rule);
+    if(result.sign||result.blocked) return result;
+  }
+  return {sign:0};
+}
+function ligandTree(atom,root,g,budget) {
+  if(!atom) return rules.map(()=>node(hydrogen,{implicit:true}));
+  let remaining=2400;
+  const path=new Map([[root.id,0]]);
+  function unfold(center,parent,depth) {
+    const branch=node(center);
+    const links=g.adj.get(center.id),state=valence(center,links);
+    if(--remaining<0||--budget.left<0||depth>48||links.some(({b})=>b.order===1.5)||state.over) {
+      branch.blocked=true;
+      return branch;
+    }
+    path.set(center.id,depth);
+    for(const {b,other} of links) {
+      const atom=g.atoms.get(other),previous=path.get(other);
+      if(other!==parent) {
+        branch.children.push(previous===undefined?unfold(atom,center.id,depth+1):
+          node(atom,{duplicateDepth:previous,duplicate:'cycle'}));
+      }
+      for(let i=1;i<b.order;i++) branch.children.push(node(atom,{duplicateDepth:previous??depth+1,duplicate:'multiple'}));
+    }
+    path.delete(center.id);
+    for(let i=0;i<state.h;i++) branch.children.push(node(hydrogen,{implicit:true}));
+    return branch;
+  }
+  const tree=unfold(atom,root.id,1);
+  // Each rule sees branches sorted only by that rule and the rules above it.
+  function sorted(tree,count) {
+    const children=tree.children.map(child=>sorted(child,count));
+    children.sort((a,b)=>compareBranches(b,a,count).sign);
+    return {...tree,children};
+  }
+  return rules.map((_,i)=>sorted(tree,i+1));
+}
+
+function rankLigands(entries,root,g,budget) {
+  const values=entries.map(entry=>({...entry,trees:ligandTree(entry.atom,root,g,budget)}));
+  const compare=(a,b)=>{
+    for(let i=0;i<rules.length;i++) {
+      const result=compareSpheres(a.trees[i],b.trees[i],rules[i]);
+      if(result.sign||result.blocked) return result;
+    }
+    return {sign:0};
+  };
+  values.sort((a,b)=>compare(b,a).sign);
+  const comparisons=values.slice(0,-1).map((value,index)=>compare(value,values[index+1]));
+  const otherPairs=values.flatMap((left,i)=>values.slice(i+2).map(right=>compare(left,right)));
+  const checks=[...comparisons,...otherPairs];
+  const blocked=checks.some(c=>c.blocked);
+  return {ligands:values.map((entry,i)=>({...entry,rank:i+1})),comparisons,
+    reason:blocked?'branches':checks.some(c=>c.sign<=0)?'equivalent':null};
+}
+
+const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const minus=(a,b)=>a.map((v,i)=>v-b[i]);
+const unit=v=>{
+  const length=Math.hypot(...v);
+  return length>1e-8?v.map(x=>x/length):null;
 };
-function rank(left,right) {
-  const compared=left.head[0]-right.head[0]||left.head[1]-right.head[1];
-  if(compared) return compared;
-  const length=Math.max(left.shell.length,right.shell.length);
-  for(let i=0;i<length;i++) {
-    const a=left.shell[i]??[0,0],b=right.shell[i]??[0,0];
-    const result=a[0]-b[0]||a[1]-b[1];
-    if(result) return result;
-  }
-  return 0;
+
+function tetraProjection(a,order) {
+  const vectors=order.map(({atom,bond})=>{
+    if(!atom) return null;
+    const dx=atom.x-a.x,dy=a.y-atom.y,len=Math.hypot(dx,dy);
+    if(len<.01) return null;
+    const z=bond.a===a.id?({up:1,down:-1}[bond.stereo]??0):0;
+    return unit([dx/len,dy/len,z]);
+  });
+  if(order.some((x,i)=>x.atom&&!vectors[i])) return null;
+  const generated=unit(vectors.reduce((v,p)=>p?minus(v,p):v,[0,0,0]));
+  const [a1,a2,a3,a4]=vectors.map(v=>v??generated);
+  if(!a4||!a1||!a2||!a3) return null;
+  const towardsViewer=a4.map(v=>-v);
+  const up=unit(a1.map((v,i)=>v-dot(a1,towardsViewer)*towardsViewer[i]));
+  if(!up) return null;
+  const right=cross(up,towardsViewer);
+  const points=[a1,a2,a3].map(p=>unit([dot(p,right),-dot(p,up)]));
+  if(points.some(p=>!p)) return null;
+  // SVG coordinates have y increasing downward. Positive area is clockwise.
+  const [p,q,r]=points;
+  const area=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  if(Math.abs(area)<.025) return null;
+  return {descriptor:area>0?'R':'S',clockwise:area>0,points};
 }
-function ranked(ligands,root,g) {
-  const ranked=ligands.map(entry=>({...entry,priority:ligand(entry.atom,root,g)}));
-  if(ranked.some(x=>x.priority==null)) return null;
-  ranked.sort((a,b)=>rank(b.priority,a.priority));
-  return ranked.some((x,i)=>i>0&&rank(ranked[i-1].priority,x.priority)===0)?null:ranked;
+function endsOfAlkene(b,g) {
+  const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
+  if(a.el!=='C'||z.el!=='C'||a.radical||z.radical||a.charge||z.charge) return null;
+  return [a,z].map((center,index)=>{
+    const edges=g.adj.get(center.id),other=index===0?z:a;
+    if(valence(center,edges).over) return null;
+    const connected=edges.filter(edge=>edge.other!==other.id);
+    if(connected.some(({b})=>b.order!==1)) return null;
+    const ligands=connected.map(({other,b})=>({atom:g.atoms.get(other),bond:b}));
+    for(let i=0;i<valence(center,edges).h;i++) ligands.push({atom:null});
+    return ligands.length===2?{center,ligands}:null;
+  });
 }
-const cross=(x1,y1,x2,y2)=>x1*y2-y1*x2;
-export function stereoDescriptors(doc,g=graph(doc)) {
-  const atoms=new Map(),bonds=new Map();
-  for(const b of doc.bonds) {
-    if(b.order!==2||b.stereo) continue;
-    const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
-    if(a.el!=='C'||z.el!=='C') continue;
-    const dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy);
-    if(len<.01) continue;
-    const side=(node,other)=>{
-      const adj=g.adj.get(node.id);
-      if(valence(node,adj).over) return 0;
-      const connected=adj.filter(({other:id})=>id!==other.id);
-      if(connected.some(({b})=>b.order!==1||b.stereo)) return 0;
-      const entries=connected.map(({other})=>({atom:g.atoms.get(other)}));
-      const implicit=valence(node,adj).h;
-      for(let i=0;i<implicit;i++) entries.push({atom:null});
-      if(entries.length!==2) return 0;
-      const order=ranked(entries,node,g);
-      if(!order) return 0;
-      const signs=order.map(({atom})=>atom?cross(dx,dy,atom.x-node.x,atom.y-node.y)/len:null);
-      if(signs.some(s=>s!==null&&Math.abs(s)<.1)||signs[0]*signs[1]>0) return 0;
-      return Math.sign(signs[0]??-signs[1]);
-    };
-    const left=side(a,z),right=side(z,a);
-    if(left&&right) bonds.set(b.id,left===right?'Z':'E');
-  }
+function alkeneProjection(left,right) {
+  const dx=right.center.x-left.center.x,dy=right.center.y-left.center.y,len=Math.hypot(dx,dy);
+  if(len<.01) return null;
+  const side=({center,ranked})=>{
+    const signs=ranked.ligands.map(({atom})=>atom?(dx*(atom.y-center.y)-dy*(atom.x-center.x))/len:null);
+    if(signs.some(s=>s!==null&&Math.abs(s)<.1)||signs[0]*signs[1]>0) return 0;
+    return Math.sign(signs[0]??-signs[1]);
+  };
+  const signs=[side(left),side(right)];
+  if(signs.includes(0)) return null;
+  return {descriptor:signs[0]===signs[1]?'Z':'E',signs};
+}
+
+export const stereoReasons={
+  equivalent:'Le classement reste à égalité avec les règles constitutionnelles et isotopiques. Les ligands peuvent être équivalents ou nécessiter des règles CIP complémentaires.',
+  branches:'La comparaison atteint une branche aromatique délocalisée, une valence incohérente ou la limite de calcul.',
+  wedge:'La configuration spatiale est absente ou indéterminée. Ajoute un coin plein ou hachuré dont l’extrémité étroite est sur ce carbone.',
+  unspecified:'La géométrie E/Z est indéterminée. Les coordonnées générées depuis un SMILES sans stéréochimie ne codent aucune configuration.',
+  geometry:'La géométrie du dessin ne permet pas de lire la configuration. Vérifie l’orientation des liaisons et les chevauchements.'
+};
+
+export function analyzeStereo(doc,g=graph(doc),explain=true) {
+  const atoms=new Map(),bonds=new Map(),reports=[],budget={left:explain?150000:50000};
   for(const a of doc.atoms) {
-    if(a.el!=='C'||a.radical||a.charge) continue;
     const adj=g.adj.get(a.id);
-    const h=valence(a,adj).h;
-    if(adj.length+h!==4||h>1||adj.some(({b})=>b.order!==1)) continue;
-    const wedges=adj.filter(({b})=>b.stereo);
-    if(wedges.length!==1||wedges[0].b.a!==a.id||!['up','down'].includes(wedges[0].b.stereo)) continue;
-    const entries=adj.map(({other,b})=>({atom:g.atoms.get(other),depth:{up:1,down:-1}[b.stereo]??0}));
-    if(h) entries.push({atom:null,depth:0});
-    const order=ranked(entries,a,g);
-    if(!order) continue;
-    const vectors=order.map(({atom,depth})=>{
-      if(!atom) return null;
-      const dx=atom.x-a.x,dy=a.y-atom.y,len=Math.hypot(dx,dy);
-      return len>0?[dx/len,dy/len,depth]:null;
-    });
-    if(order.some((x,i)=>x.atom&&!vectors[i])) continue;
-    const generated=vectors.reduce((v,p)=>p?v.map((x,k)=>x-p[k]):v,[0,0,0]);
-    const [u,v,w,t]=vectors.map(p=>p??generated);
-    const diff=p=>p.map((x,i)=>x-t[i]);
-    const A=diff(u),B=diff(v),C=diff(w);
-    const determinant=A[0]*(B[1]*C[2]-B[2]*C[1])+A[1]*(B[2]*C[0]-B[0]*C[2])+A[2]*(B[0]*C[1]-B[1]*C[0]);
-    if(Math.abs(determinant)>.01) atoms.set(a.id,determinant<0?'R':'S');
+    if(a.el!=='C'||a.radical||a.charge||a.aromatic||adj.length<3||adj.length>4||adj.some(({b})=>b.order!==1)) continue;
+    const state=valence(a,adj);
+    if(state.over||adj.length+state.h!==4||state.h>1) continue;
+    const outgoing=adj.filter(({b})=>b.a===a.id&&b.stereo);
+    const hasDepth=outgoing.some(({b})=>['up','down'].includes(b.stereo))&&!outgoing.some(({b})=>b.stereo==='either');
+    if(!hasDepth&&!explain) continue;
+    const entries=adj.map(({other,b})=>({atom:g.atoms.get(other),bond:b}));
+    if(state.h) entries.push({atom:null});
+    if(entries.filter(e=>!e.atom||e.atom.el==='H'&&(e.atom.isotope??1)===1).length>1) continue;
+    const ranked=rankLigands(entries,a,g,budget);
+    const projection=!ranked.reason&&hasDepth?tetraProjection(a,ranked.ligands):null;
+    const reason=ranked.reason??(!hasDepth?'wedge':projection?null:'geometry');
+    if(projection) atoms.set(a.id,projection.descriptor);
+    if(explain) reports.push({kind:'tetra',id:a.id,center:a,ranked,projection,reason});
   }
+  for(const b of doc.bonds) {
+    if(b.order!==2||!explain&&(b.stereo||b.ezUnspecified)) continue;
+    const ends=endsOfAlkene(b,g);
+    if(!ends||ends.some(end=>!end)) continue;
+    if(ends.some(({ligands})=>ligands.every(e=>!e.atom||e.atom.el==='H'&&(e.atom.isotope??1)===1))) continue;
+    const sides=ends.map(({center,ligands})=>({center,ranked:rankLigands(ligands,center,g,budget)}));
+    const problem=sides.find(({ranked})=>ranked.reason)?.ranked.reason;
+    const projection=!problem&&!b.ezUnspecified&&!b.stereo?alkeneProjection(...sides):null;
+    const reason=problem??(b.ezUnspecified||b.stereo?'unspecified':projection?null:'geometry');
+    if(projection) bonds.set(b.id,projection.descriptor);
+    if(explain) reports.push({kind:'alkene',id:b.id,bond:b,sides,projection,reason});
+  }
+  return {atoms,bonds,reports};
+}
+export function stereoDescriptors(doc,g=graph(doc)) {
+  const {atoms,bonds}=analyzeStereo(doc,g,false);
   return {atoms,bonds};
 }

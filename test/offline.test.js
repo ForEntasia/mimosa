@@ -52,7 +52,7 @@ class Element {
     return this.children.flatMap(child=>[...(child.matches(selector)?[child]:[]),...child.querySelectorAll(selector)]);
   }
 }
-function createHarness(html) {
+function createHarness(html,initialDocument) {
   const special=[...html.matchAll(/<([\w-]+)([^<>]*?)>/g)].map(([,tag,text])=>{
     const el=new Element(tag);
     for(const [,key,value] of text.matchAll(/([\w-]+)="([^"]*)"/g)) el.setAttribute(key,value);
@@ -61,6 +61,7 @@ function createHarness(html) {
   const ids=new Map(special.filter(x=>x.attributes.id).map(x=>[x.attributes.id,x]));
   for(const el of special.filter(el=>el.attributes['data-bond-order'])) ids.get('bondOrders').append(el);
   const values=new Map([['orbital-preferences-v1',JSON.stringify({representation:'lewis'})]]),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+  if(initialDocument) values.set('orbital-studio-v1',JSON.stringify(initialDocument));
   const document={
     documentElement:new Element('html'),body:new Element('body'),events:{},
     getElementById:id=>ids.get(id),querySelectorAll:s=>special.filter(el=>el.matches(s)),
@@ -287,5 +288,47 @@ test('standalone page boots without an imported script and edits the document',(
     ui.pointer('pointerdown',stage,420,340);ui.pointer('pointerup',stage,420,340);
     assert.equal(ui.save().atoms.length,4);
     assert.equal(ui.save().bonds.length,2);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('the justification button builds a selected-molecule report with an operable R/S projection',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-stereo-'));
+  try {
+    const file=path.join(directory,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file]).status,0);
+    const molecule={version:1,title:'Stéréochimie',atoms:[
+      {id:'center',x:0,y:0,el:'C',charge:0},{id:'br',x:0,y:-42,el:'Br',charge:0},
+      {id:'cl',x:38,y:22,el:'Cl',charge:0},{id:'f',x:-38,y:22,el:'F',charge:0},{id:'h',x:0,y:43,el:'H',charge:0},
+      {id:'one',x:125,y:0,el:'C',charge:0},{id:'two',x:167,y:0,el:'C',charge:0},
+      {id:'three',x:100,y:-26,el:'C',charge:0},{id:'four',x:192,y:26,el:'C',charge:0}
+    ],bonds:[
+      ...['br','cl','f','h'].map(id=>({id:'b'+id,a:'center',b:id,order:1,stereo:id==='h'?'down':''})),
+      {id:'ez',a:'one',b:'two',order:2,stereo:''},{id:'l',a:'one',b:'three',order:1,stereo:''},
+      {id:'r',a:'two',b:'four',order:1,stereo:''}
+    ],items:[]};
+    const ui=createHarness(fs.readFileSync(file,'utf8'),molecule);
+    ui.key('v');
+    const a=ui.findAtom('center');
+    ui.pointer('pointerdown',a,200,170);ui.pointer('pointerup',a,200,170);
+    ui.ids.get('stereoReport').click();
+    assert.equal(ui.ids.get('dialog').open,true);
+    const report=ui.ids.get('stereoReportBody');
+    assert.equal(report.children[0].children[0].children.length,1);
+    assert.match(report.children[0].children[0].children[0].textContent,/· R$/);
+    const projection=report.children[1].children[0].children[1];
+    const toggle=projection.children.at(-1).children[0];
+    assert.match(toggle.textContent,/Montrer/);
+    toggle.click();assert.match(toggle.textContent,/Masquer/);
+    assert.ok(projection.querySelectorAll('text').some(item=>item.textContent.includes('sur l’axe')));
+    ui.ids.get('dialog').close();
+    ui.key('Escape');
+    ui.ids.get('stereoReport').click();
+    const menu=report.children[0].children[0];
+    assert.equal(menu.children.length,2);
+    menu.value='1';menu.onchange();
+    assert.match(menu.children[1].textContent,/· E$/);
+    assert.ok(report.querySelectorAll('text').some(item=>item.textContent.includes('côtés opposés')));
+    assert.equal(ui.save().atoms.length,molecule.atoms.length);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

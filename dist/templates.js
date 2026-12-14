@@ -65,6 +65,21 @@ function benzene() {
   d.bonds.forEach((b,index)=>{b.order=index%2===0?2:1;});
   return d;
 }
+function butanol(clockwise) {
+  const d=blank(`(${clockwise?'R':'S'})-butan-2-ol`),side=clockwise?1:-1;
+  const c=atom(0,0),o=atom(0,-42,'O'),h=atom(0,42,'H');
+  const short=atom(-side*36,21),long=atom(side*36,21),end=atom(side*72,0);
+  d.atoms.push(c,o,h,short,long,end);
+  d.bonds.push(bond(c,o),bond(c,h,1,'down'),bond(c,short),bond(c,long),bond(long,end));
+  return d;
+}
+function butene(sameSide) {
+  const d=blank(`(${sameSide?'Z':'E'})-but-2-ène`);
+  const l=atom(-21,0),r=atom(21,0),a=atom(-42,-36),b=atom(42,sameSide?-36:36);
+  d.atoms.push(l,r,a,b);
+  d.bonds.push(bond(l,r,2),bond(l,a),bond(r,b));
+  return d;
+}
 export const templates=[
   ['Benzène','Cycle aromatique',benzene],
   ['Cyclohexane','Cycle saturé',()=>cycleTemplate(6)],
@@ -94,6 +109,10 @@ export const templates=[
   ['Alanine','Acide aminé, stéréochimie non spécifiée',()=>fromSmiles('CC(N)C(=O)O')],
   ['Cyclopentadiène','Diène conjugué',()=>fromSmiles('C1C=CC=C1')],
   ['Anhydride maléique','Anhydride cyclique',()=>fromSmiles('O=C1OC(=O)C=C1')],
+  ['(R)-butan-2-ol','Carbone tétraédrique · rotation horaire',()=>butanol(true)],
+  ['(S)-butan-2-ol','Carbone tétraédrique · rotation antihoraire',()=>butanol(false)],
+  ['(E)-but-2-ène','Double liaison · groupes prioritaires opposés',()=>butene(false)],
+  ['(Z)-but-2-ène','Double liaison · groupes prioritaires du même côté',()=>butene(true)],
   ['Plaque de CCM','Schéma de chromatographie',tlcPlate],
   ['Montage à reflux','Verrerie et circulation de l’eau',reflux],
   ['Réaction','Schéma avec flèche',reaction],

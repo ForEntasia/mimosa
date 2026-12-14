@@ -59,7 +59,7 @@ export function validateDoc(input) {
     const key=JSON.stringify([b.a,b.b].sort());
     assert(graphIds.has(b.a) && graphIds.has(b.b) && b.a!==b.b && !pairs.has(key) && orders.includes(b.order) && wedges.includes(b.stereo??''));
     pairs.add(key);
-    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...colorOf(b.color)});
+    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&b.ezUnspecified===true?{ezUnspecified:true}:{}),...colorOf(b.color)});
   }
   const edgeIds=new Set(doc.bonds.map(b=>b.id));
   for(const i of input.items) {

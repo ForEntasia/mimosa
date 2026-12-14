@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v5</title>
+<title>mimosa v6</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v5</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v6</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -45,6 +45,11 @@
       <button type="button" data-bond-order="2" data-icon="double" title="Liaison double (2)">Double</button>
       <button type="button" data-bond-order="3" data-icon="triple" title="Liaison triple (3)">Triple</button>
       <button type="button" data-bond-order="1.5" data-icon="aromatic" title="Liaison aromatique">Aromatique</button>
+    </div>
+    <span class="divider"></span>
+    <div class="stereo-toolbar" role="group" aria-label="Stéréodescripteurs">
+      <button id="stereoOverlay" type="button" aria-pressed="false" title="Afficher automatiquement les descripteurs sur le dessin">R/S · E/Z</button>
+      <button id="stereoReport" type="button" title="Générer la justification de la molécule sélectionnée">Stéréodescripteurs justifiés</button>
     </div>
   </div>
 </header>

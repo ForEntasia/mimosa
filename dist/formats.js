@@ -56,6 +56,7 @@ export function fromSmiles(text) {
 }
 
 function layout(doc) {
+  for(const b of doc.bonds) if(b.order===2) b.ezUnspecified=true;
   let offset=0;
   for(const part of components(doc)) {
     const {atoms,adj}=graph(part);
@@ -171,7 +172,7 @@ export function toMol(doc) {
     if(coords.some(x=>x.length>10)) error('Coordonnées hors plage V2000.');
     lines.push(coords.map(x=>field(x,10)).join('')+' '+a.el.padEnd(3)+' 0  0  0'+field(a.h==null?0:a.h+1,3)+'  0  0  0  0  0'+field(a.map??0,3)+'  0  0');
   }
-  for(const b of doc.bonds) lines.push(field(pos.get(b.a),3)+field(pos.get(b.b),3)+field(b.order===1.5?4:b.order,3)+field(stereoCodes[b.stereo||''],3)+'  0  0  0');
+  for(const b of doc.bonds) lines.push(field(pos.get(b.a),3)+field(pos.get(b.b),3)+field(b.order===1.5?4:b.order,3)+field(b.order===2&&(b.ezUnspecified||b.stereo==='either')?3:stereoCodes[b.stereo||''],3)+'  0  0  0');
   for(const [key,code] of [['charge','CHG'],['isotope','ISO'],['radical','RAD']]) {
     const records=doc.atoms.filter(a=>a[key]);
     for(let i=0;i<records.length;i+=8) {
@@ -204,10 +205,11 @@ export function fromMol(text) {
   for(let j=0;j<m;j++) {
     const row=lines[4+n+j],a=doc.atoms[Number(row.slice(0,3))-1],b=doc.atoms[Number(row.slice(3,6))-1];
     const raw=Number(row.slice(6,9)),code=Number(row.slice(9,12));
-    const stereo=Object.keys(stereoCodes).find(k=>stereoCodes[k]===code);
+    const ezUnspecified=raw===2&&code===3;
+    const stereo=ezUnspecified?'':Object.keys(stereoCodes).find(k=>stereoCodes[k]===code);
     if(!a||!b||![1,2,3,4].includes(raw)||stereo===undefined) error('Type de liaison MOL non pris en charge.');
     if(raw===4) { a.aromatic=true; b.aromatic=true; }
-    doc.bonds.push(bond(a,b,raw===4?1.5:raw,stereo));
+    doc.bonds.push({...bond(a,b,raw===4?1.5:raw,stereo),...(ezUnspecified?{ezUnspecified:true}:{})});
   }
   let ended=false;
   for(const row of lines.slice(4+n+m)) {
@@ -248,7 +250,7 @@ export function toV3000(doc) {
   lines.push('M  V30 END ATOM','M  V30 BEGIN BOND');
   const stereo={up:1,either:2,down:3};
   doc.bonds.forEach((b,i)=>{
-    const cfg=b.stereo?' CFG='+stereo[b.stereo]:'';
+    const cfg=b.order===2&&b.ezUnspecified?' CFG=2':b.stereo?' CFG='+stereo[b.stereo]:'';
     lines.push(`M  V30 ${i+1} ${b.order===1.5?4:b.order} ${ids.get(b.a)} ${ids.get(b.b)}${cfg}`);
   });
   lines.push('M  V30 END BOND','M  V30 END CTAB','M  END','');
@@ -306,10 +308,11 @@ function fromV3000(lines) {
   if(!ended||ctab||block||buffer||!counts||counts[0]!==doc.atoms.length||counts[1]!==edges.length) error('Document V3000 incomplet.');
   for(const [id,type,from,to,...extra] of edges) {
     const a=atomIds.get(from),b=atomIds.get(to),raw=Number(type);
-    const {CFG=0}=props(extra,['CFG']),stereo={0:'',1:'up',2:'either',3:'down'}[CFG];
+    const {CFG=0}=props(extra,['CFG']),ezUnspecified=raw===2&&CFG===2;
+    const stereo=ezUnspecified?'':{0:'',1:'up',2:'either',3:'down'}[CFG];
     if(!/^\d+$/.test(id)||!a||!b||![1,2,3,4].includes(raw)||stereo===undefined) error('Liaison V3000 non prise en charge.');
     if(raw===4) { a.aromatic=true;b.aromatic=true; }
-    doc.bonds.push(bond(a,b,raw===4?1.5:raw,stereo));
+    doc.bonds.push({...bond(a,b,raw===4?1.5:raw,stereo),...(ezUnspecified?{ezUnspecified:true}:{})});
   }
   validateDoc(doc);
   if(doc.atoms.length>1&&doc.atoms.every(a=>a.x===doc.atoms[0].x&&a.y===doc.atoms[0].y)) layout(doc);

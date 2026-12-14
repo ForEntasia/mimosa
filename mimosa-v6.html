@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v5</title>
+<title>mimosa v6</title>
 <style>
 :root {
   color-scheme: dark;
@@ -311,13 +311,37 @@ body[data-compact="true"] .tool { height:31px }
 .object-colors .swatch { width:20px; border-color:#17221a35 }
 .object-colors button:hover { border-color:var(--accent); outline:1px solid var(--accent) }
 
+.stereo-toolbar { display:flex; gap:4px; flex:none }
+.stereo-toolbar button { border-color:var(--edge); background:var(--raised) }
+.stereo-toolbar button[aria-pressed=true], #stereoReport:hover { border-color:var(--accent); background:var(--active); color:var(--accent) }
+.stereo-dialog { width:min(1040px,calc(100% - 24px)); max-height:94dvh }
+.stereo-report-head { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px }
+.stereo-report-head select { width:auto; min-width:min(100%,230px) }
+.stereo-visuals { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:8px; margin-bottom:8px }
+.stereo-card { border:1px solid var(--edge); background:var(--bg); border-radius:8px; padding:10px }
+.stereo-card h3,.stereo-card h4 { margin:0 0 7px }
+.stereo-card h4 { margin-top:10px; color:var(--accent) }
+.stereo-card svg { max-width:100%; height:auto; display:block; margin-inline:auto }
+.stereo-card .stereo-overview { width:100%; max-height:240px; aspect-ratio:5/3; background:#fff; border-radius:8px }
+.stereo-card p { margin:6px 0 }
+.stereo-unresolved { color:var(--muted) }
+.cip-order { font-weight:650; color:var(--accent) }
+.cip-comparisons { padding-left:20px; margin:4px 0 10px; font-size:.8rem }
+.cip-trees { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:6px }
+.cip-tree { background:var(--panel); border:1px solid var(--edge); border-radius:6px; padding:6px 8px; overflow:auto }
+.cip-tree h5 { margin:0 0 4px; font-size:.78rem }
+.cip-tree ul { margin:0; padding-left:12px; list-style:none; border-left:1px solid var(--edge) }
+.cip-tree .cip-root { padding-left:0; border-left:0 }
+.cip-node { white-space:nowrap; font-size:.75rem; color:var(--muted) }
+.cip-node summary { cursor:pointer; color:var(--text); padding-block:2px }
+
 </style>
 
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v5</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v6</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -352,6 +376,11 @@ body[data-compact="true"] .tool { height:31px }
       <button type="button" data-bond-order="2" data-icon="double" title="Liaison double (2)">Double</button>
       <button type="button" data-bond-order="3" data-icon="triple" title="Liaison triple (3)">Triple</button>
       <button type="button" data-bond-order="1.5" data-icon="aromatic" title="Liaison aromatique">Aromatique</button>
+    </div>
+    <span class="divider"></span>
+    <div class="stereo-toolbar" role="group" aria-label="Stéréodescripteurs">
+      <button id="stereoOverlay" type="button" aria-pressed="false" title="Afficher automatiquement les descripteurs sur le dessin">R/S · E/Z</button>
+      <button id="stereoReport" type="button" title="Générer la justification de la molécule sélectionnée">Stéréodescripteurs justifiés</button>
     </div>
   </div>
 </header>
@@ -696,7 +725,7 @@ function validateDoc(input) {
     const key=JSON.stringify([b.a,b.b].sort());
     assert(graphIds.has(b.a) && graphIds.has(b.b) && b.a!==b.b && !pairs.has(key) && orders.includes(b.order) && wedges.includes(b.stereo??''));
     pairs.add(key);
-    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...colorOf(b.color)});
+    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&b.ezUnspecified===true?{ezUnspecified:true}:{}),...colorOf(b.color)});
   }
   const edgeIds=new Set(doc.bonds.map(b=>b.id));
   for(const i of input.items) {
@@ -1416,97 +1445,201 @@ function electronProduct(doc,ids) {
 return {electronProduct};
 })();
 modules.stereo = (() => {
-const {atomicNumbers,graph,valence} = modules.model;
+const {atomicNumbers,elements,graph,valence} = modules.model;
 
-const defaultIsotope={H:1,Li:7,Be:9,B:11,C:12,N:14,O:16,F:19,Ne:20,Na:23,Mg:24,Al:27,Si:28,P:31,S:32,
-  Cl:35,Ar:40,K:39,Ca:40,Ti:48,V:51,Cr:52,Mn:55,Fe:56,Co:59,Ni:58,Cu:63,Zn:64,As:75,Se:80,Br:79,
-  Kr:84,Sr:88,Mo:98,Pd:106,Ag:107,Cd:114,Sn:120,I:127,Xe:132,Ba:138,W:184,Pt:195,Au:197,Hg:202,Pb:208,Bi:209};
-const priorityOf=a=>[atomicNumbers[a.el],a.isotope??defaultIsotope[a.el]];
-const ligand=(atom,root,g)=>{
-  if(!atom) return {head:[1,1],shell:[]};
-  const adj=g.adj.get(atom.id),shell=[];
-  for(const {other,b} of adj) {
-    if(b.order===1.5) return null;
-    const a=g.atoms.get(other);
-    const copies=b.order-(other===root.id?1:0);
-    for(let i=0;i<copies;i++) shell.push(priorityOf(a));
+// IUPAC Blue Book P-92. This engine uses constitutional and isotopic
+// comparisons. Auxiliary stereodescriptors and delocalized duplicate nodes
+// require further sequence rules and are reported as unresolved.
+const hydrogen={el:'H',isotope:null};
+const node=(atom,extra={})=>({...extra,atom,z:atomicNumbers[atom.el],mass:atom.isotope??Math.round(elements[atom.el][0]),children:[]});
+const compareNumber=(a,b)=>a-b;
+const rules=[
+  {id:'1a',label:'Numéro atomique Z',value:n=>n?.z??0},
+  {id:'1b',label:'Distance de l’original à la racine',value:n=>n?.duplicateDepth==null?0:100-n.duplicateDepth},
+  {id:'2',label:'Nombre de masse isotopique',value:n=>n?.duplicateDepth!=null?0:n?.mass??0}
+];
+
+function compareSpheres(left,right,rule) {
+  let front=[[left,right]],sphere=1;
+  while(front.length) {
+    const next=[];
+    for(const [a,b] of front) {
+      const bothDuplicates=a?.duplicateDepth!=null&&b?.duplicateDepth!=null;
+      const first=rule.id==='1b'&&!bothDuplicates?0:rule.value(a);
+      const second=rule.id==='1b'&&!bothDuplicates?0:rule.value(b);
+      if(first!==second) return {sign:Math.sign(compareNumber(first,second)),sphere,rule:rule.id,first,second,left:a,right:b};
+      if(a?.blocked||b?.blocked) return {sign:0,blocked:true};
+      const l=a?.children??[],r=b?.children??[];
+      for(let i=0;i<Math.max(l.length,r.length);i++) next.push([l[i],r[i]]);
+    }
+    front=next;sphere++;
   }
-  for(let i=0;i<valence(atom,adj).h;i++) shell.push([1,1]);
-  shell.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
-  return {head:priorityOf(atom),shell};
+  return {sign:0};
+}
+function compareBranches(a,b,max=rules.length) {
+  for(const rule of rules.slice(0,max)) {
+    const result=compareSpheres(a,b,rule);
+    if(result.sign||result.blocked) return result;
+  }
+  return {sign:0};
+}
+function ligandTree(atom,root,g,budget) {
+  if(!atom) return rules.map(()=>node(hydrogen,{implicit:true}));
+  let remaining=2400;
+  const path=new Map([[root.id,0]]);
+  function unfold(center,parent,depth) {
+    const branch=node(center);
+    const links=g.adj.get(center.id),state=valence(center,links);
+    if(--remaining<0||--budget.left<0||depth>48||links.some(({b})=>b.order===1.5)||state.over) {
+      branch.blocked=true;
+      return branch;
+    }
+    path.set(center.id,depth);
+    for(const {b,other} of links) {
+      const atom=g.atoms.get(other),previous=path.get(other);
+      if(other!==parent) {
+        branch.children.push(previous===undefined?unfold(atom,center.id,depth+1):
+          node(atom,{duplicateDepth:previous,duplicate:'cycle'}));
+      }
+      for(let i=1;i<b.order;i++) branch.children.push(node(atom,{duplicateDepth:previous??depth+1,duplicate:'multiple'}));
+    }
+    path.delete(center.id);
+    for(let i=0;i<state.h;i++) branch.children.push(node(hydrogen,{implicit:true}));
+    return branch;
+  }
+  const tree=unfold(atom,root.id,1);
+  // Each rule sees branches sorted only by that rule and the rules above it.
+  function sorted(tree,count) {
+    const children=tree.children.map(child=>sorted(child,count));
+    children.sort((a,b)=>compareBranches(b,a,count).sign);
+    return {...tree,children};
+  }
+  return rules.map((_,i)=>sorted(tree,i+1));
+}
+
+function rankLigands(entries,root,g,budget) {
+  const values=entries.map(entry=>({...entry,trees:ligandTree(entry.atom,root,g,budget)}));
+  const compare=(a,b)=>{
+    for(let i=0;i<rules.length;i++) {
+      const result=compareSpheres(a.trees[i],b.trees[i],rules[i]);
+      if(result.sign||result.blocked) return result;
+    }
+    return {sign:0};
+  };
+  values.sort((a,b)=>compare(b,a).sign);
+  const comparisons=values.slice(0,-1).map((value,index)=>compare(value,values[index+1]));
+  const otherPairs=values.flatMap((left,i)=>values.slice(i+2).map(right=>compare(left,right)));
+  const checks=[...comparisons,...otherPairs];
+  const blocked=checks.some(c=>c.blocked);
+  return {ligands:values.map((entry,i)=>({...entry,rank:i+1})),comparisons,
+    reason:blocked?'branches':checks.some(c=>c.sign<=0)?'equivalent':null};
+}
+
+const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const minus=(a,b)=>a.map((v,i)=>v-b[i]);
+const unit=v=>{
+  const length=Math.hypot(...v);
+  return length>1e-8?v.map(x=>x/length):null;
 };
-function rank(left,right) {
-  const compared=left.head[0]-right.head[0]||left.head[1]-right.head[1];
-  if(compared) return compared;
-  const length=Math.max(left.shell.length,right.shell.length);
-  for(let i=0;i<length;i++) {
-    const a=left.shell[i]??[0,0],b=right.shell[i]??[0,0];
-    const result=a[0]-b[0]||a[1]-b[1];
-    if(result) return result;
-  }
-  return 0;
+
+function tetraProjection(a,order) {
+  const vectors=order.map(({atom,bond})=>{
+    if(!atom) return null;
+    const dx=atom.x-a.x,dy=a.y-atom.y,len=Math.hypot(dx,dy);
+    if(len<.01) return null;
+    const z=bond.a===a.id?({up:1,down:-1}[bond.stereo]??0):0;
+    return unit([dx/len,dy/len,z]);
+  });
+  if(order.some((x,i)=>x.atom&&!vectors[i])) return null;
+  const generated=unit(vectors.reduce((v,p)=>p?minus(v,p):v,[0,0,0]));
+  const [a1,a2,a3,a4]=vectors.map(v=>v??generated);
+  if(!a4||!a1||!a2||!a3) return null;
+  const towardsViewer=a4.map(v=>-v);
+  const up=unit(a1.map((v,i)=>v-dot(a1,towardsViewer)*towardsViewer[i]));
+  if(!up) return null;
+  const right=cross(up,towardsViewer);
+  const points=[a1,a2,a3].map(p=>unit([dot(p,right),-dot(p,up)]));
+  if(points.some(p=>!p)) return null;
+  // SVG coordinates have y increasing downward. Positive area is clockwise.
+  const [p,q,r]=points;
+  const area=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  if(Math.abs(area)<.025) return null;
+  return {descriptor:area>0?'R':'S',clockwise:area>0,points};
 }
-function ranked(ligands,root,g) {
-  const ranked=ligands.map(entry=>({...entry,priority:ligand(entry.atom,root,g)}));
-  if(ranked.some(x=>x.priority==null)) return null;
-  ranked.sort((a,b)=>rank(b.priority,a.priority));
-  return ranked.some((x,i)=>i>0&&rank(ranked[i-1].priority,x.priority)===0)?null:ranked;
+function endsOfAlkene(b,g) {
+  const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
+  if(a.el!=='C'||z.el!=='C'||a.radical||z.radical||a.charge||z.charge) return null;
+  return [a,z].map((center,index)=>{
+    const edges=g.adj.get(center.id),other=index===0?z:a;
+    if(valence(center,edges).over) return null;
+    const connected=edges.filter(edge=>edge.other!==other.id);
+    if(connected.some(({b})=>b.order!==1)) return null;
+    const ligands=connected.map(({other,b})=>({atom:g.atoms.get(other),bond:b}));
+    for(let i=0;i<valence(center,edges).h;i++) ligands.push({atom:null});
+    return ligands.length===2?{center,ligands}:null;
+  });
 }
-const cross=(x1,y1,x2,y2)=>x1*y2-y1*x2;
-function stereoDescriptors(doc,g=graph(doc)) {
-  const atoms=new Map(),bonds=new Map();
-  for(const b of doc.bonds) {
-    if(b.order!==2||b.stereo) continue;
-    const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
-    if(a.el!=='C'||z.el!=='C') continue;
-    const dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy);
-    if(len<.01) continue;
-    const side=(node,other)=>{
-      const adj=g.adj.get(node.id);
-      if(valence(node,adj).over) return 0;
-      const connected=adj.filter(({other:id})=>id!==other.id);
-      if(connected.some(({b})=>b.order!==1||b.stereo)) return 0;
-      const entries=connected.map(({other})=>({atom:g.atoms.get(other)}));
-      const implicit=valence(node,adj).h;
-      for(let i=0;i<implicit;i++) entries.push({atom:null});
-      if(entries.length!==2) return 0;
-      const order=ranked(entries,node,g);
-      if(!order) return 0;
-      const signs=order.map(({atom})=>atom?cross(dx,dy,atom.x-node.x,atom.y-node.y)/len:null);
-      if(signs.some(s=>s!==null&&Math.abs(s)<.1)||signs[0]*signs[1]>0) return 0;
-      return Math.sign(signs[0]??-signs[1]);
-    };
-    const left=side(a,z),right=side(z,a);
-    if(left&&right) bonds.set(b.id,left===right?'Z':'E');
-  }
+function alkeneProjection(left,right) {
+  const dx=right.center.x-left.center.x,dy=right.center.y-left.center.y,len=Math.hypot(dx,dy);
+  if(len<.01) return null;
+  const side=({center,ranked})=>{
+    const signs=ranked.ligands.map(({atom})=>atom?(dx*(atom.y-center.y)-dy*(atom.x-center.x))/len:null);
+    if(signs.some(s=>s!==null&&Math.abs(s)<.1)||signs[0]*signs[1]>0) return 0;
+    return Math.sign(signs[0]??-signs[1]);
+  };
+  const signs=[side(left),side(right)];
+  if(signs.includes(0)) return null;
+  return {descriptor:signs[0]===signs[1]?'Z':'E',signs};
+}
+
+const stereoReasons={
+  equivalent:'Le classement reste à égalité avec les règles constitutionnelles et isotopiques. Les ligands peuvent être équivalents ou nécessiter des règles CIP complémentaires.',
+  branches:'La comparaison atteint une branche aromatique délocalisée, une valence incohérente ou la limite de calcul.',
+  wedge:'La configuration spatiale est absente ou indéterminée. Ajoute un coin plein ou hachuré dont l’extrémité étroite est sur ce carbone.',
+  unspecified:'La géométrie E/Z est indéterminée. Les coordonnées générées depuis un SMILES sans stéréochimie ne codent aucune configuration.',
+  geometry:'La géométrie du dessin ne permet pas de lire la configuration. Vérifie l’orientation des liaisons et les chevauchements.'
+};
+
+function analyzeStereo(doc,g=graph(doc),explain=true) {
+  const atoms=new Map(),bonds=new Map(),reports=[],budget={left:explain?150000:50000};
   for(const a of doc.atoms) {
-    if(a.el!=='C'||a.radical||a.charge) continue;
     const adj=g.adj.get(a.id);
-    const h=valence(a,adj).h;
-    if(adj.length+h!==4||h>1||adj.some(({b})=>b.order!==1)) continue;
-    const wedges=adj.filter(({b})=>b.stereo);
-    if(wedges.length!==1||wedges[0].b.a!==a.id||!['up','down'].includes(wedges[0].b.stereo)) continue;
-    const entries=adj.map(({other,b})=>({atom:g.atoms.get(other),depth:{up:1,down:-1}[b.stereo]??0}));
-    if(h) entries.push({atom:null,depth:0});
-    const order=ranked(entries,a,g);
-    if(!order) continue;
-    const vectors=order.map(({atom,depth})=>{
-      if(!atom) return null;
-      const dx=atom.x-a.x,dy=a.y-atom.y,len=Math.hypot(dx,dy);
-      return len>0?[dx/len,dy/len,depth]:null;
-    });
-    if(order.some((x,i)=>x.atom&&!vectors[i])) continue;
-    const generated=vectors.reduce((v,p)=>p?v.map((x,k)=>x-p[k]):v,[0,0,0]);
-    const [u,v,w,t]=vectors.map(p=>p??generated);
-    const diff=p=>p.map((x,i)=>x-t[i]);
-    const A=diff(u),B=diff(v),C=diff(w);
-    const determinant=A[0]*(B[1]*C[2]-B[2]*C[1])+A[1]*(B[2]*C[0]-B[0]*C[2])+A[2]*(B[0]*C[1]-B[1]*C[0]);
-    if(Math.abs(determinant)>.01) atoms.set(a.id,determinant<0?'R':'S');
+    if(a.el!=='C'||a.radical||a.charge||a.aromatic||adj.length<3||adj.length>4||adj.some(({b})=>b.order!==1)) continue;
+    const state=valence(a,adj);
+    if(state.over||adj.length+state.h!==4||state.h>1) continue;
+    const outgoing=adj.filter(({b})=>b.a===a.id&&b.stereo);
+    const hasDepth=outgoing.some(({b})=>['up','down'].includes(b.stereo))&&!outgoing.some(({b})=>b.stereo==='either');
+    if(!hasDepth&&!explain) continue;
+    const entries=adj.map(({other,b})=>({atom:g.atoms.get(other),bond:b}));
+    if(state.h) entries.push({atom:null});
+    if(entries.filter(e=>!e.atom||e.atom.el==='H'&&(e.atom.isotope??1)===1).length>1) continue;
+    const ranked=rankLigands(entries,a,g,budget);
+    const projection=!ranked.reason&&hasDepth?tetraProjection(a,ranked.ligands):null;
+    const reason=ranked.reason??(!hasDepth?'wedge':projection?null:'geometry');
+    if(projection) atoms.set(a.id,projection.descriptor);
+    if(explain) reports.push({kind:'tetra',id:a.id,center:a,ranked,projection,reason});
   }
+  for(const b of doc.bonds) {
+    if(b.order!==2||!explain&&(b.stereo||b.ezUnspecified)) continue;
+    const ends=endsOfAlkene(b,g);
+    if(!ends||ends.some(end=>!end)) continue;
+    if(ends.some(({ligands})=>ligands.every(e=>!e.atom||e.atom.el==='H'&&(e.atom.isotope??1)===1))) continue;
+    const sides=ends.map(({center,ligands})=>({center,ranked:rankLigands(ligands,center,g,budget)}));
+    const problem=sides.find(({ranked})=>ranked.reason)?.ranked.reason;
+    const projection=!problem&&!b.ezUnspecified&&!b.stereo?alkeneProjection(...sides):null;
+    const reason=problem??(b.ezUnspecified||b.stereo?'unspecified':projection?null:'geometry');
+    if(projection) bonds.set(b.id,projection.descriptor);
+    if(explain) reports.push({kind:'alkene',id:b.id,bond:b,sides,projection,reason});
+  }
+  return {atoms,bonds,reports};
+}
+function stereoDescriptors(doc,g=graph(doc)) {
+  const {atoms,bonds}=analyzeStereo(doc,g,false);
   return {atoms,bonds};
 }
 
-return {stereoDescriptors};
+return {stereoReasons, analyzeStereo, stereoDescriptors};
 })();
 modules.anchors = (() => {
 const {graph} = modules.model;
@@ -1606,6 +1739,7 @@ function fromSmiles(text) {
 }
 
 function layout(doc) {
+  for(const b of doc.bonds) if(b.order===2) b.ezUnspecified=true;
   let offset=0;
   for(const part of components(doc)) {
     const {atoms,adj}=graph(part);
@@ -1721,7 +1855,7 @@ function toMol(doc) {
     if(coords.some(x=>x.length>10)) error('Coordonnées hors plage V2000.');
     lines.push(coords.map(x=>field(x,10)).join('')+' '+a.el.padEnd(3)+' 0  0  0'+field(a.h==null?0:a.h+1,3)+'  0  0  0  0  0'+field(a.map??0,3)+'  0  0');
   }
-  for(const b of doc.bonds) lines.push(field(pos.get(b.a),3)+field(pos.get(b.b),3)+field(b.order===1.5?4:b.order,3)+field(stereoCodes[b.stereo||''],3)+'  0  0  0');
+  for(const b of doc.bonds) lines.push(field(pos.get(b.a),3)+field(pos.get(b.b),3)+field(b.order===1.5?4:b.order,3)+field(b.order===2&&(b.ezUnspecified||b.stereo==='either')?3:stereoCodes[b.stereo||''],3)+'  0  0  0');
   for(const [key,code] of [['charge','CHG'],['isotope','ISO'],['radical','RAD']]) {
     const records=doc.atoms.filter(a=>a[key]);
     for(let i=0;i<records.length;i+=8) {
@@ -1754,10 +1888,11 @@ function fromMol(text) {
   for(let j=0;j<m;j++) {
     const row=lines[4+n+j],a=doc.atoms[Number(row.slice(0,3))-1],b=doc.atoms[Number(row.slice(3,6))-1];
     const raw=Number(row.slice(6,9)),code=Number(row.slice(9,12));
-    const stereo=Object.keys(stereoCodes).find(k=>stereoCodes[k]===code);
+    const ezUnspecified=raw===2&&code===3;
+    const stereo=ezUnspecified?'':Object.keys(stereoCodes).find(k=>stereoCodes[k]===code);
     if(!a||!b||![1,2,3,4].includes(raw)||stereo===undefined) error('Type de liaison MOL non pris en charge.');
     if(raw===4) { a.aromatic=true; b.aromatic=true; }
-    doc.bonds.push(bond(a,b,raw===4?1.5:raw,stereo));
+    doc.bonds.push({...bond(a,b,raw===4?1.5:raw,stereo),...(ezUnspecified?{ezUnspecified:true}:{})});
   }
   let ended=false;
   for(const row of lines.slice(4+n+m)) {
@@ -1798,7 +1933,7 @@ function toV3000(doc) {
   lines.push('M  V30 END ATOM','M  V30 BEGIN BOND');
   const stereo={up:1,either:2,down:3};
   doc.bonds.forEach((b,i)=>{
-    const cfg=b.stereo?' CFG='+stereo[b.stereo]:'';
+    const cfg=b.order===2&&b.ezUnspecified?' CFG=2':b.stereo?' CFG='+stereo[b.stereo]:'';
     lines.push(`M  V30 ${i+1} ${b.order===1.5?4:b.order} ${ids.get(b.a)} ${ids.get(b.b)}${cfg}`);
   });
   lines.push('M  V30 END BOND','M  V30 END CTAB','M  END','');
@@ -1856,10 +1991,11 @@ function fromV3000(lines) {
   if(!ended||ctab||block||buffer||!counts||counts[0]!==doc.atoms.length||counts[1]!==edges.length) error('Document V3000 incomplet.');
   for(const [id,type,from,to,...extra] of edges) {
     const a=atomIds.get(from),b=atomIds.get(to),raw=Number(type);
-    const {CFG=0}=props(extra,['CFG']),stereo={0:'',1:'up',2:'either',3:'down'}[CFG];
+    const {CFG=0}=props(extra,['CFG']),ezUnspecified=raw===2&&CFG===2;
+    const stereo=ezUnspecified?'':{0:'',1:'up',2:'either',3:'down'}[CFG];
     if(!/^\d+$/.test(id)||!a||!b||![1,2,3,4].includes(raw)||stereo===undefined) error('Liaison V3000 non prise en charge.');
     if(raw===4) { a.aromatic=true;b.aromatic=true; }
-    doc.bonds.push(bond(a,b,raw===4?1.5:raw,stereo));
+    doc.bonds.push({...bond(a,b,raw===4?1.5:raw,stereo),...(ezUnspecified?{ezUnspecified:true}:{})});
   }
   validateDoc(doc);
   if(doc.atoms.length>1&&doc.atoms.every(a=>a.x===doc.atoms[0].x&&a.y===doc.atoms[0].y)) layout(doc);
@@ -2571,6 +2707,21 @@ function benzene() {
   d.bonds.forEach((b,index)=>{b.order=index%2===0?2:1;});
   return d;
 }
+function butanol(clockwise) {
+  const d=blank(`(${clockwise?'R':'S'})-butan-2-ol`),side=clockwise?1:-1;
+  const c=atom(0,0),o=atom(0,-42,'O'),h=atom(0,42,'H');
+  const short=atom(-side*36,21),long=atom(side*36,21),end=atom(side*72,0);
+  d.atoms.push(c,o,h,short,long,end);
+  d.bonds.push(bond(c,o),bond(c,h,1,'down'),bond(c,short),bond(c,long),bond(long,end));
+  return d;
+}
+function butene(sameSide) {
+  const d=blank(`(${sameSide?'Z':'E'})-but-2-ène`);
+  const l=atom(-21,0),r=atom(21,0),a=atom(-42,-36),b=atom(42,sameSide?-36:36);
+  d.atoms.push(l,r,a,b);
+  d.bonds.push(bond(l,r,2),bond(l,a),bond(r,b));
+  return d;
+}
 const templates=[
   ['Benzène','Cycle aromatique',benzene],
   ['Cyclohexane','Cycle saturé',()=>cycleTemplate(6)],
@@ -2600,6 +2751,10 @@ const templates=[
   ['Alanine','Acide aminé, stéréochimie non spécifiée',()=>fromSmiles('CC(N)C(=O)O')],
   ['Cyclopentadiène','Diène conjugué',()=>fromSmiles('C1C=CC=C1')],
   ['Anhydride maléique','Anhydride cyclique',()=>fromSmiles('O=C1OC(=O)C=C1')],
+  ['(R)-butan-2-ol','Carbone tétraédrique · rotation horaire',()=>butanol(true)],
+  ['(S)-butan-2-ol','Carbone tétraédrique · rotation antihoraire',()=>butanol(false)],
+  ['(E)-but-2-ène','Double liaison · groupes prioritaires opposés',()=>butene(false)],
+  ['(Z)-but-2-ène','Double liaison · groupes prioritaires du même côté',()=>butene(true)],
   ['Plaque de CCM','Schéma de chromatographie',tlcPlate],
   ['Montage à reflux','Verrerie et circulation de l’eau',reflux],
   ['Réaction','Schéma avec flèche',reaction],
@@ -2655,6 +2810,215 @@ const icon=name=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${path
 
 return {icon};
 })();
+modules.stereoview = (() => {
+const {getBounds} = modules.model;
+const {stereoReasons} = modules.stereo;
+const {paint,svg} = modules.render;
+
+const palette=['#035dcb','#9a3829','#087656','#6a577f'];
+const ink='#1c2938',muted='#45566a',edge='#c9d6e2';
+const tau=2*Math.PI;
+function html(tag,text,className) {
+  const node=document.createElement(tag);
+  if(text!=null) node.textContent=text;
+  if(className) node.className=className;
+  return node;
+}
+function line(p,q,style={}) {
+  return svg('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:ink,'stroke-width':2,'stroke-linecap':'round',...style});
+}
+function label(p,text,style={}) {
+  return svg('text',{x:p[0],y:p[1],fill:ink,'text-anchor':'middle','dominant-baseline':'central',
+    'font-family':'system-ui, sans-serif','font-size':14,...style},text);
+}
+function paper(title) {
+  const board=svg('svg',{viewBox:'0 0 400 240',width:400,height:240,role:'img','aria-label':title});
+  board.append(svg('title',{},title),svg('rect',{width:400,height:240,rx:10,fill:'#fff'}));
+  return board;
+}
+function chip(board,position,rank,atom) {
+  const color=palette[rank-1], [x,y]=position;
+  board.append(svg('circle',{cx:x,cy:y,r:12,fill:color}),label(position,String(rank),{fill:'#fff','font-weight':700,'font-size':12}),
+    label([x,y-20],atom,{fill:color,'font-size':13,'font-weight':650}));
+}
+function arrowHead(board,p,angle) {
+  const u=[Math.cos(angle),Math.sin(angle)];
+  const ends=[-1,1].map(s=>[p[0]-u[0]*9-s*u[1]*4,p[1]-u[1]*9+s*u[0]*4]);
+  for(const end of ends) board.append(line(end,p,{stroke:'#246a58','stroke-width':2.6}));
+}
+function tetraDiagram(report,name,showFourth) {
+  const {clockwise,points,descriptor}=report.projection;
+  const board=paper(`Projection du centre ${name(report.center)} · ${descriptor}`);
+  const center=[200,116],at=(angle,d)=>[center[0]+Math.cos(angle)*d,center[1]+Math.sin(angle)*d];
+  const angles=points.map(([x,y])=>Math.atan2(y,x)),sign=clockwise?1:-1;
+  for(let i=0;i<angles.length;i++) {
+    const start=angles[i]+sign*.14;
+    const distance=(sign*(angles[(i+1)%3]-angles[i])+tau)%tau;
+    if(distance<.32) continue;
+    const end=angles[i]+sign*(distance-.14),p=at(start,91),q=at(end,91);
+    board.append(svg('path',{d:`M ${p.join(' ')} A 91 91 0 ${distance-.28>Math.PI?1:0} ${clockwise?1:0} ${q.join(' ')}`,
+      fill:'none',stroke:'#246a58','stroke-width':2.1}));
+    arrowHead(board,q,end+sign*Math.PI/2);
+  }
+  angles.forEach((angle,i)=>{
+    const tip=at(angle,57),color=palette[i];
+    board.append(line(center,tip,{stroke:color,'stroke-width':2.4}));
+    chip(board,tip,i+1,name(report.ranked.ligands[i].atom));
+  });
+  board.append(svg('circle',{cx:center[0],cy:center[1],r:12,fill:'#fff',stroke:edge}),
+    label(center,report.center.el,{'font-weight':700}));
+  if(showFourth) {
+    board.append(svg('circle',{cx:center[0],cy:center[1],r:18,fill:'none',stroke:palette[3],'stroke-dasharray':'3 2'}));
+    board.append(label([320,115],`4 · ${name(report.ranked.ligands[3].atom)}`,{fill:palette[3],'font-weight':650}),
+      label([320,132],'sur l’axe, à l’arrière',{fill:muted,'font-size':11}));
+  }
+  board.append(label([200,224],`1 → 2 → 3 · ${clockwise?'horaire':'antihoraire'} · ${descriptor}`,
+    {'font-size':13,'font-weight':700}));
+  return board;
+}
+function alkeneDiagram(report,name) {
+  const {descriptor,signs}=report.projection,board=paper(`Double liaison · ${descriptor}`);
+  const center=[[151,115],[249,115]];
+  const end=[[72,115],[328,115]];
+  board.append(line([165,111],[235,111]),line([165,119],[235,119]),
+    line([35,115],[365,115],{stroke:'#8c9aaa','stroke-width':1,'stroke-dasharray':'4 5'}));
+  for(let i=0;i<2;i++) {
+    const {ranked}=report.sides[i];
+    for(let j=0;j<2;j++) {
+      const side=signs[i]*(j===0?1:-1);
+      const pos=[end[i][0],115+side*54];
+      board.append(line(center[i],pos,{stroke:palette[j]}));
+      chip(board,pos,j+1,name(ranked.ligands[j].atom));
+    }
+    board.append(svg('circle',{cx:center[i][0],cy:115,r:13,fill:'#fff',stroke:edge}),label(center[i],'C',{'font-weight':650}));
+  }
+  board.append(label([200,222],`Groupes prioritaires ${descriptor==='Z'?'du même côté':'de côtés opposés'} · ${descriptor}`,
+    {'font-size':13,'font-weight':700}));
+  return board;
+}
+function stereoProjection(report,name,showFourth=false) {
+  return report.kind==='tetra'?tetraDiagram(report,name,showFourth):alkeneDiagram(report,name);
+}
+function treeLabel(node,name) {
+  const tag=node.implicit?'H implicite':name(node.atom);
+  return `${tag} · Z = ${node.z}${node.atom.isotope!=null?` · A = ${node.atom.isotope}`:''}${node.duplicate?` · duplicata (${node.duplicate==='cycle'?'cycle':'liaison multiple'})`:''}${node.blocked?' · exploration interrompue':''}`;
+}
+function branchTree(branch,name,depth=1,autoDepth=3) {
+  const row=html('li',null,'cip-node');
+  const title=`Sphère ${depth} · ${treeLabel(branch,name)}`;
+  if(!branch.children.length) {row.append(html('span',title));return row;}
+  const disclosure=html('details'),summary=html('summary',title);
+  disclosure.append(summary);row.append(disclosure);
+  const expand=()=>{
+    if(!disclosure.open||disclosure.children.length>1) return;
+    const descendants=html('ul');
+    for(const child of branch.children) descendants.append(branchTree(child,name,depth+1,autoDepth));
+    disclosure.append(descendants);
+  };
+  if(depth<autoDepth) {disclosure.open=true;expand();}
+  disclosure.addEventListener('toggle',expand);
+  return row;
+}
+function decisionText(decision,name) {
+  if(decision.blocked||!decision.sign) return 'Les règles prises en charge ne départagent pas ces branches.';
+  const value=(entry,n)=>decision.rule==='1b'?(entry?.duplicateDepth??'—'):String(n);
+  const criterion=decision.rule==='1a'?'Z':decision.rule==='2'?'A':'sphère de l’atome original';
+  const display=entry=>entry?entry.implicit?'H implicite':name(entry.atom)+(entry.duplicate?' (duplicata)':''):'case vide';
+  const symbol=decision.rule==='1b'?' < ':' > ';
+  return `Sphère ${decision.sphere} · règle ${decision.rule} · ${criterion} : ${display(decision.left)} (${value(decision.left,decision.first)})${symbol}${display(decision.right)} (${value(decision.right,decision.second)})`;
+}
+function showRanks(section,ranked,title,name) {
+  section.append(html('h4',title));
+  const order=html('p',ranked.reason?'Ordre complet indéterminé':ranked.ligands.map(o=>`${o.rank} · ${name(o.atom)}`).join('  >  '),'cip-order');
+  section.append(order);
+  const comparisons=html('ol',null,'cip-comparisons');
+  for(const [index,d] of ranked.comparisons.entries()) {
+    const left=ranked.ligands[index],right=ranked.ligands[index+1];
+    comparisons.append(html('li',`${name(left.atom)} / ${name(right.atom)}. ${decisionText(d,name)}`));
+  }
+  section.append(comparisons);
+  const trees=html('div',null,'cip-trees');
+  for(const ligand of ranked.ligands) {
+    const card=html('section',null,'cip-tree');
+    card.append(html('h5',`${ranked.reason?'Branche':ligand.rank} · ${name(ligand.atom)}`));
+    const list=html('ul',null,'cip-root');
+    // Keep the hierarchy for the last rule actually needed by these comparisons.
+    const treeIndex=ranked.comparisons.some(c=>c.rule==='2')?2:ranked.comparisons.some(c=>c.rule==='1b')?1:0;
+    list.append(branchTree(ligand.trees[treeIndex],name));card.append(list);trees.append(card);
+  }
+  section.append(trees);
+}
+function overview(doc,report,options,name) {
+  const box=getBounds(doc,20);
+  const board=svg('svg',{viewBox:`${box.x} ${box.y} ${box.w} ${box.h}`,class:'stereo-overview',role:'img','aria-label':'Repères de la molécule'});
+  const g=svg('g');board.append(g);
+  paint(g,doc,{...options,interactive:false,stereoLabels:false,autoPairs:false});
+  const focus=report.kind==='tetra'?[report.center]:report.sides.map(side=>side.center);
+  const rankSize=Math.max(9,Math.min(16,box.w/29));
+  for(const a of focus) {
+    board.append(svg('circle',{cx:a.x,cy:a.y,r:rankSize,stroke:'#09785e','stroke-width':1.5,fill:'none','stroke-dasharray':'3 2'}),
+      label([a.x,a.y+rankSize+8],name(a),{fill:ink,stroke:'#fff','stroke-width':2.4,'paint-order':'stroke',
+        'font-size':rankSize,'font-weight':750}));
+  }
+  return board;
+}
+function populateStereoReport(container,doc,reports,options,saveProjection) {
+  const atomIds=new Map(doc.atoms.map((a,i)=>[a.id,i+1]));
+  const name=a=>a?`${a.isotope??''}${a.el}${atomIds.has(a.id)?'·'+atomIds.get(a.id):''}`:'H implicite';
+  const ordered=[...reports].sort((a,b)=>Number(!!b.projection)-Number(!!a.projection));
+  if(!ordered.length) {
+    container.replaceChildren(html('p','Aucun carbone tétraédrique candidat ni aucune double liaison C=C à deux substituants distincts de chaque côté.'));
+    return;
+  }
+  const header=html('div',null,'stereo-report-head');
+  const menu=html('select');
+  menu.setAttribute('aria-label','Centre ou liaison à justifier');
+  for(const [index,r] of ordered.entries()) {
+    const ref=r.kind==='tetra'?name(r.center):r.sides.map(s=>name(s.center)).join(' = ');
+    const entry=html('option',`${ref} · ${r.projection?.descriptor??(r.kind==='tetra'?'R/S indéterminé':'E/Z indéterminé')}`);
+    entry.value=String(index);menu.append(entry);
+  }
+  menu.value='0';
+  const badge=html('span',`${ordered.filter(r=>r.projection).length} attribué(s) · ${ordered.length} examiné(s)`,'muted');
+  header.append(menu,badge);
+  const body=html('div');
+  container.replaceChildren(header,body);
+  function show() {
+    const r=ordered[Number(menu.value)];
+    const visuals=html('div',null,'stereo-visuals'),rep=html('section',null,'stereo-card');
+    rep.append(html('h3','Molécule analysée'),overview(doc,r,options,name),html('p','Les indices après le symbole sont les repères de la fiche.','muted'));
+    visuals.append(rep);
+    const projection=html('section',null,'stereo-card');
+    projection.append(html('h3',r.kind==='tetra'?'Projection dans l’axe du groupe 4':'Orientation autour de C=C'));
+    if(r.projection) {
+      const p=r.projection, preview=html('div'),actions=html('div',null,'small-actions');
+      let shown=false,figure;
+      const figureUpdate=()=>{figure=stereoProjection(r,name,shown);preview.replaceChildren(figure);};
+      figureUpdate();projection.append(preview);
+      if(r.kind==='tetra') {
+        projection.append(html('p',`Le groupe 4 (${name(r.ranked.ligands[3].atom)}) est à l’arrière. La rotation ${p.clockwise?'horaire':'antihoraire'} donne ${p.descriptor}.`));
+        const toggle=html('button','Montrer le groupe 4');
+        toggle.type='button';toggle.onclick=()=>{shown=!shown;toggle.textContent=shown?'Masquer le groupe 4':'Montrer le groupe 4';figureUpdate();};
+        actions.append(toggle);
+      } else {
+        projection.append(html('p',`Les deux groupes de rang 1 sont ${p.descriptor==='Z'?'du même côté (zusammen)':'de côtés opposés (entgegen)'} de la liaison. La configuration est ${p.descriptor}.`));
+      }
+      const exportButton=html('button','Télécharger le schéma (SVG)');
+      exportButton.type='button';exportButton.onclick=()=>saveProjection(figure,r.projection.descriptor);
+      actions.append(exportButton);projection.append(actions);
+    } else projection.append(html('p',stereoReasons[r.reason],'stereo-unresolved'));
+    visuals.append(projection);
+    const ranks=html('section',null,'stereo-card');
+    ranks.append(html('h3','Priorités et arbres CIP'));
+    if(r.kind==='tetra') showRanks(ranks,r.ranked,`Centre ${name(r.center)}`,name);
+    else for(const {center,ranked} of r.sides) showRanks(ranks,ranked,`Extrémité ${name(center)}`,name);
+    body.replaceChildren(visuals,ranks);
+  }
+  menu.onchange=show;show();
+}
+
+return {stereoProjection, populateStereoReport};
+})();
 modules.app = (() => {
 const {blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,automaticLonePairs,displayedLonePairs,arrowGeometry,valence} = modules.model;
 const {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} = modules.formats;
@@ -2671,6 +3035,8 @@ const {catalogEntry,validateCatalog,matchGraph} = modules.catalog;
 const {vseprModels,vseprModel} = modules.spatial;
 const {labTools,labResult} = modules.lab;
 const {icon} = modules.icons;
+const {analyzeStereo} = modules.stereo;
+const {populateStereoReport} = modules.stereoview;
 const {periodicElements,periodicBySymbol} = modules.periodic;
 const {isotopeReference} = modules.isotopes;
 
@@ -2755,6 +3121,7 @@ function applyPreferences() {
   $('panel').setAttribute('aria-pressed',String(preferences.panel));
   $('workspace').classList.toggle('expanded',!preferences.panel);
   $('pairs').setAttribute('aria-pressed',String(preferences.autoPairs));
+  $('stereoOverlay').setAttribute('aria-pressed',String(preferences.stereoLabels));
   $('grid').setAttribute('aria-pressed',String(preferences.grid));
   $('paperGrid').style.display=preferences.grid?'':'none';
   try { localStorage.setItem(preferencesKey,JSON.stringify(preferences)); } catch {}
@@ -3167,7 +3534,7 @@ function renderCards() {
 $('templateSearch').addEventListener('input',renderCards);
 function modal(title,body,action,confirm='Valider') {
   const dialog=$('dialog');
-  dialog.classList.remove('periodic-dialog');
+  dialog.classList.remove('periodic-dialog','stereo-dialog');
   $('dialogTitle').textContent=title; $('dialogBody').innerHTML=body;
   $('confirm').textContent=confirm; $('confirm').hidden=!action;
   $('dialogForm').onsubmit=e=>{
@@ -3229,6 +3596,10 @@ function renderSelection() {
     if(b) {
       add('Retourner la liaison',()=>commit(()=>{[b.a,b.b]=[b.b,b.a];}));
       add('Ordre suivant',()=>cycleBond(b));
+      if(b.order===2) {
+        if(b.ezUnspecified) add('Lire E/Z d’après le dessin',()=>commit(()=>{delete b.ezUnspecified;}));
+        else add('Marquer E/Z indéterminé',()=>commit(()=>{b.ezUnspecified=true;}));
+      }
     }
     if(i?.type==='node'||i?.type==='text') add('Modifier le texte',()=>editLabels(i,i.type));
     if(i?.type==='arrow') {
@@ -3482,14 +3853,14 @@ function drawingAtom(point,symbol=element) {
 function cycleBond(link) {
   commit(()=>{
     link.order=link.order===1?2:link.order===2?3:1;
-    link.stereo='';
+    link.stereo='';delete link.ezUnspecified;
   });
 }
 function placementBond(d,e) {
   const ending=mouseHit(e),start=d.startAtom;
   if(!d.moved&&d.hit?.kind==='bond') {
     const link=itemByHit(d.hit);
-    if(d.mode==='stereo') commit(()=>{link.stereo=stereo;link.order=1;});
+    if(d.mode==='stereo') commit(()=>{link.stereo=stereo;link.order=1;delete link.ezUnspecified;});
     else cycleBond(link);
     return;
   }
@@ -3511,7 +3882,7 @@ function placementBond(d,e) {
       if(z!==b) doc.atoms.push(z);
       const existing=doc.bonds.find(v=>(v.a===a.id&&v.b===z.id)||(v.a===z.id&&v.b===a.id));
       const o=['atom','bond'].includes(d.mode)?order:1;
-      if(existing) { existing.a=a.id;existing.b=z.id;existing.order=o;existing.stereo=d.mode==='stereo'?stereo:''; }
+      if(existing) { existing.a=a.id;existing.b=z.id;existing.order=o;existing.stereo=d.mode==='stereo'?stereo:'';delete existing.ezUnspecified; }
       else doc.bonds.push(bond(a,z,o,d.mode==='stereo'?stereo:''));
       a=z;
     }
@@ -4341,6 +4712,7 @@ function commandPalette() {
     ['Formes mésomères','Structure',()=>resonanceDialog()],
     ['Tautomères carbonyle et énol','Structure',()=>resonanceDialog(true)],
     ['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
+    ['Stéréodescripteurs justifiés','Structure',stereoReportDialog],
     ['Afficher les descripteurs R/S et E/Z','Structure',()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();}],
     ['Mode Lewis','Affichage',()=>representation('lewis')],['Mode topologique','Affichage',()=>representation('topological')],
     ['Mode semi-développé','Affichage',()=>representation('semi')],
@@ -4487,6 +4859,22 @@ async function pasteFromMenu() {
     if(!pasteDrawing(text)) setStatus('Utilise Ctrl+V pour coller depuis le presse-papiers du système.');
   } catch(error) { showError(error); }
 }
+function stereoReportDialog() {
+  const source=activeMolecule();
+  const hasMolecularSelection=source!==doc||selection.size===0;
+  if(!hasMolecularSelection||!source.atoms.length) {
+    setStatus('Sélectionne un atome ou une liaison de la molécule à analyser.');
+    return;
+  }
+  const {reports}=analyzeStereo(source);
+  modal('Stéréodescripteurs justifiés',
+    '<div id="stereoReportBody"></div><p class="muted">Classement d’après les règles CIP 1a, 1b et 2. La projection est reconstruite à partir du schéma 2D et des liaisons stéréochimiques.</p>',null);
+  $('dialog').classList.add('stereo-dialog');
+  populateStereoReport($('stereoReportBody'),source,reports,{...paintOpts(),ink:'#1c2938',paper:'#fff',dark:false},(figure,descriptor)=>{
+    const str=new XMLSerializer().serializeToString(figure);
+    download(str,descriptor+'.svg','image/svg+xml;charset=utf-8');
+  });
+}
 function studioMenuGroups() {
   const open=id=>()=>$(id).click();
   const use=id=>()=>setTool(id);
@@ -4537,7 +4925,7 @@ function studioMenuGroups() {
       ]],
       ['Générer',[
         ['Notation SMILES…',()=>copyAsDialog('smi')],['Structure depuis un SMILES…',openDialog],
-        ['Descripteurs R/S et E/Z',pref('stereoLabels')]
+        ['Descripteurs R/S et E/Z',pref('stereoLabels')],['Stéréodescripteurs justifiés…',stereoReportDialog]
       ]]
     ]],
     ...(workMode==='draw'?[['Objets',[
@@ -4548,6 +4936,7 @@ function studioMenuGroups() {
       ['Bibliothèque de modèles',showTemplates],['Rechercher / gérer…',catalogDialog],['Enregistrer la sélection…',saveCatalogDialog],
       ['Cycles',templates.slice(0,4).map(([name])=>[name,()=>insertNamedTemplate(name)])],
       ['Groupements',Object.entries(fragmentNames).map(([key,name])=>[name,()=>pickFragment(key)])],
+      ['Stéréochimie',templates.filter(([name])=>/^\([RSEZ]\)/.test(name)).map(([name])=>[name,()=>insertNamedTemplate(name)])],
       ['Montages et schémas',templates.slice(-4).map(([name])=>[name,()=>insertNamedTemplate(name)])]
     ]],
     ['Options',[
@@ -4658,6 +5047,8 @@ $('addPage').onclick=()=>appendPage();
 $('pageSettings').onclick=pageDialog;
 $('palette').onclick=commandPalette;
 $('reaction').onclick=reactionDialog;
+$('stereoReport').onclick=stereoReportDialog;
+$('stereoOverlay').onclick=()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();};
 $('spatial').onclick=spatialDialog;
 $('calculators').onclick=labDialog;
 $('catalogSave').onclick=saveCatalogDialog;

@@ -2,6 +2,51 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v6
+
+Ancienne version **Orbital Studio 6**. Évolution depuis **mimosa v5**.
+
+Justification interactive des descripteurs R/S et E/Z.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+| Stéréochimie | Dessiner les coins avec `W`. Le bouton **R/S · E/Z** affiche les descripteurs déductibles et les recalcule après une modification. **Stéréodescripteurs justifiés** ouvre la fiche interactive. |
+1. Sélectionne un atome ou une liaison de la molécule puis clique sur **Stéréodescripteurs justifiés**, ou utilise **Outils → Générer**. Sans sélection, la commande examine la page.
+2. Choisis un centre ou une liaison dans la fiche. Chaque comparaison indique la règle utilisée et la première sphère qui départage les deux branches. Les arbres se déplient par atome et signalent les duplicatas de liaisons multiples et de fermetures de cycles.
+3. Pour **R/S**, la fiche tourne la projection schématique dans l’axe du groupe 4 et trace le parcours 1 → 2 → 3. Le groupe 4, masqué au départ, peut être montré sur l’axe derrière le centre. Un sens horaire donne R et un sens antihoraire donne S.
+4. Pour **E/Z**, la fiche classe séparément les deux substituants de chaque carbone de la double liaison. Les deux groupes de rang 1 du même côté donnent Z. De côtés opposés, ils donnent E.
+5. Le schéma de projection est téléchargeable en SVG. **Modèles → Stéréochimie** propose les deux énantiomères du butan-2-ol et les deux configurations du but-2-ène pour essayer les quatre cas.
+Le moteur examine les carbones tétraédriques et les doubles liaisons C=C. Il compare les numéros atomiques, les duplicatas et les isotopes selon les règles constitutionnelles 1a, 1b et 2 de CIP. Il laisse les cas indéterminés lorsque le dessin manque d’information stéréochimique, que le classement réclame des règles auxiliaires, ou qu’une branche aromatique délocalisée bloque la comparaison. Les angles du schéma R/S proviennent d’une projection reconstruite à partir du dessin, avec des profondeurs déduites des coins.
+Un SMILES importé sans stéréochimie produit une géométrie 2D illustrative. Sélectionne une double liaison dans l’inspecteur et utilise **Lire E/Z d’après le dessin** si tu veux employer son orientation comme information stéréochimique. Le statut indéterminé est conservé dans les documents natifs et les échanges MOL pris en charge.
+[Règles CIP et configurations, IUPAC Blue Book P-92 et P-93](https://iupac.qmul.ac.uk/BlueBook/P9.html)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/stereoview.js`
+- `test/stereo.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/formats.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/stereo.js`
+- `dist/style.css`
+- `dist/templates.js`
+- `package.json`
+- `scripts/offline.py`
+- `test/offline.test.js`
+
+[Comparer les sources v5 et v6](https://github.com/ForEntasia/mimosa/compare/v5...v6)
+
+</details>
+
 ## mimosa v5
 
 Ancienne version **Orbital Studio 5**. Évolution depuis **mimosa v4**.
