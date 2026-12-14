@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {fromSmiles} from '../dist/formats.js';
 import {bondAppearance,item,validateDoc} from '../dist/model.js';
 import {parseLanePlate} from '../dist/chromatography.js';
-import {instantiateMount,mountTemplates} from '../dist/mounts.js';
+import {chemistryTemplates,instantiateMount,mountTemplates} from '../dist/mounts.js';
 import {mountSvgExport} from '../dist/mountview.js';
 import {exportOpenDocument,importOpenDocument} from '../dist/opendocument.js';
 
@@ -43,6 +43,9 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
     let count=0;
     const mount=instantiateMount(mountTemplates[1],()=>`mount${++count}`);
     doc.items.push(item('shape',10,190,{x2:350,y2:480,style:'physics',mount}));
+    const reflux=instantiateMount(chemistryTemplates.find(t=>t.name==='Chauffage à reflux'),()=>'chem'+(++count),'chemistry');
+    doc.items.push(item('shape',370,190,{x2:690,y2:550,style:'physics',mount:reflux}));
+    writeFileSync(join(directory,'reflux.svg'),new XMLSerializer().serializeToString(mountSvgExport(reflux)));
     const exportSvg=new XMLSerializer().serializeToString(mountSvgExport(mount));
     const svgPath=join(directory,'montage.svg');
     writeFileSync(svgPath,exportSvg);
@@ -77,6 +80,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert '<draw:path' in drawing and ' C ' in drawing and '<draw:text-box>' in drawing
     assert 'draw:opacity="80%"' in drawing and 'Référence' in drawing
     assert 'u(t)' in drawing and '<draw:polyline' in drawing
+    assert 'Réfrigérant' in drawing and 'Sortie eau' in drawing
     assert 'Mécanisme &amp; schéma' in drawing and 'Réactif → produit' in drawing
     if embedded:
         assert '<draw:object xlink:href="./Object 1"' in z.read('content.xml').decode()

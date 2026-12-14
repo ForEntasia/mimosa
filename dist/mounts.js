@@ -13,9 +13,9 @@ const axialBody=(glyph,kind)=>[...lead,...glyph];
 const ringMeter=label=>axialBody([ellipse(0,0,18),text(0,0,label,15)]);
 const force=(x,y)=>[line(-28,0,x,y),line(x-9,y-5,x,y,x-9,y+5)];
 
-export const mountFamilies=['Électricité','Électronique','Mécanique','Optique','Fluides','Thermique et laboratoire','Annotations'];
+export const mountFamilies=['Électricité','Électronique','Mécanique','Optique','Fluides','Thermique et laboratoire','Annotations','Ondes et acoustique','Électromagnétisme','Capteurs et mesures'];
 export const mountSymbols=new Map();
-function add(key,family,name,ports,glyph,label='') {mountSymbols.set(key,{family,name,ports,glyph,label});}
+function add(key,family,name,ports,glyph,label='',domain='physics') {mountSymbols.set(key,{domain,family,name,ports,glyph,label});}
 const e=(key,name,glyph,label='')=>add(key,0,name,axial(),axialBody(glyph),label);
 e('resistor','Résistance',[box(-18,-7,36,14)],'R');
 e('variable','Résistance variable',[box(-18,-7,36,14),line(-11,13,11,-13,4,-12),line(11,-13,11,-6)],'R');
@@ -133,19 +133,28 @@ add('condenser',5,'Réfrigérant',[...vertical('tube'),[36,-12,'tube'],[36,12,'t
 add('retort',5,'Ballon à distiller',[[0,-36,'tube'],[36,-12,'tube']],[ellipse(0,5,21),line(-6,-15,-6,-30,6,-30,6,-15),line(0,-36,0,-30),line(6,-12,36,-12)]);
 add('probe',6,'Point de mesure',[],[ellipse(0,0,7),line(-11,0,11,0),line(0,-11,0,11)],'A');
 
-export const mountKinds={electric:'Électrique',tube:'Fluide',optical:'Optique',support:'Mécanique',thermal:'Thermique',signal:'Signal'};
-export const blankMount=()=>({nodes:[],links:[]});
+export const mountKinds={electric:'Électrique',tube:'Fluide',optical:'Optique',support:'Support',thermal:'Thermique',signal:'Signal',
+  liquid:'Liquide',vapor:'Vapeur',coolant:'Eau de refroidissement',gas:'Gaz',vacuum:'Vide',joint:'Raccord de verrerie',probe:'Sonde',sample:'Échantillon',sound:'Onde acoustique',field:'Champ / induction'};
+export const chemistryFamilies=['Verrerie et contenants','Séparation et synthèse','Préparation et chauffage','Mesure et électrochimie','Analyse instrumentale','Équipement et sécurité','Annotations'];
+export function mountProfile(domain) {
+  return domain==='chemistry'?
+    {families:chemistryFamilies,templates:chemistryTemplates,kinds:['liquid','vapor','coolant','gas','vacuum','joint','probe','sample','support','thermal','electric','signal','optical']}:
+    {families:mountFamilies,templates:mountTemplates,kinds:['electric','signal','support','optical','tube','thermal','sound','field']};
+}
+export const blankMount=(domain='physics')=>domain==='chemistry'?{domain,nodes:[],links:[]}:{nodes:[],links:[]};
 const bounded=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<100000;
 const goodId=s=>typeof s==='string'&&/^[\w-]{1,96}$/.test(s);
 export const gridCoordinate=n=>Math.round(n/mountGrid)*mountGrid;
 export function validateMount(data) {
   function assert(test) {if(!test) throw Error('Montage invalide.');}
   assert(Array.isArray(data?.nodes)&&Array.isArray(data?.links)&&data.nodes.length<=400&&data.links.length<=900);
+  const domain=data.domain??'physics';
+  assert(['physics','chemistry'].includes(domain));
   const known=new Map(),edges=new Set();
   const nodes=data.nodes.map(n=>{
-    assert(n&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.has(n.key)&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
+    assert(n&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.get(n.key)?.domain===domain&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
       typeof n.label==='string'&&n.label.length<=100&&
-      (n.portType==null||n.key==='custom'&&Object.hasOwn(mountKinds,n.portType)));
+      (n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
     const copy={id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
   });
@@ -161,7 +170,7 @@ export function validateMount(data) {
     edges.add(key);
     return {id:l.id,a,b};
   });
-  return {nodes,links};
+  return {...blankMount(domain),nodes,links};
 }
 export function quarter(x,y,turn) {
   switch(turn) {case 1:return [-y,x];case 2:return [-x,-y];case 3:return [y,-x];default:return [x,y];}
@@ -171,7 +180,9 @@ export function mountPort(n,index) {
   const [x,y,nominal]=mountSymbols.get(n.key).ports[index];
   const kind=n.portType??nominal;
   const [a,b]=quarter(x,y,n.turn);
-  return {x:n.x+a,y:n.y+b,dx:Math.sign(a),dy:Math.sign(b),kind,id:n.id,port:index};
+  const horizontal=Math.abs(x)>=Math.abs(y);
+  const [dx,dy]=quarter(horizontal?Math.sign(x):0,horizontal?0:Math.sign(y),n.turn);
+  return {x:n.x+a,y:n.y+b,dx,dy,kind,id:n.id,port:index};
 }
 const edgeKey=(a,b)=>[`${a.id}:${a.port}`,`${b.id}:${b.port}`].sort().join('|');
 export function connectMount(data,a,b,id) {
@@ -283,8 +294,8 @@ export function mountLinkPath(link,data,known=new Map(data.nodes.map(n=>[n.id,n]
 export function mountLabelPosition(node) {
   const [w,h]=mountExtent(node);
   const inline=mountSymbols.get(node.key).ports.some(([x,y])=>{const [a,b]=quarter(x,y,node.turn);return Math.abs(a)<9&&b>0;});
-  return inline&&node.key!=='annotation'?{x:node.x+w*.62+10,y:node.y,anchor:'start'}:
-    {x:node.x,y:node.y+(node.key==='annotation'?0:h+15),anchor:'middle'};
+  return inline&&!['annotation','chemNote'].includes(node.key)?{x:node.x+w*.62+10,y:node.y,anchor:'start'}:
+    {x:node.x,y:node.y+(['annotation','chemNote'].includes(node.key)?0:h+15),anchor:'middle'};
 }
 
 export const mountTemplates=[
@@ -311,8 +322,397 @@ export const mountTemplates=[
   {name:'Chaîne thermique',nodes:[['heater',180,204,1,'Source'],['thermalres',312,204,0,'Rth'],['bath',468,204,3,'Bain'],['thermometer',600,204,1,'T']],
     links:[[0,0,1,0],[1,1,2,0],[2,1,3,0]]}
 ];
-export function instantiateMount(template,makeId) {
+export function instantiateMount(template,makeId,domain='physics') {
   const nodes=template.nodes.map(([key,x,y,turn,label])=>({id:makeId(),key,x,y,turn,label}));
   const links=template.links.map(([n,port,m,target])=>({id:makeId(),a:{id:nodes[n].id,port},b:{id:nodes[m].id,port:target}}));
-  return validateMount({nodes,links});
+  return validateMount({...blankMount(domain),nodes,links});
 }
+
+const c=(key,family,name,ports,glyph,label='')=>add(key,family,name,ports,glyph,label,'chemistry');
+const top=kind=>[0,-36,kind],bottom=kind=>[0,36,kind],left=kind=>[-36,0,kind],right=kind=>[36,0,kind];
+const roundFlask=[ellipse(0,7,21),line(-7,-12,-7,-28,7,-28,7,-12)];
+const beakerBody=[line(-24,-21,-21,23,21,23,24,-21),line(-22,6,22,6),line(12,-10,21,-10),line(14,-2,21,-2)];
+const erlenBody=[line(-8,-28,-8,-10,-24,23,24,23,8,-10,8,-28,-8,-28),line(-16,7,16,7)];
+const vial=[box(-11,-17,22,35),box(-12,-22,24,6),line(-9,6,9,6)];
+const flaskNeck=[line(0,-36,0,-28)];
+const flask=[...roundFlask,...flaskNeck];
+const labArrow=(a,b)=>[line(0,a,0,b,-4,b-6),line(0,b,4,b-6)];
+function glass(key,name,glyph,ports=[],label='') {c(key,0,name,ports,glyph,label);}
+glass('chemBeaker','Bécher',beakerBody,[top('liquid')]);
+glass('chemTallBeaker','Bécher haut',[line(-16,-28,-14,26,14,26,16,-28),line(-14,6,14,6),line(7,-8,14,-8)],[top('liquid')]);
+glass('chemErlen','Erlenmeyer',[...erlenBody,...flaskNeck],[top('liquid')]);
+glass('chemRound','Ballon monocol',flask,[top('joint'),bottom('thermal')]);
+glass('chemFlat','Ballon à fond plat',[line(-7,-29,-7,-10,-20,1,-23,14,-17,23,17,23,23,14,20,1,7,-10,7,-29),...flaskNeck],[top('joint'),bottom('thermal')]);
+glass('chemTwoNeck','Ballon bicol',[...flask,line(15,-9,30,-21,36,-21)],[top('joint'),[36,-21,'joint'],bottom('thermal')]);
+glass('chemThreeNeck','Ballon tricol',[...flask,line(15,-9,30,-21,36,-21),line(-15,-9,-30,-21,-36,-21)],
+  [top('joint'),[36,-21,'joint'],[-36,-21,'joint'],bottom('thermal')]);
+glass('chemMeasureFlask','Fiole jaugée',[line(-5,-28,-5,-8,-16,3,-20,17,-12,25,12,25,20,17,16,3,5,-8,5,-28,-5,-28),line(-8,-16,8,-16),...flaskNeck],[top('liquid')],'V');
+glass('chemReagent','Flacon à réactif',vial,[top('liquid')]);
+glass('chemAmber','Flacon ambré',[...vial,line(-9,-7,8,7),line(-10,1,3,13)]);
+glass('chemDropper','Flacon compte-gouttes',[...vial,ellipse(0,-29,5,6),line(0,-23,0,6)]);
+glass('chemWash','Pissette',[...vial,line(0,-22,0,-30,18,-30,28,-19,36,-19)],[[36,-19,'liquid']]);
+glass('chemCylinder','Éprouvette graduée',[line(-9,-29,-9,24,9,24,9,-29),line(-19,25,19,25),...[-20,-12,-4,4,12,20].map(y=>line(1,y,9,y))],[top('liquid')]);
+glass('chemTube','Tube à essai',[line(-7,-26,-7,21,-4,26,4,26,7,21,7,-26),line(-10,-26,10,-26)],[top('liquid')]);
+glass('chemTubeRack','Portoir à tubes',[box(-24,17,48,9),line(-24,-8,24,-8),...[-14,0,14].map(x=>line(x-4,-23,x-4,9,x+4,9,x+4,-23))]);
+glass('chemVial','Pilulier / vial',vial,[top('sample')]);
+glass('chemHeadspace','Vial headspace',[...vial,ellipse(0,-22,6,2),line(0,-36,0,-22)],[top('gas')]);
+glass('chemCuvette','Cuve spectrophotométrique',[box(-8,-24,16,48),line(-7,1,7,1),line(-19,10,19,10)],[left('optical'),right('optical')]);
+glass('chemQuartz','Cuve quartz UV',[box(-9,-24,18,48),line(-7,0,7,0),text(0,12,'UV',8)],[left('optical'),right('optical')]);
+glass('chemMicrotube','Microtube conique',[line(-8,-19,-8,12,0,26,8,12,8,-19),box(-10,-23,20,4)],[top('sample')]);
+glass('chemCentrifugeTube','Tube de centrifugation',[line(-10,-23,-10,13,0,29,10,13,10,-23),box(-12,-28,24,5)],[top('sample')]);
+glass('chemPlate','Microplaque',[box(-24,-16,48,32),...[-13,0,13].flatMap(x=>[-8,4].map(y=>ellipse(x,y,4)))]);
+glass('chemPetri','Boîte de Petri',[ellipse(0,0,23,12),ellipse(0,4,22,11)]);
+glass('chemWatch','Verre de montre',[line(-26,0,-16,8,-6,12,6,12,16,8,26,0)]);
+glass('chemCrucible','Creuset',[line(-18,-11,-13,15,13,15,18,-11),ellipse(0,-11,18,5)],[bottom('thermal')]);
+glass('chemCapsule','Capsule d’évaporation',[line(-24,-7,-16,13,16,13,24,-7,28,-10),line(-25,-8,21,-8)],[bottom('thermal')]);
+glass('chemCrystal','Cristallisoir',[line(-24,-11,-24,17,24,17,24,-11),ellipse(0,-11,24,4),line(-22,5,22,5)]);
+glass('chemDesiccator','Dessiccateur',[line(-29,13,-24,24,24,24,29,13,-29,13),line(-29,12,-20,-9,-6,-17,6,-17,20,-9,29,12),ellipse(0,-21,6,4)]);
+glass('chemSyringe','Seringue',[box(-19,-8,34,16),line(-33,0,-19,0),line(-33,-9,-33,9),line(15,0,36,0)],[right('liquid')]);
+glass('chemPasteur','Pipette Pasteur',[ellipse(0,-22,5,10),line(-3,-14,-3,19,0,34,3,19,3,-14)],[bottom('liquid')]);
+glass('chemVolPipette','Pipette jaugée',[line(0,-31,0,-9),ellipse(0,0,6,9),line(0,9,0,36),line(-5,-16,5,-16)],[bottom('liquid')],'V');
+glass('chemGraduatedPipette','Pipette graduée',[line(-4,-31,-4,25,0,36,4,25,4,-31),...[-23,-14,-5,4,13].map(y=>line(0,y,4,y))],[bottom('liquid')]);
+glass('chemMicropipette','Micropipette',[box(-8,-26,16,32),line(0,-26,0,-32),line(-3,6,0,36,3,6),text(0,-10,'µL',8)],[bottom('sample')]);
+glass('chemBurette','Burette graduée',[box(-6,-28,12,42),line(0,14,0,36),line(-12,19,12,19),...[-19,-12,-5,2].map(y=>line(-6,y,0,y))],[bottom('liquid')]);
+glass('chemGlassRod','Baguette en verre',[line(-22,20,22,-20),line(-20,21,23,-19)]);
+glass('chemWoulff','Flacon de garde',[...erlenBody,line(-16,-4,-27,-4,-27,-18)],[top('vacuum'),[-27,-18,'vacuum']]);
+glass('chemSeptum','Flacon à septum',[...vial,ellipse(0,-21,8,3),line(0,-36,0,-23)],[top('gas')]);
+
+const funnelGlyph=[line(-23,-20,23,-20,5,0,5,25,-5,25,-5,0,-23,-20),line(0,25,0,36)];
+const separatorGlyph=[line(0,-36,0,-27),ellipse(0,-6,15,21),line(0,15,0,36),line(-9,22,9,22)];
+const condenserGlyph=[line(0,-36,0,36),box(-11,-23,22,46),line(11,-12,36,-12),line(11,12,36,12)];
+function prep(key,name,ports,glyph,label='') {c(key,1,name,ports,glyph,label);}
+prep('chemFunnel','Entonnoir',[top('liquid'),bottom('liquid')],funnelGlyph);
+prep('chemPaper','Filtre papier',[],[polygon(-16,-12,16,-12,0,19),line(-8,-6,8,-6)]);
+prep('chemBuchner','Entonnoir de Büchner',[top('liquid'),bottom('joint')],
+  [box(-20,-20,40,17),line(-20,-3,-5,9,-5,24,5,24,5,9,20,-3),line(0,24,0,36),line(-17,-8,17,-8)]);
+prep('chemHirsch','Entonnoir de Hirsch',[top('liquid'),bottom('joint')],
+  [polygon(-18,-16,18,-16,7,5,-7,5),line(0,5,0,36),line(-9,0,9,0)]);
+prep('chemKitasato','Fiole à vide',[top('joint'),right('vacuum')],[...erlenBody,...flaskNeck,line(9,-9,20,0,36,0)]);
+prep('chemSep','Ampoule à décanter',[top('joint'),bottom('liquid')],separatorGlyph);
+prep('chemAddition','Ampoule d’addition',[top('joint'),bottom('joint')],
+  [...separatorGlyph,line(11,-17,21,-17,21,23,0,23)]);
+prep('chemCondenser','Réfrigérant droit (Liebig)',[top('joint'),bottom('joint'),[36,-12,'coolant'],[36,12,'coolant']],condenserGlyph);
+prep('chemReflux','Réfrigérant à boules (Allihn)',[top('joint'),bottom('joint'),[36,-12,'coolant'],[36,12,'coolant']],
+  [...condenserGlyph,ellipse(0,-12,7,5),ellipse(0,0,7,5),ellipse(0,12,7,5)]);
+prep('chemCoil','Réfrigérant à serpentin',[top('joint'),bottom('joint'),[36,-12,'coolant'],[36,12,'coolant']],
+  [...condenserGlyph,line(0,-20,-7,-14,7,-9,-7,-4,7,1,-7,6,7,11,0,20)]);
+prep('chemVigreux','Colonne Vigreux',[top('joint'),bottom('joint')],
+  [box(-8,-25,16,50),line(0,-36,0,-25),line(0,25,0,36),line(-8,-16,2,-12,-8,-8),line(8,-5,-2,-1,8,3),line(-8,7,2,11,-8,15)]);
+prep('chemStillhead','Tête de distillation',[top('probe'),bottom('joint'),right('vapor')],
+  [line(0,-36,0,36),ellipse(0,0,6),line(6,0,36,0)]);
+prep('chemVaporCond','Réfrigérant de distillation',[left('vapor'),right('liquid'),[12,-36,'coolant'],[12,36,'coolant']],
+  [line(-36,0,36,0),box(-23,-12,46,24),line(12,-36,12,-12),line(12,12,12,36)]);
+prep('chemVaporElbow','Allonge à distiller',[left('liquid'),bottom('liquid')],
+  [line(-36,0,-10,0,0,10,0,36),line(-19,-5,-9,-5,5,7,5,23)]);
+prep('chemSoxhlet','Extracteur Soxhlet',[top('joint'),bottom('joint')],
+  [box(-10,-22,20,44),line(0,-36,0,-22),line(0,22,0,36),line(10,-16,21,-16,21,18,0,18),box(-6,-11,12,22)]);
+prep('chemDean','Récepteur Dean–Stark',[top('joint'),bottom('joint')],
+  [line(0,-36,0,-19,-13,-10,-13,22,0,22,0,36),line(-13,-3,16,-3,16,13,0,22),line(-19,15,-8,15)]);
+prep('chemColumn','Colonne de chromatographie',[top('liquid'),bottom('liquid')],
+  [box(-10,-29,20,46),line(0,17,0,36),line(-8,23,8,23),line(-8,-6,8,-6),line(-8,11,8,11)]);
+prep('chemTlcTank','Cuve de développement CCM',[],[box(-21,-21,42,45),box(-24,-25,48,5),box(-8,-14,16,32),line(-20,14,20,14),ellipse(-3,8,2)]);
+prep('chemSchlenk','Tube de Schlenk',[top('joint'),right('gas')],[...vial,line(11,-3,25,0,36,0),line(24,-6,24,6)]);
+prep('chemVacAdapter','Adaptateur à vide',[top('joint'),bottom('joint'),right('vacuum')],
+  [line(0,-36,0,36),line(0,0,36,0),line(22,-6,22,6)]);
+prep('chemDryTube','Tube de garde',[top('gas'),bottom('joint')],[line(0,-36,0,-19),ellipse(0,0,10,19),line(0,19,0,36),...[-10,-4,2,8].map(y=>line(-6,y,6,y))]);
+prep('chemGasWash','Flacon laveur de gaz',[[-18,-36,'gas'],[18,-36,'gas']],
+  [...vial,line(-18,-36,-18,-28,-7,-28,-7,12),line(18,-36,18,-27,7,-27,7,-7)]);
+prep('chemVacuum','Trompe à eau',[left('vacuum'),top('coolant'),bottom('coolant')],
+  [line(0,-36,0,36),line(-36,0,0,0),polygon(-8,-13,8,-13,3,10,-3,10)]);
+prep('chemVent','Soupape / évent',[bottom('gas')],[line(0,36,0,0),ellipse(0,0,8),line(0,-8,0,-22)]);
+prep('chemTap','Robinet de verrerie',[top('liquid'),bottom('liquid')],
+  [line(0,-36,0,36),ellipse(0,0,9),line(-16,0,16,0)]);
+prep('chemElbow','Raccord coudé',[left('joint'),bottom('joint')],[line(-36,0,-12,0,0,12,0,36)]);
+prep('chemJoint','Raccord rodé droit',[top('joint'),bottom('joint')],[line(0,-36,0,36),polygon(-11,-10,11,-10,6,11,-6,11)]);
+prep('chemReducer','Réducteur de rodage',[top('joint'),bottom('joint')],[line(0,-36,0,36),polygon(-15,-16,15,-16,5,14,-5,14)]);
+prep('chemHose','Tuyau souple',[left('liquid'),right('liquid')],[line(-36,0,-24,0,-12,-8,0,0,12,8,24,0,36,0)]);
+prep('chemCoolLoop','Boucle de refroidissement',[left('coolant'),right('coolant')],[line(-36,0,-22,0,-22,13,22,13,22,0,36,0)]);
+prep('chemGasLine','Ligne de gaz',[left('gas'),right('gas')],[line(-36,0,36,0),line(-7,-4,0,0,-7,4)]);
+prep('chemJointTube','Tube de transfert',[left('joint'),right('joint')],[line(-36,0,36,0),line(-17,-5,17,-5)]);
+prep('chemVacLine','Ligne de vide',[left('vacuum'),right('vacuum')],[line(-36,0,36,0),line(-15,-4,15,-4)]);
+prep('chemWaterTap','Arrivée d’eau',[right('coolant')],[line(-20,-9,14,-9,14,0,36,0),line(0,-23,0,-9),line(-10,-23,10,-23)]);
+prep('chemDrain','Évacuation d’eau',[left('coolant')],[line(-36,0,-12,0,0,12,20,12),line(-22,19,23,19)]);
+prep('chemSolventOut','Sortie liquide',[left('liquid')],[line(-36,0,0,0,10,10),line(4,4,10,10,3,10)]);
+prep('chemJointT','Raccord de verrerie en T',[left('joint'),right('joint'),top('joint')],[line(-36,0,36,0),line(0,0,0,-36)]);
+
+function machine(key,family,name,mark,ports=[],detail=[]) {
+  c(key,family,name,ports,[box(-26,-20,52,40),box(-22,-15,43,20),text(-.5,-5,mark,Math.min(11,70/Math.max(1,mark.length))),
+    ellipse(-17,13,2),ellipse(-10,13,2),...detail,
+    ...ports.map(([x,y])=>line(x,y,Math.sign(x)*Math.min(26,Math.abs(x)),Math.sign(y)*Math.min(20,Math.abs(y))))]);
+}
+function bench(key,name,mark,ports=[],detail=[]) {machine(key,2,name,mark,ports,detail);}
+function measure(key,name,mark,ports=[],detail=[]) {machine(key,3,name,mark,ports,detail);}
+function instrument(key,name,mark,ports=[],detail=[]) {machine(key,4,name,mark,ports,detail);}
+function equip(key,name,mark,ports=[],detail=[]) {machine(key,5,name,mark,ports,detail);}
+
+c('chemStand',2,'Support universel',[[24,-24,'support'],[24,0,'support']],
+  [line(-19,-29,-19,25),box(-27,24,49,6),line(-19,-24,24,-24),line(-19,0,24,0)]);
+c('chemClamp',2,'Pince et noix',[left('support'),right('support')],[line(-36,0,-12,0,12,-10,28,-10),line(-12,0,12,10,28,10),ellipse(-8,0,4)]);
+c('chemRing',2,'Anneau de support',[left('support')],[line(-36,0,-16,0),ellipse(4,0,20,7)]);
+c('chemLabJack',2,'Support élévateur',[top('support')],[line(0,-36,0,-20),box(-25,-20,50,5),box(-25,20,50,5),line(-18,-15,18,20),line(18,-15,-18,20)]);
+c('chemTripod',2,'Trépied et grille',[],[line(-26,-18,26,-18),line(-20,-18,-28,25),line(20,-18,28,25),line(0,-18,0,18),line(-23,-14,23,-14)]);
+c('chemSpatula',2,'Spatule de pesée',[],[line(-24,17,17,-15),polygon(14,-15,20,-21,25,-17,19,-12)]);
+c('chemMortar',2,'Mortier et pilon',[],[ellipse(0,0,22,10),line(-22,0,-13,19,13,19,22,0),line(3,3,20,-21),line(7,4,24,-20)]);
+c('chemStirBar',2,'Barreau aimanté',[],[ellipse(0,0,21,5),line(-11,0,11,0)]);
+bench('chemHotplate','Plaque chauffante','CHAUFFE',[top('thermal')]);
+bench('chemStirrer','Agitateur magnétique chauffant','AGITATION',[top('thermal')],[ellipse(12,13,3)]);
+bench('chemMantle','Chauffe-ballon','BALLON',[top('thermal')],[line(-17,14,17,14)]);
+bench('chemWaterbath','Bain-marie thermostaté','BAIN',[top('thermal')],[line(3,12,21,12)]);
+bench('chemIcebath','Bain de glace','GLACE',[top('thermal')],[line(4,11,12,16,19,11)]);
+bench('chemOilbath','Bain d’huile','HUILE',[top('thermal')]);
+bench('chemHeatBlock','Bloc chauffant','BLOC',[top('thermal')],[ellipse(8,13,2),ellipse(15,13,2)]);
+bench('chemReactor','Réacteur avec agitation','RÉACTEUR',[top('joint'),left('gas'),right('liquid'),bottom('thermal')]);
+bench('chemUltrasound','Cuve à ultrasons','US',[top('sample')],[line(4,14,8,10,12,14,16,10,20,14)]);
+bench('chemVortex','Mélangeur vortex','VORTEX',[top('sample')],[ellipse(12,13,6)]);
+bench('chemOrbitalShaker','Agitateur orbital','ORBITAL',[top('sample')]);
+bench('chemOverhead','Agitateur mécanique','MOTEUR',[bottom('support')],[line(15,9,15,17)]);
+bench('chemCentrifuge','Centrifugeuse de paillasse','CENTRI',[top('sample')],[ellipse(14,12,6,3)]);
+bench('chemRapidCentrifuge','Microcentrifugeuse','MICRO-C',[top('sample')]);
+bench('chemUltracentrifuge','Ultracentrifugeuse','ULTRA-C',[top('sample')]);
+bench('chemRotavap','Évaporateur rotatif','ROTAVAP',[left('joint'),right('vacuum'),[12,-36,'coolant'],[12,36,'coolant']]);
+bench('chemLyophilizer','Lyophilisateur','LYOPH.', [left('vacuum'),right('sample')]);
+bench('chemOven','Étuve ventilée','ÉTUVE',[left('sample')],[line(6,10,22,10),line(6,15,22,15)]);
+bench('chemVacOven','Étuve sous vide','ÉTUVE V',[left('sample'),right('vacuum')]);
+bench('chemMuffle','Four à moufle','FOUR',[left('sample')]);
+bench('chemFurnace','Four tubulaire','FOUR T',[left('gas'),right('gas')]);
+bench('chemFreeze','Congélateur','FROID',[left('sample')]);
+bench('chemIncubator','Incubateur','T°C',[left('sample')]);
+bench('chemMicrowave','Réacteur micro-ondes','µ-ONDES',[left('sample')]);
+bench('chemAutoclave','Autoclave','AUTOCL.', [left('sample')]);
+bench('chemPistonPump','Pompe à piston','POMPE',[left('liquid'),right('liquid')]);
+bench('chemPeristaltic','Pompe péristaltique','PÉRIST.', [left('liquid'),right('liquid')],[ellipse(13,13,5)]);
+bench('chemVacPump','Pompe à vide','VIDE',[left('vacuum')]);
+bench('chemCirculator','Cryostat / circulateur','BAIN T',[left('coolant'),right('coolant')]);
+bench('chemWater','Purificateur d’eau','EAU',[left('coolant'),right('liquid')]);
+bench('chemSonicProbe','Sonde à ultrasons','SONDE US',[bottom('probe')]);
+bench('chemMill','Broyeur de laboratoire','BROYEUR',[left('sample')]);
+bench('chemSieve','Tamiseuse','TAMIS',[top('sample')]);
+
+measure('chemBalance','Balance de précision','MASSE',[top('sample')],[line(-16,-25,16,-25)]);
+measure('chemAnalyticBalance','Balance analytique','0,0000 g',[top('sample')],[box(-17,-30,34,10)]);
+measure('chemPhMeter','pH-mètre','pH',[right('probe')]);
+measure('chemCondMeter','Conductimètre','κ',[right('probe')]);
+measure('chemThermMeter','Thermomètre électronique','T',[right('probe')]);
+measure('chemTurbid','Turbidimètre','NTU',[left('sample')]);
+measure('chemRefract','Réfractomètre','n',[left('sample')]);
+measure('chemPolarim','Polarimètre','α',[left('sample')]);
+measure('chemDensity','Densimètre','ρ',[left('sample')]);
+measure('chemViscosity','Viscosimètre','η',[left('sample')]);
+measure('chemOxygen','Oxygénomètre','O₂',[right('probe')]);
+measure('chemPressure','Capteur de pression','p',[left('gas'),right('signal')]);
+measure('chemLogger','Acquisition de données','CAPTEURS',[left('signal'),right('probe')]);
+measure('chemBuretteAuto','Burette automatique','DOSE',[bottom('liquid')]);
+measure('chemTitrator','Titrateur automatique','TITRAGE',[right('probe'),bottom('liquid')]);
+measure('chemKarl','Titreur Karl Fischer','KF',[left('sample')]);
+measure('chemStat','Potentiostat / galvanostat','POTENTIO.',[right('electric'),[36,12,'electric'],[36,-12,'electric']]);
+measure('chemPower','Alimentation continue','U / I',[right('electric'),[36,12,'electric']]);
+measure('chemElectropheresis','Alimentation d’électrophorèse','GEL',[right('electric'),[36,12,'electric']]);
+c('chemElectroCell',3,'Cellule électrochimique',[[-36,-12,'electric'],[-36,0,'electric'],[-36,12,'electric'],top('sample')],
+  [...beakerBody,line(-36,-12,-12,-12,-12,13),line(-36,0,0,0,0,13),line(-36,12,12,12,12,-10)]);
+c('chemProbePH',3,'Électrode combinée de pH',[top('probe')],[line(0,-36,0,-25),box(-4,-25,8,43),ellipse(0,20,5,4)],'pH');
+c('chemProbeCond',3,'Cellule conductimétrique',[top('probe')],[line(0,-36,0,-24),line(-7,-23,-7,14),line(7,-23,7,14),line(-7,-23,7,-23),line(-4,7,4,7)],'κ');
+c('chemProbeTemp',3,'Sonde de température',[top('probe')],[line(0,-36,0,-21),box(-3,-21,6,42),ellipse(0,22,4)]);
+c('chemWorkElectrode',3,'Électrode de travail',[top('electric')],[line(0,-36,0,-25),box(-4,-25,8,42),ellipse(0,18,4)],'WE');
+c('chemRefElectrode',3,'Électrode de référence',[top('electric')],[line(0,-36,0,-22),box(-5,-22,10,38),line(0,16,0,21)],'RE');
+c('chemCounterElectrode',3,'Contre-électrode',[top('electric')],[line(0,-36,0,-15,-4,-10,5,-4,-4,3,5,9,-4,15)],'CE');
+c('chemSaltBridge',3,'Pont salin',[[-24,29,'liquid'],[24,29,'liquid']],[line(-24,29,-24,-14,24,-14,24,29),line(-18,24,-18,-8,18,-8,18,24)]);
+c('chemGelTank',3,'Cuve d’électrophorèse',[left('electric'),right('electric'),top('sample')],
+  [box(-25,-14,50,28),line(-36,0,-25,0),line(25,0,36,0),box(-15,-8,30,16),line(-9,-7,-9,7),line(0,-7,0,7),line(9,-7,9,7)]);
+measure('chemMp','Banc de point de fusion','Tf',[left('sample')]);
+measure('chemFlame','Photomètre de flamme','FLAMME',[left('sample'),right('gas')]);
+
+instrument('chemUvVis','Spectrophotomètre UV-visible','UV–VIS',[left('sample')],[line(5,14,9,11,14,13,21,9)]);
+instrument('chemUvDiode','UV-visible à barrette de diodes','UV–DAD',[left('sample')]);
+instrument('chemFTIR','Spectromètre infrarouge FTIR','FTIR',[left('sample')],[line(5,10,9,14,14,10,17,15,21,11)]);
+instrument('chemATR','Module ATR','ATR',[left('sample'),right('optical')]);
+instrument('chemRaman','Spectromètre Raman','RAMAN',[left('sample'),right('optical')]);
+instrument('chemFluorescence','Spectrofluorimètre','FLUO',[left('sample')]);
+instrument('chemNmr','Spectromètre RMN','RMN',[top('sample')],[ellipse(15,12,5,3)]);
+instrument('chemBenchtopNmr','RMN de paillasse','RMN BAS',[left('sample')]);
+instrument('chemMs','Spectromètre de masse','MS',[left('sample'),right('vacuum')]);
+instrument('chemESI','Source ESI','ESI',[left('liquid'),right('sample'),top('gas')]);
+instrument('chemTof','Analyseur TOF','TOF',[left('sample'),right('vacuum')]);
+instrument('chemQq','Triple quadripôle','QQQ',[left('sample'),right('vacuum')]);
+instrument('chemHplc','Système HPLC','HPLC',[left('liquid'),right('sample'),top('sample')]);
+instrument('chemUhplc','Système UHPLC','UHPLC',[left('liquid'),right('sample'),top('sample')]);
+instrument('chemAutoSampler','Passeur d’échantillons','AUTO',[right('sample')],[ellipse(4,13,2),ellipse(10,13,2),ellipse(16,13,2)]);
+instrument('chemDAD','Détecteur HPLC UV-DAD','DAD',[left('sample'),right('signal')]);
+instrument('chemRID','Détecteur réfractométrique','RID',[left('sample'),right('signal')]);
+instrument('chemGC','Chromatographe en phase gazeuse','GC',[left('gas'),right('sample'),top('sample')]);
+instrument('chemFID','Détecteur FID','FID',[left('sample'),top('gas'),right('signal')]);
+instrument('chemTCD','Détecteur TCD','TCD',[left('sample'),right('signal')]);
+instrument('chemIC','Chromatographe ionique','IC',[left('liquid'),right('sample')]);
+instrument('chemSEC','Chromatographie d’exclusion (SEC)','SEC',[left('liquid'),right('sample')]);
+instrument('chemTlcScanner','Densitomètre CCM','CCM',[left('sample')]);
+instrument('chemICPMS','Spectromètre ICP-MS','ICP-MS',[left('sample'),top('gas'),right('vacuum')]);
+instrument('chemICPOES','Spectromètre ICP-OES','ICP-OES',[left('sample'),top('gas')]);
+instrument('chemAAS','Absorption atomique','AAS',[left('sample'),top('gas')]);
+instrument('chemXrd','Diffractomètre à rayons X','DRX',[left('sample')]);
+instrument('chemXrf','Fluorescence X','XRF',[left('sample')]);
+instrument('chemXps','Spectromètre XPS','XPS',[left('sample'),right('vacuum')]);
+instrument('chemSem','Microscope électronique MEB','MEB',[left('sample'),right('vacuum')]);
+instrument('chemTem','Microscope électronique MET','MET',[left('sample'),right('vacuum')]);
+instrument('chemMicroscope','Microscope optique','MICRO',[left('sample')]);
+instrument('chemDsc','Calorimètre DSC','DSC',[left('sample'),top('gas')]);
+instrument('chemTga','Analyse thermogravimétrique','ATG',[left('sample'),top('gas')]);
+instrument('chemItc','Calorimètre de titrage','ITC',[left('sample'),top('liquid')]);
+instrument('chemBomb','Calorimètre à bombe','CALORI.',[left('sample')]);
+instrument('chemChns','Analyseur élémentaire CHNS','CHNS',[left('sample'),top('gas')]);
+instrument('chemToc','Analyseur de carbone organique','COT',[left('sample'),top('gas')]);
+instrument('chemDls','Analyseur DLS','DLS',[left('sample')]);
+instrument('chemZeta','Analyseur de potentiel zêta','ζ',[left('sample')]);
+instrument('chemRheo','Rhéomètre','RHÉO',[left('sample')]);
+instrument('chemGoniometer','Goniomètre d’angle de contact','θ',[left('sample')]);
+instrument('chemSurface','Analyseur de surface BET','BET',[left('sample'),top('gas'),right('vacuum')]);
+instrument('chemGelDoc','Imageur de gel','GEL DOC',[left('sample')]);
+instrument('chemPlateReader','Lecteur de microplaques','PLAQUE',[left('sample')]);
+instrument('chemFlowCyt','Cytomètre en flux','FLUX',[left('sample'),right('liquid')]);
+instrument('chemQpcr','Thermocycleur','PCR',[left('sample')]);
+instrument('chemOsmometer','Osmomètre','OSMO',[left('sample')]);
+instrument('chemCoulometer','Coulomètre','Q',[left('electric'),right('probe')]);
+
+equip('chemHood','Sorbonne ventilée','SORBONNE',[],[line(0,5,0,18)]);
+equip('chemGlovebox','Boîte à gants','GLOVEBOX',[top('gas')],[ellipse(5,12,4),ellipse(16,12,4)]);
+equip('chemLaminar','Poste à flux laminaire','FLUX LAM.');
+equip('chemSafetyCab','Armoire de sécurité','ARMOIRE');
+equip('chemGasBottle','Bouteille de gaz','GAZ',[top('gas')]);
+equip('chemRegulator','Détendeur à gaz','DÉTENT.',[left('gas'),right('gas')]);
+equip('chemGasFlow','Débitmètre de gaz','DÉBIT',[left('gas'),right('gas')]);
+equip('chemWaste','Bidon de collecte','DÉCHETS',[top('liquid')]);
+equip('chemSharps','Collecteur de piquants','PIQUANTS');
+equip('chemEyewash','Lave-yeux','LAVE-YEUX');
+equip('chemShower','Douche de sécurité','DOUCHE');
+equip('chemExtinguisher','Extincteur','FEU');
+equip('chemMask','Protection respiratoire','MASQUE');
+equip('chemGoggles','Lunettes de protection','LUNETTES');
+equip('chemGloves','Gants de protection','GANTS');
+equip('chemTimer','Chronomètre','t');
+equip('chemUvCabinet','Chambre UV','UV');
+equip('chemBurner','Bec de chauffage','CHAUFFE',[top('thermal'),left('gas')]);
+equip('chemFridge','Réfrigérateur de laboratoire','FRIGO',[left('sample')]);
+equip('chemAirPump','Compresseur / air sec','AIR',[right('gas')]);
+equip('chemSolventRack','Range-flacons','FLACONS');
+equip('chemCustom','Bloc de laboratoire générique','SYSTÈME',branches('sample'));
+
+c('chemNote',6,'Texte / légende',[],[],'Légende');
+c('chemArrow',6,'Flèche de transfert',[],force(32,0));
+c('chemAxes',6,'Repère de mesure',[],[line(-21,17,25,17,18,12),line(-21,17,-21,-24,-26,-17),text(24,7,'x'),text(-11,-22,'y')]);
+c('chemMark',6,'Point d’échantillonnage',[],[ellipse(0,0,8),line(-12,0,12,0),line(0,-12,0,12)],'A');
+c('chemBorder',6,'Zone du montage',[],[box(-30,-24,60,48)],'Zone');
+c('chemNozzle',6,'Sens d’écoulement',[],[...labArrow(-23,23)],'Débit');
+
+function phys(key,family,name,ports,glyph,label='') {add(key,family,name,ports,glyph,label);}
+const waveGlyph=[line(-26,0,-20,-9,-14,-13,-8,-9,-2,0,4,9,10,13,16,9,22,0,28,-9)];
+const sensorGlyph=label=>[...lead,box(-19,-16,38,32),text(0,0,label,10)];
+const coilGlyph=[...lead,line(-18,10,-10,-10,-4,10,2,-10,8,10,14,-10,18,0)];
+const rectangleWithArrow=[box(-21,-15,42,30),line(-11,5,12,5,7,0),line(12,5,7,10)];
+const degreeGlyph=[ellipse(0,0,18),line(-10,6,0,-10,10,6),ellipse(0,0,3)];
+phys('speaker',7,'Haut-parleur',[left('electric'),right('sound')], [line(-36,0,-20,0),box(-20,-8,14,16),polygon(-6,-8,13,-21,13,21,-6,8),line(13,0,36,0)]);
+phys('mic',7,'Microphone',[left('sound'),right('signal')],sensorGlyph('MIC'));
+phys('soundsource',7,'Source acoustique',[right('sound')],[...waveGlyph,line(28,-9,36,0)]);
+phys('soundreceiver',7,'Récepteur acoustique',[left('sound'),right('signal')],sensorGlyph('S'));
+phys('ultrasource',7,'Émetteur ultrasonore',[left('signal'),right('sound')],sensorGlyph('US'));
+phys('ultrareceiver',7,'Récepteur ultrasonore',[left('sound'),right('signal')],sensorGlyph('US'));
+phys('buzzer',7,'Vibreur',[left('electric'),right('sound')],sensorGlyph('BZ'));
+phys('stringDriver',7,'Excitateur de corde',[left('signal'),right('support')],sensorGlyph('VIB'));
+phys('standing',7,'Nœuds et ventres d’une onde',[],[...waveGlyph,line(-26,0,-20,9,-14,13,-8,9,-2,0,4,-9,10,-13,16,-9,22,0,28,9),ellipse(-2,0,2),ellipse(22,0,2)]);
+phys('kundt',7,'Tube de Kundt',[left('sound'),right('sound')],[box(-31,-12,62,24),...[-19,-7,7,19].map(x=>ellipse(x,5,2)),...lead]);
+phys('resonator',7,'Résonateur acoustique',[left('sound')],[line(-36,0,-23,0),line(-23,-5,-9,-5,-9,-17,20,-17,20,17,-9,17,-9,5,-23,5)]);
+phys('drum',7,'Membrane vibrante',[left('sound'),right('sound')],[...lead,ellipse(0,0,16,20),line(-12,10,12,-10)]);
+phys('tuningfork',7,'Diapason',[right('sound')],[line(-12,-19,-12,4,0,15,12,4,12,-19),line(0,15,0,26),line(12,0,36,0)]);
+phys('antenna',8,'Antenne',[left('electric'),right('field')],[line(-36,0,-10,0,-10,-21,4,-21),line(2,-14,14,-8,14,8,2,14),line(14,0,36,0)]);
+phys('solenoid',8,'Solénoïde',[left('electric'),right('electric'),top('field')],[...coilGlyph,line(0,-36,0,-12)]);
+phys('helmholtz',8,'Bobines de Helmholtz',[left('electric'),right('electric'),top('field')],
+  [...lead,ellipse(-11,0,7,20),ellipse(11,0,7,20),line(0,-36,0,-10),line(-3,-16,0,-10,3,-16)]);
+phys('hall',8,'Sonde à effet Hall',[left('field'),right('signal')],sensorGlyph('HALL'));
+phys('electromag',8,'Électroaimant',[left('electric'),right('electric'),top('field')],[...coilGlyph,line(-18,14,18,14),line(0,-36,0,-10)]);
+phys('magnetField',8,'Aimant avec axe de champ',[right('field')],[box(-28,-11,48,22),line(-4,-11,-4,11),text(-16,0,'N'),text(8,0,'S'),line(20,0,36,0)]);
+phys('fluxmeter',8,'Fluxmètre',[left('field'),right('signal')],sensorGlyph('Φ'));
+phys('inductionRing',8,'Spire de mesure',[left('field'),[36,-12,'electric'],[36,12,'electric']],[line(-36,0,-18,0),ellipse(0,0,18,12),line(9,-10,20,-12,36,-12),line(9,10,20,12,36,12)]);
+phys('faraday',8,'Cage de Faraday',[],[box(-21,-18,42,36),...[-12,0,12].map(x=>line(x,-18,x,18)),line(-20,0,20,0)]);
+phys('parallelplates',8,'Armatures parallèles',[left('electric'),right('electric'),top('field')],
+  [...lead,line(-18,0,-9,0),line(9,0,18,0),line(-9,-17,-9,17),line(9,-17,9,17),line(0,-36,0,-17)]);
+phys('heatsink',9,'Dissipateur à ailettes',[left('thermal')],[line(-36,0,-22,0),box(-22,-7,36,14),...[-18,-9,0,9].map(x=>line(x,-7,x,-23))]);
+phys('thermocouple',9,'Thermocouple',[left('thermal'),right('signal')],[...lead,line(-18,0,0,-13,18,0),line(-18,0,0,13,18,0),ellipse(0,0,3)]);
+phys('pt100',9,'Sonde Pt100',[left('thermal'),right('signal')],sensorGlyph('Pt100'));
+phys('thermistor',9,'Thermistance CTN',[left('thermal'),right('electric')],sensorGlyph('CTN'));
+phys('heatFlow',9,'Flux thermique',[left('thermal'),right('thermal')],[...lead,...rectangleWithArrow]);
+phys('chronograph',9,'Chronomètre numérique',[left('signal')],[box(-20,-16,40,32),line(-36,0,-20,0),text(0,0,'t')]);
+phys('frequency',9,'Fréquencemètre',[left('signal'),right('signal')],sensorGlyph('Hz'));
+phys('daq',9,'Interface d’acquisition',[left('signal'),right('signal'),bottom('electric')],[...sensorGlyph('DAQ'),line(0,16,0,36)]);
+phys('multisensor',9,'Multimètre numérique',[left('electric'),right('electric')],sensorGlyph('DMM'));
+phys('scopeSignal',9,'Oscilloscope à deux entrées',[[-36,-12,'signal'],[-36,12,'signal']],
+  [box(-19,-19,39,38),line(-36,-12,-19,-12),line(-36,12,-19,12),line(-14,6,-7,6,-7,-7,3,-7,3,7,13,7)]);
+phys('counter',9,'Compteur d’impulsions',[left('signal'),right('signal')],sensorGlyph('N'));
+phys('functionGenerator',9,'Générateur de fonctions',[right('signal')],[box(-22,-16,44,32),line(22,0,36,0),text(0,0,'GBF')]);
+phys('functionElectric',9,'GBF de paillasse',[right('electric'),[36,12,'electric']],[box(-22,-16,44,32),line(22,0,36,0),line(22,12,36,12),text(0,0,'GBF')]);
+phys('beamPower',9,'Puissancemètre optique',[left('optical'),right('signal')],sensorGlyph('Popt'));
+phys('positionSensor',9,'Détecteur de position',[left('support'),right('signal')],sensorGlyph('x(t)'));
+phys('speedSensor',9,'Capteur de vitesse',[left('support'),right('signal')],sensorGlyph('v(t)'));
+phys('encoder',9,'Codeur rotatif',[left('support'),right('signal')],[...lead,...degreeGlyph]);
+phys('newtonmeter',9,'Dynamomètre',[left('support'),right('support')],sensorGlyph('N'));
+phys('weighing',9,'Capteur de force',[left('support'),right('signal')],sensorGlyph('F'));
+phys('accelerometer',9,'Accéléromètre',[left('support'),right('signal')],sensorGlyph('a(t)'));
+phys('balancePhysics',9,'Balance de mesure',[top('support')],[box(-24,-11,48,25),line(-20,-16,20,-16),line(0,-36,0,-16),text(0,1,'m')]);
+phys('gatePhysics',9,'Barrière photoélectrique',[left('optical'),right('signal')],sensorGlyph('Δt'));
+phys('rotor',9,'Moteur avec arbre',[[-36,-12,'electric'],right('support'),[-36,12,'electric']],[ellipse(0,0,18),text(0,0,'M'),line(-36,-12,-14,-12),line(-36,12,-14,12),line(18,0,36,0)]);
+phys('strain',9,'Jauge de déformation',[left('support'),right('electric')],sensorGlyph('ε'));
+phys('venturi',4,'Venturi',axial('tube'),[line(-36,-16,-16,-16,-7,-7,7,-7,16,-16,36,-16),line(-36,16,-16,16,-7,7,7,7,16,16,36,16)]);
+phys('rotameter',4,'Débitmètre à flotteur',vertical('tube'),[line(0,-36,0,-24),line(0,24,0,36),polygon(-15,-24,15,-24,6,24,-6,24),ellipse(0,4,5)]);
+phys('pitot',4,'Tube de Pitot',[left('tube'),top('tube')],[line(-36,0,6,0,12,-7,12,-22,0,-22,0,-36),line(-30,7,3,7)]);
+phys('reservoirPair',4,'Vases communicants',[left('tube'),right('tube')],[line(-36,0,-25,0,-25,-22),line(-25,0,-25,22,25,22,25,-22),line(25,0,36,0),line(-25,-3,25,-3)]);
+phys('waveguide',7,'Guide d’onde',[left('sound'),right('sound')],[line(-36,-12,36,-12),line(-36,12,36,12),...waveGlyph]);
+phys('thermalJunction',9,'Nœud thermique',branches('thermal'),[line(-36,0,36,0),line(0,-36,0,36),ellipse(0,0,3)]);
+phys('heatcapacity',9,'Capacité thermique',axial('thermal'),sensorGlyph('Cth'));
+
+mountTemplates.push(
+  {name:'Mesure de vitesse du son',nodes:[['functionGenerator',132,192,0,'GBF'],['ultrasource',264,192,0,'Émetteur'],['ultrareceiver',432,192,0,'Récepteur'],['scopeSignal',588,204,0,'Oscilloscope']],
+    links:[[0,0,1,0],[1,1,2,0],[2,1,3,0]]},
+  {name:'Tube de Kundt',nodes:[['soundsource',132,192,0,'Source'],['kundt',300,192,0,'Tube'],['mic',468,192,0,'Micro'],['scopeSignal',624,204,0,'']],
+    links:[[0,0,1,0],[1,1,2,0],[2,1,3,0]]},
+  {name:'Champ magnétique d’un solénoïde',nodes:[['dc',144,240,3,'I'],['solenoid',324,192,0,'Bobine'],['hall',504,108,0,'Hall'],['daq',660,108,0,'']],
+    links:[[0,1,1,0],[0,0,1,1],[1,2,2,0],[2,1,3,0]]},
+  {name:'Induction et spire',nodes:[['magnetField',144,192,0,'Aimant'],['inductionRing',324,192,0,'Spire'],['voltmeter',492,192,1,'e(t)']],
+    links:[[0,0,1,0],[1,1,2,0],[1,2,2,1]]},
+  {name:'Pont de Wheatstone',nodes:[['dc',120,216,3,'E'],['resistor',276,144,0,'R₁'],['resistor',444,144,0,'R₂'],['resistor',276,288,0,'R₃'],['resistor',444,288,0,'Rₓ'],['voltmeter',360,216,1,'V']],
+    links:[[0,1,1,0],[0,1,3,0],[0,0,2,1],[0,0,4,1],[1,1,2,0],[3,1,4,0],[1,1,5,0],[3,1,5,1]]},
+  {name:'Moteur et transmission',nodes:[['dc',144,168,0,'U'],['rotor',312,168,0,'M'],['encoder',468,168,0,'Codeur'],['daq',624,168,0,'Acquisition']],
+    links:[[0,1,1,0],[0,0,1,2],[1,1,2,0],[2,1,3,0]]},
+  {name:'Conduction et mesure thermique',nodes:[['heater',144,204,1,'Chauffage'],['thermalres',288,204,0,'Rth'],['thermalJunction',432,204,0,''],['heatsink',576,204,0,'Dissipateur'],['thermocouple',432,348,3,'T']],
+    links:[[0,0,1,0],[1,1,2,0],[2,1,3,0],[2,3,4,0]]},
+  {name:'Mesure de position sur un rail',nodes:[['bench',264,264,0,'Rail'],['block',264,180,0,'Mobile'],['positionSensor',432,180,0,'Capteur'],['daq',588,180,0,'Acquisition']],
+    links:[[1,1,2,0],[2,1,3,0]]},
+  {name:'Banc avec séparatrice et détection',nodes:[['laser',132,204,0,''],['beam',312,204,0,''],['screen',516,204,0,'Écran'],['detectorLight',312,96,1,'Capteur'],['daq',456,96,0,'']],
+    links:[[0,0,1,0],[1,1,2,0],[1,2,3,0],[3,1,4,0]]}
+);
+
+export const chemistryTemplates=[
+  {name:'Titrage à la burette',nodes:[['chemBurette',300,120,0,'Solution titrante'],['chemErlen',300,240,0,'Solution à titrer'],['chemStirrer',300,324,0,'Agitation'],['chemStand',156,192,0,'']],
+    links:[[0,0,1,0]]},
+  {name:'Titrage pH-métrique',nodes:[['chemBurette',300,108,0,'Titrant'],['chemBeaker',300,252,0,'Prélèvement'],['chemProbePH',372,216,0,'Électrode'],['chemPhMeter',528,156,2,''],['chemStirrer',300,336,0,'']],
+    links:[[0,0,1,0],[2,0,3,0]]},
+  {name:'Chauffage à reflux',nodes:[['chemStirrer',300,384,0,'Chauffage'],['chemRound',300,312,0,'Ballon'],['chemReflux',300,216,0,'Réfrigérant'],['chemWaterTap',480,252,2,'Entrée eau'],['chemDrain',480,132,0,'Sortie eau']],
+    links:[[0,0,1,1],[1,0,2,1],[3,0,2,3],[2,2,4,0]]},
+  {name:'Distillation simple',nodes:[['chemMantle',168,384,0,''],['chemRound',168,312,0,'Mélange'],['chemStillhead',168,216,0,'Tête'],['chemProbeTemp',168,132,2,'T'],['chemVaporCond',324,216,0,'Réfrigérant'],['chemVaporElbow',468,216,0,'Allonge'],['chemErlen',468,324,0,'Distillat']],
+    links:[[0,0,1,1],[1,0,2,1],[2,0,3,0],[2,2,4,0],[4,1,5,0],[5,1,6,0]]},
+  {name:'Distillation fractionnée',nodes:[['chemMantle',168,432,0,''],['chemRound',168,360,0,'Mélange'],['chemVigreux',168,276,0,'Vigreux'],['chemStillhead',168,192,0,'Tête'],['chemVaporCond',336,192,0,'Réfrigérant'],['chemVaporElbow',492,192,0,'Allonge'],['chemErlen',492,312,0,'Distillat']],
+    links:[[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,2,4,0],[4,1,5,0],[5,1,6,0]]},
+  {name:'Filtration sur Büchner',nodes:[['chemBuchner',252,144,0,'Filtre'],['chemKitasato',252,240,0,'Filtrat'],['chemVacPump',456,240,0,'Vide']],
+    links:[[0,1,1,0],[1,1,2,0]]},
+  {name:'Extraction liquide-liquide',nodes:[['chemStand',144,192,0,'Support'],['chemSep',288,192,0,'Ampoule'],['chemBeaker',288,312,0,'Phase recueillie']],
+    links:[[1,1,2,0]]},
+  {name:'Extraction Soxhlet',nodes:[['chemMantle',264,420,0,'Chauffage'],['chemRound',264,348,0,'Solvant'],['chemSoxhlet',264,252,0,'Extracteur'],['chemCondenser',264,156,0,'Réfrigérant']],
+    links:[[0,0,1,1],[1,0,2,1],[2,0,3,1]]},
+  {name:'Chromatographie sur colonne',nodes:[['chemColumn',240,144,0,'Phase stationnaire'],['chemTube',240,252,0,'Fraction'],['chemStand',120,192,0,'Support']],
+    links:[[0,1,1,0]]},
+  {name:'Chaîne HPLC–UV',nodes:[['chemPistonPump',144,192,0,'Phase mobile'],['chemHplc',300,192,0,'Séparation'],['chemDAD',456,192,0,'Détection'],['chemLogger',612,192,0,'Acquisition'],['chemAutoSampler',456,96,0,'Injection']],
+    links:[[0,1,1,0],[1,1,2,0],[2,1,3,0],[4,0,1,2]]},
+  {name:'Chaîne GC–MS',nodes:[['chemRegulator',120,192,0,'Gaz vecteur'],['chemGC',264,192,0,'Séparation'],['chemMs',432,192,0,'Détection'],['chemVacPump',600,192,0,'Vide']],
+    links:[[0,1,1,0],[1,1,2,0],[2,1,3,0]]},
+  {name:'Cellule à trois électrodes',nodes:[['chemStat',168,192,0,'Potentiostat'],['chemElectroCell',420,192,0,'Cellule']],
+    links:[[0,2,1,0],[0,0,1,1],[0,1,1,2]]},
+  {name:'Cuve d’électrophorèse',nodes:[['chemElectropheresis',144,192,0,'Alimentation'],['chemGelTank',396,192,0,'Cuve'],['chemGelDoc',396,324,0,'Lecture du gel']],
+    links:[[0,0,1,0],[0,1,1,1]]},
+  {name:'Suivi conductimétrique',nodes:[['chemBeaker',288,288,0,'Solution'],['chemProbeCond',348,240,0,'Cellule'],['chemCondMeter',492,168,2,'Conductimètre']],
+    links:[[1,0,2,0]]}
+];

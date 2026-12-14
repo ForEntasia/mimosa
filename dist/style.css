@@ -478,3 +478,7 @@ body[data-mount-mode="true"] #objectColors { display:none }
 }
 body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[data-mount-mode="true"] #panel { display:none }
 .mount-bottom select { color:var(--text); background:var(--raised); border:1px solid var(--edge); border-radius:5px; padding:4px }
+
+.subject-switch { padding-right:7px; border-right:1px solid var(--edge) }
+.subject-switch button { font-weight:750; font-size:.86rem }
+.chemistry-modes button { font-size:.75rem }

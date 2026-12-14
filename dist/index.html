@@ -3,23 +3,27 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v20</title>
+<title>mimosa v21</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v20</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v21</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
   <nav id="menus" aria-label="Menus de l’éditeur"></nav>
   <div class="utility-bar" aria-label="Commandes générales">
-    <div class="mode-switch" role="group" aria-label="Mode de travail">
+    <nav class="mode-switch subject-switch" aria-label="Discipline">
+      <button id="chemistryTab" type="button" aria-pressed="true" data-icon="hex">Chimie</button>
+      <button id="mountMode" type="button" aria-pressed="false" data-icon="grid">Physique</button>
+    </nav>
+    <div id="chemistryModes" class="mode-switch chemistry-modes" role="group" aria-label="Outils de chimie">
       <button id="structureMode" type="button" aria-pressed="true" data-icon="hex">Structure</button>
       <button id="drawMode" type="button" aria-pressed="false" data-icon="shape">Dessin</button>
-      <button id="mountMode" type="button" aria-pressed="false" data-icon="grid">Montages</button>
+      <button id="chemMountMode" type="button" aria-pressed="false" data-icon="grid">Montages de chimie</button>
     </div>
     <span class="divider"></span>
     <button id="new" data-icon="file" title="Nouveau document">Nouveau</button>
@@ -131,7 +135,7 @@
     <button id="mountUseTemplate" class="primary" data-icon="plus">Insérer le modèle</button>
     <section class="mount-guide">
       <h3>Bornes compatibles</h3>
-      <ul><li class="electric">Électrique</li><li class="signal">Signal logique</li><li class="support">Mécanique</li><li class="optical">Optique</li><li class="tube">Fluide</li><li class="thermal">Thermique</li></ul>
+      <ul id="mountKindsLegend"></ul>
       <p>Approche deux bornes opposées du même type pour les emboîter. Maintiens Alt pour poser sans aimant.</p>
     </section>
   </aside>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {blank,item,validateDoc} from '../dist/model.js';
-import {connectMount,instantiateMount,mountBounds,mountFamilies,mountLinkPath,mountPort,mountSymbols,mountTemplates,routeMount,snapMount,validateMount} from '../dist/mounts.js';
+import {chemistryFamilies,chemistryTemplates,connectMount,instantiateMount,mountBounds,mountFamilies,mountLinkPath,mountPort,mountSymbols,mountTemplates,routeMount,snapMount,validateMount} from '../dist/mounts.js';
 
 const node=(id,key,x,y,turn=0)=>({id,key,x,y,turn,label:''});
 
@@ -67,4 +67,38 @@ test('a physics assembly round-trips with a chemical document and rejects dangli
   const damaged=structuredClone(doc);
   damaged.items[0].mount.nodes.pop();
   assert.throws(()=>validateDoc(damaged),/Montage invalide/);
+});
+
+test('chemistry has its own equipment registry and independently valid laboratory models',()=>{
+  const chemistry=[...mountSymbols.values()].filter(s=>s.domain==='chemistry');
+  assert.ok(chemistry.length>=200);
+  assert.ok(chemistryFamilies.every((_,i)=>chemistry.some(s=>s.family===i)));
+  let id=0;
+  for(const template of chemistryTemplates) {
+    const diagram=instantiateMount(template,()=>String(++id),'chemistry');
+    assert.equal(diagram.domain,'chemistry');
+    assert.ok(diagram.nodes.length>=2&&diagram.links.length>0,template.name);
+    assert.deepEqual(validateMount(diagram),diagram);
+    assert.throws(()=>validateMount({...diagram,domain:'physics'}),/Montage invalide/);
+  }
+  for(const name of ['chemHplc','chemNmr','chemFTIR','chemGC','chemKitasato','chemLyophilizer','chemXrd']) {
+    assert.equal(mountSymbols.get(name).domain,'chemistry');
+  }
+});
+test('a joint snaps with a joint, while water and vacuum stay distinct in chemistry',()=>{
+  const k=node('k','chemKitasato',240,240),f=node('f','chemBuchner',243,166);
+  const data={domain:'chemistry',nodes:[k],links:[]},plan=snapMount(data,f);
+  assert.ok(plan.a&&plan.b);
+  const filtered=connectMount({...data,nodes:[k,plan.node]},plan.a,plan.b,'joint');
+  assert.equal(validateMount(filtered).links.length,1);
+  const tap=node('w','chemWaterTap',166,240);
+  assert.throws(()=>connectMount({...data,nodes:[k,tap]},{id:'w',port:0},{id:'k',port:1},'bad'),/même type/);
+  const doc=blank();
+  doc.items.push(item('shape',5,0,{x2:350,y2:300,style:'physics',mount:filtered}));
+  assert.deepEqual(validateDoc(structuredClone(doc)).items[0].mount,filtered);
+  const reflux=instantiateMount(chemistryTemplates.find(t=>t.name==='Chauffage à reflux'),(()=>{let id=0;return ()=>String(++id);})(),'chemistry');
+  for(const l of reflux.links) {
+    const path=mountLinkPath(l,reflux);
+    assert.ok(path.slice(1).every(([x,y],i)=>x===path[i][0]||y===path[i][1]));
+  }
 });

@@ -733,3 +733,42 @@ test('the standalone Montages tab places symbols and reconnects a moved componen
     assert.equal(assembly().links.length,1);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('independent Chemistry and Physics tabs preserve both drafts and select the right library after return',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-disciplines-'));
+  try {
+    const file=path.join(directory,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'));
+    const canvas=ui.ids.get('mountStage');
+    canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+    const symbols=key=>ui.ids.get('mountSymbols').querySelectorAll('button').find(b=>b.getAttribute('data-mount-choice')===key);
+    const place=(key,x,y)=>{
+      symbols(key).click();
+      canvas.onpointerdown({target:canvas,clientX:x,clientY:y,button:0,pointerId:1,preventDefault(){}});
+    };
+    ui.ids.get('chemMountMode').click();
+    assert.equal(ui.ids.get('chemistryTab').getAttribute('aria-pressed'),'true');
+    assert.equal(symbols('resistor'),undefined);
+    assert.ok(symbols('chemHplc'));
+    place('chemKitasato',240,240);place('chemBuchner',243,166);
+    ui.ids.get('mountMode').click();
+    assert.equal(ui.ids.get('mountMode').getAttribute('aria-pressed'),'true');
+    assert.equal(ui.ids.get('chemistryModes').hidden,true);
+    assert.equal(symbols('chemHplc'),undefined);
+    place('resistor',240,240);
+    const [chem,physics]=ui.save().items.filter(i=>i.style==='physics');
+    assert.equal(chem.mount.domain,'chemistry');
+    assert.equal(chem.mount.nodes.length,2);
+    assert.equal(chem.mount.links.length,1);
+    assert.equal(physics.mount.nodes[0].key,'resistor');
+    assert.ok(physics.x>chem.x2);
+    ui.ids.get('chemistryTab').click();
+    assert.equal(ui.ids.get('chemistryModes').hidden,false);
+    assert.ok(symbols('chemKitasato'));
+    assert.equal(ui.ids.get('mountScene').querySelectorAll('[data-mount-node]').filter(x=>x.tag==='g').length,2);
+    ui.ids.get('structureMode').click();
+    assert.equal(ui.ids.get('workspace').hidden,false);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

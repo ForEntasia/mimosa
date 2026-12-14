@@ -1,5 +1,5 @@
 ---
-title: "Orbital Studio 19.1"
+title: "Orbital Studio 19.2"
 subtitle: "Manuel des commandes, des options et des propriétés"
 lang: fr-FR
 ---

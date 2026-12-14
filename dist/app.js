@@ -71,7 +71,8 @@ const pageSessions=new Map();
 let queryPattern=null;
 let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
-let workMode='structure',continuousAtom=null,mountEditor=null,mountMode=false,activeMountId=null;
+let workMode='structure',continuousAtom=null,mountEditor=null,mountMode=false,mountDomain='physics',chemistryView='structure';
+const activeMountIds=new Map();
 const drawTools=new Set(['text','node','shape','nodes']);
 const sharedTools=new Set(['select','lasso','contour','pan','erase','measure','template','arrow','plus']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
@@ -140,19 +141,23 @@ function applyPreferences() {
   schedule(true,true);
 }
 function setWorkMode(mode) {
-  if(mode==='mounts') {openMountMode();return;}
+  if(mode==='mounts'||mode==='chemistryMounts') {openMountMode(mode==='chemistryMounts'?'chemistry':'physics');return;}
   leaveMountMode();
-  workMode=mode;
+  workMode=mode;chemistryView=mode;
   setTool(mode==='structure'?'atom':'select');
 }
-function openMountMode() {
-  if(mountMode) return;
-  mountMode=true;
+function openMountMode(domain='physics') {
+  if(mountMode&&mountDomain===domain) return;
+  if(domain==='chemistry') chemistryView='chemistryMounts';
+  mountMode=true;mountDomain=domain;
   $('workspace').hidden=true;document.body.dataset.mountMode='true';
+  $('chemistryModes').hidden=domain==='physics';
+  $('chemistryTab').setAttribute('aria-pressed',String(domain==='chemistry'));
   $('structureMode').setAttribute('aria-pressed','false');
   $('drawMode').setAttribute('aria-pressed','false');
-  $('mountMode').setAttribute('aria-pressed','true');
-  mountEditor.show();$('grid').setAttribute('aria-pressed',String(mountEditor.gridVisible()));
+  $('mountMode').setAttribute('aria-pressed',String(domain==='physics'));
+  $('chemMountMode').setAttribute('aria-pressed',String(domain==='chemistry'));
+  mountEditor.show(domain);$('grid').setAttribute('aria-pressed',String(mountEditor.gridVisible()));
 }
 function leaveMountMode() {
   if(!mountMode) return;
@@ -160,26 +165,37 @@ function leaveMountMode() {
   $('workspace').hidden=false;document.body.dataset.mountMode='false';
   $('grid').setAttribute('aria-pressed',String(preferences.grid));
   $('mountMode').setAttribute('aria-pressed','false');
+  $('chemistryTab').setAttribute('aria-pressed','true');
+  $('chemMountMode').setAttribute('aria-pressed','false');
+  $('chemistryModes').hidden=false;
 }
 function currentMount() {
-  return doc.items.find(i=>i.style==='physics'&&i.id===activeMountId)??doc.items.find(i=>i.style==='physics')??null;
+  const follows=i=>i.style==='physics'&&(i.mount.domain??'physics')===mountDomain;
+  return doc.items.find(i=>follows(i)&&i.id===activeMountIds.get(mountDomain))??doc.items.find(follows)??null;
+}
+function activateMount(item) {
+  const domain=item.mount.domain??'physics';
+  activeMountIds.set(domain,item.id);
+  openMountMode(domain);
 }
 function writeMount(data) {
   const prior=currentMount(),box=mountBounds(data);
   if(!prior&&!data.nodes.length) return;
   commit(()=>{
     if(!data.nodes.length) {
-      doc.items=doc.items.filter(i=>i!==prior);activeMountId=null;return;
+      doc.items=doc.items.filter(i=>i!==prior);activeMountIds.delete(mountDomain);return;
     }
     const before=prior?mountBounds(prior.mount):{x:0,y:0,w:1,h:1};
     const scale=prior?Math.max(.0001,Math.min(Math.abs(prior.x2-prior.x)/before.w,Math.abs(prior.y2-prior.y)/before.h)):1;
-    const origin=prior?{x:Math.min(prior.x,prior.x2)-before.x*scale,y:Math.min(prior.y,prior.y2)-before.y*scale}:{x:-300,y:-140};
+    const others=doc.items.filter(i=>i.style==='physics'&&i!==prior);
+    const origin=prior?{x:Math.min(prior.x,prior.x2)-before.x*scale,y:Math.min(prior.y,prior.y2)-before.y*scale}:
+      {x:others.length?Math.max(...others.map(i=>Math.max(i.x,i.x2)))+90-box.x:-300,y:-140};
     const x=origin.x+box.x*scale,y=origin.y+box.y*scale;
     const next={x,y,x2:x+box.w*scale,y2:y+box.h*scale,mount:data};
     if(prior) Object.assign(prior,next);
     else {
       const made=item('shape',x,y,{style:'physics',...next});
-      doc.items.push(made);activeMountId=made.id;
+      doc.items.push(made);activeMountIds.set(mountDomain,made.id);
     }
   });
 }
@@ -187,7 +203,7 @@ function setTool(next) {
   leaveMountMode();
   if(next!==tool) { mappingStart=null;measurement=[];continuousAtom=null;draftPath=[];draftEnd=null;contour=[];if(next!=='shape') ++imageRequest; }
   if(!sharedTools.has(next)) workMode=drawTools.has(next)?'draw':'structure';
-  tool=next;
+  chemistryView=workMode;tool=next;
   $('structureMode').setAttribute('aria-pressed',String(workMode==='structure'));
   $('drawMode').setAttribute('aria-pressed',String(workMode==='draw'));
   const drawMode=workMode==='draw';
@@ -682,7 +698,7 @@ function renderSelection() {
         if(i.plate.kind==='gel') add('Étalonner le gel',()=>gelCalibrationDialog(i.plate));
       }
       if(['textbox','callout','table'].includes(i.style)) add('Modifier le contenu',()=>editGraphicContent(i));
-      if(i.style==='physics') add('Ouvrir dans Montages',()=>{activeMountId=i.id;openMountMode();});
+      if(i.style==='physics') add('Ouvrir le montage',()=>activateMount(i));
       else if(i.style!=='laneplate') add('Style graphique',graphicStyle);
     }
     if(i?.type==='arrow') {
@@ -1292,7 +1308,7 @@ stage.addEventListener('dblclick',e=>{
   if(t.kind==='item') {
     if(value.type==='shape'&&['textbox','callout','table'].includes(value.style)) editGraphicContent(value);
     if(value.type==='shape'&&value.style==='laneplate') lanePlateDialog(value.plate.kind,value);
-    if(value.type==='shape'&&value.style==='physics') {activeMountId=value.id;openMountMode();}
+    if(value.type==='shape'&&value.style==='physics') activateMount(value);
     if(['node','text'].includes(value.type)) editLabels(value,value.type);
     if(value.type==='arrow') editArrow(value);
     return;
@@ -1659,7 +1675,7 @@ function changePage(id,force=false) {
   project.active=id;
   const session=pageSessions.get(id);
   history=session?.history??[];future=session?.future??[];
-  doc=activePage().document;activeMountId=null;mountEditor?.page();
+  doc=activePage().document;activeMountIds.clear();mountEditor?.page();
   selection=new Set();measurement=[];mappingStart=null;continuousAtom=null;drag=null;draftPath=[];draftEnd=null;
   changed();
   if(session?.view) { view={...session.view};schedule(); }
@@ -2918,7 +2934,7 @@ function commandPalette() {
     ['Ajustement de Van ’t Hoff','Analyse',()=>experimentalFitDialog('vanthoff')],
     ['Analyser un chromatogramme CSV','Analyse',workbench.chromatography],
     ['Créer une plaque de CCM','Dessin',()=>lanePlateDialog('tlc')],['Créer un gel d’électrophorèse','Dessin',()=>lanePlateDialog('gel')],
-    ['Montages de physique','Dessin',openMountMode],['Atelier','Analyse',atelierDialog],['Exercice de nombres d’oxydation','Analyse',oxidationPractice],['Rendement cumulé','Réaction',yieldDialog],
+    ['Montages de chimie','Dessin',()=>openMountMode('chemistry')],['Montages de physique','Dessin',()=>openMountMode('physics')],['Atelier','Analyse',atelierDialog],['Exercice de nombres d’oxydation','Analyse',oxidationPractice],['Rendement cumulé','Réaction',yieldDialog],
     ['Vérifier le dessin','Structure',checkDrawingDialog],['Nettoyer la géométrie 2D','Structure',cleanDrawingAction],['Versions du projet','Fichier',snapshotsDialog],
     ['Recherche structurale du catalogue','Bibliothèque',structureSearchDialog],
     ['Comparer deux structures','Structure',compareDialog],['Importer une collection SDF','Bibliothèque',importSdfCatalog],
@@ -3858,7 +3874,7 @@ function studioMenuGroups() {
       ['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
     ]],
     ['Modules',[
-      ['Éditeur de structures',()=>setWorkMode('structure')],['Dessin graphique',()=>setWorkMode('draw')],['Montages de physique',openMountMode],
+      ['Éditeur de structures',()=>setWorkMode('structure')],['Dessin graphique',()=>setWorkMode('draw')],['Montages de chimie',()=>openMountMode('chemistry')],['Montages de physique',()=>openMountMode('physics')],
       ['Analyse moléculaire',showAnalysis],['Bibliothèque de modèles',showTemplates],
       ['Visualisation 3D…',spatialDialog]
     ]],
@@ -3979,6 +3995,8 @@ new ResizeObserver(()=>{
   oldBounds={w,h};schedule();
 }).observe(stage);
 
-mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMount(),write:writeMount,
+mountEditor=initMountEditor({byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
   status:setStatus,saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),newId:uid});
-$('mountMode').onclick=openMountMode;
+$('mountMode').onclick=()=>openMountMode('physics');
+$('chemMountMode').onclick=()=>openMountMode('chemistry');
+$('chemistryTab').onclick=()=>{if(mountMode&&mountDomain==='physics') setWorkMode(chemistryView);};

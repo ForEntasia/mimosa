@@ -1,5 +1,5 @@
-import {blankMount,connectMount,gridCoordinate,instantiateMount,mountBounds,mountFamilies,mountKinds,mountPort,mountSymbols,mountTemplates,routeMount,snapMount,validateMount} from './mounts.js';
-import {mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
+import {blankMount,connectMount,gridCoordinate,instantiateMount,mountBounds,mountKinds,mountPort,mountProfile,mountSymbols,routeMount,snapMount,validateMount} from './mounts.js';
+import {mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 export function initMountEditor(api) {
   const {byId,svg,read,write,status,saveSvg,newId}=api;
@@ -7,10 +7,10 @@ export function initMountEditor(api) {
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
   const template=byId('mountTemplate'),hint=byId('mountHint'),grid=byId('mountGridOverlay'),portType=byId('mountPortType');
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
-  let camera={x:0,y:0,w:960,h:600},hover=null;
+  let camera={x:0,y:0,w:960,h:600},hover=null,domain='physics';
   function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
   function safely(action) {try {action();}catch(e){status(e.message);}}
-  function current() {return read()??blankMount();}
+  function current() {return read()??blankMount(domain);}
   function place(data,node,magnet=true) {
     const plan=snapMount(data,node,magnet);
     const exists=data.nodes.some(n=>n.id===node.id),nodes=exists?data.nodes.map(n=>n.id===node.id?plan.node:n):[...data.nodes,plan.node];
@@ -65,9 +65,10 @@ export function initMountEditor(api) {
     }
     const selected=d.nodes.find(n=>n.id===selection);
     label.disabled=!selected;
-    byId('mountPortTypeRow').hidden=selected?.key!=='custom';
-    if(selected?.key==='custom') {
-      portType.value=selected.portType??'signal';
+    const custom=['custom','chemCustom'].includes(selected?.key);
+    byId('mountPortTypeRow').hidden=!custom;
+    if(custom) {
+      portType.value=selected.portType??mountPort(selected,0).kind;
       portType.disabled=d.links.some(l=>l.a.id===selected.id||l.b.id===selected.id);
     }
     if(document.activeElement!==label) label.value=selected?.label??'';
@@ -81,6 +82,7 @@ export function initMountEditor(api) {
     const term=normalize(search.value??'');
     const choices=[];
     for(const [key,s] of mountSymbols) {
+      if(s.domain!==domain) continue;
       if(family.value&&family.value!=='all'&&Number(family.value)!==s.family||term&&!normalize(s.name+' '+key).includes(term)) continue;
       const button=el('button','');button.type='button';
       button.setAttribute('data-mount-choice',key);
@@ -90,7 +92,7 @@ export function initMountEditor(api) {
       button.ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-orbital-symbol',key);};
       const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
       thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,stroke:'currentColor'}));
-      if(key==='annotation') thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
+      if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
       button.append(thumb,el('span',s.name));
       button.onclick=()=>{chosen=key;pick('place');canvas.focus();};
       choices.push(button);
@@ -116,7 +118,7 @@ export function initMountEditor(api) {
   function remove() {
     if(!selection) return;
     const d=current(),id=selection;selection=null;anchor=null;
-    commit({nodes:d.nodes.filter(n=>n.id!==id),links:d.links.filter(l=>l.id!==id&&l.a.id!==id&&l.b.id!==id)});
+    commit({...d,nodes:d.nodes.filter(n=>n.id!==id),links:d.links.filter(l=>l.id!==id&&l.a.id!==id&&l.b.id!==id)});
   }
   function portClick(nodeId,p) {
     const d=current(),ref={id:nodeId,port:p};
@@ -128,25 +130,34 @@ export function initMountEditor(api) {
     else {refresh();status('Ces bornes sont déjà reliées.');}
   }
   function newTemplate() {
-    const t=mountTemplates[Number(template.value)];
+    const t=mountProfile(domain).templates[Number(template.value)];
     if(!t) return;
-    const fresh=instantiateMount(t,newId),d=current();
+    const fresh=instantiateMount(t,newId,domain),d=current();
     if(d.nodes.length) {
       const a=mountBounds(d),b=mountBounds(fresh);
       const dx=gridCoordinate(a.x+a.w+120-b.x),dy=gridCoordinate(a.y-b.y);
       for(const node of fresh.nodes) {node.x+=dx;node.y+=dy;}
     }
-    commit({nodes:[...d.nodes,...fresh.nodes],links:[...d.links,...fresh.links]});
+    commit({...d,nodes:[...d.nodes,...fresh.nodes],links:[...d.links,...fresh.links]});
     pick('select');fit();
   }
-  family.append(...['Toutes les familles',...mountFamilies].map((name,i)=>{
-    const option=el('option',name);option.value=i?String(i-1):'all';return option;
-  }));
-  portType.append(...Object.entries(mountKinds).map(([key,name])=>{
-    const option=el('option',name);option.value=key;return option;
-  }));
+  function populateProfile() {
+    const profile=mountProfile(domain);
+    family.replaceChildren(...['Toutes les familles',...profile.families].map((name,i)=>{
+      const option=el('option',name);option.value=i?String(i-1):'all';return option;
+    }));
+    family.value='all';search.value='';
+    portType.replaceChildren(...profile.kinds.map(key=>{
+      const option=el('option',mountKinds[key]);option.value=key;return option;
+    }));
+    template.replaceChildren(...profile.templates.map((t,i)=>{const option=el('option',t.name);option.value=String(i);return option;}));
+    template.value='0';
+    byId('mountKindsLegend').replaceChildren(...profile.kinds.map(key=>{
+      const li=el('li',mountKinds[key]);li.style.setProperty?.('--port-color',mountColors[key]);return li;
+    }));
+    panel.setAttribute('aria-label',domain==='chemistry'?'Atelier de montages de chimie':'Atelier de physique');
+  }
   portType.onchange=()=>safely(()=>alterNode(()=>({portType:portType.value})));
-  template.append(...mountTemplates.map((t,i)=>{const option=el('option',t.name);option.value=String(i);return option;}));
   search.oninput=family.onchange=buildPalette;
   byId('mountSelect').onclick=()=>pick('select');
   byId('mountConnect').onclick=()=>pick('link');
@@ -164,7 +175,7 @@ export function initMountEditor(api) {
   };
   canvas.ondrop=e=>safely(()=>{
     const key=e.dataTransfer.getData('application/x-orbital-symbol');
-    if(!mountSymbols.has(key)) return;
+    if(mountSymbols.get(key)?.domain!==domain) return;
     e.preventDefault();
     const node={id:newId(),key,...coords(e),turn:0,label:mountSymbols.get(key).label};
     const next=place(current(),node,!e.altKey);
@@ -229,7 +240,10 @@ export function initMountEditor(api) {
     if(action) {e.preventDefault();e.stopPropagation();safely(action);}
   };
   return {
-    show() {opened=true;panel.hidden=false;buildPalette();pick('select');fit();},
+    show(subject='physics') {
+      domain=subject;opened=true;panel.hidden=false;selection=null;drag=null;
+      populateProfile();buildPalette();pick('select');fit();
+    },
     hide() {opened=false;panel.hidden=true;drag=null;anchor=null;ghost=null;},
     refresh,fit,
     gridVisible:()=>showGrid,

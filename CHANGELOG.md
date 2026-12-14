@@ -2,6 +2,46 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v21
+
+Ancienne version **Orbital Studio 19.2**. Évolution depuis **mimosa v20**.
+
+Organisation des montages entre Chimie et Physique.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+**Chimie** regroupe les sous-modes **Structure**, **Dessin** et **Montages de chimie**. Les deux ateliers de montages ont leur bibliothèque, leurs modèles et leur plan de travail. Ils restent enregistrés dans le fichier Orbital. Les montages V19.1 sont reconnus dans l’onglet Physique.
+[Guide Chimie et Physique](docs/Chimie-Physique.md)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `docs/Chimie-Physique.md`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/mounteditor.js`
+- `dist/mounts.js`
+- `dist/mountview.js`
+- `dist/style.css`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `test/mounts.test.js`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+[Comparer les sources v20 et v21](https://github.com/ForEntasia/mimosa/compare/v20...v21)
+
+</details>
+
 ## mimosa v20
 
 Ancienne version **Orbital Studio 19.1**. Évolution depuis **mimosa v19**.
