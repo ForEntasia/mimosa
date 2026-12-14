@@ -78,3 +78,24 @@ test('Atomes, liaisons et textes partagent la couleur, les charges restent propr
   assert.throws(()=>previewField(atoms,doc,['a','b'],'charge','1.5'));
   assert.equal(field(inspectSelection(doc,['d']),'textSize').value,15);
 });
+
+test('Une liaison empêche une mise à l’échelle qui déplacerait les bornes',()=>{
+  const doc=pair();
+  doc.links.push({id:'fil',a:{id:'r0',port:0},b:{id:'r1',port:1}});
+  const view=inspectSelection(doc,ids);
+  assert.ok(!field(view,'scale'));
+  assert.ok(field(view,'color'));
+  assert.throws(()=>previewField(view,doc,ids,'scale',2));
+  assert.deepEqual(inspectSelection(doc,['fil','r0']).fields,[]);
+});
+
+test('Les aperçus successifs repartent de l’original et ne changent pas les voisins',()=>{
+  const doc=pair(),one=['r0'],view=inspectSelection(doc,one);
+  const a=previewField(view,doc,one,'label','Premier');
+  const b=previewField(view,doc,one,'label','Second');
+  assert.equal(doc.nodes[0].label,'R0');
+  assert.equal(a.nodes[0].label,'Premier');
+  assert.equal(b.nodes[0].label,'Second');
+  assert.equal(b.nodes[1],doc.nodes[1]);
+  assert.equal(previewField(view,doc,one,'label','R0'),doc);
+});
