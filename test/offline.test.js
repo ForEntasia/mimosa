@@ -450,3 +450,38 @@ test('the offline polarity and reaction buttons show analysis and insert editabl
     assert.equal(saved.items.filter(i=>i.style==='curved'&&i.startRef&&i.endRef).length,6);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
+
+test('the catalog inserts a matched molecule and the abbreviation picker grafts a real fragment',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-reference-'));
+  try {
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
+    const html=fs.readFileSync(file,'utf8');
+    const ui=createHarness(html);
+    ui.ids.get('moleculeCatalog').click();
+    const modal=ui.ids.get('dialogBody');
+    const search=modal.querySelector('input');search.value='eau';search.oninput();
+    assert.equal(modal.querySelector('h3').textContent,'Eau');
+    modal.querySelectorAll('button').find(b=>b.textContent==='Insérer au centre').click();
+    const saved=ui.save();
+    assert.equal(saved.atoms.length,14);
+    assert.equal(saved.atoms.at(-1).el,'O');
+
+    const other=createHarness(html);
+    const original=other.save();
+    other.ids.get('groupCatalog').click();
+    const groups=other.ids.get('dialogBody');
+    const query=groups.querySelector('input');query.value='TBDMS';query.oninput();
+    assert.match(groups.querySelector('h3').textContent,/^TBS/);
+    groups.querySelectorAll('button').find(b=>b.textContent==='Greffer ou placer').click();
+    const attachTo=original.atoms.find(a=>a.el==='C'&&original.bonds.filter(b=>b.a===a.id||b.b===a.id).length===1);
+    const node=other.findAtom(attachTo.id);
+    other.pointer('pointerdown',node,95,160);
+    other.pointer('pointerup',node,95,160);
+    const grafted=other.save();
+    const link=grafted.bonds.find(b=>b.a===attachTo.id&&grafted.atoms.some(a=>a.id===b.b&&a.el==='Si'));
+    assert.ok(link);
+    assert.ok(grafted.atoms.length>original.atoms.length);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});

@@ -1,9 +1,11 @@
+import {searchReference,referenceCount} from '../dist/referenceview.js';
+import {abbreviationGroups,abbreviationByKey,previewAbbreviation,graftAbbreviation} from '../dist/fragments.js';
 import {predictReactions} from '../dist/prediction.js';
 import {analyzePolarity} from '../dist/polarity.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fromSmiles} from '../dist/formats.js';
-import {analyze,arrowGeometry,getBounds,merge,blank,validateDoc} from '../dist/model.js';
+import {analyze,atom,arrowGeometry,getBounds,merge,blank,validateDoc} from '../dist/model.js';
 import {anchoredGraph,anchoredItem} from '../dist/anchors.js';
 import {electronProduct} from '../dist/mechanism.js';
 import {generateResonance} from '../dist/resonance.js';
@@ -137,4 +139,36 @@ test('aqueous acid and base mechanisms include traceable atoms, intermediates an
       for(const a of before.items) assert.equal(a.style,'curved');
     }
   }
+});
+
+test('the offline reference index finds named entries, exact formulas and source identifiers',()=>{
+  assert.equal(referenceCount,5847);
+  assert.deepEqual(['essential','esol','nci'].map(source=>searchReference('',source).length),[115,866,4866]);
+  assert.equal(searchReference('acetone')[0].name,'Acétone');
+  assert.equal(searchReference('vitamine C')[0].name,'Acide ascorbique (connectivité)');
+  const formula=searchReference('C₂H₆O');
+  assert.ok(formula.some(entry=>entry.name==='Éthanol'));
+  assert.ok(formula.every(entry=>entry.formula==='C2H6O'));
+  const entry=searchReference('NCI 42','nci')[0];
+  assert.equal(entry.id,'42');
+  assert.equal(analyze(fromSmiles(entry.smiles)).formula,entry.formula);
+});
+
+test('each abbreviation has a valid attachment and may be placed separately',()=>{
+  assert.equal(abbreviationGroups.length,122);
+  for(const entry of abbreviationGroups) {
+    const preview=previewAbbreviation(entry);
+    assert.ok(preview.atoms.some(a=>a.id===preview.attachment),entry.key);
+    const d=blank(),host=atom(0,0,'C');d.atoms.push(host);
+    const attached=graftAbbreviation(d,host,{x:42,y:0},entry);
+    assert.ok(d.bonds.some(b=>b.a===host.id&&attached.has(b.b)),entry.key);
+    assert.deepEqual(analyze(d).issues,[],entry.key);
+    const alone=blank();
+    graftAbbreviation(alone,null,{x:0,y:0},entry);
+    assert.deepEqual(analyze(alone).issues,[],entry.key);
+  }
+  const saturated=fromSmiles('C(C)(C)(C)C'),carbon=saturated.atoms[0];
+  const unchanged=structuredClone(saturated);
+  assert.throws(()=>graftAbbreviation(saturated,carbon,{x:42,y:0},abbreviationByKey.get('Boc')),/valence/);
+  assert.deepEqual(saturated,unchanged);
 });

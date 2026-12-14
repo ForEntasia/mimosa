@@ -399,3 +399,24 @@ body[data-compact="true"] .tool { height:31px }
 @media(max-width:520px) {
   .prediction-form,.prediction-gallery { grid-template-columns:minmax(0,1fr) }
 }
+
+.reference-tabs,.reference-filters,.reference-pages { display:flex; align-items:center; gap:8px; margin-bottom:9px }
+.reference-tabs button { padding:5px 10px; background:var(--raised); border-color:var(--edge) }
+.reference-tabs button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:700 }
+.reference-filters input { flex:1; min-width:0 }
+.reference-filters select { max-width:45% }
+.reference-layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px }
+.reference-layout p { margin-block:3px 8px }
+.reference-list { display:grid; gap:3px; max-height:310px; overflow:auto }
+.reference-list button { display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left; background:var(--raised); border-color:transparent; min-width:0; padding:4px 8px }
+.reference-list button span { overflow-wrap:anywhere }
+.reference-list button small { color:var(--muted); text-align:right; flex-shrink:0; max-width:42% }
+.reference-list button[aria-pressed="true"] { border-color:var(--accent) }
+.reference-pages { justify-content:space-between; margin-block:8px }
+.reference-detail h3 { margin:0; overflow-wrap:anywhere }
+.reference-structure svg { height:195px }
+@media(max-width:640px) {
+  .reference-layout { grid-template-columns:minmax(0,1fr) }
+  .reference-list { max-height:165px }
+  .reference-structure svg { height:115px }
+}

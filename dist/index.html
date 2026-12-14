@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v11</title>
+<title>mimosa v12</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v11</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v12</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -87,7 +87,7 @@
       <section class="side-section"><h3>RMN <span>INDICATIVE</span></h3><div class="segmented" aria-label="Noyau RMN"><button data-nmr="H" class="active">¹H</button><button data-nmr="C">¹³C</button></div><div id="spectrum"></div></section>
       <section id="selection" class="side-section" hidden></section>
     </div>
-    <div class="inspector-body" id="templates" hidden><h2>Bibliothèque</h2><div class="small-actions"><button id="catalogSave">Enregistrer la sélection</button><button id="catalogMore">Rechercher / gérer</button></div><input id="templateSearch" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"><div id="cards"></div></div>
+    <div class="inspector-body" id="templates" hidden><h2>Bibliothèque</h2><div class="small-actions"><button id="moleculeCatalog" type="button">Molécules</button><button id="groupCatalog" type="button">Abréviations</button></div><div class="small-actions"><button id="catalogSave">Enregistrer la sélection</button><button id="catalogMore">Rechercher / gérer</button></div><input id="templateSearch" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"><div id="cards"></div></div>
   </aside>
 </main>
 <div id="objectColors" class="object-colors" role="group" aria-label="Couleur des objets sélectionnés"></div>

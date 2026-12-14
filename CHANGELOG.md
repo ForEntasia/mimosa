@@ -2,6 +2,51 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v12
+
+Ancienne version **Orbital Studio 12**. Évolution depuis **mimosa v11**.
+
+Catalogue moléculaire hors ligne et bibliothèque d’abréviations, avec provenance des données.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+Dans **Modèles → Catalogue de molécules**, recherche par nom, formule brute, alias, identifiant NCI ou fragment de SMILES. Le catalogue hors ligne contient 5 847 entrées, dont 115 essentiels indexés en français, 866 structures nommées d’ESOL et 4 866 structures NCI indexées par identifiant. **Placer au clic** arme le placement sur le plan. **Insérer au centre** insère la structure immédiatement. Les entrées représentent la connectivité présente dans les SMILES, avec la stéréochimie non précisée.
+Dans **Modèles → Abréviations de groupes**, recherche par symbole, synonyme ou famille. Les 122 groupes couvrent notamment les alkyles, aryles, fonctions, groupes partants et protections. Choisis une abréviation, puis **Greffer ou placer**. Un clic sur un atome greffe le groupe par son point d’attache. Un clic sur le plan pose le groupe sous forme développée avec un hydrogène au point de connexion. Toutes les liaisons et tous les atomes restent éditables.
+Les fichiers sources, les notices et la procédure de reconstruction du catalogue figurent dans [data/SOURCES.md](data/SOURCES.md).
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `data/LICENSE-DEEPCHEM.txt`
+- `data/LICENSE-RDKIT.txt`
+- `data/SOURCES.md`
+- `data/delaney-processed.csv`
+- `data/essentiels.tsv`
+- `data/nci-first-5k.smi`
+- `dist/fragments.js`
+- `dist/reference.js`
+- `dist/referenceview.js`
+- `scripts/build_catalog.mjs`
+- `scripts/catalog_input.py`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/style.css`
+- `package.json`
+- `scripts/offline.py`
+- `test/analysis.test.js`
+- `test/offline.test.js`
+
+[Comparer les sources v11 et v12](https://github.com/ForEntasia/mimosa/compare/v11...v12)
+
+</details>
+
 ## mimosa v11
 
 Ancienne version **Orbital Studio 11**. Évolution depuis **mimosa v10**.

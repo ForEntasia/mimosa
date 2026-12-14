@@ -1,3 +1,5 @@
+import {referenceCount,referenceSources,foldReference,searchReference} from './referenceview.js';
+import {abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviation} from './fragments.js';
 import {predictReactions,reactionMedia} from './prediction.js';
 import {analyzePolarity} from './polarity.js';
 import {calculateOxidation} from './oxidation.js';
@@ -164,6 +166,7 @@ function renderOptions() {
   options.hidden=!values; options.replaceChildren();
   if(!values) return;
   const selected={bond:order,stereo,pairs:pairAction,charge:chargeAction,ring:aromatic?'aromatic':ringSize,arrow,shape:shapeStyle,fragment:fragmentStyle,measure:measureMode===2?'distance':'angle'}[tool];
+  if(tool==='fragment'&&abbreviationByKey.has(selected)) values.push(selected);
   const display={...fragmentNames,distance:'Distance',angle:'Angle',rectangle:'Rectangle',ellipse:'Ellipse',line:'Ligne',bracket:'Crochets',add:'+ Doublet',subtract:'− Doublet',auto:'Automatique',hide:'Masquer',radical:'Radical •',rotatePair:'Orienter',increase:'⊕ Augmenter',decrease:'⊖ Diminuer',neutral:'Neutre',1:'Simple',2:'Double',3:'Triple',1.5:'Aromatique',up:'Coin plein',down:'Coin hachuré',either:'Ondulée',aromatic:'Aromatique',...names};
   for(const value of values) {
     const button=document.createElement('button');
@@ -182,6 +185,10 @@ function renderOptions() {
       renderOptions();
     };
     options.append(button);
+  }
+  if(tool==='fragment') {
+    const browse=document.createElement('button');
+    browse.type='button';browse.textContent='Abréviations…';browse.onclick=()=>referenceDialog('groups');options.append(browse);
   }
   if(tool==='charge') {
     const toggle=document.createElement('button');
@@ -1095,7 +1102,10 @@ stage.addEventListener('pointerup',e=>{
   if(d.mode==='fragment'&&!d.moved) {
     const root=d.hit?.kind==='atom'?itemByHit(d.hit):null;
     const origin=root?nextBond(root,atomNeighbors(root)):p;
-    commit(()=>{selection=insertFragment(doc,root,origin,fragmentStyle);});
+    try {
+      const entry=abbreviationByKey.get(fragmentStyle);
+      commit(()=>{selection=entry?graftAbbreviation(doc,root,origin,entry):insertFragment(doc,root,origin,fragmentStyle);});
+    } catch(error) { setStatus(error.message); }
   }
   if(d.mode==='measure'&&d.hit?.kind==='atom'&&!d.moved) measureAt(d.hit.id);
   if(d.mode==='map'&&d.hit?.kind==='atom'&&!d.moved) mapAt(d.hit.id);
@@ -1681,6 +1691,128 @@ function saveCatalogDialog() {
   },'Enregistrer');
   $('dialogForm').elements.name.value=doc.title;
 }
+function referenceDialog(initial='molecules') {
+  if(initial!=='groups') initial='molecules';
+  modal('Catalogue de molécules et de groupements','',null);
+  const dialog=$('dialog');
+  dialog.classList.add('chemistry-dialog');
+  const body=$('dialogBody');
+  let kind=initial,page=0,selected=null;
+  const pageSize=14,modes=['molecules','groups'];
+  const control=(name,action)=>{
+    const button=document.createElement('button');
+    button.type='button';button.textContent=name;button.onclick=action;return button;
+  };
+  const nav=document.createElement('div'),tools=document.createElement('div'),layout=document.createElement('div');
+  nav.className='reference-tabs';tools.className='reference-filters';layout.className='reference-layout';
+  const tabs=[
+    control('Molécules',()=>switchKind('molecules')),
+    control('Abréviations',()=>switchKind('groups'))
+  ];
+  nav.append(...tabs);
+  const search=document.createElement('input'),filter=document.createElement('select');
+  search.type='search';search.setAttribute('aria-label','Rechercher dans le catalogue');
+  filter.setAttribute('aria-label','Filtrer les résultats');
+  tools.append(search,filter);
+  const list=document.createElement('div'),side=document.createElement('div'),results=document.createElement('div');
+  const count=document.createElement('p'),pages=document.createElement('div'),notice=document.createElement('p');
+  list.className='reference-list';side.className='reference-detail';pages.className='reference-pages';notice.className='muted';
+  count.className='muted';count.setAttribute('aria-live','polite');
+  const prev=control('Précédent',()=>{page--;render();}),next=control('Suivant',()=>{page++;render();});
+  const pageNumber=document.createElement('span');pages.append(prev,pageNumber,next);
+  results.append(count,list,pages);layout.append(results,side);body.append(nav,tools,layout,notice);
+
+  function switchKind(mode) {
+    kind=mode;page=0;selected=null;search.value='';
+    for(const [i,button] of tabs.entries()) {
+      button.classList.toggle('active',modes[i]===kind);
+      button.setAttribute('aria-pressed',String(modes[i]===kind));
+    }
+    const groups=[...new Set(abbreviationGroups.map(entry=>entry.category))].map(name=>[name,name]);
+    const choices=kind==='molecules'?Object.entries(referenceSources):groups;
+    filter.replaceChildren(...[['all',kind==='molecules'?'Toutes les collections':'Toutes les familles'],...choices].map(([value,label])=>{
+      const option=document.createElement('option');option.value=value;option.textContent=label;return option;
+    }));
+    filter.value='all';
+    search.placeholder=kind==='molecules'?'Nom, formule ou identifiant NCI':'Abréviation ou nom, par ex. Boc, OMe, sulfonyle';
+    notice.textContent=kind==='molecules'?
+      'Les entrées sont disponibles hors ligne. Les SMILES intégrés représentent la connectivité. La configuration doit être vérifiée pour les molécules stéréogènes.':
+      'Le cercle repère l’atome de greffe. Clique sur un atome pour greffer le groupe ou sur le fond pour le poser avec un hydrogène au point d’attache.';
+    render();search.focus();
+  }
+
+  function show(entry) {
+    selected=entry;
+    for(const button of list.children) {
+      button.setAttribute('aria-pressed',String(button.referenceEntry===entry));
+    }
+    side.replaceChildren();
+    if(!entry) return;
+    const isMolecule=kind==='molecules';
+    const sample=isMolecule?fromSmiles(entry.smiles):previewAbbreviation(entry);
+    const heading=document.createElement('h3'),meta=document.createElement('p');
+    heading.textContent=isMolecule?entry.name:`${entry.key} · ${entry.name}`;
+    meta.className='muted';
+    meta.textContent=isMolecule?`${entry.formula} · ${referenceSources[entry.source]}${entry.source==='esol'?` · entrée ${entry.id}`:''}`:
+      `${entry.category}${entry.aliases?` · ${entry.aliases}`:''}`;
+    const plot=document.createElement('div');plot.className='chemistry-plot reference-structure';
+    const image=moleculePreview(sample);
+    if(!isMolecule) {
+      const anchor=sample.atoms.find(a=>a.id===sample.attachment);
+      image.append(svg('circle',{cx:anchor.x,cy:anchor.y,r:11,fill:'none',stroke:'#127785','stroke-width':2,'pointer-events':'none'}));
+    }
+    plot.append(image);
+    const actions=document.createElement('div');actions.className='small-actions';
+    if(isMolecule) {
+      const place=control('Placer au clic',()=>{
+        template=()=>fromSmiles(entry.smiles);setTool('template');dialog.close();
+        setStatus(`${entry.name} · clique sur le plan pour insérer`);
+      });
+      const center=control('Insérer au centre',()=>{
+        const point=world({x:stage.clientWidth/2,y:stage.clientHeight/2});
+        try {
+          commit(()=>{selection=merge(doc,sample,point.x,point.y);});
+          setTool('select');dialog.close();setStatus(`${entry.name} insérée`);
+        } catch(error) { noteError(error.message); }
+      });
+      place.className='primary';actions.append(place,center);
+    } else {
+      const place=control('Greffer ou placer',()=>{
+        pickFragment(entry.key);dialog.close();setStatus(`${entry.key} · clique sur un atome ou sur le plan`);
+      });
+      place.className='primary';actions.append(place);
+    }
+    side.append(heading,meta,plot,actions);
+  }
+
+  function noteError(message) {
+    const error=document.createElement('p');error.className='form-error';error.textContent=message;side.append(error);
+  }
+  function render() {
+    const query=foldReference(search.value);
+    const match=kind==='molecules'?searchReference(search.value,filter.value):abbreviationGroups.filter(entry=>{
+      const searchable=foldReference(`${entry.key} ${entry.name} ${entry.aliases} ${entry.category}`);
+      return (filter.value==='all'||filter.value===entry.category)&&query.split(/\s+/).every(token=>searchable.includes(token));
+    }).sort((a,b)=>Number(foldReference(b.key)===query)-Number(foldReference(a.key)===query));
+    const total=Math.max(1,Math.ceil(match.length/pageSize));
+    page=Math.max(0,Math.min(page,total-1));
+    const visible=match.slice(page*pageSize,page*pageSize+pageSize);
+    const options=visible.map(entry=>{
+      const button=control('',()=>show(entry)),name=document.createElement('span'),desc=document.createElement('small');
+      name.textContent=kind==='molecules'?entry.name:`${entry.key} · ${entry.name}`;
+      desc.textContent=kind==='molecules'?entry.formula:entry.category;
+      button.append(name,desc);button.referenceEntry=entry;
+      return button;
+    });
+    list.replaceChildren(...options);
+    count.textContent=`${match.length.toLocaleString('fr-FR')} résultat${match.length===1?'':'s'}`;
+    prev.disabled=page===0;next.disabled=page+1>=total;pageNumber.textContent=`${page+1} / ${total}`;
+    show(visible.includes(selected)?selected:visible[0]);
+  }
+  search.oninput=filter.onchange=()=>{page=0;render();};
+  search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();list.children[0]?.focus();}});
+  switchKind(initial);
+}
 function catalogDialog() {
   modal('Bibliothèque locale',`<label>Motif SMILES<input name="pattern" placeholder="c1ccccc1"></label>
     <label>Recherche<select name="kind"><option value="sub">Sous-structure</option><option value="exact">Graphe exact</option></select></label>
@@ -1862,6 +1994,7 @@ function representation(kind) {
 function commandPalette() {
   const commands=[
     ['Bilan stœchiométrique','Réaction',reactionDialog],['Aperçu spatial et VSEPR','Structure',spatialDialog],
+    ['Catalogue de molécules','Bibliothèque',referenceDialog],['Abréviations de groupes','Bibliothèque',()=>referenceDialog('groups')],
     ['Calculs de laboratoire','Analyse',labDialog],['Masses après coupure','Analyse',fragmentSpectrum],
     ['Charges partielles et polarité','Analyse',polarityDialog],['Nombres d’oxydation','Analyse',oxidationDialog],['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
     ['Formes mésomères','Structure',()=>resonanceDialog()],
@@ -1938,7 +2071,7 @@ function renderReferences() {
   const rail=$('referenceTools');
   const fragment=(key,label)=>[label,fragmentNames[key],()=>pickFragment(key)];
   const entries=[
-    ['▤','Bibliothèque de modèles',showTemplates],
+    ['▤','Bibliothèque de modèles',showTemplates],['▥','Catalogue de molécules',referenceDialog],['R','Abréviations de groupes',()=>referenceDialog('groups')],
     ['⌬','Benzène',()=>insertNamedTemplate('Benzène')],
     ['⬡','Cyclohexane',()=>insertNamedTemplate('Cyclohexane')],
     ['⬠','Cyclopentane',()=>insertNamedTemplate('Cyclopentane')],
@@ -2669,6 +2802,7 @@ function studioMenuGroups() {
       ['Rotation de 90°',transform('rotate')],['Symétrie horizontale',transform('flipX')],['Symétrie verticale',transform('flipY')]
     ]]]:[]),
     ['Modèles',[
+      ['Catalogue de molécules…',referenceDialog],['Abréviations de groupes…',()=>referenceDialog('groups')],
       ['Bibliothèque de modèles',showTemplates],['Rechercher / gérer…',catalogDialog],['Enregistrer la sélection…',saveCatalogDialog],
       ['Cycles',templates.slice(0,4).map(([name])=>[name,()=>insertNamedTemplate(name)])],
       ['Groupements',Object.entries(fragmentNames).map(([key,name])=>[name,()=>pickFragment(key)])],
@@ -2785,6 +2919,10 @@ $('palette').onclick=commandPalette;
 $('reaction').onclick=reactionDialog;
 $('predict').onclick=predictionDialog;
 $('infrared').onclick=infraredDialog;
+$('moleculeCatalog').onclick=()=>referenceDialog();
+$('groupCatalog').onclick=()=>referenceDialog('groups');
+$('moleculeCatalog').textContent=`Molécules (${referenceCount.toLocaleString('fr-FR')})`;
+$('groupCatalog').textContent=`Abréviations (${abbreviationGroups.length})`;
 $('oxidation').onclick=oxidationDialog;
 $('polarity').onclick=polarityDialog;
 $('stereoVariants').onclick=stereoVariantsDialog;

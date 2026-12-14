@@ -5,7 +5,7 @@ import sys
 
 dist = Path(__file__).resolve().parents[1] / "dist"
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("Orbital-Studio.html")
-names = ["periodic", "isotopes", "model", "oxidation", "polarity", "geometry", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "stereoisomers", "anchors", "formats", "extras", "spatial", "project", "catalog", "prediction", "lab", "render", "templates", "icons", "stereoview", "app"]
+names = ["periodic", "isotopes", "model", "oxidation", "polarity", "geometry", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "stereoisomers", "anchors", "formats", "reference", "referenceview", "fragments", "extras", "spatial", "project", "catalog", "prediction", "lab", "render", "templates", "icons", "stereoview", "app"]
 modules = ["const modules = Object.create(null);"]
 for name in names:
     source = (dist / f"{name}.js").read_text()
@@ -28,4 +28,8 @@ css = (dist / "style.css").read_text()
 html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}\n</style>")
 html = html.replace('<script type="module" src="app.js"></script>', "")
 html = html.replace("</body>", f"{bootstrap}\n</body>")
+data = dist.parent / "data"
+notices = "\n\n".join((data / name).read_text() for name in ["SOURCES.md", "LICENSE-RDKIT.txt", "LICENSE-DEEPCHEM.txt"])
+notice = notices.replace("--", "—")
+html = html.replace("</body>", f"<!-- Catalogue et attributions\n{notice}\n-->\n</body>")
 output.write_text(html)

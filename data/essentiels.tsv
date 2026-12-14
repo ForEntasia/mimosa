@@ -1,0 +1,115 @@
+Eau	solvant; water	O
+Dioxyde de carbone	CO2; carbon dioxide	O=C=O
+Dioxygène	oxygène; dioxygen	O=O
+Diazote	azote; nitrogen	N#N
+Dihydrogène	hydrogène; hydrogen	[H][H]
+Monoxyde de carbone	carbon monoxide	[C-]#[O+]
+Ozone	ozone	O=[O+][O-]
+Ammoniac	ammonia	N
+Ammonium	ion ammonium; ammonium	[NH4+]
+Peroxyde d’hydrogène	eau oxygénée; hydrogen peroxide	OO
+Méthane	methane	C
+Éthane	ethane	CC
+Propane	propane	CCC
+Butane	n-butane; butane	CCCC
+Isobutane	2-méthylpropane; isobutane	CC(C)C
+Pentane	pentane	CCCCC
+Hexane	n-hexane; hexane	CCCCCC
+Heptane	n-heptane; heptane	CCCCCCC
+Octane	n-octane; octane	CCCCCCCC
+Éthylène	éthène; ethylene; ethene	C=C
+Propène	propylène; propene	CC=C
+But-1-ène	1-butène; 1-butene	CCC=C
+Butadiène	buta-1,3-diène; butadiene	C=CC=C
+Acétylène	éthyne; acetylene	C#C
+Benzène	benzene	c1ccccc1
+Toluène	méthylbenzène; toluene	Cc1ccccc1
+o-Xylène	ortho-xylène; o-xylene	Cc1ccccc1C
+m-Xylène	méta-xylène; m-xylene	Cc1cccc(C)c1
+p-Xylène	para-xylène; p-xylene	Cc1ccc(C)cc1
+Styrène	vinylbenzène; styrene	C=Cc1ccccc1
+Naphtalène	naphthalene	C1=CC=C2C=CC=CC2=C1
+Anthracène	anthracene	C1=CC=C2C=C3C=CC=CC3=CC2=C1
+Cyclohexane	cyclohexane	C1CCCCC1
+Cyclopentane	cyclopentane	C1CCCC1
+Cyclopentadiène	cyclopenta-1,3-diène; cyclopentadiene	C1C=CC=C1
+Cyclohexène	cyclohexene	C1=CCCCC1
+Méthanol	alcool méthylique; methanol	CO
+Éthanol	alcool éthylique; ethanol	CCO
+Propan-1-ol	1-propanol; propanol	CCCO
+Isopropanol	propan-2-ol; 2-propanol; IPA	CC(O)C
+tert-Butanol	2-méthylpropan-2-ol; tert-butanol	CC(C)(C)O
+Éthylène glycol	éthane-1,2-diol; ethylene glycol	OCCO
+Glycérol	glycérine; propane-1,2,3-triol; glycerol	OCC(O)CO
+Phénol	phenol	Oc1ccccc1
+Anisole	méthoxybenzène; anisole	COc1ccccc1
+Éther diéthylique	éthoxyéthane; diéthyl éther; diethyl ether	CCOCC
+Tétrahydrofurane	THF; tétrahydrofuranne; tetrahydrofuran	C1CCOC1
+1,4-Dioxane	dioxane	O1CCOCC1
+Formaldéhyde	méthanal; formaldehyde	C=O
+Acétaldéhyde	éthanal; acetaldehyde	CC=O
+Benzaldéhyde	benzaldehyde	O=Cc1ccccc1
+Acétone	propanone; diméthylcétone; acetone	CC(=O)C
+Butan-2-one	MEK; méthyléthylcétone; butanone	CCC(=O)C
+Cyclohexanone	cyclohexanone	O=C1CCCCC1
+Acide formique	acide méthanoïque; formic acid	O=CO
+Acide acétique	acide éthanoïque; acetic acid	CC(=O)O
+Acide propanoïque	acide propionique; propionic acid	CCC(=O)O
+Acide benzoïque	benzoic acid	O=C(O)c1ccccc1
+Acide oxalique	acide éthanedioïque; oxalic acid	O=C(O)C(=O)O
+Acide malonique	acide propanedioïque; malonic acid	O=C(O)CC(=O)O
+Acide succinique	acide butanedioïque; succinic acid	O=C(O)CCC(=O)O
+Acide citrique	citric acid	O=C(O)CC(O)(C(=O)O)CC(=O)O
+Acide lactique	acide 2-hydroxypropanoïque; lactic acid	CC(O)C(=O)O
+Acide pyruvique	pyruvic acid	CC(=O)C(=O)O
+Acétate	ion éthanoate; acetate	CC(=O)[O-]
+Acétate de méthyle	éthanoate de méthyle; methyl acetate	CC(=O)OC
+Acétate d’éthyle	éthanoate d’éthyle; ethyl acetate	CC(=O)OCC
+Anhydride acétique	acetic anhydride	CC(=O)OC(=O)C
+Acétamide	éthanamide; acetamide	CC(=O)N
+Urée	carbamide; urea	NC(=O)N
+Diméthylformamide	DMF; dimethylformamide	CN(C)C=O
+Diméthylsulfoxyde	DMSO; dimethyl sulfoxide	CS(=O)C
+Acétonitrile	éthanenitrile; acetonitrile	CC#N
+Méthylamine	methylamine	CN
+Triéthylamine	TEA; triethylamine	CCN(CC)CC
+Aniline	aminobenzène; aniline	Nc1ccccc1
+Pyridine	pyridine	n1ccccc1
+Pyrrole	pyrrole	[nH]1cccc1
+Furane	furan	o1cccc1
+Thiophène	thiophene	s1cccc1
+Imidazole	imidazole	c1ncc[nH]1
+Morpholine	morpholine	O1CCNCC1
+Pipéridine	piperidine	N1CCCCC1
+Indole	indole	C1=CC=C2C(=C1)C=CN2
+Nitrobenzène	nitrobenzene	[O-][N+](=O)c1ccccc1
+Bromométhane	bromure de méthyle; bromomethane	CBr
+2-Bromopropane	bromure d’isopropyle; 2-bromopropane	CC(Br)C
+Dichlorométhane	DCM; chlorure de méthylène; dichloromethane	ClCCl
+Chloroforme	trichlorométhane; chloroform	ClC(Cl)Cl
+Aspirine	acide acétylsalicylique; aspirin	CC(=O)Oc1ccccc1C(=O)O
+Acide salicylique	salicylic acid	Oc1ccccc1C(=O)O
+Paracétamol	acétaminophène; acetaminophen; paracetamol	CC(=O)Nc1ccc(O)cc1
+Caféine	caffeine	CN1C=NC2=C1C(=O)N(C)C(=O)N2C
+Ibuprofène	ibuprofen	CC(C)Cc1ccc(C(C)C(=O)O)cc1
+Glycine	Gly; glycine	NCC(=O)O
+Alanine	Ala; alanine	CC(N)C(=O)O
+Valine	Val; valine	CC(C)C(N)C(=O)O
+Leucine	Leu; leucine	CC(C)CC(N)C(=O)O
+Sérine	Ser; serine	NC(CO)C(=O)O
+Cystéine	Cys; cysteine	NC(CS)C(=O)O
+Phénylalanine	Phe; phenylalanine	NC(Cc1ccccc1)C(=O)O
+Glucose (chaîne ouverte)	aldose; dextrose; glucose	O=CC(O)C(O)C(O)C(O)CO
+Fructose (chaîne ouverte)	cétose; fructose	OCC(=O)C(O)C(O)C(O)CO
+Acide ascorbique (connectivité)	vitamine C; ascorbic acid	O=C1OC(C(O)CO)C(O)=C1O
+Chlorure de sodium	sel; NaCl; sodium chloride	[Na+].[Cl-]
+Hydroxyde de sodium	soude; NaOH; sodium hydroxide	[Na+].[OH-]
+Acide chlorhydrique	chlorure d’hydrogène; hydrochloric acid	[H]Cl
+Acide sulfurique	sulfuric acid	OS(=O)(=O)O
+Acide phosphorique	orthophosphorique; phosphoric acid	OP(=O)(O)O
+Acide nitrique	nitric acid	O[N+](=O)[O-]
+Ion carbonate	carbonate	O=C([O-])[O-]
+Ion hydrogénocarbonate	bicarbonate; hydrogen carbonate	O=C(O)[O-]
+Ion nitrate	nitrate	[O-][N+]([O-])=O
+Ion sulfate	sulfate	[O-]S(=O)(=O)[O-]
+Ion phosphate	phosphate	O=P([O-])([O-])[O-]
