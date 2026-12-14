@@ -14,6 +14,45 @@ def check(page):
         page.click('#'+mode)
         height = page.eval_on_selector('#mountStage','svg=>svg.getBoundingClientRect().height')
         assert height >= 120, (mode,height)
+    for toggle in ['toggleModels','toggleSymbols']:
+        if page.get_attribute('#'+toggle,'aria-expanded')=='false':
+            page.click('#'+toggle)
+    page.click('#mountMechanics')
+    page.click('#mountLayersTab')
+    width=page.locator('#mountStage').bounding_box()['width']
+    for toggle in ['toggleModels','toggleSymbols']:
+        page.focus('#'+toggle)
+        page.keyboard.press('Enter')
+        assert page.get_attribute('#'+toggle,'aria-expanded')=='false'
+    assert page.locator('#mountStage').bounding_box()['width']>width
+    page.click('#chemistryMode')
+    assert not page.is_visible('#toggleModels')
+    assert not page.is_visible('#mountSearch')
+    page.click('#mountMode')
+    assert not page.is_visible('#modelPanel')
+    assert not page.is_visible('#symbolPanel')
+    for label,field in [('symbole','mountSearch'),('montage','mountTemplateSearch')]:
+        page.get_by_role('button',name='Montage',exact=True).click()
+        page.get_by_text('Rechercher un '+label,exact=True).click()
+        assert page.evaluate('document.activeElement.id')==field
+    page.click('#toggleSymbols')
+    page.reload()
+    page.click('#mountMode')
+    assert not page.is_visible('#symbolPanel')
+    page.click('#toggleSymbols')
+    page.click('#chemistryMode')
+    page.focus('#menus button')
+    page.keyboard.press('ArrowDown')
+    assert page.is_visible('#menus .menu-panel')
+    page.keyboard.press('Escape')
+    assert not page.is_visible('#menus .menu-panel')
+    for root in page.locator('#menus .menu-root > button').all():
+        root.click()
+        box=page.locator('#menus .menu-root > .menu-panel:visible').bounding_box()
+        assert box['x']>=0 and box['x']+box['width']<=page.viewport_size['width']+1
+        assert box['y']+box['height']<=page.viewport_size['height']
+        root.click()
+    assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
 
 
 if __name__ == '__main__':

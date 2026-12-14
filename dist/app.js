@@ -53,7 +53,7 @@ try {
 } catch {}
 const abbreviationFor=key=>abbreviationByKey.get(key)??personalAbbreviations.get(key);
 const allAbbreviations=()=>[...abbreviationGroups,...personalAbbreviations.values()];
-const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,snap:false,autoPairs:true,
+const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,symbols:innerWidth>480,models:innerWidth>850,snap:false,autoPairs:true,
   representation:'topological',chargeStyle:'circle',electronStyle:'line',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
 let preferences={...defaults},doc=aspirin(),project=null,catalog=[];
@@ -129,7 +129,28 @@ for(const entry of toolDefs) {
   $('tools').append(button);
 }
 function setStatus(message) { $('statusText').textContent=message; }
+// Les panneaux sont des préférences locales, indépendantes du document et de son historique.
+const mountPanels=[
+  ['toggleSymbols','symbolPanel','symbols'],
+  ['toggleModels','modelPanel','models']
+];
+function syncPanels() {
+  $('panel').setAttribute('aria-expanded',String(preferences.panel));
+  for(const [button,panel,key] of mountPanels) {
+    $(button).hidden=!mountMode;
+    $(button).setAttribute('aria-expanded',String(preferences[key]));
+    $(panel).hidden=!preferences[key];
+    $('mountsWorkspace').dataset[key]=String(preferences[key]);
+  }
+}
+function focusMountSearch(symbols) {
+  const panel=symbols?'symbolPanel':'modelPanel';
+  if($(panel).hidden) $(symbols?'toggleSymbols':'toggleModels').click();
+  if(!symbols&&mountEditor.scope()==='mechanics') $('mountModelsTab').click();
+  $(symbols?'mountSearch':'mountTemplateSearch').focus();
+}
 function applyPreferences() {
+  syncPanels();
   document.documentElement.dataset.theme=preferences.theme;
   document.documentElement.dataset.paper=preferences.paper;
   document.body.dataset.compact=preferences.compact;
@@ -158,6 +179,7 @@ function refreshWorkspace() {
   for(const [name,id] of Object.entries(tabs)) $(id).setAttribute('aria-pressed',String(name===mode));
   $('commands').hidden=$('stereoTools').hidden=$('representationBadge').hidden=!structure;
   $('panel').hidden=mountMode;
+  syncPanels();
   $('objectColors').hidden=mountMode;
   $('analysisTab').hidden=!structure;
   $('drawInspectorTab').hidden=!draw;
@@ -1897,6 +1919,12 @@ $('theme').onclick=()=>{
   preferences={...preferences,theme:mode,paper:mode==='dark'?'dark':'light'};
   applyPreferences();renderCards();
 };
+for(const [button,,key] of mountPanels) {
+  $(button).onclick=()=>{
+    preferences[key]=!preferences[key];
+    applyPreferences();
+  };
+}
 $('panel').onclick=()=>{preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
 $('commands').onclick=structureCommands;
 $('cleanView').onclick=()=>{
@@ -4185,7 +4213,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
   const montage=['Montage',[
     ['Relier les éléments',open('mountConnect'),'W'],['Légende fléchée',open('mountCallout')],
     ...(chem?[['Détacher la verrerie',open('mountDetach')]]:[]),
-    ['Rechercher un symbole',()=> $('mountSearch').focus()],['Rechercher un montage',()=> $('mountTemplateSearch').focus()],
+    ['Rechercher un symbole',()=>focusMountSearch(true)],['Rechercher un montage',()=>focusMountSearch(false)],
     ['Insérer le modèle sélectionné',open('mountUseTemplate')]
   ]];
   const context=profile?.button==='mountElectrical'?['Électricité',[
@@ -4348,6 +4376,14 @@ function refreshStudioMenus() {
           if(entry) return menuButton(entry[0],entry[1],false,entry[2]);
           return document.createElement('hr');
         }));
+        if(top) {
+          const rect=button.getBoundingClientRect();
+          panel.style.top=rect.bottom+'px';
+          panel.style.left=Math.max(4,Math.min(rect.left,innerWidth-panel.offsetWidth-5))+'px';
+          panel.style.maxHeight=Math.max(100,window.innerHeight-rect.bottom-8)+'px';
+        } else {
+          button.scrollIntoView?.({block:'nearest'});
+        }
       }
     };
     button.onkeydown=e=>{
@@ -4367,6 +4403,9 @@ function installStudioMenus() {
   document.addEventListener('pointerdown',e=>{
     if(!e.target.closest?.('#menus')) expandedMenu(root)?.click();
   });
+  root.addEventListener('focusout',e=>{
+    if(e.relatedTarget&&!root.contains(e.relatedTarget)) expandedMenu(root)?.click();
+  });
   root.addEventListener('keydown',e=>{
     if(e.key==='Escape') {
       e.preventDefault();e.stopPropagation();
@@ -4380,6 +4419,7 @@ function installStudioMenus() {
       e.preventDefault();buttons[(index+delta+buttons.length)%buttons.length]?.focus();
     }
   });
+  window.addEventListener('resize',()=>expandedMenu(root)?.click());
   menusInstalled=true;refreshStudioMenus();
 }
 
