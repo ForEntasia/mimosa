@@ -1,16 +1,22 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v47
+# mimosa v48 · candidate
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v47.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v48.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Développement partagé
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
+**v48 · Navigation** · [Autonome](mimosa-v48.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/f4724ef97423f336b518593f62fb8c3501b90719.zip) · [Contrôles et limites](reports/v48/M48-C-codex.md)
+
+La molette zoome autour du pointeur. Pour déplacer la vue, maintiens le bouton central et glisse. Maj et la molette déplacent la vue horizontalement. En montage, sélectionne des objets et appuie sur F pour les cadrer.
+
+Chaque page retrouve sa vue quand tu y reviens pendant la session. Le zoom et le déplacement restent hors de l’historique et du fichier enregistré. La v47 reste la dernière version intégrée.
 
 **v47 · Bibliothèques et recherche.** [Recette et limites](reports/v47/M47-C-codex.md). Commencer par [la passation](HANDOFF.md) et [les règles de collaboration](AGENTS.md).
 
@@ -35,7 +41,7 @@ Sélectionne deux résistances avec Maj et clic. Le panneau sous le montage pré
 
 Sur un petit écran, fais défiler les propriétés du montage horizontalement ou utilise Tab pour atteindre les autres champs. En structure et en dessin, ouvre l’inspecteur latéral. Une sélection comprenant un objet incompatible peut masquer certaines propriétés. Les raccords limitent la mise à l’échelle.
 
-[Version autonome](mimosa-v47.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/d563ee9e3b02cc3ab2eb4fdd357c9c93736d8ab1.zip) · [Retour à la v45](mimosa-v45.html)
+[Version autonome v47](mimosa-v47.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/d563ee9e3b02cc3ab2eb4fdd357c9c93736d8ab1.zip) · [Retour à la v45](mimosa-v45.html)
 
 ### Menus contextuels
 
@@ -49,7 +55,7 @@ En fenêtre étroite, fais défiler la rangée des ateliers et les barres du mon
 
 ## Démarrer
 
-Ouvre `mimosa-v47.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v48.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -200,7 +206,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v47.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v48.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 

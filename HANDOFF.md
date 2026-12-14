@@ -1,8 +1,8 @@
 # Passation · 14 décembre 2026
 
-**v48 en cours sur ia/v48/M48-B-vues** · [Témoin A](reports/v48/M48-A-codex.md) · [Résultats et relais B](reports/v48/M48-B-codex.md)
+**v48 candidate sur ia/v48/M48-C-recette** · [Autonome](mimosa-v48.html) · [Témoin A](reports/v48/M48-A-codex.md) · [Vues B](reports/v48/M48-B-codex.md) · [Recette C](reports/v48/M48-C-codex.md)
 
-PR #30 et #31 en brouillon. Tester la pile jusqu’à B, 203 tests Node réussis. M48-C reste à réaliser depuis la PR #31. Commencer par relancer les commandes du rapport B. Le paquet final et la fusion restent en attente.
+PR #30, #31 et #33 en brouillon. Code testé f4724ef, 203 tests Node réussis et recette Chromium hors ligne sur deux tailles. Sur un poste avec Playwright et Firefox installé, lancer `BROWSERS=firefox python3 -B test/navigation48.py mimosa-v48.html captures`. Vérifier les captures et la dérive ≤ 1 px, puis relire la pile dans cet ordre. Fusion et release en attente.
 
 **v47 intégrée dans main** · [Autonome](mimosa-v47.html) · [Rapport v47](reports/v47/M47-C-codex.md)
 

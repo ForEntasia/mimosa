@@ -264,10 +264,13 @@
       "mounteditor"
     ],
     "task": "Comparer la position sous le pointeur avant/après pincement et vérifier le retour à la page précédente",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M48-B"
-    ]
+    ],
+    "issue": 32,
+    "pr": 33,
+    "branch": "ia/v48/M48-C-recette"
   },
   {
     "id": "M49-A",

@@ -2,6 +2,13 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v48 · candidate
+
+- Structure, dessin et montage utilisent les mêmes unités de molette. Le zoom reste centré sur le pointeur dans les limites de chaque surface. Un pincement et sa molette simultanée comptent pour un seul geste.
+- Le bouton central déplace la vue en conservant la sélection. Les champs et dialogues gardent le défilement. En montage, F indique comment cadrer quand la sélection est vide.
+- Les vues sont mémorisées par page pendant la session et, en montage, par atelier et par montage. Le dessin masqué attend de redevenir visible pour se cadrer. Aucun changement de format de projet.
+- [Recette M48-C](reports/v48/M48-C-codex.md) sur la [candidate autonome](mimosa-v48.html). Firefox reste à vérifier sur cette candidate.
+
 ## mimosa v47
 
 - Recherche par nom, clé, catégorie, source et alias français ou anglais dans les symboles de chimie et des huit ateliers physiques. Le filtre ignore les accents et la casse. Les mots-clés anglais sont complétés pour la verrerie, les circuits et la physique.
