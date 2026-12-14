@@ -1,8 +1,10 @@
-import {getBounds} from './model.js';
+import {getBounds,validateDoc} from './model.js';
 import {paint,svg} from './render.js';
 
 export const drawingMime='application/vnd.oasis.opendocument.graphics';
 export const writerMime='application/vnd.oasis.opendocument.text';
+const orbitalEntry='Orbital/document.orbital';
+const maxOrbitalBytes=8e6;
 const namespaces={
   office:'urn:oasis:names:tc:opendocument:xmlns:office:1.0',
   draw:'urn:oasis:names:tc:opendocument:xmlns:drawing:1.0',
@@ -227,6 +229,61 @@ export function exportOpenDocument(doc,format,options={}) {
   add(prefix+'content.xml',draw.content,xmlMime);
   add(prefix+'styles.xml',draw.styles,xmlMime);
   for(const [path,data,type] of draw.assets) add(prefix+path,data,type);
+  const source=encoder.encode(JSON.stringify(doc));
+  if(source.length<=maxOrbitalBytes) add(orbitalEntry,source,'application/json');
   files.push(['META-INF/manifest.xml',manifest(mime,manifestEntries)]);
   return new Blob(zip(files),{type:mime});
 }
+
+// Read the Orbital entry by its exact archive path. Other members are never extracted.
+export const importOpenDocument = async bytes=>{
+  const invalid=()=>Error('Archive OpenDocument illisible ou endommagée.');
+  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const u16=i=>d.getUint16(i,true),u32=i=>d.getUint32(i,true);
+  const utf8=new TextDecoder('utf-8',{fatal:true});
+  if(bytes.length<22) throw invalid();
+  let end=bytes.length-22;
+  const min=Math.max(0,end-65535);
+  while(end>=min&&(u32(end)!==0x06054b50||end+22+u16(end+20)!==bytes.length)) end--;
+  if(end<min||u16(end+4)||u16(end+6)||u16(end+8)!==u16(end+10)) throw invalid();
+  const count=u16(end+10),directory=u32(end+16),length=u32(end+12);
+  if(directory+length!==end||count*46>length) throw invalid();
+  const wanted=encoder.encode(orbitalEntry);
+  const matching=(start,size)=>size===wanted.length&&wanted.every((b,i)=>bytes[start+i]===b);
+  let candidate=null;
+  for(let i=0,at=directory;i<count;i++) {
+    if(at+46>end||u32(at)!==0x02014b50) throw invalid();
+    const nameSize=u16(at+28),next=at+46+nameSize+u16(at+30)+u16(at+32);
+    if(next>end) throw invalid();
+    if(matching(at+46,nameSize)) {
+      if(candidate!==null) throw invalid();
+      candidate=at;
+    }
+    at=next;
+  }
+  if(candidate===null) throw Error('Aucun document Orbital incorporé. Utilise un fichier exporté par Orbital Studio 17 ou version ultérieure.');
+  const at=candidate,flags=u16(at+8),method=u16(at+10),compressed=u32(at+20),size=u32(at+24),local=u32(at+42);
+  if(flags&1||![0,8].includes(method)||size>maxOrbitalBytes||local+30>directory||u32(local)!==0x04034b50) throw invalid();
+  const nameSize=u16(local+26),start=local+30+nameSize+u16(local+28);
+  if(start+compressed>directory||!matching(local+30,nameSize)||method!==u16(local+8)) throw invalid();
+  const packed=bytes.subarray(start,start+compressed);
+  let content=packed;
+  if(method===8) {
+    if(typeof DecompressionStream!=='function') throw Error('Ce navigateur ne prend pas en charge les archives compressées.');
+    const chunks=[];
+    const reader=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    let offset=0;
+    for(;;) {
+      const {value,done}=await reader.read();
+      if(done) break;
+      offset+=value.length;
+      if(offset>size) {await reader.cancel();throw invalid();}
+      chunks.push(value);
+    }
+    content=new Uint8Array(offset);
+    offset=0;
+    for(const chunk of chunks) {content.set(chunk,offset);offset+=chunk.length;}
+  }
+  if(content.length!==size||crc32(content)!==u32(at+16)) throw invalid();
+  return validateDoc(JSON.parse(utf8.decode(content)));
+};

@@ -22,7 +22,7 @@ export function pointForAnchor(ref,g,positions=null) {
   return {x:a.x+(ref.dx??0),y:a.y+(ref.dy??0)};
 }
 export function anchoredItem(item,g,positions=null) {
-  if(item.type!=='arrow'||!item.startRef&&!item.endRef) return item;
+  if((item.type!=='arrow'&&!(item.type==='shape'&&item.style==='contact'))||!item.startRef&&!item.endRef) return item;
   const start=pointForAnchor(item.startRef,g,positions),end=pointForAnchor(item.endRef,g,positions);
   return {...item,x:start?.x??item.x,y:start?.y??item.y,x2:end?.x??item.x2,y2:end?.y??item.y2};
 }

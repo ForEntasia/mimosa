@@ -38,6 +38,29 @@ function regress(points) {
   const slope=cov/variance;
   return {slope,offset:y0-slope*x0};
 }
+// The same least-squares fit is used for kinetics and for experimental calibration.
+export function linearCalibration(points,signal=null) {
+  if(points.length<3||points.some(([x,y])=>!Number.isFinite(x)||!Number.isFinite(y))||
+    signal!==null&&!Number.isFinite(signal)) throw Error('Il faut au moins trois couples de valeurs finies.');
+  const {slope,offset}=regress(points);
+  const mean=points.reduce((sum,[,y])=>sum+y,0)/points.length;
+  const residuals=points.map(([x,y])=>[x,y,y-(slope*x+offset)]);
+  const error=residuals.reduce((sum,[,,r])=>sum+r*r,0);
+  const total=points.reduce((sum,[,y])=>sum+(y-mean)**2,0);
+  const inverted=signal!==null&&slope!==0?(signal-offset)/slope:null;
+  if(![slope,offset,error,total,inverted??0].every(Number.isFinite)) throw Error('Résultat hors plage numérique.');
+  const x=points.map(p=>p[0]);
+  return {slope,offset,r2:total>0?1-error/total:null,residuals,inverted,
+    extrapolated:inverted!==null&&(inverted<Math.min(...x)||inverted>Math.max(...x))};
+}
+
+export function arrheniusFit(points) {
+  if(points.some(([t,k])=>t<=0||k<=0)) throw Error('Les températures en kelvins et les constantes k doivent être positives.');
+  const fit=linearCalibration(points.map(([t,k])=>[1/t,Math.log(k)]));
+  const energy=-8.31446261815324*fit.slope/1000,preexponential=Math.exp(fit.offset);
+  if(!Number.isFinite(energy)||!Number.isFinite(preexponential)||preexponential===0) throw Error('Résultat hors plage numérique.');
+  return {...fit,energy,preexponential};
+}
 export function kineticsFit(points) {
   if(points.length<3||points.some(([t,c])=>t<0||c<=0)) throw Error('Il faut au moins trois points, avec t ≥ 0 et c > 0.');
   const transformations=[x=>x,Math.log,x=>1/x],back=[x=>x,Math.exp,x=>1/x];

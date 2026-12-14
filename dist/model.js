@@ -24,6 +24,7 @@ export const bond = (a,b,order=1,stereo='') => ({id:uid(),a:a.id??a,b:b.id??b,or
 export const item = (type,x,y,extra={}) => ({id:uid(),type,x,y,...extra});
 export const round = (x,d=0) => Number(x.toFixed(d));
 export const orders = [1,2,3,1.5];
+export const contactKinds={hydrogen:'Liaison hydrogène',ionic:'Contact ionique',contact:'Contact non covalent',coordination:'Coordination représentée'};
 export const wedges = ['','up','down','either'];
 export const shapeStyles=['line','arc','curve','polyline','arrowLine','rectangle','rounded','ellipse','polygon','pencil','textbox','table','bracket','callout','image'];
 export const pathStyles=['arc','curve','polyline','polygon','pencil'];
@@ -56,6 +57,17 @@ export const arrowStyles = ['forward','equilibrium','reverse','retro','curved','
 const valenceElectrons = {H:1, B:3, C:4, Si:4, N:5, P:5, O:6, S:6, Se:6, F:7, Cl:7, Br:7, I:7};
 const optionalInteger = (value,min,max) => value==null || Number.isInteger(value) && value>=min && value<=max;
 const finite = n => typeof n==='number' && Number.isFinite(n) && Math.abs(n)<1e8;
+export function bondAppearance(b) {
+  const num=(key,min,max)=>{
+    const value=b?.[key];
+    if(!Number.isFinite(value)||value<min||value>max) throw Error('Valeur d’apparence de liaison hors limites.');
+    return value;
+  };
+  if(!['auto','center','left','right'].includes(b?.side)||!['solid','dash','dot'].includes(b?.stroke)||
+    !Number.isInteger(b?.hatches)) throw Error('Style de liaison invalide.');
+  return {width:num('width',.5,12),spacing:num('spacing',1,20),wedge:num('wedge',2,20),
+    hatches:num('hatches',2,20),opacity:num('opacity',.05,1),side:b.side,stroke:b.stroke};
+}
 export function validateDoc(input) {
   function assert(value) { if(!value) throw Error('Document Orbital invalide ou version non prise en charge.'); }
   assert(input?.version===1 && typeof input.title==='string');
@@ -85,7 +97,7 @@ export function validateDoc(input) {
     const key=JSON.stringify([b.a,b.b].sort());
     assert(graphIds.has(b.a) && graphIds.has(b.b) && b.a!==b.b && !pairs.has(key) && orders.includes(b.order) && wedges.includes(b.stereo??''));
     pairs.add(key);
-    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&typeof b.ezUnspecified==='boolean'?{ezUnspecified:b.ezUnspecified}:{}),...colorOf(b.color)});
+    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&typeof b.ezUnspecified==='boolean'?{ezUnspecified:b.ezUnspecified}:{}),...colorOf(b.color),...(b.appearance!=null?{appearance:bondAppearance(b.appearance)}:{})});
   }
   const edgeIds=new Set(doc.bonds.map(b=>b.id));
   for(const i of input.items) {
@@ -105,7 +117,14 @@ export function validateDoc(input) {
       assert(i.textBelow==null || typeof i.textBelow==='string' && i.textBelow.length<=240);
     }
     else if(i.type==='shape') {
-      assert(finite(i.x2)&&finite(i.y2)&&shapeStyles.includes(i.style));
+      assert(finite(i.x2)&&finite(i.y2)&&(shapeStyles.includes(i.style)||i.style==='contact'));
+      if(i.style==='contact') {
+        assert(Object.hasOwn(contactKinds,i.contactKind));
+        for(const ref of [i.startRef,i.endRef]) if(ref!=null) {
+          assert(ref.kind==='atom'&&graphIds.has(ref.id)&&finite(ref.dx??0)&&finite(ref.dy??0));
+        }
+        assert(!i.startRef||!i.endRef||i.startRef.id!==i.endRef.id);
+      }
       if(pathStyles.includes(i.style)) {
         const minimum=['arc','polygon'].includes(i.style)?3:2;
         assert(Array.isArray(i.points)&&i.points.length>=minimum&&i.points.length<=1024&&
@@ -124,6 +143,7 @@ export function validateDoc(input) {
       ...(i.type==='shape'&&pathStyles.includes(i.style)?{points:i.points.map(p=>[...p])}:{}),
       ...(i.type==='shape'&&i.style==='table'?{rows:i.rows.map(r=>[...r])}:{}),
       ...(i.type==='shape'&&i.style==='image'?{image:i.image}:{}),
+      ...(i.type==='shape'&&i.style==='contact'?{contactKind:i.contactKind}:{}),
       ...(/^#[0-9a-f]{6}$/i.test(i.fill??'')?{fill:i.fill}:{}),
       ...(finite(i.strokeSize)&&i.strokeSize>=.5&&i.strokeSize<=12?{strokeSize:i.strokeSize}:{}),
       ...(['dash','dot'].includes(i.dash)?{dash:i.dash}:{}),

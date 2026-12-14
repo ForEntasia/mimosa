@@ -82,7 +82,10 @@ function drawBond(b,g,options) {
   const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
   const x=z.x-a.x,y=z.y-a.y,len=Math.hypot(x,y);
   const ink=options.monochrome?options.ink:b.color??options.ink;
-  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:ink,stroke:ink,'stroke-width':1.85,'stroke-linecap':'round'});
+  const ap=b.appearance,wedge=ap?.wedge??6,hatches=ap?.hatches??7;
+  const dash={dash:'6 4',dot:'1 4'}[ap?.stroke];
+  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:ink,stroke:ink,'stroke-width':ap?.width??1.85,'stroke-linecap':'round',
+    ...(ap?{opacity:ap.opacity}:{}),...(dash?{'stroke-dasharray':dash}:{})});
   if(!len) return group;
   const ux=x/len,uy=y/len,vx=-uy,vy=ux;
   const shorten=(node,direction)=>{
@@ -93,11 +96,11 @@ function drawBond(b,g,options) {
   };
   const sa=shorten(a,1),sz=shorten(z,-1),x1=a.x+ux*sa,y1=a.y+uy*sa,x2=z.x-ux*sz,y2=z.y-uy*sz;
   const offset=(d,trim=0,attrs={})=>drawLine(x1+vx*d+ux*trim,y1+vy*d+uy*trim,x2+vx*d-ux*trim,y2+vy*d-uy*trim,attrs);
-  if(b.stereo==='up') group.append(svg('polygon',{points:`${x1},${y1} ${x2+vx*6},${y2+vy*6} ${x2-vx*6},${y2-vy*6}`,stroke:'none'}));
+  if(b.stereo==='up') group.append(svg('polygon',{points:`${x1},${y1} ${x2+vx*wedge},${y2+vy*wedge} ${x2-vx*wedge},${y2-vy*wedge}`,stroke:'none'}));
   else if(b.stereo==='down') {
-    for(let i=1;i<=7;i++) {
-      const t=i/7, x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;
-      group.append(drawLine(x-vx*t*6,y-vy*t*6,x+vx*t*6,y+vy*t*6,{'stroke-width':1.5}));
+    for(let i=1;i<=hatches;i++) {
+      const t=i/hatches, x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;
+      group.append(drawLine(x-vx*t*wedge,y-vy*t*wedge,x+vx*t*wedge,y+vy*t*wedge,{'stroke-width':ap?.width??1.5}));
     }
   } else if(b.stereo==='either') {
     let path=`M ${x1} ${y1}`;
@@ -112,10 +115,14 @@ function drawBond(b,g,options) {
       const p=g.atoms.get(e.other);
       return sum+Math.sign((p.x-a.x)*vx+(p.y-a.y)*vy);
     },0);
-    if(direction && len>20) {
-      group.append(offset(0),offset(4.5*Math.sign(direction),Math.min(7,len*.12),b.order===1.5?{'stroke-dasharray':'4 4'}:{}));
-    } else group.append(offset(-2.8),offset(2.8,0,b.order===1.5?{'stroke-dasharray':'4 4'}:{}));
-  } else if(b.order===3) group.append(offset(-5),offset(0),offset(5));
+    const side=ap?.side==='left'?-1:ap?.side==='right'?1:ap?.side==='center'?0:(len>20?Math.sign(direction):0);
+    const aromatic=b.order===1.5?{'stroke-dasharray':'4 4'}:{};
+    if(side) group.append(offset(0),offset((ap?.spacing??4.5)*side,Math.min(7,len*.12),aromatic));
+    else group.append(offset(-(ap?.spacing??5.6)/2),offset((ap?.spacing??5.6)/2,0,aromatic));
+  } else if(b.order===3) {
+    const gap=ap?.spacing??5;
+    group.append(offset(-gap),offset(0),offset(gap));
+  }
   else group.append(offset(0));
   const descriptor=options.descriptors?.bonds.get(b.id);
   if(descriptor) group.append(svg('text',{x:(x1+x2)/2,y:(y1+y2)/2-12,fill:options.ink,stroke:options.paper,'stroke-width':3,
@@ -125,6 +132,19 @@ function drawBond(b,g,options) {
 }
 export function drawItem(i,options) {
   const ink=options.monochrome?options.ink:i.color??options.ink,group=svg('g',{'data-id':i.id,'data-kind':'item'});
+  if(i.type==='shape'&&i.style==='contact') {
+    const dx=i.x2-i.x,dy=i.y2-i.y,len=Math.hypot(dx,dy);
+    if(!len) return group;
+    const u=dx/len,v=dy/len,pad=Math.min(13,len*.22);
+    const [x,y,z,t]=[i.x+pad*u,i.y+pad*v,i.x2-pad*u,i.y2-pad*v];
+    const dash={hydrogen:'2 4',ionic:'7 4 2 4',contact:'1 5'}[i.contactKind];
+    group.append(drawLine(x,y,z,t,{stroke:ink,'stroke-width':i.strokeSize??1.6,'stroke-linecap':'round',...(dash?{'stroke-dasharray':dash}:{})}));
+    if(i.contactKind==='coordination') {
+      for(const sign of [-1,1]) group.append(drawLine(z,t,z-8*u+sign*3*v,t-8*v-sign*3*u,{stroke:ink,'stroke-width':i.strokeSize??1.6}));
+    }
+    if(options.interactive) group.append(drawLine(x,y,z,t,{stroke:'transparent','stroke-width':14,'pointer-events':'stroke'}));
+    return group;
+  }
   if(i.type==='arrow') {
     const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy);
     if(d<1) return group;

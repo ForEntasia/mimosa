@@ -2,6 +2,60 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v17
+
+Ancienne version **Orbital Studio 17**. Évolution depuis **mimosa v16**.
+
+Lasso et filtres de sélection chimique, duplication et nouvelles opérations d’édition.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+- Le menu **Édition** ajoute le lasso, les filtres par critère chimique et la duplication avec décalage. Les flèches du clavier déplacent une sélection lorsque le dessin a le focus.
+- **Outils → Structures** ajoute les transformations numériques, l’orientation sur une liaison et les interactions ancrées à deux atomes. L’inspecteur affiche les mesures du trait et propose ses réglages d’apparence.
+- **Outils → Conformations** donne accès au calcul de Hückel. **Outils → Calculer** ajoute les descripteurs topologiques et présente les calculateurs de solutions.
+- **Outils → Analyses expérimentales** inclut les ajustements d’étalonnage et d’Arrhenius.
+- Les nouveaux ODT et ODG incorporent une copie du fichier Orbital réimportable depuis **Fichier → Ouvrir / Importer**.
+Le périmètre, les modes d’emploi et le résultat des vérifications figurent dans [le bilan de la V17](docs/Bilan-V17.md).
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/editorplus.js`
+- `dist/huckel.js`
+- `docs/Bilan-V17.md`
+- `test/v17.test.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/anchors.js`
+- `dist/app.js`
+- `dist/index.html`
+- `dist/lab.js`
+- `dist/model.js`
+- `dist/opendocument.js`
+- `dist/render.js`
+- `dist/workbench.js`
+- `dist/workbenchview.js`
+- `docs/Guide.md`
+- `docs/Inventaire.md`
+- `package.json`
+- `scripts/manual_inventory.mjs`
+- `scripts/offline.py`
+- `test/offline.test.js`
+- `test/opendocument.test.js`
+
+**Retirés**
+
+- `docs/Guide-Orbital-Studio-16.html`
+
+[Comparer les sources v16 et v17](https://github.com/ForEntasia/mimosa/compare/v16...v17)
+
+</details>
+
 ## mimosa v16
 
 Ancienne version **Orbital Studio 16**. Évolution depuis **mimosa v15**.

@@ -1,14 +1,14 @@
-# mimosa v16
+# mimosa v17
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v16.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v17.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v16.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v17.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -147,7 +147,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v16.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v17.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 
@@ -156,3 +156,14 @@ Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvr
 Le bouton **IR** trace des bandes indicatives pour les fonctions reconnues. **Stéréoisomères** énumère les configurations R/S et E/Z indépendantes prises en charge. **Mésomérie** propose les déplacements de doublets et de liaisons π pris en charge, avec une option d’insertion groupée. La recherche est limitée à 64 configurations ou formes. Les cas pris en charge dépendent de la topologie, de la représentation et des règles du moteur.
 
 Les flèches courbes générées par **Mésomérie** ont des arcs plus larges. Leur côté est choisi en comparant la proximité des atomes, des liaisons et des autres flèches. Les extrémités suivent leurs attaches électroniques et les flèches restent éditables.
+
+## Nouveautés de la V17
+
+- Le menu **Édition** ajoute le lasso, les filtres par critère chimique et la duplication avec décalage. Les flèches du clavier déplacent une sélection lorsque le dessin a le focus.
+- **Outils → Structures** ajoute les transformations numériques, l’orientation sur une liaison et les interactions ancrées à deux atomes. L’inspecteur affiche les mesures du trait et propose ses réglages d’apparence.
+- **Outils → Conformations** donne accès au calcul de Hückel. **Outils → Calculer** ajoute les descripteurs topologiques et présente les calculateurs de solutions.
+- **Outils → Analyses expérimentales** inclut les ajustements d’étalonnage et d’Arrhenius.
+
+- Les nouveaux ODT et ODG incorporent une copie du fichier Orbital réimportable depuis **Fichier → Ouvrir / Importer**.
+
+Le périmètre, les modes d’emploi et le résultat des vérifications figurent dans [le bilan de la V17](docs/Bilan-V17.md).

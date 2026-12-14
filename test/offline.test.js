@@ -72,7 +72,7 @@ function createHarness(html,initialDocument) {
   const handlers={},frames=[];
   let hit=ids.get('stage');
   document.elementFromPoint=()=>hit;
-  const context={document,TextEncoder,Blob,atob,innerWidth:1280,localStorage:storage,window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
+  const context={document,TextEncoder,Blob,atob,FormData:class {constructor(form){return form.testValues;}},innerWidth:1280,localStorage:storage,window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
     ResizeObserver:class {observe(){}},structuredClone,clearTimeout(){},setTimeout(){},
     requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
   vm.runInNewContext(html.match(/<script>([\s\S]+)<\/script>/)[1],context);
@@ -87,10 +87,24 @@ function createHarness(html,initialDocument) {
     paint();
   }
   function saveProject() { handlers.pagehide();return JSON.parse(storage.getItem('orbital-studio-project-v3')); }
+  function submit(fields) {
+    const form=ids.get('dialogForm');form.testValues=new Map(Object.entries(fields));
+    form.onsubmit({submitter:{value:'ok'},currentTarget:form,preventDefault(){}});
+    paint();
+  }
+  function menu(...labels) {
+    let area=ids.get('menus');
+    for(const label of labels) {
+      const row=area.children.find(element=>element.firstElementChild?.textContent===label);
+      assert.ok(row,`Entrée de menu manquante : ${label}`);
+      row.firstElementChild.click();area=row.lastElementChild;
+    }
+    paint();
+  }
   function save() { const project=saveProject();return project.pages.find(page=>page.id===project.active).document; }
   function findAtom(id) { return ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===id); }
   paint();
-  return {ids,pointer,key,save,saveProject,findAtom,paint};
+  return {ids,pointer,key,save,saveProject,findAtom,paint,submit,menu};
 }
 
 test('standalone page boots without an imported script and edits the document',()=>{
@@ -505,5 +519,69 @@ test('the catalog inserts a matched molecule and the abbreviation picker grafts 
     assert.equal(folded.findAtom(hiddenId),undefined);
     folded.ids.get('workbench').click();
     assert.equal(folded.ids.get('dialogTitle').textContent,'Atelier');
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('the standalone lasso selects a fragment, the keyboard moves it, and duplicate offsets its copy',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-lasso-'));
+  try {
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'V17',atoms:[
+      {id:'a',el:'C',x:0,y:0,charge:0},{id:'b',el:'C',x:50,y:0,charge:0},{id:'z',el:'N',x:95,y:80,charge:0}],
+      bonds:[{id:'ab',a:'a',b:'b',order:2,stereo:''}],items:[]});
+    const stage=ui.ids.get('stage');
+    ui.menu('Édition','Sélection au lasso');
+    const [tx,ty,k]=ui.ids.get('view').getAttribute('transform').match(/-?[0-9.]+/g).map(Number);
+    const click=(event,x,y)=>ui.pointer(event,stage,tx+x*k,ty+y*k);
+    click('pointerdown',-16,-16);
+    click('pointermove',70,-16);
+    click('pointermove',70,20);
+    click('pointermove',-16,20);
+    click('pointerup',-16,-16);
+    ui.key('ArrowRight');
+    assert.deepEqual(ui.save().atoms.map(a=>a.x),[1,51,95]);
+    ui.menu('Édition','Dupliquer avec décalage');
+    const copied=ui.save();
+    assert.deepEqual(copied.atoms.map(a=>a.x),[1,51,95,25,75]);
+    assert.deepEqual(copied.bonds.map(b=>b.order),[2,2]);
+    ui.menu('Outils','Structures','Interaction entre deux atomes…');
+    ui.submit({contact:'hydrogen'});
+    const annotated=ui.save();
+    assert.equal(annotated.items[0].startRef.id,annotated.atoms[3].id);
+    assert.equal(annotated.items[0].contactKind,'hydrogen');
+    assert.equal(annotated.bonds.length,2);
+    const drawn=ui.ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===annotated.items[0].id);
+    assert.equal(drawn.querySelector('line').getAttribute('stroke-dasharray'),'2 4');
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('the standalone analysis menus compute Hückel and build the calibration chart',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-huckel-'));
+  try {
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'V17',atoms:[
+      {id:'a',el:'C',x:0,y:0,charge:0},{id:'b',el:'C',x:50,y:0,charge:0}],
+      bonds:[{id:'ab',a:'a',b:'b',order:2,stereo:''}],items:[]});
+    ui.menu('Outils','Conformations','Orbitales π · Hückel…');
+    ui.submit({alpha:0,beta:-1});
+    assert.equal(ui.ids.get('dialogTitle').textContent,'Résultats de Hückel');
+    assert.match(ui.ids.get('dialogBody').querySelector('p').textContent,/Énergie π totale -2\.00000/);
+    assert.equal(ui.ids.get('dialogBody').querySelectorAll('svg').length,2);
+    ui.ids.get('dialog').close();
+    ui.menu('Outils','Calculer','Descripteurs topologiques…');
+    assert.match(ui.ids.get('dialogBody').innerHTML,/Atomes lourds · 2/);
+    ui.ids.get('dialog').close();
+    ui.menu('Outils','Analyses expérimentales','Droite d’étalonnage…');
+    assert.equal(ui.ids.get('dialogTitle').textContent,'Droite d’étalonnage');
+    const chart=new Element('div');
+    ui.ids.set('experimentalFitResult',chart);
+    ui.submit({points:'0;0,1\n1;0,3\n2;0,5',signal:'0,8'});
+    assert.match(chart.querySelectorAll('p')[1].textContent,/3,5.*extrapolation/);
+    assert.equal(chart.querySelectorAll('svg').length,1);
+    assert.equal(chart.querySelectorAll('tr').length,4);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

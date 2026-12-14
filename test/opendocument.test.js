@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fromSmiles} from '../dist/formats.js';
-import {item} from '../dist/model.js';
-import {exportOpenDocument} from '../dist/opendocument.js';
+import {bondAppearance,item,validateDoc} from '../dist/model.js';
+import {exportOpenDocument,importOpenDocument} from '../dist/opendocument.js';
 
 class Element {
   constructor(localName) { this.localName=localName;this.children=[];this.attributes={};this.textContent=''; }
@@ -31,6 +31,7 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
   try {
     const doc=fromSmiles('CC(=O)O');
     doc.title='Mécanisme & schéma';
+    doc.bonds[0].appearance=bondAppearance({width:2.2,spacing:6,wedge:7,hatches:9,opacity:.6,side:'left',stroke:'dash'});
     doc.items.push(item('arrow',-10,32,{style:'curved',x2:130,y2:35,curve:.55,text:'Réactif → produit'}));
     doc.items.push(item('shape',-35,65,{style:'callout',x2:95,y2:115,text:'Éditable',fill:'#ffffff'}));
     for(const format of ['odg','odt']) {
@@ -45,6 +46,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert z.testzip() is None
     assert z.infolist()[0].filename == 'mimetype' and z.infolist()[0].compress_type == 0
     assert 'application/vnd.oasis.opendocument.' in z.read('mimetype').decode()
+    assert '<manifest:file-entry manifest:full-path="Orbital/document.orbital" manifest:media-type="application/json"' in z.read('META-INF/manifest.xml').decode()
     for name in z.namelist():
         if name.endswith(('.xml','.svg')):
             ET.fromstring(z.read(name))
@@ -59,6 +61,43 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         assert 'manifest:full-path="Object 1/" manifest:media-type="application/vnd.oasis.opendocument.graphics"' in manifest
 `,file,format],{encoding:'utf8'});
       assert.equal(result.status,0,result.stderr);
+      const restored=await importOpenDocument(new Uint8Array(await blob.arrayBuffer()));
+      assert.deepEqual(restored,validateDoc(doc));
     }
   } finally { if(!process.env.ORBITAL_ODF_TEST_OUTPUT) rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('OpenDocument import reads deflate and rejects a missing, duplicated or corrupted Orbital entry',async()=>{
+  const directory=mkdtempSync(join(tmpdir(),'orbital-odf-import-'));
+  try {
+    const doc=fromSmiles('C[C@@H](O)Cl');
+    const blob=exportOpenDocument(doc,'odt',{representation:'topological'});
+    const bytes=new Uint8Array(await blob.arrayBuffer()),file=join(directory,'schema.odt');
+    writeFileSync(file,bytes);
+    const script=`
+import sys
+import zipfile
+from pathlib import Path
+root = Path(sys.argv[1])
+name = 'Orbital/document.orbital'
+with zipfile.ZipFile(root / 'schema.odt') as source:
+    for mode in ('compressed', 'missing', 'duplicate'):
+        with zipfile.ZipFile(root / (mode + '.odt'), 'w', compression=zipfile.ZIP_DEFLATED) as target:
+            for path in source.namelist():
+                if mode != 'missing' or path != name:
+                    target.writestr(path, source.read(path))
+            if mode == 'duplicate':
+                target.writestr(name, source.read(name))
+`;
+    const result=spawnSync('python3',['-c',script,directory],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    const read=stem=>readFileSync(join(directory,stem+'.odt'));
+    assert.deepEqual(await importOpenDocument(read('compressed')),validateDoc(doc));
+    await assert.rejects(importOpenDocument(read('missing')),/Aucun document Orbital/);
+    await assert.rejects(importOpenDocument(read('duplicate')),/endommagée/);
+    const marker=Buffer.from('Orbital/document.orbital'),start=Buffer.from(bytes).indexOf(marker)+marker.length;
+    bytes[start]^=1;
+    await assert.rejects(importOpenDocument(bytes),/endommagée/);
+    await assert.rejects(importOpenDocument(bytes.subarray(0,20)),/endommagée/);
+  } finally { rmSync(directory,{recursive:true,force:true}); }
 });

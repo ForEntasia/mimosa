@@ -17,16 +17,46 @@ export const labTools={
       if(spot>front) throw Error('La tache doit se trouver avant le front de solvant.');
       return ['Rapport frontal Rf',spot/front];
     }},
+  toMassConcentration:{title:'Concentration molaire → concentration massique',
+    fields:[['concentration','Concentration (mol/L)'],['mass','Masse molaire (g/mol)']],
+    compute:({concentration,mass})=>['Concentration massique (g/L)',concentration*mass]},
+  toMolarConcentration:{title:'Concentration massique → concentration molaire',
+    fields:[['massConcentration','Concentration massique (g/L)'],['mass','Masse molaire (g/mol)']],
+    compute:({massConcentration,mass})=>['Concentration molaire (mol/L)',massConcentration/mass]},
+  successiveDilution:{title:'Dilutions successives',fields:[['stock','Concentration initiale (mol/L)'],
+    ['taken1','Volume prélevé, étape 1 (mL)'],['final1','Volume final, étape 1 (mL)'],
+    ['taken2','Volume prélevé, étape 2 (mL)'],['final2','Volume final, étape 2 (mL)']],
+    compute:({stock,taken1,final1,taken2,final2})=>{
+      if(taken1>final1||taken2>final2||taken2>final1) throw Error('Vérifie les volumes prélevés et disponibles aux deux étapes.');
+      return ['Concentration finale (mol/L)',stock*(taken1/final1)*(taken2/final2)];
+    }},
+  solutionMixture:{title:'Mélange de deux solutions du même soluté',fields:[['first','Concentration 1 (mol/L)'],
+    ['firstMl','Volume 1 (mL)'],['second','Concentration 2 (mol/L)'],['secondMl','Volume 2 (mL)']],
+    compute:({first,firstMl,second,secondMl})=>['Concentration finale (mol/L, volumes additifs)',
+      (first*firstMl+second*secondMl)/(firstMl+secondMl)]},
+  buffer:{title:'pH d’un tampon (Henderson–Hasselbalch)',fields:[['pka','pKa du couple acide/base'],
+    ['acid','Concentration de la forme acide (mol/L)'],['base','Concentration de la forme basique (mol/L)']],
+    compute:({pka,acid,base})=>['pH approché (solution idéale)',pka+Math.log10(base)-Math.log10(acid)]},
+  precipitation:{title:'Seuil de précipitation (produit de solubilité)',fields:[['pksp','pKs = −log₁₀(Ks)'],
+    ['known','Concentration libre de l’ion déjà présent (mol/L)'],['knownCoeff','Coefficient de cet ion'],
+    ['targetCoeff','Coefficient de l’ion ajouté']],
+    compute:({pksp,known,knownCoeff,targetCoeff})=>{
+      if(![knownCoeff,targetCoeff].every(n=>Number.isSafeInteger(n)&&n<=50)) throw Error('Les coefficients doivent être des entiers de 1 à 50.');
+      const threshold=10**((-pksp-knownCoeff*Math.log10(known))/targetCoeff);
+      if(!Number.isFinite(threshold)||threshold<=0) throw Error('Seuil hors plage numérique.');
+      return ['Concentration libre seuil de l’ion ajouté (mol/L, activité approchée par c/c°)',threshold];
+    }},
   yield:{title:'Rendement',fields:[['actual','Quantité obtenue'],['expected','Quantité théorique, dans la même unité']],
     compute:({actual,expected})=>['Rendement apparent (%)',100*actual/expected]}
 };
 export function labResult(key,input) {
   const tool=labTools[key];
-  const zeroAllowed=new Set(['absorbance','spot','actual','target','equivalence']);
+  const zeroAllowed=new Set(['absorbance','spot','actual','target','equivalence','concentration','massConcentration','first','second']);
   const values=Object.fromEntries(tool.fields.map(([name])=>{
     const value=String(input[name]??'').trim();
     const n=Number(value.replace(',','.'));
-    if(!value||!Number.isFinite(n)||n<0||n===0&&!zeroAllowed.has(name)) throw Error('Renseigne tous les champs avec des valeurs valides.');
+    const signed=name==='pka'||name==='pksp';
+    if(!value||!Number.isFinite(n)||!signed&&(n<0||n===0&&!zeroAllowed.has(name))) throw Error('Renseigne tous les champs avec des valeurs valides.');
     return [name,n];
   }));
   return tool.compute(values);

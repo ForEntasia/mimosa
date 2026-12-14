@@ -1,5 +1,5 @@
 ---
-title: "Orbital Studio 16"
+title: "Orbital Studio 17"
 subtitle: "Manuel des commandes, des options et des propriétés"
 lang: fr-FR
 ---
@@ -332,7 +332,7 @@ Sources des données du catalogue dans l’archive des sources, dossier **data**
 1. Sélectionne le schéma à publier dans Orbital.
 2. Choisis **Fichier → Exporter vers LibreOffice**, puis **Sélection uniquement** si nécessaire. Pour un rapport Writer existant, choisis **ODG**. Pour un nouveau document avec le schéma déjà incorporé, choisis **ODT**.
 3. Dans le document Writer existant, utilise **Insertion → Objet OLE → Créer à partir d’un fichier** et sélectionne l’ODG. Laisse la liaison au fichier décochée pour une incorporation.
-4. Le double-clic dans Writer ouvre l’édition du dessin selon la version de LibreOffice. Les traits et labels sont éditables graphiquement. Conserve le fichier Orbital pour rééditer les liaisons chimiques et recalculer les analyses. [Aide LibreOffice, objet incorporé](https://help.libreoffice.org/latest/fr/text/shared/01/04150100.html)
+4. Le double-clic dans Writer ouvre l’édition du dessin selon la version de LibreOffice. Les traits et labels sont éditables graphiquement. Réimporte l’ODT ou l’ODG original pour retrouver le graphe et les annotations au moment de l’export. Les retouches dans LibreOffice ne modifient pas ce graphe incorporé. [Aide LibreOffice, objet incorporé](https://help.libreoffice.org/latest/fr/text/shared/01/04150100.html)
 
 ## 13. Exercices guidés et vérifications utiles
 

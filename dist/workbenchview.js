@@ -27,7 +27,7 @@ function table(columns,rows) {
 function button(label,action) {
   const b=node('button',label);b.type='button';b.onclick=action;return b;
 }
-function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero=false}={}) {
+export function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero=false}={}) {
   const chart=svg('svg',{viewBox:'0 0 640 275',width:'100%',role:'img','aria-label':`${yLabel} en fonction de ${xLabel}`});
   const all=series.flatMap(s=>s.points);
   if(!all.length) return chart;
