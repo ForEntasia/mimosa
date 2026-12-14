@@ -2,6 +2,13 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v49 · candidate
+
+- Pages propose de récupérer la copie précédente lorsqu’elle est disponible. L’ouverture vérifie le projet complet et permet de revenir au projet précédent pendant la session.
+- Une entrée locale illisible suspend les écritures, y compris à la fermeture. Le bandeau permet de télécharger le projet ou les données illisibles avant de confirmer leur remplacement. Les préférences sont lues séparément.
+- Un dépassement de quota ou une modification détectée dans une autre fenêtre déclenche une alerte avec téléchargement manuel. La copie de secours utilise l’espace restant après la sauvegarde principale.
+- Le format de projet reste inchangé. La [recette v49](reports/v49/M49-C-codex.md) couvre les historiques par page, la duplication de circuit et le refus d’un fichier invalide sur l’[autonome](mimosa-v49.html).
+
 ## mimosa v48 · candidate
 
 - Structure, dessin et montage utilisent les mêmes unités de molette. Le zoom reste centré sur le pointeur dans les limites de chaque surface. Un pincement et sa molette simultanée comptent pour un seul geste.

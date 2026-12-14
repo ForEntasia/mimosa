@@ -282,10 +282,13 @@
       "app"
     ],
     "task": "Cartographier historique, sauvegarde automatique, reprise et erreurs de format",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v48"
-    ]
+    ],
+    "issue": 34,
+    "pr": 35,
+    "branch": "ia/v49/M49-A-temoin"
   },
   {
     "id": "M49-B",
@@ -297,10 +300,13 @@
       "app"
     ],
     "task": "Séparer les piles par page, proposer duplication et récupération après interruption",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M49-A"
-    ]
+    ],
+    "issue": 36,
+    "pr": 37,
+    "branch": "ia/v49/M49-B-reprise"
   },
   {
     "id": "M49-C",
@@ -312,10 +318,13 @@
       "app"
     ],
     "task": "Réouvrir un projet mixte, annuler seulement sur la deuxième page, refuser une entrée invalide sans perte",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M49-B"
-    ]
+    ],
+    "issue": 38,
+    "pr": 39,
+    "branch": "ia/v49/M49-C-recette"
   },
   {
     "id": "M50-A",

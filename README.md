@@ -1,16 +1,24 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v48 · candidate
+# mimosa v49 · candidate
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v48.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v49.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Développement partagé
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
+**v49 · Documents et historique** · [Autonome](mimosa-v49.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/26ffc53215e87551d8eb21d8d80db9cb66ae8fc3.zip) · [Contrôles et limites](reports/v49/M49-C-codex.md)
+
+Dans **Pages → Dupliquer**, crée une variante du circuit ou du dessin. Les modifications de la copie s’annulent indépendamment des autres pages. Après une annulation, une nouvelle modification efface les actions à rétablir sur cette page. Les historiques repartent à zéro à la réouverture.
+
+Si une sauvegarde précédente existe, **Pages → Récupérer la copie précédente** permet de l’ouvrir. Pour annuler cette ouverture pendant la session, utilise **Pages → Revenir au projet précédent**. La copie de secours change au fil des enregistrements et dépend de l’espace disponible. Conserve une sauvegarde téléchargée pour les projets importants.
+
+Si le stockage local est illisible, télécharge les données d’origine avant de réactiver la sauvegarde. En cas de manque d’espace, **Télécharger le projet** conserve les modifications en mémoire dans un fichier. Pour passer de la v48 à la v49, enregistre ton projet dans la v48, puis importe ce fichier dans la v49.
 
 **v48 · Navigation** · [Autonome](mimosa-v48.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/f4724ef97423f336b518593f62fb8c3501b90719.zip) · [Contrôles et limites](reports/v48/M48-C-codex.md)
 
@@ -55,7 +63,7 @@ En fenêtre étroite, fais défiler la rangée des ateliers et les barres du mon
 
 ## Démarrer
 
-Ouvre `mimosa-v48.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v49.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -206,7 +214,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v48.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v49.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 

@@ -5,10 +5,13 @@
   "active": [
     "M48-A",
     "M48-B",
-    "M48-C"
+    "M48-C",
+    "M49-A",
+    "M49-B",
+    "M49-C"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v48/M48-C-codex.md",
-  "resume": "Candidate v48 sur la PR 33. Refaire la recette Firefox puis relire les PR 30, 31 et 33 dans cet ordre. Fusion en attente."
+  "lastReport": "reports/v49/M49-C-codex.md",
+  "resume": "v48 et v49 en revue. Vérifier Firefox puis intégrer sur autorisation les PR 30, 31, 33 avant 35, 37, 39. Dernière candidate v49 sur la PR 39."
 }
