@@ -38,7 +38,7 @@ export function electronLayout(a,g,options={}) {
 }
 function drawAtom(a,g,options) {
   const group=svg('g',{'data-id':a.id,'data-kind':'atom'});
-  const label=labelInfo(a,g,options),color=options.monochrome?options.ink:(options.dark?darkPalette:palette)[a.el]??options.ink;
+  const label=labelInfo(a,g,options),color=options.monochrome?options.ink:a.color??(options.dark?darkPalette:palette)[a.el]??options.ink;
   const text=(x,y,value,extra={})=>svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-weight':500,
     fill:color,stroke:options.paper,'stroke-width':3,'paint-order':'stroke',...extra},value);
   if(label.visible) {
@@ -75,7 +75,8 @@ function drawAtom(a,g,options) {
 function drawBond(b,g,options) {
   const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
   const x=z.x-a.x,y=z.y-a.y,len=Math.hypot(x,y);
-  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:options.ink,stroke:options.ink,'stroke-width':1.85,'stroke-linecap':'round'});
+  const ink=options.monochrome?options.ink:b.color??options.ink;
+  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:ink,stroke:ink,'stroke-width':1.85,'stroke-linecap':'round'});
   if(!len) return group;
   const ux=x/len,uy=y/len,vx=-uy,vy=ux;
   const shorten=(node,direction)=>{
@@ -117,7 +118,7 @@ function drawBond(b,g,options) {
   return group;
 }
 export function drawItem(i,options) {
-  const ink=options.ink,group=svg('g',{'data-id':i.id,'data-kind':'item'});
+  const ink=options.monochrome?options.ink:i.color??options.ink,group=svg('g',{'data-id':i.id,'data-kind':'item'});
   if(i.type==='arrow') {
     const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy);
     if(d<1) return group;

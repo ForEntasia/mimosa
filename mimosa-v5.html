@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v4</title>
+<title>mimosa v5</title>
 <style>
 :root {
   color-scheme: dark;
@@ -217,41 +217,154 @@ body[data-compact="true"] .tool { height:31px }
 #atomPalette [data-element="I"] { --atom-color:#7738ad }
 #atomPalette :is([data-element="P"],[data-element="S"]) { --atom-color:#8c5c15 }
 
+/* Orbital desktop workspace */
+:root { --rail:48px; --reference:64px; --ruler-x:24px; --ruler-y:19px }
+:root[data-theme="light"] {
+  --bg:#edf3f1; --panel:#f6faf8; --raised:#e8f1ed; --edge:#cedfd7;
+  --text:#192f2a; --muted:#45655c; --dim:#56776d; --accent:#06614c; --active:#d3eae1;
+}
+.studio-header { flex:none; position:relative; z-index:4; background:var(--panel) }
+.studio-title { min-height:44px; display:flex; align-items:center; gap:18px; padding:4px 12px; background:#17342e; color:#f3fcf7 }
+.studio-title .brand { white-space:nowrap; font-size:1.04rem; letter-spacing:-.02em; gap:7px }
+.studio-title .mark { width:27px;height:27px;border-radius:4px;color:#b9f1d8;background:#285746;border-color:#427d69 }
+.studio-title .mark .ico { width:19px;height:19px }
+.studio-title .doc { margin-left:auto }
+.studio-title .doc input { color:#f3fcf7; border-color:#63857b; border-radius:4px; font-size:.8rem }
+.studio-title #saved { color:#c3dfd3; background:#24483e }
+.studio-title #theme { color:#f3fcf7; width:28px;height:28px }
+.studio-title #theme:hover { background:#31584d }
+#menus { display:flex; align-items:center; gap:2px; padding:2px 9px; border-bottom:1px solid var(--edge); min-height:29px; flex-wrap:wrap }
+#menus button { border-radius:4px; min-height:25px; padding:3px 8px; font-size:.76rem }
+#menus button[aria-expanded=true] { color:var(--accent); background:var(--active); border-color:var(--edge) }
+.menu-root,.menu-branch { position:relative }
+.menu-panel { position:absolute; z-index:5; left:0; top:100%; min-width:225px; padding:4px;
+  background:var(--panel); border:1px solid var(--edge); border-radius:5px; box-shadow:0 10px 24px #101e2740 }
+.menu-panel .menu-panel { top:-5px; left:100%; z-index:6 }
+.menu-root:nth-last-child(-n+2)>.menu-panel .menu-panel { left:auto;right:100% }
+.menu-panel button { justify-content:space-between; text-align:left; width:100%; white-space:normal; font-weight:500; gap:10px }
+.menu-panel button[aria-expanded]::after { content:'›';font-size:1rem;line-height:1 }
+.menu-panel hr { border:0;border-top:1px solid var(--edge);margin:3px }
+.menu-panel kbd { color:var(--muted); font:inherit; font-size:.66rem; white-space:nowrap; margin-left:auto }
+.utility-bar,.drawing-tools { display:flex; align-items:center; gap:5px; padding:3px 9px; min-height:35px; border-bottom:1px solid var(--edge); overflow-x:auto; scrollbar-width:thin }
+.utility-bar .icon,.utility-bar button,.drawing-tools button { min-height:26px;height:26px;border-radius:4px;padding:2px 6px;font-size:.73rem }
+.utility-bar .icon { width:27px;padding:0;flex:none }
+.utility-bar .ico,.drawing-tools .ico { width:16px;height:16px }
+.mode-switch { display:flex; background:var(--raised); border:1px solid var(--edge); border-radius:5px; flex:none }
+.mode-switch button[aria-pressed=true], #bondOrders button[aria-pressed=true] { color:var(--accent);background:var(--active);border-color:color-mix(in srgb,var(--accent) 45%,var(--edge)) }
+.drawing-tools #tools { display:flex; width:auto; gap:3px; flex:none; align-items:center }
+.drawing-tools #tools .tool { width:26px;height:26px }
+.drawing-tools .tool-separator { height:17px;width:1px;margin:0 2px }
+#bondOrders { display:flex; gap:3px; align-items:center; flex:none }
+#bondOrders>span { color:var(--muted); font-size:.71rem; margin-inline:2px 4px }
+#workspace { display:grid; grid-template-columns:var(--rail) minmax(0,1fr) var(--reference) clamp(235px,22vw,300px) }
+#workspace.expanded { grid-template-columns:var(--rail) minmax(0,1fr) var(--reference) }
+.atom-rail,.reference-rail { min-height:0; overflow:auto; scrollbar-width:thin; background:var(--panel); padding:4px; display:flex; flex-direction:column; gap:3px; align-items:stretch }
+.atom-rail { border-right:1px solid var(--edge) }
+.reference-rail { border-left:1px solid var(--edge) }
+.atom-rail #periodicButton,.atom-rail #help,#atomPalette button,.reference-rail button { min-height:27px; height:27px;width:100%;border-radius:4px;padding:0 2px;font-size:.78rem }
+.atom-rail #periodicButton { border-color:var(--edge);color:var(--accent) }
+.atom-rail #help { margin-top:auto }
+#atomPalette { display:flex; flex-direction:column; gap:2px }
+#atomPalette button { min-width:0; flex:none; border-color:transparent }
+.reference-rail button { color:var(--accent); border:1px solid var(--edge); background:var(--raised) }
+.reference-rail button:hover { border-color:var(--accent);background:var(--active) }
+.drawing { display:grid; grid-template-columns:var(--ruler-x) minmax(0,1fr);grid-template-rows:var(--ruler-y) minmax(0,1fr) }
+.drawing #stage { grid-column:2;grid-row:2;min-height:0;min-width:0 }
+.drawing .ruler { width:100%;height:100%; background:var(--panel); stroke:var(--dim); stroke-width:.65 }
+.drawing .ruler text { fill:var(--muted);stroke:none;font:8px system-ui,sans-serif }
+.ruler-x { grid-column:2; grid-row:1; border-bottom:1px solid var(--edge) }
+.ruler-y { grid-column:1; grid-row:2; border-right:1px solid var(--edge) }
+.ruler-unit { grid-column:1; grid-row:1; border:solid var(--edge);border-width:0 1px 1px 0; background:var(--panel); color:var(--muted); font-size:8px; text-align:center; line-height:17px }
+.drawing .tool-options,.drawing .canvas-badge { top:calc(var(--ruler-y) + 10px) }
+@media(max-width:850px) {
+  .utility-bar #palette { padding:0 }
+  #workspace { grid-template-columns:var(--rail) minmax(0,1fr) var(--reference) }
+  #workspace .inspector { position:absolute;right:var(--reference);top:0;bottom:0; width:min(270px,calc(100% - var(--rail) - var(--reference))); z-index:2;box-shadow:-7px 0 25px #0003 }
+  #workspace { position:relative }
+}
+@media(max-width:650px) {
+  :root { --rail:35px;--reference:46px }
+  .studio-title { gap:8px;padding-inline:8px }
+  .studio-title .doc input { width:min(34vw,190px) }
+  #menus { gap:1px;padding-inline:3px }
+  #menus button { padding-inline:5px }
+  .menu-panel { min-width:160px }
+  .menu-panel .menu-panel { position:relative; top:auto;left:auto; margin-left:8px; box-shadow:none }
+  .menu-root:nth-last-child(-n+3)>.menu-panel { left:auto;right:0 }
+  .utility-bar,.drawing-tools { padding-inline:4px }
+}
+.periodic-controls { display:flex; gap:5px; justify-content:space-between; margin-block:8px 0 }
+.periodic-controls>div { display:flex; gap:3px; flex-wrap:wrap }
+.periodic-controls button,.element-details button { border-color:var(--edge); border-radius:4px; background:var(--panel); padding:3px 7px;font-size:.74rem }
+.periodic-controls button[aria-pressed=true],.element-details button[aria-pressed=true] { border-color:var(--accent); background:var(--active); color:var(--accent) }
+.periodic-grid[data-coloring=none] [data-family] { background:var(--panel); color:var(--text); border-color:var(--edge) }
+.periodic-grid[data-coloring=phase] [data-family] { --family:#edf1f3 }
+.periodic-grid[data-coloring=phase] [data-phase=solid] { --family:#dce7cc }
+.periodic-grid[data-coloring=phase] [data-phase=liquid] { --family:#c8e8f4 }
+.periodic-grid[data-coloring=phase] [data-phase=gas] { --family:#f7d8b8 }
+.periodic-grid[data-coloring=metal] [data-metal=true] { --family:#e7d8bc }
+.periodic-grid[data-coloring=metal] [data-metal=false] { --family:#ccdfeb }
+.periodic-grid[data-coloring=isotope] [data-reference=true] { --family:#f4cfc5 }
+.periodic-grid[data-coloring=isotope] [data-reference=false] { --family:#d0e6d9 }
+.object-colors { display:flex; flex:none; align-items:center; gap:5px; min-height:23px; padding:2px 9px; border-top:1px solid var(--edge); background:var(--panel) }
+.object-colors button { height:16px; padding:0 4px; border-radius:3px; border-color:var(--edge); font-size:.62rem }
+.object-colors .swatch { width:20px; border-color:#17221a35 }
+.object-colors button:hover { border-color:var(--accent); outline:1px solid var(--accent) }
+
 </style>
 
 </head>
 <body>
-<header class="top">
-  <div class="brand"><div class="mark" data-icon="hex"></div><div>Orbital<span> Studio</span><small>ÉDITEUR MOLÉCULAIRE · LOCAL</small></div></div>
-  <div class="top-actions">
-    <button id="new" data-icon="file">Nouveau</button><button id="open" data-icon="folder">Importer</button><button id="save" data-icon="save">Enregistrer</button>
-    <button id="palette" data-icon="scan" title="Rechercher une commande (Ctrl+K)" aria-label="Palette de commandes">Commandes</button><button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
-    <button id="export" data-icon="download" class="primary">Exporter</button>
+<header class="studio-header">
+  <div class="studio-title">
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v5</div></div>
+    <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
+    <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
+  </div>
+  <nav id="menus" aria-label="Menus de l’éditeur"></nav>
+  <div class="utility-bar" aria-label="Commandes générales">
+    <div class="mode-switch" role="group" aria-label="Mode de travail">
+      <button id="structureMode" type="button" aria-pressed="true" data-icon="hex">Structure</button>
+      <button id="drawMode" type="button" aria-pressed="false" data-icon="shape">Dessin</button>
+    </div>
+    <span class="divider"></span>
+    <button id="new" data-icon="file" title="Nouveau document">Nouveau</button>
+    <button id="open" data-icon="folder" title="Importer un document ou un SMILES">Importer</button>
+    <button id="save" data-icon="save" title="Enregistrer (Ctrl+S)">Enregistrer</button>
+    <button id="export" data-icon="download" title="Exporter dans un autre format">Exporter</button>
+    <span class="divider"></span>
+    <button id="undo" class="icon" data-icon="undo" aria-label="Annuler" title="Annuler (Ctrl+Z)"></button>
+    <button id="redo" class="icon" data-icon="redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)"></button>
+    <button id="fit" class="icon" data-icon="fit" aria-label="Cadrer" title="Cadrer le document"></button>
+    <button id="commands" class="icon" data-icon="sliders" aria-label="Transformer la structure" title="Transformer la structure"></button>
+    <button id="pairs" class="icon" data-icon="pairs" aria-label="Doublets automatiques" aria-pressed="true" title="Doublets automatiques"></button>
+    <button id="grid" class="icon" data-icon="grid" aria-label="Grille" aria-pressed="true" title="Afficher la grille"></button>
+    <button id="panel" class="icon" data-icon="panel" aria-label="Inspecteur" title="Afficher ou masquer l’inspecteur"></button>
+    <button id="settings" class="icon" data-icon="sliders" aria-label="Préférences" title="Préférences"></button>
+    <button id="palette" class="icon" data-icon="scan" aria-label="Palette de commandes" title="Rechercher une commande (Ctrl+K)"></button>
+  </div>
+  <div class="drawing-tools" aria-label="Barre d’outils de dessin">
+    <div id="tools"></div>
+    <span class="divider"></span>
+    <div id="bondOrders" role="group" aria-label="Types de liaison">
+      <span>Liaisons</span>
+      <button type="button" data-bond-order="1" data-icon="bond" title="Liaison simple (1)">Simple</button>
+      <button type="button" data-bond-order="2" data-icon="double" title="Liaison double (2)">Double</button>
+      <button type="button" data-bond-order="3" data-icon="triple" title="Liaison triple (3)">Triple</button>
+      <button type="button" data-bond-order="1.5" data-icon="aromatic" title="Liaison aromatique">Aromatique</button>
+    </div>
   </div>
 </header>
-<div class="workbar">
-  <div class="doc" data-icon="file"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
-  <div class="work-actions">
-    <button id="undo" class="icon" data-icon="undo" aria-label="Annuler" title="Annuler (Ctrl+Z)"></button><button id="redo" class="icon" data-icon="redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)"></button><span class="divider"></span>
-    <button id="commands" data-icon="sliders" title="Transformer la structure">Structure</button><button id="pairs" data-icon="pairs" aria-label="Doublets automatiques" aria-pressed="true" title="Afficher les doublets automatiques">Doublets</button><button id="grid" data-icon="grid" aria-pressed="true" title="Afficher la grille">Grille</button><button id="fit" data-icon="fit" title="Cadrer le document">Cadrer</button><button id="settings" class="icon" data-icon="sliders" aria-label="Préférences" title="Préférences"></button><button id="panel" class="icon" data-icon="panel" aria-label="Afficher ou masquer l’inspecteur" title="Inspecteur"></button>
-  </div>
-</div>
-<div class="pagebar">
-  <div id="pageTabs" role="group" aria-label="Pages du projet"></div>
-  <button id="addPage" data-icon="plus" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
-  <button id="pageSettings" data-icon="file" title="Gérer les pages">Pages</button>
-</div>
-<div class="element-bar">
-  <span>Atomes</span>
-  <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
-  <button type="button" id="periodicButton" data-icon="grid" aria-haspopup="dialog">Tableau périodique</button>
-</div>
 <main id="workspace">
-  <aside class="tools" aria-label="Outils de dessin">
-    <div id="tools"></div>
+  <aside class="atom-rail" aria-label="Palette des atomes">
+    <button type="button" id="periodicButton" data-icon="grid" aria-label="Tableau périodique" title="Tableau périodique" aria-haspopup="dialog"></button>
+    <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
     <button class="tool" id="help" data-icon="help" title="Aide et raccourcis" aria-label="Aide et raccourcis"></button>
   </aside>
   <section class="drawing" aria-label="Plan de travail">
+    <span class="ruler-unit" aria-hidden="true">mm</span>
+    <svg id="rulerX" class="ruler ruler-x" aria-hidden="true"></svg>
+    <svg id="rulerY" class="ruler ruler-y" aria-hidden="true"></svg>
     <svg id="stage" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="Zone de dessin moléculaire">
       <defs><pattern id="gridPattern" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" class="dot"/></pattern></defs>
       <rect id="paperGrid" width="100%" height="100%" fill="url(#gridPattern)"/>
@@ -262,6 +375,7 @@ body[data-compact="true"] .tool { height:31px }
     <div class="canvas-tip" id="hint"></div>
     <div class="zoom"><button id="minus" data-icon="minus" title="Zoom arrière" aria-label="Zoom arrière"></button><button id="zoomLevel" title="Réinitialiser le zoom">100 %</button><button id="plus" data-icon="plus" title="Zoom avant" aria-label="Zoom avant"></button></div>
   </section>
+  <aside class="reference-rail" id="referenceTools" aria-label="Cycles et groupements usuels"></aside>
   <aside class="inspector" id="inspector" aria-label="Inspecteur">
     <div class="tabs" role="group" aria-label="Panneaux">
       <button data-tab="analysis" class="active" data-icon="scan">Analyse</button><button data-tab="templates" data-icon="layers">Modèles</button>
@@ -275,6 +389,12 @@ body[data-compact="true"] .tool { height:31px }
     <div class="inspector-body" id="templates" hidden><h2>Bibliothèque</h2><div class="small-actions"><button id="catalogSave">Enregistrer la sélection</button><button id="catalogMore">Rechercher / gérer</button></div><input id="templateSearch" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"><div id="cards"></div></div>
   </aside>
 </main>
+<div id="objectColors" class="object-colors" role="group" aria-label="Couleur des objets sélectionnés"></div>
+<div class="pagebar">
+  <div id="pageTabs" role="group" aria-label="Pages du projet"></div>
+  <button id="addPage" data-icon="plus" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
+  <button id="pageSettings" data-icon="file" title="Gérer les pages">Pages</button>
+</div>
 <footer class="status"><div><span class="live"></span><span id="statusText" role="status">Prêt</span></div><div id="counts"></div></footer>
 <dialog id="dialog"><form method="dialog" id="dialogForm"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon" data-icon="close" value="cancel" aria-label="Fermer" formnovalidate></button></div><div id="dialogBody"></div><footer><button value="cancel" formnovalidate>Annuler</button><button id="confirm" class="primary" value="ok">Valider</button></footer></form></dialog>
 <input id="fileInput" type="file" accept=".orbital,.json,.mol,.sdf,.smi,.smiles,.txt,.rxn,.cdxml,.orbproj,.orbcat,.xyz,.cml" hidden>
@@ -420,6 +540,100 @@ const periodicBySymbol = Object.fromEntries(periodicElements.map(entry=>[entry.s
 
 return {periodicElements, periodicBySymbol};
 })();
+modules.isotopes = (() => {
+// Isotopic fractions: https://www.ciaaw.org/isotopic-abundances.htm
+// Isotope masses: https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?all=all&ascii=html&isotype=all
+// NMR spin, gamma, quadrupole moment and receptivity: https://www.wiredchemist.com/properties-nuclei-equal
+// and https://www.wiredchemist.com/properties-nuclei-gt
+const isotopeReference = {
+  H:[[1,"[0.99972,0.99999]","1.00782503223","1/2","26.7510","","5.68 x 10^{3}"],[2,"[0.00001,0.00028]","2.01410177812","1","4.1064","2.73 x 10^{-3}","8.21 x 10^{-3}"],[3,"","3.0160492779"]],
+  He:[[3,"0.000002(2)","3.0160293201","1/2","-20.378","","3.26 x 10^{-3}"],[4,"0.999998(2)","4.00260325413"]],
+  Li:[[6,"[0.019,0.078]","6.0151228874","1","3.9366","-8.0 x 10^{-4}","3.58"],[7,"[0.922,0.981]","7.0160034366","3/2","10.396","-4.5 x 10^{-2}","1.54 x 10^{3}"]],
+  Be:[[9,"1","9.012183065","3/2","-3.7954","5.2 x 10^{-2}","78.8"]],
+  B:[[10,"[0.189,0.204]","10.01293695","3","2.8748","7.4 x 10^{-2}","22.1"],[11,"[0.796,0.811]","11.00930536","3/2","8.5827","3.55 x 10^{-2}","7.54 x 10^{2}"]],
+  C:[[12,"[0.9884,0.9904]","12.0000000"],[13,"[0.0096,0.0116]","13.00335483507","1/2","6.7263","","1.000"],[14,"","14.0032419884"]],
+  N:[[14,"[0.99578,0.99663]","14.00307400443","1","1.9324","1.6 x 10^{-2}","5.69"],[15,"[0.00337,0.00422]","15.00010889888","1/2","-2.7107","","2.19 x 10^{-2}"]],
+  O:[[16,"[0.99738,0.99776]","15.99491461957"],[17,"[0.000367,0.000400]","16.99913175650","5/2","-3.6266","-2.6 x 10^{-2}","6.11 x 10^{-2}"],[18,"[0.00187,0.00222]","17.99915961286"]],
+  F:[[19,"1","18.99840316273","1/2","25.1665","","4.73 x 10^{3}"]],
+  Ne:[[20,"0.9048(3)","19.9924401762"],[21,"0.0027(1)","20.993846685","3/2","-2.1118","| 3.59 x 10^{-2}",""],[22,"0.0925(3)","21.991385114"]],
+  Na:[[23,"1","22.9897692820","3/2","7.0760","0.12","5.25 x 10^{2}"]],
+  Mg:[[24,"[0.7888,0.7905]","23.985041697"],[25,"[0.09988,0.10034]","24.985836976","5/2","-1.6370","0.22","1.54"],[26,"[0.1096,0.1109]","25.982592968"]],
+  Al:[[27,"1","26.98153853","5/2","6.9706","0.149","1.17 x 10^{3}"]],
+  Si:[[28,"[0.92191,0.92318]","27.97692653465"],[29,"[0.04645,0.04699]","28.97649466490","1/2","-5.3141","","2.09"],[30,"[0.03037,0.03110]","29.973770136"]],
+  P:[[31,"1","30.97376199842","1/2","10.829","","3.77 x 10^{2}"]],
+  S:[[32,"[0.9441,0.9529]","31.9720711744"],[33,"[0.00729,0.00797]","32.9714589098","3/2","2.0517","-6.4 x 10^{-2}","9.73 x 10^{-2}"],[34,"[0.0396,0.0477]","33.967867004"],[36,"[0.000129,0.000187]","35.96708071"]],
+  Cl:[[35,"[0.755,0.761]","34.968852682","3/2","2.6212","-7.89 x 10^{-2}","20.2"],[37,"[0.239,0.245]","36.965902602","3/2","2.182","-6.21 x 10^{-2}","3.77"]],
+  Ar:[[36,"[0.0000,0.0207]","35.967545105"],[38,"[0.000,0.043]","37.96273211"],[40,"[0.936,1.000]","39.9623831237"]],
+  K:[[39,"0.932581(44)","38.9637064864","3/2","1.2484","5.5 x 10^{-2}","2.69"],[40,"0.000117(1)","39.963998166"],[41,"0.067302(44)","40.9618252579","3/2","0.6852","6.7 x 10^{-2}","3.28 x 10^{-2}"]],
+  Ca:[[40,"0.96941(156)","39.962590863"],[42,"0.00647(23)","41.95861783"],[43,"0.00135(10)","42.95876644","7/2","-1.7999","0.2 ± 0.1","5.27 x 10^{-2}"],[44,"0.02086(110)","43.95548156"],[46,"0.00004(3)","45.9536890"],[48,"0.00187(21)","47.95252276"]],
+  Sc:[[45,"1","44.95590828","7/2","6.4989","-0.22","1.71 x 10^{3}"]],
+  Ti:[[46,"0.0825(3)","45.95262772"],[47,"0.0744(2)","46.95175879","5/2","-0.9313","| 0.864",""],[48,"0.7372(3)","47.94794198"],[49,"0.0541(2)","48.94786568","7/2","-1.5083","| 1.18",""],[50,"0.0518(2)","49.94478689"]],
+  V:[[50,"0.00250(10)","49.94715601"],[51,"0.99750(10)","50.94395704","7/2","7.032","0.3","2.16 x 10^{3}"]],
+  Cr:[[50,"0.04345(13)","49.94604183"],[52,"0.83789(18)","51.94050623"],[53,"0.09501(17)","52.94064815","3/2","-1.5120","| 0.490",""],[54,"0.02365(7)","53.93887916"]],
+  Mn:[[55,"1","54.93804391","5/2","6.598","0.55","9.94 x 10^{2}"]],
+  Fe:[[54,"0.05845(105)","53.93960899"],[56,"0.91754(106)","55.93493633"],[57,"0.02119(29)","56.93539284","1/2","0.8644","","4.19 x 10^{-3}"],[58,"0.00282(12)","57.93327443"]],
+  Co:[[59,"1","58.93319429","7/2","6.3171","0.40","1.57 x 10^{3}"]],
+  Ni:[[58,"0.680769(190)","57.93534241"],[60,"0.262231(150)","59.93078588"],[61,"0.011399(13)","60.93105557"],[62,"0.036345(40)","61.92834537"],[64,"0.009256(19)","63.92796682"]],
+  Cu:[[63,"0.6915(15)","62.92959772","3/2","7.0904","-0.16","3.65 x 10^{2}"],[65,"0.3085(15)","64.92778970","3/2","7.5958","-0.15","2.01 x 10^{2}"]],
+  Zn:[[64,"0.4917(75)","63.92914201"],[66,"0.2773(98)","65.92603381"],[67,"0.0404(16)","66.92712775","5/2","1.6726","0.15","0.665"],[68,"0.1845(63)","67.92484455"],[70,"0.0061(10)","69.9253192"]],
+  Ga:[[69,"0.60108(50)","68.9255735","3/2","6.421","0.178","2.37 x 10^{2}"],[71,"0.39892(50)","70.92470258","3/2","8.1578","0.112","3.19 x 10^{2}"]],
+  Ge:[[70,"0.2052(19)","69.92424875"],[72,"0.2745(15)","71.922075826"],[73,"0.0776(8)","72.923458956","9/2","-0.9332","-0.2","0.617"],[74,"0.3652(12)","73.921177761"],[76,"0.0775(12)","75.921402726"]],
+  As:[[75,"1","74.92159457","3/2","4.5816","0.3","1.43 x 10^{2}"]],
+  Se:[[74,"0.0086(3)","73.922475934"],[76,"0.0923(7)","75.919213704"],[77,"0.0760(7)","76.919914154","1/2","5.101","","2.98"],[78,"0.2369(22)","77.91730928"],[80,"0.4980(36)","79.9165218"],[82,"0.0882(15)","81.9166995"]],
+  Br:[[79,"[0.505,0.508]","78.9183376","3/2","6.70","0.33","2.26 x 10^{2}"],[81,"[0.492,0.495]","80.9162897","3/2","7.2245","0.28","2.77 x 10^{2}"]],
+  Kr:[[78,"0.00355(3)","77.92036494"],[80,"0.02286(10)","79.91637808"],[82,"0.11593(31)","81.91348273"],[83,"0.11500(19)","82.91412716","9/2","-1.029","0.15","1.23"],[84,"0.56987(15)","83.9114977282"],[86,"0.17279(41)","85.9106106269"]],
+  Rb:[[85,"0.7217(2)","84.9117897379","5/2","2.5829","0.247","43.0"],[87,"0.2783(2)","86.9091805310","3/2","8.7532","0.12","2.77 x 10^{2}"]],
+  Sr:[[84,"0.0056(2)","83.9134191"],[86,"0.0986(20)","85.9092606"],[87,"0.0700(20)","86.9088775","9/2","-1.1594","0.36","1.07"],[88,"0.8258(35)","87.9056125"]],
+  Y:[[89,"1","88.9058403","1/2","-1.3106","","0.668"]],
+  Zr:[[90,"0.5147(6)","89.9046977"],[91,"0.1123(6)","90.9056396"],[92,"0.1716(4)","91.9050347"],[94,"0.1736(7)","93.9063108"],[96,"0.0278(4)","95.9082714"]],
+  Nb:[[93,"1","92.9063730","9/2","6.5387","-0.2","2.74 x 10^{3}"]],
+  Mo:[[92,"0.14649(106)","91.90680796"],[94,"0.09187(33)","93.90508490"],[95,"0.15873(30)","94.90583877","5/2","1.743","0.12","2.88"],[96,"0.16673(8)","95.90467612"],[97,"0.09582(15)","96.90601812","5/2","-1.780","1.1","1.84"],[98,"0.24292(80)","97.90540482"],[100,"0.09744(65)","99.9074718"]],
+  Ru:[[96,"0.0554(14)","95.90759025"],[98,"0.0187(3)","97.9052868"],[99,"0.1276(14)","98.9059341"],[100,"0.1260(7)","99.9042143"],[101,"0.1706(2)","100.9055769"],[102,"0.3155(14)","101.9043441"],[104,"0.1862(27)","103.9054275"]],
+  Rh:[[103,"1","102.9054980","1/2","-0.8420","","0.177"]],
+  Pd:[[102,"0.0102(1)","101.9056022"],[104,"0.1114(8)","103.9040305"],[105,"0.2233(8)","104.9050796"],[106,"0.2733(3)","105.9034804"],[108,"0.2646(9)","107.9038916"],[110,"0.1172(9)","109.90517220"]],
+  Ag:[[107,"0.51839(8)","106.9050916","1/2","-1.0828","","0.197"],[109,"0.48161(8)","108.9047553","1/2","-1.2449","","0.276"]],
+  Cd:[[106,"0.01245(22)","105.9064599"],[108,"0.00888(11)","107.9041834"],[110,"0.12470(61)","109.90300661"],[111,"0.12795(12)","110.90418287","1/2","-5.6720","","6.97"],[112,"0.24109(7)","111.90276287"],[113,"0.12227(7)","112.90440813","1/2","-5.9330","","7.59"],[114,"0.28754(81)","113.90336509"],[116,"0.07512(54)","115.90476315"]],
+  In:[[113,"0.04281(52)","112.90406184","9/2","5.8496","1.14","83.8"],[115,"0.95719(52)","114.903878776","9/2","5.8622","1.16","1.89 x 10^{3}"]],
+  Sn:[[112,"0.0097(1)","111.90482387"],[114,"0.0066(1)","113.9027827"],[115,"0.0034(1)","114.903344699","1/2","-8.7475","","0.705"],[116,"0.1454(9)","115.90174280"],[117,"0.0768(7)","116.90295398","1/2","-9.5301","","19.8"],[118,"0.2422(9)","117.90160657"],[119,"0.0859(4)","118.90331117","1/2","-9.9707","","25.2"],[120,"0.3258(9)","119.90220163"],[122,"0.0463(3)","121.9034438"],[124,"0.0579(5)","123.9052766"]],
+  Sb:[[121,"0.5721(5)","120.9038120","5/2","6.4016","-0.5","5.20 x 10^{2}"],[123,"0.4279(5)","122.9042132","7/2","3.4668","-0.7","1.11 x 10^{2}"]],
+  Te:[[120,"0.0009(1)","119.9040593"],[122,"0.0255(12)","121.9030435"],[123,"0.0089(3)","122.9042698","1/2","-7.011","","0.903"],[124,"0.0474(14)","123.9028171"],[125,"0.0707(15)","124.9044299","1/2","-8.453","","12.5"],[126,"0.1884(25)","125.9033109"],[128,"0.3174(8)","127.90446128"],[130,"0.3408(62)","129.906222748"]],
+  I:[[127,"1","126.9044719","5/2","5.3521","-0.69","5.30 x 10^{2}"]],
+  Xe:[[124,"0.00095(5)","123.9058920"],[126,"0.00089(3)","125.9042983"],[128,"0.01910(13)","127.9035310"],[129,"0.26401(138)","128.9047808611","1/2","-7.3995","","31.8"],[130,"0.04071(22)","129.903509349"],[131,"0.21232(51)","130.90508406","3/2","2.1935","-0.12","3.31"],[132,"0.26909(55)","131.9041550856"],[134,"0.10436(35)","133.90539466"],[136,"0.08857(72)","135.907214484"]],
+  Cs:[[133,"1","132.9054519610","7/2","3.5089","-3.0 x10^{-3}","2.69 x 10^{2}"]],
+  Ba:[[130,"0.0011(1)","129.9063207"],[132,"0.0010(1)","131.9050611"],[134,"0.0242(15)","133.90450818"],[135,"0.0659(10)","134.90568838","3/2","2.6575","0.18","1.83"],[136,"0.0785(24)","135.90457573"],[137,"0.1123(23)","136.90582714","3/2","2.9729","0.28","4.41"],[138,"0.7170(29)","137.90524700"]],
+  La:[[138,"0.0008881(71)",""],[139,"0.9991119(71)","","7/2","3.7789","0.21","3.36 x 10^{2}"]],
+  Ce:[[136,"0.00185(2)",""],[138,"0.00251(2)",""],[140,"0.88450(51)",""],[142,"0.11114(51)",""]],
+  Pr:[[141,"1","140.9076576"]],
+  Nd:[[142,"0.27152(40)","141.9077290"],[143,"0.12174(26)","142.9098200"],[144,"0.23798(19)","143.9100930"],[145,"0.08293(12)","144.9125793"],[146,"0.17189(32)","145.9131226"],[148,"0.05756(21)","147.9168993"],[150,"0.05638(28)","149.9209022"]],
+  Sm:[[144,"0.0308(4)","143.9120065"],[147,"0.1500(14)","146.9149044"],[148,"0.1125(9)","147.9148292"],[149,"0.1382(10)","148.9171921"],[150,"0.0737(9)","149.9172829"],[152,"0.2674(9)","151.9197397"],[154,"0.2274(14)","153.9222169"]],
+  Eu:[[151,"0.4781(6)","150.9198578"],[153,"0.5219(6)","152.9212380"]],
+  Gd:[[152,"0.00204(2)","151.9197995"],[154,"0.02187(9)","153.9208741"],[155,"0.14828(60)","154.9226305"],[156,"0.20493(22)","155.9221312"],[157,"0.15657(17)","156.9239686"],[158,"0.24820(20)","157.9241123"],[160,"0.21811(28)","159.9270624"]],
+  Tb:[[159,"1","158.9253547"]],
+  Dy:[[156,"0.00056(3)","155.9242847"],[158,"0.00095(3)","157.9244159"],[160,"0.02329(18)","159.9252046"],[161,"0.18889(42)","160.9269405"],[162,"0.25475(36)","161.9268056"],[163,"0.24896(42)","162.9287383"],[164,"0.28260(54)","163.9291819"]],
+  Ho:[[165,"1","164.9303288"]],
+  Er:[[162,"0.00139(5)","161.9287884"],[164,"0.01601(3)","163.9292088"],[166,"0.33503(36)","165.9302995"],[167,"0.22869(9)","166.9320546"],[168,"0.26978(18)","167.9323767"],[170,"0.14910(36)","169.9354702"]],
+  Tm:[[169,"1","168.9342179","1/2","-2.21","","3.21"]],
+  Yb:[[168,"0.00126(1)","167.9338896"],[170,"0.03023(2)","169.9347664"],[171,"0.14216(7)","170.9363302","1/2","4.7117","","4.44"],[172,"0.21754(10)","171.9363859"],[173,"0.16098(9)","172.9382151"],[174,"0.31896(26)","173.9388664"],[176,"0.12887(30)","175.9425764"]],
+  Lu:[[175,"0.97414(5)","174.9407752"],[176,"0.02586(5)","175.9426897"]],
+  Hf:[[174,"0.00161(2)","173.9400461"],[176,"0.0524(14)","175.9414076"],[177,"0.1858(9)","176.9432277"],[178,"0.2728(6)","177.9437058"],[179,"0.1363(3)","178.9458232"],[180,"0.3512(16)","179.9465570"]],
+  Ta:[[180,"0.0001176(23)",""],[181,"0.9998824(23)","","7/2","3.202","3.0","2.04 x 10^{2}"]],
+  W:[[180,"0.0012(1)","179.9467108"],[182,"0.2650(16)","181.94820394"],[183,"0.1431(4)","182.95022275","1/2","1.1131","","5.89 x 10^{-2}"],[184,"0.3064(2)","183.95093092"],[186,"0.2843(19)","185.9543628"]],
+  Re:[[185,"0.3740(5)","184.9529545","5/2","6.0227","2.8","2.80 x 10^{2}"],[187,"0.6260(5)","186.9557501","5/2","6.0844","2.6","4.90 x 10^{2}"]],
+  Os:[[184,"0.0002(2)","183.9524885"],[186,"0.0159(64)","185.9538350"],[187,"0.0196(17)","186.9557474","1/2","0.6161","","1.14 x 10^{-3}"],[188,"0.1324(27)","187.9558352"],[189,"0.1615(23)","188.9581442","3/2","2.0756","0.8","2.13"],[190,"0.2626(20)","189.9584437"],[192,"0.4078(32)","191.9614770"]],
+  Ir:[[191,"0.3723(9)","190.9605893"],[193,"0.6277(9)","192.9629216"]],
+  Pt:[[190,"0.00012(2)","189.9599297"],[192,"0.00782(24)","191.9610387"],[194,"0.32864(410)","193.9626809"],[195,"0.33775(240)","194.9647917","1/2","5.7505","","19.1"],[196,"0.25211(340)","195.96495209"],[198,"0.07356(130)","197.9678949"]],
+  Au:[[197,"1","196.96656879"]],
+  Hg:[[196,"0.0015(1)","195.9658326"],[198,"0.1004(3)","197.96676860"],[199,"0.1694(12)","198.96828064","1/2","4.7690","","5.42"],[200,"0.2314(9)","199.96832659"],[201,"0.1317(9)","200.97030284","3/2","-1.7655","0.50","1.08"],[202,"0.2974(13)","201.97064340"],[204,"0.0682(4)","203.97349398"]],
+  Tl:[[203,"[0.2944,0.2959]","202.9723446","1/2","15.288","","3.22 x 10^{2}"],[205,"[0.7041,0.7056]","204.9744278","1/2","15.438","","7.69 x 10^{2}"]],
+  Pb:[[204,"[0.0000,0.0158]","203.9730440"],[206,"[0.0190,0.8673]","205.9744657"],[207,"[0.0035,0.2351]","206.9758973","1/2","5.5968","","11.8"],[208,"[0.0338,0.9775]","207.9766525"]],
+  Bi:[[209,"1","208.9803991"]],
+  Th:[[230,"0.0002(2)","230.0331341"],[232,"0.9998(2)","232.0380558"]],
+  Pa:[[231,"1","231.0358842"]],
+  U:[[234,"0.000054(5)","234.0409523"],[235,"0.007204(6)","235.0439301"],[238,"0.992742(10)","238.0507884"]]
+};
+
+return {isotopeReference};
+})();
 modules.model = (() => {
 const {periodicElements} = modules.periodic;
 
@@ -458,6 +672,7 @@ function validateDoc(input) {
   assert(input?.version===1 && typeof input.title==='string');
   const doc=blank(input.title.slice(0,96));
   const ids=new Set();
+  const colorOf=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?{color:value}:{};
   for(const name of ['atoms','bonds','items']) {
     assert(Array.isArray(input[name]) && input[name].length<=50000);
     for(const entry of input[name]) {
@@ -473,7 +688,7 @@ function validateDoc(input) {
     assert(a.pairAngles==null || Array.isArray(a.pairAngles) && a.pairAngles.length<=6 && a.pairAngles.every(t=>t==null||finite(t)));
     assert(optionalInteger(a.lonePairs,0,6) && optionalInteger(a.radical,0,2) && optionalInteger(a.map,1,999));
     doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
-      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null});
+      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...colorOf(a.color)});
   }
   const graphIds=new Set(doc.atoms.map(a=>a.id));
   const pairs=new Set();
@@ -481,7 +696,7 @@ function validateDoc(input) {
     const key=JSON.stringify([b.a,b.b].sort());
     assert(graphIds.has(b.a) && graphIds.has(b.b) && b.a!==b.b && !pairs.has(key) && orders.includes(b.order) && wedges.includes(b.stereo??''));
     pairs.add(key);
-    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??''});
+    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...colorOf(b.color)});
   }
   const edgeIds=new Set(doc.bonds.map(b=>b.id));
   for(const i of input.items) {
@@ -501,7 +716,7 @@ function validateDoc(input) {
     else if(i.type==='shape') assert(finite(i.x2) && finite(i.y2) && shapeStyles.includes(i.style));
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=240);
     doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
-      curve:i.curve,startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined});
+      curve:i.curve,startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color)});
   }
   return doc;
 }
@@ -932,21 +1147,41 @@ function resonanceAlternatives(doc) {
 const fragments={
   methyl:['C',[],[]],ethyl:['C',['C'],[[0,1,1]]],hydroxyl:['O',[],[]],
   methoxy:['O',['C'],[[0,1,1]]],amino:['N',[],[]],cyano:['C',['N'],[[0,1,3]]],
-  nitro:['N',['O','O'],[[0,1,2],[0,2,1]]],carboxyl:['C',['O','O'],[[0,1,2],[0,2,1]]]
+  nitro:['N',['O','O'],[[0,1,2],[0,2,1]]],carboxyl:['C',['O','O'],[[0,1,2],[0,2,1]]],
+  isopropyl:['C',['C','C'],[[0,1,1],[0,2,1]]],tertbutyl:['C',['C','C','C'],[[0,1,1],[0,2,1],[0,3,1]]],
+  acetyl:['C',['O','C'],[[0,1,2],[0,2,1]]],acetoxy:['O',['C','O','C'],[[0,1,1],[1,2,2],[1,3,1]]],
+  benzoyl:['C',['O','C'],[[0,1,2],[0,2,1]]],
+  sulfonic:['S',['O','O','O'],[[0,1,2],[0,2,2],[0,3,1]]],
+  phosphonic:['P',['O','O','O'],[[0,1,2],[0,2,1],[0,3,1]]]
 };
 const fragmentNames={methyl:'Méthyle · Me',ethyl:'Éthyle · Et',hydroxyl:'Hydroxyle · OH',
-  methoxy:'Méthoxy · OMe',amino:'Amino · NH₂',cyano:'Cyano · C≡N',nitro:'Nitro · NO₂',carboxyl:'Carboxyle · CO₂H'};
+  methoxy:'Méthoxy · OMe',amino:'Amino · NH₂',cyano:'Cyano · C≡N',nitro:'Nitro · NO₂',carboxyl:'Carboxyle · CO₂H',
+  isopropyl:'Isopropyle · i-Pr',tertbutyl:'tert-Butyle · t-Bu',acetyl:'Acétyle · COCH₃',acetoxy:'Acétoxy · OAc',
+  benzoyl:'Benzoyle · COPh',sulfonic:'Sulfonique · SO₃H',phosphonic:'Phosphonique · PO₃H₂'};
 function insertFragment(doc,root,point,key) {
   const [first,rest,links]=fragments[key];
   const direction=root?Math.atan2(point.y-root.y,point.x-root.x):0;
   const at=(origin,angle,d=42)=>({x:origin.x+d*Math.cos(angle),y:origin.y+d*Math.sin(angle)});
   const created=[atom(point.x,point.y,first,key==='nitro'?{charge:1}:{})];
-  rest.forEach((el,i)=>{
-    const angle=rest.length===1?direction:direction+(i===0?-1:1)*Math.PI/3;
-    const p=at(point,angle);
-    created.push(atom(p.x,p.y,el,key==='nitro'&&i===1?{charge:-1}:{}));
-  });
+  const directions=[direction];
+  for(const [parent,index] of links) {
+    const siblings=links.filter(link=>link[0]===parent);
+    const step=siblings.length===2?2*Math.PI/3:Math.PI/2;
+    const angle=directions[parent]+(siblings.findIndex(link=>link[1]===index)-(siblings.length-1)/2)*step;
+    const p=at(created[parent],angle);
+    created[index]=atom(p.x,p.y,rest[index-1],key==='nitro'&&index===2?{charge:-1}:{});
+    directions[index]=angle;
+  }
   const result=links.map(([i,j,n])=>bond(created[i],created[j],n));
+  if(key==='benzoyl') {
+    const ringStart=created[2],axis=directions[2],center=at(ringStart,axis);
+    let previous=ringStart;
+    for(let i=1;i<=5;i++) {
+      const p=at(center,axis+Math.PI+i*Math.PI/3),carbon=atom(p.x,p.y);
+      created.push(carbon);result.push(bond(previous,carbon,i%2?2:1));previous=carbon;
+    }
+    result.push(bond(previous,ringStart));
+  }
   if(root) result.push(bond(root,created[0]));
   doc.atoms.push(...created);doc.bonds.push(...result);
   return new Set([...created,...result].map(a=>a.id));
@@ -2072,7 +2307,7 @@ function electronLayout(a,g,options={}) {
 }
 function drawAtom(a,g,options) {
   const group=svg('g',{'data-id':a.id,'data-kind':'atom'});
-  const label=labelInfo(a,g,options),color=options.monochrome?options.ink:(options.dark?darkPalette:palette)[a.el]??options.ink;
+  const label=labelInfo(a,g,options),color=options.monochrome?options.ink:a.color??(options.dark?darkPalette:palette)[a.el]??options.ink;
   const text=(x,y,value,extra={})=>svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-weight':500,
     fill:color,stroke:options.paper,'stroke-width':3,'paint-order':'stroke',...extra},value);
   if(label.visible) {
@@ -2109,7 +2344,8 @@ function drawAtom(a,g,options) {
 function drawBond(b,g,options) {
   const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
   const x=z.x-a.x,y=z.y-a.y,len=Math.hypot(x,y);
-  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:options.ink,stroke:options.ink,'stroke-width':1.85,'stroke-linecap':'round'});
+  const ink=options.monochrome?options.ink:b.color??options.ink;
+  const group=svg('g',{'data-id':b.id,'data-kind':'bond',fill:ink,stroke:ink,'stroke-width':1.85,'stroke-linecap':'round'});
   if(!len) return group;
   const ux=x/len,uy=y/len,vx=-uy,vy=ux;
   const shorten=(node,direction)=>{
@@ -2151,7 +2387,7 @@ function drawBond(b,g,options) {
   return group;
 }
 function drawItem(i,options) {
-  const ink=options.ink,group=svg('g',{'data-id':i.id,'data-kind':'item'});
+  const ink=options.monochrome?options.ink:i.color??options.ink,group=svg('g',{'data-id':i.id,'data-kind':'item'});
   if(i.type==='arrow') {
     const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy);
     if(d<1) return group;
@@ -2397,6 +2633,9 @@ const paths={
   chain:'<path d="m3 16 6-7 6 6 6-7"/>',
   bond:'<path d="M4 18 20 6"/>',
   double:'<path d="M3 16 19 4M6 20 22 8"/>',
+  triple:'<path d="M2 14 17 3M5 18 20 7M8 22 23 11"/>',
+  aromatic:'<path d="M4 18 20 6"/><path d="M4 13 16 4" stroke-dasharray="2 2"/>',
+  continuous:'<path d="m3 17 7-7 6 4 5-7"/><circle cx="3" cy="17" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="14" r="1.5"/>',
   stereo:'<path d="m4 19 15-15 3 5z" fill="currentColor" stroke="none"/>',
   ring:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/>',
   arrow:'<path d="M3 12h17m-5-5 5 5-5 5"/>',
@@ -2433,12 +2672,13 @@ const {vseprModels,vseprModel} = modules.spatial;
 const {labTools,labResult} = modules.lab;
 const {icon} = modules.icons;
 const {periodicElements,periodicBySymbol} = modules.periodic;
+const {isotopeReference} = modules.isotopes;
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),scene=$('scene'),overlay=$('overlay');
 const key='orbital-studio-v1',preferencesKey='orbital-preferences-v1';
 const projectKey='orbital-studio-project-v3',catalogKey='orbital-studio-library-v3';
-const defaults={theme:'light',paper:'light',grid:false,compact:false,panel:innerWidth>680,snap:false,autoPairs:true,
+const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,snap:false,autoPairs:true,
   representation:'topological',chargeStyle:'circle',electronStyle:'dots',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
 let preferences={...defaults},doc=aspirin(),project=null,catalog=[];
@@ -2458,23 +2698,26 @@ const pageSessions=new Map();
 let queryPattern=null;
 let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
-let element='C',order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
+let workMode='structure',continuousAtom=null;
+const drawTools=new Set(['text','node','shape']);
+const sharedTools=new Set(['select','pan','erase','measure','template','arrow','plus']);
+let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
 let oxygenWithCharge=false;
 let pairAction='add',chargeAction='increase',shapeStyle='rectangle',fragmentStyle='methyl',mappingStart=null;
 let measureMode=2,measurement=[];
 let drag=null,space=false,history=[],future=[],frame=0,dirtyScene=true,dirtyDetails=true,saveTimer=0,clipboard=null;
 const toolDefs=[
   ['select','select','Sélectionner','V'],['pan','hand','Déplacer le plan','H'],null,
-  ['atom','atom','Atome et liaison rapide','A'],['bond','bond','Liaison simple, double ou triple','B'],['chain','chain','Tracer une chaîne carbonée','G'],
+  ['atom','bond','Dessin normal · poser et prolonger','A'],['continuous','continuous','Dessin continu · relier à chaque clic',''],['bond','double','Tracer une liaison','B'],['chain','chain','Tracer une chaîne carbonée','G'],
   ['stereo','stereo','Liaison stéréochimique','W'],['ring','ring','Insérer un cycle','R'],['fragment','fragment','Insérer un groupement','U'],['pairs','pairs','Doublets et radicaux','L'],['charge','charge','Charge formelle','Q'],null,
-  ['arrow','arrow','Tracer une flèche','F'],['text','text','Ajouter une étiquette','T'],
+  ['arrow','arrow','Tracer une flèche de réaction ou de mécanisme','F'],['text','text','Ajouter une étiquette','T'],
   ['node','node','Ajouter un nœud biologique','P'],['shape','shape','Tracer un objet graphique','D'],['plus','plus','Ajouter un signe +',''],null,
   ['measure','measure','Mesurer le dessin 2D','M'],['map','map','Associer deux atomes','J'],
   ['erase','erase','Gommer','E']
 ];
 const instructions={
   select:'Cliquer pour sélectionner · Glisser la poignée d’une flèche pour régler sa courbure',pan:'Glisser pour déplacer le plan de travail',
-  atom:'Clic sur C avec C actif pour prolonger la chaîne · Un autre élément remplace l’atome',bond:'Glisser entre deux points · Cliquer sur une liaison pour changer son ordre',
+  atom:'Clic sur C avec C actif pour prolonger la chaîne · Un autre élément remplace l’atome',bond:'Glisser pour tracer · Cliquer sur une liaison pour parcourir simple, double et triple',
   fragment:'Cliquer dans le vide ou sur un atome pour attacher le groupement',
   measure:'Cliquer sur les atomes dans l’ordre de mesure',
   map:'Cliquer sur un atome, puis sur son correspondant dans le produit',
@@ -2518,22 +2761,38 @@ function applyPreferences() {
   analysisCache=null;
   schedule(true,true);
 }
+function setWorkMode(mode) {
+  workMode=mode;
+  setTool(mode==='structure'?'atom':'select');
+}
 function setTool(next) {
-  if(next!==tool) { mappingStart=null;measurement=[]; }
+  if(next!==tool) { mappingStart=null;measurement=[];continuousAtom=null; }
+  if(!sharedTools.has(next)) workMode=drawTools.has(next)?'draw':'structure';
   tool=next;
+  $('structureMode').setAttribute('aria-pressed',String(workMode==='structure'));
+  $('drawMode').setAttribute('aria-pressed',String(workMode==='draw'));
+  $('bondOrders').hidden=workMode!=='structure';
+  for(const button of $('bondOrders').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed',String(Number(button.getAttribute('data-bond-order'))===order));
+  }
   for(const button of $('tools').querySelectorAll('button')) {
-    button.classList.toggle('active',button.dataset.tool===tool);
+    const type=button.dataset.tool;
+    button.hidden=!sharedTools.has(type)&&(drawTools.has(type)!==(workMode==='draw'));
+    button.classList.toggle('active',type===tool);
     button.setAttribute('aria-pressed',String(button.dataset.tool===tool));
   }
   $('hint').textContent=instructions[tool];
   stage.style.cursor=tool==='pan'||space?'grab':tool==='select'?'default':'crosshair';
   renderOptions();
   renderAtomPalette();
+  if($('menus').dataset.mode!==workMode) {
+    $('menus').dataset.mode=workMode;refreshStudioMenus();
+  }
   schedule();
 }
 function renderOptions() {
   const values={
-    bond:[1,2,3,1.5],pairs:['add','subtract','auto','hide','radical','rotatePair'],charge:['increase','decrease','neutral'],stereo:['up','down','either'],ring:[3,4,5,6,7,8,'aromatic'],
+    pairs:['add','subtract','auto','hide','radical','rotatePair'],charge:['increase','decrease','neutral'],stereo:['up','down','either'],ring:[3,4,5,6,7,8,'aromatic'],
     arrow:arrowStyles,shape:shapeStyles,fragment:Object.keys(fragmentNames),measure:['distance','angle']
   }[tool];
   const options=$('options');
@@ -2548,7 +2807,6 @@ function renderOptions() {
     button.setAttribute('aria-pressed',String(value===selected));
     if(tool==='ring'&&typeof value==='number') button.title=`Cycle à ${value} atomes`;
     button.onclick=()=>{
-      if(tool==='bond') order=value;
       if(tool==='stereo') stereo=value;
       if(tool==='pairs') pairAction=value;
       if(tool==='charge') chargeAction=value;
@@ -2572,12 +2830,12 @@ function renderOptions() {
     options.append(toggle);
   }
 }
-const commonAtoms=['C','H','O','N','S','P','F','Cl','Br','I','B','Si'];
+const commonAtoms=['C','H','N','O','F','Na','Si','P','S','Cl','K','Br','I','B'];
 const families={alkali:'Alcalin',earth:'Alcalino-terreux',transition:'Métal de transition',other:'Métal du bloc p',metalloid:'Métalloïde',nonmetal:'Non-métal',halogen:'Halogène',noble:'Gaz noble',lanthanide:'Lanthanide',actinide:'Actinide'};
-function chooseElement(symbol) {
-  element=symbol;
-  setTool('atom');
-  setStatus(`${periodicBySymbol[symbol].name} (${symbol}) actif`);
+function chooseElement(symbol,isotope=null) {
+  element=symbol;elementIsotope=isotope;
+  setTool(tool==='continuous'?'continuous':'atom');
+  setStatus(`${periodicBySymbol[symbol].name} (${isotope??''}${symbol}) actif`);
 }
 function renderAtomPalette() {
   const palette=$('atomPalette');
@@ -2593,7 +2851,10 @@ function renderAtomPalette() {
     }));
   }
   for(const button of palette.children) {
-    button.setAttribute('aria-pressed',String(button.textContent===element&&tool==='atom'));
+    const active=button.textContent===element&&['atom','continuous','bond'].includes(tool);
+    const entry=periodicBySymbol[button.textContent];
+    button.setAttribute('aria-pressed',String(active));
+    button.title=`${entry.name} · Z = ${entry.z}`+(active&&elementIsotope!=null?` · Isotope ${elementIsotope}`:'');
   }
 }
 function formatPeriodicValue(value) {
@@ -2603,6 +2864,10 @@ function openPeriodic(initial,onPick) {
   modal('Tableau périodique',`
     <label class="periodic-search">Filtrer les éléments<input type="search" id="elementSearch" autocomplete="off" placeholder="Symbole, nom ou numéro atomique"></label>
     <div class="periodic-scroll"><div class="periodic-grid" id="periodicGrid" role="group" aria-label="Les 118 éléments"></div></div>
+    <div class="periodic-controls">
+      <div id="periodicTabs" role="group" aria-label="Données de l’élément"></div>
+      <div id="hydrogenIsotopes" role="group" aria-label="Isotopes de l’hydrogène"></div>
+    </div>
     <section class="element-details" id="elementDetails" aria-label="Propriétés de l’élément"></section>
     <p class="muted periodic-note">[ ] Nombre de masse d’un isotope de référence · ( ) Valeur estimée · — Donnée indisponible</p>`,null);
   const dialog=$('dialog'),grid=$('periodicGrid'),details=$('elementDetails'),search=$('elementSearch');
@@ -2610,9 +2875,71 @@ function openPeriodic(initial,onPick) {
   const normalize=value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
   const states={solid:'Solide',liquid:'Liquide',gas:'Gaz','unknown phase':'Inconnu'};
   const origins={primordial:'Primordial',synthetic:'Synthétique','from decay':'Issu d’une désintégration'};
+  let tab='general',previewElement=periodicBySymbol[initial];
+  const tabs=Object.entries({general:'Général',nmr:'RMN',mass:'Masse',colors:'Coloration'}).map(([id,label])=>{
+    const button=document.createElement('button');
+    button.type='button';button.textContent=label;button.setAttribute('aria-pressed',String(tab===id));
+    button.onclick=()=>{
+      tab=id;
+      for(const entry of tabs) entry.button.setAttribute('aria-pressed',String(entry.id===tab));
+      preview(previewElement);
+    };
+    $('periodicTabs').append(button);return {id,button};
+  });
+  const pick=(symbol,mass=null)=>{dialog.close();onPick(symbol,mass);};
+  for(const [label,mass] of [['D',2],['T',3]]) {
+    const button=document.createElement('button');
+    button.type='button';button.textContent=label;
+    button.title=mass===2?'Deutérium · ²H':'Tritium · ³H';
+    button.setAttribute('aria-label',button.title);
+    button.onclick=()=>pick('H',mass);
+    $('hydrogenIsotopes').append(button);
+  }
   function preview(e) {
+    previewElement=e;
     const heading=document.createElement('h3');
     heading.textContent=`${e.symbol} · ${e.name}`;
+    if(tab==='mass'||tab==='nmr') {
+      const rows=(isotopeReference[e.symbol]??[]).filter(row=>tab==='mass'||row[3]);
+      const table=document.createElement('table'),head=document.createElement('thead'),body=document.createElement('tbody');
+      table.className='dialog-table';
+      const headers=tab==='mass'?['Isotope','Fraction naturelle','Masse isotopique (Da)']:
+        ['Isotope','Fraction naturelle','Spin I','γ (10⁷ rad·s⁻¹·T⁻¹)','Q (barn)','Réceptivité / ¹³C'];
+      const headRow=document.createElement('tr');
+      for(const label of headers) {
+        const th=document.createElement('th');th.textContent=label;th.scope='col';headRow.append(th);
+      }
+      head.append(headRow);
+      for(const [a,f,m,spin,gamma,q,receptivity] of rows) {
+        const row=document.createElement('tr');
+        const values=tab==='mass'?[f,m]:[f,spin,gamma,q,receptivity];
+        const cell=document.createElement('td'),button=document.createElement('button');
+        button.type='button';button.textContent=a+e.symbol;button.title='Insérer cet isotope';
+        button.onclick=()=>pick(e.symbol,a);cell.append(button);row.append(cell);
+        for(const value of values) {
+          const td=document.createElement('td');
+          td.textContent=formatPeriodicValue(value?.replace(/\^\{(-?\d+)\}/g,(_,n)=>n.replace(/./g,d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d])));
+          row.append(td);
+        }
+        body.append(row);
+      }
+      table.append(head,body);
+      const note=document.createElement('p');note.className='muted';
+      note.textContent=rows.length?(tab==='mass'?'Fractions représentatives CIAAW · Masses isotopiques NIST.':'Données nucléaires de référence pour les isotopes disponibles.'):'Aucune donnée isotopique de ce type dans la table locale.';
+      details.replaceChildren(heading,...(rows.length?[table]:[]),note);
+      return;
+    }
+    if(tab==='colors') {
+      const buttons=Object.entries({family:'Famille',phase:'État physique',metal:'Métaux et non-métaux',isotope:'Isotope de référence',none:'Sans couleur'})
+        .map(([key,label])=>{
+        const button=document.createElement('button');
+        button.type='button';button.textContent=label;
+        button.setAttribute('aria-pressed',String(key===(grid.dataset.coloring??'family')));
+        button.onclick=()=>{grid.dataset.coloring=key;preview(e);};return button;
+      });
+      details.replaceChildren(heading,...buttons);
+      return;
+    }
     const list=document.createElement('dl');
     const radioactive=e.mass.startsWith('[');
     for(const [name,value] of [
@@ -2628,20 +2955,28 @@ function openPeriodic(initial,onPick) {
     }
     details.replaceChildren(heading,list);
   }
+  for(let group=1;group<=18;group++) {
+    const marker=document.createElement('span');
+    marker.className='periodic-series';marker.textContent=group;
+    marker.style.gridArea=`1 / ${group}`;grid.append(marker);
+  }
   for(const period of [6,7]) {
     const label=document.createElement('span');
     label.className='periodic-series';label.textContent=period===6?'57–71':'89–103';
-    label.style.gridArea=`${period} / 3`;grid.append(label);
+    label.style.gridArea=`${period+1} / 3`;grid.append(label);
   }
   const tiles=periodicElements.map(entry=>{
     const button=document.createElement('button'),number=document.createElement('small'),symbol=document.createElement('strong');
     button.type='button';button.dataset.family=entry.family;button.dataset.element=entry.symbol;
-    button.style.gridArea=`${entry.row} / ${entry.column}`;
+    button.dataset.phase=entry.phase;
+    button.dataset.reference=String(entry.mass.startsWith('['));
+    button.dataset.metal=String(['alkali','earth','transition','other','lanthanide','actinide'].includes(entry.family));
+    button.style.gridArea=`${entry.row+1} / ${entry.column}`;
     button.setAttribute('aria-label',`${entry.z} · ${entry.name} (${entry.symbol})`);
     button.setAttribute('aria-pressed',String(entry.symbol===initial));
     number.textContent=entry.z;symbol.textContent=entry.symbol;button.append(number,symbol);
     button.onpointerenter=button.onfocus=()=>preview(entry);
-    button.onclick=()=>{dialog.close();onPick(entry.symbol);};
+    button.onclick=()=>pick(entry.symbol);
     grid.append(button);
     return {entry,button};
   });
@@ -2666,6 +3001,29 @@ function openPeriodic(initial,onPick) {
   search.focus();
 }
 $('periodicButton').onclick=()=>openPeriodic(element,chooseElement);
+function chooseBondOrder(value) {
+  order=value;
+  setTool(['atom','continuous','bond'].includes(tool)?tool:'bond');
+}
+let rulerKey='';
+function renderRulers() {
+  const {clientWidth:w,clientHeight:h}=stage;
+  const key=[w,h,view.x,view.y,view.k].join();
+  if(key===rulerKey) return;
+  rulerKey=key;
+  for(const [id,length,origin,horizontal] of [['rulerX',w,view.x,true],['rulerY',h,view.y,false]]) {
+    const step=[1,2,5,10,20,50,100].find(mm=>mm*96/25.4*view.k>=5)??100;
+    const px=step*96/25.4*view.k, marks=document.createDocumentFragment();
+    for(let i=Math.ceil(-origin/px);i<=Math.floor((length-origin)/px);i++) {
+      const t=origin+px*i,major=i%5===0;
+      marks.append(horizontal?svg('line',{x1:t,y1:18,x2:t,y2:major?7:13}):
+        svg('line',{x1:23,y1:t,x2:major?15:19,y2:t}));
+      if(major) marks.append(horizontal?svg('text',{x:t+2,y:9},String(i*step)):
+        svg('text',{x:2,y:t+9},String(i*step)));
+    }
+    $(id).replaceChildren(marks);
+  }
+}
 function schedule(sceneChanged=false,details=false) {
   dirtyScene ||= sceneChanged;
   dirtyDetails ||= details;
@@ -2694,6 +3052,7 @@ function render() {
     dirtyScene=false;
   }
   renderOverlay();
+  renderRulers();
   if(dirtyDetails) { renderDetails(); dirtyDetails=false; }
 }
 
@@ -2856,7 +3215,7 @@ function renderSelection() {
     $('selectedPairs').placeholder='Auto · '+automaticLonePairs(a,graph(doc).adj.get(a.id));
     $('selectedRadical').value=a.radical??0; $('selectedMap').value=a.map??'';
     $('resetPairs').onclick=()=>commit(()=>{a.lonePairs=null;});
-    $('selectedEl').onclick=()=>openPeriodic(a.el,symbol=>{if(symbol!==a.el) commit(()=>replaceElement(a,symbol));});
+    $('selectedEl').onclick=()=>openPeriodic(a.el,(symbol,isotope)=>{if(symbol!==a.el||isotope!==(a.isotope??null)) commit(()=>replaceElement(a,symbol,isotope));});
     for(const [input,key,min,max] of [['selectedCharge','charge',-15,15],['selectedIsotope','isotope',1,999],['selectedH','h',0,9],['selectedPairs','lonePairs',0,6],['selectedRadical','radical',0,2],['selectedMap','map',1,999]]) {
       $(input).onchange=e=>{
         const value=e.target.value===''?(['charge','radical'].includes(key)?0:null):Number(e.target.value);
@@ -2869,7 +3228,7 @@ function renderSelection() {
     const add=(label,action)=>{const button=document.createElement('button');button.textContent=label;button.onclick=action;wrap.append(button);};
     if(b) {
       add('Retourner la liaison',()=>commit(()=>{[b.a,b.b]=[b.b,b.a];}));
-      add('Ordre suivant',()=>commit(()=>{b.order=b.order===3?1:b.order===1.5?1:b.order+1;b.stereo='';}));
+      add('Ordre suivant',()=>cycleBond(b));
     }
     if(i?.type==='node'||i?.type==='text') add('Modifier le texte',()=>editLabels(i,i.type));
     if(i?.type==='arrow') {
@@ -2960,6 +3319,11 @@ function zoom(factor,center={x:stage.clientWidth/2,y:stage.clientHeight/2}) {
   view.x=center.x-w.x*view.k;view.y=center.y-w.y*view.k;
   schedule();
 }
+function fitPageWidth() {
+  const [width]=pageSize(activePage()),w=stage.clientWidth;
+  view.k=Math.max(.08,Math.min(8,(w-32)/(width*96/25.4)));
+  view.x=w/2;view.y=stage.clientHeight/2;schedule();
+}
 function fit(max=2) {
   const b=getBounds(doc,20),w=stage.clientWidth,h=stage.clientHeight;
   const usableWidth=Math.max(50,w-50),usableHeight=Math.max(50,h-140);
@@ -2987,8 +3351,8 @@ function changeElectrons(a,action) {
     a.lonePairs=Math.max(0,Math.min(6,current+(action==='add'?1:-1)));
   }
 }
-function replaceElement(a,symbol) {
-  Object.assign(a,{el:symbol,h:null,isotope:null,lonePairs:null,pairAngles:null,aromatic:false});
+function replaceElement(a,symbol,isotope=null) {
+  Object.assign(a,{el:symbol,h:null,isotope,lonePairs:null,pairAngles:null,aromatic:false});
 }
 function changeCharge(a,action,coupleOxygen=false) {
   const charge=action==='neutral'?0:Math.max(-15,Math.min(15,a.charge+(action==='increase'?1:-1)));
@@ -3014,7 +3378,7 @@ function changeCharge(a,action,coupleOxygen=false) {
 }
 function extendCarbon(a) {
   const adjacency=graph(doc).adj.get(a.id);
-  if(valence(a,[...adjacency,{b:{order:1}}]).over) {
+  if(valence(a,[...adjacency,{b:{order}}]).over) {
     setStatus('Ce carbone ne dispose plus de valence libre.');
     return;
   }
@@ -3022,8 +3386,8 @@ function extendCarbon(a) {
   const p=nextBond(a,atomNeighbors(a),{linear,avoid:doc.atoms});
   if(nearbyAtom(p,12)) {setStatus('Espace occupé · Glisse pour choisir une autre direction');return;}
   commit(()=>{
-    const z=atom(p.x,p.y);
-    doc.atoms.push(z);doc.bonds.push(bond(a,z));
+    const z=drawingAtom(p,'C');
+    doc.atoms.push(z);doc.bonds.push(bond(a,z,order));
   });
 }
 function itemByHit(t) {
@@ -3108,18 +3472,26 @@ function renderOverlay() {
       f.append(drawItem({id:'ghost',type:drag.mode,x:a.x,y:a.y,x2:z.x,y2:z.y,style:drag.mode==='arrow'?arrow:shapeStyle},{ink:stroke}));
     }
   }
-  const guide=doc.atoms.filter(a=>measurement.includes(a.id)||a.id===mappingStart);
+  const guide=doc.atoms.filter(a=>measurement.includes(a.id)||a.id===mappingStart||a.id===continuousAtom);
   for(const a of guide) f.append(svg('circle',{cx:a.x,cy:a.y,r:16,fill:'none',stroke,'stroke-width':1.4}));
   overlay.replaceChildren(f);
+}
+function drawingAtom(point,symbol=element) {
+  return atom(point.x,point.y,symbol,symbol===element&&elementIsotope!=null?{isotope:elementIsotope}:{});
+}
+function cycleBond(link) {
+  commit(()=>{
+    link.order=link.order===1?2:link.order===2?3:1;
+    link.stereo='';
+  });
 }
 function placementBond(d,e) {
   const ending=mouseHit(e),start=d.startAtom;
   if(!d.moved&&d.hit?.kind==='bond') {
     const link=itemByHit(d.hit);
-    commit(()=>{
-      if(d.mode==='stereo') { link.stereo=stereo;link.order=1; }
-      else { link.order=link.order===order?(order===3?1:order===1.5?1:order+1):order;link.stereo=''; }
-    }); return;
+    if(d.mode==='stereo') commit(()=>{link.stereo=stereo;link.order=1;});
+    else cycleBond(link);
+    return;
   }
   const from=start??snap(d.start);
   const end=ending?.kind==='atom'?itemByHit(ending):d.free?null:nearbyAtom(d.end);
@@ -3127,22 +3499,39 @@ function placementBond(d,e) {
   const to=d.moved?(end??constrainedBond(from,snap(d.end),d.free)):
     nextBond(from,start?atomNeighbors(start):[]);
   const candidate=!d.moved&&start?nearbyAtom(to,7):null;
-  const zEl=d.mode==='atom'?element:'C';
+  const zEl=['atom','bond'].includes(d.mode)?element:'C';
   const b=(end&&end!==start&&d.moved?end:candidate)??null;
   commit(()=>{
-    let a=start??atom(from.x,from.y,d.mode==='atom'&&!start?element:'C');
+    let a=start??drawingAtom(from,['atom','bond'].includes(d.mode)?element:'C');
     if(!start) doc.atoms.push(a);
     const points=d.mode==='chain'&&d.moved?chainPoints(from,d.end):[to];
     for(let i=0;i<points.length;i++) {
       const last=i===points.length-1,p=points[i];
-      const z=last&&b?b:atom(p.x,p.y,zEl);
+      const z=last&&b?b:drawingAtom(p,zEl);
       if(z!==b) doc.atoms.push(z);
       const existing=doc.bonds.find(v=>(v.a===a.id&&v.b===z.id)||(v.a===z.id&&v.b===a.id));
-      const o=d.mode==='bond'?order:1;
+      const o=['atom','bond'].includes(d.mode)?order:1;
       if(existing) { existing.a=a.id;existing.b=z.id;existing.order=o;existing.stereo=d.mode==='stereo'?stereo:''; }
       else doc.bonds.push(bond(a,z,o,d.mode==='stereo'?stereo:''));
       a=z;
     }
+  });
+}
+function placeContinuous(target,point,free) {
+  if(target?.kind==='bond') {cycleBond(itemByHit(target));return;}
+  const existing=target?.kind==='atom'?itemByHit(target):null;
+  const start=doc.atoms.find(a=>a.id===continuousAtom);
+  if(existing===start&&start) {continuousAtom=null;schedule();return;}
+  if(!start&&existing) {continuousAtom=existing.id;schedule();return;}
+  const end=existing??(start?constrainedBond(start,point,free):point);
+  const next=existing??nearbyAtom(end,12)??drawingAtom(end);
+  if(next===start) return;
+  const link=start&&doc.bonds.find(b=>b.a===start.id&&b.b===next.id||b.a===next.id&&b.b===start.id);
+  if(link) {continuousAtom=next.id;schedule();return;}
+  commit(()=>{
+    if(!doc.atoms.includes(next)) doc.atoms.push(next);
+    if(start) doc.bonds.push(bond(start,next,order));
+    continuousAtom=next.id;
   });
 }
 function placementRing(target,p) {
@@ -3258,13 +3647,14 @@ stage.addEventListener('pointerup',e=>{
     select(next);
   }
   if(d.mode==='erase'&&d.hit) { select(new Set([d.hit.id]));removeSelection(); }
-  if(d.mode==='atom'&&!d.moved) {
+  if(d.mode==='continuous'&&!d.moved) placeContinuous(d.hit,p,e.altKey);
+  if(d.mode==='atom'&&!d.moved&&d.hit?.kind!=='bond') {
     const existing=d.startAtom;
     if(existing?.el==='C'&&element==='C') extendCarbon(existing);
-    else if(existing&&existing.el!==element) commit(()=>replaceElement(existing,element));
-    else if(!existing&&!d.hit) commit(()=>{doc.atoms.push(atom(p.x,p.y,element));});
+    else if(existing&&(existing.el!==element||(existing.isotope??null)!==elementIsotope)) commit(()=>replaceElement(existing,element,elementIsotope));
+    else if(!existing&&!d.hit) commit(()=>{doc.atoms.push(drawingAtom(p));});
   }
-  if(['bond','stereo','chain'].includes(d.mode)||d.mode==='atom'&&d.moved) placementBond(d,e);
+  if(['bond','stereo','chain'].includes(d.mode)||d.mode==='atom'&&(d.moved||d.hit?.kind==='bond')) placementBond(d,e);
   if(d.mode==='pairs'&&pairAction==='rotatePair'&&d.hit?.kind==='atom') {
     const a=itemByHit(d.hit);
     if(d.pairIndex==null) setStatus('Prends le doublet par ses points, puis glisse autour de l’atome.');
@@ -3476,27 +3866,30 @@ function structureCommands() {
     <option value="autoPairs">Réinitialiser les doublets manuels</option>
     </select></label>
     <label class="toggle" ${hasSelection?'':'hidden'}><input type="checkbox" name="selection" ${hasSelection?'checked':''}> Appliquer à la sélection</label>`,data=>{
-    const action=data.get('action'),scoped=data.has('selection'),target=scoped?subset():doc;
-    if(!target.atoms.length&&!target.items.length) throw Error('Sélectionne des objets ou dessine une structure.');
-    commit(()=>{
-      const ids=scoped?new Set(target.atoms.map(a=>a.id)):null;
-      if(action==='clean') normalizeBonds(target);
-      else if(action==='addH') addHydrogens(doc,ids);
-      else if(action==='hideH') collapseHydrogens(doc,ids);
-      else if(action==='number') {
-        const used=new Set(doc.atoms.filter(a=>ids&&!ids.has(a.id)).map(a=>a.map).filter(Boolean));
-        let next=1;
-        for(const a of target.atoms) {
-          while(used.has(next)) next++;
-          if(next>999) break;
-          a.map=next++;
-        }
-      } else if(action==='clearMap') { for(const a of target.atoms) a.map=null; }
-      else if(action==='autoPairs') { for(const a of target.atoms) a.lonePairs=null; }
-      else transformObjects(target,action);
-    });
-    setStatus('Modification appliquée');
+    applyStructureCommand(data.get('action'),data.has('selection'));
   },'Appliquer');
+}
+function applyStructureCommand(action,scoped) {
+  const target=scoped?subset():doc;
+  if(!target.atoms.length&&!target.items.length) throw Error('Sélectionne des objets ou dessine une structure.');
+  commit(()=>{
+    const ids=scoped?new Set(target.atoms.map(a=>a.id)):null;
+    if(action==='clean') normalizeBonds(target);
+    else if(action==='addH') addHydrogens(doc,ids);
+    else if(action==='hideH') collapseHydrogens(doc,ids);
+    else if(action==='number') {
+      const used=new Set(doc.atoms.filter(a=>ids&&!ids.has(a.id)).map(a=>a.map).filter(Boolean));
+      let next=1;
+      for(const a of target.atoms) {
+        while(used.has(next)) next++;
+        if(next>999) break;
+        a.map=next++;
+      }
+    } else if(action==='clearMap') { for(const a of target.atoms) a.map=null; }
+    else if(action==='autoPairs') { for(const a of target.atoms) a.lonePairs=null; }
+    else transformObjects(target,action);
+  });
+  setStatus('Modification appliquée');
 }
 function settings() {
   modal('Préférences du plan de travail',`<label>Thème de l’interface<select name="theme"><option value="dark">Sombre</option><option value="light">Clair</option></select></label>
@@ -3578,18 +3971,21 @@ document.addEventListener('keydown',e=>{
   if(e.altKey) return;
   const quickElements={c:'C',n:'N',o:'O',s:'S',i:'I'};
   if(quickElements[char]) {
-    e.preventDefault();element=quickElements[char];
+    e.preventDefault();element=quickElements[char];elementIsotope=null;
     const a=doc.atoms.find(a=>selection.has(a.id));
     if(tool==='select'&&selection.size===1&&a&&a.el!==element) commit(()=>replaceElement(a,element));
     setTool('atom');return;
   }
   if(['1','2','3'].includes(char)) {
-    order=Number(char);setTool('bond');e.preventDefault();return;
+    chooseBondOrder(Number(char));e.preventDefault();return;
   }
   const match=toolDefs.find(t=>t?.[3]?.toLowerCase()===char);
   if(match) {e.preventDefault();setTool(match[0]);}
   if(char==='delete'||char==='backspace') {e.preventDefault();removeSelection();}
-  if(char==='escape') {select(new Set());setTool('select');}
+  if(char==='escape') {
+    if(tool==='continuous'&&continuousAtom) {continuousAtom=null;setStatus('Chaîne interrompue');schedule();}
+    else {select(new Set());setTool('select');}
+  }
   if(char===' '&&!e.target.closest('button')) {e.preventDefault();space=true;stage.style.cursor='grab';}
   if(['+','-'].includes(char)&&selection.size===1) {
     const a=doc.atoms.find(a=>selection.has(a.id));
@@ -3632,7 +4028,7 @@ function changePage(id,force=false) {
   const session=pageSessions.get(id);
   history=session?.history??[];future=session?.future??[];
   doc=activePage().document;
-  selection=new Set();measurement=[];mappingStart=null;drag=null;
+  selection=new Set();measurement=[];mappingStart=null;continuousAtom=null;drag=null;
   changed();
   if(session?.view) { view={...session.view};schedule(); }
   else fit(1.1);
@@ -3974,7 +4370,7 @@ function commandPalette() {
   input.onkeydown=e=>{if(e.key==='Enter'&&items.length) {e.preventDefault();execute(items[0][2]);}};
   input.focus();redraw();
 }
-function copyAsDialog() {
+function copyAsDialog(initial='orbital') {
   modal('Copier une représentation',`<label>Format<select name="format" id="copyFormat">
     <option value="orbital">Orbital JSON</option><option value="smi">SMILES</option><option value="mol">MOL V2000</option>
     <option value="v3000">MOL V3000</option><option value="cml">CML</option><option value="cdxml">CDXML</option></select></label>
@@ -3987,7 +4383,7 @@ function copyAsDialog() {
       t.value=writer?writer(source):JSON.stringify(source,null,2);t.select();
     } catch(error) {t.value=error.message;}
   };
-  $('copyFormat').onchange=refresh;refresh();
+  $('copyFormat').value=initial;$('copyFormat').onchange=refresh;refresh();
 }
 function insertNamedTemplate(name) {
   const entry=templates.find(([label])=>label===name);
@@ -4008,14 +4404,256 @@ document.addEventListener('cut',e=>openDrawClipboard(e,true));
 document.addEventListener('paste',e=>{
   if($('dialog').open||e.target.closest?.('input,textarea,select,[contenteditable]')) return;
   const text=e.clipboardData?.getData('text/plain')?.trim()??'';
-  try {
-    if(text.length>8e6) throw Error('Le contenu collé dépasse 8 Mo.');
-    const source=text.startsWith('{')?validateDoc(JSON.parse(text)):text?importText(text):clipboard;
-    if(!source) return;
-    const p=world({x:stage.clientWidth/2+18,y:stage.clientHeight/2+18});
-    commit(()=>{selection=merge(doc,source,p.x,p.y);});e.preventDefault();setStatus('Dessin collé');
-  } catch(error) { setStatus('Collage impossible · '+error.message); }
+  try { if(pasteDrawing(text)) e.preventDefault(); }
+  catch(error) { setStatus('Collage impossible · '+error.message); }
 });
+function renderReferences() {
+  const rail=$('referenceTools');
+  const fragment=(key,label)=>[label,fragmentNames[key],()=>pickFragment(key)];
+  const entries=[
+    ['▤','Bibliothèque de modèles',showTemplates],
+    ['⌬','Benzène',()=>insertNamedTemplate('Benzène')],
+    ['⬡','Cyclohexane',()=>insertNamedTemplate('Cyclohexane')],
+    ['⬠','Cyclopentane',()=>insertNamedTemplate('Cyclopentane')],
+    fragment('methyl','Me'),fragment('ethyl','Et'),fragment('isopropyl','i‑Pr'),fragment('tertbutyl','t‑Bu'),
+    fragment('acetyl','COCH₃'),fragment('carboxyl','CO₂H'),fragment('benzoyl','COPh'),fragment('nitro','NO₂'),fragment('acetoxy','OAc'),
+    fragment('sulfonic','SO₃H'),fragment('phosphonic','PO₃H₂')
+  ];
+  for(const [label,title,action] of entries) {
+    const button=document.createElement('button');
+    button.type='button';button.textContent=label;button.title=title;
+    button.setAttribute('aria-label',title);button.onclick=action;rail.append(button);
+  }
+}
+function pickFragment(key) { fragmentStyle=key;setTool('fragment'); }
+function showTemplates() {
+  preferences.panel=true;applyPreferences();switchTab('templates');
+}
+function renderColorPalette() {
+  const palette=$('objectColors');
+  for(const [label,color] of [['Couleur automatique',null],['Ardoise','#233a48'],['Rouge','#be3044'],['Orange','#b85b18'],
+    ['Vert','#007657'],['Bleu','#175ca8'],['Violet','#773c9e'],['Brun','#81533d'],['Gris','#52606b']]) {
+    const button=document.createElement('button');
+    button.type='button';button.title=label;button.setAttribute('aria-label',label);
+    if(color) {button.className='swatch';button.style.backgroundColor=color;}
+    else button.textContent='Auto';
+    button.onclick=()=>{
+      if(!selection.size) {setStatus('Sélectionne les objets à colorer.');return;}
+      commit(()=>{
+        for(const entry of [...doc.atoms,...doc.bonds,...doc.items]) {
+          if(!selection.has(entry.id)) continue;
+          if(color) entry.color=color;else delete entry.color;
+        }
+      });
+      setStatus(label+' appliqué à la sélection');
+    };
+    palette.append(button);
+  }
+}
+function showAnalysis() {
+  preferences.panel=true;applyPreferences();switchTab('analysis');
+}
+function selectAll(invert=false) {
+  const ids=[...doc.atoms,...doc.bonds,...doc.items].map(entry=>entry.id);
+  select(new Set(invert?ids.filter(id=>!selection.has(id)):ids));
+  setTool('select');
+}
+function shiftPage(direction) {
+  const index=project.pages.indexOf(activePage())+direction;
+  if(project.pages[index]) changePage(project.pages[index].id);
+}
+function copySelection(cut=false) {
+  if(!selection.size) {setStatus('Sélectionne d’abord les objets à copier.');return;}
+  clipboard=exportSubset();
+  navigator.clipboard?.writeText(JSON.stringify(clipboard)).catch(()=>{});
+  if(cut) removeSelection();
+  setStatus(cut?'Sélection coupée':'Sélection copiée');
+}
+function pasteDrawing(text='') {
+  if(text.length>8e6) throw Error('Le contenu collé dépasse 8 Mo.');
+  const source=text.startsWith('{')?validateDoc(JSON.parse(text)):text?importText(text):clipboard;
+  if(!source) return false;
+  const p=world({x:stage.clientWidth/2+18,y:stage.clientHeight/2+18});
+  commit(()=>{selection=merge(doc,source,p.x,p.y);});
+  setTool('select');setStatus('Dessin collé');
+  return true;
+}
+async function pasteFromMenu() {
+  try {
+    let text='';
+    if(!clipboard&&navigator.clipboard?.readText) {
+      try { text=(await navigator.clipboard.readText()).trim(); } catch {}
+    }
+    if(!pasteDrawing(text)) setStatus('Utilise Ctrl+V pour coller depuis le presse-papiers du système.');
+  } catch(error) { showError(error); }
+}
+function studioMenuGroups() {
+  const open=id=>()=>$(id).click();
+  const use=id=>()=>setTool(id);
+  const transform=id=>()=>applyStructureCommand(id,selection.size>0);
+  const pref=id=>()=>{preferences[id]=!preferences[id];applyPreferences();};
+  const pageList=()=>project.pages.map((page,index)=>[
+    `${index+1}. ${page.document.title}`,()=>changePage(page.id)
+  ]);
+  return [
+    ['Fichier',[
+      ['Nouveau…',newDialog],['Ouvrir / Importer…',openDialog,'Ctrl+O'],
+      ['Enregistrer',saveFile,'Ctrl+S'],['Exporter…',exportDialog],null,
+      ['Format de page…',pageDialog],['Imprimer le projet…',()=>printPages(project.pages)]
+    ]],
+    ['Édition',[
+      ['Annuler',()=>undo(),'Ctrl+Z'],['Rétablir',()=>undo(true),'Ctrl+Maj+Z'],null,
+      ['Couper',()=>copySelection(true),'Ctrl+X'],['Copier',()=>copySelection(),'Ctrl+C'],
+      ['Coller',pasteFromMenu,'Ctrl+V'],['Copier dans un format chimique…',copyAsDialog],null,
+      ['Tout sélectionner',()=>selectAll(),'Ctrl+A'],['Inverser la sélection',()=>selectAll(true)],
+      ['Désélectionner',()=>select(new Set())],['Supprimer la sélection',removeSelection,'Suppr']
+    ]],
+    ['Pages',[
+      ['Nouvelle page',()=>appendPage()],['Dupliquer la page',()=>appendPage({...structuredClone(doc),title:(doc.title+' · copie').slice(0,96)},activePage())],
+      ['Page précédente',()=>shiftPage(-1)],['Page suivante',()=>shiftPage(1)],
+      ['Aller à la page',pageList()],['Disposition, ordre et suppression…',pageDialog]
+    ]],
+    ['Outils',[
+      ['Modes de tracé',[
+        ['Dessin normal',use('atom'),'A'],['Dessin continu',use('continuous')],['Chaîne carbonée',use('chain'),'G'],
+        ['Sélection / déplacement',use('select'),'V'],['Déplacement du plan',use('pan'),'H'],['Gomme',use('erase'),'E']
+      ]],
+      ['Structures',[
+        ['Harmoniser les longueurs',transform('clean')],['Tourner de 90°',transform('rotate')],
+        ['Retournement horizontal',transform('flipX')],['Retournement vertical',transform('flipY')],
+        ['Afficher les hydrogènes explicites',transform('addH')],['Replier les hydrogènes',transform('hideH')],
+        ['Numéroter les atomes',transform('number')],['Effacer la numérotation',transform('clearMap')],
+        ['Doublets et radicaux',use('pairs')],['Charges formelles',use('charge')],
+        ['Formes mésomères…',()=>resonanceDialog()],['Tautomères carbonyle / énol…',()=>resonanceDialog(true)]
+      ]],
+      ['Réactions',[
+        ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
+        ['Correspondance atomique',use('map')],['Bilan et réactif limitant…',reactionDialog],
+        ['Calculer une étape de mécanisme…',mechanismDialog]
+      ]],
+      ['Calculer',[
+        ['Propriétés et RMN',showAnalysis],['Mesure dans le plan',use('measure')],
+        ['Masses après coupure…',fragmentSpectrum],['Calculs de laboratoire…',labDialog],['Aperçu spatial et VSEPR…',spatialDialog]
+      ]],
+      ['Générer',[
+        ['Notation SMILES…',()=>copyAsDialog('smi')],['Structure depuis un SMILES…',openDialog],
+        ['Descripteurs R/S et E/Z',pref('stereoLabels')]
+      ]]
+    ]],
+    ...(workMode==='draw'?[['Objets',[
+      ['Étiquette',use('text')],['Nœud',use('node')],['Formes et crochets',use('shape')],['Flèche',use('arrow')],
+      ['Rotation de 90°',transform('rotate')],['Symétrie horizontale',transform('flipX')],['Symétrie verticale',transform('flipY')]
+    ]]]:[]),
+    ['Modèles',[
+      ['Bibliothèque de modèles',showTemplates],['Rechercher / gérer…',catalogDialog],['Enregistrer la sélection…',saveCatalogDialog],
+      ['Cycles',templates.slice(0,4).map(([name])=>[name,()=>insertNamedTemplate(name)])],
+      ['Groupements',Object.entries(fragmentNames).map(([key,name])=>[name,()=>pickFragment(key)])],
+      ['Montages et schémas',templates.slice(-4).map(([name])=>[name,()=>insertNamedTemplate(name)])]
+    ]],
+    ['Options',[
+      ['Préférences…',settings],['Grille',open('grid')],['Accrochage à la grille',pref('snap')],
+      ['Guide de mise en page',pref('pageGuide')],['Inspecteur',open('panel')],
+      ['Représentation',[
+        ['Topologique',()=>representation('topological')],['Lewis',()=>representation('lewis')],
+        ['Semi-développée',()=>representation('semi')],['Doublets automatiques',open('pairs')]
+      ]],
+      ['Zoom',[
+        ['Avant',open('plus')],['Arrière',open('minus')],['100 %',()=>zoom(1/view.k)],
+        ['Cadrer le dessin',()=>fit()],['Largeur de page',()=>fitPageWidth()]
+      ]],
+      ['Thème clair / sombre',open('theme')],['Tableau périodique…',open('periodicButton')]
+    ]],
+    ['Documents',pageList()],
+    ['Extensions',[
+      ['Calculateur de réaction…',reactionDialog],['Calculs de laboratoire…',labDialog],
+      ['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
+    ]],
+    ['Modules',[
+      ['Éditeur de structures',()=>setWorkMode('structure')],['Dessin graphique',()=>setWorkMode('draw')],
+      ['Analyse moléculaire',showAnalysis],['Bibliothèque de modèles',showTemplates],
+      ['Visualisation 3D…',spatialDialog]
+    ]],
+    ['Aide',[
+      ['Outils et raccourcis…',open('help')],['Rechercher une commande…',commandPalette,'Ctrl+K'],
+      ['Références et compatibilité…',()=>modal('Références et compatibilité',
+        '<p>La documentation décrit les gestes de dessin, les menus et le tableau périodique qui ont servi de référence à ce projet.</p><p><a href="https://www.acdlabs.com/wp-content/uploads/download/quickstart/draw/qsg_chemsketch_trial.pdf" target="_blank" rel="noopener noreferrer">Guide de démarrage ACD/Labs</a></p><p><a href="https://studylib.net/doc/18912348/acd-chemsketch-reference-manual--ver-12.0-" target="_blank" rel="noopener noreferrer">Manuel de référence ACD/ChemSketch 12.0</a></p><p>Formats locaux disponibles dans Fichier → Importer et Exporter. La nomenclature générale, InChI, SK2 et les modules tiers demandent un moteur ou un service dédié.</p>',null)]
+    ]]
+  ];
+}
+let menusInstalled=false;
+function expandedMenu(root) {
+  return Array.from(root.children).map(frame=>frame.firstElementChild)
+    .find(button=>button?.getAttribute('aria-expanded')==='true');
+}
+function refreshStudioMenus() {
+  if(!menusInstalled) return;
+  const root=$('menus');
+  const close=()=>expandedMenu(root)?.click();
+  function menuButton(label,action,top=false,shortcut='') {
+    const frame=document.createElement('div'),button=document.createElement('button');
+    button.type='button';button.textContent=label;frame.append(button);
+    if(!Array.isArray(action)) {
+      if(shortcut) {
+        const hint=document.createElement('kbd');hint.textContent=shortcut;button.append(hint);
+      }
+      button.onclick=()=>{close();try {action();}catch(error) {showError(error);}};
+      return frame;
+    }
+    frame.className=top?'menu-root':'menu-branch';
+    button.setAttribute('aria-expanded','false');
+    const panel=document.createElement('div');
+    panel.className='menu-panel';panel.hidden=true;
+    button.onclick=()=>{
+      const open=panel.hidden;
+      for(const sibling of frame.parentElement.children) {
+        if(sibling===frame) continue;
+        const trigger=sibling.firstElementChild,sub=sibling.lastElementChild;
+        if(trigger?.getAttribute('aria-expanded')==='true') {
+          trigger.setAttribute('aria-expanded','false');sub.hidden=true;
+        }
+      }
+      panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
+      if(open) {
+        const entries=top?studioMenuGroups().find(([name])=>name===label)?.[1]??[]:action;
+        panel.replaceChildren(...entries.map(entry=>{
+          if(entry) return menuButton(entry[0],entry[1],false,entry[2]);
+          return document.createElement('hr');
+        }));
+      }
+    };
+    button.onkeydown=e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowRight'&&!top) {
+        e.preventDefault();e.stopPropagation();
+        if(panel.hidden) button.click();
+        panel.querySelector('button')?.focus();
+      }
+    };
+    frame.append(panel);
+    return frame;
+  }
+  root.replaceChildren(...studioMenuGroups().map(([label,entries])=>menuButton(label,entries,true)));
+}
+function installStudioMenus() {
+  const root=$('menus');
+  document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest?.('#menus')) expandedMenu(root)?.click();
+  });
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Escape') {
+      e.preventDefault();e.stopPropagation();
+      const trigger=expandedMenu(root);
+      trigger?.click();trigger?.focus();
+    } else if(['ArrowDown','ArrowUp'].includes(e.key)) {
+      const row=e.target.parentElement,panel=row?.parentElement;
+      if(!panel?.classList.contains('menu-panel')) return;
+      const buttons=Array.from(panel.children).map(child=>child.firstElementChild).filter(Boolean);
+      const index=buttons.indexOf(e.target),delta=e.key==='ArrowDown'?1:-1;
+      e.preventDefault();buttons[(index+delta+buttons.length)%buttons.length]?.focus();
+    }
+  });
+  menusInstalled=true;refreshStudioMenus();
+}
+
 $('addPage').onclick=()=>appendPage();
 $('pageSettings').onclick=pageDialog;
 $('palette').onclick=commandPalette;
@@ -4025,7 +4663,12 @@ $('calculators').onclick=labDialog;
 $('catalogSave').onclick=saveCatalogDialog;
 $('catalogMore').onclick=catalogDialog;
 $('title').value=doc.title;
-applyPreferences();setTool('select');switchTab('analysis');renderCards();renderPageTabs();
+$('structureMode').onclick=()=>setWorkMode('structure');
+$('drawMode').onclick=()=>setWorkMode('draw');
+for(const button of $('bondOrders').querySelectorAll('button')) {
+  button.onclick=()=>chooseBondOrder(Number(button.getAttribute('data-bond-order')));
+}
+applyPreferences();setTool('atom');switchTab('analysis');renderCards();renderPageTabs();installStudioMenus();renderReferences();renderColorPalette();
 let oldBounds={w:stage.clientWidth,h:stage.clientHeight};
 fit(1.08);
 new ResizeObserver(()=>{

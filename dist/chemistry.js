@@ -114,21 +114,41 @@ export function resonanceAlternatives(doc) {
 const fragments={
   methyl:['C',[],[]],ethyl:['C',['C'],[[0,1,1]]],hydroxyl:['O',[],[]],
   methoxy:['O',['C'],[[0,1,1]]],amino:['N',[],[]],cyano:['C',['N'],[[0,1,3]]],
-  nitro:['N',['O','O'],[[0,1,2],[0,2,1]]],carboxyl:['C',['O','O'],[[0,1,2],[0,2,1]]]
+  nitro:['N',['O','O'],[[0,1,2],[0,2,1]]],carboxyl:['C',['O','O'],[[0,1,2],[0,2,1]]],
+  isopropyl:['C',['C','C'],[[0,1,1],[0,2,1]]],tertbutyl:['C',['C','C','C'],[[0,1,1],[0,2,1],[0,3,1]]],
+  acetyl:['C',['O','C'],[[0,1,2],[0,2,1]]],acetoxy:['O',['C','O','C'],[[0,1,1],[1,2,2],[1,3,1]]],
+  benzoyl:['C',['O','C'],[[0,1,2],[0,2,1]]],
+  sulfonic:['S',['O','O','O'],[[0,1,2],[0,2,2],[0,3,1]]],
+  phosphonic:['P',['O','O','O'],[[0,1,2],[0,2,1],[0,3,1]]]
 };
 export const fragmentNames={methyl:'Méthyle · Me',ethyl:'Éthyle · Et',hydroxyl:'Hydroxyle · OH',
-  methoxy:'Méthoxy · OMe',amino:'Amino · NH₂',cyano:'Cyano · C≡N',nitro:'Nitro · NO₂',carboxyl:'Carboxyle · CO₂H'};
+  methoxy:'Méthoxy · OMe',amino:'Amino · NH₂',cyano:'Cyano · C≡N',nitro:'Nitro · NO₂',carboxyl:'Carboxyle · CO₂H',
+  isopropyl:'Isopropyle · i-Pr',tertbutyl:'tert-Butyle · t-Bu',acetyl:'Acétyle · COCH₃',acetoxy:'Acétoxy · OAc',
+  benzoyl:'Benzoyle · COPh',sulfonic:'Sulfonique · SO₃H',phosphonic:'Phosphonique · PO₃H₂'};
 export function insertFragment(doc,root,point,key) {
   const [first,rest,links]=fragments[key];
   const direction=root?Math.atan2(point.y-root.y,point.x-root.x):0;
   const at=(origin,angle,d=42)=>({x:origin.x+d*Math.cos(angle),y:origin.y+d*Math.sin(angle)});
   const created=[atom(point.x,point.y,first,key==='nitro'?{charge:1}:{})];
-  rest.forEach((el,i)=>{
-    const angle=rest.length===1?direction:direction+(i===0?-1:1)*Math.PI/3;
-    const p=at(point,angle);
-    created.push(atom(p.x,p.y,el,key==='nitro'&&i===1?{charge:-1}:{}));
-  });
+  const directions=[direction];
+  for(const [parent,index] of links) {
+    const siblings=links.filter(link=>link[0]===parent);
+    const step=siblings.length===2?2*Math.PI/3:Math.PI/2;
+    const angle=directions[parent]+(siblings.findIndex(link=>link[1]===index)-(siblings.length-1)/2)*step;
+    const p=at(created[parent],angle);
+    created[index]=atom(p.x,p.y,rest[index-1],key==='nitro'&&index===2?{charge:-1}:{});
+    directions[index]=angle;
+  }
   const result=links.map(([i,j,n])=>bond(created[i],created[j],n));
+  if(key==='benzoyl') {
+    const ringStart=created[2],axis=directions[2],center=at(ringStart,axis);
+    let previous=ringStart;
+    for(let i=1;i<=5;i++) {
+      const p=at(center,axis+Math.PI+i*Math.PI/3),carbon=atom(p.x,p.y);
+      created.push(carbon);result.push(bond(previous,carbon,i%2?2:1));previous=carbon;
+    }
+    result.push(bond(previous,ringStart));
+  }
   if(root) result.push(bond(root,created[0]));
   doc.atoms.push(...created);doc.bonds.push(...result);
   return new Set([...created,...result].map(a=>a.id));

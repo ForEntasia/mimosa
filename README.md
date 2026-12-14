@@ -1,23 +1,46 @@
-# mimosa v4
+# mimosa v5
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v4.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v5.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v4.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v5.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
+
+## Interface et menus
+
+L’espace de travail utilise une barre de menus, deux modes, des règles en millimètres, des atomes à gauche et des formes prémontées à droite. Les icônes et les couleurs portent l’identité d’Orbital Studio. Le mode **Structure** rassemble le dessin moléculaire, le mode **Dessin** affiche les outils d’annotation et ajoute le menu **Objets**.
+
+| Menu | Fonctions |
+| --- | --- |
+| Fichier | Créer, importer, enregistrer, exporter, régler le format et imprimer. |
+| Édition | Historique, presse-papiers, sélection et suppression. **Copier dans un format chimique** affiche une version textuelle. |
+| Pages | Ajouter, dupliquer, parcourir, réordonner et régler les pages du projet. |
+| Outils | Modes de tracé, transformations, hydrogènes explicites, numérotation, réactifs, mesures, propriétés et génération de SMILES ou de descripteurs stéréo. |
+| Objets | Étiquettes, flèches, formes, nœuds, rotations et symétries en mode Dessin. |
+| Modèles | Cycles, groupements préformés, montages et modèles utilisateur. |
+| Options | Grille, accrochage, guide de page, représentations, règle de zoom, thèmes et tableau périodique. |
+| Documents | Accès direct aux pages du projet actif. |
+| Extensions et Modules | Bilan de réaction, calcul de laboratoire, mécanisme local, VSEPR, analyse et bibliothèque de modèles. |
+| Aide | Raccourcis, recherche de commandes, références et compatibilité. |
+
+Les commandes historiques vérifiées incluent le dessin normal, continu et de chaînes, l’édition de structure, les signes et flèches de réaction, les masses de part et d’autre d’une coupure, la génération de SMILES, les descripteurs stéréo et les groupements de la barre Références. La coloration s’applique aux objets sélectionnés. Les fichiers natifs et les exports graphiques conservent leurs couleurs personnalisées.
+
+Les intégrations historiques PubChem, ChemSpider, eMolecules et SciFinder dépendent de services externes. Le dictionnaire ACD, la nomenclature générale, le calcul de logP, InChI et SK2 demandent des moteurs, modules ou formats dédiés. L’aperçu 3D local utilise des coordonnées fournies ou des modèles idéaux.
+
+[Guide de démarrage ACD/Labs](https://www.acdlabs.com/wp-content/uploads/download/quickstart/draw/qsg_chemsketch_trial.pdf) · [Manuel de référence ACD/ChemSketch 12.0](https://studylib.net/doc/18912348/acd-chemsketch-reference-manual--ver-12.0-)
 
 ## Dessiner et analyser
 
 | Outil | Utilisation |
 | --- | --- |
-| Atomes, liaisons et cycles | `A` ou élément rapide `C/N/O/S/I`, `1/2/3` pour l’ordre de liaison, `G` pour les chaînes, `R` pour les cycles. Cliquer avec **C** actif sur un carbone ajoute une liaison C–C si la valence et l’espace le permettent. Avec un autre élément actif, le clic remplace l’atome en conservant ses liaisons. Maintenir Alt pendant le glisser pour une liaison à angle et longueur libres. |
-| Tableau périodique | Choisir **Tableau périodique** pour accéder aux 118 éléments. Le survol et le focus affichent la fiche. Le champ accepte un symbole, un nom en français ou en anglais, ou un numéro atomique. Un clic active l’élément pour dessiner. |
+| Atomes, liaisons et cycles | `A` ou élément rapide `C/N/O/S/I`, `1/2/3` pour l’ordre de liaison, `G` pour les chaînes, `R` pour les cycles. Cliquer avec **C** actif sur un carbone ajoute une liaison C–C si la valence et l’espace le permettent. Avec un autre élément actif, le clic remplace l’atome en conservant ses liaisons. En dessin normal, continu ou avec l’outil Liaison, le clic sur une liaison existante fait défiler simple → double → triple → simple. La barre **Liaisons** fixe l’ordre des nouvelles liaisons. En dessin continu, chaque clic prolonge le tracé et Échap interrompt la chaîne. Maintenir Alt pendant le glisser pour une liaison à angle et longueur libres. |
+| Tableau périodique | Choisir **Tableau périodique** pour accéder aux 118 éléments. Le survol et le focus affichent la fiche. Le champ accepte un symbole, un nom en français ou en anglais, ou un numéro atomique. Un clic active l’élément pour dessiner. Les onglets **Général**, **RMN**, **Masse** et **Coloration** affichent les propriétés, les isotopes ou les réglages de couleurs. Cliquer sur D, T ou un isotope dans les tableaux active cet isotope pour dessiner. |
 | Groupements | `U` pour poser un fragment ou le greffer à un atome. Méthyle, éthyle, hydroxyle, méthoxy, amino, cyano, nitro et carboxyle. |
 | Représentation | Choisir Lewis, topologique ou semi-développée dans les préférences ou dans la palette. Remplacer les points par des traits, régler l’écart et le recul des doublets, afficher les charges cerclées ou en exposant. |
 | Doublets et charges | `L` pour modifier les doublets ou radicaux. Choisir **Orienter** puis faire glisser le doublet depuis ses points. `Q` pour ajouter une charge ou utiliser `+` et `−` sur un atome sélectionné. Dans l’outil **Charge**, activer **O liés** pour ajouter un oxygène par liaison simple avec **Augmenter** ou retirer un oxygène terminal neutre avec **Diminuer**. Ce mode édite conjointement le graphe et la charge formelle de l’atome cliqué. |
@@ -44,11 +67,11 @@ Chaque page a son propre historique de dessin. **Enregistrer** télécharge un f
 
 ## Données du tableau périodique
 
-Les fiches distinguent les masses atomiques standard, les nombres de masse d’isotopes de référence et les propriétés estimées. Les éléments ajoutés au tableau sont utilisables dans le dessin et l’échange de structures. Les règles automatiques de valence, d’hydrogènes et de doublets couvrent les éléments déjà pris en charge par le moteur.
+Les fiches distinguent les masses atomiques standard, les nombres de masse d’isotopes de référence et les propriétés estimées. La couverture des masses isotopiques et constantes RMN dépend des données disponibles. Les éléments du tableau sont utilisables dans le dessin et l’échange de structures. Les règles automatiques de valence, d’hydrogènes et de doublets couvrent les éléments déjà pris en charge par le moteur.
 
-[Propriétés physiques des éléments](https://en.wikipedia.org/wiki/List_of_chemical_elements) · [Noms français](https://fr.wikipedia.org/wiki/Liste_des_%C3%A9l%C3%A9ments_chimiques) · [Configurations électroniques](https://en.wikipedia.org/wiki/Electron_configurations_of_the_elements_(data_page)) · [Masses atomiques de référence CIAAW](https://ciaaw.org/abridged-atomic-weights.htm)
+[Propriétés physiques des éléments](https://en.wikipedia.org/wiki/List_of_chemical_elements) · [Noms français](https://fr.wikipedia.org/wiki/Liste_des_%C3%A9l%C3%A9ments_chimiques) · [Configurations électroniques](https://en.wikipedia.org/wiki/Electron_configurations_of_the_elements_(data_page)) · [Masses atomiques de référence CIAAW](https://ciaaw.org/abridged-atomic-weights.htm) · [Fractions isotopiques CIAAW](https://www.ciaaw.org/isotopic-abundances.htm) · [Masses isotopiques NIST](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?all=all&ascii=html&isotype=all) · [RMN, spin ½](https://www.wiredchemist.com/properties-nuclei-equal) · [RMN, spins quadrupolaires](https://www.wiredchemist.com/properties-nuclei-gt)
 
-## Périmètre scientifique de la V4
+## Périmètre scientifique de la V5
 
 Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et de mécanismes ont un domaine explicite. Une flèche électroniquement cohérente ne démontre ni mécanisme ni faisabilité expérimentale. Le rendu 3D affiche des coordonnées fournies ou des modèles idéaux. Le moteur ne calcule pas de conformères optimisés. Les repères RMN existants restent indicatifs. La nomenclature générale, les formats binaires propriétaires CDX et SK2 et une interprétation spectroscopique avancée sont hors du périmètre livré.
 
@@ -61,6 +84,6 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v4.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v5.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.

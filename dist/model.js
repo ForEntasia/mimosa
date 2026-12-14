@@ -35,6 +35,7 @@ export function validateDoc(input) {
   assert(input?.version===1 && typeof input.title==='string');
   const doc=blank(input.title.slice(0,96));
   const ids=new Set();
+  const colorOf=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?{color:value}:{};
   for(const name of ['atoms','bonds','items']) {
     assert(Array.isArray(input[name]) && input[name].length<=50000);
     for(const entry of input[name]) {
@@ -50,7 +51,7 @@ export function validateDoc(input) {
     assert(a.pairAngles==null || Array.isArray(a.pairAngles) && a.pairAngles.length<=6 && a.pairAngles.every(t=>t==null||finite(t)));
     assert(optionalInteger(a.lonePairs,0,6) && optionalInteger(a.radical,0,2) && optionalInteger(a.map,1,999));
     doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
-      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null});
+      xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...colorOf(a.color)});
   }
   const graphIds=new Set(doc.atoms.map(a=>a.id));
   const pairs=new Set();
@@ -58,7 +59,7 @@ export function validateDoc(input) {
     const key=JSON.stringify([b.a,b.b].sort());
     assert(graphIds.has(b.a) && graphIds.has(b.b) && b.a!==b.b && !pairs.has(key) && orders.includes(b.order) && wedges.includes(b.stereo??''));
     pairs.add(key);
-    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??''});
+    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...colorOf(b.color)});
   }
   const edgeIds=new Set(doc.bonds.map(b=>b.id));
   for(const i of input.items) {
@@ -78,7 +79,7 @@ export function validateDoc(input) {
     else if(i.type==='shape') assert(finite(i.x2) && finite(i.y2) && shapeStyles.includes(i.style));
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=240);
     doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
-      curve:i.curve,startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined});
+      curve:i.curve,startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color)});
   }
   return doc;
 }

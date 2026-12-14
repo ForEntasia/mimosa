@@ -3,42 +3,61 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v4</title>
+<title>mimosa v5</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><div class="mark" data-icon="hex"></div><div>Orbital<span> Studio</span><small>ÉDITEUR MOLÉCULAIRE · LOCAL</small></div></div>
-  <div class="top-actions">
-    <button id="new" data-icon="file">Nouveau</button><button id="open" data-icon="folder">Importer</button><button id="save" data-icon="save">Enregistrer</button>
-    <button id="palette" data-icon="scan" title="Rechercher une commande (Ctrl+K)" aria-label="Palette de commandes">Commandes</button><button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
-    <button id="export" data-icon="download" class="primary">Exporter</button>
+<header class="studio-header">
+  <div class="studio-title">
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v5</div></div>
+    <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
+    <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
+  </div>
+  <nav id="menus" aria-label="Menus de l’éditeur"></nav>
+  <div class="utility-bar" aria-label="Commandes générales">
+    <div class="mode-switch" role="group" aria-label="Mode de travail">
+      <button id="structureMode" type="button" aria-pressed="true" data-icon="hex">Structure</button>
+      <button id="drawMode" type="button" aria-pressed="false" data-icon="shape">Dessin</button>
+    </div>
+    <span class="divider"></span>
+    <button id="new" data-icon="file" title="Nouveau document">Nouveau</button>
+    <button id="open" data-icon="folder" title="Importer un document ou un SMILES">Importer</button>
+    <button id="save" data-icon="save" title="Enregistrer (Ctrl+S)">Enregistrer</button>
+    <button id="export" data-icon="download" title="Exporter dans un autre format">Exporter</button>
+    <span class="divider"></span>
+    <button id="undo" class="icon" data-icon="undo" aria-label="Annuler" title="Annuler (Ctrl+Z)"></button>
+    <button id="redo" class="icon" data-icon="redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)"></button>
+    <button id="fit" class="icon" data-icon="fit" aria-label="Cadrer" title="Cadrer le document"></button>
+    <button id="commands" class="icon" data-icon="sliders" aria-label="Transformer la structure" title="Transformer la structure"></button>
+    <button id="pairs" class="icon" data-icon="pairs" aria-label="Doublets automatiques" aria-pressed="true" title="Doublets automatiques"></button>
+    <button id="grid" class="icon" data-icon="grid" aria-label="Grille" aria-pressed="true" title="Afficher la grille"></button>
+    <button id="panel" class="icon" data-icon="panel" aria-label="Inspecteur" title="Afficher ou masquer l’inspecteur"></button>
+    <button id="settings" class="icon" data-icon="sliders" aria-label="Préférences" title="Préférences"></button>
+    <button id="palette" class="icon" data-icon="scan" aria-label="Palette de commandes" title="Rechercher une commande (Ctrl+K)"></button>
+  </div>
+  <div class="drawing-tools" aria-label="Barre d’outils de dessin">
+    <div id="tools"></div>
+    <span class="divider"></span>
+    <div id="bondOrders" role="group" aria-label="Types de liaison">
+      <span>Liaisons</span>
+      <button type="button" data-bond-order="1" data-icon="bond" title="Liaison simple (1)">Simple</button>
+      <button type="button" data-bond-order="2" data-icon="double" title="Liaison double (2)">Double</button>
+      <button type="button" data-bond-order="3" data-icon="triple" title="Liaison triple (3)">Triple</button>
+      <button type="button" data-bond-order="1.5" data-icon="aromatic" title="Liaison aromatique">Aromatique</button>
+    </div>
   </div>
 </header>
-<div class="workbar">
-  <div class="doc" data-icon="file"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
-  <div class="work-actions">
-    <button id="undo" class="icon" data-icon="undo" aria-label="Annuler" title="Annuler (Ctrl+Z)"></button><button id="redo" class="icon" data-icon="redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)"></button><span class="divider"></span>
-    <button id="commands" data-icon="sliders" title="Transformer la structure">Structure</button><button id="pairs" data-icon="pairs" aria-label="Doublets automatiques" aria-pressed="true" title="Afficher les doublets automatiques">Doublets</button><button id="grid" data-icon="grid" aria-pressed="true" title="Afficher la grille">Grille</button><button id="fit" data-icon="fit" title="Cadrer le document">Cadrer</button><button id="settings" class="icon" data-icon="sliders" aria-label="Préférences" title="Préférences"></button><button id="panel" class="icon" data-icon="panel" aria-label="Afficher ou masquer l’inspecteur" title="Inspecteur"></button>
-  </div>
-</div>
-<div class="pagebar">
-  <div id="pageTabs" role="group" aria-label="Pages du projet"></div>
-  <button id="addPage" data-icon="plus" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
-  <button id="pageSettings" data-icon="file" title="Gérer les pages">Pages</button>
-</div>
-<div class="element-bar">
-  <span>Atomes</span>
-  <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
-  <button type="button" id="periodicButton" data-icon="grid" aria-haspopup="dialog">Tableau périodique</button>
-</div>
 <main id="workspace">
-  <aside class="tools" aria-label="Outils de dessin">
-    <div id="tools"></div>
+  <aside class="atom-rail" aria-label="Palette des atomes">
+    <button type="button" id="periodicButton" data-icon="grid" aria-label="Tableau périodique" title="Tableau périodique" aria-haspopup="dialog"></button>
+    <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
     <button class="tool" id="help" data-icon="help" title="Aide et raccourcis" aria-label="Aide et raccourcis"></button>
   </aside>
   <section class="drawing" aria-label="Plan de travail">
+    <span class="ruler-unit" aria-hidden="true">mm</span>
+    <svg id="rulerX" class="ruler ruler-x" aria-hidden="true"></svg>
+    <svg id="rulerY" class="ruler ruler-y" aria-hidden="true"></svg>
     <svg id="stage" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="Zone de dessin moléculaire">
       <defs><pattern id="gridPattern" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" class="dot"/></pattern></defs>
       <rect id="paperGrid" width="100%" height="100%" fill="url(#gridPattern)"/>
@@ -49,6 +68,7 @@
     <div class="canvas-tip" id="hint"></div>
     <div class="zoom"><button id="minus" data-icon="minus" title="Zoom arrière" aria-label="Zoom arrière"></button><button id="zoomLevel" title="Réinitialiser le zoom">100 %</button><button id="plus" data-icon="plus" title="Zoom avant" aria-label="Zoom avant"></button></div>
   </section>
+  <aside class="reference-rail" id="referenceTools" aria-label="Cycles et groupements usuels"></aside>
   <aside class="inspector" id="inspector" aria-label="Inspecteur">
     <div class="tabs" role="group" aria-label="Panneaux">
       <button data-tab="analysis" class="active" data-icon="scan">Analyse</button><button data-tab="templates" data-icon="layers">Modèles</button>
@@ -62,6 +82,12 @@
     <div class="inspector-body" id="templates" hidden><h2>Bibliothèque</h2><div class="small-actions"><button id="catalogSave">Enregistrer la sélection</button><button id="catalogMore">Rechercher / gérer</button></div><input id="templateSearch" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"><div id="cards"></div></div>
   </aside>
 </main>
+<div id="objectColors" class="object-colors" role="group" aria-label="Couleur des objets sélectionnés"></div>
+<div class="pagebar">
+  <div id="pageTabs" role="group" aria-label="Pages du projet"></div>
+  <button id="addPage" data-icon="plus" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
+  <button id="pageSettings" data-icon="file" title="Gérer les pages">Pages</button>
+</div>
 <footer class="status"><div><span class="live"></span><span id="statusText" role="status">Prêt</span></div><div id="counts"></div></footer>
 <dialog id="dialog"><form method="dialog" id="dialogForm"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon" data-icon="close" value="cancel" aria-label="Fermer" formnovalidate></button></div><div id="dialogBody"></div><footer><button value="cancel" formnovalidate>Annuler</button><button id="confirm" class="primary" value="ok">Valider</button></footer></form></dialog>
 <input id="fileInput" type="file" accept=".orbital,.json,.mol,.sdf,.smi,.smiles,.txt,.rxn,.cdxml,.orbproj,.orbcat,.xyz,.cml" hidden>

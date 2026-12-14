@@ -5,7 +5,7 @@ import sys
 
 dist = Path(__file__).resolve().parents[1] / "dist"
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("Orbital-Studio.html")
-names = ["periodic", "model", "geometry", "chemistry", "reactions", "mechanism", "stereo", "anchors", "formats", "extras", "spatial", "project", "catalog", "lab", "render", "templates", "icons", "app"]
+names = ["periodic", "isotopes", "model", "geometry", "chemistry", "reactions", "mechanism", "stereo", "anchors", "formats", "extras", "spatial", "project", "catalog", "lab", "render", "templates", "icons", "app"]
 modules = ["const modules = Object.create(null);"]
 for name in names:
     source = (dist / f"{name}.js").read_text()

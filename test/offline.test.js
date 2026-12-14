@@ -28,6 +28,9 @@ class Element {
     this.attributes[key]=String(value);
     if(key.startsWith('data-')) this.dataset[key.slice(5)]=String(value);
   }
+  get parentElement() { return this.parent; }
+  get firstElementChild() { return this.children[0]; }
+  get lastElementChild() { return this.children.at(-1); }
   getAttribute(key) { return this.attributes[key]??null; }
   append(...children) { for(const child of children) { this.children.push(child);child.parent=this; } }
   prepend(...children) { this.children.unshift(...children);for(const child of children) child.parent=this; }
@@ -44,6 +47,7 @@ class Element {
   setPointerCapture() {}
   matches(selector) { return selector.startsWith('[')?Object.hasOwn(this.attributes,selector.slice(1,-1)):this.tag===selector; }
   closest(selector) { return this.matches(selector)?this:(this.parent?.closest(selector)??null); }
+  querySelector(selector) { return this.querySelectorAll(selector)[0]??null; }
   querySelectorAll(selector) {
     return this.children.flatMap(child=>[...(child.matches(selector)?[child]:[]),...child.querySelectorAll(selector)]);
   }
@@ -55,6 +59,7 @@ function createHarness(html) {
     return el;
   });
   const ids=new Map(special.filter(x=>x.attributes.id).map(x=>[x.attributes.id,x]));
+  for(const el of special.filter(el=>el.attributes['data-bond-order'])) ids.get('bondOrders').append(el);
   const values=new Map([['orbital-preferences-v1',JSON.stringify({representation:'lewis'})]]),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
   const document={
     documentElement:new Element('html'),body:new Element('body'),events:{},
@@ -98,7 +103,7 @@ test('standalone page boots without an imported script and edits the document',(
     assert.doesNotMatch(html,/<script[^>]+(?:src|type="module")/);
     const ui=createHarness(html);
     const stage=ui.ids.get('stage');
-    assert.equal(ui.ids.get('atomPalette').children.length,12);
+    assert.equal(ui.ids.get('atomPalette').children.length,14);
     const original=ui.save();
     assert.equal(original.atoms.length,13);
     const firstO=original.atoms.find(a=>a.el==='O');
@@ -207,6 +212,41 @@ test('standalone page boots without an imported script and edits the document',(
     assert.equal(ui.save().atoms[1].charge,0);
     assert.equal(ui.save().atoms.length,2);
 
+    const nitrogen=ui.ids.get('atomPalette').children.find(button=>button.textContent==='N');
+    nitrogen.click();clickAtom(carbon.id);
+    assert.equal(ui.save().atoms[0].el,'N');
+    const dial=ui.ids.get('bondOrders').children;
+    dial.find(button=>button.getAttribute('data-bond-order')==='3').click();
+    const clickBond=()=>{
+      const edge=ui.findAtom(extended.bonds[0].id);
+      ui.pointer('pointerdown',edge,251,260);
+      ui.pointer('pointerup',edge,251,260);
+    };
+    for(const n of [2,3,1]) {
+      clickBond();
+      assert.equal(ui.save().bonds[0].order,n);
+    }
+    ui.key('b');
+    for(const n of [2,3,1]) {
+      clickBond();
+      assert.equal(ui.save().bonds[0].order,n);
+    }
+    ui.key('v');
+    clickAtom(carbon.id);
+    ui.ids.get('objectColors').children.find(button=>button.title==='Rouge').click();ui.paint();
+    assert.equal(ui.save().atoms[0].color,'#be3044');
+    const menus=ui.ids.get('menus');
+    const top=menus.children.find(frame=>frame.firstElementChild.textContent==='Outils');
+    top.firstElementChild.click();
+    const generate=top.lastElementChild.children.find(frame=>frame.firstElementChild?.textContent==='Générer');
+    generate.firstElementChild.click();
+    assert.ok(generate.lastElementChild.children.some(frame=>frame.firstElementChild?.textContent==='Notation SMILES…'));
+    ui.ids.get('drawMode').click();ui.paint();
+    assert.equal(ui.ids.get('bondOrders').hidden,true);
+    assert.ok(menus.children.some(frame=>frame.firstElementChild.textContent==='Objets'));
+    ui.ids.get('structureMode').click();ui.paint();
+    assert.equal(ui.ids.get('bondOrders').hidden,false);
+
     ui.ids.get('periodicButton').onclick();
     const grid=ui.ids.get('periodicGrid'),details=ui.ids.get('elementDetails'),search=ui.ids.get('elementSearch');
     const elements=grid.children.filter(button=>button.dataset.element);
@@ -215,6 +255,15 @@ test('standalone page boots without an imported script and edits the document',(
     oxygen.onpointerenter();
     assert.equal(details.children[0].textContent,'O · Oxygène');
     assert.ok(details.children[1].children.some(row=>row.children[0].textContent==='Configuration électronique'));
+    const tabs=ui.ids.get('periodicTabs');
+    tabs.children.find(button=>button.textContent==='RMN').click();
+    assert.equal(details.children[1].tag,'table');
+    assert.equal(details.children[1].children[1].children[0].children[0].children[0].textContent,'17O');
+    tabs.children.find(button=>button.textContent==='Masse').click();
+    assert.equal(details.children[1].children[1].children[0].children[0].children[0].textContent,'16O');
+    tabs.children.find(button=>button.textContent==='Coloration').click();
+    details.children.find(button=>button.textContent==='Sans couleur').click();
+    assert.equal(grid.dataset.coloring,'none');
     search.value='fer';search.oninput();
     assert.equal(elements.find(button=>button.dataset.element==='Fe').disabled,false);
     assert.equal(oxygen.disabled,true);
@@ -225,5 +274,18 @@ test('standalone page boots without an imported script and edits the document',(
     xenon.click();
     assert.equal(ui.ids.get('dialog').open,false);
     assert.equal(ui.ids.get('atomPalette').children.at(-1).textContent,'Xe');
+
+    ui.ids.get('addPage').click();ui.paint();
+    ui.key('c');ui.key('1');
+    ui.ids.get('tools').children.find(button=>button.dataset.tool==='continuous').click();
+    for(const [x,y] of [[250,300],[300,275],[345,300]]) {
+      ui.pointer('pointerdown',stage,x,y);ui.pointer('pointerup',stage,x,y);
+    }
+    assert.equal(ui.save().atoms.length,3);
+    assert.deepEqual(ui.save().bonds.map(bond=>bond.order),[1,1]);
+    ui.key('Escape');
+    ui.pointer('pointerdown',stage,420,340);ui.pointer('pointerup',stage,420,340);
+    assert.equal(ui.save().atoms.length,4);
+    assert.equal(ui.save().bonds.length,2);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

@@ -2,6 +2,60 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v5
+
+Ancienne version **Orbital Studio 5**. Évolution depuis **mimosa v4**.
+
+Séparation des modes Structure et Dessin, nouveaux menus et réglages du dessin.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+L’espace de travail utilise une barre de menus, deux modes, des règles en millimètres, des atomes à gauche et des formes prémontées à droite. Les icônes et les couleurs portent l’identité d’Orbital Studio. Le mode **Structure** rassemble le dessin moléculaire, le mode **Dessin** affiche les outils d’annotation et ajoute le menu **Objets**.
+| Menu | Fonctions |
+| Fichier | Créer, importer, enregistrer, exporter, régler le format et imprimer. |
+| Édition | Historique, presse-papiers, sélection et suppression. **Copier dans un format chimique** affiche une version textuelle. |
+| Pages | Ajouter, dupliquer, parcourir, réordonner et régler les pages du projet. |
+| Outils | Modes de tracé, transformations, hydrogènes explicites, numérotation, réactifs, mesures, propriétés et génération de SMILES ou de descripteurs stéréo. |
+| Objets | Étiquettes, flèches, formes, nœuds, rotations et symétries en mode Dessin. |
+| Modèles | Cycles, groupements préformés, montages et modèles utilisateur. |
+| Options | Grille, accrochage, guide de page, représentations, règle de zoom, thèmes et tableau périodique. |
+| Documents | Accès direct aux pages du projet actif. |
+| Extensions et Modules | Bilan de réaction, calcul de laboratoire, mécanisme local, VSEPR, analyse et bibliothèque de modèles. |
+| Aide | Raccourcis, recherche de commandes, références et compatibilité. |
+Les commandes historiques vérifiées incluent le dessin normal, continu et de chaînes, l’édition de structure, les signes et flèches de réaction, les masses de part et d’autre d’une coupure, la génération de SMILES, les descripteurs stéréo et les groupements de la barre Références. La coloration s’applique aux objets sélectionnés. Les fichiers natifs et les exports graphiques conservent leurs couleurs personnalisées.
+Les intégrations historiques PubChem, ChemSpider, eMolecules et SciFinder dépendent de services externes. Le dictionnaire ACD, la nomenclature générale, le calcul de logP, InChI et SK2 demandent des moteurs, modules ou formats dédiés. L’aperçu 3D local utilise des coordonnées fournies ou des modèles idéaux.
+[Guide de démarrage ACD/Labs](https://www.acdlabs.com/wp-content/uploads/download/quickstart/draw/qsg_chemsketch_trial.pdf) · [Manuel de référence ACD/ChemSketch 12.0](https://studylib.net/doc/18912348/acd-chemsketch-reference-manual--ver-12.0-)
+| Atomes, liaisons et cycles | `A` ou élément rapide `C/N/O/S/I`, `1/2/3` pour l’ordre de liaison, `G` pour les chaînes, `R` pour les cycles. Cliquer avec **C** actif sur un carbone ajoute une liaison C–C si la valence et l’espace le permettent. Avec un autre élément actif, le clic remplace l’atome en conservant ses liaisons. En dessin normal, continu ou avec l’outil Liaison, le clic sur une liaison existante fait défiler simple → double → triple → simple. La barre **Liaisons** fixe l’ordre des nouvelles liaisons. En dessin continu, chaque clic prolonge le tracé et Échap interrompt la chaîne. Maintenir Alt pendant le glisser pour une liaison à angle et longueur libres. |
+| Tableau périodique | Choisir **Tableau périodique** pour accéder aux 118 éléments. Le survol et le focus affichent la fiche. Le champ accepte un symbole, un nom en français ou en anglais, ou un numéro atomique. Un clic active l’élément pour dessiner. Les onglets **Général**, **RMN**, **Masse** et **Coloration** affichent les propriétés, les isotopes ou les réglages de couleurs. Cliquer sur D, T ou un isotope dans les tableaux active cet isotope pour dessiner. |
+Les fiches distinguent les masses atomiques standard, les nombres de masse d’isotopes de référence et les propriétés estimées. La couverture des masses isotopiques et constantes RMN dépend des données disponibles. Les éléments du tableau sont utilisables dans le dessin et l’échange de structures. Les règles automatiques de valence, d’hydrogènes et de doublets couvrent les éléments déjà pris en charge par le moteur.
+[Propriétés physiques des éléments](https://en.wikipedia.org/wiki/List_of_chemical_elements) · [Noms français](https://fr.wikipedia.org/wiki/Liste_des_%C3%A9l%C3%A9ments_chimiques) · [Configurations électroniques](https://en.wikipedia.org/wiki/Electron_configurations_of_the_elements_(data_page)) · [Masses atomiques de référence CIAAW](https://ciaaw.org/abridged-atomic-weights.htm) · [Fractions isotopiques CIAAW](https://www.ciaaw.org/isotopic-abundances.htm) · [Masses isotopiques NIST](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?all=all&ascii=html&isotype=all) · [RMN, spin ½](https://www.wiredchemist.com/properties-nuclei-equal) · [RMN, spins quadrupolaires](https://www.wiredchemist.com/properties-nuclei-gt)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Ajoutés**
+
+- `dist/isotopes.js`
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/chemistry.js`
+- `dist/icons.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/render.js`
+- `dist/style.css`
+- `package.json`
+- `scripts/offline.py`
+- `test/offline.test.js`
+
+[Comparer les sources v4 et v5](https://github.com/ForEntasia/mimosa/compare/v4...v5)
+
+</details>
+
 ## mimosa v4
 
 Ancienne version **Orbital Studio 4**. Évolution depuis **mimosa v3**.

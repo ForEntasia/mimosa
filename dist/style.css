@@ -209,3 +209,97 @@ body[data-compact="true"] .tool { height:31px }
 #atomPalette [data-element="Br"] { --atom-color:#944b2a }
 #atomPalette [data-element="I"] { --atom-color:#7738ad }
 #atomPalette :is([data-element="P"],[data-element="S"]) { --atom-color:#8c5c15 }
+
+/* Orbital desktop workspace */
+:root { --rail:48px; --reference:64px; --ruler-x:24px; --ruler-y:19px }
+:root[data-theme="light"] {
+  --bg:#edf3f1; --panel:#f6faf8; --raised:#e8f1ed; --edge:#cedfd7;
+  --text:#192f2a; --muted:#45655c; --dim:#56776d; --accent:#06614c; --active:#d3eae1;
+}
+.studio-header { flex:none; position:relative; z-index:4; background:var(--panel) }
+.studio-title { min-height:44px; display:flex; align-items:center; gap:18px; padding:4px 12px; background:#17342e; color:#f3fcf7 }
+.studio-title .brand { white-space:nowrap; font-size:1.04rem; letter-spacing:-.02em; gap:7px }
+.studio-title .mark { width:27px;height:27px;border-radius:4px;color:#b9f1d8;background:#285746;border-color:#427d69 }
+.studio-title .mark .ico { width:19px;height:19px }
+.studio-title .doc { margin-left:auto }
+.studio-title .doc input { color:#f3fcf7; border-color:#63857b; border-radius:4px; font-size:.8rem }
+.studio-title #saved { color:#c3dfd3; background:#24483e }
+.studio-title #theme { color:#f3fcf7; width:28px;height:28px }
+.studio-title #theme:hover { background:#31584d }
+#menus { display:flex; align-items:center; gap:2px; padding:2px 9px; border-bottom:1px solid var(--edge); min-height:29px; flex-wrap:wrap }
+#menus button { border-radius:4px; min-height:25px; padding:3px 8px; font-size:.76rem }
+#menus button[aria-expanded=true] { color:var(--accent); background:var(--active); border-color:var(--edge) }
+.menu-root,.menu-branch { position:relative }
+.menu-panel { position:absolute; z-index:5; left:0; top:100%; min-width:225px; padding:4px;
+  background:var(--panel); border:1px solid var(--edge); border-radius:5px; box-shadow:0 10px 24px #101e2740 }
+.menu-panel .menu-panel { top:-5px; left:100%; z-index:6 }
+.menu-root:nth-last-child(-n+2)>.menu-panel .menu-panel { left:auto;right:100% }
+.menu-panel button { justify-content:space-between; text-align:left; width:100%; white-space:normal; font-weight:500; gap:10px }
+.menu-panel button[aria-expanded]::after { content:'›';font-size:1rem;line-height:1 }
+.menu-panel hr { border:0;border-top:1px solid var(--edge);margin:3px }
+.menu-panel kbd { color:var(--muted); font:inherit; font-size:.66rem; white-space:nowrap; margin-left:auto }
+.utility-bar,.drawing-tools { display:flex; align-items:center; gap:5px; padding:3px 9px; min-height:35px; border-bottom:1px solid var(--edge); overflow-x:auto; scrollbar-width:thin }
+.utility-bar .icon,.utility-bar button,.drawing-tools button { min-height:26px;height:26px;border-radius:4px;padding:2px 6px;font-size:.73rem }
+.utility-bar .icon { width:27px;padding:0;flex:none }
+.utility-bar .ico,.drawing-tools .ico { width:16px;height:16px }
+.mode-switch { display:flex; background:var(--raised); border:1px solid var(--edge); border-radius:5px; flex:none }
+.mode-switch button[aria-pressed=true], #bondOrders button[aria-pressed=true] { color:var(--accent);background:var(--active);border-color:color-mix(in srgb,var(--accent) 45%,var(--edge)) }
+.drawing-tools #tools { display:flex; width:auto; gap:3px; flex:none; align-items:center }
+.drawing-tools #tools .tool { width:26px;height:26px }
+.drawing-tools .tool-separator { height:17px;width:1px;margin:0 2px }
+#bondOrders { display:flex; gap:3px; align-items:center; flex:none }
+#bondOrders>span { color:var(--muted); font-size:.71rem; margin-inline:2px 4px }
+#workspace { display:grid; grid-template-columns:var(--rail) minmax(0,1fr) var(--reference) clamp(235px,22vw,300px) }
+#workspace.expanded { grid-template-columns:var(--rail) minmax(0,1fr) var(--reference) }
+.atom-rail,.reference-rail { min-height:0; overflow:auto; scrollbar-width:thin; background:var(--panel); padding:4px; display:flex; flex-direction:column; gap:3px; align-items:stretch }
+.atom-rail { border-right:1px solid var(--edge) }
+.reference-rail { border-left:1px solid var(--edge) }
+.atom-rail #periodicButton,.atom-rail #help,#atomPalette button,.reference-rail button { min-height:27px; height:27px;width:100%;border-radius:4px;padding:0 2px;font-size:.78rem }
+.atom-rail #periodicButton { border-color:var(--edge);color:var(--accent) }
+.atom-rail #help { margin-top:auto }
+#atomPalette { display:flex; flex-direction:column; gap:2px }
+#atomPalette button { min-width:0; flex:none; border-color:transparent }
+.reference-rail button { color:var(--accent); border:1px solid var(--edge); background:var(--raised) }
+.reference-rail button:hover { border-color:var(--accent);background:var(--active) }
+.drawing { display:grid; grid-template-columns:var(--ruler-x) minmax(0,1fr);grid-template-rows:var(--ruler-y) minmax(0,1fr) }
+.drawing #stage { grid-column:2;grid-row:2;min-height:0;min-width:0 }
+.drawing .ruler { width:100%;height:100%; background:var(--panel); stroke:var(--dim); stroke-width:.65 }
+.drawing .ruler text { fill:var(--muted);stroke:none;font:8px system-ui,sans-serif }
+.ruler-x { grid-column:2; grid-row:1; border-bottom:1px solid var(--edge) }
+.ruler-y { grid-column:1; grid-row:2; border-right:1px solid var(--edge) }
+.ruler-unit { grid-column:1; grid-row:1; border:solid var(--edge);border-width:0 1px 1px 0; background:var(--panel); color:var(--muted); font-size:8px; text-align:center; line-height:17px }
+.drawing .tool-options,.drawing .canvas-badge { top:calc(var(--ruler-y) + 10px) }
+@media(max-width:850px) {
+  .utility-bar #palette { padding:0 }
+  #workspace { grid-template-columns:var(--rail) minmax(0,1fr) var(--reference) }
+  #workspace .inspector { position:absolute;right:var(--reference);top:0;bottom:0; width:min(270px,calc(100% - var(--rail) - var(--reference))); z-index:2;box-shadow:-7px 0 25px #0003 }
+  #workspace { position:relative }
+}
+@media(max-width:650px) {
+  :root { --rail:35px;--reference:46px }
+  .studio-title { gap:8px;padding-inline:8px }
+  .studio-title .doc input { width:min(34vw,190px) }
+  #menus { gap:1px;padding-inline:3px }
+  #menus button { padding-inline:5px }
+  .menu-panel { min-width:160px }
+  .menu-panel .menu-panel { position:relative; top:auto;left:auto; margin-left:8px; box-shadow:none }
+  .menu-root:nth-last-child(-n+3)>.menu-panel { left:auto;right:0 }
+  .utility-bar,.drawing-tools { padding-inline:4px }
+}
+.periodic-controls { display:flex; gap:5px; justify-content:space-between; margin-block:8px 0 }
+.periodic-controls>div { display:flex; gap:3px; flex-wrap:wrap }
+.periodic-controls button,.element-details button { border-color:var(--edge); border-radius:4px; background:var(--panel); padding:3px 7px;font-size:.74rem }
+.periodic-controls button[aria-pressed=true],.element-details button[aria-pressed=true] { border-color:var(--accent); background:var(--active); color:var(--accent) }
+.periodic-grid[data-coloring=none] [data-family] { background:var(--panel); color:var(--text); border-color:var(--edge) }
+.periodic-grid[data-coloring=phase] [data-family] { --family:#edf1f3 }
+.periodic-grid[data-coloring=phase] [data-phase=solid] { --family:#dce7cc }
+.periodic-grid[data-coloring=phase] [data-phase=liquid] { --family:#c8e8f4 }
+.periodic-grid[data-coloring=phase] [data-phase=gas] { --family:#f7d8b8 }
+.periodic-grid[data-coloring=metal] [data-metal=true] { --family:#e7d8bc }
+.periodic-grid[data-coloring=metal] [data-metal=false] { --family:#ccdfeb }
+.periodic-grid[data-coloring=isotope] [data-reference=true] { --family:#f4cfc5 }
+.periodic-grid[data-coloring=isotope] [data-reference=false] { --family:#d0e6d9 }
+.object-colors { display:flex; flex:none; align-items:center; gap:5px; min-height:23px; padding:2px 9px; border-top:1px solid var(--edge); background:var(--panel) }
+.object-colors button { height:16px; padding:0 4px; border-radius:3px; border-color:var(--edge); font-size:.62rem }
+.object-colors .swatch { width:20px; border-color:#17221a35 }
+.object-colors button:hover { border-color:var(--accent); outline:1px solid var(--accent) }
