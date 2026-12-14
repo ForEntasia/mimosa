@@ -23,9 +23,9 @@ Ouvre `mimosa-v46.html` dans ton navigateur pour lancer cette version hors ligne
 
 Sélectionne deux résistances avec Maj et clic. Le panneau sous le montage présente leurs propriétés communes. Si les valeurs diffèrent, le champ indique « valeurs multiples ». Modifie la couleur pour prévisualiser le résultat. Entrée ou un changement de champ valide la saisie. Échap abandonne la modification. Une seule annulation rétablit les deux objets.
 
-En structure et en dessin, ouvre l’inspecteur latéral. Une sélection comprenant un objet incompatible peut masquer certaines propriétés. Les raccords limitent la mise à l’échelle.
+Sur un petit écran, fais défiler les propriétés du montage horizontalement ou utilise Tab pour atteindre les autres champs. En structure et en dessin, ouvre l’inspecteur latéral. Une sélection comprenant un objet incompatible peut masquer certaines propriétés. Les raccords limitent la mise à l’échelle.
 
-[Version autonome](mimosa-v46.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/faca4788b83be5c0a403bd2d630d8dd5a9a05515.zip) · [Retour à la v45](mimosa-v45.html)
+[Version autonome](mimosa-v46.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/186c0aff81caeeaa7faaf706fede86c7e6087989.zip) · [Retour à la v45](mimosa-v45.html)
 
 ### Menus contextuels
 

@@ -4,6 +4,7 @@ Les versions sont numérotées à partir des instantanés conservés. Les invent
 
 ## mimosa v46 · candidate
 
+- En fenêtre étroite ou basse, les propriétés du montage défilent horizontalement pour garder les champs visibles au clavier.
 - Inspecteur commun en structure, dessin et montage. Les propriétés dépendent des objets choisis et de leur calque. Les valeurs hétérogènes restent propres à chaque objet tant que le champ correspondant ne change pas.
 - Aperçu SVG temporaire, validation à Entrée ou à la sortie du champ et abandon par Échap. Une seule entrée d’historique pour le groupe. Une cible devenue invalide empêche la validation.
 - Contrôles de couleur, charge, taille de texte, échelle et libellés selon les capacités de la sélection. Les guides et les fils de montage conservent leurs outils spécialisés.
