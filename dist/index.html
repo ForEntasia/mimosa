@@ -9,6 +9,13 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
+<div id="storageWarning" role="alert" hidden>
+  <span id="storageReason"></span>
+  <button id="rescueSave" type="button">Télécharger le projet</button>
+  <button id="rescueOriginal" type="button" hidden>Télécharger les données illisibles</button>
+  <button id="rescueOpen" type="button" hidden>Récupérer la copie précédente</button>
+  <button id="rescueResume" type="button" hidden>Réactiver la sauvegarde</button>
+</div>
 <header class="studio-header">
   <div class="studio-title">
     <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v48</div></div>

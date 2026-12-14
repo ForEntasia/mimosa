@@ -30,7 +30,7 @@ import {functionalGroups,detailedAnalysis,geometryValues,cutBond,tautomerAlterna
 import {electronProduct} from './mechanism.js';
 import {balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
 import {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} from './anchors.js';
-import {newProject,newPage,validateProject,pageSize} from './project.js';
+import {newProject,newPage,validateProject,pageSize,projectStorage} from './project.js';
 import {fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
 import {catalogEntry,validateCatalog,matchGraph,substructureSelection} from './catalog.js';
 import {vseprModels,vseprModel} from './spatial.js';
@@ -59,12 +59,26 @@ const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerW
   representation:'topological',chargeStyle:'circle',electronStyle:'line',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
 let preferences={...defaults},doc=aspirin(),project=null,catalog=[];
+let localProject=null;
+function storageWarning(message) {
+  $('saved').textContent='Sauvegarde suspendue';
+  $('storageReason').textContent=message+' Télécharge ton travail avant de fermer.';
+  $('storageWarning').hidden=false;
+  $('rescueOriginal').hidden=$('rescueResume').hidden=!localProject?.blocked;
+  try { $('rescueOpen').hidden=!localProject?.hasBackup(); }
+  catch { $('rescueOpen').hidden=true; }
+}
+try { preferences={...defaults,...JSON.parse(localStorage.getItem(preferencesKey)??'{}')}; }
+catch {}
 try {
-  preferences={...defaults,...JSON.parse(localStorage.getItem(preferencesKey)??'{}')};
-  const savedProject=localStorage.getItem(projectKey),stored=localStorage.getItem(key);
-  if(savedProject) project=validateProject(JSON.parse(savedProject));
-  else if(stored) doc=validateDoc(JSON.parse(stored));
-} catch { $('saved').textContent='Sauvegarde locale indisponible'; }
+  localProject=projectStorage(localStorage,projectKey);
+  project=localProject.project;
+  if(localProject.blocked) storageWarning('Sauvegarde illisible conservée.');
+  else if(!project) {
+    const stored=localStorage.getItem(key);
+    if(stored) doc=validateDoc(JSON.parse(stored));
+  }
+} catch { storageWarning('Lecture locale impossible.'); }
 try {
   const local=localStorage.getItem(catalogKey);
   if(local) catalog=validateCatalog(JSON.parse(local));
@@ -863,11 +877,20 @@ function renderSelection() {
   }
 }
 function activePage() { return project.pages.find(page=>page.id===project.active); }
-function autosave() {
+function autosave(replaceDamaged=false) {
   clearTimeout(saveTimer);
   activePage().document=doc;
-  try { localStorage.setItem(projectKey,JSON.stringify(project)); $('saved').innerHTML='<i></i> Sauvegarde locale'; }
-  catch { $('saved').textContent='Sauvegarde locale indisponible'; }
+  try {
+    if(!localProject) throw Error('Stockage indisponible.');
+    // pagehide transmet un événement, jamais une confirmation de remplacement.
+    localProject.save(project,replaceDamaged===true);
+    $('saved').innerHTML='<i></i> Sauvegarde locale';
+    $('storageWarning').hidden=true;
+    return true;
+  } catch(error) {
+    storageWarning(error.name==='QuotaExceededError'?'Espace local insuffisant.':error.message);
+    return false;
+  }
 }
 function changed() {
   drawingInspector.clear();
@@ -2201,6 +2224,21 @@ function importProject(incoming,append) {
   }
   setStatus('Projet importé');
 }
+function recoverProject() {
+  modal('Récupérer la copie précédente',
+    '<p>La copie sera vérifiée avant ouverture. Le projet en cours restera accessible dans Pages → Revenir au projet précédent.</p>',()=>{
+      const recovered=localProject.recover();
+      importProject(recovered,false);
+      setStatus('Copie précédente ouverte');
+    },'Récupérer');
+}
+$('rescueSave').onclick=saveFile;
+$('rescueOriginal').onclick=()=>download(localProject.original,'orbproj','application/json');
+$('rescueOpen').onclick=recoverProject;
+$('rescueResume').onclick=()=>modal('Réactiver la sauvegarde',
+  '<p>Le projet ouvert remplacera les données locales illisibles. Télécharge ces données avant de les remplacer si tu souhaites les conserver.</p>',()=>{
+    if(!autosave(true)) throw Error('Écriture impossible. Télécharge le projet.');
+  },'Remplacer les données illisibles');
 function pageDialog() {
   const current=activePage(),number=project.pages.indexOf(current)+1;
   modal('Pages du projet',`<label>Format<select name="paper"><option>A4</option><option>A3</option><option>Letter</option></select></label>
@@ -2217,6 +2255,15 @@ function pageDialog() {
   },'Appliquer');
   const form=$('dialogForm').elements;
   form.paper.value=current.paper;form.orientation.value=current.orientation;form.margin.value=current.margin;form.guide.checked=preferences.pageGuide;
+  try {
+    if(localProject?.hasBackup()) {
+      const restore=document.createElement('button');
+      restore.type='button';restore.id='recoverProject';
+      restore.textContent='Récupérer la copie précédente';
+      restore.onclick=recoverProject;
+      $('dialogBody').append(restore);
+    }
+  } catch {}
   $('duplicatePage').onclick=()=>{
     if(project.pages.length>=40) {setStatus('Limite de 40 pages atteinte');return;}
     appendPage({...structuredClone(doc),title:(doc.title+' · copie').slice(0,96)},current);$('dialog').close();

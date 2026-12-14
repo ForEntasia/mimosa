@@ -65,11 +65,68 @@ def interrupted(page):
     assert preserved or BASELINE
 
 
+def recovery(page):
+    page.goto(URL)
+    rename(page, 'Secours')
+    save(page)
+    rename(page, 'État courant')
+    save(page)
+    click(page, '#pageSettings')
+    click(page, '#recoverProject')
+    click(page, '#confirm')
+    expect(page.locator('#title')).to_have_value('Secours')
+    click(page, '#pageSettings')
+    click(page, '#previousProject')
+    expect(page.locator('#title')).to_have_value('État courant')
+    # Simuler un fichier illisible après le dernier enregistrement.
+    page.evaluate("key=>localStorage.setItem(key,'{')", KEY)
+    page.reload()
+    expect(page.locator('#rescueOpen')).to_be_visible()
+    click(page, '#rescueOpen')
+    click(page, '#confirm')
+    assert save(page)['title'] == 'Secours'
+    assert stored(page) == '{'
+    click(page, '#rescueResume')
+    page.keyboard.press('Escape')
+    assert stored(page) == '{'
+    click(page, '#rescueResume')
+    click(page, '#confirm')
+    expect(page.locator('#storageWarning')).to_be_hidden()
+    page.reload()
+    expect(page.locator('#title')).to_have_value('Secours')
+    print('Restauration, retour au projet et confirmation explicite réussis')
+
+
+def histories(page):
+    page.goto(URL)
+    rename(page, 'Molécule')
+    click(page, '#addPage')
+    rename(page, 'Circuit')
+    click(page, '#pageSettings')
+    click(page, '#duplicatePage')
+    expect(page.locator('#undo')).to_be_disabled()
+    rename(page, 'Copie modifiée')
+    click(page, '#undo')
+    expect(page.locator('#title')).to_have_value('Circuit · copie')
+    click(page, '#pageTabs button:first-child')
+    expect(page.locator('#title')).to_have_value('Molécule')
+    expect(page.locator('#redo')).to_be_disabled()
+    click(page, '#pageTabs button:nth-child(3)')
+    click(page, '#redo')
+    expect(page.locator('#title')).to_have_value('Copie modifiée')
+    click(page, '#undo')
+    rename(page, 'Variante')
+    expect(page.locator('#redo')).to_be_disabled()
+    assert [p['document']['title'] for p in save(page)['pages']] == [
+        'Molécule', 'Circuit', 'Variante']
+    print('Piles indépendantes, copie et invalidation du rétablissement réussies')
+
+
 with sync_playwright() as api:
     for engine in os.getenv('BROWSERS', 'chromium firefox').split():
         browser = getattr(api, engine).launch(executable_path=os.getenv(engine.upper()))
         print(engine, browser.version)
-        for scenario in [failures, interrupted]:
+        for scenario in [failures, interrupted] + ([] if BASELINE else [recovery, histories]):
             page = browser.new_page(offline=True, viewport={'width':1366,'height':768})
             page.set_default_timeout(5000)
             errors = []

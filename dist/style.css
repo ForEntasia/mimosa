@@ -788,3 +788,11 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .symbol-source a { color:var(--accent) }
 .mount-symbols [data-mount-choice]:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
 @media(max-width:850px) { .mount-symbols,.mount-symbol-grid { grid-template-columns:1fr } }
+
+#storageWarning {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:6px 12px; padding:6px 10px; background:var(--panel); color:var(--text);
+  border-bottom:2px solid #cb8529; font-size:.85rem; max-height:32dvh; overflow:auto;
+}
+#storageWarning button { border-color:var(--edge); background:var(--raised) }
+#storageWarning #rescueSave { color:white; background:#126149 }
