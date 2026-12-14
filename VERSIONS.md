@@ -8,3 +8,4 @@
 | [mimosa v4](https://github.com/ForEntasia/mimosa/tree/v4) | Orbital Studio 4 |
 | [mimosa v5](https://github.com/ForEntasia/mimosa/tree/v5) | Orbital Studio 5 |
 | [mimosa v6](https://github.com/ForEntasia/mimosa/tree/v6) | Orbital Studio 6 |
+| [mimosa v7](https://github.com/ForEntasia/mimosa/tree/v7) | Orbital Studio 7 |

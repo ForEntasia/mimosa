@@ -77,9 +77,9 @@ function createHarness(html,initialDocument) {
     requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
   vm.runInNewContext(html.match(/<script>([\s\S]+)<\/script>/)[1],context);
   function paint() { while(frames.length) frames.shift()(); }
-  function pointer(name,target,x,y) {
+  function pointer(name,target,x,y,shift=false) {
     hit=target;
-    ids.get('stage').events[name]({target,clientX:x,clientY:y,pointerId:1,button:0,altKey:false,shiftKey:false});
+    ids.get('stage').events[name]({target,clientX:x,clientY:y,pointerId:1,button:0,altKey:false,shiftKey:shift});
     paint();
   }
   function key(key) {
@@ -321,6 +321,10 @@ test('the justification button builds a selected-molecule report with an operabl
     assert.match(toggle.textContent,/Montrer/);
     toggle.click();assert.match(toggle.textContent,/Masquer/);
     assert.ok(projection.querySelectorAll('text').some(item=>item.textContent.includes('sur l’axe')));
+    const diagram=report.children[1].children[0].children[2];
+    assert.ok(diagram.querySelectorAll('text').some(item=>item.textContent==='Sphère 1'));
+    assert.ok(diagram.querySelectorAll('text').some(item=>item.textContent==='Sphère 2'));
+    assert.equal(diagram.querySelectorAll('circle').length,4);
     ui.ids.get('dialog').close();
     ui.key('Escape');
     ui.ids.get('stereoReport').click();
@@ -330,5 +334,49 @@ test('the justification button builds a selected-molecule report with an operabl
     assert.match(menu.children[1].textContent,/· E$/);
     assert.ok(report.querySelectorAll('text').some(item=>item.textContent.includes('côtés opposés')));
     assert.equal(ui.save().atoms.length,molecule.atoms.length);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('Draw mode creates, edits, groups and saves vector shapes',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'orbital-draw-'));
+  try {
+    const file=path.join(directory,'app.html');
+    const bundler=fileURLToPath(new URL('../scripts/offline.py',import.meta.url));
+    assert.equal(spawnSync('python3',[bundler,file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'));
+    const stage=ui.ids.get('stage');
+    ui.ids.get('drawMode').click();ui.paint();
+    assert.equal(ui.ids.get('atomPalette').hidden,true);
+    assert.equal(ui.ids.get('drawRail').hidden,false);
+    const tool=style=>ui.ids.get('drawRail').children.find(b=>b.getAttribute('data-draw-shape')===style).click();
+    tool('rounded');
+    ui.pointer('pointerdown',stage,220,200);ui.pointer('pointermove',stage,315,269);ui.pointer('pointerup',stage,315,269);
+    const rounded=ui.save().items.at(-1);
+    assert.equal(rounded.style,'rounded');
+    tool('polygon');
+    for(const [x,y] of [[420,200],[465,250],[380,250]]) {
+      ui.pointer('pointerdown',stage,x,y);ui.pointer('pointerup',stage,x,y);
+    }
+    ui.key('Enter');
+    const polygon=ui.save().items.at(-1);
+    assert.equal(polygon.style,'polygon');
+    assert.equal(polygon.points.length,3);
+    const buttons=ui.ids.get('objectTools').children;
+    buttons.find(b=>b.textContent==='Nœuds').click();ui.paint();
+    const handle=ui.ids.get('overlay').querySelectorAll('[data-draw-handle]')[1];
+    ui.pointer('pointerdown',handle,465,250);ui.pointer('pointermove',stage,495,265);ui.pointer('pointerup',stage,495,265);
+    assert.notDeepEqual(ui.save().items.at(-1).points[1],polygon.points[1]);
+    ui.key('v');
+    const box=ui.findAtom(rounded.id);
+    ui.pointer('pointerdown',box,245,219,true);ui.pointer('pointerup',box,245,219,true);
+    buttons.find(b=>b.textContent==='Grouper').click();ui.paint();
+    const [a,b]=ui.save().items;
+    assert.ok(a.group);
+    assert.equal(a.group,b.group);
+    buttons.find(b=>b.textContent==='Dégrouper').click();ui.paint();
+    assert.ok(ui.save().items.every(i=>!i.group));
+    ui.ids.get('structureMode').click();ui.paint();
+    assert.equal(ui.ids.get('drawRail').hidden,true);
+    assert.equal(ui.ids.get('atomPalette').hidden,false);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

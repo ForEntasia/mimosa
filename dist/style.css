@@ -327,3 +327,32 @@ body[data-compact="true"] .tool { height:31px }
 .cip-tree .cip-root { padding-left:0; border-left:0 }
 .cip-node { white-space:nowrap; font-size:.75rem; color:var(--muted) }
 .cip-node summary { cursor:pointer; color:var(--text); padding-block:2px }
+.cip-figure { margin-bottom:8px }
+.cip-figure svg { max-height:430px; margin-block:8px }
+.cip-figure > button { border-color:var(--edge); background:var(--raised); font-size:.75rem; white-space:normal }
+
+#drawRail { display:flex; flex-direction:column; gap:3px }
+#drawRail button { min-height:28px; width:100%; padding:0; border-radius:4px; background:var(--raised);
+  border-color:var(--edge); color:var(--accent); font-family:system-ui,sans-serif; font-size:1rem }
+#drawRail button[aria-pressed=true],#drawRail button:hover { border-color:var(--accent); background:var(--active) }
+#objectTools { display:flex; align-items:center; gap:3px; flex:none }
+#objectTools button { border-color:var(--edge); background:var(--raised) }
+#objectTools button:hover { border-color:var(--accent); background:var(--active) }
+#workspace[data-mode=draw] { grid-template-columns:var(--rail) minmax(0,1fr) clamp(235px,22vw,300px) }
+#workspace[data-mode=draw].expanded { grid-template-columns:var(--rail) minmax(0,1fr) }
+.draw-handle { cursor:nwse-resize }
+#graphicContent { width:100%; white-space:pre-wrap; font-family:monospace }
+@media(max-width:850px) {
+  #workspace[data-mode=draw] { grid-template-columns:var(--rail) minmax(0,1fr) }
+  #workspace[data-mode=draw] .inspector { right:0 }
+}
+.stereo-visuals { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) }
+.stereo-overview-card { grid-column:1/-1 }
+.stereo-overview-card .stereo-overview { max-height:145px }
+.stereo-projection-card { grid-column:2; grid-row:2 }
+.stereo-visuals .cip-figure { grid-column:1;grid-row:2;margin:0 }
+@media(max-width:680px) {
+  .stereo-visuals { grid-template-columns:minmax(0,1fr) }
+  .stereo-visuals .cip-figure { grid-column:1;grid-row:2 }
+  .stereo-projection-card { grid-column:1;grid-row:3 }
+}

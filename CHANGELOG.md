@@ -2,6 +2,43 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v7
+
+Ancienne version **Orbital Studio 7**. Évolution depuis **mimosa v6**.
+
+Arbres de priorité détaillés et nouveaux outils en mode Dessin.
+
+<details><summary>Détails documentés à l’époque</summary>
+
+2. Choisis un centre ou une liaison dans la fiche. Chaque comparaison indique la règle utilisée et la première sphère qui départage les deux branches. Le dessin place les sphères 1 et 2 en colonnes, avec les voisins encadrés et les priorités cerclées, à côté de la projection axiale. Les arbres se déplient par atome, y compris au-delà de la deuxième sphère. Un astérisque indique un duplicata de liaison multiple ou de fermeture de cycle.
+5. Le schéma de projection est téléchargeable en SVG. **Modèles → Stéréochimie** propose les deux énantiomères du butan-2-ol et les deux configurations du but-2-ène, ainsi que le (2R,3R)-3-méthylpent-4-én-2-ol du modèle de cours.
+Passe à **Dessin** pour afficher la palette vectorielle à gauche. Les formes fermées, les lignes, les arcs et les crochets se tracent en glissant. La polyligne et le polygone se construisent sommet par sommet et se terminent avec Entrée ou un double-clic. La courbe libre adoucit le trait. Le crayon suit le déplacement du pointeur.
+**Nœuds** donne accès aux points de contrôle des tracés. Les poignées de sélection redimensionnent les formes. **Texte** et **Style** donnent accès au contenu, à la police, à l’épaisseur, aux tirets et au remplissage. Pour un tableau, les colonnes peuvent être saisies ou collées avec des tabulations ou des points-virgules. Les images raster PNG, JPEG, GIF et WebP sont incorporées au document natif et aux exports graphiques.
+**Objets** regroupe les commandes de groupement, d’empilement entre objets graphiques, d’alignement, de répartition, d’ajustement, de rotation et de symétrie. Deux tracés ouverts peuvent être reliés par leurs extrémités les plus proches. Une ellipse, un arc et certaines formes peuvent être convertis en polylignes. Le mode utilise l’interface et les icônes propres à Orbital Studio. Les styles propriétaires, les objets intégrés par OLE et les fonctions d’édition spectrale de ChemSketch restent hors périmètre.
+[Manuel de référence ACD/ChemSketch 12.0, mode Draw](https://manualzz.com/doc/o/oltz4/acd-labs-acd-chemsketch-12.0-software-reference-manual-objectives)
+
+</details>
+
+<details><summary>Inventaire complet des fichiers sources modifiés</summary>
+
+**Modifiés**
+
+- `README.md`
+- `dist/app.js`
+- `dist/geometry.js`
+- `dist/index.html`
+- `dist/model.js`
+- `dist/render.js`
+- `dist/stereoview.js`
+- `dist/style.css`
+- `dist/templates.js`
+- `package.json`
+- `test/offline.test.js`
+
+[Comparer les sources v6 et v7](https://github.com/ForEntasia/mimosa/compare/v6...v7)
+
+</details>
+
 ## mimosa v6
 
 Ancienne version **Orbital Studio 6**. Évolution depuis **mimosa v5**.

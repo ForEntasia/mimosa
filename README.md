@@ -1,14 +1,14 @@
-# mimosa v6
+# mimosa v7
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v6.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v7.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Démarrer
 
-Ouvre `mimosa-v6.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v7.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -59,16 +59,26 @@ Les intégrations historiques PubChem, ChemSpider, eMolecules et SciFinder dépe
 ## Justifier les stéréodescripteurs
 
 1. Sélectionne un atome ou une liaison de la molécule puis clique sur **Stéréodescripteurs justifiés**, ou utilise **Outils → Générer**. Sans sélection, la commande examine la page.
-2. Choisis un centre ou une liaison dans la fiche. Chaque comparaison indique la règle utilisée et la première sphère qui départage les deux branches. Les arbres se déplient par atome et signalent les duplicatas de liaisons multiples et de fermetures de cycles.
+2. Choisis un centre ou une liaison dans la fiche. Chaque comparaison indique la règle utilisée et la première sphère qui départage les deux branches. Le dessin place les sphères 1 et 2 en colonnes, avec les voisins encadrés et les priorités cerclées, à côté de la projection axiale. Les arbres se déplient par atome, y compris au-delà de la deuxième sphère. Un astérisque indique un duplicata de liaison multiple ou de fermeture de cycle.
 3. Pour **R/S**, la fiche tourne la projection schématique dans l’axe du groupe 4 et trace le parcours 1 → 2 → 3. Le groupe 4, masqué au départ, peut être montré sur l’axe derrière le centre. Un sens horaire donne R et un sens antihoraire donne S.
 4. Pour **E/Z**, la fiche classe séparément les deux substituants de chaque carbone de la double liaison. Les deux groupes de rang 1 du même côté donnent Z. De côtés opposés, ils donnent E.
-5. Le schéma de projection est téléchargeable en SVG. **Modèles → Stéréochimie** propose les deux énantiomères du butan-2-ol et les deux configurations du but-2-ène pour essayer les quatre cas.
+5. Le schéma de projection est téléchargeable en SVG. **Modèles → Stéréochimie** propose les deux énantiomères du butan-2-ol et les deux configurations du but-2-ène, ainsi que le (2R,3R)-3-méthylpent-4-én-2-ol du modèle de cours.
 
 Le moteur examine les carbones tétraédriques et les doubles liaisons C=C. Il compare les numéros atomiques, les duplicatas et les isotopes selon les règles constitutionnelles 1a, 1b et 2 de CIP. Il laisse les cas indéterminés lorsque le dessin manque d’information stéréochimique, que le classement réclame des règles auxiliaires, ou qu’une branche aromatique délocalisée bloque la comparaison. Les angles du schéma R/S proviennent d’une projection reconstruite à partir du dessin, avec des profondeurs déduites des coins.
 
 Un SMILES importé sans stéréochimie produit une géométrie 2D illustrative. Sélectionne une double liaison dans l’inspecteur et utilise **Lire E/Z d’après le dessin** si tu veux employer son orientation comme information stéréochimique. Le statut indéterminé est conservé dans les documents natifs et les échanges MOL pris en charge.
 
 [Règles CIP et configurations, IUPAC Blue Book P-92 et P-93](https://iupac.qmul.ac.uk/BlueBook/P9.html)
+
+## Mode Dessin
+
+Passe à **Dessin** pour afficher la palette vectorielle à gauche. Les formes fermées, les lignes, les arcs et les crochets se tracent en glissant. La polyligne et le polygone se construisent sommet par sommet et se terminent avec Entrée ou un double-clic. La courbe libre adoucit le trait. Le crayon suit le déplacement du pointeur.
+
+**Nœuds** donne accès aux points de contrôle des tracés. Les poignées de sélection redimensionnent les formes. **Texte** et **Style** donnent accès au contenu, à la police, à l’épaisseur, aux tirets et au remplissage. Pour un tableau, les colonnes peuvent être saisies ou collées avec des tabulations ou des points-virgules. Les images raster PNG, JPEG, GIF et WebP sont incorporées au document natif et aux exports graphiques.
+
+**Objets** regroupe les commandes de groupement, d’empilement entre objets graphiques, d’alignement, de répartition, d’ajustement, de rotation et de symétrie. Deux tracés ouverts peuvent être reliés par leurs extrémités les plus proches. Une ellipse, un arc et certaines formes peuvent être convertis en polylignes. Le mode utilise l’interface et les icônes propres à Orbital Studio. Les styles propriétaires, les objets intégrés par OLE et les fonctions d’édition spectrale de ChemSketch restent hors périmètre.
+
+[Manuel de référence ACD/ChemSketch 12.0, mode Draw](https://manualzz.com/doc/o/oltz4/acd-labs-acd-chemsketch-12.0-software-reference-manual-objectives)
 
 ## Échanges et sorties
 
@@ -85,7 +95,7 @@ Les fiches distinguent les masses atomiques standard, les nombres de masse d’i
 
 [Propriétés physiques des éléments](https://en.wikipedia.org/wiki/List_of_chemical_elements) · [Noms français](https://fr.wikipedia.org/wiki/Liste_des_%C3%A9l%C3%A9ments_chimiques) · [Configurations électroniques](https://en.wikipedia.org/wiki/Electron_configurations_of_the_elements_(data_page)) · [Masses atomiques de référence CIAAW](https://ciaaw.org/abridged-atomic-weights.htm) · [Fractions isotopiques CIAAW](https://www.ciaaw.org/isotopic-abundances.htm) · [Masses isotopiques NIST](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?all=all&ascii=html&isotype=all) · [RMN, spin ½](https://www.wiredchemist.com/properties-nuclei-equal) · [RMN, spins quadrupolaires](https://www.wiredchemist.com/properties-nuclei-gt)
 
-## Périmètre scientifique de la V6
+## Périmètre scientifique de la V7
 
 Les règles locales de valence, de Lewis, de stéréochimie, de tautomérie et de mécanismes ont un domaine explicite. Une flèche électroniquement cohérente ne démontre ni mécanisme ni faisabilité expérimentale. Le rendu 3D affiche des coordonnées fournies ou des modèles idéaux. Le moteur ne calcule pas de conformères optimisés. Les repères RMN existants restent indicatifs. La nomenclature générale, les formats binaires propriétaires CDX et SK2 et une interprétation spectroscopique avancée sont hors du périmètre livré.
 
@@ -98,6 +108,6 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v6.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v7.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.

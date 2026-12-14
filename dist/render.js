@@ -123,7 +123,7 @@ export function drawItem(i,options) {
     const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy);
     if(d<1) return group;
     const ux=dx/d,uy=dy/d,vx=-uy,vy=ux;
-    const body=svg('g',{stroke:ink,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round',fill:'none'});
+    const body=svg('g',{stroke:ink,'stroke-width':i.strokeSize??2,'stroke-linejoin':'round','stroke-linecap':'round',fill:'none',...(i.dash?{'stroke-dasharray':i.dash==='dash'?'7 4':'1 4'}:{})});
     const head=(x,y,u,v,s=0)=>{
       const size=Math.min(11,d*.38),side=size*.45;
       if(s>=0) body.append(drawLine(x,y,x-u*size-v*side,y-v*size+u*side));
@@ -156,30 +156,96 @@ export function drawItem(i,options) {
     for(const [text,dy] of labels) if(text) group.append(svg('text',{x:mx,y:my+dy,'font-size':13,
       'text-anchor':'middle','dominant-baseline':'central',fill:ink,stroke:options.paper,'stroke-width':3,'paint-order':'stroke'},text));
   } else if(i.type==='shape') {
-    const x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2),w=Math.abs(i.x2-i.x),h=Math.abs(i.y2-i.y);
-    const attrs={stroke:ink,'stroke-width':1.65,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
-    let line;
-    if(i.style==='ellipse') line=svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...attrs});
-    else if(i.style==='line') line=drawLine(i.x,i.y,i.x2,i.y2,attrs);
-    else if(i.style==='bracket') {
-      const t=Math.min(11,w*.3);
-      line=svg('path',{d:`M ${x+t} ${y} H ${x} V ${y+h} H ${x+t} M ${x+w-t} ${y} H ${x+w} V ${y+h} H ${x+w-t}`,...attrs});
-    } else line=svg('rect',{x,y,width:w,height:h,rx:2,...attrs});
-    group.append(line);
-    if(options.interactive) {
-      const target=line.cloneNode();
-      target.setAttribute('stroke','transparent');target.setAttribute('pointer-events','stroke');target.setAttribute('stroke-width',12);
-      group.append(target);
-    }
+    group.append(drawGraphic(i,ink,options));
   } else {
     if(i.type==='node') {
       const w=Math.max(52,i.text.length*8.6+24);
       group.append(svg('rect',{x:i.x-w/2,y:i.y-16,width:w,height:32,rx:7,fill:options.dark?'#294438':'#e5f4ec',stroke:options.dark?'#83c6a9':'#639b82'}));
     }
     group.append(svg('text',{x:i.x,y:i.y,'text-anchor':i.type==='text'?'start':'middle','dominant-baseline':'central',
-      'font-size':i.type==='plus'?25:15,'font-weight':i.type==='node'?600:500,fill:ink},i.type==='plus'?'+':i.text));
+      'font-size':i.type==='plus'?25:i.textSize??15,'font-weight':i.bold?700:i.type==='node'?600:500,'font-family':i.font??'Arial',fill:ink},i.type==='plus'?'+':i.text));
   }
   return group;
+}
+function drawGraphic(i,ink,options) {
+  const x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2),w=Math.abs(i.x2-i.x),h=Math.abs(i.y2-i.y);
+  const g=svg('g'),fill=options.monochrome?'none':i.fill??'none',strokeSize=i.strokeSize??1.65;
+  const attrs={stroke:ink,'stroke-width':strokeSize,fill,'stroke-linecap':'round','stroke-linejoin':'round',
+    ...(i.dash?{'stroke-dasharray':i.dash==='dash'?'7 4':'1 4'}:{})};
+  const text=(tx,ty,value,extra={})=>svg('text',{x:tx,y:ty,fill:ink,'font-size':i.textSize??15,
+    'font-family':i.font??'Arial','font-weight':i.bold?700:400,...extra},value);
+  let outline;
+  if(i.style==='ellipse') outline=svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...attrs});
+  else if(i.style==='line'||i.style==='arrowLine') {
+    outline=drawLine(i.x,i.y,i.x2,i.y2,attrs);
+    if(i.style==='arrowLine') {
+      const dx=i.x2-i.x,dy=i.y2-i.y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d,n=Math.min(12,d*.34);
+      g.append(svg('path',{d:`M ${i.x2-u*n+v*n*.4} ${i.y2-v*n-u*n*.4} L ${i.x2} ${i.y2} L ${i.x2-u*n-v*n*.4} ${i.y2-v*n+u*n*.4}`,...attrs,fill:'none'}));
+    }
+  } else if(i.style==='bracket') {
+    const t=Math.min(11,w*.3);
+    outline=svg('path',{d:`M ${x+t} ${y} H ${x} V ${y+h} H ${x+t} M ${x+w-t} ${y} H ${x+w} V ${y+h} H ${x+w-t}`,...attrs,fill:'none'});
+  } else if(i.style==='arc'||i.style==='curve') {
+    const points=i.points??[[i.x,i.y],[i.x2,i.y2]];
+    const [a,b,c]=points;
+    const d=i.style==='arc'&&c?`M ${a.join(' ')} Q ${b.join(' ')} ${c.join(' ')}`:
+      `M ${a.join(' ')}`+points.slice(1,-1).map((p,k)=>{
+        const q=points[k+2];return ` Q ${p.join(' ')} ${(p[0]+q[0])/2} ${(p[1]+q[1])/2}`;
+      }).join('')+` L ${points.at(-1).join(' ')}`;
+    outline=svg('path',{d,...attrs,fill:'none'});
+  } else if(i.points?.length) {
+    outline=svg(i.style==='polygon'?'polygon':'polyline',{points:i.points.map(p=>p.join(',')).join(' '),...attrs,
+      fill:i.style==='polygon'?fill:'none'});
+  } else if(i.style==='image') {
+    g.append(svg('image',{x,y,width:w,height:h,href:i.image,preserveAspectRatio:'xMidYMid meet'}));
+  } else {
+    if(i.style!=='textbox'||i.fill) {
+      outline=svg('rect',{x,y,width:w,height:h,rx:i.style==='rounded'||i.style==='callout'?Math.min(14,w/5,h/5):0,...attrs,
+        ...(i.style==='textbox'?{stroke:'none'}:{})});
+    }
+    if(i.style==='callout') {
+      const c=x+w*.33;
+      g.append(svg('path',{d:`M ${c-8} ${y+h} l -6 15 l 27 -15`,...attrs,fill:fill==='none'?'none':fill}));
+    }
+  }
+  if(outline) g.prepend(outline);
+  if(['textbox','callout'].includes(i.style)) {
+    const align=i.align??'start',font=i.textSize??15,spacing=font*1.22;
+    const limit=Math.max(1,Math.floor((w-10)/(font*.58)));
+    const lines=(i.text??'').split('\n').flatMap(row=>{
+      if(!row.trim()) return [''];
+      const chunks=[];
+      let remaining=row.trim();
+      while(remaining.length>limit) {
+        const cut=remaining.lastIndexOf(' ',limit);
+        const end=cut>0?cut:limit;
+        chunks.push(remaining.slice(0,end));remaining=remaining.slice(end).trimStart();
+      }
+      return [...chunks,remaining];
+    });
+    const px=align==='middle'?x+w/2:align==='end'?x+w-5:x+5;
+    for(const [index,row] of lines.slice(0,Math.max(1,Math.floor((h-5)/spacing))).entries()) {
+      g.append(text(px,y+5+font+index*spacing,row,{'text-anchor':align}));
+    }
+  }
+  if(i.style==='table'&&i.rows?.length) {
+    const columns=i.rows[0].length,dx=w/columns,dy=h/i.rows.length;
+    const font=Math.min(i.textSize??15,Math.max(5,dy*.65)),cap=Math.max(1,Math.floor((dx-6)/(font*.57)));
+    for(let k=1;k<columns;k++) g.append(drawLine(x+k*dx,y,x+k*dx,y+h,attrs));
+    for(let k=1;k<i.rows.length;k++) g.append(drawLine(x,y+k*dy,x+w,y+k*dy,attrs));
+    for(const [r,row] of i.rows.entries()) for(const [c,cell] of row.entries()) {
+      const align=i.align??'start', inner=align==='middle'?dx/2:align==='end'?dx-4:4;
+      g.append(text(x+c*dx+inner,y+(r+.5)*dy,cell.length>cap?cell.slice(0,cap-1)+'…':cell,
+        {'dominant-baseline':'central','font-size':font,'text-anchor':align}));
+    }
+  }
+  if(options.interactive) {
+    if(outline&&['line','arc','curve','polyline','pencil','bracket','arrowLine'].includes(i.style)) {
+      const hit=outline.cloneNode(true);
+      hit.setAttribute('stroke','transparent');hit.setAttribute('pointer-events','stroke');hit.setAttribute('stroke-width',12);g.append(hit);
+    } else g.append(svg('rect',{x,y,width:w,height:h,fill:'transparent','pointer-events':'all'}));
+  }
+  return g;
 }
 export function paint(target,doc,options={}) {
   const g=anchoredGraph(doc),fragment=document.createDocumentFragment(),cached=new Map();

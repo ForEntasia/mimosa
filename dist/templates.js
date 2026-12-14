@@ -80,6 +80,14 @@ function butene(sameSide) {
   d.bonds.push(bond(l,r,2),bond(l,a),bond(r,b));
   return d;
 }
+function methylpentenol() {
+  const d=blank('(2R,3R)-3-méthylpent-4-én-2-ol');
+  const c1=atom(-72,0),c2=atom(-36,21),c3=atom(0,0),c4=atom(36,21),c5=atom(72,0);
+  const methyl=atom(0,-42),oxygen=atom(-36,63,'O');
+  d.atoms.push(c1,c2,c3,c4,c5,methyl,oxygen);
+  d.bonds.push(bond(c1,c2),bond(c2,c3),bond(c3,c4),bond(c4,c5,2),bond(c3,methyl,1,'down'),bond(c2,oxygen,1,'down'));
+  return d;
+}
 export const templates=[
   ['Benzène','Cycle aromatique',benzene],
   ['Cyclohexane','Cycle saturé',()=>cycleTemplate(6)],
@@ -113,6 +121,7 @@ export const templates=[
   ['(S)-butan-2-ol','Carbone tétraédrique · rotation antihoraire',()=>butanol(false)],
   ['(E)-but-2-ène','Double liaison · groupes prioritaires opposés',()=>butene(false)],
   ['(Z)-but-2-ène','Double liaison · groupes prioritaires du même côté',()=>butene(true)],
+  ['(2R,3R)-3-méthylpent-4-én-2-ol','Deux centres · comparaison des sphères CIP',methylpentenol],
   ['Plaque de CCM','Schéma de chromatographie',tlcPlate],
   ['Montage à reflux','Verrerie et circulation de l’eau',reflux],
   ['Réaction','Schéma avec flèche',reaction],

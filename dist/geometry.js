@@ -1,4 +1,4 @@
-import {atom,bond,components,graph,valence} from './model.js';
+import {atom,bond,components,graph,valence,mapItemGeometry} from './model.js';
 
 export const bondLength=42;
 const tau=Math.PI*2;
@@ -95,8 +95,8 @@ export function transformObjects(doc,kind) {
   const cx=coords.reduce((s,p)=>s+p.x,0)/coords.length,cy=coords.reduce((s,p)=>s+p.y,0)/coords.length;
   const apply=(x,y)=>kind==='flipX'?[2*cx-x,y]:kind==='flipY'?[x,2*cy-y]:[cx-(y-cy),cy+(x-cx)];
   for(const p of points) {
-    [p.x,p.y]=apply(p.x,p.y);
-    if(['arrow','shape'].includes(p.type)) [p.x2,p.y2]=apply(p.x2,p.y2);
+    if(p.type) mapItemGeometry(p,apply);
+    else [p.x,p.y]=apply(p.x,p.y);
   }
   if(kind==='flipX'||kind==='flipY') for(const i of doc.items) {
     if(i.type==='arrow'&&['curved','fishhook'].includes(i.style)) i.curve=-(i.curve??.45);

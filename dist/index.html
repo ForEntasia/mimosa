@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orbital Studio, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v6</title>
+<title>mimosa v7</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v6</div></div>
+    <div class="brand"><div class="mark" data-icon="hex"></div><div>mimosa v7</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
   </div>
@@ -46,6 +46,7 @@
       <button type="button" data-bond-order="3" data-icon="triple" title="Liaison triple (3)">Triple</button>
       <button type="button" data-bond-order="1.5" data-icon="aromatic" title="Liaison aromatique">Aromatique</button>
     </div>
+    <div id="objectTools" role="group" aria-label="Édition des objets" hidden></div>
     <span class="divider"></span>
     <div class="stereo-toolbar" role="group" aria-label="Stéréodescripteurs">
       <button id="stereoOverlay" type="button" aria-pressed="false" title="Afficher automatiquement les descripteurs sur le dessin">R/S · E/Z</button>
@@ -57,6 +58,7 @@
   <aside class="atom-rail" aria-label="Palette des atomes">
     <button type="button" id="periodicButton" data-icon="grid" aria-label="Tableau périodique" title="Tableau périodique" aria-haspopup="dialog"></button>
     <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
+    <div id="drawRail" role="group" aria-label="Outils du mode Dessin" hidden></div>
     <button class="tool" id="help" data-icon="help" title="Aide et raccourcis" aria-label="Aide et raccourcis"></button>
   </aside>
   <section class="drawing" aria-label="Plan de travail">
@@ -95,5 +97,6 @@
 </div>
 <footer class="status"><div><span class="live"></span><span id="statusText" role="status">Prêt</span></div><div id="counts"></div></footer>
 <dialog id="dialog"><form method="dialog" id="dialogForm"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon" data-icon="close" value="cancel" aria-label="Fermer" formnovalidate></button></div><div id="dialogBody"></div><footer><button value="cancel" formnovalidate>Annuler</button><button id="confirm" class="primary" value="ok">Valider</button></footer></form></dialog>
+<input id="drawImageInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
 <input id="fileInput" type="file" accept=".orbital,.json,.mol,.sdf,.smi,.smiles,.txt,.rxn,.cdxml,.orbproj,.orbcat,.xyz,.cml" hidden>
 </body></html>

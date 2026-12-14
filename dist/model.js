@@ -25,7 +25,33 @@ export const item = (type,x,y,extra={}) => ({id:uid(),type,x,y,...extra});
 export const round = (x,d=0) => Number(x.toFixed(d));
 export const orders = [1,2,3,1.5];
 export const wedges = ['','up','down','either'];
-export const shapeStyles=['rectangle','ellipse','line','bracket'];
+export const shapeStyles=['line','arc','curve','polyline','arrowLine','rectangle','rounded','ellipse','polygon','pencil','textbox','table','bracket','callout','image'];
+export const pathStyles=['arc','curve','polyline','polygon','pencil'];
+export const shapeNames={line:'Ligne',arc:'Arc',curve:'Courbe libre',polyline:'Polyligne',arrowLine:'Flèche',rectangle:'Rectangle',rounded:'Rectangle arrondi',ellipse:'Ellipse',polygon:'Polygone',pencil:'Crayon',textbox:'Bloc de texte',table:'Tableau',bracket:'Crochets',callout:'Bulle',image:'Image'};
+export const graphicsFonts=['Arial','Georgia','monospace'];
+export function mapItemGeometry(item,apply) {
+  [item.x,item.y]=apply(item.x,item.y);
+  if(['shape','arrow'].includes(item.type)) [item.x2,item.y2]=apply(item.x2,item.y2);
+  if(item.points) item.points=item.points.map(([x,y])=>apply(x,y));
+}
+export function moveItem(item,dx,dy) {
+  mapItemGeometry(item,(x,y)=>[x+dx,y+dy]);
+}
+export function itemBounds(i) {
+  if(i.type==='shape'&&i.points?.length) {
+    const xs=i.points.map(p=>p[0]),ys=i.points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
+    return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};
+  }
+  if(['shape','arrow'].includes(i.type)) {
+    const x=Math.min(i.x,i.x2),y=Math.min(i.y,i.y2);
+    return {x,y,w:Math.abs(i.x2-i.x),h:Math.abs(i.y2-i.y)+(i.style==='callout'?15:0)};
+  }
+  const w=i.type==='node'?Math.max(52,i.text.length*8.6+24):i.type==='text'?Math.max(9,i.text.length*(i.textSize??15)*.57):18;
+  return {x:i.type==='text'?i.x:i.x-w/2,y:i.y-16,w,h:32};
+}
+export function safeImage(value) {
+  return typeof value==='string'&&value.length<=2800000&&/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
 export const arrowStyles = ['forward','equilibrium','reverse','retro','curved','fishhook'];
 const valenceElectrons = {H:1, B:3, C:4, Si:4, N:5, P:5, O:6, S:6, Se:6, F:7, Cl:7, Br:7, I:7};
 const optionalInteger = (value,min,max) => value==null || Number.isInteger(value) && value>=min && value<=max;
@@ -76,10 +102,32 @@ export function validateDoc(input) {
       assert(i.curve==null||finite(i.curve)&&Math.abs(i.curve)<=2);
       assert(i.textBelow==null || typeof i.textBelow==='string' && i.textBelow.length<=240);
     }
-    else if(i.type==='shape') assert(finite(i.x2) && finite(i.y2) && shapeStyles.includes(i.style));
+    else if(i.type==='shape') {
+      assert(finite(i.x2)&&finite(i.y2)&&shapeStyles.includes(i.style));
+      if(pathStyles.includes(i.style)) {
+        const minimum=['arc','polygon'].includes(i.style)?3:2;
+        assert(Array.isArray(i.points)&&i.points.length>=minimum&&i.points.length<=1024&&
+          i.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(finite)));
+        if(i.style==='arc') assert(i.points.length===3);
+      }
+      if(['textbox','callout'].includes(i.style)) assert(typeof i.text==='string'&&i.text.length<=2400);
+      if(i.style==='table') assert(Array.isArray(i.rows)&&i.rows.length>0&&i.rows.length<=20&&
+        i.rows.every(r=>Array.isArray(r)&&r.length===i.rows[0].length&&r.length>0&&r.length<=12&&r.every(v=>typeof v==='string'&&v.length<=120)));
+      if(i.style==='image') assert(safeImage(i.image));
+    }
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=240);
     doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
-      curve:i.curve,startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color)});
+      curve:i.curve,startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
+      ...(typeof i.group==='string'&&i.group.length<=96&&i.group?{group:i.group}:{}),
+      ...(i.type==='shape'&&pathStyles.includes(i.style)?{points:i.points.map(p=>[...p])}:{}),
+      ...(i.type==='shape'&&i.style==='table'?{rows:i.rows.map(r=>[...r])}:{}),
+      ...(i.type==='shape'&&i.style==='image'?{image:i.image}:{}),
+      ...(/^#[0-9a-f]{6}$/i.test(i.fill??'')?{fill:i.fill}:{}),
+      ...(finite(i.strokeSize)&&i.strokeSize>=.5&&i.strokeSize<=12?{strokeSize:i.strokeSize}:{}),
+      ...(['dash','dot'].includes(i.dash)?{dash:i.dash}:{}),
+      ...(finite(i.textSize)&&i.textSize>=8&&i.textSize<=60?{textSize:i.textSize}:{}),
+      ...(graphicsFonts.includes(i.font)?{font:i.font}:{}),
+      ...(['middle','end'].includes(i.align)?{align:i.align}:{}),...(i.bold===true?{bold:true}:{})});
   }
   return doc;
 }
@@ -207,13 +255,18 @@ export function merge(doc,source,x,y) {
   const ids=new Map([...copy.atoms,...copy.bonds].map(a=>[a.id,uid()]));
   for(const a of copy.atoms) { a.id=ids.get(a.id); a.x+=dx; a.y+=dy; }
   for(const b of copy.bonds) { b.id=ids.get(b.id); b.a=ids.get(b.a); b.b=ids.get(b.b); }
+  const groups=new Map();
   for(const i of copy.items) {
-    i.id=uid(); i.x+=dx; i.y+=dy;
+    i.id=uid();
+    if(i.group) {
+      if(!groups.has(i.group)) groups.set(i.group,uid());
+      i.group=groups.get(i.group);
+    }
+    moveItem(i,dx,dy);
     for(const key of ['startRef','endRef']) if(i[key]) {
       const id=ids.get(i[key].id);
       i[key]=id?{...i[key],id}:undefined;
     }
-    if(i.type==='arrow'||i.type==='shape') { i.x2+=dx; i.y2+=dy; }
   }
   doc.atoms.push(...copy.atoms); doc.bonds.push(...copy.bonds); doc.items.push(...copy.items);
   return new Set([...copy.atoms,...copy.bonds,...copy.items].map(x=>x.id));
@@ -244,10 +297,9 @@ export function getBounds(doc,pad=34) {
         const bend=arrowGeometry(i);
         point(bend.cx,bend.cy);
       }
-    } else if(i.type==='shape') { point(i.x,i.y);point(i.x2,i.y2); }
-    else {
-      const w=i.type==='node'?Math.max(52,i.text.length*8.6+24)/2:i.type==='text'?i.text.length*8.6+3:9;
-      point(i.x-(i.type==='text'?2:w),i.y-16); point(i.x+w,i.y+16);
+    } else {
+      const b=itemBounds(i);
+      point(b.x,b.y);point(b.x+b.w,b.y+b.h);
     }
   }
   if(minX===Infinity) return {x:-100,y:-70,w:200,h:140};
