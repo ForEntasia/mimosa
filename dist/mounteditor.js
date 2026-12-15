@@ -3,6 +3,7 @@ import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
 import {contextIds} from './contextmenu.js';
 import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
+import {glassware} from './glassware.js';
 import {scientificArt} from './scientificcatalog.js';
 import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
 import {exportMountTikz} from './tikz.js';
@@ -256,7 +257,7 @@ export function initMountEditor(api) {
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
     label.disabled=value.disabled=note.disabled=side.disabled=!selected;
-    byId('mountScientificStyle').hidden=scientificArt.get(selected?.key)?.usage!=='object';
+    byId('mountScientificStyle').hidden=!glassware.has(selected?.key)&&scientificArt.get(selected?.key)?.usage!=='object';
     byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
     const link=d.links.find(l=>l.id===selection);
     byId('mountHose').hidden=!link||!hoseKinds.has(mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind);
@@ -1433,7 +1434,10 @@ export function initMountEditor(api) {
   }
   byId('mountScientificStyle').onclick=()=>safely(()=>{
     const d=current(),node=d.nodes.find(n=>n.id===selection),art=scientificArt.get(node?.key);
-    if(art?.usage!=='object') return;
+    const piece=glassware.get(node?.key);
+    if(!piece&&art?.usage!=='object') return;
+    const local=piece&&!piece.object;
+    const highlights=local&&piece.layers.some(g=>['highlight','shadow'].includes(g.fill??g.color));
     const style=node.paint??{color:node.key.startsWith('chem')?'#224a58':'#26384d',opacity:1,scale:1,weight:1};
     const attached=d.links.some(link=>link.rigid&&(link.a.id===node.id||link.b.id===node.id));
     const checkbox=(key,label)=>'<label><input type="checkbox" name="'+key+'" '+
@@ -1443,10 +1447,15 @@ export function initMountEditor(api) {
       '<label>Épaisseur relative <input type="number" name="weight" min=".4" max="5" step=".1" value="'+style.weight+'"></label>'+
       '<label>Opacité <input type="number" name="opacity" min=".05" max="1" step=".05" value="'+style.opacity+'"></label>'+
       checkbox('flipX','Miroir gauche / droite')+checkbox('flipY','Miroir haut / bas')+
+      (attached&&piece?'<p>Utiliser Organiser… pour retourner tout l’assemblage.</p>':'')+
+      (highlights?'<label><input type="checkbox" name="hideHighlights" '+(node.hideHighlights?'checked':'')+'> Masquer les reflets</label>':'')+
+      (piece?'<p>'+safeText([piece.name,piece.graduation,...piece.ports.map(p=>'P'+(p.port+1)+' · '+({joint:'rodage',coolant:'eau',liquid:'liquide',thermal:'chauffage',probe:'sonde',vapor:'vapeur',gas:'gaz',vacuum:'vide',sample:'échantillon',optical:'optique'}[p.kind]??p.kind))].filter(Boolean).join(' — '))+'</p>':'')+
+      (local?'<p class="muted">'+safeText(piece.source)+'</p>':
       '<p class="muted">'+safeText([art.provider,art.author,art.license].join(' · '))+'</p>'+
-      '<p><a href="'+safeText(art.page)+'" rel="noopener noreferrer" target="_blank">Illustration source</a></p>',
+      '<p><a href="'+safeText(art.page)+'" rel="noopener noreferrer" target="_blank">Illustration source</a></p>'),
       fields=>alterNode(()=>({paint:{color:String(fields.get('color')),weight:Number(fields.get('weight')),
         opacity:Number(fields.get('opacity')),scale:style.scale},
+        ...(highlights?{hideHighlights:fields.has('hideHighlights')}:{}),
         ...(attached?{}:{flipX:fields.has('flipX'),flipY:fields.has('flipY')})})));
   });
   byId('mountOpticalProperties').onclick=()=>safely(editOptics);

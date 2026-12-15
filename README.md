@@ -1,8 +1,12 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v68.1
+# mimosa v69
 
-**v68.1 en cours de validation** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
+**v69 candidate** · [Autonome](mimosa-v69.html) · [Inventaire](reports/v69/inventaire.md) · [Recette](reports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
+
+Dans les montages de chimie, choisir « Ballon bicol et deux embouts », sélectionner le ballon, le tourner de 30° puis utiliser Organiser → Inverser gauche ↔ droite. Les deux raccords restent solidaires. Style du symbole permet de régler les traits et, sur les tracés concernés, de masquer les reflets.
+
+**v68.1 intégrée** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
 
 Dans Outils → Réactions → Banque de réactions ou avec Ctrl+K, chercher « Lindlar 303 » ou « saponification 317 ». Filtrer par domaine, famille, mécanisme ou substrat. Insérer une équation modifiable ou, si disponible, une illustration partielle.
 
@@ -44,7 +48,7 @@ Dans **Analyse**, clique sur **Mésomérie simplifiée** pour voir jusqu’à hu
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v68.1.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v69.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 

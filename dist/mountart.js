@@ -506,3 +506,16 @@ export function mechanicalSchematic(key,spec,{sideLeads=false,routedRope=false}=
     default: return null;
   }
 }
+
+// Les lèvres et les axes arrivent aux coordonnées locales des deux ports.
+glassArt.set('chemVigreux',[
+  glass(M(-4,-36),L(4,-36),L(4,-28),L(8,-24),L(8,24),L(4,28),L(4,36),
+    L(-4,36),L(-4,28),L(-8,24),L(-8,-24),L(-4,-28),Z),
+  ...[-17,-5,7].flatMap(y=>[stroke(M(-8,y-4),L(2,y),L(-8,y+3)),stroke(M(8,y+1),L(-2,y+5),L(8,y+8))]),
+  shine(M(-5,-21),L(-5,21)),seam(M(-4,-32),L(4,-32),M(-4,32),L(4,32))
+]);
+glassArt.set('chemColumn',[
+  glass(M(-10,-36),L(10,-36),L(10,15),L(3,20),L(3,36),L(-3,36),L(-3,20),L(-10,15),Z),
+  P('detail','warm',...round(-8,-9,16,22,1)),seam(M(-8,10),L(8,10)),
+  metal(...round(-9,21,18,5,2)),shine(M(-7,-32),L(-7,-13)),seam(M(-10,-33),L(10,-33))
+]);
