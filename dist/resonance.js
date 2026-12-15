@@ -278,3 +278,48 @@ export function resonanceChain(pictures,steps) {
   }
   return {drawing,numbers,repeated:cells.length>numbers.size};
 }
+
+// Qualitative teaching filter, not an energy or population calculation.
+export function simplifiedResonance(result) {
+  const {forms,directedSteps}=result;
+  if(forms.length<=2) return result;
+  const stats=forms.map(({document:d},id)=>{
+    const g=graph(d);
+    let deficit=0,charges=0,polar=false;
+    for(const a of d.atoms) {
+      charges+=Math.abs(a.charge);
+      if(a.charge<0&&['N','O','S','F','Cl','Br','I'].includes(a.el)) polar=true;
+      if(!['B','C','N','O','F'].includes(a.el)) continue;
+      const adj=g.adj.get(a.id);
+      const shared=valence(a,adj).h+adj.reduce((n,e)=>n+e.b.order,0);
+      deficit+=Math.max(0,8-(pairsElectrons[a.el]-a.charge+shared));
+    }
+    return {id,charges,deficit,polar};
+  });
+  const min=Math.min(...stats.map(s=>s.charges));
+  const octet=Math.min(...stats.filter(s=>s.charges===min).map(s=>s.deficit));
+  // Allow a donor/acceptor pair with complete octets. If that model
+  // has no alternative, show carbonyl polarization and its conjugation.
+  const primary=stats.filter(s=>s.deficit<=octet&&(s.charges===min||
+    (min===0&&s.charges===2&&s.deficit===0)));
+  const candidates=primary.some(s=>s.id!==0)?primary:
+    stats.filter(s=>s.charges<=min+2&&s.polar);
+  const rank=(a,b)=>a.deficit-b.deficit||a.charges-b.charges||Number(b.polar)-Number(a.polar)||a.id-b.id;
+  // Breadth-first predecessors keep every selected form reachable from 0.
+  const paths=new Map([[0,[0]]]);
+  for(const [id,path] of paths) for(const step of directedSteps)
+    if(step.from===id&&!paths.has(step.to)) paths.set(step.to,[...path,step.to]);
+  const keep=new Set([0]);
+  for(const {id} of candidates.sort(rank)) {
+    const path=paths.get(id);
+    if(path&&new Set([...keep,...path]).size<=8) for(const n of path) keep.add(n);
+  }
+  if(keep.size===1) {
+    const next=stats.filter(s=>paths.get(s.id)?.length===2).sort(rank)[0];
+    if(next) keep.add(next.id);
+  }
+  const ids=stats.filter(s=>keep.has(s.id)).map(s=>s.id);
+  const remap=steps=>steps.filter(s=>keep.has(s.from)&&keep.has(s.to))
+    .map(s=>({...s,from:ids.indexOf(s.from),to:ids.indexOf(s.to)}));
+  return {...result,forms:ids.map(i=>forms[i]),steps:remap(result.steps),directedSteps:remap(directedSteps)};
+}

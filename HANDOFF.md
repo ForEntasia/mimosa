@@ -1,5 +1,9 @@
 # Passation · 15 décembre 2026
 
+**v62.1 en revue** · [Autonome](mimosa-v62.1.html) · [Contrôles](reports/v62/M62-1-codex.md) · [PR nº 95](https://github.com/ForEntasia/mimosa/pull/95)
+
+La v62 reste intégrée. Le correctif #94 est à relire avant fusion. La v63 reste planifiée.
+
 **v62 · Réactions organiques et mésomérie** · [Autonome](mimosa-v62.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3d4f5937fc361fdab62a459a97f0fe4657c6a815.zip) · [Contrôles](reports/v62/M62-C-codex.md)
 
 Issue #92 et PR #93. La v62 est intégrée sur main (671f7eb). 272 tests réussis. Prochaine tâche à réserver après autorisation, M63-A, propriétés moléculaires.

@@ -1,10 +1,14 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v62
+# mimosa v62.1
+
+**v62.1 en revue** · [Autonome](mimosa-v62.1.html) · [Contrôles](reports/v62/M62-1-codex.md) · [PR nº 95](https://github.com/ForEntasia/mimosa/pull/95)
+
+Dans **Analyse**, clique sur **Mésomérie simplifiée** pour voir jusqu’à huit formes distinctes. **Voir toutes les formes** rétablit la galerie complète.
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v62.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v62.1.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
