@@ -1,10 +1,10 @@
 {
   "baseline": 78,
-  "next": 79,
+  "next": "78.1",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v78/M78-C.md",
-  "resume": "Électricité v73 à v78 avec chimie v72.2. Prochaine étape prévue dans specifications/v79.md, banc optique."
+  "resume": "Électricité avancée, voir specifications/v78.1.md et #118. Le banc optique conserve le numéro 79."
 }

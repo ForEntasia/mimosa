@@ -1844,6 +1844,861 @@
     "report": "reports/v78/M78-C.md"
   },
   {
+    "id": "M78.1-A",
+    "version": "78.1",
+    "title": "Symboles et styles de schéma",
+    "scope": [
+      "mounts",
+      "mountview",
+      "mounteditor"
+    ],
+    "task": "Conserver les bornes, la rotation et les schémas v78. Définir les variantes européenne et américaine des résistances.",
+    "status": "planned",
+    "requires": [
+      "v78"
+    ]
+  },
+  {
+    "id": "M78.1-B",
+    "version": "78.1",
+    "title": "Symboles et styles de schéma",
+    "scope": [
+      "mounts",
+      "mountview",
+      "mounteditor"
+    ],
+    "task": "Régler longueur des dipôles, échelle, épaisseur et position des légendes. Conserver indices mathématiques, annotations horizontales et impression monochrome dans un rendu de type CircuitikZ.",
+    "status": "planned",
+    "requires": [
+      "M78.1-A"
+    ]
+  },
+  {
+    "id": "M78.1-C",
+    "version": "78.1",
+    "title": "Symboles et styles de schéma",
+    "scope": [
+      "mounts",
+      "mountview",
+      "mounteditor"
+    ],
+    "task": "Insérer un RC, changer la résistance en zigzag, tourner, annuler, recharger puis contrôler les points de connexion et les exports SVG et TikZ.",
+    "status": "planned",
+    "requires": [
+      "M78.1-B"
+    ]
+  },
+  {
+    "id": "M78.2-A",
+    "version": "78.2",
+    "title": "Câblage intelligent",
+    "scope": [
+      "mounts",
+      "electric",
+      "mounteditor"
+    ],
+    "task": "Distinguer connexions réelles, superpositions, branches et obstacles. Définir les règles de conservation des dérivations.",
+    "status": "planned",
+    "requires": [
+      "v78.1"
+    ]
+  },
+  {
+    "id": "M78.2-B",
+    "version": "78.2",
+    "title": "Câblage intelligent",
+    "scope": [
+      "mounts",
+      "electric",
+      "mounteditor"
+    ],
+    "task": "Router autour des composants, éliminer les doublons, aligner et déplacer une branche. Permettre le glisser-déposer sur fil, le remplacement, la conversion série ou parallèle et signaler les courts-circuits.",
+    "status": "planned",
+    "requires": [
+      "M78.2-A"
+    ]
+  },
+  {
+    "id": "M78.2-C",
+    "version": "78.2",
+    "title": "Câblage intelligent",
+    "scope": [
+      "mounts",
+      "electric",
+      "mounteditor"
+    ],
+    "task": "Déplacer un pont, remplacer une résistance et vérifier la liste des réseaux. Confirmer tout changement de topologie intentionnel.",
+    "status": "planned",
+    "requires": [
+      "M78.2-B"
+    ]
+  },
+  {
+    "id": "M78.3-A",
+    "version": "78.3",
+    "title": "Annotations scientifiques",
+    "scope": [
+      "mountview",
+      "electric",
+      "circuitsolve"
+    ],
+    "task": "Associer tensions, courants et potentiels aux références stables. Définir les conventions générateur et récepteur.",
+    "status": "planned",
+    "requires": [
+      "v78.2"
+    ]
+  },
+  {
+    "id": "M78.3-B",
+    "version": "78.3",
+    "title": "Annotations scientifiques",
+    "scope": [
+      "mountview",
+      "electric",
+      "circuitsolve"
+    ],
+    "task": "Régler les flèches sur fils et dipôles, colorer les équipotentielles, repérer mailles et potentiels, numéroter et placer les annotations libres sans chevauchement.",
+    "status": "planned",
+    "requires": [
+      "M78.3-A"
+    ]
+  },
+  {
+    "id": "M78.3-C",
+    "version": "78.3",
+    "title": "Annotations scientifiques",
+    "scope": [
+      "mountview",
+      "electric",
+      "circuitsolve"
+    ],
+    "task": "Inverser une mesure, déplacer une branche puis comparer signe, ancre et puissance.",
+    "status": "planned",
+    "requires": [
+      "M78.3-B"
+    ]
+  },
+  {
+    "id": "M78.4-A",
+    "version": "78.4",
+    "title": "Catalogue de composants",
+    "scope": [
+      "mountlibrary",
+      "mounts",
+      "mountart"
+    ],
+    "task": "Inventorier les symboles existants et viser 300 à 500 composants distincts avec provenance, paramètres, équations et limites.",
+    "status": "planned",
+    "requires": [
+      "v78.3"
+    ]
+  },
+  {
+    "id": "M78.4-B",
+    "version": "78.4",
+    "title": "Catalogue de composants",
+    "scope": [
+      "mountlibrary",
+      "mounts",
+      "mountart"
+    ],
+    "task": "Classer résistances, capacités, bobines, sources, diodes, transistors, amplificateurs, commutateurs, machines, capteurs, instruments et logique.",
+    "status": "planned",
+    "requires": [
+      "M78.4-A"
+    ]
+  },
+  {
+    "id": "M78.4-C",
+    "version": "78.4",
+    "title": "Catalogue de composants",
+    "scope": [
+      "mountlibrary",
+      "mounts",
+      "mountart"
+    ],
+    "task": "Contrôler chaque fiche, les ports, les alias, les doublons et les modèles effectivement simulables.",
+    "status": "planned",
+    "requires": [
+      "M78.4-B"
+    ]
+  },
+  {
+    "id": "M78.5-A",
+    "version": "78.5",
+    "title": "Modèles idéaux et réels",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra"
+    ],
+    "task": "Définir unités, hypothèses et paramètres mesurables. Garder les modèles idéaux par défaut.",
+    "status": "planned",
+    "requires": [
+      "v78.4"
+    ]
+  },
+  {
+    "id": "M78.5-B",
+    "version": "78.5",
+    "title": "Modèles idéaux et réels",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra"
+    ],
+    "task": "Intégrer tolérances, température, pertes, fuites et parasites, impédances des sources et instruments, gain fini et modèles de diode.",
+    "status": "planned",
+    "requires": [
+      "M78.5-A"
+    ]
+  },
+  {
+    "id": "M78.5-C",
+    "version": "78.5",
+    "title": "Modèles idéaux et réels",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra"
+    ],
+    "task": "Retrouver la limite idéale et quantifier la charge d’un diviseur par un voltmètre réel.",
+    "status": "planned",
+    "requires": [
+      "M78.5-B"
+    ]
+  },
+  {
+    "id": "M78.6-A",
+    "version": "78.6",
+    "title": "Théorèmes de circuits",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra"
+    ],
+    "task": "Sélectionner deux bornes, la charge et les sources indépendantes ou commandées.",
+    "status": "planned",
+    "requires": [
+      "v78.5"
+    ]
+  },
+  {
+    "id": "M78.6-B",
+    "version": "78.6",
+    "title": "Théorèmes de circuits",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra"
+    ],
+    "task": "Dérouler Ohm, Kirchhoff, diviseurs, Millman, Thévenin, Norton, superposition, étoile-triangle, associations et transfert maximal de puissance. Dessiner les équivalents.",
+    "status": "planned",
+    "requires": [
+      "M78.6-A"
+    ]
+  },
+  {
+    "id": "M78.6-C",
+    "version": "78.6",
+    "title": "Théorèmes de circuits",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra"
+    ],
+    "task": "Comparer tension à vide et courant en charge sur un même réseau. Conserver les sources commandées dans le calcul de résistance.",
+    "status": "planned",
+    "requires": [
+      "M78.6-B"
+    ]
+  },
+  {
+    "id": "M78.7-A",
+    "version": "78.7",
+    "title": "Résolution pédagogique",
+    "scope": [
+      "circuitsolve",
+      "reporting"
+    ],
+    "task": "Choisir inconnues, hypothèses, méthode et niveau rapide, standard ou détaillé.",
+    "status": "planned",
+    "requires": [
+      "v78.6"
+    ]
+  },
+  {
+    "id": "M78.7-B",
+    "version": "78.7",
+    "title": "Résolution pédagogique",
+    "scope": [
+      "circuitsolve",
+      "reporting"
+    ],
+    "task": "Justifier les équations, substitutions, simplifications, dimensions, valeurs numériques et limites. Exporter une correction LaTeX.",
+    "status": "planned",
+    "requires": [
+      "M78.7-A"
+    ]
+  },
+  {
+    "id": "M78.7-C",
+    "version": "78.7",
+    "title": "Résolution pédagogique",
+    "scope": [
+      "circuitsolve",
+      "reporting"
+    ],
+    "task": "Vérifier le même résultat et les unités dans les trois niveaux, puis le document exporté.",
+    "status": "planned",
+    "requires": [
+      "M78.7-B"
+    ]
+  },
+  {
+    "id": "M78.8-A",
+    "version": "78.8",
+    "title": "Équations différentielles",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra"
+    ],
+    "task": "Déterminer ordre, variable de sortie, continuités et conditions initiales.",
+    "status": "planned",
+    "requires": [
+      "v78.7"
+    ]
+  },
+  {
+    "id": "M78.8-B",
+    "version": "78.8",
+    "title": "Équations différentielles",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra"
+    ],
+    "task": "Calculer polynôme caractéristique, racines, pulsation propre, amortissement, qualité, solutions homogène et particulière et constantes.",
+    "status": "planned",
+    "requires": [
+      "M78.8-A"
+    ]
+  },
+  {
+    "id": "M78.8-C",
+    "version": "78.8",
+    "title": "Équations différentielles",
+    "scope": [
+      "circuitsolve",
+      "circuitalgebra"
+    ],
+    "task": "Comparer les trois régimes du RLC série et contrôler les conditions à zéro et à l’infini.",
+    "status": "planned",
+    "requires": [
+      "M78.8-B"
+    ]
+  },
+  {
+    "id": "M78.9-A",
+    "version": "78.9",
+    "title": "Puissances et énergie",
+    "scope": [
+      "circuitsolve",
+      "workbenchview"
+    ],
+    "task": "Fixer conventions de signe, valeurs efficaces et domaine sinusoïdal.",
+    "status": "planned",
+    "requires": [
+      "v78.8"
+    ]
+  },
+  {
+    "id": "M78.9-B",
+    "version": "78.9",
+    "title": "Puissances et énergie",
+    "scope": [
+      "circuitsolve",
+      "workbenchview"
+    ],
+    "task": "Présenter puissances instantanée, moyenne, active, réactive et apparente, facteur de puissance, effet Joule, stockage L et C et bilan global.",
+    "status": "planned",
+    "requires": [
+      "M78.9-A"
+    ]
+  },
+  {
+    "id": "M78.9-C",
+    "version": "78.9",
+    "title": "Puissances et énergie",
+    "scope": [
+      "circuitsolve",
+      "workbenchview"
+    ],
+    "task": "Contrôler la conservation de l’énergie d’un RC en charge et le bilan complexe d’un RLC.",
+    "status": "planned",
+    "requires": [
+      "M78.9-B"
+    ]
+  },
+  {
+    "id": "M78.10-A",
+    "version": "78.10",
+    "title": "Simulation temporelle interactive",
+    "scope": [
+      "circuitsolve",
+      "mountview"
+    ],
+    "task": "Définir pas de temps, erreurs numériques et états initiaux non nuls pour les ordres supérieurs à deux.",
+    "status": "planned",
+    "requires": [
+      "v78.9"
+    ]
+  },
+  {
+    "id": "M78.10-B",
+    "version": "78.10",
+    "title": "Simulation temporelle interactive",
+    "scope": [
+      "circuitsolve",
+      "mountview"
+    ],
+    "task": "Jouer, suspendre, réinitialiser, modifier vitesse, composants et interrupteurs. Montrer courants, potentiels et charge des condensateurs.",
+    "status": "planned",
+    "requires": [
+      "M78.10-A"
+    ]
+  },
+  {
+    "id": "M78.10-C",
+    "version": "78.10",
+    "title": "Simulation temporelle interactive",
+    "scope": [
+      "circuitsolve",
+      "mountview"
+    ],
+    "task": "Tester convergence, continuité et reprise après pause sur un réseau du troisième ordre.",
+    "status": "planned",
+    "requires": [
+      "M78.10-B"
+    ]
+  },
+  {
+    "id": "M78.11-A",
+    "version": "78.11",
+    "title": "Oscilloscope virtuel",
+    "scope": [
+      "workbenchview",
+      "circuitsolve"
+    ],
+    "task": "Définir deux à quatre voies, références, couplages AC, DC et masse, échelles et base de temps.",
+    "status": "planned",
+    "requires": [
+      "v78.10"
+    ]
+  },
+  {
+    "id": "M78.11-B",
+    "version": "78.11",
+    "title": "Oscilloscope virtuel",
+    "scope": [
+      "workbenchview",
+      "circuitsolve"
+    ],
+    "task": "Ajouter déclenchement, offsets, curseurs, mode XY, persistance, amplitudes, crête à crête, moyenne, valeur efficace, fréquence, période, phase, temps de montée et rapport cyclique.",
+    "status": "planned",
+    "requires": [
+      "M78.11-A"
+    ]
+  },
+  {
+    "id": "M78.11-C",
+    "version": "78.11",
+    "title": "Oscilloscope virtuel",
+    "scope": [
+      "workbenchview",
+      "circuitsolve"
+    ],
+    "task": "Mesurer deux sinusoïdes en quadrature et un créneau, puis comparer aux paramètres imposés.",
+    "status": "planned",
+    "requires": [
+      "M78.11-B"
+    ]
+  },
+  {
+    "id": "M78.12-A",
+    "version": "78.12",
+    "title": "GBF et instruments",
+    "scope": [
+      "workbenchview",
+      "circuitsolve"
+    ],
+    "task": "Spécifier amplitude, fréquence, phase, offset, rapport cyclique et résistance de sortie.",
+    "status": "planned",
+    "requires": [
+      "v78.11"
+    ]
+  },
+  {
+    "id": "M78.12-B",
+    "version": "78.12",
+    "title": "GBF et instruments",
+    "scope": [
+      "workbenchview",
+      "circuitsolve"
+    ],
+    "task": "Produire sinus, carré, triangle, dent de scie, échelon, impulsion, signal arbitraire, bruit et balayage. Relier multimètre, V, A, Ω, wattmètre, fréquencemètre et analyseur de spectre.",
+    "status": "planned",
+    "requires": [
+      "M78.12-A"
+    ]
+  },
+  {
+    "id": "M78.12-C",
+    "version": "78.12",
+    "title": "GBF et instruments",
+    "scope": [
+      "workbenchview",
+      "circuitsolve"
+    ],
+    "task": "Contrôler la tension à vide et sous charge, les unités et la répétabilité du bruit avec graine fixe.",
+    "status": "planned",
+    "requires": [
+      "M78.12-B"
+    ]
+  },
+  {
+    "id": "M78.13-A",
+    "version": "78.13",
+    "title": "Bode avancé",
+    "scope": [
+      "bode",
+      "circuitalgebra"
+    ],
+    "task": "Factoriser la fonction de transfert, identifier pôles, zéros et forme canonique.",
+    "status": "planned",
+    "requires": [
+      "v78.12"
+    ]
+  },
+  {
+    "id": "M78.13-B",
+    "version": "78.13",
+    "title": "Bode avancé",
+    "scope": [
+      "bode",
+      "circuitalgebra"
+    ],
+    "task": "Identifier passe-bas, passe-haut, passe-bande, réjecteur, passe-tout, intégrateur et dérivateur. Tracer asymptotes par facteur, coupures, pentes, résonance, bande passante, qualité, phase déroulée, superpositions et export.",
+    "status": "planned",
+    "requires": [
+      "M78.13-A"
+    ]
+  },
+  {
+    "id": "M78.13-C",
+    "version": "78.13",
+    "title": "Bode avancé",
+    "scope": [
+      "bode",
+      "circuitalgebra"
+    ],
+    "task": "Comparer aux résultats analytiques des ordres 1 et 2, puis contrôler les ruptures et les filtres d’ordre supérieur.",
+    "status": "planned",
+    "requires": [
+      "M78.13-B"
+    ]
+  },
+  {
+    "id": "M78.14-A",
+    "version": "78.14",
+    "title": "Fourier et échantillonnage",
+    "scope": [
+      "bode",
+      "workbenchview"
+    ],
+    "task": "Définir normalisation, fréquence d’échantillonnage et fenêtres.",
+    "status": "planned",
+    "requires": [
+      "v78.13"
+    ]
+  },
+  {
+    "id": "M78.14-B",
+    "version": "78.14",
+    "title": "Fourier et échantillonnage",
+    "scope": [
+      "bode",
+      "workbenchview"
+    ],
+    "task": "Calculer série, coefficients, FFT, spectres d’amplitude, phase et puissance. Reconstruire progressivement, filtrer les harmoniques et illustrer le repliement.",
+    "status": "planned",
+    "requires": [
+      "M78.14-A"
+    ]
+  },
+  {
+    "id": "M78.14-C",
+    "version": "78.14",
+    "title": "Fourier et échantillonnage",
+    "scope": [
+      "bode",
+      "workbenchview"
+    ],
+    "task": "Comparer les harmoniques impaires d’un carré, contrôler Parseval et une fréquence repliée.",
+    "status": "planned",
+    "requires": [
+      "M78.14-B"
+    ]
+  },
+  {
+    "id": "M78.15-A",
+    "version": "78.15",
+    "title": "Représentations complexes et stabilité",
+    "scope": [
+      "bode",
+      "circuitalgebra"
+    ],
+    "task": "Définir boucle ouverte, boucle fermée, sens de parcours et conventions de phase.",
+    "status": "planned",
+    "requires": [
+      "v78.14"
+    ]
+  },
+  {
+    "id": "M78.15-B",
+    "version": "78.15",
+    "title": "Représentations complexes et stabilité",
+    "scope": [
+      "bode",
+      "circuitalgebra"
+    ],
+    "task": "Tracer Fresnel, Nyquist, pôles, zéros et lieu des racines. Calculer marges, critères de stabilité et conditions de Barkhausen.",
+    "status": "planned",
+    "requires": [
+      "M78.15-A"
+    ]
+  },
+  {
+    "id": "M78.15-C",
+    "version": "78.15",
+    "title": "Représentations complexes et stabilité",
+    "scope": [
+      "bode",
+      "circuitalgebra"
+    ],
+    "task": "Comparer un système stable, un système instable et un cas limite sans conclure sur une marge indéfinie.",
+    "status": "planned",
+    "requires": [
+      "M78.15-B"
+    ]
+  },
+  {
+    "id": "M78.16-A",
+    "version": "78.16",
+    "title": "ALI intégrés au solveur",
+    "scope": [
+      "analog",
+      "circuitsolve"
+    ],
+    "task": "Déduire le régime de chaque ALI du câblage, des rails et des rétroactions.",
+    "status": "planned",
+    "requires": [
+      "v78.15"
+    ]
+  },
+  {
+    "id": "M78.16-B",
+    "version": "78.16",
+    "title": "ALI intégrés au solveur",
+    "scope": [
+      "analog",
+      "circuitsolve"
+    ],
+    "task": "Modéliser gain fini, bande et vitesse de balayage. Traiter inverseur, non-inverseur, sommateur, soustracteur, intégrateur, dérivateur, convertisseur, différentiel, instrumentation, Schmitt, relaxation, Wien et Sallen-Key.",
+    "status": "planned",
+    "requires": [
+      "M78.16-A"
+    ]
+  },
+  {
+    "id": "M78.16-C",
+    "version": "78.16",
+    "title": "ALI intégrés au solveur",
+    "scope": [
+      "analog",
+      "circuitsolve"
+    ],
+    "task": "Vérifier écrêtage, seuils et régimes de plusieurs ALI. Signaler les solutions multiples ou incompatibles.",
+    "status": "planned",
+    "requires": [
+      "M78.16-B"
+    ]
+  },
+  {
+    "id": "M78.17-A",
+    "version": "78.17",
+    "title": "Électronique non linéaire",
+    "scope": [
+      "circuitsolve",
+      "workbenchview"
+    ],
+    "task": "Définir modèles, point de repos, tolérance et convergence du solveur.",
+    "status": "planned",
+    "requires": [
+      "v78.16"
+    ]
+  },
+  {
+    "id": "M78.17-B",
+    "version": "78.17",
+    "title": "Électronique non linéaire",
+    "scope": [
+      "circuitsolve",
+      "workbenchview"
+    ],
+    "task": "Tracer caractéristiques et droites de charge. Étudier redressement simple et double, Graetz, écrêtage, Zener, commutation, amplification et petits signaux.",
+    "status": "planned",
+    "requires": [
+      "M78.17-A"
+    ]
+  },
+  {
+    "id": "M78.17-C",
+    "version": "78.17",
+    "title": "Électronique non linéaire",
+    "scope": [
+      "circuitsolve",
+      "workbenchview"
+    ],
+    "task": "Comparer point statique et variation locale, puis vérifier le diagnostic de non-convergence.",
+    "status": "planned",
+    "requires": [
+      "M78.17-B"
+    ]
+  },
+  {
+    "id": "M78.18-A",
+    "version": "78.18",
+    "title": "Électronique numérique",
+    "scope": [
+      "circuits",
+      "mountview"
+    ],
+    "task": "Définir niveaux, horloge, propagation et états indéterminés.",
+    "status": "planned",
+    "requires": [
+      "v78.17"
+    ]
+  },
+  {
+    "id": "M78.18-B",
+    "version": "78.18",
+    "title": "Électronique numérique",
+    "scope": [
+      "circuits",
+      "mountview"
+    ],
+    "task": "Construire portes, tables de vérité, Boole, Karnaugh, multiplexeurs, décodeurs, bascules, registres, compteurs, CAN, CNA et chronogrammes.",
+    "status": "planned",
+    "requires": [
+      "M78.18-A"
+    ]
+  },
+  {
+    "id": "M78.18-C",
+    "version": "78.18",
+    "title": "Électronique numérique",
+    "scope": [
+      "circuits",
+      "mountview"
+    ],
+    "task": "Vérifier exhaustivement une table combinatoire et la séquence d’un compteur avec remise à zéro.",
+    "status": "planned",
+    "requires": [
+      "M78.18-B"
+    ]
+  },
+  {
+    "id": "M78.19-A",
+    "version": "78.19",
+    "title": "Banque de 500 circuits",
+    "scope": [
+      "mountlibrary",
+      "circuits"
+    ],
+    "task": "Définir identifiants, classes, difficulté, références et dédoublonnage des modèles existants.",
+    "status": "planned",
+    "requires": [
+      "v78.18"
+    ]
+  },
+  {
+    "id": "M78.19-B",
+    "version": "78.19",
+    "title": "Banque de 500 circuits",
+    "scope": [
+      "mountlibrary",
+      "circuits"
+    ],
+    "task": "Fournir par circuit un schéma éditable, principe, hypothèses, équations, exemple, courbes, erreurs classiques, simulation si prise en charge, sources et rapprochements.",
+    "status": "planned",
+    "requires": [
+      "M78.19-A"
+    ]
+  },
+  {
+    "id": "M78.19-C",
+    "version": "78.19",
+    "title": "Banque de 500 circuits",
+    "scope": [
+      "mountlibrary",
+      "circuits"
+    ],
+    "task": "Rapprocher chaque identifiant de l’inventaire et contrôler connexions, valeurs, références et indépendance des copies.",
+    "status": "planned",
+    "requires": [
+      "M78.19-B"
+    ]
+  },
+  {
+    "id": "M78.20-A",
+    "version": "78.20",
+    "title": "Laboratoire virtuel et audit",
+    "scope": [
+      "lab",
+      "reporting",
+      "circuitsolve"
+    ],
+    "task": "Définir fiches de TP, acquisition, bruit, incertitudes et protocole d’audit des 500 montages.",
+    "status": "planned",
+    "requires": [
+      "v78.19"
+    ]
+  },
+  {
+    "id": "M78.20-B",
+    "version": "78.20",
+    "title": "Laboratoire virtuel et audit",
+    "scope": [
+      "lab",
+      "reporting",
+      "circuitsolve"
+    ],
+    "task": "Comparer mesures et théorie, effectuer régressions linéaires et non linéaires, générer des comptes rendus, exporter CSV, SVG, PDF, LaTeX et CircuitikZ, importer et exporter le sous-ensemble SPICE documenté.",
+    "status": "planned",
+    "requires": [
+      "M78.20-A"
+    ]
+  },
+  {
+    "id": "M78.20-C",
+    "version": "78.20",
+    "title": "Laboratoire virtuel et audit",
+    "scope": [
+      "lab",
+      "reporting",
+      "circuitsolve"
+    ],
+    "task": "Publier une matrice des 500 circuits avec unités, signes, résultats, écarts, aller-retour SPICE et limites. Signaler tout modèle non pris en charge.",
+    "status": "planned",
+    "requires": [
+      "M78.20-B"
+    ]
+  },
+  {
     "id": "M79-A",
     "version": 79,
     "title": "Banc optique",

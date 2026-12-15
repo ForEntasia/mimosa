@@ -41,6 +41,26 @@ Ces fiches décrivent la cible, pas une certification de fonctions existantes. L
 | [v76](v76.md) | Bibliothèque électrique de prépa | v75 | M76-A, B, C |
 | [v77](v77.md) | Résolution symbolique | v76 | M77-A, B, C |
 | [v78](v78.md) | Analyse fréquentielle et temporelle | v77 | M78-A, B, C |
+| [v78.1](v78.1.md) | Symboles et styles de schéma | v78 | M78.1-A, B, C |
+| [v78.2](v78.2.md) | Câblage intelligent | v78.1 | M78.2-A, B, C |
+| [v78.3](v78.3.md) | Annotations scientifiques | v78.2 | M78.3-A, B, C |
+| [v78.4](v78.4.md) | Catalogue de composants | v78.3 | M78.4-A, B, C |
+| [v78.5](v78.5.md) | Modèles idéaux et réels | v78.4 | M78.5-A, B, C |
+| [v78.6](v78.6.md) | Théorèmes de circuits | v78.5 | M78.6-A, B, C |
+| [v78.7](v78.7.md) | Résolution pédagogique | v78.6 | M78.7-A, B, C |
+| [v78.8](v78.8.md) | Équations différentielles | v78.7 | M78.8-A, B, C |
+| [v78.9](v78.9.md) | Puissances et énergie | v78.8 | M78.9-A, B, C |
+| [v78.10](v78.10.md) | Simulation temporelle interactive | v78.9 | M78.10-A, B, C |
+| [v78.11](v78.11.md) | Oscilloscope virtuel | v78.10 | M78.11-A, B, C |
+| [v78.12](v78.12.md) | GBF et instruments | v78.11 | M78.12-A, B, C |
+| [v78.13](v78.13.md) | Bode avancé | v78.12 | M78.13-A, B, C |
+| [v78.14](v78.14.md) | Fourier et échantillonnage | v78.13 | M78.14-A, B, C |
+| [v78.15](v78.15.md) | Représentations complexes et stabilité | v78.14 | M78.15-A, B, C |
+| [v78.16](v78.16.md) | ALI intégrés au solveur | v78.15 | M78.16-A, B, C |
+| [v78.17](v78.17.md) | Électronique non linéaire | v78.16 | M78.17-A, B, C |
+| [v78.18](v78.18.md) | Électronique numérique | v78.17 | M78.18-A, B, C |
+| [v78.19](v78.19.md) | Banque de 500 circuits | v78.18 | M78.19-A, B, C |
+| [v78.20](v78.20.md) | Laboratoire virtuel et audit | v78.19 | M78.20-A, B, C |
 | [v79](v79.md) | Banc optique | v54 | M79-A, B, C |
 | [v80](v80.md) | Tracé des rayons | v79 | M80-A, B, C |
 | [v81](v81.md) | Formation des images et instruments | v80 | M81-A, B, C |

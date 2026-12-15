@@ -4,7 +4,7 @@
 
 Les six versions électriques incluent la chimie v72.2. Dans **Physique → Électricité**, insérer « Filtre RC passe-bas, sortie sur C ». Sélectionner la résistance pour régler les flèches U et I, puis ouvrir **Calculer U et I** ou **Bode et échelon**. Le bouton **Étudier un ALI** ouvre six modèles indépendants du dessin.
 
-Les 361 tests Node passent. La suite prévue est le [banc optique v79](specifications/v79.md). Vérifier les PR avant reprise.
+Les 361 tests Node passent. La suite prévue commence par les [styles électriques v78.1](specifications/v78.1.md) et se poursuit selon le [plan v78.1 à v78.20](ROADMAP.md#electricite-avancee), avant le banc optique v79. Vérifier les PR avant reprise.
 
 ## Historique électrique et chimie
 
