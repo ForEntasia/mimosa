@@ -1314,6 +1314,23 @@
     "pr": 107
   },
   {
+    "id": "M68-1",
+    "version": "68.1",
+    "title": "Banque de réactions",
+    "scope": [
+      "reactionbank",
+      "app",
+      "offline"
+    ],
+    "task": "Intégrer les fiches et contrôler la couverture du Formulaire",
+    "status": "in_progress",
+    "requires": [
+      "M68-C"
+    ],
+    "issue": 108,
+    "pr": 109
+  },
+  {
     "id": "M69-A",
     "version": 69,
     "title": "Refonte de la verrerie",

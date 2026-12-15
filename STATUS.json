@@ -1,10 +1,12 @@
 {
   "baseline": 68,
-  "next": 69,
-  "state": "ready",
-  "active": [],
+  "next": "68.1",
+  "state": "in_progress",
+  "active": [
+    "M68-1"
+  ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v68/M68-C-codex.md",
-  "resume": "Vérifier main et les PR avant de réserver M69-A, refonte de la verrerie."
+  "lastReport": "reports/v68.1/AUDIT.md",
+  "resume": "PR 109 · vérifier les figures du PDF et la recette Chromium avant fusion."
 }

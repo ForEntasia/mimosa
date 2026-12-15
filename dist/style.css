@@ -884,3 +884,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 #studyResult h3 { margin:14px 0 8px }
 #studyResult p { margin:6px 0; line-height:1.45 }
 #studyResult .chemistry-plot svg, #experimentalFitResult .chemistry-plot svg { height:auto }
+#orgSearch,#orgMode {width:100%; min-width:0}
+#orgDetails {overflow-wrap:anywhere}
+#orgModeLabel[hidden] {display:none}

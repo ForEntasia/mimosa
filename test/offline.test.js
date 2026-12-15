@@ -76,7 +76,7 @@ function createHarness(html,initialDocument,sharedStorage) {
   document.elementsFromPoint=()=>hits??[hit];
   let downloaded;
   const URL={createObjectURL(blob){downloaded=blob;return 'blob:test';},revokeObjectURL(){}};
-  const context={document,TextEncoder,Blob,URL,atob,FileReader:class {
+  const context={Option:class extends Element {constructor(label,value){super("option");this.textContent=label;this.value=value??label;}},document,TextEncoder,Blob,URL,atob,FileReader:class {
       readAsDataURL(file){this.result=file.sample;this.onload();}
     },Image:class {
       async decode(){this.naturalWidth=400;this.naturalHeight=300;}
@@ -2063,4 +2063,36 @@ test('v55 · triple bond, saturation and fusion on a common edge in the standalo
     ui.key('z',true);assert.deepEqual(ui.save(),single);
     ui.key('y',true);assert.deepEqual(ui.save(),fused);
   } finally {fs.rmSync(directory,{recursive:true,force:true});}
+});
+
+test('v68.1 · banque hors ligne, recherche, aperçu, insertion et annulation',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v68.1.html',import.meta.url),'utf8');
+  const ui=createHarness(html),get=id=>ui.ids.get(id),initial=ui.save();
+  for(const mode of ['text','structure']){
+    for(const id of ['org-domain','org-family','org-mechanism','orgCollection','orgSearch','orgCount','orgExact','orgList','orgMode','orgModeLabel','orgDetails']){
+      const el=new Element('select');
+      el.add=option=>el.append(option);
+      el.selectedIndex=0;
+      ui.ids.set(id,el);
+    }
+    ui.menu('Outils','Réactions','Banque de réactions…');
+    assert.equal(get('orgList').children.length,194);
+    get('orgSearch').value='introuvable';
+    get('orgSearch').oninput();
+    assert.equal(get('confirm').hidden,true);
+    get('orgSearch').value='Lindlar 303';
+    get('orgSearch').oninput();
+    assert.equal(get('orgList').children.length,1);
+    get('orgMode').value=mode;
+    get('orgMode').onchange();
+    assert.equal(get('orgDetails').querySelectorAll('svg').length,mode==='text'?0:1);
+    ui.submit({});
+    const after=ui.save();
+    if(mode==='text') assert.match(after.items.at(-1).text,/≡/);
+    else assert.equal(after.atoms.length,initial.atoms.length+8);
+    const content=d=>({atoms:d.atoms.map(a=>[a.id,a.el,a.x,a.y,a.charge]),bonds:d.bonds.map(b=>[b.a,b.b,b.order]),items:d.items.map(i=>[i.type,i.text,i.x,i.y])});
+    assert.deepEqual(content(createHarness(html,after).save()),content(after));
+    get('undo').click();
+    assert.deepEqual(ui.save(),initial);
+  }
 });

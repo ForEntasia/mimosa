@@ -252,6 +252,13 @@ Préparation à partir de v67 · Périmètre `workbench`, `workbenchview`
 - [x] **M68-B** · Tracer lois intégrées, résidus et diagrammes thermodynamiques légendés.
 - [x] **M68-C** · Retrouver un jeu synthétique d’ordre 1, signaler données insuffisantes et conserver unités.
 
+### mimosa v68.1 — Banque de réactions
+
+**v68.1 en cours de validation** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
+
+- [x] Intégrer le relevé, les filtres et l’insertion.
+- [ ] Terminer la vérification visuelle du livre et la recette Chromium.
+
 <a id="phase-69"></a>
 
 ## Laboratoire
