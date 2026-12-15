@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la [v52](reports/v52/M52-C-codex.md). [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md) candidates à relire dans cet ordre.** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v55. Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -108,17 +108,17 @@ Préparation à partir de v51 · Périmètre `geometry`, `anchors`, `mounteditor
 
 Préparation à partir de v52 · Périmètre `mounts`, `anchors`, `mounteditor`, `mountview`
 
-- [ ] **M53-A** · Spécifier compatibilités et modes rigide, souple, électrique et géométrique.
-- [ ] **M53-B** · Prévisualiser et réaffecter chaque extrémité indépendamment, conserver les réglages.
-- [ ] **M53-C** · Déplacer, copier, supprimer puis annuler un assemblage à trois branches sans lien orphelin.
+- [x] **M53-A** · Spécifier compatibilités et modes rigide, souple, électrique et géométrique.
+- [x] **M53-B** · Prévisualiser et réaffecter chaque extrémité indépendamment, conserver les réglages.
+- [x] **M53-C** · Déplacer, copier, supprimer puis annuler un assemblage à trois branches sans lien orphelin.
 
 ### mimosa v54 — Texte scientifique, flèches et cotations
 
 Préparation à partir de v53 · Périmètre `model`, `render`, `mountview`, `opendocument`
 
-- [ ] **M54-A** · Partager le traitement des indices, exposants, grec et mesures symboliques.
-- [ ] **M54-B** · Éditer pointe de début, milieu et fin, courbure, décalage et rappels.
-- [ ] **M54-C** · Vérifier F_{A/B}, 10^{-3} et arc inversé en SVG et après réouverture.
+- [x] **M54-A** · Partager le traitement des indices, exposants, grec et mesures symboliques.
+- [x] **M54-B** · Éditer pointe de début, milieu et fin, courbure, décalage et rappels.
+- [x] **M54-C** · Vérifier F_{A/B}, 10^{-3} et arc inversé en SVG et après réouverture.
 
 <a id="phase-55"></a>
 
@@ -128,9 +128,9 @@ Préparation à partir de v53 · Périmètre `model`, `render`, `mountview`, `op
 
 Préparation à partir de v54 · Périmètre `editing`, `geometry`, `model`
 
-- [ ] **M55-A** · Définir angles préférés, encombrement et contraintes de cycles.
-- [ ] **M55-B** · Prolonger les chaînes, fusionner les cycles et nettoyer uniquement la sélection.
-- [ ] **M55-C** · Tracer un zigzag carboné et deux cycles fusionnés, conserver les centres stéréogènes.
+- [x] **M55-A** · Définir angles préférés, encombrement et contraintes de cycles.
+- [x] **M55-B** · Prolonger les chaînes, fusionner les cycles et nettoyer uniquement la sélection.
+- [x] **M55-C** · Tracer un zigzag carboné et deux cycles fusionnés, conserver les centres stéréogènes.
 
 ### mimosa v56 — Représentations chimiques
 

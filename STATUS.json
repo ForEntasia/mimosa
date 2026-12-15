@@ -1,20 +1,10 @@
 {
-  "baseline": 52,
-  "next": 53,
+  "baseline": 55,
+  "next": 56,
   "state": "in_progress",
-  "active": [
-    "M53-A",
-    "M53-B",
-    "M53-C",
-    "M54-A",
-    "M54-B",
-    "M54-C",
-    "M55-A",
-    "M55-B",
-    "M55-C"
-  ],
+  "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v55/M55-C-codex.md",
-  "resume": "v52 intégrée par #57. Versions candidates v53 à v55 à relire dans les PR 59, 61, 63, 65, 67, 69, 71, 73 et 75. Vérifier Firefox avant livraison."
+  "resume": "v53 à v55 intégrées. Reprendre M56-A depuis main après vérification des réservations. Contrôles Firefox, tactile et LibreOffice encore à faire."
 }

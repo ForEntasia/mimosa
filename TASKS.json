@@ -499,7 +499,7 @@
       "mountview"
     ],
     "task": "Spécifier compatibilités et modes rigide, souple, électrique et géométrique",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v52"
     ],
@@ -518,7 +518,7 @@
       "mountview"
     ],
     "task": "Prévisualiser et réaffecter chaque extrémité indépendamment, conserver les réglages",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M53-A"
     ],
@@ -537,7 +537,7 @@
       "mountview"
     ],
     "task": "Déplacer, copier, supprimer puis annuler un assemblage à trois branches sans lien orphelin",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M53-B"
     ],
@@ -556,7 +556,7 @@
       "opendocument"
     ],
     "task": "Partager le traitement des indices, exposants, grec et mesures symboliques",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v53"
     ],
@@ -575,7 +575,7 @@
       "opendocument"
     ],
     "task": "Éditer pointe de début, milieu et fin, courbure, décalage et rappels",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M54-A"
     ],
@@ -594,7 +594,7 @@
       "opendocument"
     ],
     "task": "Vérifier F_{A/B}, 10^{-3} et arc inversé en SVG et après réouverture",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M54-B"
     ],
@@ -612,7 +612,7 @@
       "model"
     ],
     "task": "Définir angles préférés, encombrement et contraintes de cycles",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v54"
     ],
@@ -630,7 +630,7 @@
       "model"
     ],
     "task": "Prolonger les chaînes, fusionner les cycles et nettoyer uniquement la sélection",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M55-A"
     ],
@@ -648,7 +648,7 @@
       "model"
     ],
     "task": "Tracer un zigzag carboné et deux cycles fusionnés, conserver les centres stéréogènes",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M55-B"
     ],

@@ -2,21 +2,21 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v55 · candidate
+## mimosa v55
 
 - Le prolongement C sur C privilégie le zigzag à 120° et tient compte des croisements. Les triples liaisons entrantes ou sortantes et les doubles cumulées privilégient l’alignement. Un carbone saturé déclenche un message.
 - La fusion compare les deux faces d’une liaison et conserve le côté commun. Le calcul de valence tient compte du partage aromatique entre cycles.
 - Le nettoyage local limite les déplacements à la sélection en gardant les sommets cycliques fixes. Le contrôle stéréochimique porte sur la composante entière. Aucun changement de format.
 - [Angles](reports/v55/M55-A-codex.md) · [Édition](reports/v55/M55-B-codex.md) · [Recette](reports/v55/M55-C-codex.md)
 
-## mimosa v54 · candidate
+## mimosa v54
 
 - Les textes de feuille et de montage partagent les indices, les exposants et les lettres grecques Unicode. Une accolade non fermée reste littérale. Les fragments sont repris dans les exports SVG et OpenDocument.
 - Sur les tracés ouverts et les liaisons mécaniques, les pointes de début, milieu et fin se règlent séparément. Un tracé nul ne crée pas de pointe.
 - Les cotes mécaniques acceptent une courbure, un décalage signé, des rappels facultatifs et une mesure symbolique. L’inversion préserve la forme de la courbe. Conserver une copie pour les anciennes versions qui ignorent les nouvelles options.
 - [Texte](reports/v54/M54-A-codex.md) · [Pointes](reports/v54/M54-B-codex.md) · [Recette](reports/v54/M54-C-codex.md)
 
-## mimosa v53 · candidate
+## mimosa v53
 
 - Les deux poignées réaffectent une extrémité à la fois. Une cible absente ou incompatible et une modification du montage pendant le geste annulent la réaffectation. Les coudes manuels restent en place.
 - Les tuyaux acceptent une couleur et un diamètre de trait de 0,5 à 12 unités, conservés dans le fichier natif et visibles dans le SVG couleur.

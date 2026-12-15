@@ -1,16 +1,18 @@
 # Passation · 15 décembre 2026
 
-**v55 candidate sur ia/v55/M55-C-recette** · [Autonome](mimosa-v55.html) · [Angles](reports/v55/M55-A-codex.md) · [Édition](reports/v55/M55-B-codex.md) · [Recette](reports/v55/M55-C-codex.md)
+**v55 intégrée dans main** · [Autonome](mimosa-v55.html) · [Prochain lot M56-A](specifications/v56.md)
 
-Après les PR des v53 et v54, relire #71, #73 puis #75. Révision testée 746f2a8, 244 tests Node et parcours Chromium hors ligne à deux largeurs réussis. Refaire avec BROWSERS=firefox python3 -B test/geometry55.py mimosa-v55.html sur un poste équipé. Vérifier la v54 avant intégration.
+| Version | Contributions fusionnées | Tests Node réussis selon le rapport |
+| --- | --- | --- |
+| [v53 · Connexions](reports/v53/M53-C-codex.md) | #59, #61, #63 | 231 |
+| [v54 · Texte, flèches et cotations](reports/v54/M54-C-codex.md) | #65, #67, #69 | 236 |
+| [v55 · Géométrie moléculaire](reports/v55/M55-C-codex.md) | #71, #73, #75 | 244 |
 
-**v54 candidate sur ia/v54/M54-C-recette** · [Autonome](mimosa-v54.html) · [Texte](reports/v54/M54-A-codex.md) · [Pointes](reports/v54/M54-B-codex.md) · [Recette](reports/v54/M54-C-codex.md)
+Les rapports couvrent Chromium hors connexion à deux largeurs. Les contrôles Firefox, le tactile réel et le rendu visuel des cotations dans LibreOffice restent à vérifier. Les révisions testées et les têtes des trois PR de recette diffèrent uniquement par la documentation et le suivi.
 
-Après les PR #59, #61 et #63 de la v53, relire #65, #67 puis #69. Révision testée df07403, 236 tests Node et parcours Chromium hors ligne à deux largeurs réussis. Refaire avec BROWSERS=firefox python3 -B test/scientific54.py mimosa-v54.html sur un poste équipé. Vérifier la v53 avant intégration.
+Repartir de main après vérification des réservations en cours. Les instructions de fusion ci-dessous sont archivées.
 
-**v53 candidate sur ia/v53/M53-C-recette** · [Autonome](mimosa-v53.html) · [Contrat](reports/v53/M53-A-codex.md) · [Interface](reports/v53/M53-B-codex.md) · [Recette](reports/v53/M53-C-codex.md)
-
-Relire les PR #59, #61 et #63 dans cet ordre. Base intégrée 2632d81 via #57. Révision testée 95a8ec7, 231 tests Node réussis et réseau à trois branches vérifié sous Chromium hors connexion à deux largeurs. Prochaine vérification sur un poste équipé, BROWSERS=firefox python3 -B test/connections53.py mimosa-v53.html.
+## Historique des versions précédentes
 
 **Intégration des v48 à v52** · Les 14 PR sont réunies dans le même historique. Repartir de main pour M53-A. Les consignes de fusion plus bas sont historiques. Vérification Firefox encore à faire.
 
