@@ -468,11 +468,37 @@ function arrange(docs,title) {
   return result;
 }
 export function fromSdf(text) {
-  return arrange(text.replace(/\r/g,'').split(/^\$\$\$\$[ \t]*$/m).filter(s=>s.trim()).map(part=>fromMol(part.replace(/^\n/,'').split(/(?<=M  END)\n/)[0])), 'Collection SDF');
+  const blocks=text.replace(/\r/g,'').split(/^\$\$\$\$[ \t]*$/m).filter(s=>s.trim());
+  if(!blocks.length) error('Aucune fiche SDF.');
+  const docs=blocks.map(block=>{
+    const end=/^M  END[ \t]*$/m.exec(block);
+    if(!end) error('Fin de structure SDF absente.');
+    const pos=end.index+end[0].length;
+    const d=fromMol(block.slice(0,pos)),first=d.atoms[0];
+    if(!first) error('Fiche sans atomes.');
+    for(const a of d.atoms) a.sdfId=first.id;
+    first.sdfData=block.slice(pos).replace(/^\n/,'');first.sdfTitle=d.title;
+    return d;
+  });
+  return validateDoc(arrange(docs,'Collection SDF'));
 }
 export function toSdf(doc) {
   if(!doc.atoms.length) error('Aucun atome à exporter.');
-  return components(doc).map((part,i)=>toMol({...part,title:doc.title+' '+(i+1)})+'$$$$\n').join('');
+  const records=new Map();
+  for(const part of components(doc)){
+    const tags=new Set(part.atoms.map(a=>a.sdfId).filter(Boolean));
+    if(tags.size>1) error('Deux fiches SDF reliées. Sauvegarder au format Mimosa avant de séparer les fiches.');
+    const id=[...tags][0]??null;
+    if(!records.has(id)) records.set(id,{atoms:[],bonds:[],title:doc.title});
+    const group=records.get(id);
+    group.atoms.push(...part.atoms);group.bonds.push(...part.bonds);
+  }
+  return [...records].map(([id,part])=>{
+    const header=part.atoms.find(a=>a.sdfData!==undefined);
+    if(id&&!header) error('En-tête SDF absent de la sélection. Exporter la fiche entière ou choisir MOL.');
+    const data=header?.sdfData??'';
+    return toMol({...part,title:header?.sdfTitle||doc.title})+data+(data&&!data.endsWith('\n')?'\n':'')+'$$$$\n';
+  }).join('');
 }
 export function fromRxn(text) {
   const lines=text.replace(/\r/g,'').trimStart().split(/\n\$MOL[ \t]*\n/);

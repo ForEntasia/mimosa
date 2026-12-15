@@ -21,17 +21,27 @@ const palette={O:'#b63543',N:'#2456a2',Cl:'#16805c',F:'#16805c',Br:'#994725',I:'
 const darkPalette={O:'#ff8e9b',N:'#a3c6ff',Cl:'#97e7be',F:'#97e7be',Br:'#ffab84',I:'#dcb5ff',S:'#f4d57b',P:'#ffc1a0'};
 const sub=n=>String(n).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]);
 const sup=n=>String(n).replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
-const show=(a,adj)=>a.el!=='C'||a.charge||a.isotope||a.h>0||a.radical||a.lonePairs>0||adj.length===0;
+export function atomLabelVisible(a,adj,mode) {
+  // A lone atom has no vertex to click. Never discard an isotope or custom label.
+  if(a.el!=='C'||!adj.length||a.isotope||a.displayLabel) return true;
+  return a.showCarbon??Boolean(mode==='developed'||mode==='semi'||a.charge||a.h>0||a.radical||a.lonePairs>0);
+}
 
 function labelInfo(a,g,options) {
-  const folded=options.folded?.get(a.id);
+  let folded=options.folded?.get(a.id);
+  if(folded&&a.abbreviation){
+    const outside=g.adj.get(a.id).find(e=>!a.abbreviation.members.includes(e.other));
+    if(outside&&g.atoms.get(outside.other).x>a.x)
+      folded=({OMe:'MeO',OEt:'EtO',MgBr:'BrMg','MgBr⁻':'⁻BrMg',OH:'HO','NH₂':'H₂N'})[folded]??folded;
+  }
   if(folded) return {visible:true,core:folded,hydrogen:'',neighbors:[],side:0,half:Math.max(6,folded.length*4.3)};
   const adj=g.adj.get(a.id);
   const neighbors=adj.map(({other})=>g.atoms.get(other));
   if(a.displayLabel) return {visible:true,core:a.displayLabel,hydrogen:'',neighbors,side:0,half:atomLabelHalf(a.displayLabel)};
   const h=options.representation==='developed'?0:valence(a,adj).h;
-  const visible=options.representation==='developed'||options.representation==='semi'||show(a,adj), core=(a.isotope?sup(a.isotope):'')+a.el;
-  const hydrogen=visible&&a.el!=='H'&&h?'H'+(h===1?'':sub(h)):'';
+  const visible=atomLabelVisible(a,adj,options.representation), core=(a.isotope?sup(a.isotope):'')+a.el;
+  const symbolOnly=a.el==='C'&&a.showCarbon&&options.representation!=='semi'&&!a.isotope&&!a.h;
+  const hydrogen=visible&&!symbolOnly&&a.el!=='H'&&h?'H'+(h===1?'':sub(h)):'';
   const balance=neighbors.reduce((sum,z)=>sum+Math.sign(z.x-a.x),0);
   return {visible,core,hydrogen,neighbors,side:hydrogen?(balance>0?-1:1):0,half:visible?Math.max(6,core.length*4.3):0};
 }

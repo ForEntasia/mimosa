@@ -1,3 +1,4 @@
+import {textReaction,balanceMatrix} from './reactions.js';
 import {blank,item} from './model.js';
 import {examples,organicDrawing} from './organic.js';
 import {foldReference} from './referenceview.js';
@@ -248,4 +249,15 @@ export function reactionDrawing(e,illustrate=!!e.start){
   const d=blank(e.name);
   d.items.push(item('text',0,0,{text:e.equation,align:'middle',textSize:16}));
   return d;
+}
+
+export function bankStatus(entry){
+  if(entry.equation) try {
+    const sides=textReaction(entry.equation.replace('⇌','→'));
+    const factors=sides.flat().map(s=>s.coefficient??1);
+    const failed=balanceMatrix(...sides).find(r=>r.values.reduce((sum,n,i)=>sum+n*factors[i],0)!==0);
+    if(!failed) return 'Bilan éléments et charge vérifié';
+    return 'Schéma partiel · écart sur '+failed.key;
+  } catch { /* Formules génériques et notations condensées. */ }
+  return 'Schéma abrégé · bilan non vérifié';
 }

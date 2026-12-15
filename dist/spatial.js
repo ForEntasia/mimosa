@@ -26,7 +26,7 @@ export function vseprModel(key) {
 }
 export function spatialCoordinates(doc) {
   const actual=doc.atoms.length>0&&doc.atoms.every(a=>a.xyz);
-  return {actual,points:doc.atoms.map(a=>({id:a.id,el:a.el,xyz:actual?a.xyz:[a.x/32,-a.y/32,0]}))};
+  return {actual,missing:doc.atoms.filter(a=>!a.xyz).length,points:doc.atoms.map(a=>({id:a.id,el:a.el,xyz:actual?a.xyz:[a.x/32,-a.y/32,0]}))};
 }
 export function projectPoints(points,pitch,yaw) {
   if(!points.length) return [];

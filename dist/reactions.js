@@ -1,4 +1,4 @@
-import {components,elements} from './model.js';
+import {getBounds,components,elements,explicitMass} from './model.js';
 import {calculateOxidation} from './oxidation.js';
 import {composition,detailedAnalysis} from './chemistry.js';
 
@@ -8,9 +8,15 @@ function primitive(row) {
   const d=row.reduce(gcd,0n);
   return d>1n?row.map(x=>x/d):row;
 }
+export function balanceMatrix(left,right) {
+  const all=[...left,...right],keys=new Set(all.flatMap(a=>[...a.counts.keys()]));
+  return [...keys,'charge'].map(key=>({key,values:all.map((a,i)=>(key==='charge'?a.charge:a.counts.get(key)??0)*(i<left.length?1:-1))}));
+}
 export function balance(reactants,products) {
   const all=[...reactants,...products];
   if(!reactants.length||!products.length||all.length>25) throw Error('Prévoir les deux côtés de la réaction, avec 25 espèces au maximum.');
+  const missing=balanceMatrix(reactants,products).find(({values})=>values.some(v=>v!==0)&&(!values.some(v=>v>0)||!values.some(v=>v<0)));
+  if(missing) throw Error('Aucun bilan possible · vérifier '+missing.key+' (présence ou signe incompatible).');
   const keys=new Set(all.flatMap(a=>[...a.counts.keys()]));
   const rows=[...keys].map(el=>all.map((a,i)=>BigInt(a.counts.get(el)??0)*(i<reactants.length?1n:-1n)));
   rows.push(all.map((a,i)=>BigInt(a.charge)*(i<reactants.length?1n:-1n)));
@@ -43,6 +49,10 @@ export function balance(reactants,products) {
 export function formulaSpecies(input) {
   const label=input.trim();
   const normalized=label.replace(/[₀-₉]/g,ch=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(ch))
+    .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]*)([⁺⁻])$/,(_,magnitude,sign)=>{
+      if(magnitude.startsWith('⁰')) throw Error('Charge en exposant invalide.');
+      return '^'+magnitude.normalize('NFKC')+(sign==='⁻'?'-':'+');
+    })
     .replace(/[−–]/g,'-');
   const match=normalized.match(/\^(\d+)?([+-])$|([+-])$/);
   let body=normalized,charge=0;
@@ -53,12 +63,15 @@ export function formulaSpecies(input) {
   }
   if(Math.abs(charge)>99||!body||body.length>200) throw Error('Formule ou charge non prise en charge : '+label);
   if(body==='e'&&charge===-1) return {label,charge,counts:new Map(),mass:null};
+  if(/^[A-Z][a-z][2-9][+-]$/.test(normalized)&&!['Cl','Br'].includes(normalized.slice(0,2)))
+    throw Error('Charge ambiguë · écrire '+normalized.slice(0,2)+'^'+normalized.slice(2)+' pour un ion ou '+normalized.slice(0,-1)+'^'+normalized.at(-1)+' pour un groupe.');
+  if(/^\d/.test(body)) throw Error('Séparer le coefficient par une espace, ou noter l’isotope entre crochets, par exemple [13C]H4.');
   const counts=new Map();
   for(let part of body.split(/[·.]/)) {
     const leading=part.match(/^([1-9]\d*)/);
     const multiplier=Number(leading?.[1]??1);
     if(leading) part=part.slice(leading[0].length);
-    const tokens=part.match(/[A-Z][a-z]?|[()\[\]]|\d+/g)??[];
+    const tokens=part.match(/\[\d{1,3}[A-Z][a-z]?\]|[A-Z][a-z]?|[()\[\]]|\d+/g)??[];
     if(!tokens.length||tokens.join('')!==part) throw Error('Formule non reconnue : '+label);
     const stack=[{open:'',counts:new Map()}];
     const add=(dest,el,n)=>{
@@ -75,6 +88,11 @@ export function formulaSpecies(input) {
         if(top?.open!==(token===')'?'(':'[')||!top.counts.size) throw Error('Groupement non fermé : '+label);
         for(const [el,count] of top.counts) add(stack.at(-1).counts,el,count*n);
       } else {
+        if(/^\[\d/.test(token)){
+          const key=token.slice(1,-1);
+          if(!Object.hasOwn(explicitMass,key)) throw Error('Masse isotopique indisponible · '+key);
+          add(stack.at(-1).counts,key,n);continue;
+        }
         if(!Object.hasOwn(elements,token)) throw Error('Élément non pris en charge dans '+label);
         add(stack.at(-1).counts,token,n);
       }
@@ -82,13 +100,16 @@ export function formulaSpecies(input) {
     if(stack.length!==1) throw Error('Groupement non fermé : '+label);
     for(const [el,n] of stack[0].counts) add(counts,el,n*multiplier);
   }
-  const mass=[...counts].reduce((sum,[el,n])=>sum+elements[el][0]*n,0);
+  const mass=[...counts].reduce((sum,[el,n])=>sum+(explicitMass[el]??elements[el][0])*n,0);
   return {label,charge,counts,mass};
 }
 export function textReaction(text) {
   const sides=text.trim().split(/\s*(?:→|->|=)\s*/);
   if(sides.length!==2) throw Error('Sépare les deux côtés par →, -> ou =, et les espèces par « espace + espace ».');
-  return sides.map(side=>side.split(/\s+\+\s+/).map(formulaSpecies));
+  return sides.map(side=>side.split(/\s+\+\s+/).map(raw=>{
+    const m=/^([1-9]\d*)\s+(.+)$/.exec(raw.trim());
+    return m?{...formulaSpecies(m[2]),coefficient:Number(m[1])}:formulaSpecies(raw);
+  }));
 }
 export function splitReactionDrawing(doc,arrowId=null) {
   const arrows=doc.items.filter(i=>i.type==='arrow'&&['forward','equilibrium','reverse'].includes(i.style));
@@ -100,8 +121,16 @@ export function splitReactionDrawing(doc,arrowId=null) {
   if(length<2) throw Error('La flèche doit avoir une longueur non nulle.');
   const sides=[[],[]];
   for(const molecule of components(doc)) {
+    if(arrows.length>1){
+      const b=getBounds(molecule,0);
+      if(rowFor(arrows,b.x+b.w/2,b.y+b.h/2)!==a) continue;
+    }
     const distances=molecule.atoms.map(p=>((p.x-midX)*dx+(p.y-midY)*dy)/length);
-    const side=distances.every(v=>v<0)?0:distances.every(v=>v>0)?1:null;
+    const roles=new Set(molecule.atoms.map(z=>z.role).filter(Boolean));
+    if(roles.size>1) throw Error('Plusieurs rôles dans une même molécule.');
+    const [role]=roles;
+    if(role==='solvent'||role==='catalyst') continue;
+    const side=role==='reactant'?0:role==='product'?1:distances.every(v=>v<0)?0:distances.every(v=>v>0)?1:null;
     if(side==null) throw Error('Une molécule chevauche le milieu de la flèche. Place chaque réactif et produit d’un seul côté.');
     sides[side].push({position:distances.reduce((x,y)=>x+y,0)/distances.length,document:molecule});
   }
@@ -237,4 +266,50 @@ export function mappedReactionChanges(doc,arrowId=null) {
     if(from!==to) bonds.push({key,from,to});
   }
   return {sites,bonds,unmapped:before.total+after.total-2*shared.length};
+}
+
+function rowFor(rows,x,y){
+  const distance=a=>Math.hypot((a.x+a.x2)/2-x,10*((a.y+a.y2)/2-y));
+  return rows.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+}
+export function alignReaction(source){
+  const d=structuredClone(source);
+  const rows=d.items.filter(i=>i.type==='arrow'&&['forward','equilibrium','reverse'].includes(i.style));
+  if(!rows.length||rows.some(a=>Math.abs(a.x2-a.x)<10)) throw Error('Tracer au moins une flèche de réaction à dominante horizontale.');
+  const groups=components(d).map(m=>{
+    const b=getBounds(m,0),x=b.x+b.w/2,y=b.y+b.h/2;
+    const row=rowFor(rows,x,y),roles=new Set(m.atoms.map(a=>a.role).filter(Boolean));
+    if(roles.size>1) throw Error('Rôles contradictoires dans une composante.');
+    const [role]=roles,forward=(row.x2>row.x)!==(row.style==='reverse');
+    const left=role==='reactant'?forward:role==='product'?!forward:x<(row.x+row.x2)/2;
+    return {m,b,x,y,row,left,role};
+  });
+  const used=new Set();
+  const marks=d.items.filter(i=>i.type==='text'&&/^(\+|\d+)$/.test(i.text.trim())).map(i=>({i,row:rowFor(rows,i.x,i.y)}));
+  for(const a of rows){
+    const y=a.y=a.y2=(a.y+a.y2)/2,mid=(a.x+a.x2)/2;
+    let offset=0;
+    for(const g of groups.filter(g=>g.row===a&&['solvent','catalyst'].includes(g.role))){
+      offset+=g.b.h+10;
+      for(const p of g.m.atoms){p.x+=mid-g.x;p.y+=y-45-offset+g.b.h/2-g.y;}
+    }
+    for(const left of [true,false]){
+      const direction=left?-1:1;
+      const side=groups.filter(g=>g.row===a&&g.left===left&&!['solvent','catalyst'].includes(g.role)).sort((u,v)=>direction*(u.x-v.x));
+      const labels=marks.filter(t=>t.row===a&&(t.i.x<mid)===left).map(t=>t.i).sort((u,v)=>direction*(u.x-v.x));
+      const plus=labels.filter(i=>i.text.trim()==='+');
+      let edge=(left?Math.min:Math.max)(a.x,a.x2)+direction*24;
+      for(const [k,g] of side.entries()){
+        const n=labels.find(i=>!used.has(i)&&/^\d+$/.test(i.text.trim())&&i.x<=g.x&&Math.abs(i.x-g.b.x)<45);
+        if(n&&!left) edge+=30;
+        const center=edge+direction*g.b.w/2;
+        for(const p of g.m.atoms){p.x+=center-g.x;p.y+=y-g.y;}
+        if(n){n.x=center-g.b.w/2-24;n.y=y;used.add(n);}
+        edge+=direction*(g.b.w+(n&&left?30:0)+24);
+        if(plus[k]) {plus[k].x=edge;plus[k].y=y;}
+        edge+=direction*24;
+      }
+    }
+  }
+  return d;
 }

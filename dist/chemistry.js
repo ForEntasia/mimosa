@@ -1,19 +1,5 @@
-import {analyze,components,graph,valence,atom,bond,elements} from './model.js';
+import {mostAbundant,explicitMass,analyze,components,graph,valence,atom,bond,elements} from './model.js';
 
-const mostAbundant={
-  H:1.00782503223,B:11.00930536,C:12,N:14.00307400443,O:15.99491461957,F:18.99840316273,
-  Li:7.0160034366,Na:22.989769282,Mg:23.985041697,Al:26.98153853,Si:27.97692653465,
-  P:30.97376199842,S:31.9720711744,Cl:34.968852682,K:38.9637064864,Ca:39.962590863,
-  Fe:55.93493633,Cu:62.92959772,Zn:63.92914201,Se:79.9165218,Br:78.9183376,
-  Pd:105.9034804,Ag:106.9050916,I:126.9044719,Pt:194.9647917
-};
-const explicitMass={
-  '1H':mostAbundant.H,'2H':2.01410177812,'3H':3.01604928199,'10B':10.01293695,'11B':mostAbundant.B,
-  '12C':12,'13C':13.00335483507,'14C':14.0032419884,'14N':mostAbundant.N,'15N':15.00010889888,
-  '16O':mostAbundant.O,'17O':16.9991317565,'18O':17.99915961286,'19F':mostAbundant.F,
-  '31P':mostAbundant.P,'32S':mostAbundant.S,'33S':32.9714589098,'34S':33.967867004,
-  '35Cl':mostAbundant.Cl,'37Cl':36.965902602,'79Br':mostAbundant.Br,'81Br':80.9162897,'127I':mostAbundant.I
-};
 export function composition(doc,isotopes=false) {
   const g=graph(doc),counts=new Map();
   const add=(key,n)=>{if(n) counts.set(key,(counts.get(key)??0)+n);};
@@ -30,6 +16,7 @@ export function functionalGroups(doc) {
     const adj=g.adj.get(a.id),neighbors=adj.map(({other,b})=>({a:g.atoms.get(other),b}));
     const matches=(el,order)=>neighbors.filter(x=>x.a.el===el&&x.b.order===order);
     const hydrogens=valence(a,adj).h+matches('H',1).length;
+    if(a.el==='Mg'&&matches('C',1).length&&['F','Cl','Br','I'].some(x=>matches(x,1).length)) add('Organomagnésien',a.id);
     if(a.el==='C') {
       const o=matches('O',2);
       if(o.length) {
@@ -37,7 +24,12 @@ export function functionalGroups(doc) {
         if(matches('N',1).length) add('Amide',a.id);
         else if(singleO.some(({a:o})=>o.charge===-1)) add('Carboxylate',a.id);
         else if(singleO.some(({a:o})=>valence(o,g.adj.get(o.id)).h||g.adj.get(o.id).some(({other})=>g.atoms.get(other).el==='H'))) add('Acide carboxylique',a.id);
-        else if(singleO.length) add('Ester ou anhydride',a.id);
+        else if(singleO.length) {
+          const bridge=singleO.find(({a:z})=>g.adj.get(z.id).some(({other})=>other!==a.id&&g.atoms.get(other).el==='C'&&
+            g.adj.get(other).some(e=>e.b.order===2&&g.atoms.get(e.other).el==='O')));
+          if(!bridge) add('Ester',a.id);
+          else if(!groups.get('Anhydride')?.includes(bridge.a.id)) add('Anhydride',bridge.a.id);
+        }
         else if(matches('C',1).length===2) add('Cétone',a.id);
         else if(hydrogens&&matches('C',1).length+hydrogens===2) add('Aldéhyde',a.id);
         else add('Autre carbonyle',a.id);
@@ -69,7 +61,9 @@ export function detailedAnalysis(doc) {
     ['F','Cl','Br','I'].reduce((sum,el)=>sum+(ordinary.get(el)??0),0))/2;
   const validDbe=doc.atoms.length&&!basic.charge&&!basic.issues.length&&
     doc.atoms.every(a=>!a.charge&&!a.radical&&organic.includes(a.el))&&Number.isInteger(dbe)&&dbe>=0;
-  return {...basic,mass:atomMass,exactMass:exact?neutralMass:null,dbe:validDbe?dbe:null,
+  const missing=[...counts.keys()].filter(k=>/^\d/.test(k)&&explicitMass[k]==null);
+  const massNote=missing.length?'Nombre de masse entier utilisé pour '+missing.join(', '):'Masses moyennes et isotopes spécifiés';
+  return {...basic,massNote,mass:atomMass,exactMass:exact?neutralMass:null,dbe:validDbe?dbe:null,
     composition:[...ordinary].map(([el,n])=>({el,n,massPercent:byElement.get(el)/atomMass*100})).sort((a,b)=>a.el.localeCompare(b.el)),
     groupsFound:[...functionalGroups(doc)].map(([name,ids])=>({name,ids}))};
 }

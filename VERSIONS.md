@@ -76,5 +76,7 @@
 | [mimosa v70](mimosa-v70.html) | [Candidate #113](reports/v70/M70-C-codex.md) |
 | [mimosa v71](mimosa-v71.html) | [Contenu des récipients](reports/v71/M71-C-codex.md) |
 | [mimosa v72](mimosa-v72.html) | [Bibliothèque de TP](reports/v72/M72-C-codex.md) |
+| [mimosa v72.1](mimosa-v72.1.html) | [Chimie · carbone et MgBr](reports/v72.1/recette.md) |
+| [mimosa v72.2](mimosa-v72.2.html) | [Chimie · 50 points](reports/v72.2/recette.md) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v72.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v72.2.

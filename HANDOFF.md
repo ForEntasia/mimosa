@@ -1,5 +1,13 @@
 # Passation · 15 décembre 2026
 
+**v72.2** · [Autonome](mimosa-v72.2.html) · [Guide, limites et tests des 50 points](reports/v72.2/recette.md)
+
+350 tests réussis. Reprendre le contrôle visuel avec test/visual722.py. La v73 reste réservée au dessin électrique.
+
+**v72.1** · [Autonome](mimosa-v72.1.html) · [Utilisation et tests](reports/v72.1/recette.md) · [Audit de la chimie](reports/v72.1/audit-chimie.md)
+
+Les propositions de chimie sont indépendantes de la v73.
+
 **v72** · [Autonome](mimosa-v72.html) · [Guide](reports/v72/M72-B-codex.md) · [Recette](reports/v72/M72-C-codex.md)
 
 v70 intégrée par #113. [Recette v71](reports/v71/M71-C-codex.md). Suite prévue · [v73](specifications/v73.md). Vérifier le rendu des fiches en fenêtre étroite.

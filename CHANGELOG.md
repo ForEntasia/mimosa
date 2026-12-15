@@ -2,6 +2,18 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v72.2 · Chimie
+
+Affichage collectif des carbones, conservation des fiches SDF, rôles et bilans des réactions, projections de cétohexoses, RMN, étalonnage et verrerie. Les captures Chrome et Firefox restent à contrôler.
+
+[Autonome](mimosa-v72.2.html) · [Guide, limites et tests des 50 points](reports/v72.2/recette.md)
+
+## mimosa v72.1 · Affichage du carbone et groupes magnésiens
+
+[Autonome](mimosa-v72.1.html) · [Utilisation et tests](reports/v72.1/recette.md) · [Audit de la chimie](reports/v72.1/audit-chimie.md)
+
+Clic droit sur un carbone lié pour afficher ou masquer son symbole. MgBr et MgBr⁻ sont disponibles dans les groupements et les 124 abréviations. Les équations acceptent les charges en exposant. Le champ facultatif showCarbon ne change pas la formule. La pose libre de ces deux groupes ne crée aucun hydrogène. Les exports de formules normalisent les charges Unicode.
+
 ## mimosa v72 · Bibliothèque de TP
 
 **v72** · [Autonome](mimosa-v72.html) · [Guide](reports/v72/M72-B-codex.md) · [Recette](reports/v72/M72-C-codex.md)

@@ -27,9 +27,12 @@ function diagonalize(matrix) {
   throw Error('La diagonalisation n’a pas convergé.');
 }
 
-export function huckel(doc,alpha=0,beta=-1) {
+export function huckel(doc,alpha=0,beta=-1,oxygen=null) {
   const g=graph(doc);
-  const atoms=doc.atoms.filter(a=>a.el==='C'&&g.adj.get(a.id).some(({b})=>b.order===1.5||b.order===2));
+  const carbonyl=a=>a.el==='O'&&g.adj.get(a.id).length===1&&g.adj.get(a.id).some(e=>e.b.order===2&&g.atoms.get(e.other).el==='C');
+  if(oxygen&&(!Number.isFinite(oxygen.h)||Math.abs(oxygen.h)>10||!(oxygen.k>0&&oxygen.k<=10))) throw Error('Paramètres C=O hors limites.');
+  if(!oxygen&&doc.atoms.some(carbonyl)) throw Error('Choisis le modèle C=O pour inclure l’oxygène nº '+(doc.atoms.findIndex(carbonyl)+1)+'.');
+  const atoms=doc.atoms.filter(a=>(a.el==='C'||oxygen&&carbonyl(a))&&g.adj.get(a.id).some(({b})=>b.order===1.5||b.order===2));
   if(atoms.length<2||atoms.length>24||![alpha,beta].every(Number.isFinite)||beta>=0||Math.abs(alpha)>1e6||Math.abs(beta)>1e6) {
     throw Error('Choisis 2 à 24 carbones π, un α fini et un β négatif.');
   }
@@ -41,7 +44,11 @@ export function huckel(doc,alpha=0,beta=-1) {
     throw Error('Choisis un seul système π carboné neutre et connecté, sans cumulène ni hétéroatome lié par liaison multiple.');
   }
   const matrix=atoms.map(()=>Array(atoms.length).fill(0));
-  for(const b of bonds) matrix[ids.get(b.a)][ids.get(b.b)]=matrix[ids.get(b.b)][ids.get(b.a)]=1;
+  for(const [i,a] of atoms.entries()) if(a.el==='O') matrix[i][i]=oxygen.h;
+  for(const b of bonds) {
+    const i=ids.get(b.a),j=ids.get(b.b);
+    matrix[i][j]=matrix[j][i]=atoms[i].el==='O'||atoms[j].el==='O'?oxygen.k:1;
+  }
   const levels=diagonalize(matrix).map(level=>({...level,energy:alpha+beta*level.lambda})).sort((a,b)=>b.lambda-a.lambda);
   let electrons=atoms.length;
   for(let i=0;i<levels.length;) {

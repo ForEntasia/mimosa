@@ -14,6 +14,14 @@ export function fromXyz(text) {
   }
   return validateDoc(doc);
 }
+export function attachXyz(doc,text) {
+  const xyz=fromXyz(text);
+  if(doc.atoms.length!==xyz.atoms.length) throw Error('Effectifs différents.');
+  return {...doc,atoms:doc.atoms.map((a,i)=>{
+    if(a.el!==xyz.atoms[i].el) throw Error('Ordre des éléments incompatible au site '+(i+1));
+    return {...a,xyz:xyz.atoms[i].xyz};
+  })};
+}
 export function toXyz(doc) {
   if(!doc.atoms.length||doc.atoms.some(a=>!a.xyz)) throw Error('Il faut des coordonnées 3D importées ou un modèle VSEPR pour chaque atome.');
   return [doc.atoms.length,doc.title.replace(/[\r\n]/g,' '),...doc.atoms.map(a=>[a.el,...a.xyz.map(x=>x.toFixed(7))].join(' ')),''].join('\n');
@@ -92,10 +100,10 @@ const csvCell=v=>{
 };
 export function csv(rows) { return rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'; }
 export function propertyCsv(doc) {
-  const rows=[['Composant','Formule','Masse moyenne (g/mol)','Masse monoisotopique (Da)','Charge','DBE','Fonctions détectées']];
+  const rows=[['Composant','Formule','Masse moyenne (g/mol)','Masse monoisotopique (Da)','Charge','DBE','Fonctions détectées','Base de masse']];
   for(const [index,part] of components(doc).entries()) {
     const a=detailedAnalysis(part);
-    rows.push([index+1,a.formula,a.mass.toFixed(4),a.exactMass?.toFixed(6),a.charge,a.dbe,a.groupsFound.map(x=>x.name).join(' | ')]);
+    rows.push([index+1,a.formula,a.mass.toFixed(4),a.exactMass?.toFixed(6),a.charge,a.dbe,a.groupsFound.map(x=>x.name).join(' | '),a.massNote]);
   }
   if(rows.length===1) throw Error('Aucune molécule à exporter.');
   return csv(rows);

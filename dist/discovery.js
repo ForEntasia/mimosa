@@ -75,7 +75,7 @@ export function readSdfCollection(text) {
       const split=match.index+match[0].length;
       const document=fromMol(block.slice(0,split)),fields={};
       const tail=block.slice(split);
-      for(const field of tail.matchAll(/^>\s*<([^>]+)>[^\n]*\n([\s\S]*?)(?=\n\s*\n|\n>|$)/gm)) {
+      for(const field of tail.matchAll(/^>\s*<([^>]+)>[^\n]*\n([\s\S]*?)(?=\n[ \t]*\n|\n>|(?![\s\S]))/gm)) {
         const key=field[1].trim().slice(0,64);
         if(key&&fields[key]===undefined) Object.defineProperty(fields,key,{value:field[2].trim().slice(0,2000),enumerable:true});
       }
