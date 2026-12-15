@@ -273,7 +273,10 @@ const benchInstruments=new Set(['detectorLight','scopeSignal','speaker','mic','s
   'ultrareceiver','stringDriver','hall','fluxmeter','daq','frequency','chronograph','counter','multisensor',
   'beamPower','positionSensor','speedSensor','weighing','accelerometer','gatePhysics','functionElectric',
   'rotameter','thermocouple','pt100','thermistor']);
-export function schematicArt(key,spec) {
+const zigzag=stroke(M(-18,0),L(-15,-7),L(-9,7),L(-3,-7),L(3,7),L(9,-7),L(15,7),L(18,0));
+export function schematicArt(key,spec,shape='eu') {
+  if(shape==='us'&&(key==='resistor'||key==='variable'))
+    return [...leads,zigzag,...physicalArt.get(key).slice(3)];
   const dedicated=spec.domain==='chemistry'?glassArt.get(key):physicalArt.get(key);
   if(dedicated) return dedicated;
   const hasCase=spec.domain==='chemistry'?[2,3,4,5].includes(spec.family):benchInstruments.has(key);

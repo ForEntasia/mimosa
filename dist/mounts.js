@@ -407,6 +407,19 @@ export function validateMount(data) {
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
       ...(n.jointSize?{jointSize:n.jointSize}:{}),...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text,offset,target})=>({x,y,side,text,...(target?{target}:{}),...(offset?{offset}:{})}))}:{}),...(n.portType?{portType:n.portType}:{})};
+    if(n.electricStyle!==undefined) {
+      const style=n.electricStyle;
+      assert(style&&typeof style==='object'&&!Array.isArray(style)&&isCircuitSymbol(n.key));
+      const {weight,length,shape}=style;
+      assert(weight===undefined||Number.isFinite(weight)&&weight>=.4&&weight<=5);
+      assert(length===undefined||hasAxialLeads(n.key)&&Number.isFinite(length)&&length>=48&&length<=192);
+      assert(shape===undefined||resistorShapes.includes(n.key)&&['eu','us'].includes(shape));
+      const clean={};
+      if(weight!==undefined&&weight!==1) clean.weight=weight;
+      if(length!==undefined&&length!==72) clean.length=length;
+      if(shape==='us') clean.shape=shape;
+      if(Object.keys(clean).length) copy.electricStyle=clean;
+    }
     if(n.netScope!=null) {
       assert(goodId(n.netScope)&&['earth','rail','netLabel'].includes(n.key));
       copy.netScope=n.netScope;
@@ -522,6 +535,20 @@ export function rotateCoordinates(x,y,degrees) {
   return [x*c-y*s,x*s+y*c];
 }
 export const mountAngle=node=>90*node.turn+(node.angle??0);
+export const resistorShapes=['resistor','variable'];
+export function isCircuitSymbol(key) {
+  const spec=mountSymbols.get(key);
+  return spec?.domain==='physics'&&spec.family<=1&&spec.ports.some(p=>p[2]==='electric')&&
+    !['corner','junction','netLabel','looseEnd'].includes(key);
+}
+export function hasAxialLeads(key) {
+  const ports=mountSymbols.get(key)?.ports;
+  return isCircuitSymbol(key)&&ports.length===2&&ports.every(([x,y,type],i)=>type==='electric'&&y===0&&x===(i?36:-36));
+}
+// Only the lead ends move. Both the renderer and the router use local coordinates.
+export function leadX(node,x,y) {
+  return node.electricStyle?.length&&Math.abs(x)===36&&y===0?Math.sign(x)*node.electricStyle.length/2:x;
+}
 export const mountSize=node=>(node.scale??1)*(node.paint?.scale??1);
 export function mountOrientation(degrees) {
   const full=((degrees%360)+360)%360,turn=Math.floor((full+1e-8)/90);
@@ -548,7 +575,7 @@ export function mountPort(n,index) {
     const focal=n.optics?.focal;
     if(typeof focal==='number') x=(index===5?-1:1)*focal;
     if(focal===undefined) x=0;
-  } else {x*=mountSize(n);y*=mountSize(n);}
+  } else {x=leadX(n,x,y)*mountSize(n);y*=mountSize(n);}
   const kind=n.portType??nominal;
   const [a,b]=mountLocal(n,x,y);
   const horizontal=direction==='horizontal'||(direction!=='vertical'&&Math.abs(x)>=Math.abs(y));
@@ -873,7 +900,7 @@ export function mountExtent(n) {
   if(n.key==='rayObject'&&typeof n.optics?.height==='number') h=Math.abs(n.optics.height);
   for(const shape of (n.pendulumAngle!=null?pendulumGlyph(n):glyph)) {
     if(shape.points) for(let i=0;i<shape.points.length;i+=2) {
-      w=Math.max(w,Math.abs(shape.points[i]));h=Math.max(h,Math.abs(shape.points[i+1]));
+      w=Math.max(w,Math.abs(leadX(n,shape.points[i],shape.points[i+1])));h=Math.max(h,Math.abs(shape.points[i+1]));
     }
     else if(shape.type==='ellipse') {w=Math.max(w,Math.abs(shape.x)+shape.rx);h=Math.max(h,Math.abs(shape.y)+shape.ry);}
   }

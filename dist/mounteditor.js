@@ -16,7 +16,7 @@ import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
-import {jointStatus,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
+import {jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
@@ -260,6 +260,9 @@ export function initMountEditor(api) {
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
     label.disabled=value.disabled=note.disabled=side.disabled=!selected;
+    byId('mountElectricStyle').hidden=!electricMode();
+    byId('mountElectricStyle').disabled=!isCircuitSymbol(selected?.key);
+    byId('mountElectricStyle').title=isCircuitSymbol(selected?.key)?'Régler le symbole sélectionné':'Sélectionner un composant électrique';
     byId('mountContents').hidden=!glassware.get(selected?.key)?.interior;
     byId('mountScientificStyle').hidden=!glassware.has(selected?.key)&&scientificArt.get(selected?.key)?.usage!=='object';
     byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
@@ -1555,7 +1558,7 @@ export function initMountEditor(api) {
       (node[key]?'checked ':'')+(attached?'disabled':'')+'> '+label+'</label>';
     modal('Style du symbole',
       '<label>Couleur du trait <input type="color" name="color" value="'+style.color+'"></label>'+
-      '<label>Épaisseur relative <input type="number" name="weight" min=".4" max="5" step=".1" value="'+style.weight+'"></label>'+
+      (isCircuitSymbol(node.key)?'<p>Régler l’épaisseur dans Style électrique.</p>':'<label>Épaisseur relative <input type="number" name="weight" min=".4" max="5" step=".1" value="'+style.weight+'"></label>')+
       '<label>Opacité <input type="number" name="opacity" min=".05" max="1" step=".05" value="'+style.opacity+'"></label>'+
       checkbox('flipX','Miroir gauche / droite')+checkbox('flipY','Miroir haut / bas')+
       (attached&&piece?'<p>Utiliser Organiser… pour retourner tout l’assemblage.</p>':'')+
@@ -1565,7 +1568,7 @@ export function initMountEditor(api) {
       (local?'<p class="muted">'+safeText(piece.source)+'</p>':
       '<p class="muted">'+safeText([art.provider,art.author,art.license].join(' · '))+'</p>'+
       '<p><a href="'+safeText(art.page)+'" rel="noopener noreferrer" target="_blank">Illustration source</a></p>'),
-      fields=>alterNode(()=>({jointSize:fields.get('jointSize')||undefined,paint:{color:String(fields.get('color')),weight:Number(fields.get('weight')),
+      fields=>alterNode(()=>({jointSize:fields.get('jointSize')||undefined,paint:{color:String(fields.get('color')),weight:Number(fields.get('weight')??style.weight),
         opacity:Number(fields.get('opacity')),scale:style.scale},
         ...(highlights?{hideHighlights:fields.has('hideHighlights')}:{}),
         ...(attached?{}:{flipX:fields.has('flipX'),flipY:fields.has('flipY')})})));
@@ -1625,6 +1628,46 @@ export function initMountEditor(api) {
     }
   }
   byId('mountCallout').onclick=()=>pick(mode==='callout'?'select':'callout');
+  byId('mountElectricStyle').onclick=()=>safely(()=>{
+    const d=current(),node=d.nodes.find(n=>n.id===selection);
+    if(!node||!isCircuitSymbol(node.key)) return;
+    const style=node.electricStyle??{},axial=hasAxialLeads(node.key),resistor=resistorShapes.includes(node.key);
+    const number=(name,title,min,max,step,v)=>'<label>'+title+'<input type="number" required name="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>';
+    function changes(form) {
+      return {...(node.paint?{paint:{...node.paint,weight:1}}:{}),electricStyle:{weight:Number(form.get('weight')),
+        ...(axial?{length:Number(form.get('length'))}:{}),
+        ...(resistor?{shape:form.get('shape')}:{})},
+        scale:Number(form.get('scale')),labelSide:form.get('side')};
+    }
+    modal('Style électrique · '+mountSymbols.get(node.key).name,
+      '<svg id="circuitSample" role="img" aria-label="Aperçu du symbole" width="100%" height="108" style="background:white;border-radius:8px"></svg>'+
+      (resistor?'<label>Résistance<select name="shape"><option value="eu">Européenne · rectangle</option><option value="us">Américaine · zigzag</option></select></label>':'')+
+      '<div class="organic-filters electric-dimensions">'+number('weight','Épaisseur',.4,5,'any',style.weight??node.paint?.weight??1)+
+      number('scale','Échelle',.25,4,'any',node.scale??1)+
+      (axial?number('length','Longueur',48,192,'any',style.length??72):'')+'</div>'+
+      '<label>Position de la légende<select name="side">'+side.innerHTML+'</select></label>'+
+      '<p class="muted">Longueur avant mise à l’échelle. Exemples de légendes · R_{eq}, U^2.</p>'+
+      '<button type="button" id="circuitReset">Réglages d’origine</button>',
+      form=>alterNode(()=>changes(form)),'Appliquer');
+    const form=byId('dialogForm'),fields=form.elements,preview=byId('circuitSample');
+    if(resistor) fields.shape.value=style.shape??'eu';
+    fields.side.value=node.labelSide??'auto';
+    function draw(){
+      if(!form.checkValidity()) return;
+      const sample={...node,...changes(new FormData(form)),x:0,y:0};
+      preview.replaceChildren(mountSymbolSvg(sample,{mono:appearance.value==='print'}));
+      const b=preview.firstChild.getBBox(),w=Math.max(200,b.width+32),h=Math.max(92,b.height+28);
+      preview.setAttribute('viewBox',[b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h].join(' '));
+    }
+    for(const field of byId('dialogBody').querySelectorAll('input,select')) field.oninput=draw;
+    byId('circuitReset').onclick=()=>{
+      fields.scale.value=fields.weight.value=1;fields.side.value='auto';
+      if(axial) fields.namedItem('length').value=72;
+      if(resistor) fields.shape.value='eu';
+      draw();
+    };
+    draw();
+  });
   byId('mountBode').onclick=()=>safely(()=>bodeDialog(current(),modal,byId));
   byId('mountAmp').onclick=()=>safely(()=>amplifierDialog(modal,byId,templateLists.physics[Number(template.value)]?.name.toLowerCase()??''));
   byId('mountSense').onclick=()=>safely(()=>{
