@@ -1,10 +1,10 @@
 {
-  "baseline": 67,
-  "next": 68,
+  "baseline": 68,
+  "next": 69,
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v67/M67-C-codex.md",
-  "resume": "Vérifier main et les PR avant de réserver M68-A, thermodynamique et cinétique."
+  "lastReport": "reports/v68/M68-C-codex.md",
+  "resume": "Vérifier main et les PR avant de réserver M69-A, refonte de la verrerie."
 }
