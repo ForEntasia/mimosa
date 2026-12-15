@@ -38,7 +38,7 @@ import {newProject,newPage,validateProject,pageSize,projectStorage} from './proj
 import {fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
 import {catalogEntry,validateCatalog,matchGraph,substructureSelection} from './catalog.js';
 import {vseprModels,vseprModel} from './spatial.js';
-import {dataPairs,linearCalibration,arrheniusFit,vanTHoffFit,gelCalibration} from './workbench.js';
+import {dataPairs,regressionRange,linearCalibration,arrheniusFit,vanTHoffFit,gelCalibration} from './workbench.js';
 import {labTools,labResult,ionicStrength,uncertaintyBudget} from './lab.js';
 import {icon} from './icons.js';
 import {analyzeStereo} from './stereo.js';
@@ -2717,8 +2717,15 @@ function experimentalFitDialog(mode='calibration') {
   modal(title,`<label>${label}<textarea name="points" rows="7" placeholder="${example}" required></textarea></label>
     <p class="muted">Deux colonnes séparées par un point-virgule, au moins trois mesures.</p>
     ${arrhenius?'':thermo?'<label>Température cible (K, facultative)<input name="target" inputmode="decimal"></label>':'<label>Signal de l’échantillon (facultatif)<input name="signal" inputmode="decimal"></label>'}
-    <div id="experimentalFitResult" aria-live="polite"></div>`,data=>{
-    const points=dataPairs(data.get('points'));
+    ${thermal?`<div class="solution-grid"><label>T minimale (K, facultative)<input name="lower"></label>
+      <label>T maximale (K, facultative)<input name="upper"></label>
+      ${arrhenius?'<label>Unité de k et de A<input name="kUnit" value="s⁻¹" maxlength="32" required></label>':''}</div>`:''}
+    <div id="experimentalFitResult"  aria-live="polite"></div>`,data=>{
+    const raw=dataPairs(data.get('points'));
+    const bound=key=>data.get(key)?.trim()?Number(data.get(key).replace(',','.')):null;
+    const points=thermal?regressionRange(raw,bound('lower'),bound('upper')).used:raw;
+    const unit=data.get('kUnit')?.trim();
+    if(arrhenius&&!unit) throw Error('Précise l’unité de k.');
     const signal=data.get('signal')?.trim()??'';
     const target=data.get('target')?.trim()??'';
     const result=arrhenius?arrheniusFit(points):thermo?vanTHoffFit(points,target?Number(target.replace(',','.')):null):linearCalibration(points,signal?Number(signal.replace(',','.')):null);
@@ -2726,9 +2733,10 @@ function experimentalFitDialog(mode='calibration') {
     const n=x=>x===null?'indéfini':x.toLocaleString('fr-FR',{maximumSignificantDigits:7});
     const add=(line)=>{const p=document.createElement('p');p.textContent=line;parent.append(p);};
     parent.replaceChildren();
-    const xLabel=thermal?'1/T (K⁻¹)':'Concentration',yLabel=arrhenius?'ln(k)':thermo?'ln(K)':'Signal';
+    const xLabel=thermal?'1/T (K⁻¹)':'Concentration',yLabel=arrhenius?'ln(k / unité)':thermo?'ln(K)':'Signal';
+    if(thermal) add(`Régression sur ${points.length} mesures de ${n(points[0][0])} à ${n(points.at(-1)[0])} K. Cercles rouges mesurés, droite verte ajustée.`);
     add(`${yLabel} en fonction de ${xLabel} · pente ${n(result.slope)} · ordonnée à l’origine ${n(result.offset)} · R² ${n(result.r2)}`);
-    if(arrhenius) add(`Énergie d’activation apparente ${n(result.energy)} kJ/mol · facteur préexponentiel ${n(result.preexponential)} (unité de k)`);
+    if(arrhenius) add(`Énergie d’activation apparente ${n(result.energy)} kJ/mol · facteur préexponentiel ${n(result.preexponential)} ${unit}. Un bon ajustement ne démontre pas un mécanisme.`);
     if(thermo) {
       add(`ΔᵣH° ${n(result.enthalpy)} kJ/mol · ΔᵣS° ${n(result.entropy)} J/(mol·K). Ces valeurs sont supposées constantes sur l’intervalle mesuré.`);
       if(target) add(`K ${n(result.equilibrium)} · ln(K) ${n(result.lnK)} · ΔᵣG° ${n(result.freeEnergy)} kJ/mol${result.extrapolated?' (extrapolation)':''}`);
@@ -2737,8 +2745,14 @@ function experimentalFitDialog(mode='calibration') {
       `Concentration estimée ${n(result.inverted)}${result.extrapolated?' (extrapolation hors de l’intervalle des étalons)':''}`);
     const observed=result.residuals.map(([x,y])=>[x,y]).sort((a,b)=>a[0]-b[0]);
     const fitted=[observed[0][0],observed.at(-1)[0]].map(x=>[x,result.offset+result.slope*x]);
-    parent.append(plot([{points:observed,dots:true},{points:fitted}],
-      {xLabel,yLabel}));
+    const compact=parent.clientWidth<520;
+    parent.append(plot([{points:fitted},{points:observed,dots:true,ring:true}],
+      {xLabel,yLabel,compact}));
+    if(thermal) {
+      add('Résidus logarithmiques · mesure − calcul');
+      parent.append(plot([{points:result.residuals.map(([x,,r])=>[x,r]),dots:true,color:'#ad3853'}],
+        {xLabel,yLabel:'Résidu',zero:true,compact}));
+    }
     const table=document.createElement('table');table.className='dialog-table';
     for(const [index,row] of [[xLabel,yLabel,'Résidu'],...result.residuals.map(row=>row.map(n))].entries()) {
       const tr=document.createElement('tr');
@@ -2748,6 +2762,10 @@ function experimentalFitDialog(mode='calibration') {
     parent.append(table);
     return false;
   },'Ajuster');
+  if(thermal) {
+    $('dialog').classList.add('chemistry-dialog');
+    for(const field of $('dialogBody').querySelectorAll('[name]')) field.oninput=()=>$('experimentalFitResult').replaceChildren();
+  }
 }
 function spatialDialog() {
   let pitch=.35,yaw=.4;
@@ -2920,7 +2938,7 @@ function referenceDialog(initial='molecules') {
       const option=document.createElement('option');option.value=value;option.textContent=label;return option;
     }));
     filter.value='all';
-    search.placeholder=kind==='molecules'?'Nom, formule ou identifiant NCI':'Abréviation ou nom, par ex. Boc, OMe, sulfonyle';
+    search.placeholder=kind==='molecules'?'Nom, formule, NCI, CAS ou CID':'Abréviation ou nom, par ex. Boc, OMe, sulfonyle';
     notice.textContent=kind==='molecules'?
       'Les entrées sont disponibles hors ligne. Les SMILES intégrés représentent la connectivité. La configuration doit être vérifiée pour les molécules stéréogènes.':
       'Le cercle repère l’atome de greffe. Clique sur un atome pour greffer le groupe ou sur le fond pour le poser avec un hydrogène au point d’attache.';
@@ -2939,7 +2957,7 @@ function referenceDialog(initial='molecules') {
     const heading=document.createElement('h3'),meta=document.createElement('p');
     heading.textContent=isMolecule?entry.name:`${entry.key} · ${entry.name}`;
     meta.className='muted';
-    meta.textContent=isMolecule?`${entry.formula} · ${referenceSources[entry.source]}${entry.source==='esol'?` · entrée ${entry.id}`:''}`:
+    meta.textContent=isMolecule?`${entry.formula} · ${referenceSources[entry.source]}${entry.source==='esol'?` · entrée ${entry.id}`:entry.source==='pubchem'?` · CID ${entry.id} · CAS ${entry.cas}${entry.aliases?' · '+entry.aliases:''}`:''}`:
       `${entry.category}${entry.aliases?` · ${entry.aliases}`:''}`;
     const plot=document.createElement('div');plot.className='chemistry-plot reference-structure';
     const image=moleculePreview(sample);
@@ -3568,6 +3586,7 @@ function commandPalette() {
     ['Projection de Newman','Structure',workbench.newman],['Chaises de cyclohexane','Structure',workbench.chair],
     ['Fischer et Haworth','Structure',workbench.sugars],['Nomenclature assistée','Analyse',workbench.names],
     ['Mesure 3D','Structure',workbench.measure3d],['Orbitales de Diels–Alder','Structure',workbench.frontierOrbitals],['Ajustement cinétique','Analyse',workbench.kinetics],
+    ['Diagramme d’état · isothermes du gaz parfait','Analyse',workbench.isotherms],
     ['Distribution acide–base','Analyse',workbench.distribution],['Courbe de titrage','Analyse',workbench.titration],
     ['Potentiel de Nernst','Analyse',workbench.nernst],['Enveloppe isotopique','Analyse',workbench.isotopes],
     ['Importer un spectre expérimental','Analyse',workbench.spectrum],['Carte RMN 2D','Analyse',workbench.nmr2d],['RMN ¹³C et DEPT','Analyse',workbench.dept],
@@ -4663,7 +4682,7 @@ function studioMenuGroups() {
       ]],
       ['Analyses expérimentales',[
         ['Importer un spectre CSV ou JCAMP-DX…',workbench.spectrum],['Enveloppe isotopique…',workbench.isotopes],['RMN ¹³C et DEPT…',workbench.dept],['Cartes RMN 2D…',workbench.nmr2d],
-        ['Analyses instrumentales…',workbench.instruments],['Analyser un chromatogramme CSV…',workbench.chromatography],['Ajustement cinétique…',workbench.kinetics],['Ajustement d’Arrhenius…',()=>experimentalFitDialog('arrhenius')],['Ajustement de Van ’t Hoff…',()=>experimentalFitDialog('vanthoff')],['Droite d’étalonnage…',()=>experimentalFitDialog()],['Distribution acide–base…',workbench.distribution],
+        ['Analyses instrumentales…',workbench.instruments],['Analyser un chromatogramme CSV…',workbench.chromatography],['Ajustement cinétique…',workbench.kinetics],['Isothermes du gaz parfait…',workbench.isotherms],['Ajustement d’Arrhenius…',()=>experimentalFitDialog('arrhenius')],['Ajustement de Van ’t Hoff…',()=>experimentalFitDialog('vanthoff')],['Droite d’étalonnage…',()=>experimentalFitDialog()],['Distribution acide–base…',workbench.distribution],
         ['Courbe de titrage…',workbench.titration],['Potentiel de Nernst…',workbench.nernst]
       ]],
       ['Calculer',[
