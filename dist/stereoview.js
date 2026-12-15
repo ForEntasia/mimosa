@@ -33,11 +33,11 @@ function arrowHead(board,p,angle) {
   const ends=[-1,1].map(s=>[p[0]-u[0]*9-s*u[1]*4,p[1]-u[1]*9+s*u[0]*4]);
   for(const end of ends) board.append(line(end,p,{stroke:'#246a58','stroke-width':2.6}));
 }
-function tetraDiagram(report,name,showFourth) {
+function tetraDiagram(report,name,showFourth,rotation) {
   const {clockwise,points,descriptor}=report.projection;
   const board=paper(`Projection du centre ${name(report.center)} · ${descriptor}`);
   const center=[200,116],at=(angle,d)=>[center[0]+Math.cos(angle)*d,center[1]+Math.sin(angle)*d];
-  const angles=points.map(([x,y])=>Math.atan2(y,x)),sign=clockwise?1:-1;
+  const angles=points.map(([x,y])=>Math.atan2(y,x)+rotation*Math.PI/180),sign=clockwise?1:-1;
   for(let i=0;i<angles.length;i++) {
     const start=angles[i]+sign*.14;
     const distance=(sign*(angles[(i+1)%3]-angles[i])+tau)%tau;
@@ -84,8 +84,8 @@ function alkeneDiagram(report,name) {
     {'font-size':13,'font-weight':700}));
   return board;
 }
-export function stereoProjection(report,name,showFourth=false) {
-  return report.kind==='tetra'?tetraDiagram(report,name,showFourth):alkeneDiagram(report,name);
+export function stereoProjection(report,name,showFourth=false,rotation=0) {
+  return report.kind==='tetra'?tetraDiagram(report,name,showFourth,rotation):alkeneDiagram(report,name);
 }
 function cipBoard(report,name) {
   const regions=report.kind==='tetra'?[{center:report.center,ranked:report.ranked}]:report.sides;
@@ -158,7 +158,8 @@ function branchTree(branch,name,depth=1,autoDepth=3) {
   return row;
 }
 function decisionText(decision,name) {
-  if(decision.blocked||!decision.sign) return 'Les règles prises en charge ne départagent pas ces branches.';
+  if(decision.blocked) return 'Exploration interrompue à la sphère '+decision.sphere+'. Aucun ordre fiable.';
+  if(!decision.sign) return 'Les règles prises en charge ne départagent pas ces branches.';
   const value=(entry,n)=>decision.rule==='1b'?(entry?.duplicateDepth??'—'):String(n);
   const criterion=decision.rule==='1a'?'Z':decision.rule==='2'?'A':'sphère de l’atome original';
   const display=entry=>entry?entry.implicit?'H implicite':name(entry.atom)+(entry.duplicate?' (duplicata)':''):'case vide';
@@ -172,7 +173,26 @@ function showRanks(section,ranked,title,name) {
   const comparisons=html('ol',null,'cip-comparisons');
   for(const [index,d] of ranked.comparisons.entries()) {
     const left=ranked.ligands[index],right=ranked.ligands[index+1];
-    comparisons.append(html('li',`${name(left.atom)} / ${name(right.atom)}. ${decisionText(d,name)}`));
+    const row=html('li',`${name(left.atom)} / ${name(right.atom)}. ${decisionText(d,name)}`);
+    if(d.path?.length>1) {
+      const details=html('details',null,'cip-path');
+      details.append(html('summary',d.blocked?'Voir la limite de calcul':'Suivre les deux branches'));
+      const table=html('table');
+      const heading=html('tr');
+      for(const title of ['Sphère',name(left.atom),name(right.atom)]) heading.append(html('th',title));
+      table.append(heading);
+      for(const [i,pair] of d.path.entries()) {
+        const tr=html('tr');
+        tr.append(html('th',String(i+1)));
+        for(const entry of [pair.left,pair.right]) {
+          const value=entry?treeLabel(entry,name):'Case vide';
+          tr.append(html('td',value));
+        }
+        table.append(tr);
+      }
+      details.append(table);row.append(details);
+    }
+    comparisons.append(row);
   }
   section.append(comparisons);
   const trees=html('div',null,'cip-trees');
@@ -228,18 +248,23 @@ export function populateStereoReport(container,doc,reports,options,saveProjectio
     visuals.append(rep);
     const projection=html('section',null,'stereo-card stereo-projection-card');
     projection.append(html('h3',r.kind==='tetra'?'Projection dans l’axe du groupe 4':'Orientation autour de C=C'));
+    let figure;
     if(r.projection) {
       const p=r.projection, preview=html('div'),actions=html('div',null,'small-actions');
-      let shown=false,figure;
-      const figureUpdate=()=>{figure=stereoProjection(r,name,shown);preview.replaceChildren(figure);};
+      let shown=false,rotation=0;
+      const figureUpdate=()=>{figure=stereoProjection(r,name,shown,rotation);preview.replaceChildren(figure);};
       figureUpdate();projection.append(preview);
       if(r.kind==='tetra') {
         projection.append(html('p',`Le groupe 4 (${name(r.ranked.ligands[3].atom)}) est à l’arrière. La rotation ${p.clockwise?'horaire':'antihoraire'} donne ${p.descriptor}.`));
         const toggle=html('button','Montrer le groupe 4');
         toggle.type='button';toggle.onclick=()=>{shown=!shown;toggle.textContent=shown?'Masquer le groupe 4':'Montrer le groupe 4';figureUpdate();};
-        actions.append(toggle);
+        const turn=html('button','Tourner de 30°'),reset=html('button','Recentrer');
+        turn.type=reset.type='button';
+        turn.onclick=()=>{rotation=(rotation+30)%360;figureUpdate();};
+        reset.onclick=()=>{rotation=0;figureUpdate();};
+        actions.append(toggle,turn,reset);
       } else {
-        projection.append(html('p',`Les deux groupes de rang 1 sont ${p.descriptor==='Z'?'du même côté (zusammen)':'de côtés opposés (entgegen)'} de la liaison. La configuration est ${p.descriptor}.`));
+        projection.append(html('p',`Les groupes prioritaires ${r.sides.map(s=>name(s.ranked.ligands[0].atom)).join(' et ')} sont ${p.descriptor==='Z'?'du même côté (zusammen)':'de côtés opposés (entgegen)'} de la liaison. La configuration est ${p.descriptor}.`));
       }
       const exportButton=html('button','Télécharger le schéma (SVG)');
       exportButton.type='button';exportButton.onclick=()=>saveProjection(figure,r.projection.descriptor);
@@ -250,11 +275,11 @@ export function populateStereoReport(container,doc,reports,options,saveProjectio
     ranks.append(html('h3','Priorités et arbres CIP'));
     if(r.kind==='tetra') showRanks(ranks,r.ranked,`Centre ${name(r.center)}`,name);
     else for(const {center,ranked} of r.sides) showRanks(ranks,ranked,`Extrémité ${name(center)}`,name);
-    const graphCard=html('section',null,'stereo-card cip-figure'),figure=cipBoard(r,name);
-    graphCard.append(html('h3','Schéma des sphères CIP'),figure);
+    const graphCard=html('section',null,'stereo-card cip-figure'),board=cipBoard(r,name);
+    graphCard.append(html('h3','Schéma des sphères CIP'),board);
     const save=html('button','Télécharger les sphères et la projection (SVG)');
     save.type='button';
-    save.onclick=()=>saveProjection(combineCip(figure,r.projection?stereoProjection(r,name):null),r.projection?.descriptor??'CIP');
+    save.onclick=()=>saveProjection(combineCip(board,figure),r.projection?.descriptor??'CIP');
     graphCard.append(save);
     visuals.append(graphCard);
     body.replaceChildren(visuals,ranks);

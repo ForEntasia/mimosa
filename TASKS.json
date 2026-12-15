@@ -768,11 +768,12 @@
       "stereoisomers"
     ],
     "task": "Expliciter priorités CIP, égalités et géométrie indéterminée",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "v57"
     ],
-    "issue": 84
+    "issue": 84,
+    "pr": 85
   },
   {
     "id": "M58-B",
@@ -784,11 +785,12 @@
       "stereoisomers"
     ],
     "task": "Dessiner arbre, projection avec rang 4 arrière et rotation, comparer les deux côtés E/Z",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M58-A"
     ],
-    "issue": 84
+    "issue": 84,
+    "pr": 85
   },
   {
     "id": "M58-C",
@@ -800,11 +802,12 @@
       "stereoisomers"
     ],
     "task": "Tester inversion d’un centre, alcènes E/Z, substituants égaux et dédoublonnage des formes méso",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M58-B"
     ],
-    "issue": 84
+    "issue": 84,
+    "pr": 85
   },
   {
     "id": "M59-A",

@@ -12,18 +12,25 @@ const rules=[
   {id:'2',label:'Nombre de masse isotopique',value:n=>n?.duplicateDepth!=null?0:n?.mass??0}
 ];
 
-function compareSpheres(left,right,rule) {
+function compareSpheres(left,right,rule,trace=false) {
   let front=[[left,right]],sphere=1;
   while(front.length) {
     const next=[];
-    for(const [a,b] of front) {
+    for(const [a,b,parent] of front) {
       const bothDuplicates=a?.duplicateDepth!=null&&b?.duplicateDepth!=null;
       const first=rule.id==='1b'&&!bothDuplicates?0:rule.value(a);
       const second=rule.id==='1b'&&!bothDuplicates?0:rule.value(b);
-      if(first!==second) return {sign:Math.sign(compareNumber(first,second)),sphere,rule:rule.id,first,second,left:a,right:b};
-      if(a?.blocked||b?.blocked) return {sign:0,blocked:true};
+      // Keep ancestry only for the final adjacent comparisons, never for sorting.
+      const step=trace?{left:a,right:b,parent}:null;
+      if(first!==second||a?.blocked||b?.blocked) {
+        const path=[];
+        for(let n=step;n;n=n.parent) path.push({left:n.left,right:n.right});
+        path.reverse();
+        if(first===second) return {sign:0,blocked:true,sphere,path};
+        return {sign:Math.sign(compareNumber(first,second)),sphere,rule:rule.id,first,second,left:a,right:b,path};
+      }
       const l=a?.children??[],r=b?.children??[];
-      for(let i=0;i<Math.max(l.length,r.length);i++) next.push([l[i],r[i]]);
+      for(let i=0;i<Math.max(l.length,r.length);i++) next.push([l[i],r[i],step]);
     }
     front=next;sphere++;
   }
@@ -72,15 +79,15 @@ function ligandTree(atom,root,g,budget) {
 
 function rankLigands(entries,root,g,budget) {
   const values=entries.map(entry=>({...entry,trees:ligandTree(entry.atom,root,g,budget)}));
-  const compare=(a,b)=>{
+  const compare=(a,b,trace=false)=>{
     for(let i=0;i<rules.length;i++) {
-      const result=compareSpheres(a.trees[i],b.trees[i],rules[i]);
+      const result=compareSpheres(a.trees[i],b.trees[i],rules[i],trace);
       if(result.sign||result.blocked) return result;
     }
     return {sign:0};
   };
   values.sort((a,b)=>compare(b,a).sign);
-  const comparisons=values.slice(0,-1).map((value,index)=>compare(value,values[index+1]));
+  const comparisons=values.slice(0,-1).map((value,index)=>compare(value,values[index+1],budget.trace));
   const otherPairs=values.flatMap((left,i)=>values.slice(i+2).map(right=>compare(left,right)));
   const checks=[...comparisons,...otherPairs];
   const blocked=checks.some(c=>c.blocked);
@@ -155,7 +162,7 @@ export const stereoReasons={
 };
 
 export function analyzeStereo(doc,g=graph(doc),explain=true) {
-  const atoms=new Map(),bonds=new Map(),reports=[],budget={left:explain?150000:50000};
+  const atoms=new Map(),bonds=new Map(),reports=[],budget={trace:explain,left:explain?150000:50000};
   for(const a of doc.atoms) {
     const adj=g.adj.get(a.id);
     if(a.el!=='C'||a.radical||a.charge||a.aromatic||adj.length<3||adj.length>4||adj.some(({b})=>b.order!==1)) continue;

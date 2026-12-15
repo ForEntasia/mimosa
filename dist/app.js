@@ -3684,7 +3684,7 @@ function stereoReportDialog() {
   }
   const {reports}=analyzeStereo(source);
   modal('Stéréodescripteurs justifiés',
-    '<div id="stereoReportBody"></div><p class="muted">Classement d’après les règles CIP 1a, 1b et 2. La projection est reconstruite à partir du schéma 2D et des liaisons stéréochimiques.</p>',null);
+    '<div id="stereoReportBody"></div><p class="muted">Règles CIP 1a, 1b et 2 uniquement. Les branches délocalisées et les priorités nécessitant des descripteurs auxiliaires peuvent rester indéterminées. La projection est reconstruite à partir du schéma 2D et des liaisons stéréochimiques.</p>',null);
   $('dialog').classList.add('stereo-dialog');
   populateStereoReport($('stereoReportBody'),source,reports,{...paintOpts(),ink:'#1c2938',paper:'#fff',dark:false},(figure,descriptor)=>{
     const str=new XMLSerializer().serializeToString(figure);
@@ -4290,7 +4290,8 @@ function stereoVariantsDialog() {
     return;
   }
   analysisGallery('Stéréoisomères',`${forms.length} configuration(s) obtenue(s) pour ${result.count} unité(s) stéréogène(s).`,[
-    result.limited?'Les 64 premières combinaisons ont été examinées.':'',
+    `${result.examined} combinaison(s) examinée(s) · ${result.duplicates} doublon(s) de symétrie retiré(s).`,
+    result.limited?'Énumération partielle, limitée aux 64 premières combinaisons.':'',
     result.unresolved?'Certains centres ou certaines doubles liaisons cycliques restent hors de l’énumération.':'',
     result.failed?`${result.failed} combinaison(s) n’ont pas pu être représentées avec cette géométrie.`:'',
     result.symmetryLimited?'Limite de vérification des symétries atteinte. Des doublons peuvent subsister.':''

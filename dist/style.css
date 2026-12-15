@@ -803,3 +803,9 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 #mountLeaveGroup { max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 #mountLayerList .mount-layer-row span { grid-column:1/-1 }
 #mountLayerList .mount-layer-row { grid-template-columns:repeat(4,1fr) }
+
+.cip-path { margin:5px 0 10px; overflow-x:auto }
+.cip-path summary { color:var(--accent); cursor:pointer; font-weight:600 }
+.cip-path table { width:100%; margin-top:6px; border-collapse:collapse; text-align:left }
+.cip-path th,.cip-path td { padding:5px; border:1px solid var(--edge); overflow-wrap:anywhere }
+.cip-path tr:last-child { color:var(--accent); font-weight:650 }
