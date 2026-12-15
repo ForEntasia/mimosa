@@ -1,3 +1,4 @@
+import {cleanContents} from './contents.js';
 import {scientificRuns} from './scientifictext.js';
 import {scientificArt} from './scientificcatalog.js';
 import {validTips,guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
@@ -380,7 +381,7 @@ export function validateMount(data) {
       (n.labelSide==null||mountLabelSides.includes(n.labelSide))&&
       (isLooseEnd(n.key)?mountProfile(domain).kinds.includes(n.portType):n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
     assert(n.callouts==null||Array.isArray(n.callouts)&&n.callouts.length<=16&&n.callouts.every(c=>
-      c&&bounded(c.x)&&bounded(c.y)&&Math.abs(c.x)<=1000&&Math.abs(c.y)<=1000&&['left','right'].includes(c.side)&&
+      c&&(c.offset===undefined||Number.isFinite(c.offset)&&Math.abs(c.offset)<=500)&&bounded(c.x)&&bounded(c.y)&&Math.abs(c.x)<=1000&&Math.abs(c.y)<=1000&&['left','right'].includes(c.side)&&
       typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
     assert(n.optics==null||typeof n.optics==='object'&&!Array.isArray(n.optics)&&Object.entries(n.optics).every(([field,value])=>
       opticalProperties[n.key]?.includes(field)&&validOptical(field,value)));
@@ -400,11 +401,11 @@ export function validateMount(data) {
     assert(n.scale==null||Number.isFinite(n.scale)&&n.scale>=.25&&n.scale<=4);
     assert([n.flipX,n.flipY].every(value=>value==null||(domain==='physics'||glasswarePart||scientificArt.get(n.key)?.usage==='object')&&typeof value==='boolean'));
     assert(n.hideHighlights==null||glasswarePart&&typeof n.hideHighlights==='boolean');
-    const copy={...layerFor(n),...(n.hideHighlights?{hideHighlights:true}:{}),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
+    const copy={...layerFor(n),...(n.contents===undefined?{}:{contents:cleanContents(n.key,n.contents)}),...(n.hideHighlights?{hideHighlights:true}:{}),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.angle?{angle:n.angle}:{}),...(n.pendulumAngle!=null?{pendulumAngle:n.pendulumAngle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
-      ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text})=>({x,y,side,text}))}:{}),...(n.portType?{portType:n.portType}:{})};
+      ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text,offset})=>({x,y,side,text,...(offset?{offset}:{})}))}:{}),...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
   });
   const point=ref=>{
@@ -889,7 +890,7 @@ export function mountCallouts(data) {
       })));
       const width=Math.max(2,...lines.map(line=>line.reduce((sum,run)=>sum+run.width,0))),h=lines.length*16;
       const left=side>0?tx:tx-width;
-      let top=tip[1]-24;
+      let top=tip[1]-24+(note.offset??0);
       while(placed.some(box=>left<box.right+8&&left+width>box.left-8&&top<box.bottom+8&&top+h>box.top-8)) top-=h+10;
       const box={left,right:left+width,top,bottom:top+h};
       placed.push(box);
@@ -1145,6 +1146,19 @@ export const mountTemplates=[
     links:[[0,0,1,0],[1,1,2,0],[2,1,3,0]]}
 ];
 export function instantiateMount(template,makeId,domain='physics') {
+  if(domain==='chemistry') {
+    for(const [i,[key]] of template.nodes.entries()) {
+      if(mountSymbols.get(key)?.domain!==domain) throw Error('Pièce '+(i+1)+' introuvable · '+key);
+    }
+    for(const [a,p,b,q] of template.links) {
+      for(const [i,port] of [[a,p],[b,q]]) {
+        const key=template.nodes[i]?.[0];
+        if(!key) throw Error('Pièce '+(i+1)+' absente du montage.');
+        if(!Number.isInteger(port)||!mountSymbols.get(key).ports[port])
+          throw Error('Port P'+(port+1)+' absent sur la pièce '+(i+1)+' · '+key);
+      }
+    }
+  }
   const nodes=template.nodes.map(([key,x,y,turn,label,fields])=>({id:makeId(),key,x,y,turn,label,...fields}));
   for(const node of nodes) {
     if(node.study?.refs) node.study={...node.study,refs:node.study.refs.map(index=>nodes[index].id)};
@@ -1156,6 +1170,7 @@ export function instantiateMount(template,makeId,domain='physics') {
     const a={id:nodes[n].id,port},b={id:nodes[m].id,port:target};
     const kind=mountPort(nodes[n],port).kind;
     const next=connectMount(drawing,a,b,makeId(),{rigid:attach??(domain==='chemistry'&&kind==='joint')});
+    if(domain==='chemistry'&&next===drawing) throw Error('Raccord impossible entre les pièces '+(n+1)+' et '+(m+1)+'.');
     if(bends&&next!==drawing) next.links.at(-1).bends=bends;
     if(simulate&&next!==drawing) Object.assign(next.links.at(-1),{ray:true,simulated:true});
     if(mechanical&&next!==drawing) {

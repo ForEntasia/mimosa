@@ -74,5 +74,7 @@
 | [mimosa v68.1](mimosa-v68.1.html) | [Intégrée par #109](reports/v68.1/AUDIT.md) |
 | [mimosa v69](mimosa-v69.html) | [Intégrée par #111](reports/v69/M69-C-codex.md) |
 | [mimosa v70](mimosa-v70.html) | [Candidate #113](reports/v70/M70-C-codex.md) |
+| [mimosa v71](mimosa-v71.html) | [Contenu des récipients](reports/v71/M71-C-codex.md) |
+| [mimosa v72](mimosa-v72.html) | [Bibliothèque de TP](reports/v72/M72-C-codex.md) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la candidate v70.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v72.

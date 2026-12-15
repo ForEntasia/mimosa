@@ -2,9 +2,33 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v72 · Bibliothèque de TP
+
+**v72** · [Autonome](mimosa-v72.html) · [Guide](reports/v72/M72-B-codex.md) · [Recette](reports/v72/M72-C-codex.md)
+
+Dans les modèles de montages de chimie, chercher le nom d’une technique ou d’une pièce. Les 38 fiches affichent un aperçu, les pièces numérotées et leur rôle, les raccords par port, la circulation et une variante. Insérer le modèle ajoute les objets à droite du dessin existant.
+
+Sur le Dean–Stark, le retour par trop-plein fait partie du récepteur gradué. Le ballon, le récepteur et le réfrigérant sont emboîtés. Les tuyaux d’eau restent souples. Les transferts à l’air libre sont représentés par la disposition des pièces. Une référence absente bloque l’aperçu et l’insertion avant création des objets. Les fiches restent dans la bibliothèque, seuls les objets et liens sont enregistrés.
+
+## mimosa v71 · Contenu des récipients
+
+**v71** · [Autonome](mimosa-v71.html) · [Guide](reports/v71/M71-B-codex.md) · [Recette](reports/v71/M71-C-codex.md)
+
+Dans Montages de chimie, choisir Sélection puis cliquer à l’intérieur d’un erlenmeyer, ou sélectionner le contour puis Contenu…. Régler la hauteur à 50 %, le précipité à 10 % et la phase supérieure à 35 %. Les 55 % restants de la hauteur remplie forment la phase inférieure. Les trois couleurs sont indépendantes. La gravité graphique maintient des interfaces horizontales quand le verre tourne. Sans cette option les couches suivent le verre.
+
+Cliquer sur le contour pour déplacer le verre. Utiliser Légende fléchée sur le verre et sur le liquide, puis cliquer sur chaque légende pour modifier séparément son côté et son décalage vertical. Une quantité saisie reste une annotation libre attachée à un point du récipient.
+
+Avant, un nœud sans contents utilise son illustration historique. Après édition, le profil schématique et les polygones découpés sont utilisés, même à vide. Exemple de champ ajouté au nœud
+
+```json
+{"contents":{"level":50,"deposit":10,"upper":35,"gravity":true,"colors":["#78523c","#459dd8","#efbe49"]}}
+```
+
+Le décalage offset de chaque légende vaut zéro par défaut. Aucun calcul de volume, de mélange ou de débordement. Seules les pièces dotées d’une coupe proposent ce réglage.
+
 ## mimosa v70
 
-**v70 candidate** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
+**v70** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
 
 Dans les montages de chimie, activer **Relier**, puis cliquer sur le corps de deux pièces. Choisir les ports, observer le résultat en gris et confirmer. Pour libérer un seul col, sélectionner le ballon puis **Détacher** et choisir le raccord à retirer.
 

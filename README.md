@@ -1,8 +1,16 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v70
+# mimosa v72
 
-**v70 candidate** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
+**v72** · [Autonome](mimosa-v72.html) · [Guide](reports/v72/M72-B-codex.md) · [Recette](reports/v72/M72-C-codex.md)
+
+Dans les modèles de montages de chimie, chercher le nom d’une technique ou d’une pièce. Les 38 fiches affichent un aperçu, les pièces numérotées et leur rôle, les raccords par port, la circulation et une variante. Insérer le modèle ajoute les objets à droite du dessin existant.
+
+**v71** · [Autonome](mimosa-v71.html) · [Guide](reports/v71/M71-B-codex.md) · [Recette](reports/v71/M71-C-codex.md)
+
+Dans Montages de chimie, choisir Sélection puis cliquer à l’intérieur d’un erlenmeyer, ou sélectionner le contour puis Contenu…. Régler la hauteur à 50 %, le précipité à 10 % et la phase supérieure à 35 %. Les 55 % restants de la hauteur remplie forment la phase inférieure. Les trois couleurs sont indépendantes. La gravité graphique maintient des interfaces horizontales quand le verre tourne. Sans cette option les couches suivent le verre.
+
+**v70** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
 
 Dans les montages de chimie, activer **Relier**, puis cliquer sur le corps de deux pièces. Choisir les ports, observer le résultat en gris et confirmer. Pour libérer un seul col, sélectionner le ballon puis **Détacher** et choisir le raccord à retirer.
 

@@ -257,6 +257,7 @@ export function initMountEditor(api) {
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
     label.disabled=value.disabled=note.disabled=side.disabled=!selected;
+    byId('mountContents').hidden=!glassware.get(selected?.key)?.interior;
     byId('mountScientificStyle').hidden=!glassware.has(selected?.key)&&scientificArt.get(selected?.key)?.usage!=='object';
     byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
     const link=d.links.find(l=>l.id===selection);
@@ -927,6 +928,7 @@ export function initMountEditor(api) {
     else {refresh();status('Ces bornes sont déjà reliées.');}
   }
   function newTemplate() {
+    if(template.value==='') return;
     const t=templateLists[domain][Number(template.value)];
     if(!t) return;
     const fresh=instantiateMount(t,newId,domain),d=current();
@@ -948,18 +950,37 @@ export function initMountEditor(api) {
     byId('mountUseTemplate').disabled=!t;
     if(!t) {templateDetails.append(el('p','Aucun montage trouvé.'));return;}
     let id=0;
-    const diagram=instantiateMount(t,()=>String(++id),domain),sample=mountSvgExport(diagram,{mono:appearance.value==='print'});
+    let sample;
+    try {
+      const diagram=instantiateMount(t,()=>String(++id),domain);
+      sample=mountSvgExport(diagram,{mono:appearance.value==='print'});
+    } catch(error) {
+      byId('mountUseTemplate').disabled=true;
+      templateDetails.append(el('p',error.message));return;
+    }
     sample.setAttribute('class','mount-template-preview');
     sample.setAttribute('width','100%');
     sample.setAttribute('height','115');
     sample.setAttribute('aria-label','Aperçu de '+t.name);
     const law=el('p',t.law);law.className='mount-template-law';
     templateDetails.append(sample,el('h3',t.name),el('p',t.purpose),law,el('p',t.notes));
+    if(t.practical) {
+      const {parts,connections,flow,variant}=t.practical;
+      const list=el('ol','');
+      for(const {name,label,role} of parts) {
+        const item=el('li','');
+        item.append(el('strong',label&&label!==name?name+' · '+label:name),el('div',role));
+        list.append(item);
+      }
+      templateDetails.append(el('h3','Pièces et rôles'),list,el('h3','Assemblage'),
+        ...connections.map(line=>el('p',line)),el('h3','Circulation'),el('p',flow),
+        el('h3','Variante'),el('p',variant));
+    }
   }
   function buildTemplateList() {
     const term=normalize(templateSearch.value??''),groups=new Map(),values=[];
     for(const [index,t] of templateLists[domain].entries()) {
-      if(domain==='physics'&&physicsSectionFor(t)!==subject||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes].join(' ')).includes(term)) continue;
+      if(domain==='physics'&&physicsSectionFor(t)!==subject||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes,t.practical?.parts.map(p=>p.name+' '+p.label).join(' ')].join(' ')).includes(term)) continue;
       const option=el('option',t.name);option.value=String(index);values.push(option.value);
       if(!groups.has(t.category)) {
         const group=document.createElement('optgroup');group.label=t.category;groups.set(t.category,group);
@@ -1488,6 +1509,28 @@ export function initMountEditor(api) {
       inputs.vergence.oninput=()=>sync(inputs.vergence,inputs.focal);
     }
   }
+  function editContents() {
+    const node=current().nodes.find(n=>n.id===selection);
+    if(!glassware.get(node?.key)?.interior) return;
+    const c=node.contents??{level:0,upper:0,deposit:0,gravity:true,colors:['#78523c','#459dd8','#efbe49']};
+    const percent=(name,title)=>'<label>'+title+' (%)<input type="number" min="0" max="100" step="any" required name="'+name+'" value="'+c[name]+'"></label>';
+    const color=(i,title)=>'<label>'+title+'<input type="color" name="phase'+i+'" value="'+c.colors[i]+'"></label>';
+    modal('Contenu · '+glassware.get(node.key).name,
+      '<p>Hauteur qualitative, sans étalonnage de volume. 0 % vide le récipient.</p>'+
+      percent('level','Hauteur totale')+
+      '<label><input type="checkbox" name="gravity" '+(c.gravity?'checked':'')+'> Gravité graphique · surface horizontale</label>'+
+      '<p>Parts de la hauteur remplie, du bas vers le haut. La phase inférieure occupe le reste.</p>'+
+      percent('deposit','Précipité')+color(0,'Dépôt')+color(1,'Phase inférieure')+
+      percent('upper','Phase supérieure')+color(2,'Phase supérieure')+
+      '<p>Pour annoter une quantité, utiliser Légende fléchée sur la phase voulue. Le profil schématique remplace l’illustration lors du remplissage.</p>',
+      fields=>{
+        const level=Number(fields.get('level')),upper=Number(fields.get('upper')),deposit=Number(fields.get('deposit'));
+        if(upper+deposit>100) throw Error('Le précipité et la phase supérieure dépassent 100 %.');
+        alterNode(()=>({contents:{level,upper,deposit,gravity:fields.has('gravity'),
+          colors:[0,1,2].map(i=>fields.get('phase'+i))}}));
+      },'Appliquer');
+  }
+  byId('mountContents').onclick=()=>safely(editContents);
   byId('mountScientificStyle').onclick=()=>safely(()=>{
     const d=current(),node=d.nodes.find(n=>n.id===selection),art=scientificArt.get(node?.key);
     const piece=glassware.get(node?.key);
@@ -1545,12 +1588,14 @@ export function initMountEditor(api) {
     modal(old?'Modifier la légende fléchée':'Légende fléchée',
       '<label>Texte<textarea name="text" rows="3" maxlength="480" placeholder="H_{2}O ou cm^{3}"></textarea></label>'+
       '<label>Côté<select name="side"><option value="right">À droite</option><option value="left">À gauche</option></select></label>'+
+      '<label>Décalage vertical<input name="offset" type="number" min="-500" max="500" value="'+(old?.offset??0)+'"></label>'+
       (old?'<p class="muted">Laisse le champ vide pour supprimer cette légende.</p>':''),data=>{
         const text=String(data.get('text')??'').trim(),side=data.get('side');
         if(!text&&!old) throw Error('Saisis le texte de la légende.');
         const drawing=current(),target=drawing.nodes.find(n=>n.id===node.id),callouts=[...(target.callouts??[])];
-        if(old) callouts.splice(index,1,...(text?[{x,y,text,side}]:[]));
-        else callouts.push({x,y,text,side});
+        const offset=Number(data.get('offset')??0),note={x,y,text,side,...(offset?{offset}:{})};
+        if(old) callouts.splice(index,1,...(text?[note]:[]));
+        else callouts.push(note);
         selection=node.id;
         commit({...drawing,nodes:drawing.nodes.map(n=>n.id===node.id?{...n,callouts}:n)});
       },'Appliquer');
@@ -1847,6 +1892,9 @@ export function initMountEditor(api) {
     if(obj) {
       selection=obj.getAttribute('data-mount-node');
       openInspector();
+      if(mode==='select'&&e.target.closest('[data-mount-contents]')) {
+        refresh();safely(editContents);return;
+      }
       const n=d.nodes.find(n=>n.id===selection);
       drag={id:e.pointerId,p,n,source:d};canvas.setPointerCapture(e.pointerId);
     } else {

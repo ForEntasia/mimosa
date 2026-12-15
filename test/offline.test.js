@@ -2169,3 +2169,57 @@ test('v70 · Choix des cols, aperçu sans écriture, annulation et réouverture'
   id('redo').click();ui.paint();assert.deepEqual(lab(ui),after);
   assert.deepEqual(lab(createHarness(html,ui.save())),after);
 });
+
+test('v71 · contenu, verre et deux légendes après réouverture',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v71.html',import.meta.url),'utf8');
+  const ui=createHarness(html),id=k=>ui.ids.get(k),canvas=id('mountStage'),scene=id('mountScene');
+  canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+  const down=target=>canvas.onpointerdown({target,clientX:480,clientY:300,button:0,pointerId:1,preventDefault(){}});
+  const lab=u=>u.save().items.find(i=>i.mount?.domain==='chemistry').mount;
+  id('chemMountMode').click();
+  id('mountSymbols').querySelectorAll('[data-mount-choice]').find(b=>b.getAttribute('data-mount-choice')==='chemErlen').click();
+  down(canvas);ui.paint();
+  const inside=()=>scene.querySelector('[data-mount-contents]');
+  down(inside());
+  ui.submit({level:'50',upper:'35',deposit:'10',gravity:'on',phase0:'#745544',phase1:'#1166ee',phase2:'#ffff55'});
+  assert.equal(lab(ui).nodes[0].contents.level,50);
+  id('mountRotate').click();ui.paint();
+  assert.equal(lab(ui).nodes[0].angle,30);
+  for(const [text,side,offset] of [['Verre','left','-20'],['10 mmol','right','20']]) {
+    if(side==='left') id('mountCallout').click();
+    down(side==='left'?scene.querySelector('[data-mount-node]'):inside());
+    ui.submit({text,side,offset});
+  }
+  const after=lab(ui);
+  assert.deepEqual(after.nodes[0].callouts.map(c=>c.offset),[-20,20]);
+  id('undo').click();ui.paint();assert.equal(lab(ui).nodes[0].callouts.length,1);
+  id('redo').click();ui.paint();assert.deepEqual(lab(ui),after);
+  assert.deepEqual(lab(createHarness(html,ui.save())),after);
+});
+
+test('v72 · aperçus hors ligne, insertion cumulative et historique',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v72.html',import.meta.url),'utf8');
+  const ui=createHarness(html),id=k=>ui.ids.get(k),search=id('mountTemplateSearch');
+  const lab=u=>u.save().items.find(i=>i.mount?.domain==='chemistry').mount;
+  id('chemMountMode').click();
+  const select=id('mountTemplate'),options=select.querySelectorAll('option');
+  assert.ok(options.length>=38);
+  for(const option of options){
+    select.value=option.value;select.onchange();
+    assert.ok(id('mountTemplateDetails').querySelector('svg'),option.textContent);
+    assert.ok(id('mountTemplateDetails').querySelector('li'),option.textContent);
+  }
+  let previous;
+  for(const term of ['Dean–Stark','Filtration sur Büchner','Distillation fractionnée']){
+    search.value=term;search.oninput();
+    assert.equal(id('mountUseTemplate').disabled,false);
+    id('mountUseTemplate').click();ui.paint();
+    const next=lab(ui);
+    if(previous) assert.deepEqual(next.nodes.slice(0,previous.nodes.length),previous.nodes);
+    previous=next;
+  }
+  for(const key of ['chemDean','chemBuchner','chemLongVigreux']) assert.ok(previous.nodes.some(n=>n.key===key),key);
+  id('undo').click();ui.paint();assert.ok(lab(ui).nodes.length<previous.nodes.length);
+  id('redo').click();ui.paint();assert.deepEqual(lab(ui),previous);
+  assert.deepEqual(lab(createHarness(html,ui.save())),previous);
+});

@@ -1,6 +1,12 @@
 # Passation · 15 décembre 2026
 
-**v70 candidate** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
+**v72** · [Autonome](mimosa-v72.html) · [Guide](reports/v72/M72-B-codex.md) · [Recette](reports/v72/M72-C-codex.md)
+
+v70 intégrée par #113. [Recette v71](reports/v71/M71-C-codex.md). Suite prévue · [v73](specifications/v73.md). Vérifier le rendu des fiches en fenêtre étroite.
+
+## Historique
+
+**v70** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
 
 Branche ia/v70/M70-assemblage · #112. Vérifier visuellement les aperçus sur écran étroit. Après intégration, reprendre la [v71](specifications/v71.md) sur le contenu des récipients.
 
