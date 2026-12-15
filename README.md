@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.10
+# mimosa v78.11
+
+**[Mimosa v78.11 · autonome](mimosa-v78.11.html)** · [Mesures et contrôles](reports/v78.11/M78.11-C.md) · [PR nº 136](https://github.com/ForEntasia/mimosa/pull/136)
+
+Dans **Physique → Électricité → Oscilloscope virtuel**, observer les trois signaux de démonstration puis choisir **XY** pour voir le [cercle de quadrature](reports/v78.11/quadrature.svg). Pour mesurer le dessin, choisir le régime établi ou le transitoire et régler les références des voies.
 
 **[Mimosa v78.10 · autonome](mimosa-v78.10.html)** · [Calculs et contrôles](reports/v78.10/M78.10-C.md) · [PR nº 134](https://github.com/ForEntasia/mimosa/pull/134)
 

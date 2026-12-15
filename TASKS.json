@@ -2371,10 +2371,13 @@
       "circuitsolve"
     ],
     "task": "Définir deux à quatre voies, références, couplages AC, DC et masse, échelles et base de temps.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.10"
-    ]
+    ],
+    "issue": 135,
+    "pr": 136,
+    "report": "reports/v78.11/M78.11-C.md"
   },
   {
     "id": "M78.11-B",
@@ -2385,10 +2388,13 @@
       "circuitsolve"
     ],
     "task": "Ajouter déclenchement, offsets, curseurs, mode XY, persistance, amplitudes, crête à crête, moyenne, valeur efficace, fréquence, période, phase, temps de montée et rapport cyclique.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.11-A"
-    ]
+    ],
+    "issue": 135,
+    "pr": 136,
+    "report": "reports/v78.11/M78.11-C.md"
   },
   {
     "id": "M78.11-C",
@@ -2399,10 +2405,13 @@
       "circuitsolve"
     ],
     "task": "Mesurer deux sinusoïdes en quadrature et un créneau, puis comparer aux paramètres imposés.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.11-B"
-    ]
+    ],
+    "issue": 135,
+    "pr": 136,
+    "report": "reports/v78.11/M78.11-C.md"
   },
   {
     "id": "M78.12-A",

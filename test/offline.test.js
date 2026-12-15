@@ -2454,3 +2454,29 @@ test('v78.10 · reprise v78.9, lecture, pause, pas manuel et remise à zéro',()
   reset.click();assert.match(text.textContent,/t = 0 s/);
   assert.deepEqual(model(ui),before);
 });
+
+test('v78.11 · reprise v78.10, acquisition de démonstration et mesures du dessin',()=>{
+  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
+  const storage=new Map(),old=createHarness(read('78.10'),undefined,storage);
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
+  old.ids.get('mountMode').click();
+  const search=old.ids.get('mountTemplateSearch');search.value='Trois cellules RC en cascade';search.oninput();
+  old.ids.get('mountUseTemplate').click();old.paint();
+  const before=model(old),ui=createHarness(read('78.11'),undefined,storage),id=k=>ui.ids.get(k);
+  assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
+  assert.equal(id('mountScope').tag,'nav');
+  const fields=new Map(Object.entries({mode:'demo',channels:'2',ms:'.5',hz:'1000',edge:'auto',trigger:'0',threshold:'0',view:'time',a:'200',b:'450',
+    test0:'sin',test1:'cos',base0:'zero',base1:'zero',coupling0:'dc',coupling1:'dc',scale0:'1',scale1:'1',offset0:'0',offset1:'0'}));
+  id('dialogForm').testValues=fields;id('mountOscilloscope').click();
+  const body=id('dialogBody'),text=body.querySelector('pre'),plot=body.children.at(-1).children[0];
+  const [capture,clear]=body.querySelectorAll('button');
+  assert.match(text.textContent,/90 °/);
+  fields.set('persist','on');fields.set('view','xy');capture.click();
+  assert.equal(plot.innerHTML.match(/<polyline/g).length,2);clear.click();
+  assert.equal(plot.innerHTML.match(/<polyline/g).length,1);
+  fields.set('mode','steady');fields.set('hz','0');fields.set('view','time');
+  for(const [k,v] of Object.entries({node0:'N1',node1:'N2',ref0:'zero',ref1:'zero',part0:5,part1:1000,part2:1000,part3:1000,part4:1e-6,part5:1e-6,part6:1e-6,part7:1000})) fields.set(k,String(v));
+  capture.click();assert.match(text.textContent,/Efficace 5 V/);
+  fields.set('ms','0');capture.click();assert.equal(plot.innerHTML,'');
+  assert.deepEqual(model(ui),before);
+});
