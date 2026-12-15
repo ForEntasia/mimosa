@@ -56,6 +56,10 @@ def check(browser, version, width):
         cloned=save()
         assert len(cloned["nodes"])==2*len(original["nodes"])
         assert any(n.get("netScope") for n in cloned["nodes"])
+    if version==77:
+        click("mountSolveCircuit")
+        expect(page.locator(".symbolic-result")).to_contain_text("Unicité")
+        expect(page.locator(".symbolic-result")).to_contain_text("uₑ / (p·R₁·C₂ + 1)")
     assert not errors,errors
     page.close()
     print(version,width,'OK',flush=True)

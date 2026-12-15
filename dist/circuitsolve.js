@@ -1,6 +1,6 @@
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {mountSymbols} from './mounts.js';
-import {AlgebraLimit,add,constant,fractionFreeSolve,fractionText,multiply,one,polynomialText,variable,zero} from './circuitalgebra.js';
+import {singularReason,AlgebraLimit,add,constant,fractionFreeSolve,fractionText,multiply,one,polynomialText,variable,zero} from './circuitalgebra.js';
 
 const resistors=new Set(['resistor','variable','shunt','ntcResistor','photoresistor']);
 const capacitors=new Set(['capacitor','polarcap']);
@@ -32,16 +32,20 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
   const ground=networks.find(n=>n.number==='0')??networks.find(n=>n.number===reference)??
     parts.map(n=>positiveSecond.has(n.key)?netAt(n,0):n.key==='battery'?netAt(n,1):null).find(Boolean)??networks[0];
 
+  const parameterNodes=new Map();
   const symbols=['p'],parameters=new Map(),descriptions=[];
   function parameter(prefix,node) {
     const source=node.label.trim();
     const base=goodName.test(source)&&source!=='p'?source:prefix;
     const key=prefix+':'+source;
-    if(source&&parameters.has(key)) return variable(parameters.get(key));
+    if(source&&parameters.has(key)) {
+      parameterNodes.get(parameters.get(key)).push(node);
+      return variable(parameters.get(key));
+    }
     let name=base;
     for(let i=1;symbols.includes(name)||!source&&name===base;i++) name=base+'_'+i;
     const index=symbols.length;
-    symbols.push(name);
+    symbols.push(name);parameterNodes.set(index,[node]);
     if(source) parameters.set(key,index);
     descriptions.push(name+' = '+(source||mountSymbols.get(node.key).name)+(node.value?' ['+node.value+']':''));
     return variable(index);
@@ -93,7 +97,7 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
     const across=sparse([start,one],[end,constant(-1)]);
     const terminal=mountSymbols.get(key).ports.length===1;
     const measured=terminal?sparse([start,one]):across;
-    const row={name,voltage:measured,current:sparse(),currentConstant:zero};
+    const row={name,id:node.id,voltage:measured,current:sparse(),currentConstant:zero};
     if(amps.has(key)) {
       if(!feedback(node)) throw Error('Contre-réaction négative introuvable pour '+name+'. Le modèle ALI linéaire exige une liaison de la sortie vers l’entrée −.');
       const out=unknown(node,2),col=branch(undefined,out,name);
@@ -146,17 +150,26 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
     return pieces.join(' + ').replaceAll('+ −','− ')||'0';
   }
   const equations=a.map((row,i)=>headings[i]+'   '+form(row,unknowns)+' = '+poly(b[i]));
-  let solved=null,formal=false,values=[],nodes;
+  let solved=null,formal=false,values=[],nodes,diagnosis,transfer;
+  const matrix=a.length<=24?a.map(row=>unknowns.map((_,i)=>row.get(i)??zero)):a;
   try {
-    solved=unknowns.length?fractionFreeSolve(a.length<=24?a.map(row=>unknowns.map((_,i)=>row.get(i)??zero)):a,b):
+    solved=unknowns.length?fractionFreeSolve(matrix,b):
       {denominator:one,numerators:[]};
-    if(solved) {
+    if(!solved) {
+      try {diagnosis=singularReason(matrix,b,symbols);}
+      catch(error) {
+        if(!(error instanceof AlgebraLimit)) throw error;
+        diagnosis='Diagnostic de rang trop complexe.';
+      }
+    } else {
       const {denominator,numerators}=solved;
-      const evaluated=(coefficients,extra=zero)=>{
+      const numerator=(coefficients,extra=zero)=>{
         let total=multiply(extra,denominator);
         for(const [index,coefficient] of coefficients) total=add(total,multiply(coefficient,numerators[index]));
-        return fractionText(total,denominator,symbols);
+        return total;
       };
+      const evaluated=(coefficients,extra)=>fractionText(numerator(coefficients,extra),denominator,symbols);
+      transfer={denominator,parameterNodes,symbols,outputs:results.map(row=>({name:row.name,id:row.id,numerator:numerator(row.voltage)}))};
       nodes=networks.map(net=>[net.number,net===ground?'0':evaluated(sparse([voltages.get(net),one]))]);
       values=results.map(row=>({...row,u:evaluated(row.voltage),i:evaluated(row.current,row.currentConstant)}));
     }
@@ -170,6 +183,7 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
     values=results.map(row=>({...row,u:form(row.voltage,determinants),i:form(row.current,determinants,row.currentConstant)}));
   }
   return {ground:ground.number,groundByDefault:!networks.some(n=>n.number==='0')&&!reference,dc,
+    diagnosis,transfer,condition:solved?poly(solved.denominator):'det(A)',
     descriptions,equations,nodes,values,unknowns,formal,singular:!solved&&!formal};
 }
 
@@ -177,9 +191,14 @@ export function circuitSolutionText(result) {
   const {ground,groundByDefault,dc,descriptions,equations,nodes,values,unknowns,formal,singular}=result;
   const mode=dc?'Continu établi · C ouvert, L court-circuit.':'Domaine de Laplace · conditions initiales nulles. En sinusoïdal établi, poser p = jω.';
   const reference='Référence · '+ground+' (0 V)'+(groundByDefault?' · choisie automatiquement':'');
-  if(singular) return [mode,reference,'Le système est singulier. Vérifie les bornes libres, les parties flottantes ou les sources idéales incompatibles.','',...equations].join('\n');
+  if(singular) return [mode,reference,'Le système est singulier.',result.diagnosis,
+    groundByDefault?'Aucune masse explicite. Fixer la référence et vérifier la connexion de chaque sous-circuit.':'','',...equations].join('\n');
   const note=formal?'Forme exacte sous réserve de D ≠ 0. D = det(A). Dⱼ est le déterminant de A après remplacement de la colonne j par b. Utilise l’ordre des inconnues indiqué dans le système.':'';
-  return [mode,reference,note,'','POTENTIELS DES NŒUDS',...nodes.map(([name,value])=>'V('+name+') = '+value),'',
+  return [mode,reference,note,
+    '1. Fixer la référence puis écrire la loi des nœuds et les relations des branches.',
+    '2. Résoudre A·x = b par élimination symbolique. Unicité si '+result.condition+' ≠ 0.',
+    '3. Soustraire les potentiels selon la mesure et orienter les courants.',
+    '','POTENTIELS DES NŒUDS',...nodes.map(([name,value])=>'V('+name+') = '+value),'',
     'TENSIONS ET COURANTS',
     'Par défaut · U = V(borne 1) − V(borne 2), I orienté de la borne 1 vers la borne 2.',
     ...values.map(({name,u,i,amp,note:tip})=>name+'   '+(amp?'U sortie = '+u+'   I sortie = '+i+'   I+ = I− = 0':'U = '+u+'   I = '+i)+(tip?'\n  '+tip:'')),

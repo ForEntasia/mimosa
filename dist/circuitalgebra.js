@@ -137,3 +137,26 @@ export function fractionText(numerator,denominator,symbols) {
   };
   return display(a)+' / '+display(b);
 }
+
+// A missing pivot in the square system need not imply inconsistent constraints.
+// Continue over the remaining columns of the augmented matrix to compare ranks.
+export function singularReason(matrix,rhs,symbols) {
+  const rows=matrix.map((row,i)=>[...row,rhs[i]]);
+  let rank=0,previous=one;
+  for(let col=0;col<rows.length;col++) {
+    const pivot=rows.findIndex((r,i)=>i>=rank&&r[col].size);
+    if(pivot<0) continue;
+    [rows[rank],rows[pivot]]=[rows[pivot],rows[rank]];
+    const p=rows[rank][col];
+    for(let i=rank+1;i<rows.length;i++){
+      for(let j=col+1;j<=rows.length;j++){
+        const v=add(multiply(rows[i][j],p),multiply(rows[i][col],rows[rank][j]),-1n);
+        rows[i][j]=exactDivide(v,previous);
+      }
+    }
+    previous=p;rank++;
+  }
+  const conflict=rows.slice(rank).find(row=>row.at(-1).size);
+  return conflict?'Contradiction pour des paramètres indépendants. Condition nécessaire · 0 = '+polynomialText(conflict.at(-1),symbols):
+    'Indétermination · '+(rows.length-rank)+' degré(s) de liberté. Vérifier les réseaux flottants et les branches redondantes.';
+}
