@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v60 · candidate
+
+- Comparaison des formes mésomères par trajet orienté. Variation des charges et des ordres de liaison avec repères atomiques.
+- Contrôle du squelette et de la charge nette, dédoublonnage indépendant de l’ordre des tableaux, motifs d’arrêt explicites. Départ des flèches sur un doublet orienté vers la courbe.
+- [Contrôles et limites](reports/v60/M60-C-codex.md). Format natif inchangé.
+
 ## mimosa v59
 
 - Axe et sens de visée modifiables, angle signé, préréglages anti, gauche et éclipsé. Fragment 3D synchronisé avec Newman.
