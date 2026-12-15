@@ -1,3 +1,4 @@
+import {simulationDialog} from './simulation.js';
 import {energyDialog} from './energy.js';
 import {transientDialog} from './transient.js';
 import {lessonDialog} from './lesson.js';
@@ -1078,7 +1079,7 @@ export function initMountEditor(api) {
 
 
     byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
-    byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
+    byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
@@ -1683,6 +1684,7 @@ export function initMountEditor(api) {
     for(const input of body.querySelectorAll('input,select')) input.oninput=()=>{result.textContent='Valeurs modifiées. Relancer la comparaison.';};
     preview();
   }
+  byId('mountSimulation').onclick=()=>safely(()=>simulationDialog(current(),modal,byId,el,safeText));
   byId('mountEnergy').onclick=()=>safely(()=>energyDialog(current(),modal,byId,el,safeText));
   byId('mountTransient').onclick=()=>safely(()=>transientDialog(current(),modal,byId,el));
   byId('mountLesson').onclick=()=>safely(()=>lessonDialog(current(),selection,modal,byId,el,safeText,saveTikz));

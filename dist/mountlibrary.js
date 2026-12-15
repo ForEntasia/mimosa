@@ -275,6 +275,20 @@ const passive=[
 
 const join=(a,from,b,to,style,settings={})=>[a,from,b,to,false,null,false,{style,...settings}];
 const experiments=[
+  montage('Trois cellules RC en cascade','Régimes transitoires',[
+    ['dc',84,204,3,'E',{value:'5 V'}],['resistor',180,96,0,'R₁',{value:'1 kΩ'}],
+    ['resistor',348,96,0,'R₂',{value:'1 kΩ'}],['resistor',516,96,0,'R₃',{value:'1 kΩ'}],
+    ['capacitor',264,204,1,'C₁',{value:'1 µF'}],['capacitor',432,204,1,'C₂',{value:'1 µF'}],
+    ['capacitor',600,204,1,'C₃',{value:'1 µF'}],['open',696,96,0,'K'],
+    ['resistor',780,204,1,'R₄',{value:'1 kΩ'}],['earth',432,360,0,''],
+    ['junction',264,96,0,''],['junction',432,96,0,''],['junction',600,96,0,''],
+    ['junction',264,312,0,''],['junction',432,312,0,''],['junction',600,312,0,'']],
+    [[0,1,1,0],[1,1,10,0],[10,0,2,0],[10,0,4,0],[2,1,11,0],[11,0,3,0],[11,0,5,0],
+     [3,1,12,0],[12,0,6,0],[12,0,7,0],[7,1,8,0],[8,1,15,0],[6,1,15,0],[15,0,14,0],
+     [5,1,14,0],[14,0,9,0],[14,0,13,0],[4,1,13,0],[13,0,0,0]],
+    'Suivre la charge de trois condensateurs couplés dans Simulation temporelle.',
+    'C du₃/dt = (u₂ − u₃)/R₃ quand K est ouvert.',
+    'Fermer K pendant la lecture ajoute R₄ comme charge. Les tensions des condensateurs restent continues.'),
   montage('Charge du voltmètre','Mesures électriques',[
     ['dc',144,192,3,'E',{value:'10 V'}],['resistor',276,96,0,'R₁',{value:'10 kΩ'}],
     ['resistor',408,192,1,'R₂',{value:'10 kΩ'}],['earth',276,312,0,''],

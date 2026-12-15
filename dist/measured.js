@@ -24,7 +24,7 @@ export function nominalValue(n){
 
 // One current unknown per component. Each row represents a terminal relation,
 // including an open circuit (I = 0) or an ideal short (U = 0).
-export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false,explain=false,phasors=false}={}){
+export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false,explain=false,phasors=false,dynamics=null}={}){
   if(!Number.isFinite(hz)||hz<0||hz>1e10||!Number.isFinite(temperature)||temperature<=-273.15||temperature>2000)
     throw Error('Fréquence de 0 à 10¹⁰ Hz et température entre −273,15 °C (exclu) et 2 000 °C.');
   const w=2*Math.PI*hz,{networks,byPin}=numberCircuit(d);
@@ -92,7 +92,13 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
         continue;
       }
       stamp(x,i,1);stamp(y,i,-1);
-      if(type==='R'||type==='L'){
+      if(dynamics&&(type==='C'||type==='L')){
+        // h=0 fixes the state during initialization and switching.
+        // For h>0 integrate i=C du/dt and u=L di/dt by the trapezoidal rule.
+        const {h,previous}=dynamics,old=previous.get(n.id),k=h/(2*v);
+        if(type==='C') series(k,0,old.u+k*old.i);
+        else {stamp(i,i,1);across(-k);rows[i][total]=old.i+k*old.u;}
+      }else if(type==='R'||type==='L'){
         // Series branch r+jx in parallel with a stray capacitor.
         const r=type==='R'?v:rs,t=type==='R'?ls:w*v;
         across(1-t*cs,r*cs);stamp(i,i,-r,-t);

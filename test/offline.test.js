@@ -113,7 +113,7 @@ function createHarness(html,initialDocument,sharedStorage) {
   function save() { const project=saveProject();return project.pages.find(page=>page.id===project.active).document; }
   function findAtom(id) { return ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===id); }
   paint();
-  return {body:document.body,ids,pointer,key,save,saveProject,download:()=>downloaded,findAtom,paint,submit,menu,setHits:items=>{hits=items;}};
+  return {body:document.body,ids,pointer,key,save,saveProject,frame:ms=>frames.shift()?.(ms),download:()=>downloaded,findAtom,paint,submit,menu,setHits:items=>{hits=items;}};
 }
 
 test('standalone page boots without an imported script and edits the document',()=>{
@@ -2431,5 +2431,26 @@ test('v78.9 · reprise RLC v78.8, triangle et bilan temporel sans modifier le de
   fields.set('mode','step');button.click();assert.match(text.textContent,/Énergie fournie/);
   assert.equal(plot.innerHTML,'');
   fields.set('mode','ac');fields.set('hz','0');button.click();assert.match(text.textContent,/Fréquence/);
+  assert.deepEqual(model(ui),before);
+});
+
+test('v78.10 · reprise v78.9, lecture, pause, pas manuel et remise à zéro',()=>{
+  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
+  const storage=new Map(),old=createHarness(read('78.9'),undefined,storage);
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
+  old.ids.get('mountMode').click();
+  const search=old.ids.get('mountTemplateSearch');search.value='Circuit RLC série';search.oninput();
+  old.ids.get('mountUseTemplate').click();old.paint();
+  const before=model(old),ui=createHarness(read('78.10'),undefined,storage),id=k=>ui.ids.get(k);
+  assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
+  const fields=new Map(Object.entries({step:'.00001',rate:'1',v0:'5',v1:'10',v2:'.01',v3:'.0001',s0:'0',s1:'2',probe:'1'}));
+  id('dialogForm').testValues=fields;id('mountSimulation').click();
+  const body=id('dialogBody'),text=body.querySelector('pre'),plot=body.children.at(-2);
+  const [play,pause,step,reset]=body.querySelectorAll('button');
+  assert.match(text.textContent,/q = 0,0002 C/);
+  play.click();ui.frame(100);ui.frame(150);pause.click();ui.paint();
+  assert.match(text.textContent,/t = 0,00003 s/);assert.match(plot.innerHTML,/polyline/);
+  step.click();assert.match(text.textContent,/t = 0,00004 s/);
+  reset.click();assert.match(text.textContent,/t = 0 s/);
   assert.deepEqual(model(ui),before);
 });
