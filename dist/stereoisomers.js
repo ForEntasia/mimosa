@@ -62,8 +62,8 @@ function checker(doc,g,index) {
 }
 export function generateStereoisomers(source,limit=64) {
   const seed=structuredClone({...source,items:[]}),g=graph(seed),forms=[];
-  let unresolved=0,failed=0,symmetryLimited=false;
-  if(seed.atoms.length>180) return {forms,count:0,limited:true};
+  let duplicates=0,examined=0,unresolved=0,failed=0,symmetryLimited=false;
+  if(seed.atoms.length>180) return {forms,count:0,limited:true,duplicates,examined};
   const units=[];
   for(const r of analyzeStereo(seed,g).reports) {
     if(r.kind==='tetra'&&!r.ranked.reason) units.push({id:r.id,options:['R','S']});
@@ -74,7 +74,7 @@ export function generateStereoisomers(source,limit=64) {
     } else if(r.reason!=='equivalent') unresolved++;
   }
   const count=units.length,total=2**count;
-  if(!count) return {forms,count,unresolved};
+  if(!count) return {forms,count,unresolved,duplicates,examined};
   const alkene=new Set(units.filter(u=>u.part).map(u=>u.id));
   const tetra=new Set(units.filter(u=>!u.part).map(u=>u.id));
   for(const b of seed.bonds) {
@@ -83,6 +83,7 @@ export function generateStereoisomers(source,limit=64) {
   }
   const index=new Map(seed.atoms.map((a,i)=>[a.id,i])),same=checker(seed,g,index),previous=[];
   for(let n=0;n<Math.min(total,limit);n++) {
+    examined++;
     const assignment=units.map((u,i)=>u.options[Math.floor(n/2**i)%2]);
     const d=structuredClone(seed),f=graph(d),fb=new Map(d.bonds.map(b=>[b.id,b]));
     let valid=true;
@@ -113,7 +114,7 @@ export function generateStereoisomers(source,limit=64) {
       if(result===null) {symmetryLimited=true;break;}
       if(result) {duplicate=true;break;}
     }
-    if(duplicate) continue;
+    if(duplicate) {duplicates++;continue;}
     const label=units.map((u,i)=>{
       if(!u.part) return 'C'+(index.get(u.id)+1)+' '+assignment[i];
       const b=fb.get(u.id);
@@ -121,5 +122,5 @@ export function generateStereoisomers(source,limit=64) {
     }).join(' · ');
     forms.push({document:d,label});previous.push({signature,current});
   }
-  return {forms,count,unresolved,failed,limited:total>limit,symmetryLimited};
+  return {forms,count,duplicates,examined,unresolved,failed,limited:total>limit,symmetryLimited};
 }
