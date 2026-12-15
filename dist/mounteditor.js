@@ -1,3 +1,4 @@
+import {amplifierDialog} from './analog.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
@@ -1024,7 +1025,7 @@ export function initMountEditor(api) {
 
 
     byId('mountJunction').hidden=check.hidden=!electricMode();
-    byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
+    byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
@@ -1607,6 +1608,7 @@ export function initMountEditor(api) {
     }
   }
   byId('mountCallout').onclick=()=>pick(mode==='callout'?'select':'callout');
+  byId('mountAmp').onclick=()=>safely(()=>amplifierDialog(modal,byId,templateLists.physics[Number(template.value)]?.name.toLowerCase()??''));
   byId('mountSense').onclick=()=>safely(()=>{
     const d=current(),node=d.nodes.find(n=>n.id===selection);
     const ports=node&&mountSymbols.get(node.key).ports;
