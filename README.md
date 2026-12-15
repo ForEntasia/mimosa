@@ -1,6 +1,6 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v57 · candidate
+# mimosa v57
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
@@ -12,7 +12,7 @@ Ouvre `mimosa-v57.html` dans ton navigateur pour lancer cette version hors ligne
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v57 candidate · Électrons, valence et charges** · [Autonome](mimosa-v57.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/a346cd679194455683026643e304b065322d7f01.zip) · [Contrôles](reports/v57/M57-C-codex.md)
+**v57 · Électrons, valence et charges** · [Autonome](mimosa-v57.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/a346cd679194455683026643e304b065322d7f01.zip) · [Contrôles](reports/v57/M57-C-codex.md)
 
 Sélectionne un atome pour lire le bilan de Lewis et ses limites. Avec L, clique pour changer le nombre de doublets. Après six, le cycle repart de zéro. Le bouton de réinitialisation rétablit le calcul et libère les angles imposés. Un trait représente une paire, un point un électron célibataire et un carré une lacune.
 

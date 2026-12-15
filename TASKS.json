@@ -717,7 +717,7 @@
       "render"
     ],
     "task": "Distinguer charge formelle, radicaux, doublets, lacunes et cas non pris en charge",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v56"
     ],
@@ -734,7 +734,7 @@
       "render"
     ],
     "task": "Placer les traits de Lewis sans chevauchement, cycler manuellement, expliquer les alertes",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M57-A"
     ],
@@ -751,7 +751,7 @@
       "render"
     ],
     "task": "Contrôler eau, ammonium et carboxylate, aucune création silencieuse d’atomes lourds",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M57-B"
     ],
@@ -768,10 +768,11 @@
       "stereoisomers"
     ],
     "task": "Expliciter priorités CIP, égalités et géométrie indéterminée",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "v57"
-    ]
+    ],
+    "issue": 84
   },
   {
     "id": "M58-B",
@@ -783,10 +784,11 @@
       "stereoisomers"
     ],
     "task": "Dessiner arbre, projection avec rang 4 arrière et rotation, comparer les deux côtés E/Z",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M58-A"
-    ]
+    ],
+    "issue": 84
   },
   {
     "id": "M58-C",
@@ -798,10 +800,11 @@
       "stereoisomers"
     ],
     "task": "Tester inversion d’un centre, alcènes E/Z, substituants égaux et dédoublonnage des formes méso",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M58-B"
-    ]
+    ],
+    "issue": 84
   },
   {
     "id": "M59-A",

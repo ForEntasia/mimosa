@@ -2,7 +2,7 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v57 · candidate
+## mimosa v57
 
 - Bilan de Lewis local avec état indéterminé pour les éléments hors modèle et les bilans ambigus. Les annotations manuelles restent disponibles.
 - Placement des traits en tenant compte des H de la vue développée et des angles déjà fixés. Réinitialisation des angles et du nombre de doublets.

@@ -1,8 +1,8 @@
 # Passation · 15 décembre 2026
 
-**v57 candidate · Électrons, valence et charges** · [Autonome](mimosa-v57.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/a346cd679194455683026643e304b065322d7f01.zip) · [Contrôles](reports/v57/M57-C-codex.md)
+**v57 · Électrons, valence et charges** · [Autonome](mimosa-v57.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/a346cd679194455683026643e304b065322d7f01.zip) · [Contrôles](reports/v57/M57-C-codex.md)
 
-Une branche pour les trois lots, issue #82 et PR #83. La v56 est intégrée. Relire la v57 avant fusion autorisée. 252 tests Node réussis et deux largeurs Firefox vérifiées. Prochain travail après intégration, M58-A.
+Une branche pour les trois lots, issue #82 et PR #83. La v57 est intégrée. 252 tests Node réussis et deux largeurs Firefox vérifiées. Prochain travail après intégration, M58-A.
 
 ## Historique v56
 
