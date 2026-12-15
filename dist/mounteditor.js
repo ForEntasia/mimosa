@@ -13,7 +13,7 @@ import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanica
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
-import {shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
+import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
 import {jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
@@ -1037,7 +1037,7 @@ export function initMountEditor(api) {
     }
 
 
-    byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
+    byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
@@ -1672,18 +1672,72 @@ export function initMountEditor(api) {
   });
   byId('mountBode').onclick=()=>safely(()=>bodeDialog(current(),modal,byId));
   byId('mountAmp').onclick=()=>safely(()=>amplifierDialog(modal,byId,templateLists.physics[Number(template.value)]?.name.toLowerCase()??''));
+  function annotationDialog() {
+    const d=current(),layer=mountLayerState(d),nodes=new Map(d.nodes.map(n=>[n.id,n]));
+    const wires=d.links.filter(l=>!layer(l).hidden&&!layer(l).locked&&mountPort(nodes.get(l.a.id),l.a.port).kind==='electric');
+    const name=ref=>{
+      const n=nodes.get(ref.id);
+      return safeText(n.label||mountSymbols.get(n.key).name)+' ('+(ref.port+1)+')';
+    };
+    const flag=(key,text)=>'<label><input type="checkbox" name="'+key+'" '+(d[key]?'checked':'')+'> '+text+'</label>';
+    modal('Annotations électriques',flag('netColors','Colorer les équipotentielles')+flag('potentials','Afficher les potentiels des fils')+
+      flag('loops','Numéroter les mailles indépendantes')+
+      '<label>Fil à annoter<select name="wire"><option value="">Aucun</option>'+
+      wires.map((l,i)=>'<option value="'+safeText(l.id)+'">'+(i+1)+' · '+name(l.a)+' → '+name(l.b)+'</option>').join('')+'</select></label>'+
+      '<div id="wireFields"><label>Courant de référence<select name="dir"><option value="0">Sans flèche</option>'+
+      '<option value="1">Départ → arrivée</option><option value="-1">Arrivée → départ</option></select></label>'+
+      '<label>Position sur le fil (%)<input type="range" name="position" min="5" max="95"></label>'+
+      '<label>Texte libre<input name="caption" maxlength="32" placeholder="Numéro automatique si flèche"></label>'+
+      '<p class="muted">Pour effacer le repère, retirer la flèche et vider le texte.</p></div>'+
+      '<div id="markPreview"></div><p class="muted">Les flèches sur les fils indiquent un sens choisi. Le solveur calcule les potentiels et les courants de dipôle.</p>',
+      ()=>commit(candidate()),'Appliquer');
+    const fields=byId('dialogForm').elements;
+    const field=k=>fields.namedItem(k);
+    const drafts=new Map();
+    function candidate() {
+      const dir=Number(field('dir').value),text=field('caption').value.trim(),position=Number(field('position').value);
+      const mark=dir||text?{dir,text,position}:undefined;
+      if(field('wire').value) drafts.set(field('wire').value,mark);
+      return {...d,netColors:field('netColors').checked,potentials:field('potentials').checked,loops:field('loops').checked,
+        links:d.links.map(l=>drafts.has(l.id)?{...l,mark:drafts.get(l.id)}:l)};
+    }
+    function preview() {
+      const data=candidate();
+      const loops=data.loops?circuitLoops(data).map((loop,i)=>'M'+(i+1)+' · '+loop.map(n=>n.label||mountSymbols.get(n.key).name).join(' → ')):[];
+      wiringPreview(byId('markPreview'),data,loops.join(' / ')||(data.loops?'Aucune maille de dipôles.':''));
+    }
+    function loadWire() {
+      const wire=wires.find(l=>l.id===field('wire').value);
+      byId('wireFields').hidden=!wire;
+      const mark=drafts.has(wire?.id)?drafts.get(wire.id):wire?.mark;
+      field('dir').value=String(mark?.dir??0);
+      field('caption').value=mark?.text??'';
+      field('position').value=mark?.position??50;
+      preview();
+    }
+    for(const input of byId('dialogBody').querySelectorAll('input,select')) input.oninput=preview;
+    field('wire').oninput=loadWire;
+    if(wires.some(l=>l.id===selection)) field('wire').value=selection;
+    loadWire();
+  }
+  byId('mountAnnotations').onclick=()=>safely(annotationDialog);
   byId('mountSense').onclick=()=>safely(()=>{
     const d=current(),node=d.nodes.find(n=>n.id===selection);
+    if(d.links.some(l=>l.id===selection)) return annotationDialog();
     const ports=node&&mountSymbols.get(node.key).ports;
     if(!ports||ports.length!==2||!ports.every(p=>p[2]==='electric')) throw Error('Sélectionne un dipôle électrique.');
     const sense=node.sense??[1,1];
     modal('Conventions du dipôle',
       '<label>Tension<select name="u"><option value="1">U₁₂ = V₁ − V₂</option><option value="-1">U₂₁ = V₂ − V₁</option></select></label>'+
       '<label>Courant<select name="i"><option value="1">1 → 2</option><option value="-1">2 → 1</option></select></label>'+
-      '<label><input type="checkbox" name="clear"> Retirer les flèches</label>',form=>{
+      '<p id="senseRule" aria-live="polite"></p><label><input type="checkbox" name="clear"> Retirer les flèches</label>',form=>{
         commit({...d,nodes:d.nodes.map(n=>n===node?{...n,sense:form.has('clear')?undefined:[Number(form.get('u')),Number(form.get('i'))]}:n)});
       },'Appliquer');
-    for(const [i,key] of ['u','i'].entries()) byId('dialogBody').querySelector('[name='+key+']').value=String(sense[i]);
+    const [u,i]=['u','i'].map(key=>byId('dialogBody').querySelector('[name='+key+']'));
+    u.value=String(sense[0]);i.value=String(sense[1]);
+    u.oninput=i.oninput=()=>{byId('senseRule').textContent=u.value===i.value?
+      'Convention récepteur · P reçue = U·I':'Convention générateur · P reçue = −U·I';};
+    u.oninput();
   });
   byId('mountNumberNodes').onclick=()=>safely(()=>{const d=current();commit({...d,numbered:!d.numbered});});
   byId('mountSolveCircuit').onclick=()=>safely(solveDialog);

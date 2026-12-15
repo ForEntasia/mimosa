@@ -5,9 +5,9 @@ const part=(key,label)=>({id:label,key,label,turn:0,x:0,y:0});
 const link=(a,port,b,q=0)=>({id:a+b,a:{id:a,port},b:{id:b,port:q}});
 const divider={nodes:[part('terminalIn','Ve'),part('resistor','R1'),part('resistor','R2'),part('earth','G'),part('terminalOut','Vs')],
   links:[link('Ve',0,'R1'),link('R1',1,'R2'),link('R2',1,'G'),link('R2',0,'Vs')]};
-import {validateMount,splitElectricWire} from '../dist/mounts.js';
+import {wireAnchor,validateMount,splitElectricWire} from '../dist/mounts.js';
 import {transformMountSelection} from '../dist/mountselection.js';
-import {circuitLoops,wireAnchor} from '../dist/electric.js';
+import {circuitLoops} from '../dist/electric.js';
 test('Un changement de convention inverse la mesure sans changer la puissance reçue',()=>{
   const read=(sense,regime='dc')=>solveCircuit({...divider,nodes:divider.nodes.map(n=>n.id==='R2'?{...n,sense}:n)},{regime}).values.find(r=>r.id==='R2');
   const normal=read([1,1]),reverse=read([-1,1]);
@@ -28,6 +28,11 @@ test('Repère attaché au fil après translation, réouverture et scission',()=>
   let id=0;
   const split=splitElectricWire(m,'AB',{x:216,y:156},()=>String(++id)).data;
   assert.equal(split.links.filter(l=>l.mark).length,1);
+  assert.equal(split.links[0].mark.position,50);
+  m.links[0].mark.position=75;
+  const right=splitElectricWire(m,'AB',{x:216,y:156},()=>String(++id)).data;
+  assert.equal(right.links[0].mark,undefined);
+  assert.equal(right.links[1].mark.position,50);
   assert.throws(()=>validateMount({...m,links:[{...m.links[0],mark:{dir:2,position:25,text:''}}]}));
 });
 test('Une maille indépendante par chemin de retour électrique',()=>{

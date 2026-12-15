@@ -6,9 +6,9 @@ import {defaultTips,tipFrames,atwoodPulley,mechanicalCaption} from './mechanics.
 import {catalogOptic,catalogProvenance,opticSources,opticVectors} from './opticassets.js';
 import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from './optics.js';
 import {paintOpticLines,studySvg} from './opticsview.js';
-import {numberCircuit,circuitPinKey} from './electric.js';
+import {circuitLoops,numberCircuit,circuitPinKey} from './electric.js';
 import {mechanicalSchematic,schematicArt} from './mountart.js';
-import {leadX,rigidMembers,hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {wireAnchor,leadX,rigidMembers,hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -259,6 +259,61 @@ function drawMountCallouts(root,data,p,st,color,editable,layerState) {
   }
 }
 
+function drawElectricMarks(root,data,traces,labels,nets,p,st,ink,mono) {
+  const occupied=mountCallouts(data).map(c=>c.box);
+  const box=(x,y,w,h)=>({left:x-w,right:x+w,top:y-h,bottom:y+h});
+  for(const n of data.nodes) {
+    occupied.push(box(n.x,n.y,...mountExtent(n)));
+    if(n.sense) occupied.push(box(n.x,n.y,45,45));
+    const label=labels.get(n.id);
+    if(label) {
+      const w=mountLabelText(n).length*3.6;
+      occupied.push(box(label.x+(label.anchor==='end'?-w:label.anchor==='start'?w:0),label.y,w,8));
+    }
+  }
+  const free=b=>!occupied.some(o=>b.left<o.right+3&&b.right>o.left-3&&b.top<o.bottom+3&&b.bottom>o.top-3);
+  function caption(x,y,text,color,key) {
+    const w=Array.from(text).length*3.8+3;
+    const offsets=[-15,15,-34,34,-53,53,-72,72].flatMap(d=>[0,28,-28].map(dx=>[dx,d]));
+    const [dx,dy]=offsets.find(([a,b])=>free(box(x+a,y+b,w,8)))??offsets[0];
+    occupied.push(box(x+dx,y+dy,w,8));
+    const [u,v]=p(x+dx,y+dy);
+    if(Math.abs(dy)>18||dx) root.append(vector('polyline',{points:[p(x,y),p(x+dx,y+dy-Math.sign(dy)*8)].join(' '),
+      stroke:color,'stroke-width':st,fill:'none','pointer-events':'none'}));
+    root.append(vector('text',{x:u,y:v,'data-electric-mark':key,'text-anchor':'middle','dominant-baseline':'central',
+      'font-size':11*st,'font-weight':600,fill:color,stroke:'#fff','stroke-width':3*st,'paint-order':'stroke','pointer-events':'none'},text));
+  }
+  let counter=0;
+  const seen=new Set(),used=new Set(data.links.map(l=>l.mark?.text));
+  function nextLabel() {
+    do {counter++;} while(used.has('I'+counter));
+    return 'I'+counter;
+  }
+  for(const {link,path,start} of traces) {
+    if(start.kind!=='electric') continue;
+    const mark=link.mark,net=nets.byPin.get(circuitPinKey(link.a));
+    if(mark) {
+      const a=wireAnchor(path,mark),color=mono?ink:'#a44412';
+      if(a) {
+        const {x,y,dx,dy}=a;
+        const at=(u,v)=>p(x+u*dx-v*dy,y+u*dy+v*dx);
+        if(mark.dir) root.append(vector('polyline',{points:[at(-5,-4),at(5,0),at(-5,4)].join(' '),
+          'data-wire-arrow':link.id,fill:'none',stroke:color,'stroke-width':2.2*st,'pointer-events':'none'}));
+        caption(x,y,mark.text||nextLabel(),color,link.id);
+      }
+    }
+    if(data.potentials&&!seen.has(net)) {
+      const a=wireAnchor(path,{position:mark?75:50,dir:1})??start;
+      caption(a.x,a.y,net.number==='0'?'0 V':'V('+net.number+')',mono?ink:'#126481','potential');
+      seen.add(net);
+    }
+  }
+  if(data.loops) for(const [i,loop] of circuitLoops(data).entries()) {
+    const mean=k=>loop.reduce((sum,n)=>sum+n[k],0)/loop.length;
+    caption(mean('x'),mean('y'),'↻ M'+(i+1),mono?ink:'#843c92','loop');
+  }
+}
+
 function drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono) {
   if(!data.numbered) return;
   const {networks,byPin}=numberCircuit(data);
@@ -405,6 +460,10 @@ export function paintMount(data,map={}) {
   const traces=visibleLinks.filter(link=>!link.rigid).map(link=>({
     link,start:mountPort(known.get(link.a.id),link.a.port),path:mountLinkPath(link,data,known)
   }));
+  const annotations=data.potentials||data.loops||visibleLinks.some(l=>l.mark);
+  const nets=data.netColors||annotations?numberCircuit(data):null;
+  const colors=['#126491','#b34320','#21804b','#803e99','#996300','#016d72','#b12f68'];
+  const palette=new Map(nets?.networks.map((net,i)=>[net,colors[i%colors.length]]));
   const horizontal=traces.filter(trace=>trace.start.kind==='electric').flatMap(({path})=>path.slice(1).flatMap(([x,y],i)=>{
     const [a,b]=path[i];
     return y===b&&x!==a?[{left:Math.min(x,a),right:Math.max(x,a),y}]:[];
@@ -421,7 +480,8 @@ export function paintMount(data,map={}) {
       continue;
     }
     const editable=interactive&&!layerState(link).locked;
-    const clr=mono?ink:link.hose?.color??mountColors[start.kind];
+    const netColor=data.netColors&&start.kind==='electric'?palette.get(nets.byPin.get(circuitPinKey(link.a))):null;
+    const clr=mono?ink:netColor??link.hose?.color??mountColors[start.kind];
     if(link.simulated) {
       const result=traceMountLink(link,data,known);
       paintOpticLines(root,vector,result.segments.map(segment=>({label:'Rayon calculé',points:[segment.from,segment.to],arrow:true})),
@@ -627,6 +687,7 @@ export function paintMount(data,map={}) {
     }
   }
   drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono);
+  if(annotations) drawElectricMarks(root,{...data,nodes:visibleNodes,links:visibleLinks},traces,labels,nets,p,st,ink,mono);
   root.append(ports,controls);
   return root;
 }

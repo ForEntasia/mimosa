@@ -130,6 +130,10 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
       update(end,start,negate(admittance));update(end,end,admittance);
       row.current=sparse([start,admittance],[end,negate(admittance)]);
     }
+    if(dc&&mountSymbols.get(key).ports.length===2) {
+      // Keep passive references before applying display signs. U(p)I(p) is not power.
+      row.passive={voltage:row.voltage,current:row.current,constant:row.currentConstant};
+    }
     if(node.sense){
       const [u,i]=node.sense;
       if(u<0) row.voltage=new Map([...row.voltage].map(([key,v])=>[key,negate(v)]));
@@ -137,7 +141,8 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
         row.current=new Map([...row.current].map(([key,v])=>[key,negate(v)]));
         row.currentConstant=negate(row.currentConstant);
       }
-      row.note=(u>0?'U₁₂':'U₂₁')+' · I '+(i>0?'1 → 2':'2 → 1');
+      row.note=(u>0?'U₁₂':'U₂₁')+' · I '+(i>0?'1 → 2':'2 → 1')+
+        (u===i?' · convention récepteur (P reçue = U·I)':' · convention générateur (P reçue = −U·I)');
     }
     results.push(row);
   }
@@ -150,6 +155,16 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
     return pieces.join(' + ').replaceAll('+ −','− ')||'0';
   }
   const equations=a.map((row,i)=>headings[i]+'   '+form(row,unknowns)+' = '+poly(b[i]));
+  function measurements(evaluate) {
+    return results.map(({passive,...row})=>{
+      const result={...row,u:evaluate(row.voltage),i:evaluate(row.current,row.currentConstant)};
+      if(passive) {
+        const u=evaluate(passive.voltage),i=evaluate(passive.current,passive.constant);
+        result.power=u==='0'||i==='0'?'0':'('+u+')·('+i+')';
+      }
+      return result;
+    });
+  }
   let solved=null,formal=false,values=[],nodes,diagnosis,transfer;
   const matrix=a.length<=24?a.map(row=>unknowns.map((_,i)=>row.get(i)??zero)):a;
   try {
@@ -171,7 +186,7 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
       const evaluated=(coefficients,extra)=>fractionText(numerator(coefficients,extra),denominator,symbols);
       transfer={denominator,parameterNodes,symbols,outputs:results.map(row=>({name:row.name,id:row.id,numerator:numerator(row.voltage)}))};
       nodes=networks.map(net=>[net.number,net===ground?'0':evaluated(sparse([voltages.get(net),one]))]);
-      values=results.map(row=>({...row,u:evaluated(row.voltage),i:evaluated(row.current,row.currentConstant)}));
+      values=measurements(evaluated);
     }
   } catch(error) {
     if(!(error instanceof AlgebraLimit)) throw error;
@@ -180,7 +195,7 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
   if(formal) {
     const determinants=unknowns.map((_,i)=>'D'+(i+1)+'/D');
     nodes=networks.map(net=>[net.number,net===ground?'0':determinants[voltages.get(net)]]);
-    values=results.map(row=>({...row,u:form(row.voltage,determinants),i:form(row.current,determinants,row.currentConstant)}));
+    values=measurements((coefficients,extra)=>form(coefficients,determinants,extra));
   }
   return {ground:ground.number,groundByDefault:!networks.some(n=>n.number==='0')&&!reference,dc,
     diagnosis,transfer,condition:solved?poly(solved.denominator):'det(A)',
@@ -201,6 +216,6 @@ export function circuitSolutionText(result) {
     '','POTENTIELS DES NŒUDS',...nodes.map(([name,value])=>'V('+name+') = '+value),'',
     'TENSIONS ET COURANTS',
     'Par défaut · U = V(borne 1) − V(borne 2), I orienté de la borne 1 vers la borne 2.',
-    ...values.map(({name,u,i,amp,note:tip})=>name+'   '+(amp?'U sortie = '+u+'   I sortie = '+i+'   I+ = I− = 0':'U = '+u+'   I = '+i)+(tip?'\n  '+tip:'')),
+    ...values.map(({name,u,i,amp,power,note:tip})=>name+'   '+(amp?'U sortie = '+u+'   I sortie = '+i+'   I+ = I− = 0':'U = '+u+'   I = '+i)+(power?'   P reçue = '+power:'')+(tip?'\n  '+tip:'')),
     '','PARAMÈTRES',...descriptions,'','ÉQUATIONS','Ordre des inconnues · '+unknowns.join(', '),...equations].filter(v=>v!==undefined).join('\n');
 }

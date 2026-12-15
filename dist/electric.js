@@ -1,4 +1,4 @@
-import {mountLinkPath,hasAxialLeads,resistorShapes,nearestWirePoint,mountLayerState,splitElectricWire,validateMount,mountPort,mountSymbols} from './mounts.js';
+import {splitMark,mountLinkPath,hasAxialLeads,resistorShapes,nearestWirePoint,mountLayerState,splitElectricWire,validateMount,mountPort,mountSymbols} from './mounts.js';
 
 const joinsAll=new Set(['node','junction','corner']);
 const commonLabel=node=>node.key==='earth'?'0':(['rail','netLabel'].includes(node.key)?node.label.trim():'');
@@ -131,9 +131,10 @@ function wireHit(data,link,point,layer) {
   if(mountPort(node,link.a.port).kind!=='electric') return null;
   return nearestWirePoint(link,data,point);
 }
-function spliceBranch(link,hit,id,exit,uid) {
-  return [{...link,b:{id,port:0},bends:hit.path.slice(1,hit.index)},
-    {...link,id:uid(),a:{id,port:exit},bends:hit.path.slice(hit.index,-1)}];
+function spliceBranch(link,hit,id,exit,uid,gap=0) {
+  const [before,after]=splitMark(link.mark,hit,gap);
+  return [{...link,mark:before,b:{id,port:0},bends:hit.path.slice(1,hit.index)},
+    {...link,mark:after,id:uid(),a:{id,port:exit},bends:hit.path.slice(hit.index,-1)}];
 }
 export const insertable=['resistor','capacitor','inductor','diode','open','closed'];
 export function insertDipole(data,wire,point,key,uid) {
@@ -147,7 +148,7 @@ export function insertDipole(data,wire,point,key,uid) {
   const t=Math.max(margin,Math.min(length-margin,Math.hypot(hit.x-x,hit.y-y)))/length;
   const id=uid(),node={id,key,x:x+(u-x)*t,y:y+(v-y)*t,turn,label:nextCircuitReference(key,data.nodes),
     layer:link.layer,group:link.group};
-  const links=data.links.flatMap(l=>l===link?spliceBranch(l,hit,id,1,uid):[l]);
+  const links=data.links.flatMap(l=>l===link?spliceBranch(l,{...hit,x:node.x,y:node.y},id,1,uid,margin-6):[l]);
   return {data:validateMount({...data,nodes:[...data.nodes,node],links}),ref:{id,port:0}};
 }
 export function joinCrossing(data,wire,point,uid) {
@@ -298,4 +299,31 @@ export function cleanWires(data) {
     if(net(link.a)===net(link.b)&&covered(net)) active.delete(link);
   }
   return {...data,links:[...active]};
+}
+
+// Fundamental cycles of the two-terminal graph. Crossings have no incidence.
+export function circuitLoops(data) {
+  const {byPin}=numberCircuit(data),forest=new Map(),loops=[];
+  function edge(a,b,node) {
+    if(!forest.has(a)) forest.set(a,[]);
+    forest.get(a).push({to:b,node});
+  }
+  for(const node of data.nodes) {
+    const ports=mountSymbols.get(node.key).ports;
+    if(ports.length!==2||ports.some(p=>p[2]!=='electric')||joinsAll.has(node.key)) continue;
+    const a=byPin.get(node.id+':0'),b=byPin.get(node.id+':1');
+    if(a===b) continue;
+    const queue=[a],via=new Map([[a,null]]);
+    for(let i=0;i<queue.length&&!via.has(b);i++) {
+      const from=queue[i];
+      for(const e of forest.get(from)??[]) if(!via.has(e.to)) {
+        via.set(e.to,{from,node:e.node});queue.push(e.to);
+      }
+    }
+    if(!via.has(b)) {edge(a,b,node);edge(b,a,node);continue;}
+    const loop=[node];
+    for(let v=b;v!==a;v=via.get(v).from) loop.push(via.get(v).node);
+    loops.push(loop);
+  }
+  return loops;
 }
