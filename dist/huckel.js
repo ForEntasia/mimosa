@@ -42,7 +42,7 @@ export function huckel(doc,alpha=0,beta=-1) {
   }
   const matrix=atoms.map(()=>Array(atoms.length).fill(0));
   for(const b of bonds) matrix[ids.get(b.a)][ids.get(b.b)]=matrix[ids.get(b.b)][ids.get(b.a)]=1;
-  const levels=diagonalize(matrix).map(level=>({...level,energy:alpha+beta*level.lambda})).sort((a,b)=>a.energy-b.energy);
+  const levels=diagonalize(matrix).map(level=>({...level,energy:alpha+beta*level.lambda})).sort((a,b)=>b.lambda-a.lambda);
   let electrons=atoms.length;
   for(let i=0;i<levels.length;) {
     let j=i+1;
@@ -57,4 +57,24 @@ export function huckel(doc,alpha=0,beta=-1) {
   const ho=levels.findLastIndex(o=>o.occupation>0),bv=levels.findIndex(o=>o.occupation<2);
   return {atoms,levels,population,indices,ho,bv,gap:bv<0?null:levels[bv].energy-levels[ho].energy,
     energy:levels.reduce((sum,o)=>sum+o.occupation*o.energy,0)};
+}
+
+export function energyGroups(result) {
+  const groups=[];
+  for(const [i,l] of result.levels.entries()) {
+    const last=groups.at(-1);
+    if(last&&Math.abs(last.lambda-l.lambda)<1e-8) last.indices.push(i);
+    else groups.push({lambda:l.lambda,energy:l.energy,indices:[i]});
+  }
+  return groups;
+}
+
+export function orbitalProfile(result,index,phase=1) {
+  const level=result.levels[index];
+  if(!Number.isInteger(index)||!level||![1,-1].includes(phase)) throw Error('Niveau ou phase invalide.');
+  const coefficients=level.coefficients.map(c=>phase*c);
+  const weights=coefficients.map(c=>c*c);
+  const crossings=result.indices.filter(({a,b})=>Math.abs(coefficients[a])>1e-9&&
+    Math.abs(coefficients[b])>1e-9&&coefficients[a]*coefficients[b]<0).map(({a,b})=>[a,b]);
+  return {energy:level.energy,occupation:level.occupation,coefficients,weights,crossings};
 }

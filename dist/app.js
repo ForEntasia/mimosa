@@ -10,6 +10,7 @@ import {blankMount,mountBounds} from './mounts.js';
 import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
 import {migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
 import {selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
+import {orbitalView} from './orbitalview.js';
 import {huckel} from './huckel.js';
 import {checkDrawing,cleanDrawing} from './inspection.js';
 import {equationText,moleculeReport} from './reporting.js';
@@ -3481,6 +3482,9 @@ function bondStyleDialog(b) {
       });
     });
 }
+function exploreOrbitals(initial={}) {
+  orbitalView({modal,source:activeMolecule(),download,body:$('dialogBody')},initial);
+}
 function huckelDialog() {
   const source=analysisSource();
   if(!source) return;
@@ -3491,7 +3495,10 @@ function huckelDialog() {
     const intro=document.createElement('p');
     const n=x=>Math.abs(x)<1e-10?'0':x.toFixed(5);
     intro.textContent=`Énergie π totale ${n(r.energy)} · écart frontière ${n(r.gap??0)} dans l’unité choisie. Les signes des coefficients sont définis à une phase globale près.`;
-    parent.append(intro);
+    const explore=document.createElement('button');
+    explore.type='button';explore.textContent='Explorer les phases et les nœuds';
+    explore.onclick=()=>exploreOrbitals({alpha:data.get('alpha'),beta:data.get('beta'),mode:'pi'});
+    parent.append(intro,explore);
     const preview=moleculePreview(source);
     for(const [index,site] of r.atoms.entries()) {
       preview.append(svg('text',{x:site.x+7,y:site.y-7,fill:'#16488b',stroke:'#fff','stroke-width':3,
@@ -3547,6 +3554,7 @@ function commandPalette() {
     ['Sélection au lasso','Structure',()=>setTool('lasso')],['Sélection chimique','Structure',chemicalSelectionDialog],
     ['Transformation numérique','Structure',numericTransformDialog],['Dupliquer avec décalage','Édition',duplicateOffset],
     ['Interaction entre deux atomes','Structure',contactDialog],['Orbitales π · calcul de Hückel','Analyse',huckelDialog],
+    ['Orbitales atomiques et moléculaires','Analyse',()=>exploreOrbitals()],
     ['Descripteurs topologiques','Analyse',topologicalDialog],['Droite d’étalonnage','Analyse',()=>experimentalFitDialog()],
     ['Ajustement d’Arrhenius','Analyse',()=>experimentalFitDialog('arrhenius')],
     ['Ajustement de Van ’t Hoff','Analyse',()=>experimentalFitDialog('vanthoff')],
@@ -4651,7 +4659,7 @@ function studioMenuGroups() {
       ['Conformations',[
         ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
         ['Distance, angle et dièdre 3D…',workbench.measure3d],['Comparer deux structures…',compareDialog],
-        ['Orbitales frontières de Diels–Alder…',workbench.frontierOrbitals],['Orbitales π · Hückel…',huckelDialog]
+        ['Orbitales frontières de Diels–Alder…',workbench.frontierOrbitals],['Orbitales atomiques et moléculaires…',()=>exploreOrbitals()],['Orbitales π · Hückel…',huckelDialog]
       ]],
       ['Analyses expérimentales',[
         ['Importer un spectre CSV ou JCAMP-DX…',workbench.spectrum],['Enveloppe isotopique…',workbench.isotopes],['RMN ¹³C et DEPT…',workbench.dept],['Cartes RMN 2D…',workbench.nmr2d],

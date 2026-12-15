@@ -2,6 +2,15 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v66
+
+**v66 intégrée** · [Autonome](mimosa-v66.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/34738b422e2e8739c24693dce283a1b9ea4b8542.zip) · [Contrôles](reports/v66/M66-C-codex.md) · [PR nº 103](https://github.com/ForEntasia/mimosa/pull/103)
+
+- Schémas 1s, 2p_z et 3d_xy avec phase, symétrie et plans nodaux. Taille réglable, affichage des nœuds, annulation et rétablissement dans la fenêtre.
+- Exploration des orbitales π du dessin ou des résultats de Hückel, choix du niveau et modification de α et β. La phase globale change les signes sans toucher aux poids.
+- Regroupement des niveaux dégénérés par valeur propre. Occupations moyennes et avertissement sur les bases équivalentes. Les énergies sont classées par λ décroissant pour β négatif.
+- Deux exports SVG avec description des réglages. La vue reste temporaire et le format du document est inchangé.
+
 ## mimosa v65
 
 **v65 intégrée** · [Autonome](mimosa-v65.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/5a36cce4205aa2f003442d5ce3aad149f9be857f.zip) · [Contrôles](reports/v65/M65-C-codex.md) · [PR nº 101](https://github.com/ForEntasia/mimosa/pull/101)

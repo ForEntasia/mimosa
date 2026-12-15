@@ -1176,10 +1176,12 @@
       "workbench"
     ],
     "task": "Documenter base, convention de phase, occupation et simplifications",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v65"
-    ]
+    ],
+    "issue": 102,
+    "pr": 103
   },
   {
     "id": "M66-B",
@@ -1191,10 +1193,12 @@
       "workbench"
     ],
     "task": "Éditer lobes, nœuds, diagrammes énergétiques et niveaux dégénérés",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M66-A"
-    ]
+    ],
+    "issue": 102,
+    "pr": 103
   },
   {
     "id": "M66-C",
@@ -1206,10 +1210,12 @@
       "workbench"
     ],
     "task": "Contrôler les orbitales π de l’éthène et l’invariance sous inversion globale de phase",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M66-B"
-    ]
+    ],
+    "issue": 102,
+    "pr": 103
   },
   {
     "id": "M67-A",
