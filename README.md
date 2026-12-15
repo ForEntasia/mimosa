@@ -1,16 +1,20 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v55
+# mimosa v56 · candidate
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v55.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v56.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Développement partagé
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
+**v56 candidate · Représentations chimiques** · [Autonome](mimosa-v56.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/725ba879605f80898c96618d58739199df98b586.zip) · [Recette](reports/v56/M56-C-codex.md)
+
+Avec Ctrl+K, cherche **Mode développé** pour dessiner les hydrogènes et ouvrir temporairement les groupes. **Mode semi-développé** et **Mode topologique** rétablissent les groupes repliés. Les hydrogènes réels, dont le deutérium, restent explicites. La vue est locale. Choisis SVG pour transmettre le dessin.
 
 **v55 · Géométrie moléculaire** · [Autonome](mimosa-v55.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/746f2a8e56dc61461d249e2521fe40fbe3c01fb0.zip) · [Contrôles et limites](reports/v55/M55-C-codex.md)
 
@@ -104,7 +108,7 @@ En fenêtre étroite, fais défiler la rangée des ateliers et les barres du mon
 
 ## Démarrer
 
-Ouvre `mimosa-v55.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v56.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 

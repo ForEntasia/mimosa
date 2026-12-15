@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v56 · candidate
+
+- Mode développé dans les préférences, les commandes et le menu. Les traits vers les H calculés ne créent aucune cible sélectionnable. La vue déplie les groupes sans modifier le document.
+- Cadrage élargi pour la vue développée, export SVG et avertissements sur les formats qui peuvent perdre les informations visuelles.
+- [Contrôles Firefox et limites](reports/v56/M56-C-codex.md). Aucun changement de format natif.
+
 ## mimosa v55
 
 - Le prolongement C sur C privilégie le zigzag à 120° et tient compte des croisements. Les triples liaisons entrantes ou sortantes et les doubles cumulées privilégient l’alignement. Un carbone saturé déclenche un message.
