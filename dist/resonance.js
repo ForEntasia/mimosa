@@ -1,4 +1,5 @@
 import {graph,valence,automaticLonePairs,item,arrowGeometry} from './model.js';
+import {electronPositions} from './geometry.js';
 import {electronProduct} from './mechanism.js';
 
 const pairsElectrons={B:3,C:4,N:5,O:6,F:7,Si:4,P:5,S:6,Cl:7,Br:7,I:7,Se:6};
@@ -54,7 +55,10 @@ function routeArrow(doc,g,edges,from,to,previous) {
   const links=doc.bonds.filter(e=>near.includes(g.atoms.get(e.a))||near.includes(g.atoms.get(e.b)));
   const samples=[.18,.27,.39,.5,.61,.73,.82];
   const occupied=previous.flatMap(i=>samples.map(t=>curveSample(i,arrowGeometry(i),t)));
-  let best=null,lowest=Infinity;
+  // The chosen curve must leave a real pair on the same side of the label.
+  const pairs=from.kind==='pair'?electronPositions(a,g.adj.get(a.id).map(e=>g.atoms.get(e.other)),
+    0,automaticLonePairs(a,g.adj.get(a.id)),6,a.pairAngles??[]):[];
+  let best=null,lowest=Infinity,bestIndex=0;
   for(const curve of [1,-1,1.3,-1.3,1.65,-1.65]) {
     const candidate={...origin,curve},geometry=arrowGeometry(candidate);
     let cost=(Math.abs(curve)-1)*2.5;
@@ -72,12 +76,20 @@ function routeArrow(doc,g,edges,from,to,previous) {
       for(const e of links) cost+=Math.max(0,9-pointOnSegment(p,g.atoms.get(e.a),g.atoms.get(e.b)))*.32;
       for(const q of occupied) cost+=Math.max(0,12-Math.hypot(p.x-q.x,p.y-q.y))*.3;
     }
-    if(cost<lowest) {lowest=cost;best=candidate;}
+    let index=0;
+    if(pairs.length) {
+      const t=Math.atan2(geometry.cy-a.y,geometry.cx-a.x);
+      const scores=pairs.map(p=>Math.cos(p.angle-t));
+      const alignment=Math.max(...scores);
+      index=scores.indexOf(alignment);
+      cost+=100*(1-alignment);
+    }
+    if(cost<lowest) {lowest=cost;best=candidate;bestIndex=index;}
   }
   const {nx,ny}=arrowGeometry(best),sign=Math.sign(best.curve);
   // Trim the visual endpoints, keeping their chemical attachments intact.
   const shift=(ref,distance)=>({...ref,dx:nx*sign*distance,dy:ny*sign*distance});
-  const startRef=from.kind==='pair'?from:shift(from,5);
+  const startRef=from.kind==='pair'?{...from,index:bestIndex}:shift(from,5);
   const endRef=shift(to,to.kind==='atom'?10:5);
   return item('arrow',a.x+(startRef.dx??0),a.y+(startRef.dy??0),{
     x2:b.x+endRef.dx,y2:b.y+endRef.dy,style:'curved',curve:best.curve,curveScale:best.curveScale,

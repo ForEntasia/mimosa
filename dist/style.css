@@ -814,3 +814,11 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .torsion-views .spatial-board {margin:0}
 #newmanAngle {width:100%}
 @media (max-width:660px) {.torsion-views:not([hidden]) {grid-template-columns:1fr}}
+
+#resonanceChanges {line-height:1.55; font-size:.88rem; overflow-wrap:anywhere; margin:8px 0}
+@media(min-width:521px) {
+  #resonanceChanges + .resonance-gallery {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+}
+@media(max-width:520px) {
+  #resonanceChanges + .resonance-gallery .resonance-sign {transform:rotate(90deg)}
+}

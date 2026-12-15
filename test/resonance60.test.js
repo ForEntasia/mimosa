@@ -46,3 +46,17 @@ test('bounded search explains truncation and handles branching without duplicate
   assert.equal(new Set(a.directedSteps.map(t=>t.from+'>'+t.to)).size,a.directedSteps.length);
   assert.ok(a.forms.every(f=>sameNuclei(a.forms[0].document,f.document)));
 });
+
+import {graph,arrowGeometry} from '../dist/model.js';
+import {electronLayout} from '../dist/render.js';
+test('the donor arrow leaves a pair on the same side as the arc',()=>{
+  const r=generateResonance(acetate());
+  for(const step of r.directedSteps){
+    const d=r.forms[step.from].document,g=graph(d);
+    const arrow=step.arrows.find(i=>i.startRef.kind==='pair');
+    const donor=g.atoms.get(arrow.startRef.id);
+    const pair=electronLayout(donor,g)[arrow.startRef.index];
+    const {cx,cy}=arrowGeometry(arrow);
+    assert.ok((pair.x-donor.x)*(cx-donor.x)+(pair.y-donor.y)*(cy-donor.y)>0);
+  }
+});
