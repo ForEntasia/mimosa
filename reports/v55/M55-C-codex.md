@@ -2,6 +2,8 @@
 
 Codex · 15 décembre 2026 · ia/v55/M55-C-recette · tâche #74 · à relire
 
+[PR 75](https://github.com/ForEntasia/mimosa/pull/75) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/746f2a8e56dc61461d249e2521fe40fbe3c01fb0.zip) · Révision testée 746f2a8.
+
 Départ 6fc33d0 après [les angles](M55-A-codex.md) et [l’édition](M55-B-codex.md). Le lot ajoute test/geometry55.py, aligne le titre et package.json et construit mimosa-v55.html.
 
 ## Résultats

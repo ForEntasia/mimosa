@@ -612,10 +612,13 @@
       "model"
     ],
     "task": "Définir angles préférés, encombrement et contraintes de cycles",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v54"
-    ]
+    ],
+    "issue": 70,
+    "pr": 71,
+    "branch": "ia/v55/M55-A-angles"
   },
   {
     "id": "M55-B",
@@ -627,10 +630,13 @@
       "model"
     ],
     "task": "Prolonger les chaînes, fusionner les cycles et nettoyer uniquement la sélection",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M55-A"
-    ]
+    ],
+    "issue": 72,
+    "pr": 73,
+    "branch": "ia/v55/M55-B-cycles"
   },
   {
     "id": "M55-C",
@@ -642,10 +648,13 @@
       "model"
     ],
     "task": "Tracer un zigzag carboné et deux cycles fusionnés, conserver les centres stéréogènes",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M55-B"
-    ]
+    ],
+    "issue": 74,
+    "pr": 75,
+    "branch": "ia/v55/M55-C-recette"
   },
   {
     "id": "M56-A",

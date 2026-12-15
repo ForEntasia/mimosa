@@ -1,5 +1,9 @@
 # Passation · 15 décembre 2026
 
+**v55 candidate sur ia/v55/M55-C-recette** · [Autonome](mimosa-v55.html) · [Angles](reports/v55/M55-A-codex.md) · [Édition](reports/v55/M55-B-codex.md) · [Recette](reports/v55/M55-C-codex.md)
+
+Après les PR des v53 et v54, relire #71, #73 puis #75. Révision testée 746f2a8, 244 tests Node et parcours Chromium hors ligne à deux largeurs réussis. Refaire avec BROWSERS=firefox python3 -B test/geometry55.py mimosa-v55.html sur un poste équipé. Vérifier la v54 avant intégration.
+
 **v54 candidate sur ia/v54/M54-C-recette** · [Autonome](mimosa-v54.html) · [Texte](reports/v54/M54-A-codex.md) · [Pointes](reports/v54/M54-B-codex.md) · [Recette](reports/v54/M54-C-codex.md)
 
 Après les PR #59, #61 et #63 de la v53, relire #65, #67 puis #69. Révision testée df07403, 236 tests Node et parcours Chromium hors ligne à deux largeurs réussis. Refaire avec BROWSERS=firefox python3 -B test/scientific54.py mimosa-v54.html sur un poste équipé. Vérifier la v53 avant intégration.

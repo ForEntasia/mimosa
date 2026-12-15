@@ -8,10 +8,13 @@
     "M53-C",
     "M54-A",
     "M54-B",
-    "M54-C"
+    "M54-C",
+    "M55-A",
+    "M55-B",
+    "M55-C"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v54/M54-C-codex.md",
-  "resume": "v52 intégrée par #57. Versions candidates v53 et v54 à relire dans les PR 59, 61, 63, 65, 67 et 69. Vérifier Firefox avant livraison."
+  "lastReport": "reports/v55/M55-C-codex.md",
+  "resume": "v52 intégrée par #57. Versions candidates v53 à v55 à relire dans les PR 59, 61, 63, 65, 67, 69, 71, 73 et 75. Vérifier Firefox avant livraison."
 }
