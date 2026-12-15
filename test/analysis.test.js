@@ -142,7 +142,17 @@ test('aqueous acid and base mechanisms include traceable atoms, intermediates an
 });
 
 test('the offline reference index finds named entries, exact formulas and source identifiers',()=>{
-  assert.equal(referenceCount,5847);
+  assert.equal(referenceCount,50000);
+  const added=searchReference('','pubchem');
+  assert.equal(added.length,44153);
+  assert.equal(new Set(added.map(e=>e.id)).size,added.length);
+  assert.equal(new Set(added.map(e=>e.smiles)).size,added.length);
+  for(const query of ['vanilline','CID 1183','121-33-5']) {
+    const entry=searchReference(query)[0];
+    assert.equal(entry.id,'1183');
+    assert.equal(analyze(fromSmiles(entry.smiles)).formula,'C8H8O3');
+  }
+  assert.equal(searchReference('sérotonine')[0].name,'serotonin');
   assert.deepEqual(['essential','esol','nci'].map(source=>searchReference('',source).length),[115,866,4866]);
   assert.equal(searchReference('acetone')[0].name,'Acétone');
   assert.equal(searchReference('vitamine C')[0].name,'Acide ascorbique (connectivité)');
