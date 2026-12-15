@@ -1,16 +1,20 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v56
+# mimosa v57 · candidate
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v56.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v57.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Développement partagé
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
+**v57 candidate · Électrons, valence et charges** · [Autonome](mimosa-v57.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/a346cd679194455683026643e304b065322d7f01.zip) · [Contrôles](reports/v57/M57-C-codex.md)
+
+Sélectionne un atome pour lire le bilan de Lewis et ses limites. Avec L, clique pour changer le nombre de doublets. Après six, le cycle repart de zéro. Le bouton de réinitialisation rétablit le calcul et libère les angles imposés. Un trait représente une paire, un point un électron célibataire et un carré une lacune.
 
 **v56 · Représentations chimiques** · [Autonome](mimosa-v56.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/725ba879605f80898c96618d58739199df98b586.zip) · [Recette](reports/v56/M56-C-codex.md)
 
@@ -108,7 +112,7 @@ En fenêtre étroite, fais défiler la rangée des ateliers et les barres du mon
 
 ## Démarrer
 
-Ouvre `mimosa-v56.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v57.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 

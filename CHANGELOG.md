@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v57 · candidate
+
+- Bilan de Lewis local avec état indéterminé pour les éléments hors modèle et les bilans ambigus. Les annotations manuelles restent disponibles.
+- Placement des traits en tenant compte des H de la vue développée et des angles déjà fixés. Réinitialisation des angles et du nombre de doublets.
+- [Contrôles et limites](reports/v57/M57-C-codex.md). Format natif inchangé.
+
 ## mimosa v56
 
 - Mode développé dans les préférences, les commandes et le menu. Les traits vers les H calculés ne créent aucune cible sélectionnable. La vue déplie les groupes sans modifier le document.
