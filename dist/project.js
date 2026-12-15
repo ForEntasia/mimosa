@@ -26,3 +26,34 @@ export function validateProject(input) {
   });
   return {format:input.format,version:1,pages,active:ids.has(input.active)?input.active:pages[0].id};
 }
+
+// Une seule copie précédente, indépendante des versions nommées par l’utilisateur.
+export function projectStorage(storage,key) {
+  const backup=key+'-backup';
+  let raw=storage.getItem(key),project=null,blocked=false;
+  if(raw!==null) {
+    try { project=validateProject(JSON.parse(raw)); }
+    catch { blocked=true; }
+  }
+  return {
+    project,
+    get blocked() { return blocked; },
+    get original() { return raw; },
+    hasBackup() { return storage.getItem(backup)!==null; },
+    recover() { return validateProject(JSON.parse(storage.getItem(backup))); },
+    save(current,replaceDamaged=false) {
+      if(blocked&&!replaceDamaged) throw Error('Sauvegarde illisible conservée.');
+      if(storage.getItem(key)!==raw) throw Error('Projet modifié dans une autre fenêtre.');
+      const next=JSON.stringify(current);
+      if(next===raw) return;
+      // Écrire en priorité le projet courant. Un quota serré peut empêcher
+      // la copie secondaire sans invalider la sauvegarde principale.
+      storage.setItem(key,next);
+      if(raw!==null&&!blocked) {
+        try { storage.setItem(backup,raw); } catch {}
+      }
+      raw=next;
+      blocked=false;
+    }
+  };
+}

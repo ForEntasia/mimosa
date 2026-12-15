@@ -312,7 +312,26 @@ export function mountLayerFor(item) {
 }
 export function mountLayerState(data) {
   const layers=new Map(mountLayers(data).map(layer=>[layer.id,layer]));
-  return item=>layers.get(mountLayerFor(item))??{};
+  const groups=new Map((data.groups??[]).map(g=>[g.id,g])),states=new Map();
+  function record(item,refs=[]) {
+    const base=layers.get(mountLayerFor(item))??{};
+    let hidden=!!base.hidden,locked=!!base.locked;
+    const visited=new Set();
+    for(let id=item.group;id&&!visited.has(id);id=groups.get(id)?.parent) {
+      visited.add(id);
+      hidden||=!!groups.get(id)?.hidden;
+      locked||=!!groups.get(id)?.locked;
+    }
+    for(const id of refs) {
+      hidden||=!!states.get(id)?.hidden;
+      locked||=!!states.get(id)?.locked;
+    }
+    states.set(item.id,{...base,hidden,locked});
+  }
+  for(const node of data.nodes) record(node);
+  for(const link of data.links) record(link,[link.a.id,link.b.id,link.mechanical?.pulley]);
+  for(const guide of data.guides??[]) record(guide,guide.refs);
+  return item=>states.get(item.id)??layers.get(mountLayerFor(item))??{};
 }
 export function validateMount(data) {
   function assert(test) {if(!test) throw Error('Montage invalide.');}
@@ -328,9 +347,28 @@ export function validateMount(data) {
     customLayerIds.add(layer.id);layerIds.add(layer.id);
     return {id:layer.id,name:layer.name,...(layer.hidden?{hidden:true}:{}),...(layer.locked?{locked:true}:{})};
   });
+  // Les groupes ne portent aucune transformation. Les positions restent absolues.
+  assert(data.groups==null||Array.isArray(data.groups)&&data.groups.length<=400);
+  const parents=new Map();
+  const groups=(data.groups??[]).map(g=>{
+    assert(g&&goodId(g.id)&&!parents.has(g.id)&&field(g.name)&&g.name.trim()&&
+      (g.parent==null||goodId(g.parent))&&(g.hidden==null||typeof g.hidden==='boolean')&&
+      (g.locked==null||typeof g.locked==='boolean'));
+    parents.set(g.id,g.parent);
+    return {id:g.id,name:g.name,...(g.parent?{parent:g.parent}:{}),
+      ...(g.hidden?{hidden:true}:{}),...(g.locked?{locked:true}:{})};
+  });
+  for(const group of groups) {
+    const path=new Set();
+    for(let id=group.id;id;id=parents.get(id)) {
+      if(!parents.has(id)||path.has(id)) throw Error('Groupe parent absent ou cycle de groupes.');
+      path.add(id);
+    }
+  }
   const layerFor=item=>{
     assert(item.layer==null||domain==='physics'&&layerIds.has(item.layer));
-    return item.layer?{layer:item.layer}:{};
+    assert(item.group==null||parents.has(item.group));
+    return {...(item.layer?{layer:item.layer}:{}),...(item.group?{group:item.group}:{})};
   };
   const known=new Map(),edges=new Set();
   const nodes=data.nodes.map(n=>{
@@ -440,7 +478,8 @@ export function validateMount(data) {
       return copy;
     });
   }
-  return {...blankMount(domain),nodes,links,...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
+  for(const id of parents.keys()) assert(!known.has(id));
+  return {...blankMount(domain),nodes,links,...(groups.length?{groups}:{}),...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
     ...(data.subject?{subject:data.subject}:{})};
 }
 export function quarter(x,y,turn) {
@@ -618,6 +657,65 @@ export function mountConnectionTarget(data,from,point,radius,{flexibleSupport=fa
     }
   }
   return blocked;
+}
+
+// The editor supplies CSS pixels per drawing unit. Only port matches may create a link.
+export function smartMountSnap(data,node,{scale=1,radius=8,previous,ports=true,geometry=true,exclude=()=>false}={}) {
+  const members=rigidMembers(data,node.id),layer=mountLayerState(data);
+  const local=(n,x,y)=>{
+    const [dx,dy]=mountLocal(n,x*mountSize(n),y*mountSize(n));
+    return {x:n.x+dx,y:n.y+dy};
+  };
+  const occupied=new Set(data.links.filter(l=>l.rigid).flatMap(l=>[portKey(l.a),portKey(l.b)]));
+  const available=p=>!rigidKind(p.kind)||!occupied.has(portKey(p));
+  const pins=ports?mountSymbols.get(node.key).ports.map((_,i)=>mountPort(node,i)).filter(available):[];
+  const surfaces={mechanicalGround:[-36,0,36,0],bench:[-32,-2,32,-2],incline:[-30,20,30,-21]};
+  let best=null;
+  const axes={};
+  function better(old,id,distance,held=previous===id) {
+    if(distance>radius) return false;
+    const score=distance-(held?3:0);
+    return !old||score<old.score||score===old.score&&id<old.id?{id,score}:false;
+  }
+  function offer(kind,id,to,from=node,pair={}) {
+    const dx=to.x-from.x,dy=to.y-from.y,port=kind==='port';
+    if(best?.a&&!port) return;
+    const rank=better(port&&!best?.a?null:best,id,Math.hypot(dx,dy)*scale);
+    if(rank) best={...rank,node:{...node,x:node.x+dx,y:node.y+dy},target:{kind,id,x:to.x,y:to.y},...pair};
+  }
+  for(const n of data.nodes) {
+    if(members.has(n.id)||layer(n).hidden||exclude(n)) continue;
+    if(pins.length&&!layer(n).locked) {
+      for(const [i] of mountSymbols.get(n.key).ports.entries()) {
+        const b=mountPort(n,i);
+        if(!available(b)) continue;
+        for(const a of pins) if(a.kind===b.kind&&facing(a,b))
+          offer('port',n.id+':port:'+i+':'+a.port,b,a,{a,b});
+      }
+    }
+    if(!geometry||best?.a) continue;
+    offer(['pivot','fulcrum','pulley'].includes(n.key)?'pivot':'center',n.id+':center',n);
+    const [w,h]=n.key==='block'?[22,17]:mountExtent({...n,turn:0,angle:0,scale:1,paint:undefined});
+    for(const x of [-w,w]) for(const y of [-h,h]) offer('corner',n.id+':corner:'+x+':'+y,local(n,x,y));
+    if(surfaces[n.key]) {
+      const [x,y,u,v]=surfaces[n.key],a=local(n,x,y),b=local(n,u,v);
+      const foot=node.key==='block'?local(node,0,17):node;
+      const dx=b.x-a.x,dy=b.y-a.y,t=((foot.x-a.x)*dx+(foot.y-a.y)*dy)/(dx*dx+dy*dy);
+      if(t>=0&&t<=1) offer('surface',n.id+':surface',{x:a.x+t*dx,y:a.y+t*dy},foot);
+    }
+    for(const axis of ['x','y']) {
+      const id=n.id+':'+axis;
+      const rank=better(axes[axis],id,Math.abs(node[axis]-n[axis])*scale,previous?.split('|').includes(id));
+      if(rank) axes[axis]={...rank,axis,x:n.x,y:n.y};
+    }
+  }
+  if(best) return best;
+  if(axes.x&&axes.y&&Math.hypot(axes.x.x-node.x,axes.y.y-node.y)*scale>radius)
+    delete axes[axes.x.score<=axes.y.score?'y':'x'];
+  const guides=Object.values(axes);
+  if(!guides.length) return null;
+  const x=axes.x?.x??node.x,y=axes.y?.y??node.y;
+  return {node:{...node,x,y},guides,target:{x,y,kind:guides.length===2?'intersection':'axis',id:guides.map(g=>g.id).join('|')}};
 }
 
 export function snapMount(data,node,magnet=true) {
@@ -814,7 +912,7 @@ export function mountBounds(data,{visible=false}={}) {
     for(const [a,b] of [tip,...leader]) include(a,b);
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
-  for(const node of nodes) if(node.study?.refs?.every(id=>known.has(id))) {
+  for(const node of nodes) if(node.study?.refs?.every(id=>known.has(id)&&shown(known.get(id)))) {
     const construction=projectLensConstruction(...node.study.refs.map(id=>known.get(id)));
     for(const line of construction?.lines??[]) for(const [a,b] of line.points) {include(a-12,b-12);include(a+12,b+12);}
   }

@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v47</title>
+<title>mimosa v52</title>
 <link rel="icon" type="image/svg+xml" href="mimosa.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
+<div id="storageWarning" role="alert" hidden>
+  <span id="storageReason"></span>
+  <button id="rescueSave" type="button">Télécharger le projet</button>
+  <button id="rescueOriginal" type="button" hidden>Télécharger les données illisibles</button>
+  <button id="rescueOpen" type="button" hidden>Récupérer la copie précédente</button>
+  <button id="rescueResume" type="button" hidden>Réactiver la sauvegarde</button>
+</div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v47</div></div>
+    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v52</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -49,6 +56,10 @@
     <button id="undo" class="icon" data-icon="undo" aria-label="Annuler" title="Annuler (Ctrl+Z)"></button>
     <button id="redo" class="icon" data-icon="redo" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)"></button>
     <button id="fit" class="icon" data-icon="fit" aria-label="Cadrer" title="Cadrer le document"></button>
+    <select id="selectionRule" aria-label="Sélection par rectangle et lasso" title="Rectangle et lasso · Maj ajoute ou retire">
+      <option value="touch">Objets touchés</option>
+      <option value="inside">Entièrement inclus</option>
+    </select>
     <button id="commands" class="icon" data-icon="sliders" aria-label="Transformer la structure" title="Transformer la structure"></button>
     <button id="grid" class="icon" data-icon="grid" aria-label="Grille" aria-pressed="true" title="Afficher la grille"></button>
     <button id="toggleSymbols" aria-controls="symbolPanel" aria-expanded="true" title="Afficher ou masquer la bibliothèque de symboles" data-icon="grid" hidden>Symboles</button>
@@ -143,6 +154,10 @@
         <button id="mountRay" aria-pressed="false" hidden>Rayon lumineux</button>
         <button id="mountDiffraction" hidden>Diffraction…</button>
         <button id="mountOpticConstruction" hidden title="Associer une lentille et un objet AB">Construire l’image</button>
+        <button id="mountSnap" type="button" aria-haspopup="dialog" title="Régler l’accrochage des objets · Alt pour déplacer librement">Accrochage</button>
+        <button id="mountGroups" type="button" aria-haspopup="dialog">Groupes</button>
+        <button id="mountLeaveGroup" type="button" hidden>Remonter</button>
+        <button id="mountLayers" type="button" aria-haspopup="dialog">Calques</button>
         <button id="mountOpticDuplicate" title="Dupliquer la sélection (Ctrl+D)" disabled>Dupliquer</button>
         <button id="mountConnected" title="Étendre la sélection aux éléments reliés (Maj + double-clic)" disabled>Système relié</button>
         <button id="mountFocus" title="Cadrer la sélection (F)" disabled>Cadrer la sélection</button>

@@ -1,10 +1,10 @@
 {
-  "baseline": 47,
-  "next": 48,
-  "state": "paused",
+  "baseline": 52,
+  "next": 53,
+  "state": "in_progress",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v47/M47-C-codex.md",
-  "resume": "v46 et v47 intégrées dans main. Développement en pause. Prochaine étape sur autorisation du propriétaire, M48-A."
+  "lastReport": "reports/v52/M52-C-codex.md",
+  "resume": "v48 à v52 intégrées. Reprendre M53-A depuis main. Firefox reste à vérifier."
 }

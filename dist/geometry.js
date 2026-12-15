@@ -1,4 +1,4 @@
-import {atom,bond,components,graph,valence,mapItemGeometry,rotateItemGeometry} from './model.js';
+import {atom,bond,components,graph,valence,itemPivot,mapItemGeometry,rotateItemGeometry} from './model.js';
 
 export const bondLength=42;
 const tau=Math.PI*2;
@@ -88,11 +88,17 @@ export function normalizeBonds(doc) {
     for(const a of part.atoms) { a.x+=tx;a.y+=ty; }
   }
 }
+export function selectionPivot(doc) {
+  const points=[...doc.atoms,...doc.items.map(itemPivot)];
+  if(!points.length) return null;
+  return {x:points.reduce((sum,p)=>sum+p.x,0)/points.length,
+    y:points.reduce((sum,p)=>sum+p.y,0)/points.length};
+}
+
 export function transformObjects(doc,kind) {
   const points=[...doc.atoms,...doc.items];
   if(!points.length) return;
-  const coords=points.flatMap(p=>['arrow','shape'].includes(p.type)?[p,{x:p.x2,y:p.y2}]:[p]);
-  const cx=coords.reduce((s,p)=>s+p.x,0)/coords.length,cy=coords.reduce((s,p)=>s+p.y,0)/coords.length;
+  const {x:cx,y:cy}=selectionPivot(doc);
   const apply=(x,y)=>kind==='flipX'?[2*cx-x,y]:kind==='flipY'?[x,2*cy-y]:[cx-(y-cy),cy+(x-cx)];
   const [ox,oy]=apply(0,0);
   for(const p of points) {

@@ -1,12 +1,12 @@
 import {inspectorPanel} from './inspectorpanel.js';
 import {bindCanvasMenus,contextIds} from './contextmenu.js';
-import {bindCanvasZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
+import {selectionArea,bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
 import {blankMount,mountBounds} from './mounts.js';
 import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
 import {migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
-import {polygonContains,selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
+import {selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
 import {huckel} from './huckel.js';
 import {checkDrawing,cleanDrawing} from './inspection.js';
 import {equationText,moleculeReport} from './reporting.js';
@@ -25,12 +25,12 @@ import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,g
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
-import {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,transformObjects} from './geometry.js';
+import {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,selectionPivot,transformObjects} from './geometry.js';
 import {functionalGroups,detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} from './chemistry.js';
 import {electronProduct} from './mechanism.js';
 import {balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
 import {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} from './anchors.js';
-import {newProject,newPage,validateProject,pageSize} from './project.js';
+import {newProject,newPage,validateProject,pageSize,projectStorage} from './project.js';
 import {fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
 import {catalogEntry,validateCatalog,matchGraph,substructureSelection} from './catalog.js';
 import {vseprModels,vseprModel} from './spatial.js';
@@ -59,12 +59,26 @@ const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerW
   representation:'topological',chargeStyle:'circle',electronStyle:'line',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
 let preferences={...defaults},doc=aspirin(),project=null,catalog=[];
+let localProject=null;
+function storageWarning(message) {
+  $('saved').textContent='Sauvegarde suspendue';
+  $('storageReason').textContent=message+' Télécharge ton travail avant de fermer.';
+  $('storageWarning').hidden=false;
+  $('rescueOriginal').hidden=$('rescueResume').hidden=!localProject?.blocked;
+  try { $('rescueOpen').hidden=!localProject?.hasBackup(); }
+  catch { $('rescueOpen').hidden=true; }
+}
+try { preferences={...defaults,...JSON.parse(localStorage.getItem(preferencesKey)??'{}')}; }
+catch {}
 try {
-  preferences={...defaults,...JSON.parse(localStorage.getItem(preferencesKey)??'{}')};
-  const savedProject=localStorage.getItem(projectKey),stored=localStorage.getItem(key);
-  if(savedProject) project=validateProject(JSON.parse(savedProject));
-  else if(stored) doc=validateDoc(JSON.parse(stored));
-} catch { $('saved').textContent='Sauvegarde locale indisponible'; }
+  localProject=projectStorage(localStorage,projectKey);
+  project=localProject.project;
+  if(localProject.blocked) storageWarning('Sauvegarde illisible conservée.');
+  else if(!project) {
+    const stored=localStorage.getItem(key);
+    if(stored) doc=validateDoc(JSON.parse(stored));
+  }
+} catch { storageWarning('Lecture locale impossible.'); }
 try {
   const local=localStorage.getItem(catalogKey);
   if(local) catalog=validateCatalog(JSON.parse(local));
@@ -76,7 +90,7 @@ let queryPattern=null;
 let queryExact=false;
 let view={x:0,y:0,k:1},selection=new Set(),tool='select',nmr='H',currentTab='analysis';
 let workMode='structure',continuousAtom=null,mountEditor=null,mountMode=false,mountDomain='physics';
-const activeMountIds=new Map();
+let activeMountIds=new Map(),mountViews=new Map();
 const drawTools=new Set(['node','shape','nodes']);
 const sharedTools=new Set(['select','box','lasso','contour','pan','erase','measure','template','arrow','plus','text']);
 let element='C',elementIsotope=null,order=1,stereo='up',ringSize=6,aromatic=false,arrow='forward',template=null;
@@ -97,9 +111,9 @@ const toolDefs=[
   ['erase','erase','Gommer','E']
 ];
 const instructions={
-  contour:'Clique pour placer les sommets · Entrée termine · Maj ajoute à la sélection',
-  box:'Glisse pour tracer un rectangle · Maj ajoute à la sélection',
-  lasso:'Glisse pour entourer les objets · Maj ajoute à la sélection',
+  contour:'Clique pour placer les sommets · Entrée termine · Maj ajoute ou retire',
+  box:'Glisse pour tracer un rectangle · Maj ajoute ou retire',
+  lasso:'Glisse pour entourer les objets · Maj ajoute ou retire',
   select:'Cliquer pour sélectionner · Glisser la poignée d’une flèche pour régler sa courbure',pan:'Glisser pour déplacer le plan de travail',
   atom:'Clic sur C avec C actif pour prolonger la chaîne · Un autre élément remplace l’atome',bond:'Glisser pour tracer · Cliquer sur une liaison pour parcourir simple, double et triple',
   fragment:'Cliquer dans le vide ou sur un atome pour attacher le groupement',
@@ -863,11 +877,20 @@ function renderSelection() {
   }
 }
 function activePage() { return project.pages.find(page=>page.id===project.active); }
-function autosave() {
+function autosave(replaceDamaged=false) {
   clearTimeout(saveTimer);
   activePage().document=doc;
-  try { localStorage.setItem(projectKey,JSON.stringify(project)); $('saved').innerHTML='<i></i> Sauvegarde locale'; }
-  catch { $('saved').textContent='Sauvegarde locale indisponible'; }
+  try {
+    if(!localProject) throw Error('Stockage indisponible.');
+    // pagehide transmet un événement, jamais une confirmation de remplacement.
+    localProject.save(project,replaceDamaged===true);
+    $('saved').innerHTML='<i></i> Sauvegarde locale';
+    $('storageWarning').hidden=true;
+    return true;
+  } catch(error) {
+    storageWarning(error.name==='QuotaExceededError'?'Espace local insuffisant.':error.message);
+    return false;
+  }
 }
 function changed() {
   drawingInspector.clear();
@@ -940,7 +963,7 @@ function snap(p) {
 }
 function zoom(factor,center={x:stage.clientWidth/2,y:stage.clientHeight/2}) {
   const w=world(center);
-  view.k=Math.max(.08,Math.min(8,view.k*factor));
+  view.k=boundedZoom(view.k,factor,.08,8);
   view.x=center.x-w.x*view.k;view.y=center.y-w.y*view.k;
   schedule();
 }
@@ -1077,7 +1100,8 @@ function selectionRotation() {
   const part=subset();
   if(!part.atoms.length&&!part.items.length) return null;
   const box=getBounds(part,0);
-  return {part,center:{x:box.x+box.w/2,y:box.y+box.h/2},height:box.h};
+  const center=selectionPivot(part);
+  return {part,center,height:2*(center.y-box.y)};
 }
 function rotateSelectionDialog() {
   const geometry=selectionRotation();
@@ -1432,6 +1456,7 @@ function drawingContext(target,keyboard) {
 
 stage.addEventListener('pointerdown',e=>{
   if(drag||e.button>1) return;
+  if(e.button===1) e.preventDefault();
   stage.focus({preventScroll:true});
   const p=stagePoint(e),w=world(p),t=hit(e.target);
   if(!arrowableHit(t)) closePathArrows();
@@ -1605,21 +1630,8 @@ stage.addEventListener('pointerup',e=>{
     applyContourSelection(polygon,d.shift);
   }
   if(d.mode==='box') {
-    const next=d.shift?new Set(selection):new Set();
-    if(d.moved) {
-      d.end=world(stagePoint(e));
-      const xmin=Math.min(d.start.x,d.end.x),xmax=Math.max(d.start.x,d.end.x),ymin=Math.min(d.start.y,d.end.y),ymax=Math.max(d.start.y,d.end.y);
-      const contains=(x,y)=>x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
-      for(const a of doc.atoms) if(contains(a.x,a.y)) next.add(a.id);
-      for(const b of doc.bonds) if(next.has(b.a)&&next.has(b.b)) next.add(b.id);
-      for(const i of doc.items) {
-        const b=itemBounds(i);
-        if(b.x<=xmax&&b.x+b.w>=xmin&&b.y<=ymax&&b.y+b.h>=ymin) next.add(i.id);
-      }
-      const groups=new Set(doc.items.filter(i=>next.has(i.id)&&i.group).map(i=>i.group));
-      for(const i of doc.items) if(groups.has(i.group)) next.add(i.id);
-    }
-    select(next);
+    const {x,y}=d.start,end=world(stagePoint(e));
+    applyContourSelection(d.moved?[d.start,{x:end.x,y},end,{x,y:end.y}]:[],d.shift);
   }
   if(d.mode==='erase'&&d.hit) { select(new Set([d.hit.id]));removeSelection(); }
   if(d.mode==='continuous'&&!d.moved) placeContinuous(d.hit,p,e.altKey);
@@ -1916,7 +1928,7 @@ function applyStructureCommand(action,scoped) {
       }
     } else if(action==='clearMap') { for(const a of target.atoms) a.map=null; }
     else if(action==='autoPairs') { for(const a of target.atoms) a.lonePairs=null; }
-    else if(action==='rotate') transformPrecisely(target,{angle:rotationStep});
+    else if(action==='rotate') transformPrecisely(target,{angle:rotationStep,pivot:selectionPivot(target)});
     else transformObjects(target,action);
   });
   setStatus('Modification appliquée');
@@ -2121,16 +2133,22 @@ function changePage(id,force=false) {
   if(id===project.active&&!force) return;
   if(!force) {
     activePage().document=doc;
-    pageSessions.set(project.active,{history,future,view:{...view}});
+    pageSessions.set(project.active,{history,future,view:pendingFit?null:{...view},bounds:oldBounds,activeMountIds,mountViews});
   }
   project.active=id;
   const session=pageSessions.get(id);
   history=session?.history??[];future=session?.future??[];
-  doc=activePage().document;activeMountIds.clear();mountEditor?.page();
+  activeMountIds=session?.activeMountIds??new Map();
+  mountViews=session?.mountViews??new Map();
+  doc=activePage().document;mountEditor?.page();
   selection=new Set();measurement=[];mappingStart=null;continuousAtom=null;drag=null;draftPath=[];draftEnd=null;
   changed();
-  if(session?.view) { view={...session.view};schedule(); }
-  else fit(1.1);
+  pendingFit=!session?.view;
+  if(session?.view) {
+    view={...session.view};
+    oldBounds=session.bounds;
+  }
+  resizeDrawing();
   setStatus('Page '+doc.title);
 }
 function appendPage(next=blank('Page '+(project.pages.length+1)),source=null) {
@@ -2194,6 +2212,21 @@ function importProject(incoming,append) {
   }
   setStatus('Projet importé');
 }
+function recoverProject() {
+  modal('Récupérer la copie précédente',
+    '<p>La copie sera vérifiée avant ouverture. Le projet en cours restera accessible dans Pages → Revenir au projet précédent.</p>',()=>{
+      const recovered=localProject.recover();
+      importProject(recovered,false);
+      setStatus('Copie précédente ouverte');
+    },'Récupérer');
+}
+$('rescueSave').onclick=saveFile;
+$('rescueOriginal').onclick=()=>download(localProject.original,'orbproj','application/json');
+$('rescueOpen').onclick=recoverProject;
+$('rescueResume').onclick=()=>modal('Réactiver la sauvegarde',
+  '<p>Le projet ouvert remplacera les données locales illisibles. Télécharge ces données avant de les remplacer si tu souhaites les conserver.</p>',()=>{
+    if(!autosave(true)) throw Error('Écriture impossible. Télécharge le projet.');
+  },'Remplacer les données illisibles');
 function pageDialog() {
   const current=activePage(),number=project.pages.indexOf(current)+1;
   modal('Pages du projet',`<label>Format<select name="paper"><option>A4</option><option>A3</option><option>Letter</option></select></label>
@@ -2210,6 +2243,15 @@ function pageDialog() {
   },'Appliquer');
   const form=$('dialogForm').elements;
   form.paper.value=current.paper;form.orientation.value=current.orientation;form.margin.value=current.margin;form.guide.checked=preferences.pageGuide;
+  try {
+    if(localProject?.hasBackup()) {
+      const restore=document.createElement('button');
+      restore.type='button';restore.id='recoverProject';
+      restore.textContent='Récupérer la copie précédente';
+      restore.onclick=recoverProject;
+      $('dialogBody').append(restore);
+    }
+  } catch {}
   $('duplicatePage').onclick=()=>{
     if(project.pages.length>=40) {setStatus('Limite de 40 pages atteinte');return;}
     appendPage({...structuredClone(doc),title:(doc.title+' · copie').slice(0,96)},current);$('dialog').close();
@@ -3175,16 +3217,22 @@ function yieldDialog() {
   },'Calculer');
 }
 function applyContourSelection(polygon,add) {
-  const ids=add?new Set(selection):new Set();
-  if(polygon.length>=3) {
-    const contains=(x,y)=>polygonContains({x,y},polygon);
+  const area=selectionArea(polygon.map(p=>[p.x,p.y]),$('selectionRule').value);
+  const ids=add?new Set(selection):new Set(),hits=new Set();
+  if(area.valid) {
     const hidden=doc.atoms.some(a=>a.abbreviation)?abbreviationView(doc).hidden:null;
-    const enclosed=new Set(doc.atoms.filter(a=>!hidden?.has(a.id)&&contains(a.x,a.y)).map(a=>a.id));
-    for(const id of enclosed) ids.add(id);
-    for(const b of doc.bonds) if(enclosed.has(b.a)&&enclosed.has(b.b)) ids.add(b.id);
-    for(const i of doc.items) {const b=itemBounds(i);if(contains(b.x+b.w/2,b.y+b.h/2)) ids.add(i.id);}
-    const groups=new Set(doc.items.filter(i=>ids.has(i.id)&&i.group).map(i=>i.group));
-    for(const i of doc.items) if(i.group&&groups.has(i.group)) ids.add(i.id);
+    const atoms=new Map(doc.atoms.filter(a=>!hidden?.has(a.id)).map(a=>[a.id,[a.x,a.y]]));
+    for(const [id,p] of atoms) if(area.contains(p)) hits.add(id);
+    for(const b of doc.bonds) if(atoms.has(b.a)&&atoms.has(b.b)&&area.segment(atoms.get(b.a),atoms.get(b.b))) hits.add(b.id);
+    for(const i of doc.items) {
+      const b=itemBounds(i);
+      if(area.box(b.x,b.y,b.w,b.h)) hits.add(i.id);
+    }
+    const groups=new Set(doc.items.filter(i=>hits.has(i.id)&&i.group).map(i=>i.group));
+    for(const i of doc.items) if(i.group&&groups.has(i.group)) hits.add(i.id);
+  }
+  for(const id of hits) {
+    if(ids.has(id)) ids.delete(id);else ids.add(id);
   }
   select(ids);setStatus(`${selection.size} objet(s) sélectionné(s)`);
 }
@@ -3272,7 +3320,7 @@ function numericTransformDialog() {
     field('Rotation (degrés, sens horaire)','angle',0,-3600,3600,rotationStep)+
     field('Facteur de redimensionnement','factor',1,.05,10)+
     '<label>Pivot<select name="pivot"><option value="center">Centre moyen des objets</option><option value="atom">Premier atome sélectionné</option></select></label>',data=>{
-      const part=subset(),pivot=data.get('pivot')==='atom'?part.atoms.find(a=>selection.has(a.id)):null;
+      const part=subset(),pivot=data.get('pivot')==='atom'?part.atoms.find(a=>selection.has(a.id)):selectionPivot(part);
       if(data.get('pivot')==='atom'&&!pivot) throw Error('Choisis un atome pour définir le pivot.');
       commit(()=>transformPrecisely(part,{dx:Number(data.get('dx')),dy:Number(data.get('dy')),angle:readRotation(data.get('angle')),factor:Number(data.get('factor')),pivot}));
     });
@@ -4526,13 +4574,20 @@ $('structureAtomLabel').onclick=()=>setTool('atomLabel');
 installDrawMode();applyPreferences();setTool('atom');switchTab('analysis');renderCards();renderPageTabs();installStudioMenus();renderReferences();renderColorPalette();
 let oldBounds={w:stage.clientWidth,h:stage.clientHeight};
 fit(1.08);
-new ResizeObserver(()=>{
+let pendingFit=false;
+function resizeDrawing() {
   const w=stage.clientWidth,h=stage.clientHeight;
+  // Le dessin est masqué dans les ateliers de montage.
+  if(!w||!h) return;
+  if(pendingFit) {
+    pendingFit=false;oldBounds={w,h};fit(1.1);return;
+  }
   view.x+=(w-oldBounds.w)/2;view.y+=(h-oldBounds.h)/2;
   oldBounds={w,h};schedule();
-}).observe(stage);
+}
+new ResizeObserver(resizeDrawing).observe(stage);
 
-mountEditor=initMountEditor({documentContext,byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
+mountEditor=initMountEditor({documentContext,views:()=>mountViews,byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
   drawings:()=>mountDrawings().map((item,index)=>({
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,

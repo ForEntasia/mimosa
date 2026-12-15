@@ -1,9 +1,9 @@
 import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
 import {contextIds} from './contextmenu.js';
-import {bindCanvasZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
+import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {scientificArt} from './scientificcatalog.js';
-import {connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
+import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
 import {exportMountTikz} from './tikz.js';
 import {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
@@ -11,7 +11,7 @@ import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,o
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
-import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} from './mounts.js';
+import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
@@ -89,36 +89,36 @@ export function initMountEditor(api) {
     }
     return {x:round(p.x),y:type==='axis'&&onAxis?origin.y:round(p.y)};
   }
+  let snapPrefs={enabled:true,radius:8};
+  try {
+    const saved=JSON.parse(localStorage.getItem('mimosa-mount-snap'));
+    if(typeof saved?.enabled==='boolean'&&Number.isInteger(saved.radius)&&saved.radius>=2&&saved.radius<=24)
+      snapPrefs={enabled:saved.enabled,radius:saved.radius};
+  } catch {}
+  byId('mountSnap').onclick=()=>modal('Accrochage des objets',
+    '<label><input name="enabled" type="checkbox" '+(snapPrefs.enabled?'checked':'')+'> Activer les cibles et la grille lors du placement</label>'+
+    '<label>Tolérance des cibles (pixels)<input name="radius" type="number" min="2" max="24" value="'+snapPrefs.radius+'"></label>'+
+    '<p>De 2 à 24 pixels, quel que soit le zoom. Maintiens Alt pour placer librement un objet.</p>',fields=>{
+      const radius=Number(fields.get('radius'));
+      if(!Number.isInteger(radius)||radius<2||radius>24) throw Error('Choisis un nombre entier de 2 à 24.');
+      snapPrefs={enabled:!!fields.get('enabled'),radius};
+      try {localStorage.setItem('mimosa-mount-snap',JSON.stringify(snapPrefs));} catch {}
+      ghost=null;refresh();
+    });
   function mountPlan(data,node,magnet) {
-    const plan=gridPlan(data,node,magnet);
-    if(!magnet||plan.a||freeEndpoints.has(node.key)) return plan;
+    if(!magnet||!snapPrefs.enabled) return {node};
     const grid=mechanicalMode()?mechanicalGrid:opticalMode()?opticalGrid:null;
-    if(grid&&(!grid.snap||['none','polar','iso'].includes(grid.type))) return plan;
-    const excluded=rigidMembers(data,node.id),layer=mountLayerState(data);
-    const guides=[];
-    for(const axis of ['x','y']) {
-      if(axis==='y'&&opticalMode()&&opticalGrid.type==='axis'&&opticalGrid.snap&&plan.node.y===300) continue;
-      let best=null,limit=5*handleScale();
-      for(const other of data.nodes) {
-        if(excluded.has(other.id)||layer(other).hidden||freeEndpoints.has(other.key)) continue;
-        const distance=Math.abs(node[axis]-other[axis]);
-        if(distance>limit) continue;
-        limit=distance;best=other;
-      }
-      if(best) {
-        plan.node[axis]=best[axis];
-        guides.push({axis,x:best.x,y:best.y});
-      }
-    }
-    return {...plan,guides};
+    const onAxis=opticalMode()&&(opticalProperties[node.key]?.includes('focal')||['laser','rayObject','screen','slit','doubleSlit','grating','pointLight','plate'].includes(node.key));
+    const fallback={node:{...node,...(grid?snapGrid(node,true,onAxis,grid):{x:gridCoordinate(node.x),y:gridCoordinate(node.y)})}};
+    if(freeEndpoints.has(node.key)||grid&&(!grid.snap||['none','polar','iso'].includes(grid.type))) return fallback;
+    const box=canvas.getBoundingClientRect(),scale=Math.min(box.width/camera.w,box.height/camera.h)||1;
+    const previous=drag?.plan?.target?.id??ghost?.target?.id;
+    const plan=smartMountSnap(data,node,{scale,previous,radius:snapPrefs.radius,ports:!grid,
+      exclude:n=>freeEndpoints.has(n.key)});
+    if(onAxis&&grid.type==='axis'&&plan?.node.y!==300) return fallback;
+    return plan??(drag?.n?{node}:fallback);
   }
-  function gridPlan(data,node,magnet) {
-    if(mechanicalMode())
-      return {node:{...node,...snapGrid(node,magnet,false,mechanicalGrid)}};
-    if(!opticalMode()) return snapMount(data,node,magnet);
-    const onAxis=opticalProperties[node.key]?.includes('focal')||['laser','rayObject','screen','slit','doubleSlit','grating','pointLight','plate'].includes(node.key);
-    return {node:{...node,...snapGrid(node,magnet,onAxis)}};
-  }
+  let insideGroup=null;
   let multi=new Set(),overlap=null,clipboard=null,pasting=0,layerSignature='';
   const selectedIds=()=>multi.size?new Set(multi):new Set(selection?[selection]:[]);
   function selectMany(ids) {
@@ -146,11 +146,11 @@ export function initMountEditor(api) {
   }
   function commit(data,{layerChange=false}={}) {
     const next=validateMount(data);
-    if(mechanicalMode()&&!layerChange) {
+    if(!layerChange) {
       const currentData=current(),layer=mountLayerState(currentData),nextLayer=mountLayerState(next);
       const before=new Map(mountItems(currentData).map(item=>[item.id,item]));
       const after=new Map(mountItems(next).map(item=>[item.id,item]));
-      const lockedChanged=[...before.values()].some(item=>layer(item).locked&&JSON.stringify(item)!==JSON.stringify(after.get(item.id)));
+      const lockedChanged=[...before.values()].some(item=>(layer(item).locked||layer(item).hidden)&&JSON.stringify(item)!==JSON.stringify(after.get(item.id)));
       const lockedAdded=[...after.values()].some(item=>nextLayer(item).locked&&
         (!before.has(item.id)||mountLayerFor(item)!==mountLayerFor(before.get(item.id))));
       if(lockedChanged||lockedAdded) {
@@ -208,6 +208,7 @@ export function initMountEditor(api) {
   function paintWorkspace(d) {
     const drawing=drag?.preview??staged??d;
     scene.replaceChildren(paintMount(cleanView()?d:drawing,{interactive:!cleanView(),
+      groupFrame:!cleanView()&&multi.size?groupFrame(drawing,multi):null,
       selected:cleanView()?null:selection,multi:cleanView()?null:multi,from:anchor,rotationPoint:drag?.rotationPoint,
       mechanic:mechanicalMode(),opticPorts:opticalTool()||mode==='link'||!!anchor,mechanicalPorts:mode==='link'||!!anchor,transformHandles:mode==='select',controlScale:handleScale(),mono:appearance.value==='print'}));
     if(!cleanView()) renderMountInteraction(drawing);
@@ -230,9 +231,15 @@ export function initMountEditor(api) {
       }));
     }
     const selectedDrawing=activeDrawing();
+    if(!drag?.pan) api.views().set(viewKey(),{...camera});
     if(drawingSelect.value!==selectedDrawing) drawingSelect.value=selectedDrawing??'';
     const d=current();
-    if(mechanicalMode()||multi.size) {
+    const parent=d.groups?.find(g=>g.id===insideGroup);
+    if(!parent||parent.hidden||parent.locked) insideGroup=null;
+    byId('mountLeaveGroup').hidden=!insideGroup;
+    byId('mountLeaveGroup').textContent=insideGroup?'↑ '+parent.name:'Remonter';
+    byId('mountLayers').hidden=domain!=='physics';
+    if(mechanicalMode()||multi.size||d.groups||d.layers) {
       const layer=mountLayerState(d),available=new Set(mountItems(d).filter(item=>!layer(item).locked&&!layer(item).hidden).map(item=>item.id));
       selectMany([...selectedIds()].filter(id=>available.has(id)));
     }
@@ -271,7 +278,7 @@ export function initMountEditor(api) {
       portType.disabled=d.links.some(l=>l.a.id===selected.id||l.b.id===selected.id);
     }
     if(document.activeElement!==label) label.value=selected?.label??'';
-    byId('mountRotate').disabled=byId('mountAngle').disabled=!selected;
+    byId('mountRotate').disabled=byId('mountAngle').disabled=!selected&&!(multi.size&&selectedNodeIds(d,multi).length);
     byId('mountFocus').disabled=byId('mountOpticDuplicate').disabled=!selection&&!multi.size;
     byId('mountConnected').disabled=!multi.size&&!selected&&!link;
     byId('mountCopySelection').disabled=!selection&&!multi.size;
@@ -340,21 +347,103 @@ export function initMountEditor(api) {
     if(target||multi.size) action('Dupliquer',duplicate);
     if(target||multi.size) action('Supprimer',remove);
   }
-  function renderLayers(d) {
+  function groupDialog() {
+    const d=current(),groups=d.groups??[],ids=selectedIds();
+    const parent=groups.find(g=>g.id===insideGroup);
+    const children=groups.filter(g=>(g.parent??null)===insideGroup);
+    const caption=parent?'Dans '+parent.name:'Groupes du montage';
+    modal(caption,'<p class="muted">Maj + clic ajoute ou retire un élément. Entre dans un groupe pour modifier ses membres.</p>'+
+      '<div class="small-actions" id="groupActions"></div><div id="groupList"></div>',null);
+    const actions=byId('groupActions'),list=byId('groupList');
+    function button(container,text,action,disabled=false) {
+      const b=el('button',text);
+      b.type='button';b.disabled=disabled;
+      b.onclick=()=>safely(()=>{
+        if(current()!==d&&d.nodes.length) throw Error('Le montage a changé.');
+        byId('dialog').close();action();
+      });
+      container.append(b);
+    }
+    button(actions,'Grouper',()=>modal('Grouper la sélection',
+      '<label>Nom du groupe<input name="name" required maxlength="100" value="Groupe '+(groups.length+1)+'"></label>',input=>{
+        const name=input.get('name').trim();
+        if(!name) throw Error('Indique un nom de groupe.');
+        commit(groupSelection(d,ids,insideGroup,newId(),name));
+        pick('select');
+      },'Grouper'),ids.size<2);
+    button(actions,'Premier plan',()=>commit(stackSelection(d,ids,true)),!ids.size);
+    button(actions,'Arrière-plan',()=>commit(stackSelection(d,ids,false)),!ids.size);
+    button(actions,'Aligner et répartir…',arrangeSelection,!selectedNodeIds(d,ids).length);
+    if(parent) {
+      button(actions,'Sortir la sélection',()=>{
+        const result=extractMembers(d,ids,insideGroup);
+        commit(result);insideGroup=parent.parent??null;selectMany(ids);pick('select');
+      },!ids.size);
+      button(actions,'Remonter',()=>enterGroup(parent.parent??null));
+    }
+    for(const g of children) {
+      const row=el('section','');row.className='group-row';
+      row.append(el('strong',g.name));
+      const tools=el('div','');tools.className='small-actions';row.append(tools);
+      const toggle=key=>{
+        commit({...d,groups:groups.map(o=>o===g?{...g,[key]:!g[key]}:o)},{layerChange:true});
+        groupDialog();
+      };
+      button(tools,'Sélectionner',()=>{selectMany(groupMembers(d,[g.id],insideGroup));pick('select');canvas.focus();},g.hidden||g.locked);
+      button(tools,'Entrer',()=>enterGroup(g.id),g.hidden||g.locked);
+      button(tools,g.hidden?'Afficher':'Masquer',()=>toggle('hidden'));
+      button(tools,g.locked?'Déverrouiller':'Verrouiller',()=>toggle('locked'));
+      button(tools,'Dégrouper',()=>{commit(ungroup(d,g.id));pick('select');},g.hidden||g.locked);
+      list.append(row);
+    }
+    if(!children.length) list.append(el('p','Aucun sous-groupe à ce niveau.'));
+  }
+  function enterGroup(id) {
+    insideGroup=id;selectMany([]);pick('select');canvas.focus();
+  }
+  function layerDialog() {
+    const d=current(),ids=selectedIds(),layers=mountLayers(d);
+    modal('Calques du montage','<div class="small-actions"><button type="button" id="newLayerDialog">Nouveau calque</button></div>'+
+      (ids.size?'<label>Déplacer la sélection vers<select id="moveToLayer"><option value="">Choisir un calque</option>'+
+        layers.map(l=>'<option value="'+safeText(l.id)+'" '+(l.hidden||l.locked?'disabled':'')+'>'+safeText(l.name)+'</option>').join('')+
+        '</select></label>':'')+'<div id="layerDialogList"></div>'+
+      '<p class="muted">La copie inclut les supports nécessaires aux liaisons. Un raccord disparaît si une extrémité est masquée.</p>',null);
+    byId('newLayerDialog').onclick=()=>nameLayer();
+    if(ids.size) byId('moveToLayer').onchange=e=>{
+      if(!e.target.value) return;
+      byId('dialog').close();byId('mountSelectionLayer').onchange(e);
+    };
+    renderLayers(d,byId('layerDialogList'));
+  }
+  byId('mountGroups').onclick=()=>safely(groupDialog);
+  byId('mountLayers').onclick=()=>safely(layerDialog);
+  byId('mountLeaveGroup').onclick=()=>enterGroup(current().groups?.find(g=>g.id===insideGroup)?.parent??null);
+  function copyLayer(layer) {
+    const d=current(),next=duplicateLayer(d,layer.id,newId);
+    if(electricMode()) renewCircuitReferences(d.nodes,next.data.nodes.slice(d.nodes.length));
+    commit(next.data);insideGroup=null;selectMany(next.ids);pick('select');canvas.focus();
+    status('Calque dupliqué. Les objets de la copie sont sélectionnés.');
+  }
+  function renderLayers(d,dialogList=null) {
     const layers=mountLayers(d),signature=JSON.stringify(layers);
-    if(signature===layerSignature) return;
-    layerSignature=signature;
-    byId('mountLayerList').replaceChildren(...layers.map(layer=>{
+    if(!dialogList&&signature===layerSignature) return;
+    if(!dialogList) layerSignature=signature;
+    (dialogList??byId('mountLayerList')).replaceChildren(...layers.map(layer=>{
       const row=el('div','');row.className='mount-layer-row';row.append(el('span',layer.name));
       const button=(caption,title,pressed,run)=>{
         const b=el('button',caption);b.type='button';b.setAttribute('title',title);
         if(pressed!=null) b.setAttribute('aria-pressed',String(pressed));
-        b.onclick=()=>safely(run);row.append(b);
+        b.onclick=()=>safely(()=>{
+          if(dialogList) byId('dialog').close();
+          run();
+          if(dialogList&&pressed!=null) layerDialog();
+        });row.append(b);
       };
       button(layer.hidden?'Voir':'Masquer',layer.hidden?'Afficher le calque':'Masquer le calque',!!layer.hidden,
         ()=>updateLayer({...layer,hidden:!layer.hidden}));
       button(layer.locked?'Ouvrir':'Figer',layer.locked?'Déverrouiller le calque':'Verrouiller le calque',!!layer.locked,
         ()=>updateLayer({...layer,locked:!layer.locked}));
+      button('Copier','Dupliquer le calque',null,()=>copyLayer(layer));
       button('Nom','Renommer le calque',null,()=>nameLayer(layer));
       return row;
     }));
@@ -376,6 +465,7 @@ export function initMountEditor(api) {
   byId('mountSelectionLayer').onchange=event=>safely(()=>{
     const d=current(),layer=event.target.value,ids=selectedIds();
     if(!layer||!ids.size) return;
+    if(mountLayers(d).some(l=>l.id===layer&&(l.hidden||l.locked))) throw Error('Choisis un calque visible et déverrouillé.');
     const assign=item=>ids.has(item.id)?{...item,layer}:item;
     commit({...d,nodes:d.nodes.map(assign),links:d.links.map(assign),guides:d.guides?.map(assign)});
   });
@@ -388,6 +478,7 @@ export function initMountEditor(api) {
   function focusSelection() {
     const sample=copyMountSelection(current(),selectedIds());
     if(sample.nodes.length) {frameDrawing(sample);canvas.focus();}
+    else status('Sélectionne les objets à cadrer.');
   }
   byId('mountConnected').onclick=()=>safely(()=>selectConnected());
   byId('mountFocus').onclick=()=>safely(focusSelection);
@@ -428,19 +519,12 @@ export function initMountEditor(api) {
     ].filter(option=>nodes.length>=option[2]);
     modal('Organiser la sélection','<label>Opération <select name="operation">'+options.map(([id,name])=>
       '<option value="'+id+'">'+name+'</option>').join('')+'</select></label>',input=>{
-      const operation=input.get('operation'),[l,t,r,b]=geometryBounds(d,ids),centerX=(l+r)/2,centerY=(t+b)/2;
+      const operation=input.get('operation');
       if(operation==='mirrorX'||operation==='mirrorY') {
-        const x=operation==='mirrorX';
-        commit(transformMountSelection(d,new Map(nodes.map(n=>[n.id,n])),{mirror:{axis:x?'x':'y',value:x?centerX:centerY}}));return;
+        const x=operation==='mirrorX',pivot=groupFrame(d,selectedIds());
+        commit(transformMountSelection(d,new Map(nodes.map(n=>[n.id,n])),{mirror:{axis:x?'x':'y',value:x?pivot.x:pivot.y}}));return;
       }
-      const horizontal=['left','right','centerX','spaceX'].includes(operation),axis=horizontal?'x':'y';
-      const sorted=[...nodes].sort((a,b)=>a[axis]-b[axis]),min=sorted[0][axis],max=sorted.at(-1)[axis];
-      const targets=new Map(sorted.map((n,index)=>{
-        const [w,h]=mountExtent(n),coord={left:l+w,right:r-w,centerX,top:t+h,bottom:b-h,centerY}[operation]
-          ??min+(max-min)*index/(sorted.length-1);
-        return [n.id,{...n,[axis]:coord}];
-      }));
-      commit(transformMountSelection(d,targets));
+      commit(arrangeUnits(d,selectedIds(),insideGroup,operation));
     });
   }
   byId('mountCopySelection').onclick=()=>safely(copySelection);
@@ -523,8 +607,12 @@ export function initMountEditor(api) {
       x1:opticalStart.x,y1:opticalStart.y,x2:hover.x,y2:hover.y,stroke:mode==='axis'?mountColors.opticalAxis:mountColors.optical,
       'stroke-width':1.7,'stroke-dasharray':'5 3','pointer-events':'none'
     }));
-    if(drag?.plan?.a) {
-      const {x,y}=drag.plan.b;
+    if(plan?.target) {
+      const {x,y,kind}=plan.target;
+      const names={port:'Borne',pivot:'Pivot',corner:'Coin',center:'Centre',surface:'Surface',axis:'Axe',intersection:'Intersection'};
+      const unit=handleScale();
+      scene.append(svg('text',{x:x+12*unit,y:y-10*unit,fill:'#075b53',stroke:'white','stroke-width':3*unit,
+        'paint-order':'stroke','font-size':13*unit,'pointer-events':'none','data-snap-target':kind},names[kind]));
       scene.append(svg('circle',{cx:x,cy:y,r:8*handleScale(),fill:'none',stroke:'#078868',
         'stroke-width':2*handleScale(),'pointer-events':'none','data-mount-snap-preview':'true'}));
     }
@@ -647,6 +735,13 @@ export function initMountEditor(api) {
     e.preventDefault();e.stopPropagation();
     choices[forward?(i+1)%choices.length:i<=0?choices.length-1:i-1].focus();
   }
+  // Session de la page, indépendante des données scientifiques et de l’historique.
+  const viewKey=()=>JSON.stringify([scope(),activeDrawing()]);
+  function restoreView() {
+    const saved=api.views().get(viewKey());
+    if(!saved) {fit();return;}
+    camera={...saved};refresh();
+  }
   function fit() {frameDrawing(current());}
   function frameDrawing(d) {
     if(!d.nodes.length) {camera={x:0,y:0,w:960,h:600};refresh();return;}
@@ -656,11 +751,11 @@ export function initMountEditor(api) {
     camera={x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h};refresh();
   }
   function zoom(factor,center={x:camera.x+camera.w/2,y:camera.y+camera.h/2}) {
-    const w=Math.min(7000,Math.max(180,camera.w*factor)),ratio=w/camera.w,h=camera.h*ratio;
+    const w=boundedZoom(camera.w,1/factor,180,7000),ratio=w/camera.w,h=camera.h*ratio;
     camera={x:center.x+(camera.x-center.x)*ratio,y:center.y+(camera.y-center.y)*ratio,w,h};refresh();
   }
   bindCanvasZoom(canvas,{
-    zoom:(factor,event)=>{if(!drag) zoom(1/factor,Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?coords(event):undefined);},
+    zoom:(factor,event)=>{if(!drag) zoom(factor,Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?coords(event):undefined);},
     pan:delta=>{if(!drag&&delta) {
       const box=canvas.getBoundingClientRect(),scale=Math.min(box.width/camera.w,box.height/camera.h)||1;
       camera.x+=delta/scale;refresh();
@@ -668,12 +763,18 @@ export function initMountEditor(api) {
   });
   function selectAll() {
     if(cleanView()||drag) return;
-    const d=current(),layer=mountLayerState(d);
-    selectMany(mountItems(d).filter(item=>!freeEndpoints.has(item.key)&&!item.rigid&&!layer(item).hidden&&!layer(item).locked).map(item=>item.id));
+    const d=current();
+    selectMany(groupMembers(d,mountItems(d).map(item=>item.id),insideGroup));
     openInspector();pick('select');
   }
-  function rotateStep() {
-    alterNode(n=>mountOrientation(mountAngle(n)+rotationStep));
+  function rotateStep(angle=rotationStep) {
+    if(!angle) return;
+    if(multi.size) {
+      const d=current(),frame=groupFrame(d,multi);
+      if(frame) commit(transformGroup(d,frame,angle));
+      return;
+    }
+    alterNode(n=>mountOrientation(mountAngle(n)+angle));
   }
   function alterNode(action) {
     const d=current(),n=d.nodes.find(n=>n.id===selection);
@@ -872,7 +973,7 @@ export function initMountEditor(api) {
   portType.onchange=()=>safely(()=>alterNode(()=>({portType:portType.value})));
   search.oninput=family.onchange=buildPalette;
   search.onkeydown=e=>navigateSymbols(e);
-  function changeScope(next) {subject=next;selectMany([]);drag=null;populateProfile();buildPalette();pick('select');fit();onScopeChange?.();}
+  function changeScope(next) {insideGroup=null;subject=next;selectMany([]);drag=null;populateProfile();buildPalette();restoreView();pick('select');onScopeChange?.();}
   for(const [key,section] of Object.entries(physicsSections)) byId(section.button).onclick=()=>changeScope(key);
   function opticalPoint(d,p,port,e) {
     if(port) {
@@ -1397,6 +1498,11 @@ export function initMountEditor(api) {
   byId('mountConnect').onclick=()=>pick(mode==='link'?'select':'link');
   byId('mountAngle').onclick=()=>safely(()=>{
     const node=current().nodes.find(n=>n.id===selection);
+    if(multi.size) {
+      modal('Faire pivoter la sélection','<label>Rotation autour du pivot (°)<input name="angle" type="number" step="30" value="30" required></label>',
+        data=>rotateStep(readRotation(data.get('angle'))),'Faire pivoter');
+      return;
+    }
     if(!node) return;
     modal('Faire pivoter le montage',
       '<label>Angle (°)<input name="angle" type="number" step="'+rotationStep+'" value="0" required></label>'+
@@ -1411,9 +1517,9 @@ export function initMountEditor(api) {
   byId('mountLassoSelect').onclick=()=>pick(mode==='lasso'?'select':'lasso');
   byId('mountDetach').onclick=()=>safely(()=>{if(selection) {commit(detachMountNode(current(),selection));status('Pièce détachée.');}});
   byId('mountFit').onclick=fit;
-  byId('mountZoom').onclick=()=>zoom(960/camera.w);
-  byId('mountMinus').onclick=()=>zoom(1.2);
-  byId('mountPlus').onclick=()=>zoom(1/1.2);
+  byId('mountZoom').onclick=()=>zoom(camera.w/960);
+  byId('mountMinus').onclick=()=>zoom(1/1.2);
+  byId('mountPlus').onclick=()=>zoom(1.2);
   byId('mountUseTemplate').onclick=()=>safely(newTemplate);
   byId('mountExport').onclick=()=>safely(()=>saveSvg(new XMLSerializer().serializeToString(mountSvgExport(current(),{mono:appearance.value==='print'}))));
   byId('mountTikz').onclick=()=>safely(()=>saveTikz(exportMountTikz(current(),{mono:appearance.value==='print'})));
@@ -1437,7 +1543,7 @@ export function initMountEditor(api) {
     const key=e.dataTransfer.getData('application/x-orbital-symbol');
     if(cleanView()||mountSymbols.get(key)?.domain!==domain||['opticImported','opticStudy'].includes(key)) return;
     e.preventDefault();
-    paletteDrag=null;ghost=null;
+    paletteDrag=null;
     insertSymbol(key,coords(e),!e.altKey);
   });
   function areaPolygon(state) {
@@ -1465,11 +1571,13 @@ export function initMountEditor(api) {
   }
   function toggleSelected(id) {
     const ids=selectedIds();
-    if(ids.has(id)) ids.delete(id);else ids.add(id);
+    for(const next of groupMembers(current(),[id],insideGroup)) {
+      if(ids.has(next)) ids.delete(next);else ids.add(next);
+    }
     selectMany(ids);openInspector();refresh();
   }
   canvas.onpointerdown=e=>safely(()=>{
-    if(e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
+    if(drag&&(drag.pan||e.button===1||drag.id!==e.pointerId)||e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
     canvas.focus();
     if(e.button===1) {
       e.preventDefault();drag={pan:{...camera},p:coords(e),screen:{x:e.clientX,y:e.clientY},id:e.pointerId};
@@ -1502,7 +1610,12 @@ export function initMountEditor(api) {
       if(e.shiftKey&&id) {toggleSelected(id);return;}
       const behind=e.altKey?overlapTarget(d,e,p):null;
       if(!e.altKey) overlap=null;
-      if(behind) {selectMany([behind]);openInspector();refresh();return;}
+      if(behind) {selectMany(groupMembers(d,[behind],insideGroup));openInspector();refresh();return;}
+      if(id&&d.groups&&!multi.has(id)) {
+        const members=groupMembers(d,[id],insideGroup);
+        if(!members.length) {status('Remonte au groupe parent pour sélectionner cet objet.');return;}
+        if(members.length>1) {selectMany(members);openInspector();refresh();}
+      }
       if(id&&multi.has(id)) {
         drag={id:e.pointerId,group:[...multi],p,source:d};
         canvas.setPointerCapture(e.pointerId);refresh();return;
@@ -1537,15 +1650,17 @@ export function initMountEditor(api) {
     }
     const resize=e.target.closest('[data-mount-resize]');
     if(resize&&mode==='select') {
-      selection=resize.getAttribute('data-resize-node');
-      drag={id:e.pointerId,resizing:selection,corner:resize.getAttribute('data-mount-resize'),p,source:d,padding:6*handleScale()};
+      const frame=multi.size?groupFrame(d,multi):null;
+      if(!frame) selection=resize.getAttribute('data-resize-node');
+      drag={id:e.pointerId,frame,resizing:frame||selection,corner:resize.getAttribute('data-mount-resize'),p,source:d,padding:6*handleScale()};
       canvas.setPointerCapture(e.pointerId);return;
     }
     const grip=e.target.closest('[data-mount-rotate]');
     if(grip&&['select','place'].includes(mode)) {
       if(mode==='place') pick('select');
-      const n=d.nodes.find(node=>node.id===grip.getAttribute('data-mount-rotate'));
-      drag={id:e.pointerId,rotating:n,source:d,startAngle:Math.atan2(p.y-n.y,p.x-n.x),r:Math.hypot(p.y-n.y,p.x-n.x)};
+      const frame=multi.size?groupFrame(d,multi):null;
+      const n=frame??d.nodes.find(node=>node.id===grip.getAttribute('data-mount-rotate'));
+      drag={id:e.pointerId,frame,rotating:n,source:d,startAngle:Math.atan2(p.y-n.y,p.x-n.x),r:Math.hypot(p.y-n.y,p.x-n.x)};
       canvas.setPointerCapture(e.pointerId);return;
     }
     const callout=e.target.closest('[data-mount-callout]');
@@ -1684,7 +1799,7 @@ export function initMountEditor(api) {
       let dx=p.x-start.x,dy=p.y-start.y;
       if(Math.hypot(dx,dy)<3*handleScale()&&!drag.preview) return;
       const grid=mechanicalMode()?mechanicalGrid:opticalMode()?opticalGrid:null;
-      if(!e.altKey&&(!grid||grid.snap&&grid.type!=='none')) {
+      if(!e.altKey&&snapPrefs.enabled&&(!grid||grid.snap&&grid.type!=='none')) {
         const step=grid?.step??12;
         dx=Math.round(dx/step)*step;
         dy=Math.round(dy/step)*step;
@@ -1703,12 +1818,18 @@ export function initMountEditor(api) {
       refresh();return;
     }
     if(drag?.pan) {
+      if(drag.id!==e.pointerId) return;
       const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/camera.w,r.height/camera.h)||1;
       camera.x=drag.pan.x-(e.clientX-drag.screen.x)/scale;camera.y=drag.pan.y-(e.clientY-drag.screen.y)/scale;refresh();return;
     }
     if(drag?.resizing&&drag.id===e.pointerId) {
       const {resizing,corner,source,padding}=drag;
-      drag.preview=mountResize(source,resizing,corner,p.x-drag.p.x,p.y-drag.p.y,padding);
+      if(drag.frame) {
+        const {w,h}=drag.frame,dx=corner.includes('e')?w:-w,dy=corner.includes('s')?h:-h;
+        const ratio=Math.max(.01,1+((p.x-drag.p.x)*dx+(p.y-drag.p.y)*dy)/(w*w+h*h));
+        const next=transformGroup(source,drag.frame,0,ratio);
+        drag.preview=next===source?null:next;
+      } else drag.preview=mountResize(source,resizing,corner,p.x-drag.p.x,p.y-drag.p.y,padding);
       refresh();return;
     }
     if(drag?.rotating&&drag.id===e.pointerId) {
@@ -1716,7 +1837,8 @@ export function initMountEditor(api) {
       const degrees=snapRotation((Math.atan2(p.y-n.y,p.x-n.x)-startAngle)*180/Math.PI);
       const theta=startAngle+degrees*Math.PI/180;
       drag.rotationPoint={x:n.x+r*Math.cos(theta),y:n.y+r*Math.sin(theta)};
-      drag.preview=degrees?moveMountNode(source,n.id,mountOrientation(mountAngle(n)+degrees)):null;
+      drag.preview=!degrees?null:drag.frame?transformGroup(source,drag.frame,degrees):
+        moveMountNode(source,n.id,mountOrientation(mountAngle(n)+degrees));
       refresh();return;
     }
     if(drag?.curve&&drag.id===e.pointerId) {
@@ -1758,7 +1880,7 @@ export function initMountEditor(api) {
       const plan=mountPlan(drag.source,node,!e.altKey);
       if(e.shiftKey) {
         const axis=dx===0?'x':'y';
-        if(plan.a&&plan.node[axis]!==node[axis]) {plan.a=null;plan.b=null;plan.node=node;}
+        if(plan.target&&plan.node[axis]!==node[axis]) {plan.a=null;plan.b=null;plan.node=node;plan.target=null;plan.guides=[];}
         plan.node[axis]=node[axis];
         plan.guides=plan.guides?.filter(guide=>guide.axis!==axis);
       }
@@ -1768,6 +1890,8 @@ export function initMountEditor(api) {
   });
   canvas.onpointerup=e=>safely(()=>{
     if(drag?.id!==e.pointerId) return;
+    // Re-evaluate the release position and modifiers even without a last pointermove.
+    if(drag.preview&&drag.plan&&drag.n) canvas.onpointermove(e);
     const state=drag;
     if(state.rewire) {
       const point=coords(e),target=aimLink(state.source,state.linkFrom,point,e);
@@ -1787,9 +1911,9 @@ export function initMountEditor(api) {
       else if(state.path.length>1) state.path.push([p.x,p.y]);
       const [x,y]=state.path[0];
       const moved=state.path.some(([a,b])=>Math.hypot(a-x,b-y)>=3*handleScale());
-      const ids=moved?selectionInArea(state.source,areaPolygon(state)):[];
+      const ids=moved?selectionInArea(state.source,areaPolygon(state),byId('selectionRule').value):[];
       const result=state.additive?selectedIds():new Set();
-      for(const id of ids) {
+      for(const id of groupMembers(state.source,ids,insideGroup)) {
         if(state.additive&&result.has(id)) result.delete(id);else result.add(id);
       }
       selectMany(result);openInspector();pick('select');return;
@@ -1815,12 +1939,12 @@ export function initMountEditor(api) {
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
     } else refresh();
   });
-  canvas.onpointercancel=()=>{if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
+  canvas.onpointercancel=e=>{if(e&&drag&&drag.id!==e.pointerId) return;if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
   canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;linkTarget=null;refresh();}};
   function mountContext(target,keyboard) {
     if(!opened||cleanView()||drag||anchor||staged||bodyFrom||opticalStart) return null;
     const owner=target?.closest('[data-callout-node]')?.getAttribute('data-callout-node');
-    const ids=contextIds(selectedIds(),owner||(target&&targetId(target)),keyboard);
+    const ids=new Set(groupMembers(current(),contextIds(selectedIds(),owner||(target&&targetId(target)),keyboard),insideGroup));
     const currentScope=scope();
     if(!ids.size) return api.documentContext(()=>safely(()=>pasteSelection()),clipboard?.scope===currentScope);
     const data=current(),layer=mountLayerState(data);
@@ -1878,14 +2002,14 @@ export function initMountEditor(api) {
     show(nextDomain='physics',nextSubject) {
       domain=nextDomain;
       if(nextSubject&&Object.hasOwn(physicsSections,nextSubject)) subject=nextSubject;
-      opened=true;panel.hidden=false;selectMany([]);drag=null;
-      populateProfile();buildPalette();pick('select');fit();
+      insideGroup=null;opened=true;panel.hidden=false;selectMany([]);drag=null;
+      populateProfile();buildPalette();restoreView();pick('select');
     },
     hide() {opened=false;groupInspector.clear();panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
     refresh,fit,selectAll,
     scope,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},
-    page() {selectMany([]);anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;if(opened) fit();}
+    page() {insideGroup=null;selectMany([]);anchor=null;drag=null;ghost=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;if(opened) restoreView();}
   };
 }

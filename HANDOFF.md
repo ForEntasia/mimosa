@@ -1,10 +1,32 @@
-# Passation · 14 décembre 2026
+# Passation · 15 décembre 2026
+
+**Intégration des v48 à v52** · Les 14 PR sont réunies dans le même historique. Repartir de main pour M53-A. Les consignes de fusion plus bas sont historiques. Vérification Firefox encore à faire.
+
+## Historique des candidates
+
+**v52 candidate sur ia/v52/M52-C-recette** · [Autonome](mimosa-v52.html) · [Calcul](reports/v52/M52-A-codex.md) · [Interface](reports/v52/M52-B-codex.md) · [Recette](reports/v52/M52-C-codex.md)
+
+Après #50, relire #52, #54 puis #56. Révision testée 9d5e050, 227 tests Node réussis et deux passages sous Chromium hors ligne à deux largeurs et deux zooms. Refaire avec `BROWSERS=firefox python3 -B test/snap52.py mimosa-v52.html` sur un poste équipé. Vérifier l’intégration des candidates v48 à v51 avant livraison. La v47 demeure sur main.
+
+**v51 candidate sur ia/v51/M51-C-recette** · [Autonome](mimosa-v51.html) · [Appartenance](reports/v51/M51-A-codex.md) · [Organisation](reports/v51/M51-B-codex.md) · [Recette](reports/v51/M51-C-codex.md)
+
+La PR #47 prolonge la PR #45. La PR #50 réunit B et C après #47. Sur fc86fde, les 222 tests Node et les parcours Chromium hors connexion ont réussi à deux largeurs. Prochaine vérification sur un poste équipé de Firefox Playwright, `BROWSERS=firefox python3 -B test/groups51.py mimosa-v51.html captures`. Relire les PR de la v48 à la v51 dans l’ordre avant livraison. La v47 demeure sur main.
+
+**v50 candidate sur ia/v50/M50-C-recette** · [Autonome](mimosa-v50.html) · [Zones](reports/v50/M50-A-codex.md) · [Pivot](reports/v50/M50-B-codex.md) · [Recette](reports/v50/M50-C-codex.md)
+
+Les PR #41, #43 et #45 prolongent la PR #39. Révision testée 3411a0f, 214 tests Node réussis et parcours Chromium hors ligne sur deux largeurs. Relancer `BROWSERS=firefox python3 -B test/selection50.py mimosa-v50.html captures` avec Firefox Playwright. Vérifier les captures et l’intégration des v48 et v49 avant livraison. La v47 demeure sur main.
+
+**v49 candidate sur ia/v49/M49-C-recette** · [Autonome](mimosa-v49.html) · [Témoin](reports/v49/M49-A-codex.md) · [Récupération](reports/v49/M49-B-codex.md) · [Recette](reports/v49/M49-C-codex.md)
+
+Les PR #35, #37 et #39 prolongent la PR #33. La v47 reste intégrée sur main. Vérifier la v48 avant toute livraison de la v49. Sur la révision 26ffc53, 207 tests Node réussis et parcours Chromium hors ligne à deux largeurs. Prochaine vérification sur un poste avec Firefox Playwright, `BROWSERS=firefox python3 -B test/documents49.py mimosa-v49.html`. Relire les branches dans l’ordre des dépendances. Aucune fusion automatique.
+
+**v48 candidate sur ia/v48/M48-C-recette** · [Autonome](mimosa-v48.html) · [Témoin A](reports/v48/M48-A-codex.md) · [Vues B](reports/v48/M48-B-codex.md) · [Recette C](reports/v48/M48-C-codex.md)
+
+PR #30, #31 et #33 en brouillon. Code testé f4724ef, 203 tests Node réussis et recette Chromium hors ligne sur deux tailles. Sur un poste avec Playwright et Firefox installé, lancer `BROWSERS=firefox python3 -B test/navigation48.py mimosa-v48.html captures`. Vérifier les captures et la dérive ≤ 1 px, puis relire la pile dans cet ordre. Fusion et release en attente.
 
 **v47 intégrée dans main** · [Autonome](mimosa-v47.html) · [Rapport v47](reports/v47/M47-C-codex.md)
 
 Les PR #17, #19 et #21 ont apporté l’inspecteur de la [v46](mimosa-v46.html). Les PR #23, #25 et #27 ont ajouté les bibliothèques et la recherche de la v47. Les 20 fichiers de tests Node ont réussi en local sur la version candidate. Les limites des contrôles dans le navigateur figurent dans les rapports [v46](reports/v46/M46-C-recette.md) et [v47](reports/v47/M47-C-codex.md).
-
-Le développement est en pause. Aucune tâche réservée. À la reprise autorisée, vérifier les branches et les PR puis consulter la [navigation v48](specifications/v48.md), lot M48-A.
 
 ## Historique
 

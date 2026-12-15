@@ -1729,6 +1729,16 @@ test('mount editing reconnects one endpoint, selects only the connected network 
     pointer('down',body(c),600,300);
     pointer('move',canvas,600,203);
     assert.ok(scene.querySelector('[data-snap-axis]'));
+    assert.ok(scene.querySelector('[data-snap-target]'));
+    pointer('move',canvas,600,203,{altKey:true});
+    assert.equal(scene.querySelector('[data-snap-target]'),null);
+    pointer('move',canvas,600,203);
+    pointer('up',canvas,600,203,{altKey:true});
+    assert.equal(model().nodes[2].y,203);
+    assert.equal(model().links.length,0);
+    id('undo').click();
+    pointer('down',body(c),600,300);
+    pointer('move',canvas,600,203);
     key('Escape');
     assert.equal(model().nodes[2].y,300);
     const port=(node,index)=>scene.querySelectorAll('[data-mount-port]').find(el=>

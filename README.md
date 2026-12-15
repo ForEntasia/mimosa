@@ -1,16 +1,53 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v47
+# mimosa v52
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v47.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v52.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Développement partagé
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
+**v52 · Accrochage intelligent** · [Autonome](mimosa-v52.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/9d5e050f2083415374b3992c0b9c2893836a6917.zip) · [Contrôles et limites](reports/v52/M52-C-codex.md)
+
+- Dans un montage, déplace un objet vers une borne ou un repère. Un cercle et un libellé indiquent la cible. Les traits pointillés montrent les alignements.
+- Ouvre **Accrochage** pour choisir la tolérance en pixels, de 2 à 24. Le navigateur mémorise ce réglage. Maintiens **Alt** pour placer librement.
+- En mécanique, essaie de poser un bloc sur une pente. Les repères géométriques ne créent aucune liaison. En électricité, deux bornes compatibles peuvent se connecter.
+
+**v51 · Groupes et calques de montage** · [Autonome](mimosa-v51.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/fc86fdea4a36c68960ed60b973657b1190ebda39.zip) · [Contrôles et limites](reports/v51/M51-C-codex.md)
+
+- Dans un montage, sélectionne plusieurs éléments avec Maj + clic puis choisis **Groupes → Grouper**. Donne un nom au groupe. Ajoute une autre pièce à la sélection et répète l’opération pour imbriquer les groupes.
+- Dans **Groupes**, choisis **Entrer** pour modifier un enfant. **Sortir la sélection** le remonte d’un niveau en conservant ses coordonnées. Le bouton ↑ revient au parent. **Dégrouper** dissout le groupe.
+- En physique, **Calques** permet de déplacer la sélection vers un autre calque. **Copier** crée une copie décalée, avec ses propres identifiants. Les liaisons copiées emportent leurs supports.
+- Essaie **Physique → Mécanique → Bloc sur pente**, puis **Calques → Forces → Masquer**. Le SVG omet les forces. Pour les retrouver, conserve le fichier natif, rouvre-le et choisis **Voir**.
+
+Les versions antérieures peuvent ignorer les groupes imbriqués. Garde une copie du fichier enregistré en v51 avant de le reprendre dans un ancien éditeur.
+
+**v50 · Sélection et transformations** · [Autonome](mimosa-v50.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3411a0f1720441110d83cc0d36988dedec4d77da.zip) · [Contrôles et limites](reports/v50/M50-C-codex.md)
+
+Choisis **Objets touchés** pour attraper un fil qui traverse le rectangle ou le lasso. Avec **Entièrement inclus**, entoure aussi l’étiquette du composant. Maintiens Maj pendant le geste pour ajouter ou retirer les objets visés.
+
+Dans **Physique → Électricité**, insère le modèle « Filtre RC passe-bas ». Clique sur le fond puis utilise Ctrl+A pour sélectionner le circuit. Appuie sur **R** ou tire la poignée ronde pour tourner par pas de 30°. Les coins du cadre redimensionnent le groupe autour du petit cercle central en conservant ses proportions. Échap abandonne le geste. Après validation, Ctrl+Z annule un geste à la fois.
+
+Pour une symétrie, ouvre **Édition → Organiser la sélection** et choisis le sens de l’inversion. Les fils restent attachés aux bornes et peuvent changer de tracé. Pour reprendre un document de la v49, enregistre-le dans la v49 et importe le fichier dans la v50.
+
+**v49 · Documents et historique** · [Autonome](mimosa-v49.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/26ffc53215e87551d8eb21d8d80db9cb66ae8fc3.zip) · [Contrôles et limites](reports/v49/M49-C-codex.md)
+
+Dans **Pages → Dupliquer**, crée une variante du circuit ou du dessin. Les modifications de la copie s’annulent indépendamment des autres pages. Après une annulation, une nouvelle modification efface les actions à rétablir sur cette page. Les historiques repartent à zéro à la réouverture.
+
+Si une sauvegarde précédente existe, **Pages → Récupérer la copie précédente** permet de l’ouvrir. Pour annuler cette ouverture pendant la session, utilise **Pages → Revenir au projet précédent**. La copie de secours change au fil des enregistrements et dépend de l’espace disponible. Conserve une sauvegarde téléchargée pour les projets importants.
+
+Si le stockage local est illisible, télécharge les données d’origine avant de réactiver la sauvegarde. En cas de manque d’espace, **Télécharger le projet** conserve les modifications en mémoire dans un fichier. Pour passer de la v48 à la v49, enregistre ton projet dans la v48, puis importe ce fichier dans la v49.
+
+**v48 · Navigation** · [Autonome](mimosa-v48.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/f4724ef97423f336b518593f62fb8c3501b90719.zip) · [Contrôles et limites](reports/v48/M48-C-codex.md)
+
+La molette zoome autour du pointeur. Pour déplacer la vue, maintiens le bouton central et glisse. Maj et la molette déplacent la vue horizontalement. En montage, sélectionne des objets et appuie sur F pour les cadrer.
+
+Chaque page retrouve sa vue quand tu y reviens pendant la session. Le zoom et le déplacement restent hors de l’historique et du fichier enregistré. La v47 reste la dernière version intégrée.
 
 **v47 · Bibliothèques et recherche.** [Recette et limites](reports/v47/M47-C-codex.md). Commencer par [la passation](HANDOFF.md) et [les règles de collaboration](AGENTS.md).
 
@@ -35,7 +72,7 @@ Sélectionne deux résistances avec Maj et clic. Le panneau sous le montage pré
 
 Sur un petit écran, fais défiler les propriétés du montage horizontalement ou utilise Tab pour atteindre les autres champs. En structure et en dessin, ouvre l’inspecteur latéral. Une sélection comprenant un objet incompatible peut masquer certaines propriétés. Les raccords limitent la mise à l’échelle.
 
-[Version autonome](mimosa-v47.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/d563ee9e3b02cc3ab2eb4fdd357c9c93736d8ab1.zip) · [Retour à la v45](mimosa-v45.html)
+[Version autonome v47](mimosa-v47.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/d563ee9e3b02cc3ab2eb4fdd357c9c93736d8ab1.zip) · [Retour à la v45](mimosa-v45.html)
 
 ### Menus contextuels
 
@@ -49,7 +86,7 @@ En fenêtre étroite, fais défiler la rangée des ateliers et les barres du mon
 
 ## Démarrer
 
-Ouvre `mimosa-v47.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v52.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
@@ -200,7 +237,7 @@ Références : [SMILES Daylight](https://daylight.com/dayhtml_tutorials/langua
 - `formats.js`, `extras.js`, `project.js` et `catalog.js` prennent en charge les formats et les collections.
 - `render.js`, `spatial.js`, `templates.js` et `app.js` fournissent les interactions et le rendu.
 
-Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v47.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
+Pour servir les modules séparément, utilise `python3 -m http.server 8000 --directory dist`. Pour reconstruire le fichier autonome, utilise `python3 scripts/offline.py mimosa-v52.html`. Les diagrammes et l’interface sont générés en SVG natif, sans ressource téléchargée.
 
 Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvrent la chimie, les conversions vérifiables sans navigateur et un démarrage accompagné de gestes de dessin sur DOM simulé.
 

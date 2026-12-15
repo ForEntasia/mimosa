@@ -228,10 +228,13 @@
       "mounteditor"
     ],
     "task": "Uniformiser zoom, déplacement, cadrage de page et sélection",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v47"
-    ]
+    ],
+    "issue": 28,
+    "pr": 30,
+    "branch": "ia/v48/M48-A-navigation"
   },
   {
     "id": "M48-B",
@@ -243,10 +246,13 @@
       "mounteditor"
     ],
     "task": "Conserver la vue par page et filtrer les gestes dans les champs",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M48-A"
-    ]
+    ],
+    "issue": 29,
+    "pr": 31,
+    "branch": "ia/v48/M48-B-vues"
   },
   {
     "id": "M48-C",
@@ -258,10 +264,13 @@
       "mounteditor"
     ],
     "task": "Comparer la position sous le pointeur avant/après pincement et vérifier le retour à la page précédente",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M48-B"
-    ]
+    ],
+    "issue": 32,
+    "pr": 33,
+    "branch": "ia/v48/M48-C-recette"
   },
   {
     "id": "M49-A",
@@ -273,10 +282,13 @@
       "app"
     ],
     "task": "Cartographier historique, sauvegarde automatique, reprise et erreurs de format",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v48"
-    ]
+    ],
+    "issue": 34,
+    "pr": 35,
+    "branch": "ia/v49/M49-A-temoin"
   },
   {
     "id": "M49-B",
@@ -288,10 +300,13 @@
       "app"
     ],
     "task": "Séparer les piles par page, proposer duplication et récupération après interruption",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M49-A"
-    ]
+    ],
+    "issue": 36,
+    "pr": 37,
+    "branch": "ia/v49/M49-B-reprise"
   },
   {
     "id": "M49-C",
@@ -303,10 +318,13 @@
       "app"
     ],
     "task": "Réouvrir un projet mixte, annuler seulement sur la deuxième page, refuser une entrée invalide sans perte",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M49-B"
-    ]
+    ],
+    "issue": 38,
+    "pr": 39,
+    "branch": "ia/v49/M49-C-recette"
   },
   {
     "id": "M50-A",
@@ -318,10 +336,13 @@
       "canvascontrols"
     ],
     "task": "Définir intersection et inclusion pour lasso et rectangle, exclusions et Ctrl+A",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v49"
-    ]
+    ],
+    "issue": 40,
+    "pr": 41,
+    "branch": "ia/v50/M50-A-selection"
   },
   {
     "id": "M50-B",
@@ -333,10 +354,13 @@
       "canvascontrols"
     ],
     "task": "Aligner poignées, pivot, miroir, proportions et pas de 30°",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M50-A"
-    ]
+    ],
+    "issue": 42,
+    "pr": 43,
+    "branch": "ia/v50/M50-B-transformations"
   },
   {
     "id": "M50-C",
@@ -348,10 +372,13 @@
       "canvascontrols"
     ],
     "task": "Tourner puis redimensionner une sélection reliée, contrôler les ancres et annuler chaque geste",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M50-B"
-    ]
+    ],
+    "issue": 44,
+    "pr": 45,
+    "branch": "ia/v50/M50-C-recette"
   },
   {
     "id": "M51-A",
@@ -363,10 +390,13 @@
       "project"
     ],
     "task": "Définir appartenance, ordre, visibilité et verrouillage hérités",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v50"
-    ]
+    ],
+    "issue": 46,
+    "pr": 47,
+    "branch": "ia/v51/M51-A-appartenance"
   },
   {
     "id": "M51-B",
@@ -378,10 +408,13 @@
       "project"
     ],
     "task": "Grouper, entrer dans un groupe, répartir, dupliquer et déplacer entre calques",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M51-A"
-    ]
+    ],
+    "issue": 48,
+    "pr": 50,
+    "branch": "ia/v51/M51-B-organisation"
   },
   {
     "id": "M51-C",
@@ -393,10 +426,13 @@
       "project"
     ],
     "task": "Masquer un calque, exporter puis rouvrir le natif et récupérer tous ses éléments",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M51-B"
-    ]
+    ],
+    "issue": 49,
+    "pr": 50,
+    "branch": "ia/v51/M51-C-recette"
   },
   {
     "id": "M52-A",
@@ -408,10 +444,13 @@
       "mounteditor"
     ],
     "task": "Classer centres, coins, axes, pivots, surfaces et intersections par pertinence",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v51"
-    ]
+    ],
+    "issue": 51,
+    "pr": 52,
+    "branch": "ia/v52/M52-A-cibles"
   },
   {
     "id": "M52-B",
@@ -423,10 +462,13 @@
       "mounteditor"
     ],
     "task": "Afficher cible et guides avec tolérance en pixels, proposer Alt et préférences",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M52-A"
-    ]
+    ],
+    "issue": 53,
+    "pr": 54,
+    "branch": "ia/v52/M52-B-guides"
   },
   {
     "id": "M52-C",
@@ -438,10 +480,13 @@
       "mounteditor"
     ],
     "task": "Comparer la même dépose à 50 et 200 %, Alt laisse la position libre",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M52-B"
-    ]
+    ],
+    "issue": 55,
+    "pr": 56,
+    "branch": "ia/v52/M52-C-recette"
   },
   {
     "id": "M53-A",
