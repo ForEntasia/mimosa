@@ -1,4 +1,4 @@
-import {graph,valence} from './model.js';
+import {graph,valence,nmrShift} from './model.js';
 
 export function tracePeaks(points,minima=false) {
   const sign=minima?-1:1;
@@ -24,7 +24,8 @@ export function physicalNmr(doc) {
     if(atom.el!=='C') return [];
     const edges=g.adj.get(atom.id);
     const h=valence(atom,edges).h+edges.filter(l=>g.atoms.get(l.other).el==='H').length;
-    return [{label:`C·${i+1}`,type:h===0?'C sans H':h===1?'CH':`CH${h}`,h}];
+    const [proton,carbon]=nmrShift(atom,edges,g);
+    return [{proton,carbon,label:`C·${i+1}`,type:h===0?'C sans H':h===1?'CH':`CH${h}`,h}];
   });
 }
 
@@ -74,4 +75,28 @@ export function spectrumInfo(raw,choice='auto') {
   const peaks=raw.peakTable?points.map(([x,y])=>({x,y})):tracePeaks(points,type==='ir');
   const origin='Import '+('samples' in raw?'JCAMP-DX':'CSV/TSV');
   return {type,label,x,y,peaks,origin,reverse:type!=='ms',warning:warnings.join(' ')};
+}
+
+// Signed trapezoids over the selected interval, assuming a zero baseline.
+export function zoneArea(points,start,end) {
+  const lo=Math.min(start,end),hi=Math.max(start,end);
+  if(!(lo<hi)||lo<points[0][0]||hi>points.at(-1)[0]) throw Error('Zone invalide. Choisis deux bornes distinctes sur l’axe.');
+  let area=0;
+  for(let i=1;i<points.length;i++) {
+    const [a,y]=points[i-1],[b,z]=points[i];
+    if(a>=hi) break;
+    if(b<=lo) continue;
+    const left=Math.max(a,lo),right=Math.min(b,hi);
+    const value=x=>y+(z-y)*(x-a)/(b-a);
+    area+=(right-left)*(value(left)+value(right))/2;
+  }
+  return area;
+}
+
+export function nmrCandidates(doc,nucleus) {
+  const proton=nucleus==='H';
+  return physicalNmr(doc).filter(c=>!proton||c.h).map(c=>{
+    const ppm=proton?c.proton:c.carbon;
+    return {lo:ppm,hi:ppm,label:c.label+' · '+c.type+' ≈ '+ppm+' ppm'};
+  });
 }

@@ -6,7 +6,7 @@ import {infraredBands} from './infrared.js';
 import {svg,spatialSvg} from './render.js';
 import {dataPairs,kineticsFit,protonFractions,titrationCurve,nernstPotential,isotopeEnvelope} from './workbench.js';
 import {newmanGroups,newmanFrame,flipChair,geometry3d,chairModel,torsionEnsemble,peptideStructure,polymerNames,polymerRepeat} from './conformations.js';
-import {physicalNmr,tracePeaks,correlationPeaks} from './spectral.js';
+import {physicalNmr,spectrumInfo,zoneArea,nmrCandidates,correlationPeaks} from './spectral.js';
 
 const format=(n,d=5)=>n.toLocaleString('fr-FR',{maximumSignificantDigits:d});
 const colors=['#126c79','#ad3853','#3d62ab','#8b5a16','#664997','#287946'];
@@ -197,32 +197,111 @@ export function workbenchViews(api) {
     });
   }
   function spectrum() {
-    form('Importer des points spectraux',`<label>Type de spectre<select name="kind"><option value="auto">Auto (JCAMP-DX) / IR transmittance (CSV)</option><option value="ir">IR · transmittance</option><option value="absorbance">IR · absorbance</option><option value="nmr">RMN · intensité</option><option value="ms">Spectrométrie de masse</option></select></label>
+    form('Importer des points spectraux',`<label>Type de spectre<select name="kind"><option value="auto">Auto (JCAMP-DX avec unités)</option><option value="ir">IR · transmittance</option><option value="absorbance">IR · absorbance</option><option value="nmr">RMN · intensité</option><option value="ms">Spectrométrie de masse</option></select></label>
+      <label>Noyau pour les candidats RMN<select name="nucleus"><option value="">Non précisé</option><option value="H">¹H</option><option value="C">¹³C</option></select></label>
+      <p class="muted">Pour un CSV, précise le type. Utilise des cm⁻¹ en IR ou des ppm en RMN. Les en-têtes CSV ne servent pas à convertir les unités.</p>
       <label>Deux colonnes (CSV/TSV) ou texte JCAMP-DX<textarea name="points" rows="8"></textarea></label>
       <label>Ou charger un fichier CSV, TSV ou JCAMP-DX<input name="spectralFile" type="file" accept=".csv,.tsv,.txt,.dx,.jdx,.jcamp,text/csv,text/plain"></label>
       <label>Deuxième série à superposer (facultative)<textarea name="comparison" rows="4"></textarea></label>`,data=>{
       const file=data.get('spectralFile'),text=data.get('points').trim(),kind=data.get('kind'),extra=data.get('comparison').trim();
       const display=input=>{
         const parse=t=>/^\s*(?:\$\$[^\n]*\n\s*)*##/m.test(t)?readJcamp(t):{points:dataPairs(t)};
-        const raw=parse(input),{points}=raw,info=[raw.kind,raw.xUnit,raw.yUnit].join(' ').toUpperCase();
-        const type=kind==='auto'?
-          /NMR|PPM/.test(info)?'nmr':/MASS|M\/Z/.test(info)?'ms':/ABSORB/.test(info)?'absorbance':'ir':kind;
-        const x=raw.xUnit||(type==='nmr'?'Déplacement (ppm)':type==='ms'?'m/z':'Nombre d’onde (cm⁻¹)');
-        const peaks=tracePeaks(points,type==='ir'),y=raw.yUnit||(type==='ir'?'Transmittance':'Intensité');
-        const series=[{label:raw.title||'Spectre 1',points},{label:'Extrema du spectre 1',points:peaks.map(p=>[p.x,p.y]),dots:true,color:'#ad3853'}];
+        const raw=parse(input),{points}=raw,info=spectrumInfo(raw,kind);
+        const {type,x,y,peaks,origin,label,warning}=info;
+        const nucleus=data.get('nucleus'),nmr=type==='nmr',ir=type==='ir'||type==='absorbance';
+        const technique=nmr?label+(nucleus==='H'?' ¹H':nucleus==='C'?' ¹³C':''):label;
+        const series=[{label:raw.title||'Spectre 1',points,dots:raw.peakTable},
+          {label:'Pics du spectre 1',points:peaks.map(p=>[p.x,p.y]),dots:true,color:'#ad3853'}];
         if(extra) {
-          const second=parse(extra);
-          if(raw.xUnit&&second.xUnit&&raw.xUnit.toUpperCase()!==second.xUnit.toUpperCase()) throw Error('Les deux abscisses doivent employer la même unité.');
-          series.push({label:second.title||'Spectre 2',points:second.points});
+          const second=parse(extra),other=spectrumInfo(second,kind);
+          if(type!==other.type||y!==other.y) throw Error('Superposition impossible. Vérifie les unités et les ordonnées.');
+          series.push({label:second.title||'Spectre 2',points:second.points,dots:second.peakTable});
         }
-        const drawn=documentSource(),unit=raw.xUnit?.toUpperCase().replace(/\s/g,'')??'';
-        const bands=(type==='ir'||type==='absorbance')&&drawn.atoms.length&&(!unit||/^(?:1\/CM|CM(?:\^-?|-)?-?1|WAVENUMBERS)$/.test(unit))?infraredBands(drawn):[];
-        const assigned=p=>bands.filter(b=>p.x>=b.lo&&p.x<=b.hi).map(b=>b.label).join(' · ')||'—';
-        show('Spectre expérimental','La colonne de droite donne les bandes indicatives compatibles avec la structure dessinée. Plusieurs attributions peuvent coïncider.',[
-          plot(series,{xLabel:x,yLabel:y,reverse:type==='nmr'||type==='ir'||type==='absorbance'}),legend(series),
-          table([x,y,...(bands.length?['Attributions indicatives']:[])],peaks.slice(0,20).map(p=>[format(p.x),format(p.y),...(bands.length?[assigned(p)]:[])])),
-          csvButton('Exporter les extrema',[x,y],peaks.map(p=>[p.x,p.y]))
-        ]);
+        const doc=documentSource();
+        const candidates=ir?infraredBands(doc):nmr&&nucleus?nmrCandidates(doc,nucleus):[];
+        const assigned=(lo,hi)=>candidates.filter(g=>g.lo<=hi&&g.hi>=lo).map(g=>g.label).join(' · ')||'—';
+        const plotBox=node('div'),direction=node('p'),controls=node('div');
+        let reverse=info.reverse;
+        function redraw() {
+          direction.textContent='Axe horizontal '+(reverse?'décroissant':'croissant')+' · '+x+' · '+y;
+          plotBox.replaceChildren(plot(series,{xLabel:x,yLabel:y,reverse}));
+        }
+        redraw();
+        controls.className='spectral-actions';
+        const metadata=[origin,technique,warning];
+        const headers=['Provenance','Technique','Réserves'];
+        const exportRows=(title,columns,rows)=>button(title,()=>{
+          const cell=v=>typeof v==='number'?v:'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"';
+          const csv=[columns,...rows()].map(row=>row.map(cell).join(';')).join('\n');
+          download(csv,'csv','text/csv;charset=utf-8');
+        });
+        controls.append(button('Inverser l’axe',()=>{reverse=!reverse;redraw();}));
+        if(peaks.length) controls.append(exportRows('Exporter les extrema',[...headers,x,y,'Candidats estimés'],
+          ()=>peaks.map(p=>[...metadata,p.x,p.y,assigned(p.x,p.x)])));
+        const notes=[origin+' · '+technique+'.',warning,
+          raw.peakTable?'Liste de pics fournie, sans courbe continue.':'Les extrema détectés sont indicatifs (30 au maximum).',
+          extra?'Les analyses portent sur la première série.':'',
+          nmr?'Aucun multiplet déduit. '+(nucleus?'Les candidats sont les déplacements approximatifs des groupes carbonés du dessin.':'Choisis un noyau à l’import pour rechercher les groupes carbonés.'):'',
+          ir?'Plusieurs bandes du dessin peuvent convenir à une même zone.':'',
+          'Les zones restent dans cette fenêtre. Exporte-les avant de fermer.'].filter(Boolean).join(' ');
+        show('Spectre importé',notes,[direction,plotBox,legend(series),controls]);
+        body().closest('dialog').classList.add('chemistry-dialog');
+        const integrate=nmr&&!raw.peakTable&&!(raw.samples>points.length);
+        const zones=[],output=node('div'),message=node('p'),formRow=node('div');
+        formRow.className='spectral-actions';
+        message.setAttribute('role','status');
+        const inputField=(name,text)=>{
+          const field=node('label',text),input=node('input');
+          input.name=name;input.maxLength=120;
+          field.append(input);formRow.append(field);return input;
+        };
+        const left=inputField('zoneStart','De'),right=inputField('zoneEnd','À'),note=inputField('annotation','Annotation');
+        left.inputMode=right.inputMode='decimal';
+        const columns=['Début · '+x,'Fin · '+x,'Groupes candidats estimés','Annotation',
+          ...(integrate?['Aire · intensité × ppm','Rapport à la première zone']:[])];
+        function zoneRows() {
+          return zones.map(z=>[z.lo,z.hi,assigned(z.lo,z.hi),z.note,
+            ...(integrate?[z.area,zones[0].area?z.area/zones[0].area:'—']:[])]);
+        }
+        output.className='property-table';
+        function refresh() {
+          output.replaceChildren();
+          if(!zones.length) return;
+          output.append(table(columns,zoneRows().map(row=>row.map(v=>typeof v==='number'?format(v):v))),
+            button('Retirer la dernière zone',()=>{zones.pop();refresh();}),
+            exportRows('Exporter les zones',[...headers,'Ordonnée',...columns],()=>zoneRows().map(row=>[...metadata,y,...row])));
+        }
+        formRow.append(button('Ajouter la zone',()=>{
+          const value=input=>input.value.trim()?Number(input.value.replace(',','.')):NaN;
+          const a=value(left),b=value(right),lo=Math.min(a,b),hi=Math.max(a,b);
+          if(!(lo<hi&&lo>=points[0][0]&&hi<=points.at(-1)[0])) {
+            message.textContent='Choisis deux bornes distinctes dans la première série.';return;
+          }
+          zones.push({lo,hi,note:note.value,area:integrate?zoneArea(points,lo,hi):null});
+          note.value='';message.textContent='';refresh();
+        }));
+        body().append(node('h3','Zones du spectre 1'));
+        if(nmr) body().append(node('p',integrate?
+          'Aire signée par trapèzes, ligne de base supposée nulle. Le rapport dépend des bornes et du chevauchement des signaux.':
+          'Intégration indisponible sans trace continue.'));
+        body().append(formRow,message,output);
+        if(!peaks.length) {body().append(node('p','Aucun extremum détecté.'));return;}
+        const list=node('div');list.className='property-table';
+        const shown=peaks.slice(0,30);
+        const rows=table([x,y,'Groupes candidats estimés','Zone'],shown.map(p=>[format(p.x),format(p.y),assigned(p.x,p.x)]));
+        shown.forEach((p,i)=>{
+          const cell=node('td');
+          cell.append(button('Centrer',()=>{
+            const radius=ir?30:nmr?(nucleus==='C'?5:.2):(points.at(-1)[0]-points[0][0])/50;
+            left.value=String(Math.max(points[0][0],Number((p.x-radius).toPrecision(12))));
+            right.value=String(Math.min(points.at(-1)[0],Number((p.x+radius).toPrecision(12))));
+            left.focus();
+            message.textContent='Bornes proposées autour de '+format(p.x)+'. Ajuste-les avant validation.';
+          }));
+          rows.tBodies[0].rows[i].append(cell);
+        });
+        list.append(rows);
+        body().append(node('h3','Pics · '+shown.length+' sur '+peaks.length),list);
       };
       if(text) display(text);
       else if(file?.size) {

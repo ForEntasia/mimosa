@@ -27,3 +27,23 @@ test('unknown units, conflicting assignments and incomplete axes are explicit',(
   assert.throws(()=>spectra.spectrumInfo(sample,'nmr'),/incompatible/i);
   assert.throws(()=>spectra.spectrumInfo({points:[[1,0],[1,2]]},'ir'),/axe/i);
 });
+
+test('areas use actual spacing and interpolated bounds, with no extrapolation',()=>{
+  const points=[[0,0],[1,3],[2,0],[3,2],[4,0]];
+  assert.equal(spectra.zoneArea(points,2,0)/spectra.zoneArea(points,2,4),1.5);
+  assert.equal(spectra.zoneArea(points,.5,1.5),2.25);
+  assert.equal(spectra.zoneArea([[0,0],[1,2],[4,0]],0,4),4);
+  assert.throws(()=>spectra.zoneArea(points,-1,2),/zone/i);
+});
+test('a peak table preserves endpoints and is not a continuous signal',()=>{
+  const raw=readJcamp('##XUNITS=PPM\n##YUNITS=INTENSITY\n##PEAK TABLE=(XY..XY)\n1,3 3,2\n##END=');
+  assert.equal(raw.peakTable,true);
+  assert.deepEqual(spectra.spectrumInfo(raw).peaks.map(p=>p.x),[1,3]);
+});
+
+import {fromSmiles} from '../dist/formats.js';
+test('ethanol carbon environments depend on the selected nucleus',()=>{
+  const doc=fromSmiles('CCO');
+  assert.deepEqual(spectra.nmrCandidates(doc,'H').map(g=>g.lo),[.92,3.65]);
+  assert.deepEqual(spectra.nmrCandidates(doc,'C').map(g=>g.lo),[16,62]);
+});

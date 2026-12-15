@@ -844,3 +844,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 
 .property-table { max-width:100%; overflow-x:auto; font-variant-numeric:tabular-nums }
 .bond-dipoles td { white-space:nowrap }
+.spectral-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin:10px 0 }
+.spectral-actions label { flex:1 1 105px; min-width:0 }
+.spectral-actions input { width:100%; min-width:0 }
