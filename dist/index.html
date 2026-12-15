@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v72.2</title>
+<title>mimosa v78</title>
 <link rel="icon" type="image/svg+xml" href="mimosa.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -18,7 +18,7 @@
 </div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v72.2</div></div>
+    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v78</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -151,7 +151,7 @@
         <button id="mountLassoSelect" aria-pressed="false" title="Sélection au lasso libre" data-icon="selectLasso">Lasso</button>
         <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
         <select id="mountQuickLink" hidden aria-label="Type de liaison à tracer"></select>
-        <button id="mountJunction" title="Insérer une jonction (J)" hidden>Jonction</button>
+        <button id="mountJunction" title="Relier les deux fils au croisement ou créer une dérivation (J)" hidden>Jonction</button>
         <button id="mountAxis" aria-pressed="false" hidden>Axe optique</button>
         <button id="mountBeam" aria-pressed="false" hidden>Faisceau parallèle</button>
         <button id="mountRay" aria-pressed="false" hidden>Rayon lumineux</button>
@@ -175,7 +175,10 @@
         <button id="mountOpticalProperties" hidden>Caractéristiques optiques</button>
         <button id="mountCallout" aria-pressed="false" title="Ajouter une légende fléchée à un objet">Légende fléchée</button>
         <button id="mountNumberNodes" aria-pressed="false" hidden>Numéroter les nœuds</button>
+        <button id="mountAmp" hidden>Étudier un ALI…</button>
+        <button id="mountSense" hidden>Flèches U et I…</button>
         <button id="mountSolveCircuit" hidden>Calculer U et I</button>
+        <button id="mountBode" hidden>Bode et échelon…</button>
         <button id="mountCircuitCheck" aria-expanded="false" hidden>Réseaux</button>
         <button id="mountRotate" title="Rotation par pas de 30° (R)" disabled>Tourner 30°</button>
         <button id="mountAngle" title="Indiquer l’angle de rotation" disabled>Angle…</button>

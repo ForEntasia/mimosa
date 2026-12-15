@@ -1,5 +1,13 @@
 # Passation · 15 décembre 2026
 
+**[Mimosa v78 · autonome](mimosa-v78.html)** · [Guide, contrôles et limites](reports/v78/M78-C.md) · [PR nº 116](https://github.com/ForEntasia/mimosa/pull/116)
+
+Les six versions électriques incluent la chimie v72.2. Dans **Physique → Électricité**, insérer « Filtre RC passe-bas, sortie sur C ». Sélectionner la résistance pour régler les flèches U et I, puis ouvrir **Calculer U et I** ou **Bode et échelon**. Le bouton **Étudier un ALI** ouvre six modèles indépendants du dessin.
+
+Les 361 tests Node passent. La suite prévue est le [banc optique v79](specifications/v79.md). Vérifier les PR avant reprise.
+
+## Historique électrique et chimie
+
 **v72.2** · [Autonome](mimosa-v72.2.html) · [Guide, limites et tests des 50 points](reports/v72.2/recette.md)
 
 350 tests réussis. Reprendre le contrôle visuel avec test/visual722.py. La v73 reste réservée au dessin électrique.

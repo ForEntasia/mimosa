@@ -78,5 +78,11 @@
 | [mimosa v72](mimosa-v72.html) | [Bibliothèque de TP](reports/v72/M72-C-codex.md) |
 | [mimosa v72.1](mimosa-v72.1.html) | [Chimie · carbone et MgBr](reports/v72.1/recette.md) |
 | [mimosa v72.2](mimosa-v72.2.html) | [Chimie · 50 points](reports/v72.2/recette.md) |
+| [mimosa v73](mimosa-v73.html) | [Refonte du dessin électrique](reports/v73/M73-C.md) |
+| [mimosa v74](mimosa-v74.html) | [Nœuds, tensions et courants](reports/v74/M74-C.md) |
+| [mimosa v75](mimosa-v75.html) | [ALI et électronique analogique](reports/v75/M75-C.md) |
+| [mimosa v76](mimosa-v76.html) | [Bibliothèque électrique de prépa](reports/v76/M76-C.md) |
+| [mimosa v77](mimosa-v77.html) | [Résolution symbolique](reports/v77/M77-C.md) |
+| [mimosa v78](mimosa-v78.html) | [Analyse fréquentielle et temporelle](reports/v78/M78-C.md) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v72.2.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.

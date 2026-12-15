@@ -407,6 +407,19 @@ export function validateMount(data) {
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
       ...(n.jointSize?{jointSize:n.jointSize}:{}),...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text,offset,target})=>({x,y,side,text,...(target?{target}:{}),...(offset?{offset}:{})}))}:{}),...(n.portType?{portType:n.portType}:{})};
+    if(n.netScope!=null) {
+      assert(goodId(n.netScope)&&['earth','rail','netLabel'].includes(n.key));
+      copy.netScope=n.netScope;
+    }
+    if(n.sense!=null) {
+      const ports=mountSymbols.get(n.key).ports;
+      assert(ports.length===2&&ports.every(p=>p[2]==='electric')&&Array.isArray(n.sense)&&n.sense.length===2&&n.sense.every(x=>x===1||x===-1));
+      copy.sense=[...n.sense];
+    }
+    if(n.netOffset!=null) {
+      assert(domain==='physics'&&Array.isArray(n.netOffset)&&n.netOffset.length===2&&n.netOffset.every(v=>Number.isFinite(v)&&Math.abs(v)<=150));
+      copy.netOffset=[...n.netOffset];
+    }
     known.set(n.id,copy);return copy;
   });
   const point=ref=>{
@@ -958,6 +971,11 @@ export function mountBounds(data,{visible=false}={}) {
   const nodes=data.nodes.filter(shown),labels=mountLabels({...data,nodes});
   for(const n of nodes) {
     const [w,h]=mountExtent(n),label=mountLabelText(n).length*3.8;
+    if(n.sense) {include(n.x-72,n.y-72);include(n.x+72,n.y+72);}
+    if(n.netOffset&&data.numbered) {
+      const [dx,dy]=n.netOffset;
+      include(n.x+dx-40,n.y+dy-22);include(n.x+dx+40,n.y+dy+22);
+    }
     include(n.x-w-10,n.y-h-14);include(n.x+w+10,n.y+h+14);
     if(mountLabelText(n)) {
       const t=labels.get(n.id);
@@ -1157,8 +1175,9 @@ export const mountTemplates=[
     links:[[0,1,1,0],[1,1,2,0],[2,1,3,0]]},
   {name:'Filtre RC passe-bas',nodes:[['ac',132,180,3,'uₑ'],['resistor',276,96,0,'R'],['capacitor',432,180,1,'C'],['earth',276,288,0,''],['voltmeter',564,180,1,'uₛ']],
     links:[[0,1,1,0],[1,1,2,0],[2,1,3,0],[0,0,3,0],[4,0,2,0],[4,1,3,0]]},
-  {name:'Montage inverseur à ALI',nodes:[['resistor',156,216,0,'R₁'],['opamp',312,228,0,'ALI'],['resistor',300,96,0,'R₂'],['earth',204,324,0,'']],
-    links:[[0,1,1,0],[1,0,2,0],[2,1,1,2],[1,1,3,0]]},
+  {name:'Montage inverseur à ALI',nodes:[['resistor',156,216,0,'R₁'],['opamp',312,228,0,'ALI'],['resistor',300,96,0,'R₂'],['earth',204,324,0,''],
+      ['terminalIn',48,216,0,'uₑ'],['terminalOut',468,228,0,'uₛ']],
+    links:[[0,1,1,0],[1,0,2,0],[2,1,1,2],[1,1,3,0],[4,0,0,0],[1,2,5,0]]},
   {name:'Diffraction par une fente',nodes:[['laser',120,192,0,''],['slit',264,192,0,'a'],['screen',540,192,0,'Écran']],
     links:[[0,0,1,0],[1,1,2,0]]},
   {name:'Distillation de laboratoire',nodes:[['heater',144,240,0,'Chauffage'],['retort',144,156,0,'Ballon'],['condenser',288,144,1,'Eau'],['flask',444,204,0,'Collecteur']],

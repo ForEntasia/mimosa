@@ -1,6 +1,12 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v72.2
+# mimosa v78
+
+**[Mimosa v78 · autonome](mimosa-v78.html)** · [Guide, contrôles et limites](reports/v78/M78-C.md) · [PR nº 116](https://github.com/ForEntasia/mimosa/pull/116)
+
+Les six versions électriques incluent la chimie v72.2. Dans **Physique → Électricité**, insérer « Filtre RC passe-bas, sortie sur C ». Sélectionner la résistance pour régler les flèches U et I, puis ouvrir **Calculer U et I** ou **Bode et échelon**. Le bouton **Étudier un ALI** ouvre six modèles indépendants du dessin.
+
+**v72.2 · Chimie**
 
 [Autonome](mimosa-v72.2.html) · [Guide, limites et tests des 50 points](reports/v72.2/recette.md)
 

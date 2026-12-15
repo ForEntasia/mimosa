@@ -1,3 +1,5 @@
+import {bodeDialog} from './bode.js';
+import {amplifierDialog} from './analog.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
@@ -11,7 +13,7 @@ import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanica
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
-import {renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
+import {insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
 import {jointStatus,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
@@ -934,6 +936,7 @@ export function initMountEditor(api) {
     if(!t) return;
     const fresh=instantiateMount(t,newId,domain),d=current();
     if(d.nodes.length) {
+      if(electricMode()) renewCircuitReferences(d.nodes,fresh.nodes);
       const a=mountBounds(d),b=mountBounds(fresh);
       const dx=gridCoordinate(a.x+a.w+120-b.x),dy=gridCoordinate(a.y-b.y);
       for(const node of fresh.nodes) {node.x+=dx;node.y+=dy;}
@@ -965,6 +968,11 @@ export function initMountEditor(api) {
     sample.setAttribute('aria-label','Aperçu de '+t.name);
     const law=el('p',t.law);law.className='mount-template-law';
     templateDetails.append(sample,el('h3',t.name),el('p',t.purpose),law,el('p',t.notes));
+    if(t.electrical) {
+      const {level,family,ports,instruments}=t.electrical;
+      templateDetails.append(el('strong',family+' · '+level),el('p',ports));
+      if(instruments) templateDetails.append(el('p',instruments));
+    }
     if(t.practical) {
       const {parts,connections,flow,variant}=t.practical;
       const list=el('ol','');
@@ -981,7 +989,7 @@ export function initMountEditor(api) {
   function buildTemplateList() {
     const term=normalize(templateSearch.value??''),groups=new Map(),values=[];
     for(const [index,t] of templateLists[domain].entries()) {
-      if(domain==='physics'&&physicsSectionFor(t)!==subject||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes,t.practical?.parts.map(p=>p.name+' '+p.label).join(' ')].join(' ')).includes(term)) continue;
+      if(domain==='physics'&&physicsSectionFor(t)!==subject||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes,t.electrical?.level,t.electrical?.family,t.electrical?.ports,t.practical?.parts.map(p=>p.name+' '+p.label).join(' ')].join(' ')).includes(term)) continue;
       const option=el('option',t.name);option.value=String(index);values.push(option.value);
       if(!groups.has(t.category)) {
         const group=document.createElement('optgroup');group.label=t.category;groups.set(t.category,group);
@@ -1025,7 +1033,7 @@ export function initMountEditor(api) {
 
 
     byId('mountJunction').hidden=check.hidden=!electricMode();
-    byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
+    byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
@@ -1617,6 +1625,21 @@ export function initMountEditor(api) {
     }
   }
   byId('mountCallout').onclick=()=>pick(mode==='callout'?'select':'callout');
+  byId('mountBode').onclick=()=>safely(()=>bodeDialog(current(),modal,byId));
+  byId('mountAmp').onclick=()=>safely(()=>amplifierDialog(modal,byId,templateLists.physics[Number(template.value)]?.name.toLowerCase()??''));
+  byId('mountSense').onclick=()=>safely(()=>{
+    const d=current(),node=d.nodes.find(n=>n.id===selection);
+    const ports=node&&mountSymbols.get(node.key).ports;
+    if(!ports||ports.length!==2||!ports.every(p=>p[2]==='electric')) throw Error('Sélectionne un dipôle électrique.');
+    const sense=node.sense??[1,1];
+    modal('Conventions du dipôle',
+      '<label>Tension<select name="u"><option value="1">U₁₂ = V₁ − V₂</option><option value="-1">U₂₁ = V₂ − V₁</option></select></label>'+
+      '<label>Courant<select name="i"><option value="1">1 → 2</option><option value="-1">2 → 1</option></select></label>'+
+      '<label><input type="checkbox" name="clear"> Retirer les flèches</label>',form=>{
+        commit({...d,nodes:d.nodes.map(n=>n===node?{...n,sense:form.has('clear')?undefined:[Number(form.get('u')),Number(form.get('i'))]}:n)});
+      },'Appliquer');
+    for(const [i,key] of ['u','i'].entries()) byId('dialogBody').querySelector('[name='+key+']').value=String(sense[i]);
+  });
   byId('mountNumberNodes').onclick=()=>safely(()=>{const d=current();commit({...d,numbered:!d.numbered});});
   byId('mountSolveCircuit').onclick=()=>safely(solveDialog);
   function chooseJunction() {chosen='junction';pick('place');canvas.focus();}
@@ -1835,8 +1858,10 @@ export function initMountEditor(api) {
       canvas.setPointerCapture(e.pointerId);return;
     }
     if(mode==='place') {
-      if(link&&['junction','netLabel'].includes(chosen)) {
-        const split=splitElectricWire(d,link.getAttribute('data-mount-link'),p,newId);
+      if(electricMode()&&link&&(insertable.includes(chosen)||['junction','netLabel'].includes(chosen))) {
+        const wire=link.getAttribute('data-mount-link');
+        const split=insertable.includes(chosen)?insertDipole(d,wire,p,chosen,newId):
+          chosen==='junction'?joinCrossing(d,wire,p,newId):splitElectricWire(d,wire,p,newId);
         let next=split.data;
         selection=split.ref.id;
         if(chosen==='netLabel') {
@@ -2122,6 +2147,11 @@ export function initMountEditor(api) {
     if(node) {
       entries.push(['Tourner de 30°',click('mountRotate'),true,'R'],['Rotation par angle…',click('mountAngle')],
         ['Modifier la légende',focusLabel,true,'E']);
+      if(electricMode()&&single.key==='junction') entries.push(['Décaler le nom du nœud…',()=>{
+        const [x,y]=single.netOffset??[0,0];
+        modal('Décalage du nom automatique',['X','Y'].map((k,i)=>'<label>'+k+'<input type="number" min="-150" max="150" name="'+k+'" value="'+[x,y][i]+'"></label>').join(''),
+          f=>commit({...data,numbered:true,nodes:data.nodes.map(n=>n===single?{...n,netOffset:[Number(f.get('X')),Number(f.get('Y'))]}:n)}),'Appliquer');
+      }]);
       if(!electricMode()) entries.push(['Détacher',click('mountDetach'),
         data.links.some(l=>l.rigid&&(l.a.id===single.id||l.b.id===single.id))]);
     } else if(link) {
