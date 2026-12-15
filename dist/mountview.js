@@ -1,3 +1,4 @@
+import {scientificText,measureLabel} from './scientifictext.js';
 import {scientificArt} from './scientificcatalog.js';
 import {atwoodPulley,mechanicalCaption} from './mechanics.js';
 import {catalogOptic,catalogProvenance,opticSources,opticVectors} from './opticassets.js';
@@ -5,7 +6,7 @@ import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from 
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {mechanicalSchematic,schematicArt} from './mountart.js';
-import {hoseKinds,mountSymbols,mountPort,mountKinds,mountNotation,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -26,21 +27,8 @@ const styles={
 };
 
 function mechanicalLabel(target,text,x,y,st,color,anchor='middle',heavy=false) {
-  const size=12,weight=heavy?600:400;
-  if(!/[_^]/.test(text)) {
-    target.append(vector('text',{x,y,fill:color,'text-anchor':anchor,'font-family':'Arial, sans-serif',
-      'font-size':size*st,'font-weight':weight,'dominant-baseline':'central'},text));
-    return;
-  }
-  const runs=mountNotation(text).map(run=>({...run,size:run.script?9:size,
-    width:Array.from(run.text).length*(run.script?5:7)*st}));
-  const width=runs.reduce((total,run)=>total+run.width,0);
-  let left=x-(anchor==='middle'?width/2:anchor==='end'?width:0);
-  for(const run of runs) {
-    target.append(vector('text',{x:left,y:y-run.script*4*st,fill:color,'font-family':'Arial, sans-serif',
-      'font-size':run.size*st,'font-weight':weight,'dominant-baseline':'central','xml:space':'preserve'},run.text));
-    left+=run.width;
-  }
+  target.append(scientificText(vector,{x,y,fill:color,'text-anchor':anchor,'font-family':'Arial, sans-serif',
+    'font-size':12*st,'font-weight':heavy?600:400,'dominant-baseline':'central'},text));
 }
 
 export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false,mechanic=false}={}) {
@@ -153,10 +141,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
       position={x:(pivot.x+bob.x)/2-12*dy/n,y:(pivot.y+bob.y)/2+12*dx/n,anchor:'middle'};
     }
     const [x,y]=p(position.x,position.y);
-    if(spec.domain==='physics'&&spec.family===2)
-      mechanicalLabel(g,caption,x,y,st,mono?ink:theme.label,position.anchor,true);
-    else g.append(vector('text',{x,y,fill:mono?ink:theme.label,'font-family':'Arial, sans-serif','font-size':12*st,'font-weight':600,
-      'text-anchor':position.anchor,'dominant-baseline':'central'},caption));
+    mechanicalLabel(g,caption,x,y,st,mono?ink:theme.label,position.anchor,true);
   }
   return g;
 }
@@ -327,7 +312,7 @@ function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,contr
     controls.append(vector('circle',{cx:middle[0],cy:middle[1],r:5*controlScale,fill:'#fff',stroke:color,
       'stroke-width':1.5*controlScale,'data-mechanical-curve':link.id,style:'cursor:grab'}));
   }
-  const text=label||(style==='dimension'?Math.hypot(end[0]-start[0],end[1]-start[1]).toFixed(1)+' u.':'');
+  const text=style==='dimension'?measureLabel(sourcePaths[0][0],sourcePaths[0].at(-1),label):label;
   if(text) {
     const source=sourcePaths[0],a=source[0],b=source.at(-1);
     const mid=curved?source[Math.floor(source.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -460,7 +445,7 @@ export function paintMount(data,map={}) {
     }
     if(direction==='dimension') {
       const [a,b]=path,[x,y]=p((a[0]+b[0])/2,(a[1]+b[1])/2-6);
-      root.append(vector('text',{x,y,fill:ink,'text-anchor':'middle','font-size':10*st},Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(1)+' mm'));
+      root.append(vector('text',{x,y,fill:ink,'text-anchor':'middle','font-size':10*st},measureLabel(a,b,'','mm')));
     }
     if(editable&&direction!=='arc'&&direction!=='curve') root.append(vector('polyline',{points,fill:'none',stroke:'transparent','stroke-width':14*st,
       'pointer-events':'stroke','data-mount-link':link.id}));

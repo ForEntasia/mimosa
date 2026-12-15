@@ -1,3 +1,4 @@
+import {scientificRuns} from './scientifictext.js';
 import {scientificArt} from './scientificcatalog.js';
 import {guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
 import {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} from './optics.js';
@@ -861,27 +862,7 @@ export function mountResize(data,id,corner,dx,dy,padding=6) {
   const ratio=Math.max(.25/Math.min(...sizes),Math.min(4/Math.max(...sizes),1+(a*dx+b*dy)/(a*a+b*b)));
   return moveMountNode(data,id,{x:node.x+sx*w*(ratio-1),y:node.y+sy*h*(ratio-1),scale:Math.max(.25,Math.min(4,(node.scale??1)*ratio))});
 }
-const superscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾'[i]]));
-const subscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎'[i]]));
-export function mountNotation(line) {
-  const runs=[];
-  let at=0;
-  const append=(text,script=0)=>{
-    if(!text) return;
-    if(runs.at(-1)?.script===script) runs.at(-1).text+=text;
-    else runs.push({text,script});
-  };
-  for(const token of line.matchAll(/([_^])(?:\{([^{}\n]+)\}|([+-]?\d+|[\p{L}]))/gu)) {
-    const [source,mark,group,single]=token,str=group??single,alphabet=mark==='^'?superscript:subscript;
-    append(line.slice(at,token.index));
-    const mapped=Array.from(str).map(c=>alphabet[c]);
-    if(mapped.every(Boolean)) append(mapped.join(''));
-    else append(str,mark==='^'?1:-1);
-    at=token.index+source.length;
-  }
-  append(line.slice(at));
-  return runs;
-}
+export const mountNotation=scientificRuns;
 
 export function mountCallouts(data) {
   const result=[],placed=[];

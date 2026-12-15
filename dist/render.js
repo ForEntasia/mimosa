@@ -1,3 +1,4 @@
+import {scientificText} from './scientifictext.js';
 import {renderMountItem} from './mountview.js';
 import {plateRows} from './chromatography.js';
 import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout,arrowableShapes,itemPivot,itemBounds} from './model.js';
@@ -244,7 +245,7 @@ export function drawItem(i,options) {
     group.append(body);
     const mx=(i.x+i.x2)/2,my=(i.y+i.y2)/2;
     const labels=[[i.text,-19],[i.textBelow,19]];
-    for(const [text,dy] of labels) if(text) group.append(svg('text',{x:mx,y:my+dy,'font-size':13,
+    for(const [text,dy] of labels) if(text) group.append(scientificText(svg,{x:mx,y:my+dy,'font-size':13,
       'text-anchor':'middle','dominant-baseline':'central',fill:ink,stroke:options.paper,'stroke-width':3,'paint-order':'stroke'},text));
   } else if(i.type==='shape') {
     group.append(drawGraphic(i,ink,options));
@@ -253,7 +254,7 @@ export function drawItem(i,options) {
     if(options.interactive) group.append(svg('rect',{x:i.x,y:i.y-size*.65,width,height,fill:'transparent','pointer-events':'all'}));
     lines.forEach((line,index)=>{
       if(!line) return;
-      group.append(svg('text',{x:i.x,y:i.y+index*spacing,'text-anchor':'start','dominant-baseline':'central',
+      group.append(scientificText(svg,{x:i.x,y:i.y+index*spacing,'text-anchor':'start','dominant-baseline':'central',
         'font-size':size,'font-weight':i.bold?700:500,'font-family':i.font??'Arial',
         'font-style':i.italic?'italic':'normal','text-decoration':i.underline?'underline':'none',
         'xml:space':'preserve',fill:ink},line));
@@ -313,7 +314,7 @@ function drawGraphic(i,ink,options) {
   const g=svg('g'),fill=options.monochrome?'none':i.fill??'none',strokeSize=i.strokeSize??1.65;
   const attrs={stroke:ink,'stroke-width':strokeSize,fill,'stroke-linecap':'round','stroke-linejoin':'round',
     ...(i.dash?{'stroke-dasharray':i.dash==='dash'?'7 4':'1 4'}:{})};
-  const text=(tx,ty,value,extra={})=>svg('text',{x:tx,y:ty,fill:ink,'font-size':i.textSize??15,
+  const text=(tx,ty,value,extra={})=>scientificText(svg,{x:tx,y:ty,fill:ink,'font-size':i.textSize??15,
     'font-family':i.font??'Arial','font-weight':i.bold?700:400,...extra},value);
   let outline;
   if(i.style==='ellipse') outline=svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...attrs});
