@@ -2349,3 +2349,26 @@ test('v78.5 · catalogue filtré par modèle numérique',()=>{
   assert.equal(ui.ids.get('mountSymbols').querySelectorAll('[data-component-sheet]').length,27);
   for(const sheet of ui.ids.get('mountSymbols').querySelectorAll('[data-component-sheet]')) assert.match(sheet.textContent,/calcul/);
 });
+
+test('v78.6 · reprise v78.5, équivalents, charge et conservation du dessin',async()=>{
+  const {numberCircuit}=await import('../dist/electric.js');
+  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
+  const storage=new Map(),old=createHarness(read('78.5'),undefined,storage);
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
+  old.ids.get('mountMode').click();
+  const search=old.ids.get('mountTemplateSearch');search.value='Charge du voltmètre';search.oninput();
+  old.ids.get('mountUseTemplate').click();old.paint();
+  const before=model(old),ui=createHarness(read('78.6'),undefined,storage),id=k=>ui.ids.get(k);
+  assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
+  const {byPin}=numberCircuit(before),meter=before.nodes.find(n=>n.key==='voltmeter');
+  const fields=new Map([['a',byPin.get(meter.id+':0').number],['b','0'],['ohms','5000']]);
+  id('dialogForm').testValues=fields;id('mountTheorems').click();
+  const body=id('dialogBody'),text=body.querySelector('pre');
+  assert.match(text.textContent,/5 V/);assert.match(text.textContent,/0,0005 A/);
+  assert.match(body.children.at(-2).innerHTML,/Thévenin et Norton/);
+  fields.set('real','on');body.querySelector('button').click();
+  assert.match(text.textContent,/3,333333 V/);
+  fields.set('a','0');body.querySelector('button').click();
+  assert.match(text.textContent,/distinctes/);assert.equal(body.children.at(-2).innerHTML,'');
+  assert.deepEqual(model(ui),before);
+});
