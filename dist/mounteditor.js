@@ -1,3 +1,4 @@
+import {tipFields,readTips} from './scientifictext.js';
 import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
 import {contextIds} from './contextmenu.js';
@@ -5,7 +6,7 @@ import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from 
 import {scientificArt} from './scientificcatalog.js';
 import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
 import {exportMountTikz} from './tikz.js';
-import {guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
+import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
@@ -1239,7 +1240,10 @@ export function initMountEditor(api) {
       '<label>Annotation<input name="label" maxlength="100" value="'+safeText(currentStyle.label??'')+'"></label>'+
       '<label>Ressort · spires<input name="coils" type="number" min="2" max="30" value="'+(currentStyle.coils??7)+'"></label>'+
       '<label>Ressort ou amortisseur · amplitude<input name="amp" type="number" min="1" max="50" step="any" value="'+(currentStyle.amplitude??9)+'"></label>'+
-      '<label>Courbure (−2 à 2)<input name="curve" type="number" min="-2" max="2" step="any" value="'+(currentStyle.curve??.28)+'"></label>'+
+      '<fieldset><legend>Pointes du tracé</legend>'+tipFields(currentStyle.tips)+'</fieldset>'+
+      '<label>Décalage de la cote<input name="offset" type="number" min="-500" max="500" step="any" value="'+(currentStyle.offset??0)+'"></label>'+
+      '<label>Traits de rappel<select name="extensions">'+option('yes','Afficher',currentStyle.extensions!==false)+option('no','Masquer',currentStyle.extensions===false)+'</select></label>'+
+      '<label>Courbure (−2 à 2)<input name="curve" type="number" min="-2" max="2" step="any" value="'+(currentStyle.curve??(currentStyle.style==='dimension'?0:.28))+'"></label>'+
       '<label>Fil passant sur une poulie<select name="pulley">'+option('','Aucune',false)+pulleys.map(n=>
         option(n.id,n.label||'Poulie ('+Math.round(n.x)+', '+Math.round(n.y)+')',n.id===currentStyle.pulley)).join('')+'</select></label>'+
       '<label><input type="checkbox" name="clockwise" '+(currentStyle.clockwise?'checked':'')+'> Enroulement horaire</label>'+
@@ -1257,11 +1261,14 @@ export function initMountEditor(api) {
         const next=link?d:connectMount(d,a,b,id,{rigid:false});
         if(!link&&next===d) throw Error('Ces ancres sont déjà reliées. Sélectionne la liaison pour la modifier.');
         const nodes=[...next.nodes];
-        const connection={id,a:{id:a.id,port:a.port},b:{id:b.id,port:b.port},mechanical:{
+        const tips=readTips(fields,defaultTips(style));
+        const connection={...link,id,a:{id:a.id,port:a.port},b:{id:b.id,port:b.port},mechanical:{
+          ...(tips?{tips}:{}),
+          ...(style==='dimension'?{offset:Number(fields.get('offset')||0),extensions:fields.get('extensions')!=='no'}:{}),
           style,label:fields.get('label').trim(),
           ...(style==='spring'?{coils:Number(fields.get('coils')||7)}:{}),
           ...(style==='spring'||style==='damper'?{amplitude:Number(fields.get('amp')||9)}:{}),
-          ...(['arc','trajectory'].includes(style)?{curve:Number(fields.get('curve')||0)}:{}),
+          ...(['arc','trajectory','dimension'].includes(style)?{curve:Number(fields.get('curve')||0)}:{}),
           ...(style==='rope'&&pulley?{pulley,clockwise:!!fields.get('clockwise')!==!!fields.get('reverse')}:{})
         }};
         for(const guide of d.guides??[]) {
@@ -1279,7 +1286,8 @@ export function initMountEditor(api) {
         const reverse=!!fields.get('reverse');
         if(reverse) {
           [connection.a,connection.b]=[connection.b,connection.a];
-          if(style==='arc'||style==='trajectory') connection.mechanical.curve*=-1;
+          if(['arc','trajectory','dimension'].includes(style)) connection.mechanical.curve*=-1;
+          if(style==='dimension') connection.mechanical.offset*=-1;
         }
         const follow=fields.get('follow');
         if(follow&&['vector','force'].includes(style)) {

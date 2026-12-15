@@ -1,6 +1,6 @@
 import {scientificRuns} from './scientifictext.js';
 import {scientificArt} from './scientificcatalog.js';
-import {guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
+import {validTips,guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
 import {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} from './optics.js';
 import {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
 export const mountGrid=12;
@@ -426,6 +426,9 @@ export function validateMount(data) {
       assert(mechanical.label==null||field(mechanical.label));
       assert(mechanical.coils==null||Number.isInteger(mechanical.coils)&&mechanical.coils>=2&&mechanical.coils<=30);
       assert(mechanical.amplitude==null||Number.isFinite(mechanical.amplitude)&&mechanical.amplitude>=1&&mechanical.amplitude<=50);
+      assert(mechanical.tips==null||validTips(mechanical.tips));
+      assert(mechanical.offset==null||Number.isFinite(mechanical.offset)&&Math.abs(mechanical.offset)<=500);
+      assert(mechanical.extensions==null||typeof mechanical.extensions==='boolean');
       assert(mechanical.curve==null||Number.isFinite(mechanical.curve)&&Math.abs(mechanical.curve)<=2);
       assert(mechanical.pulley==null||mechanical.style==='rope'&&nodeRefs.get(mechanical.pulley)?.key==='pulley'&&
         mechanical.pulley!==a.id&&mechanical.pulley!==b.id);
@@ -443,8 +446,8 @@ export function validateMount(data) {
     assert(l.simulated==null||p.kind==='optical'&&l.simulated===true);
     edges.add(key);
     return {...layerFor(l),id:l.id,a,b,...(hose?{hose:{color:hose.color,diameter:hose.diameter}}:{}),...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
-      ...(mechanical?{mechanical:Object.fromEntries(['style','label','coils','amplitude','curve','pulley','clockwise','follow']
-        .filter(key=>mechanical[key]!=null).map(key=>[key,mechanical[key]]))}:{})};
+      ...(mechanical?{mechanical:Object.fromEntries(['tips','offset','extensions','style','label','coils','amplitude','curve','pulley','clockwise','follow']
+        .filter(key=>mechanical[key]!=null).map(key=>[key,key==='tips'?[...mechanical.tips]:mechanical[key]]))}:{})};
   });
   let guides=[];
   if(data.guides!=null) {
@@ -946,7 +949,7 @@ export function mountBounds(data,{visible=false}={}) {
     for(const [a,b] of (l.mechanical?mountMechanicalPaths(l,known).flat():mountLinkPath(l,data,known))) {include(a-8,b-8);include(a+8,b+8);}
     if(l.mechanical?.label||l.mechanical?.style==='dimension') {
       const path=mountMechanicalPaths(l,known)[0],a=path[0],b=path.at(-1);
-      const mid=['arc','trajectory'].includes(l.mechanical.style)?path[Math.floor(path.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      const mid=['arc','trajectory','dimension'].includes(l.mechanical.style)&&path.length>2?path[Math.floor(path.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
       const {x,y,anchor}=mechanicalCaption(a,b,mid,l.mechanical.style),width=(l.mechanical.label?.length??12)*7;
       const start=anchor==='middle'?x-width/2:x;
       include(start-4,y-13);include(start+width+4,y+13);

@@ -1,3 +1,4 @@
+import {validTips} from './mechanics.js';
 import {validateMount} from './mounts.js';
 import {validateLanePlate} from './chromatography.js';
 import {periodicElements} from './periodic.js';
@@ -188,6 +189,7 @@ export function validateDoc(input) {
       if(i.style==='table') assert(Array.isArray(i.rows)&&i.rows.length>0&&i.rows.length<=20&&
         i.rows.every(r=>Array.isArray(r)&&r.length===i.rows[0].length&&r.length>0&&r.length<=12&&r.every(v=>typeof v==='string'&&v.length<=120)));
       if(i.style==='image') assert(safeImage(i.image));
+      if(i.tips!=null) assert(arrowableShapes.includes(i.style)&&validTips(i.tips));
       if(i.pathArrow!=null) assert(arrowableShapes.includes(i.style)&&Object.hasOwn(graphicArrowKinds,i.pathArrow));
     }
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=(i.type==='text'?2400:240));
@@ -196,6 +198,7 @@ export function validateDoc(input) {
       ...(i.rotation?{rotation:i.rotation}:{}),curve:i.curve,...(i.type==='arrow'&&i.curveScale?{curveScale:i.curveScale}:{}),startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
       ...(typeof i.group==='string'&&i.group.length<=96&&i.group?{group:i.group}:{}),
       ...(i.type==='shape'&&pathStyles.includes(i.style)?{points:i.points.map(p=>[...p])}:{}),
+      ...(i.type==='shape'&&i.tips?{tips:[...i.tips]}:{}),
       ...(i.type==='shape'&&i.pathArrow?{pathArrow:i.pathArrow}:{}),
       ...(i.type==='shape'&&i.style==='table'?{rows:i.rows.map(r=>[...r])}:{}),
       ...(i.type==='shape'&&i.style==='image'?{image:i.image}:{}),

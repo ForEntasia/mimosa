@@ -1,6 +1,6 @@
 import {scientificText,measureLabel} from './scientifictext.js';
 import {scientificArt} from './scientificcatalog.js';
-import {atwoodPulley,mechanicalCaption} from './mechanics.js';
+import {defaultTips,tipFrames,atwoodPulley,mechanicalCaption} from './mechanics.js';
 import {catalogOptic,catalogProvenance,opticSources,opticVectors} from './opticassets.js';
 import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from './optics.js';
 import {paintOpticLines,studySvg} from './opticsview.js';
@@ -292,22 +292,27 @@ function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,contr
     points:coordinates.map(point=>point.join(',')).join(' '),fill:'none',stroke,'stroke-width':width*st,
     'stroke-linecap':'round','stroke-linejoin':'round',...attrs
   }));
-  function tip(point,towards) {
+  function tip(point,towards,kind) {
     const theta=Math.atan2(point[1]-towards[1],point[0]-towards[0]);
     const size=Math.min(9*st,Math.hypot(end[0]-start[0],end[1]-start[1])*.3);
     if(size<1) return;
     const side=sign=>[point[0]-size*Math.cos(theta+sign*.44),point[1]-size*Math.sin(theta+sign*.44)];
-    if(style==='force'||style==='vector') root.append(vector('polygon',{points:[side(-1),point,side(1)].map(q=>q.join(',')).join(' '),fill:color}));
+    if(kind==='full') root.append(vector('polygon',{points:[side(-1),point,side(1)].map(q=>q.join(',')).join(' '),fill:color}));
     else draw([side(-1),point,side(1)],color,1.55);
   }
   for(const path of paths) {
     draw(path,color,selected?2.45:1.55);
     if(interactive) draw(path,'transparent',12,{'pointer-events':'stroke','data-mount-link':link.id});
   }
-  if(['vector','force','arc','dimension'].includes(style)) tip(end,main.at(-2));
-  if(style==='dimension') tip(start,main[1]);
-  const curved=style==='arc'||style==='trajectory';
-  const middle=curved?main[Math.floor(main.length/2)]:[(start[0]+end[0])/2,(start[1]+end[1])/2];
+  const curved=['arc','trajectory','dimension'].includes(style);
+  const middle=curved&&main.length>2?main[Math.floor(main.length/2)]:[(start[0]+end[0])/2,(start[1]+end[1])/2];
+  const tips=link.mechanical.tips??defaultTips(style);
+  if(tips.some(kind=>kind!=='none')) {
+    const control=curved?middle.map((v,k)=>2*v-(start[k]+end[k])/2):null;
+    tipFrames(main,control).forEach(([point,towards],i)=>{
+      if(tips[i]!=='none') tip(point,towards,tips[i]);
+    });
+  }
   if(interactive&&selected&&curved&&Math.hypot(end[0]-start[0],end[1]-start[1])>1) {
     controls.append(vector('circle',{cx:middle[0],cy:middle[1],r:5*controlScale,fill:'#fff',stroke:color,
       'stroke-width':1.5*controlScale,'data-mechanical-curve':link.id,style:'cursor:grab'}));
@@ -315,7 +320,7 @@ function drawMechanicalLink(root,link,known,{p,st,ink,interactive,selected,contr
   const text=style==='dimension'?measureLabel(sourcePaths[0][0],sourcePaths[0].at(-1),label):label;
   if(text) {
     const source=sourcePaths[0],a=source[0],b=source.at(-1);
-    const mid=curved?source[Math.floor(source.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const mid=curved&&source.length>2?source[Math.floor(source.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
     const label=mechanicalCaption(a,b,mid,style);
     mechanicalLabel(root,text,...p(label.x,label.y),st,color,label.anchor);
   }

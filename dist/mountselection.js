@@ -183,6 +183,7 @@ export function transformMountSelection(data,targets,{mirror=null}={}) {
     if(!a||!b) return link;
     if(mirror&&link.mechanical) {
       const {style,pulley,curve,clockwise}=link.mechanical;
+      if(style==='dimension') return {...link,mechanical:{...link.mechanical,offset:-(link.mechanical.offset??0),curve:-(curve??0)}};
       if(['arc','trajectory'].includes(style)) return {...link,mechanical:{...link.mechanical,curve:-(curve??.28)}};
       if(pulley&&delta.has(pulley)) return {...link,mechanical:{...link.mechanical,clockwise:!clockwise}};
     }
