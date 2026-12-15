@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v59. [v60 en revue](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v60. [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -168,9 +168,9 @@ Préparation à partir de v58 · Périmètre `spatial`, `conformations`, `stereo
 
 Préparation à partir de v59 · Périmètre `resonance`, `mechanism`, `render`
 
-- [ ] **M60-A** · Définir transitions électroniques autorisées et clé de dédoublonnage.
-- [ ] **M60-B** · Espacer les formes et flèches, afficher doublets, charges et lacunes par étape.
-- [ ] **M60-C** · Comparer les deux formes étiquetées d’un carboxylate, vérifier squelette et charge totale.
+- [x] **M60-A** · Définir transitions électroniques autorisées et clé de dédoublonnage.
+- [x] **M60-B** · Espacer les formes et flèches, afficher doublets, charges et lacunes par étape.
+- [x] **M60-C** · Comparer les deux formes étiquetées d’un carboxylate, vérifier squelette et charge totale.
 
 ### mimosa v61 — Mécanismes réactionnels
 

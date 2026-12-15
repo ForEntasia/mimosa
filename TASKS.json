@@ -870,7 +870,7 @@
       "render"
     ],
     "task": "Définir transitions électroniques autorisées et clé de dédoublonnage",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v59"
     ],
@@ -887,7 +887,7 @@
       "render"
     ],
     "task": "Espacer les formes et flèches, afficher doublets, charges et lacunes par étape",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M60-A"
     ],
@@ -904,7 +904,7 @@
       "render"
     ],
     "task": "Comparer les deux formes étiquetées d’un carboxylate, vérifier squelette et charge totale",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M60-B"
     ],
@@ -921,10 +921,11 @@
       "anchors"
     ],
     "task": "Relier la source électronique au doublet ou à la liaison et définir la cible",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "v60"
-    ]
+    ],
+    "issue": 90
   },
   {
     "id": "M61-B",
@@ -936,10 +937,11 @@
       "anchors"
     ],
     "task": "Créer une suite d’étapes éditables avec courbes décalées, conditions et bilan",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M61-A"
-    ]
+    ],
+    "issue": 90
   },
   {
     "id": "M61-C",
@@ -951,10 +953,11 @@
       "anchors"
     ],
     "task": "Rejouer une substitution simple, déplacer les réactifs, annuler sans casser les flèches",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M61-B"
-    ]
+    ],
+    "issue": 90
   },
   {
     "id": "M62-A",

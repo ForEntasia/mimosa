@@ -2,7 +2,7 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v60 · candidate
+## mimosa v60
 
 - Comparaison des formes mésomères par trajet orienté. Variation des charges et des ordres de liaison avec repères atomiques.
 - Contrôle du squelette et de la charge nette, dédoublonnage indépendant de l’ordre des tableaux, motifs d’arrêt explicites. Départ des flèches sur un doublet orienté vers la courbe.

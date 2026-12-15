@@ -1,6 +1,6 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v60 · candidate
+# mimosa v60
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
@@ -12,7 +12,7 @@ Ouvre `mimosa-v60.html` dans ton navigateur pour lancer cette version hors ligne
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v60 candidate · Mésomérie** · [Autonome](mimosa-v60.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/c32af688973493c15cf9ec69ec70a8b2ccdf2ef6.zip) · [Contrôles](reports/v60/M60-C-codex.md)
+**v60 · Mésomérie** · [Autonome](mimosa-v60.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/c32af688973493c15cf9ec69ec70a8b2ccdf2ef6.zip) · [Contrôles](reports/v60/M60-C-codex.md)
 
 Sur un acétate, attribue les repères 7 et 8 aux oxygènes. Ouvre **Formes mésomères** par Ctrl+K, puis sélectionne **Comparer 1 → 2**. Suis la charge négative et la double liaison. **Insérer la vue** ajoute les deux écritures et leurs flèches. **Insérer toutes les formes** ajoute chaque forme une seule fois.
 
