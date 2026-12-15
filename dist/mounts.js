@@ -57,6 +57,8 @@ add('cellSupply',0,'Pile, borne positive à droite',axial(),
 add('opampTriangle',1,'ALI triangulaire',[...aliPins],
   [polygon(-18,-24,-18,24,24,0),line(-36,-12,-18,-12),line(-36,12,-18,12),line(24,0,36,0),text(-11,-12,'−'),text(-11,12,'+')],'A₁');
 add('junction',0,'Jonction électrique',[[0,0,'electric']],[ellipse(0,0,2.7)]);
+add('looseEnd',6,'Bout libre',[[0,0,'electric']],[ellipse(0,0,3)]);
+add('chemLooseEnd',6,'Bout libre',[[0,0,'liquid']],[ellipse(0,0,3)],'','chemistry');
 add('corner',0,'Coude de fil',[[0,0,'electric']],[]);
 add('netLabel',0,'Étiquette de réseau',[[0,0,'electric']],[line(0,0,5,-9,24,-9)],'Nœud');
 add('rail',0,'Borne d’alimentation',[[0,12,'electric']],[line(0,12,0,-2,-5,4),line(0,-2,5,4)],'+V');
@@ -375,7 +377,7 @@ export function validateMount(data) {
     assert(n&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.get(n.key)?.domain===domain&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
       (n.angle==null||Number.isFinite(n.angle)&&n.angle>=0&&n.angle<90)&&typeof n.label==='string'&&n.label.length<=100&&[n.value,n.note].every(value=>value==null||field(value))&&
       (n.labelSide==null||mountLabelSides.includes(n.labelSide))&&
-      (n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
+      (isLooseEnd(n.key)?mountProfile(domain).kinds.includes(n.portType):n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
     assert(n.callouts==null||Array.isArray(n.callouts)&&n.callouts.length<=16&&n.callouts.every(c=>
       c&&bounded(c.x)&&bounded(c.y)&&Math.abs(c.x)<=1000&&Math.abs(c.y)<=1000&&['left','right'].includes(c.side)&&
       typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
@@ -429,6 +431,9 @@ export function validateMount(data) {
       assert(mechanical.clockwise==null||typeof mechanical.clockwise==='boolean');
       assert(mechanical.follow==null||['fixed','local'].includes(mechanical.follow)&&['force','vector'].includes(mechanical.style)&&nodeRefs.get(b.id).key==='mechanicalEnd');
     }
+    const hose=l.hose;
+    if(hose!=null) assert(!l.rigid&&hoseKinds.has(p.kind)&&typeof hose.color==='string'&&
+      /^#[0-9a-f]{6}$/i.test(hose.color)&&Number.isFinite(hose.diameter)&&hose.diameter>=0.5&&hose.diameter<=12);
     const bends=l.bends;
     assert(bends===undefined||!l.rigid&&p.kind==='electric'&&
       Array.isArray(bends)&&bends.length<=48&&bends.every(v=>Array.isArray(v)&&v.length===2&&v.every(bounded)));
@@ -436,7 +441,7 @@ export function validateMount(data) {
     assert(l.opticStyle==null||p.kind==='optical'&&Object.hasOwn(opticConnectionStyles,l.opticStyle));
     assert(l.simulated==null||p.kind==='optical'&&l.simulated===true);
     edges.add(key);
-    return {...layerFor(l),id:l.id,a,b,...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
+    return {...layerFor(l),id:l.id,a,b,...(hose?{hose:{color:hose.color,diameter:hose.diameter}}:{}),...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
       ...(mechanical?{mechanical:Object.fromEntries(['style','label','coils','amplitude','curve','pulley','clockwise','follow']
         .filter(key=>mechanical[key]!=null).map(key=>[key,mechanical[key]]))}:{})};
   });
@@ -618,6 +623,46 @@ export function chooseMountConnection(data,from,to,{flexibleSupport=false}={}) {
   }
   if(!best) throw Error('Aucun raccord compatible et libre. Tu peux viser une borne précise.');
   return best;
+}
+export const hoseKinds=new Set(['tube','coolant','liquid','vacuum','gas','vapor']);
+export const isLooseEnd=key=>key==='looseEnd'||key==='chemLooseEnd';
+export function mountLinkMode(link,kind) {
+  if(link.rigid) return 'rigid';
+  if(kind==='electric') return 'electric';
+  return kind==='optical'||kind==='opticalAxis'||link.mechanical?'geometry':'flexible';
+}
+function editableEnd(data,link,side) {
+  if(!link||link.rigid||!['a','b'].includes(side)||!data.links.includes(link)) return false;
+  const state=mountLayerState(data)(link);
+  return !state.locked&&!state.hidden;
+}
+// A missing target is cancellation. Only releaseMountEnd creates a free point.
+export function rewireMount(data,link,side,ref) {
+  if(!ref||!editableEnd(data,link,side)||!Number.isInteger(ref.port)) return data;
+  const dest=data.nodes.find(n=>n.id===ref.id),old=link[side],fixed=link[side==='a'?'b':'a'];
+  if(!dest||!mountSymbols.get(dest.key).ports[ref.port]||fixed.id===ref.id||
+    link.mechanical?.pulley===ref.id||portKey(old)===portKey(ref)) return data;
+  const state=mountLayerState(data)(dest);
+  if(state.hidden||state.locked||link.mechanical?.follow&&side==='b'&&dest.key!=='mechanicalEnd') return data;
+  const origin=data.nodes.find(n=>n.id===old.id);
+  if(!origin||mountPort(origin,old.port).kind!==mountPort(dest,ref.port).kind||
+    data.links.some(l=>l!==link&&edgeKey(l.a,l.b)===edgeKey(fixed,ref))) return data;
+  const links=data.links.map(l=>l===link?{...l,[side]:{id:ref.id,port:ref.port}}:l);
+  const remove=isLooseEnd(origin.key)&&!links.some(l=>l.a.id===old.id||l.b.id===old.id);
+  return {...data,links,nodes:remove?data.nodes.filter(n=>n!==origin):data.nodes};
+}
+export function releaseMountEnd(data,link,side,point,id) {
+  if(!editableEnd(data,link,side)||!bounded(point?.x)||!bounded(point?.y)||
+    !goodId(id)||data.nodes.length>=400||[...data.nodes,...data.links].some(item=>item.id===id)) return data;
+  const ref=link[side],origin=data.nodes.find(n=>n.id===ref.id);
+  if(!origin) return data;
+  const portType=mountPort(origin,ref.port).kind;
+  if(mountLinkMode(link,portType)==='geometry'||rigidKind(portType)) return data;
+  const key=data.domain==='chemistry'?'chemLooseEnd':'looseEnd';
+  const end={id,key,portType,x:point.x,y:point.y,turn:0,label:'',...(link.layer?{layer:link.layer}:{}),...(link.group?{group:link.group}:{})};
+  const draft={...data,nodes:[...data.nodes,end]};
+  const result=rewireMount(draft,link,side,{id,port:0});
+  return result===draft?data:result;
 }
 export function detachMountNode(data,id) {
   return {...data,links:data.links.filter(l=>!l.rigid||l.a.id!==id&&l.b.id!==id)};
