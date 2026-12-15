@@ -1,6 +1,6 @@
 import {opticalStudies,studyDefaults} from './optics.js';
 import {prepCircuits,revisedCircuits} from './circuits.js';
-import {mountProfile,mountSymbols} from './mounts.js';
+import {mountProfile,mountSymbols,mountKinds} from './mounts.js';
 
 const input=(x=96,y=192,label='uₑ')=>['terminalIn',x,y,0,label];
 const output=(x=660,y=204,label='uₛ')=>['terminalOut',x,y,0,label];
@@ -895,16 +895,275 @@ export function opticsExamples() {
     workedOptics(definition.title,key,{},'Étude autonome à paramétrer et compléter sur la page.'));
   return [...opticalMountExamples,...generic];
 }
+const practicalRoles={
+  "chemBenchStand": "Porte les pinces et les anneaux.",
+  "chemTallStand": "Porte les pinces et les anneaux.",
+  "chemShortStand": "Porte les pinces et les anneaux.",
+  "chemBenchClamp": "Maintient la verrerie à la hauteur choisie.",
+  "chemLongBurette": "Délivre le titrant et permet de lire le volume versé.",
+  "chemDrops": "Repère la chute libre du liquide.",
+  "chemSampleFlask": "Contient la solution indiquée sur le dessin.",
+  "chemSampleBeaker": "Contient la solution indiquée sur le dessin.",
+  "chemSamplePH": "Contient la solution indiquée sur le dessin.",
+  "chemCollectBeaker": "Contient la solution indiquée sur le dessin.",
+  "chemFlatStirrer": "Homogénéise le milieu.",
+  "chemDippedPH": "Mesure le pH dans la solution.",
+  "chemPhMeter": "Affiche le pH mesuré.",
+  "chemMantle": "Chauffe le contenu du ballon.",
+  "chemFilledRound": "Contient le mélange à transformer ou à séparer.",
+  "chemRound": "Contient le mélange à transformer ou à séparer.",
+  "chemReflux": "Condense les vapeurs par échange thermique.",
+  "chemRefluxLeft": "Condense les vapeurs par échange thermique.",
+  "chemCondenser": "Condense les vapeurs par échange thermique.",
+  "chemSlopedCondenser": "Condense les vapeurs par échange thermique.",
+  "chemColdFeed": "Alimente la gaine en eau froide.",
+  "chemColdFeedLeft": "Alimente la gaine en eau froide.",
+  "chemColdDrain": "Évacue l’eau de refroidissement.",
+  "chemColdDrainLeft": "Évacue l’eau de refroidissement.",
+  "chemSlopedHead": "Dirige les vapeurs vers le réfrigérant.",
+  "chemInsetThermometer": "Indique la température en tête.",
+  "chemReceivingBend": "Dirige le distillat vers le récipient collecteur.",
+  "chemLongVigreux": "Multiplie les échanges entre vapeur et liquide.",
+  "chemBuchner": "Soutient le filtre qui retient le solide.",
+  "chemGravityFunnel": "Soutient le filtre qui retient le solide.",
+  "chemHeavyKitasato": "Recueille le filtrat sous pression réduite.",
+  "chemVacPump": "Crée la différence de pression.",
+  "chemFunnelRing": "Soutient l’ampoule ou l’entonnoir.",
+  "chemSepPhases": "Permet de séparer les deux phases par décantation.",
+  "chemSoxhletFull": "Met le solide au contact du solvant condensé.",
+  "chemPackedColumn": "Sépare les constituants par rétention différentielle.",
+  "chemHplcColumn": "Sépare les constituants par rétention différentielle.",
+  "chemTubeRackCollection": "Recueille les fractions successives.",
+  "chemHplcBottle": "Contient la phase mobile.",
+  "chemPistonPump": "Assure le débit de phase mobile.",
+  "chemInjector": "Introduit la prise d’essai.",
+  "chemDADLiquid": "Mesure l’absorbance en sortie de colonne.",
+  "chemLogger": "Enregistre le signal au cours du temps.",
+  "chemWasteBottle": "Collecte l’éluat.",
+  "chemGasBottle": "Fournit le gaz vecteur.",
+  "chemRegulator": "Règle la pression du gaz.",
+  "chemGC": "Sépare les composés volatils.",
+  "chemMs": "Analyse les ions par rapport masse sur charge.",
+  "chemStat": "Contrôle le potentiel et mesure le courant.",
+  "chemClearCell": "Réunit les électrodes et l’électrolyte.",
+  "chemElectroCell": "Réunit les électrodes et l’électrolyte.",
+  "chemElectropheresis": "Applique une différence de potentiel.",
+  "chemPower": "Applique une différence de potentiel.",
+  "chemClearGelTank": "Contient le support de migration.",
+  "chemGelDoc": "Visualise les bandes séparées.",
+  "chemDippedCond": "Sonde la conductivité du milieu.",
+  "chemCondMeter": "Affiche la conductivité.",
+  "chemDean": "Piège gradué et trop-plein de retour du solvant vers le ballon.",
+  "chemStepArrow": "Indique le passage à l’étape suivante.",
+  "chemTlcDevelopment": "Permet la migration de l’éluant sur la plaque.",
+  "chemCrystallizingFlask": "Recueille le produit à cristalliser ou à analyser.",
+  "chemMp": "Repère l’intervalle de fusion.",
+  "chemAnalyteCuvette": "Présente la solution au faisceau lumineux.",
+  "chemUvVis": "Mesure l’absorbance.",
+  "chemTimer": "Repère les instants de mesure.",
+  "chemPolarim": "Mesure la rotation du plan de polarisation.",
+  "chemATR": "Met l’échantillon au contact du cristal.",
+  "chemFTIR": "Enregistre le spectre infrarouge.",
+  "chemVolPipette": "Prélève un volume fixé.",
+  "chemTwoNeck": "Permet de raccorder plusieurs accessoires au ballon.",
+  "chemThreeNeck": "Permet de raccorder plusieurs accessoires au ballon.",
+  "chemStopper": "Ferme un col libre.",
+  "chemProbeAdapter": "Maintient la sonde au col.",
+  "chemSeptumJoint": "Offre un accès à travers une membrane.",
+  "chemUpElbow": "Redresse la prise latérale.",
+  "chemAddition": "Règle l’ajout de réactif.",
+  "chemJointNeck": "Prolonge le col rodé.",
+  "chemReagent": "Contient la solution mère.",
+  "chemMeasureFlask": "Fixe le volume final au trait de jauge.",
+  "chemWash": "Fournit le solvant.",
+  "chemCalorimeter": "Limite les échanges thermiques avec l’extérieur.",
+  "chemProbeTemp": "Détecte les variations de température.",
+  "chemThermMeter": "Affiche la température.",
+  "chemBlankCuvette": "Établit la référence optique.",
+  "chemCentrifugeTube": "Contient la suspension initiale.",
+  "chemCentrifuge": "Accélère la sédimentation.",
+  "chemSeparatedTube": "Présente le culot et le surnageant.",
+  "chemMicropipette": "Transfère un petit volume.",
+  "chemMicrotube": "Recueille la fraction prélevée.",
+  "chemVacGuard": "Intercepte les entraînements de liquide.",
+  "chemIceBath": "Refroidit le récipient."
+};
+const practicalNotes={
+  "Titrage à la burette": [
+    "Burette au-dessus de la prise d’essai agitée, versement goutte à goutte.",
+    "Suivi par sonde de pH ou de conductivité."
+  ],
+  "Titrage pH-métrique": [
+    "Burette vers le bécher, électrode immergée reliée au pH-mètre.",
+    "Remplacer la mesure de pH par la conductimétrie."
+  ],
+  "Chauffage à reflux": [
+    "Vapeur du ballon vers le réfrigérant, condensat vers le ballon. Eau de bas en haut.",
+    "Reflux avec ampoule d’addition."
+  ],
+  "Distillation simple": [
+    "Ballon, tête, réfrigérant puis allonge au-dessus du collecteur. Eau à contre-courant.",
+    "Intercaler une colonne de Vigreux."
+  ],
+  "Distillation fractionnée": [
+    "Vapeurs du ballon à la tête par la Vigreux, puis condensation et collecte. Eau à contre-courant.",
+    "Distillation simple sans colonne."
+  ],
+  "Filtration sur Büchner": [
+    "Büchner sur fiole à vide, filtrat dans la fiole et aspiration par la tubulure latérale.",
+    "Ajouter une garde ou choisir la filtration gravitaire."
+  ],
+  "Extraction liquide-liquide": [
+    "Ampoule sur anneau, phase inférieure vers le bécher sous le robinet.",
+    "Lavages successifs avec collecte séparée."
+  ],
+  "Extraction Soxhlet": [
+    "Solvant vaporisé puis condensé sur la cartouche, retour par siphon au ballon.",
+    "Comparer avec une extraction liquide-liquide."
+  ],
+  "Chromatographie sur colonne": [
+    "Éluant du haut du lit vers les tubes de collecte.",
+    "Comparer les fractions par CCM."
+  ],
+  "Chaîne HPLC–UV": [
+    "Réservoir, pompe, injecteur, colonne, détection puis collecte de l’éluat.",
+    "Comparer plusieurs compositions de phase mobile."
+  ],
+  "Chaîne GC–MS": [
+    "Gaz vecteur du détendeur au chromatographe puis analyse en masse.",
+    "Comparer les chromatogrammes à différentes températures."
+  ],
+  "Cellule à trois électrodes": [
+    "Signal entre potentiostat et électrodes immergées dans la cellule.",
+    "Comparer avec une cellule à deux électrodes."
+  ],
+  "Cuve d’électrophorèse": [
+    "Migration sur gel sous champ électrique, puis lecture des bandes.",
+    "Comparer plusieurs pistes avec un témoin."
+  ],
+  "Suivi conductimétrique": [
+    "Sonde plongée dans le bécher agité, signal vers le conductimètre.",
+    "Ajouter une burette pour suivre un titrage."
+  ],
+  "Dean–Stark · entraînement de l’eau à reflux": [
+    "Vapeurs du ballon au Liebig. Condensat dans le piège gradué, retour du solvant léger par le trop-plein vers le ballon. Eau de refroidissement du bas vers le haut.",
+    "Pour un solvant plus dense que l’eau, le retour nécessite un récepteur adapté."
+  ],
+  "Hydrodistillation · collecte d’un distillat": [
+    "Vapeurs d’eau et de produit vers le réfrigérant puis le collecteur.",
+    "Ajouter une étape de décantation du distillat."
+  ],
+  "Reflux puis CCM · suivi d’une transformation": [
+    "Condensat vers le ballon, prélèvement du milieu vers la plaque.",
+    "Comparer plusieurs temps de réaction."
+  ],
+  "Lavages successifs et séchage de la phase organique": [
+    "Phase séparée dans l’ampoule puis transfert vers le récipient de séchage.",
+    "Répéter le lavage avec une nouvelle fraction."
+  ],
+  "Contrôle de pureté par point de fusion": [
+    "Cristaux transférés à l’appareil de mesure.",
+    "Comparer avec une référence pure."
+  ],
+  "Titrage conductimétrique · burette et sonde": [
+    "Titrant vers le bécher agité, sonde immergée reliée au conductimètre.",
+    "Suivi pH-métrique."
+  ],
+  "Iodométrie · titrage indirect": [
+    "Thiosulfate de la burette vers la solution de diiode agitée.",
+    "Comparer avec un titrage direct du diiode."
+  ],
+  "Suivi cinétique par spectrophotométrie": [
+    "Prélèvement du mélange vers la cuve, lecture horodatée de l’absorbance.",
+    "Comparer plusieurs longueurs d’onde."
+  ],
+  "Électrolyse · cellule et alimentation": [
+    "Courant dans les fils et transport ionique dans l’électrolyte.",
+    "Comparer plusieurs durées à courant fixé."
+  ],
+  "Mesure de rotation optique · polarimétrie": [
+    "Cuve placée sur le trajet du faisceau polarisé.",
+    "Comparer plusieurs concentrations."
+  ],
+  "Identification par spectroscopie infrarouge ATR": [
+    "Échantillon au contact du cristal ATR, signal vers le spectromètre.",
+    "Comparer au spectre du produit de référence."
+  ],
+  "Dosage acide-base en retour": [
+    "Réactif en excès vers l’échantillon, puis titrant vers le mélange agité.",
+    "Comparer à un dosage direct."
+  ],
+  "Ballon bicol et deux embouts": [
+    "Un embout par col, sans circulation imposée.",
+    "Remplacer le bouchon par une prise adaptée."
+  ],
+  "Ballon tricol, réfrigérant et deux prises": [
+    "Vapeurs dans le col central, condensat vers le ballon, eau de bas en haut.",
+    "Remplacer le septum par un autre adaptateur."
+  ],
+  "Reflux avec ampoule d’addition": [
+    "Ajout par le coude latéral et reflux dans le col principal. Eau de bas en haut.",
+    "Reflux simple sans ampoule."
+  ],
+  "Rodage, allonge et bouchon démontables": [
+    "Allonge entre le col et le bouchon, sans circulation à froid.",
+    "Retirer l’allonge pour comparer les emboîtements."
+  ],
+  "Filtration gravitaire": [
+    "Entonnoir dans l’anneau au-dessus de la fiole, filtrat par gravité.",
+    "Filtration sur Büchner."
+  ],
+  "Préparation d’une dilution en fiole jaugée": [
+    "Solution mère prélevée à la pipette puis transférée dans la fiole et complétée au trait.",
+    "Préparer une gamme de dilutions."
+  ],
+  "Calorimétrie avec sonde": [
+    "Sonde dans l’enceinte, mesure transmise au thermomètre.",
+    "Comparer la courbe avec un essai à blanc."
+  ],
+  "Spectrophotométrie UV-visible par comparaison": [
+    "Blanc puis échantillon dans le compartiment optique.",
+    "Suivi cinétique à longueur d’onde fixe."
+  ],
+  "Séparation centrifuge et prélèvement": [
+    "Tube vers la centrifugeuse, surnageant vers le microtube par micropipette.",
+    "Comparer les fractions avant et après séparation."
+  ],
+  "Extraction avec montage sous vide et garde": [
+    "Filtrat dans la fiole, aspiration par la garde vers la pompe.",
+    "Comparer avec le schéma simplifié sur Büchner."
+  ],
+  "Chromatographie sur couche mince (CCM)": [
+    "Plaque dans la cuve, migration de l’éluant du bas vers le haut.",
+    "Comparer deux éluants ou plusieurs dépôts."
+  ],
+  "Recristallisation : refroidissement et filtration": [
+    "Récipient dans le bain froid, cristaux transférés sur le filtre, filtrat dans la fiole.",
+    "Ajouter un contrôle par point de fusion."
+  ]
+};
+function withPractical(t) {
+  const [flow,variant]=practicalNotes[t.name];
+  const parts=t.nodes.map(([key,,,,label],i)=>({
+    number:i+1,name:mountSymbols.get(key)?.name??key,label,role:practicalRoles[key]
+  }));
+  const connections=t.links.map(([a,p,b,q])=>{
+    const kind=mountSymbols.get(t.nodes[a]?.[0])?.ports[p]?.[2];
+    return (a+1)+' · P'+(p+1)+' ↔ '+(b+1)+' · P'+(q+1)+' ('+(mountKinds[kind]??'raccord')+')';
+  });
+  if(!connections.length) connections.push('Disposition libre, sans liaison imposée. Voir la circulation ci-dessous.');
+  return {...t,practical:{parts,connections,flow,variant}};
+}
 export function explainedMountTemplates(domain) {
   const base=mountProfile(domain).templates.map(template=>{
     const help=existingNotes[template.name];
     if(!help) throw Error('Notice manquante pour '+template.name);
-    const category=mountSymbols.get(template.nodes[0][0]).family;
+    const category=mountSymbols.get(template.nodes[0][0])?.family??0;
     const nodes=template.name==='Diffraction par une fente'?[...template.nodes,graphNode('slit',{},null,[360,400],
       {source:0,aperture:1})]:template.nodes;
     return {...template,nodes,category:mountProfile(domain).families[category],purpose:help[0],law:help[1],notes:help[2]};
   });
-  if(domain==='chemistry') return [...base,...laboratory];
+  if(domain==='chemistry') return [...base,...laboratory].map(withPractical);
   const revised=new Map(revisedCircuits.map(t=>[t.name,t]));
   return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits,opticsExamples(),sphericalExamples);
 }

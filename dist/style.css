@@ -887,3 +887,7 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 #orgSearch,#orgMode {width:100%; min-width:0}
 #orgDetails {overflow-wrap:anywhere}
 #orgModeLabel[hidden] {display:none}
+.mount-template-details ol { padding-left:1.55rem; overflow-wrap:anywhere }
+.mount-template-details li { margin-bottom:.45rem }
+.mount-template-details li strong { color:var(--text) }
+#modelPanel .mount-template-details .mount-template-preview { display:block }

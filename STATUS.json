@@ -1,14 +1,10 @@
 {
-  "baseline": 69,
-  "next": 70,
-  "state": "review",
-  "active": [
-    "M70-A",
-    "M70-B",
-    "M70-C"
-  ],
+  "baseline": 72,
+  "next": 73,
+  "state": "ready",
+  "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v70/M70-C-codex.md",
-  "resume": "PR 113 · vérifier le rendu des aperçus en navigateur avant intégration."
+  "lastReport": "reports/v72/M72-C-codex.md",
+  "resume": "Reprendre la v73 selon specifications/v73.md. Vérifier visuellement les autonomes v71 et v72 sur écran étroit."
 }

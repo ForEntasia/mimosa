@@ -1,4 +1,5 @@
 import {scientificText,measureLabel} from './scientifictext.js';
+import {contentsBands} from './contents.js';
 import {glassware} from './glassware.js';
 import {scientificArt} from './scientificcatalog.js';
 import {defaultTips,tipFrames,atwoodPulley,mechanicalCaption} from './mechanics.js';
@@ -43,7 +44,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
   const profile=sphericalOpticProfile(node);
   const art=node.vector||profile.length?null:catalogOptic(node.key);
   const piece=glassware.get(node.key);
-  const imported=piece?(thumbnail?piece.thumbnail:piece.object):scientificArt.get(node.key);
+  const imported=piece?(thumbnail?piece.thumbnail:node.contents?null:piece.object):scientificArt.get(node.key);
   if(piece){
     g.setAttribute('data-glass-view',thumbnail?'thumbnail':'sheet');
     if(!imported) g.append(vector('desc',{},piece.name+' · '+piece.source));
@@ -109,6 +110,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     }
   }
   for(const glyph of scientific||art||profile.length?[]:declared??spec.glyph) {
+    if(node.contents&&(glyph.meniscus||['liquid','warm'].includes(glyph.fill)||node.key==='chemDean'&&glyph.fill==='amberglass')) continue;
     if(piece&&node.hideHighlights&&['highlight','shadow'].includes(glyph.fill??glyph.color)) continue;
     if(mono&&glyph.color==='highlight'||mono&&!glyph.color&&glyph.commands&&tint(glyph.fill)==='none') continue;
     const isStyled=Object.hasOwn(glyph,'color');
@@ -139,6 +141,16 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
       g.append(vector('text',{x,y,fill:glyph.color?color(glyph.color):ink,'font-family':'Arial, sans-serif',
         'font-size':glyph.size*st*size,'text-anchor':'middle','dominant-baseline':'central'},glyph.value));
     }
+  }
+  if(piece?.interior&&!thumbnail) {
+    const points=poly=>poly.map(p=>p.join(',')).join(' ');
+    if(node.contents) for(const band of contentsBands(piece.interior,xy,node.contents)) {
+      g.append(vector('polygon',{points:points(band.points),stroke:'none',
+        fill:mono?['#555','#aaa','#ddd'][band.index]:band.fill,'fill-opacity':.82,
+        'data-glass-layer':['deposit','lower','upper'][band.index]}));
+    }
+    if(interactive) g.append(vector('polygon',{points:points(piece.interior.map(p=>xy(...p))),
+      'data-mount-contents':node.id,fill:'transparent',stroke:'none',style:'cursor:pointer'}));
   }
   const caption=mountLabelText(node);
   if(label&&caption) {

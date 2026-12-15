@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v69. [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v72. [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -277,7 +277,7 @@ Préparation à partir de v54 · Périmètre `mountart`, `scientificcatalog`, `m
 
 Préparation à partir de v69 · Périmètre `mounts`, `mounteditor`, `mountview`
 
-**v70 candidate** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
+**v70** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
 
 - [x] **M70-A** · Décrire orientations compatibles et propagation des raccords rigides.
 - [x] **M70-B** · Prévisualiser l’emboîtement, distinguer joint, pince et tuyau, permettre le détachement.
@@ -287,17 +287,21 @@ Préparation à partir de v69 · Périmètre `mounts`, `mounteditor`, `mountview
 
 Préparation à partir de v70 · Périmètre `mountart`, `mountview`, `model`
 
-- [ ] **M71-A** · Séparer contour, intérieur, phases et annotations.
-- [ ] **M71-B** · Découper le remplissage au profil du récipient, régler niveau, teinte et légendes multiples.
-- [ ] **M71-C** · Incliner un erlenmeyer, contrôler limites du liquide et indépendance des légendes verre/contenu.
+**v71** · [Autonome](mimosa-v71.html) · [Guide](reports/v71/M71-B-codex.md) · [Recette](reports/v71/M71-C-codex.md)
+
+- [x] **M71-A** · Séparer contour, intérieur, phases et annotations.
+- [x] **M71-B** · Découper le remplissage au profil du récipient, régler niveau, teinte et légendes multiples.
+- [x] **M71-C** · Incliner un erlenmeyer, contrôler limites du liquide et indépendance des légendes verre/contenu.
 
 ### mimosa v72 — Bibliothèque complète de TP
 
 Préparation à partir de v71 · Périmètre `mountlibrary`, `lab`, `templates`
 
-- [ ] **M72-A** · Répertorier montages PCSI et PC* avec rôle des pièces et variantes.
-- [ ] **M72-B** · Assembler Dean-Stark, reflux, distillation, extraction, filtration et titrage en objets éditables.
-- [ ] **M72-C** · Ouvrir chaque modèle hors ligne, déplacer une pièce et exporter une planche lisible.
+**v72** · [Autonome](mimosa-v72.html) · [Guide](reports/v72/M72-B-codex.md) · [Recette](reports/v72/M72-C-codex.md)
+
+- [x] **M72-A** · Répertorier montages PCSI et PC* avec rôle des pièces et variantes.
+- [x] **M72-B** · Assembler Dean-Stark, reflux, distillation, extraction, filtration et titrage en objets éditables.
+- [x] **M72-C** · Ouvrir chaque modèle hors ligne, déplacer une pièce et exporter une planche lisible.
 
 <a id="phase-73"></a>
 
