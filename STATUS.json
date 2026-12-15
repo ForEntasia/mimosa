@@ -1,12 +1,10 @@
 {
-  "baseline": "78.5",
-  "next": "78.6",
-  "state": "review",
-  "active": [
-    "M78.6-C"
-  ],
+  "baseline": "78.6",
+  "next": "78.7",
+  "state": "ready",
+  "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v78.6/M78.6-C.md",
-  "resume": "v78.6 · 402 tests réussis. Revue visuelle et intégration de la PR nº 127 à effectuer. Puis v78.7."
+  "resume": "v78.6 · 402 tests réussis, contrôle visuel restant. Suite · v78.7."
 }

@@ -2116,7 +2116,7 @@
       "circuitalgebra"
     ],
     "task": "Sélectionner deux bornes, la charge et les sources indépendantes ou commandées.",
-    "status": "review",
+    "status": "integrated",
     "requires": [
       "v78.5"
     ],
@@ -2133,7 +2133,7 @@
       "circuitalgebra"
     ],
     "task": "Dérouler Ohm, Kirchhoff, diviseurs, Millman, Thévenin, Norton, superposition, étoile-triangle, associations et transfert maximal de puissance. Dessiner les équivalents.",
-    "status": "review",
+    "status": "integrated",
     "requires": [
       "M78.6-A"
     ],
@@ -2150,7 +2150,7 @@
       "circuitalgebra"
     ],
     "task": "Comparer tension à vide et courant en charge sur un même réseau. Conserver les sources commandées dans le calcul de résistance.",
-    "status": "review",
+    "status": "integrated",
     "requires": [
       "M78.6-B"
     ],
