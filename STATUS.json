@@ -1,12 +1,14 @@
 {
-  "baseline": 68,
-  "next": "68.1",
-  "state": "in_progress",
+  "baseline": "68.1",
+  "next": 69,
+  "state": "review",
   "active": [
-    "M68-1"
+    "M69-A",
+    "M69-B",
+    "M69-C"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v68.1/AUDIT.md",
-  "resume": "PR 109 · vérifier les figures du PDF et la recette Chromium avant fusion."
+  "lastReport": "reports/v69/M69-C-codex.md",
+  "resume": "PR 111 · contrôler le rendu de la verrerie en navigateur et les sections intérieures encore absentes."
 }

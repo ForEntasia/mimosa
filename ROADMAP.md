@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v68. [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v68.1. [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -254,7 +254,7 @@ Préparation à partir de v67 · Périmètre `workbench`, `workbenchview`
 
 ### mimosa v68.1 — Banque de réactions
 
-**v68.1 en cours de validation** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
+**v68.1 intégrée** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
 
 - [x] Intégrer le relevé, les filtres et l’insertion.
 - [ ] Terminer la vérification visuelle du livre et la recette Chromium.
@@ -267,9 +267,11 @@ Préparation à partir de v67 · Périmètre `workbench`, `workbenchview`
 
 Préparation à partir de v54 · Périmètre `mountart`, `scientificcatalog`, `mountlibrary`
 
-- [ ] **M69-A** · Recenser pièces, proportions, joints, ouverture, graduations et licences.
-- [ ] **M69-B** · Normaliser les SVG en conservant couches éditables et ancrages réels.
-- [ ] **M69-C** · Contrôler ballon bicol, colonne, réfrigérant et ampoule après miroir et rotation.
+**v69 candidate** · [Autonome](mimosa-v69.html) · [Inventaire](reports/v69/inventaire.md) · [Recette](reports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
+
+- [x] **M69-A** · Recenser pièces, proportions, joints, ouverture, graduations et licences.
+- [x] **M69-B** · Normaliser les SVG en conservant couches éditables et ancrages réels.
+- [x] **M69-C** · Contrôler ballon bicol, colonne, réfrigérant et ampoule après miroir et rotation.
 
 ### mimosa v70 — Assemblage intelligent
 

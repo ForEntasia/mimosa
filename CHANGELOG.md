@@ -2,9 +2,20 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v69
+
+**v69 candidate** · [Autonome](mimosa-v69.html) · [Inventaire](reports/v69/inventaire.md) · [Recette](reports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
+
+Dans les montages de chimie, choisir « Ballon bicol et deux embouts », sélectionner le ballon, le tourner de 30° puis utiliser Organiser → Inverser gauche ↔ droite. Les deux raccords restent solidaires. Style du symbole permet de régler les traits et, sur les tracés concernés, de masquer les reflets.
+
+- 107 fiches pour la verrerie et ses accessoires, dont 43 sections intérieures schématiques.
+- Rendu des colonnes Vigreux courte et chromatographique jusqu’aux extrémités de connexion.
+- Correction du rejet des symétries à la réouverture et conservation des identifiants de ports.
+- [Détails techniques et limites](reports/v69/M69-B-codex.md).
+
 ## mimosa v68.1
 
-**v68.1 en cours de validation** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
+**v68.1 intégrée** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
 
 Dans Outils → Réactions → Banque de réactions ou avec Ctrl+K, chercher « Lindlar 303 » ou « saponification 317 ». Filtrer par domaine, famille, mécanisme ou substrat. Insérer une équation modifiable ou, si disponible, une illustration partielle.
 

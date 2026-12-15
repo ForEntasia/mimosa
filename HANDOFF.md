@@ -1,8 +1,12 @@
 # Passation · 15 décembre 2026
 
-**v68.1 en cours de validation** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
+**v69 candidate** · [Autonome](mimosa-v69.html) · [Inventaire](reports/v69/inventaire.md) · [Recette](reports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
 
-Reprendre #108 sur la branche ia/v68.1/M68-1-reactions. Contrôler les figures sur PDF et lancer test/reactions681.py dans Chromium. Voir les limites de l’audit avant toute fusion.
+Contrôler le rendu dans un navigateur et les cas sans contour intérieur avant de poursuivre sur la v70. Travail sur ia/v69/M69-verrerie, issue #110.
+
+**v68.1 intégrée** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
+
+Fusion 3eed1d0. Vérifications encore ouvertes pour #108, relire les figures du PDF et lancer test/reactions681.py dans Chromium.
 
 **v68 intégrée** · [Autonome](mimosa-v68.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/b9fe8d1a20392ee405dfc545c0e3a2dad0cccca5.zip) · [Contrôles](reports/v68/M68-C-codex.md) · [PR nº 107](https://github.com/ForEntasia/mimosa/pull/107)
 

@@ -71,6 +71,7 @@
 | [mimosa v66](mimosa-v66.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/34738b422e2e8739c24693dce283a1b9ea4b8542.zip) |
 | [mimosa v67](mimosa-v67.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/666fc849a92648cdafb41a431cd359245ec48024.zip) |
 | [mimosa v68](mimosa-v68.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/b9fe8d1a20392ee405dfc545c0e3a2dad0cccca5.zip) |
-| [mimosa v68.1](mimosa-v68.1.html) | [Candidate en validation](reports/v68.1/AUDIT.md) |
+| [mimosa v68.1](mimosa-v68.1.html) | [Intégrée par #109](reports/v68.1/AUDIT.md) |
+| [mimosa v69](mimosa-v69.html) | [Candidate #111](reports/v69/M69-C-codex.md) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la candidate v68.1.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la candidate v69.

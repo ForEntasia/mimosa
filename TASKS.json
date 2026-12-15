@@ -1323,7 +1323,7 @@
       "offline"
     ],
     "task": "Intégrer les fiches et contrôler la couverture du Formulaire",
-    "status": "in_progress",
+    "status": "integrated",
     "requires": [
       "M68-C"
     ],
@@ -1340,10 +1340,12 @@
       "mountlibrary"
     ],
     "task": "Recenser pièces, proportions, joints, ouverture, graduations et licences",
-    "status": "planned",
+    "status": "review",
     "requires": [
       "v54"
-    ]
+    ],
+    "issue": 110,
+    "pr": 111
   },
   {
     "id": "M69-B",
@@ -1355,10 +1357,12 @@
       "mountlibrary"
     ],
     "task": "Normaliser les SVG en conservant couches éditables et ancrages réels",
-    "status": "planned",
+    "status": "review",
     "requires": [
       "M69-A"
-    ]
+    ],
+    "issue": 110,
+    "pr": 111
   },
   {
     "id": "M69-C",
@@ -1370,10 +1374,12 @@
       "mountlibrary"
     ],
     "task": "Contrôler ballon bicol, colonne, réfrigérant et ampoule après miroir et rotation",
-    "status": "planned",
+    "status": "review",
     "requires": [
       "M69-B"
-    ]
+    ],
+    "issue": 110,
+    "pr": 111
   },
   {
     "id": "M70-A",

@@ -2096,3 +2096,28 @@ test('v68.1 · banque hors ligne, recherche, aperçu, insertion et annulation',(
     assert.deepEqual(ui.save(),initial);
   }
 });
+
+test('v69 · Rotation, miroir, annulation et réouverture du bicol autonome',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v69.html',import.meta.url),'utf8');
+  const ui=createHarness(html),id=k=>ui.ids.get(k),canvas=id('mountStage');
+  canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+  id('chemMountMode').click();
+  const search=id('mountTemplateSearch');
+  search.value='Ballon bicol et deux embouts';search.oninput();id('mountUseTemplate').click();
+  const lab=u=>u.save().items.find(i=>i.mount?.domain==='chemistry').mount;
+  const ball=lab(ui).nodes.find(n=>n.key==='chemTwoNeck');
+  const target=id('mountScene').querySelectorAll('[data-mount-node]').find(n=>n.tag==='g'&&n.getAttribute('data-mount-node')===ball.id);
+  const event={target,clientX:470,clientY:310,button:0,pointerId:1,preventDefault(){}};
+  canvas.onpointerdown(event);canvas.onpointerup(event);
+  assert.equal(id('mountScientificStyle').hidden,false);
+  id('mountRotate').click();ui.paint();
+  const before=lab(ui);
+  assert.equal(before.nodes.find(n=>n.id===ball.id).angle,30);
+  id('mountArrangeSelection').click();ui.submit({operation:'mirrorX'});ui.paint();
+  const after=lab(ui);
+  assert.equal(after.nodes.find(n=>n.id===ball.id).flipX,true);
+  assert.deepEqual(after.links,before.links);
+  id('undo').click();ui.paint();assert.deepEqual(lab(ui),before);
+  id('redo').click();ui.paint();assert.deepEqual(lab(ui),after);
+  assert.deepEqual(lab(createHarness(html,ui.save())),after);
+});
