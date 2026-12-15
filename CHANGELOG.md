@@ -2,6 +2,18 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v78.9 · Puissances et énergie
+
+**[Mimosa v78.9 · autonome](mimosa-v78.9.html)** · [Calculs et contrôles](reports/v78.9/M78.9-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
+
+Dans **Physique → Électricité**, insérer **Circuit RLC série** et ouvrir **Puissances et énergie…**. Comparer les puissances active et réactive, puis choisir un échelon pour suivre les énergies fournies, dissipées et stockées.
+
+## mimosa v78.8 · Équations différentielles
+
+**[Mimosa v78.8 · autonome](mimosa-v78.8.html)** · [Calculs et contrôles](reports/v78.8/M78.8-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
+
+Dans **Physique → Électricité**, insérer **Échelon appliqué au RLC série** et ouvrir **Équations différentielles…**. Choisir la sortie et les conditions initiales, puis [comparer les trois régimes](reports/v78.8/rlc.svg).
+
 ## mimosa v78.7 · Résolution pédagogique
 
 **[Mimosa v78.7 · autonome](mimosa-v78.7.html)** · [Correction et contrôles](reports/v78.7/M78.7-C.md) · [PR nº 129](https://github.com/ForEntasia/mimosa/pull/129)

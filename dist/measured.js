@@ -24,7 +24,7 @@ export function nominalValue(n){
 
 // One current unknown per component. Each row represents a terminal relation,
 // including an open circuit (I = 0) or an ideal short (U = 0).
-export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false,explain=false}={}){
+export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false,explain=false,phasors=false}={}){
   if(!Number.isFinite(hz)||hz<0||hz>1e10||!Number.isFinite(temperature)||temperature<=-273.15||temperature>2000)
     throw Error('Fréquence de 0 à 10¹⁰ Hz et température entre −273,15 °C (exclu) et 2 000 °C.');
   const w=2*Math.PI*hz,{networks,byPin}=numberCircuit(d);
@@ -126,6 +126,7 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
       }
       const [su,si]=n.sense??[1,1];
       values.push({id:n.id,label:label(n),state,
+        ...(phasors?{passive:{ur,ui,ir,ii}}:{}),
         u:hz?Math.hypot(ur,ui):su*ur,i:hz?Math.hypot(ir,ii):si*ir,
         phaseU:hz&&(ur||ui)?Math.atan2(su*ui,su*ur)*180/Math.PI:null,
         phaseI:hz&&(ir||ii)?Math.atan2(si*ii,si*ir)*180/Math.PI:null,

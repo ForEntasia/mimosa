@@ -406,15 +406,15 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 
 ### [mimosa v78.8 — Équations différentielles](specifications/v78.8.md)
 
-- [ ] **M78.8-A** · Déterminer ordre, variable de sortie, continuités et conditions initiales.
-- [ ] **M78.8-B** · Calculer polynôme caractéristique, racines, pulsation propre, amortissement, qualité, solutions homogène et particulière et constantes.
-- [ ] **M78.8-C** · Comparer les trois régimes du RLC série et contrôler les conditions à zéro et à l’infini.
+- [x] **M78.8-A** · Déterminer ordre, variable de sortie, continuités et conditions initiales.
+- [x] **M78.8-B** · Calculer polynôme caractéristique, racines, pulsation propre, amortissement, qualité, solutions homogène et particulière et constantes.
+- [x] **M78.8-C** · Comparer les trois régimes du RLC série et contrôler les conditions à zéro et à l’infini.
 
 ### [mimosa v78.9 — Puissances et énergie](specifications/v78.9.md)
 
-- [ ] **M78.9-A** · Fixer conventions de signe, valeurs efficaces et domaine sinusoïdal.
-- [ ] **M78.9-B** · Présenter puissances instantanée, moyenne, active, réactive et apparente, facteur de puissance, effet Joule, stockage L et C et bilan global.
-- [ ] **M78.9-C** · Contrôler la conservation de l’énergie d’un RC en charge et le bilan complexe d’un RLC.
+- [x] **M78.9-A** · Fixer conventions de signe, valeurs efficaces et domaine sinusoïdal.
+- [x] **M78.9-B** · Présenter puissances instantanée, moyenne, active, réactive et apparente, facteur de puissance, effet Joule, stockage L et C et bilan global.
+- [x] **M78.9-C** · Contrôler la conservation de l’énergie d’un RC en charge et le bilan complexe d’un RLC.
 
 ### [mimosa v78.10 — Simulation temporelle interactive](specifications/v78.10.md)
 

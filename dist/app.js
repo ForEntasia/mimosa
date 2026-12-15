@@ -4805,7 +4805,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
   ]];
   const context=profile?.button==='mountElectrical'?['Électricité',[
     ['Insérer une jonction',open('mountJunction'),'J'],['Numéroter les nœuds',open('mountNumberNodes')],
-    ['Afficher les réseaux',open('mountCircuitCheck')],['Calculer U et I…',open('mountSolveCircuit')],['Modèles idéaux et réels…',open('mountMeasured')],['Théorèmes de circuits…',open('mountTheorems')],['Résolution pédagogique…',open('mountLesson')]
+    ['Afficher les réseaux',open('mountCircuitCheck')],['Calculer U et I…',open('mountSolveCircuit')],['Modèles idéaux et réels…',open('mountMeasured')],['Théorèmes de circuits…',open('mountTheorems')],['Résolution pédagogique…',open('mountLesson')],['Équations différentielles…',open('mountTransient')],['Puissances et énergie…',open('mountEnergy')]
   ]]:profile?.button==='mountOptics'?['Optique',[
     ['Tracer un axe optique',open('mountAxis')],['Tracer un rayon lumineux',open('mountRay')],
     ['Faisceau parallèle',open('mountBeam')],['Diffraction…',open('mountDiffraction')],['Caractéristiques optiques…',open('mountOpticalProperties')],['Construire l’image',open('mountOpticConstruction')],
