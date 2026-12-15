@@ -295,6 +295,8 @@ function drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono) {
     const candidates=[[7,-16],[-w-7,-16],[7,4],[-w-7,4],[-w/2,-20],[-w/2,8]];
     const options=candidates.map(([dx,dy])=>({x:point.x+dx,y:point.y+dy,w,h:11}));
     const box=options.find(b=>!occupied.some(o=>overlap(o,b)))??options[0];
+    const shift=net.contacts.find(c=>c.node.netOffset)?.node.netOffset;
+    if(shift) {box.x+=shift[0];box.y+=shift[1];}
     occupied.push(box);
     const [x,y]=p(box.x,box.y+5);
     root.append(vector('text',{x,y,'text-anchor':'start','dominant-baseline':'central','font-size':10*st,
@@ -604,6 +606,22 @@ export function paintMount(data,map={}) {
   root.append(forces);
   drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected,multi,layerState});
   drawMountCallouts(root,{...data,nodes:visibleNodes},p,st,mono?ink:styles[data.domain??'physics'].label,interactive,layerState);
+  for(const node of visibleNodes) if(node.sense) {
+    const a=mountPort(node,0),b=mountPort(node,1);
+    const length=Math.hypot(b.x-a.x,b.y-a.y);
+    if(!length) continue;
+    const dx=(b.x-a.x)/length,dy=(b.y-a.y)/length;
+    for(const [index,sense] of node.sense.entries()){
+      const side=index?1:-1,dir=side*sense;
+      const at=(u,v)=>p(node.x+dir*u*dx-(side*26+v)*dy,node.y+dir*u*dy+(side*26+v)*dx);
+      const color=mono?ink:index?'#b34c16':'#1564a3';
+      const [x,y]=at(0,side*10);
+      root.append(vector('polyline',{points:[at(-22,0),at(22,0),at(15,-3),at(22,0),at(15,3)].join(' '),
+        stroke:color,'stroke-width':1.5*st,fill:'none','pointer-events':'none'}));
+      root.append(vector('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':11*st,fill:color,
+        'pointer-events':'none'},index?'I':sense>0?'U₁₂':'U₂₁'));
+    }
+  }
   drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono);
   root.append(ports,controls);
   return root;

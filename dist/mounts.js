@@ -406,6 +406,15 @@ export function validateMount(data) {
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
       ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text,offset})=>({x,y,side,text,...(offset?{offset}:{})}))}:{}),...(n.portType?{portType:n.portType}:{})};
+    if(n.sense!=null) {
+      const ports=mountSymbols.get(n.key).ports;
+      assert(ports.length===2&&ports.every(p=>p[2]==='electric')&&Array.isArray(n.sense)&&n.sense.length===2&&n.sense.every(x=>x===1||x===-1));
+      copy.sense=[...n.sense];
+    }
+    if(n.netOffset!=null) {
+      assert(domain==='physics'&&Array.isArray(n.netOffset)&&n.netOffset.length===2&&n.netOffset.every(v=>Number.isFinite(v)&&Math.abs(v)<=150));
+      copy.netOffset=[...n.netOffset];
+    }
     known.set(n.id,copy);return copy;
   });
   const point=ref=>{

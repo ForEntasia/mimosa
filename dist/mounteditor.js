@@ -1024,7 +1024,7 @@ export function initMountEditor(api) {
 
 
     byId('mountJunction').hidden=check.hidden=!electricMode();
-    byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
+    byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
@@ -1607,6 +1607,19 @@ export function initMountEditor(api) {
     }
   }
   byId('mountCallout').onclick=()=>pick(mode==='callout'?'select':'callout');
+  byId('mountSense').onclick=()=>safely(()=>{
+    const d=current(),node=d.nodes.find(n=>n.id===selection);
+    const ports=node&&mountSymbols.get(node.key).ports;
+    if(!ports||ports.length!==2||!ports.every(p=>p[2]==='electric')) throw Error('Sélectionne un dipôle électrique.');
+    const sense=node.sense??[1,1];
+    modal('Conventions du dipôle',
+      '<label>Tension<select name="u"><option value="1">U₁₂ = V₁ − V₂</option><option value="-1">U₂₁ = V₂ − V₁</option></select></label>'+
+      '<label>Courant<select name="i"><option value="1">1 → 2</option><option value="-1">2 → 1</option></select></label>'+
+      '<label><input type="checkbox" name="clear"> Retirer les flèches</label>',form=>{
+        commit({...d,nodes:d.nodes.map(n=>n===node?{...n,sense:form.has('clear')?undefined:[Number(form.get('u')),Number(form.get('i'))]}:n)});
+      },'Appliquer');
+    for(const [i,key] of ['u','i'].entries()) byId('dialogBody').querySelector('[name='+key+']').value=String(sense[i]);
+  });
   byId('mountNumberNodes').onclick=()=>safely(()=>{const d=current();commit({...d,numbered:!d.numbered});});
   byId('mountSolveCircuit').onclick=()=>safely(solveDialog);
   function chooseJunction() {chosen='junction';pick('place');canvas.focus();}
@@ -2114,6 +2127,11 @@ export function initMountEditor(api) {
     if(node) {
       entries.push(['Tourner de 30°',click('mountRotate'),true,'R'],['Rotation par angle…',click('mountAngle')],
         ['Modifier la légende',focusLabel,true,'E']);
+      if(electricMode()&&single.key==='junction') entries.push(['Décaler le nom du nœud…',()=>{
+        const [x,y]=single.netOffset??[0,0];
+        modal('Décalage du nom automatique',['X','Y'].map((k,i)=>'<label>'+k+'<input type="number" min="-150" max="150" name="'+k+'" value="'+[x,y][i]+'"></label>').join(''),
+          f=>commit({...data,numbered:true,nodes:data.nodes.map(n=>n===single?{...n,netOffset:[Number(f.get('X')),Number(f.get('Y'))]}:n)}),'Appliquer');
+      }]);
       if(!electricMode()) entries.push(['Détacher',click('mountDetach'),
         data.links.some(l=>l.rigid&&(l.a.id===single.id||l.b.id===single.id))]);
     } else if(link) {

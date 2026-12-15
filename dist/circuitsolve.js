@@ -126,6 +126,15 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
       update(end,start,negate(admittance));update(end,end,admittance);
       row.current=sparse([start,admittance],[end,negate(admittance)]);
     }
+    if(node.sense){
+      const [u,i]=node.sense;
+      if(u<0) row.voltage=new Map([...row.voltage].map(([key,v])=>[key,negate(v)]));
+      if(i<0) {
+        row.current=new Map([...row.current].map(([key,v])=>[key,negate(v)]));
+        row.currentConstant=negate(row.currentConstant);
+      }
+      row.note=(u>0?'U₁₂':'U₂₁')+' · I '+(i>0?'1 → 2':'2 → 1');
+    }
     results.push(row);
   }
   const poly=p=>polynomialText(p,symbols);
@@ -172,7 +181,7 @@ export function circuitSolutionText(result) {
   const note=formal?'Forme exacte sous réserve de D ≠ 0. D = det(A). Dⱼ est le déterminant de A après remplacement de la colonne j par b. Utilise l’ordre des inconnues indiqué dans le système.':'';
   return [mode,reference,note,'','POTENTIELS DES NŒUDS',...nodes.map(([name,value])=>'V('+name+') = '+value),'',
     'TENSIONS ET COURANTS',
-    'Dipôles · U = V(borne 1) − V(borne 2), I orienté de la borne 1 vers la borne 2.',
+    'Par défaut · U = V(borne 1) − V(borne 2), I orienté de la borne 1 vers la borne 2.',
     ...values.map(({name,u,i,amp,note:tip})=>name+'   '+(amp?'U sortie = '+u+'   I sortie = '+i+'   I+ = I− = 0':'U = '+u+'   I = '+i)+(tip?'\n  '+tip:'')),
     '','PARAMÈTRES',...descriptions,'','ÉQUATIONS','Ordre des inconnues · '+unknowns.join(', '),...equations].filter(v=>v!==undefined).join('\n');
 }
