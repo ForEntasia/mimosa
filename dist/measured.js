@@ -24,7 +24,7 @@ export function nominalValue(n){
 
 // One current unknown per component. Each row represents a terminal relation,
 // including an open circuit (I = 0) or an ideal short (U = 0).
-export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference=''}={}){
+export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false}={}){
   if(!Number.isFinite(hz)||hz<0||hz>1e10||!Number.isFinite(temperature)||temperature<=-273.15||temperature>2000)
     throw Error('Fréquence de 0 à 10¹⁰ Hz et température entre −273,15 °C (exclu) et 2 000 °C.');
   const w=2*Math.PI*hz,{networks,byPin}=numberCircuit(d);
@@ -41,7 +41,8 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
     const {type}=modelFor(n.key),amp=type==='amp';
     const cfg=real&&n.realModel?cleanRealModel(n.key,n.realModel):{};
     const delta=offsets.get(n.id)??0;
-    let v=nominalValue(n);
+    const control=controls.get(n.id);
+    let v=control?0:nominalValue(n);
     if(v!==null) v*=1+delta*(cfg.tolerance??0)/100;
     if(type==='R'){
       v*=1+(cfg.alpha??0)*1e-6*(temperature-20);
@@ -67,6 +68,15 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
     }
     for(const [k,{a,b,out,cfg,type,n,v,index}] of data.entries()){
       const x=order.get(a),y=order.get(b),z=order.get(out),i=nodes.length+k;
+      const control=controls.get(n.id);
+      if(control){
+        const {plus,minus,gain}=control;
+        const pos=networks.find(t=>t.number===plus),neg=networks.find(t=>t.number===minus);
+        if(!['I','V'].includes(type)||!Number.isFinite(gain)||!used.has(pos)||!used.has(neg)||pos===neg)
+          throw Error('Commande invalide · vérifier le gain et les deux réseaux de commande.');
+        const coefficient=flipped.has(n.key)?gain:-gain;
+        stamp(i,order.get(pos),coefficient);stamp(i,order.get(neg),-coefficient);
+      }
       const rs=cfg.seriesR??0,cs=w*(cfg.strayC??0),ls=w*(cfg.strayL??0);
       const across=(r=1,q=0)=>{stamp(i,x,r,q);stamp(i,y,-r,-q);};
       const series=(r,q=0,e=0)=>{across();stamp(i,i,-r,-q);rows[i][total]=e;};
@@ -120,7 +130,9 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
         phaseI:hz&&(ir||ii)?Math.atan2(si*ii,si*ir)*180/Math.PI:null,
         power:out?null:ur*ir+ui*ii});
     }
-    return {values,reference:ground.number,hz,temperature};
+    const result={values,reference:ground.number,hz,temperature};
+    if(potentials) result.potentials=new Map([...used].map(net=>[net.number,potential(net)]));
+    return result;
   }
   let failure;
   for(let mask=0;mask<2**diodes.length;mask++){

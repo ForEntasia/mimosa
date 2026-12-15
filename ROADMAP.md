@@ -394,9 +394,9 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 
 ### [mimosa v78.6 — Théorèmes de circuits](specifications/v78.6.md)
 
-- [ ] **M78.6-A** · Sélectionner deux bornes, la charge et les sources indépendantes ou commandées.
-- [ ] **M78.6-B** · Dérouler Ohm, Kirchhoff, diviseurs, Millman, Thévenin, Norton, superposition, étoile-triangle, associations et transfert maximal de puissance. Dessiner les équivalents.
-- [ ] **M78.6-C** · Comparer tension à vide et courant en charge sur un même réseau. Conserver les sources commandées dans le calcul de résistance.
+- [x] **M78.6-A** · Sélectionner deux bornes, la charge et les sources indépendantes ou commandées.
+- [x] **M78.6-B** · Dérouler Ohm, Kirchhoff, diviseurs, Millman, Thévenin, Norton, superposition, étoile-triangle, associations et transfert maximal de puissance. Dessiner les équivalents.
+- [x] **M78.6-C** · Comparer tension à vide et courant en charge sur un même réseau. Conserver les sources commandées dans le calcul de résistance.
 
 ### [mimosa v78.7 — Résolution pédagogique](specifications/v78.7.md)
 

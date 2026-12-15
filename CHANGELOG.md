@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v78.6 · Théorèmes de circuits
+
+**[Mimosa v78.6 · autonome](mimosa-v78.6.html)** · [Théorèmes et contrôles](reports/v78.6/M78.6-C.md) · [PR nº 127](https://github.com/ForEntasia/mimosa/pull/127)
+
+Dans **Physique → Électricité**, insérer **Charge du voltmètre** et ouvrir **Théorèmes de circuits…**. Comparer les équivalents de Thévenin et Norton à la résolution directe. Avec la charge ajoutée de 5 kΩ, on obtient 5 V à vide et 0,5 mA en charge.
+
 ## mimosa v78.5 · Modèles idéaux et réels
 
 **[Mimosa v78.5 · autonome](mimosa-v78.5.html)** · [Mesures et contrôles](reports/v78.5/M78.5-C.md)

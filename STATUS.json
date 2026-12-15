@@ -1,10 +1,12 @@
 {
   "baseline": "78.5",
   "next": "78.6",
-  "state": "ready",
-  "active": [],
+  "state": "review",
+  "active": [
+    "M78.6-C"
+  ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.5/M78.5-C.md",
-  "resume": "v78.5 · 392 tests réussis, contrôle visuel restant. Suite · v78.6, théorèmes de circuits."
+  "lastReport": "reports/v78.6/M78.6-C.md",
+  "resume": "v78.6 · 402 tests réussis. Revue visuelle et intégration de la PR nº 127 à effectuer. Puis v78.7."
 }
