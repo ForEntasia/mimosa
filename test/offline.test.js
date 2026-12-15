@@ -2394,3 +2394,42 @@ test('v78.7 · reprise du diviseur v78.6, correction et téléchargement LaTeX',
   assert.ok(tex.includes('\\end{document}'));assert.deepEqual(model(ui),before);
   fields.set('id','absent');solve.click();assert.equal(save.disabled,true);
 });
+
+test('v78.8 · réponse du RLC v78.7 hors connexion et conservation du schéma',()=>{
+  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
+  const storage=new Map(),old=createHarness(read('78.7'),undefined,storage);
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
+  old.ids.get('mountMode').click();
+  const search=old.ids.get('mountTemplateSearch');search.value='Échelon appliqué au RLC série';search.oninput();
+  old.ids.get('mountUseTemplate').click();old.paint();
+  const before=model(old),ui=createHarness(read('78.8'),undefined,storage),id=k=>ui.ids.get(k);
+  assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
+  const fields=new Map(Object.entries({R:'10',L:'0.01',C:'0.0001',E:'5',u0:'0',i0:'0',output:'uC',time:'0.001',compare:'on'}));
+  id('dialogForm').testValues=fields;id('mountTransient').click();
+  const body=id('dialogBody'),text=body.querySelector('pre'),plot=body.children.at(-2),button=body.querySelector('button');
+  assert.match(text.textContent,/Pseudo-périodique/);
+  assert.equal(plot.innerHTML.match(/<polyline/g).length,3);
+  fields.set('R','20');button.click();assert.match(text.textContent,/racine double/);
+  fields.set('R','40');fields.set('output','i');button.click();assert.match(text.textContent,/Apériodique/);
+  fields.set('L','0');button.click();assert.match(text.textContent,/positifs/);assert.equal(plot.innerHTML,'');
+  assert.deepEqual(model(ui),before);
+});
+
+test('v78.9 · reprise RLC v78.8, triangle et bilan temporel sans modifier le dessin',()=>{
+  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
+  const storage=new Map(),old=createHarness(read('78.8'),undefined,storage);
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
+  old.ids.get('mountMode').click();
+  const search=old.ids.get('mountTemplateSearch');search.value='Circuit RLC série';search.oninput();
+  old.ids.get('mountUseTemplate').click();old.paint();
+  const before=model(old),ui=createHarness(read('78.9'),undefined,storage),id=k=>ui.ids.get(k);
+  assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
+  const fields=new Map(Object.entries({mode:'ac',v0:'10',v1:'3',v2:'.005',v3:'.001',time:'.001',hz:String(1000/(2*Math.PI)),u0:'0',i0:'0'}));
+  id('dialogForm').testValues=fields;id('mountEnergy').click();
+  const body=id('dialogBody'),text=body.querySelector('pre'),plot=body.children.at(-2),button=body.querySelector('button');
+  assert.match(text.textContent,/P = 12 W/);assert.match(plot.innerHTML,/S = 20 VA/);
+  fields.set('mode','step');button.click();assert.match(text.textContent,/Énergie fournie/);
+  assert.equal(plot.innerHTML,'');
+  fields.set('mode','ac');fields.set('hz','0');button.click();assert.match(text.textContent,/Fréquence/);
+  assert.deepEqual(model(ui),before);
+});

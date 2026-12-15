@@ -2218,10 +2218,13 @@
       "circuitalgebra"
     ],
     "task": "Déterminer ordre, variable de sortie, continuités et conditions initiales.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.7"
-    ]
+    ],
+    "issue": 130,
+    "pr": 131,
+    "report": "reports/v78.8/M78.8-C.md"
   },
   {
     "id": "M78.8-B",
@@ -2232,10 +2235,13 @@
       "circuitalgebra"
     ],
     "task": "Calculer polynôme caractéristique, racines, pulsation propre, amortissement, qualité, solutions homogène et particulière et constantes.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.8-A"
-    ]
+    ],
+    "issue": 130,
+    "pr": 131,
+    "report": "reports/v78.8/M78.8-C.md"
   },
   {
     "id": "M78.8-C",
@@ -2246,10 +2252,13 @@
       "circuitalgebra"
     ],
     "task": "Comparer les trois régimes du RLC série et contrôler les conditions à zéro et à l’infini.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.8-B"
-    ]
+    ],
+    "issue": 130,
+    "pr": 131,
+    "report": "reports/v78.8/M78.8-C.md"
   },
   {
     "id": "M78.9-A",
@@ -2260,10 +2269,13 @@
       "workbenchview"
     ],
     "task": "Fixer conventions de signe, valeurs efficaces et domaine sinusoïdal.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.8"
-    ]
+    ],
+    "issue": 132,
+    "pr": 131,
+    "report": "reports/v78.9/M78.9-C.md"
   },
   {
     "id": "M78.9-B",
@@ -2274,10 +2286,13 @@
       "workbenchview"
     ],
     "task": "Présenter puissances instantanée, moyenne, active, réactive et apparente, facteur de puissance, effet Joule, stockage L et C et bilan global.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.9-A"
-    ]
+    ],
+    "issue": 132,
+    "pr": 131,
+    "report": "reports/v78.9/M78.9-C.md"
   },
   {
     "id": "M78.9-C",
@@ -2288,10 +2303,13 @@
       "workbenchview"
     ],
     "task": "Contrôler la conservation de l’énergie d’un RC en charge et le bilan complexe d’un RLC.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.9-B"
-    ]
+    ],
+    "issue": 132,
+    "pr": 131,
+    "report": "reports/v78.9/M78.9-C.md"
   },
   {
     "id": "M78.10-A",

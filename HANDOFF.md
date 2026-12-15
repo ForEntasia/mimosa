@@ -1,10 +1,22 @@
 # Passation · 15 décembre 2026
 
+**[Mimosa v78.9 · autonome](mimosa-v78.9.html)** · [Calculs et contrôles](reports/v78.9/M78.9-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
+
+Dans **Physique → Électricité**, insérer **Circuit RLC série** et ouvrir **Puissances et énergie…**. Comparer les puissances active et réactive, puis choisir un échelon pour suivre les énergies fournies, dissipées et stockées.
+
+429 tests réussis. Contrôle visuel à effectuer. Suite prévue · [v78.10](specifications/v78.10.md).
+
+**[Mimosa v78.8 · autonome](mimosa-v78.8.html)** · [Calculs et contrôles](reports/v78.8/M78.8-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
+
+Dans **Physique → Électricité**, insérer **Échelon appliqué au RLC série** et ouvrir **Équations différentielles…**. Choisir la sortie et les conditions initiales, puis [comparer les trois régimes](reports/v78.8/rlc.svg).
+
+420 tests réussis. Contrôle visuel à effectuer.
+
 **[Mimosa v78.7 · autonome](mimosa-v78.7.html)** · [Correction et contrôles](reports/v78.7/M78.7-C.md) · [PR nº 129](https://github.com/ForEntasia/mimosa/pull/129)
 
 Dans **Physique → Électricité**, insérer **Charge du voltmètre** et ouvrir **Résolution pédagogique…**. Choisir la résistance basse, une méthode et le niveau de détail. Vérifier les unités, puis exporter la [correction LaTeX](reports/v78.7/correction-diviseur.tex).
 
-411 tests réussis. Contrôle visuel et compilation LaTeX à effectuer. Suite prévue · [v78.8](specifications/v78.8.md).
+411 tests réussis. Contrôle visuel et compilation LaTeX à effectuer.
 
 **[Mimosa v78.6 · autonome](mimosa-v78.6.html)** · [Théorèmes et contrôles](reports/v78.6/M78.6-C.md) · [PR nº 127](https://github.com/ForEntasia/mimosa/pull/127)
 
