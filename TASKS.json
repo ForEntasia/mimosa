@@ -1074,13 +1074,12 @@
       "jcamp"
     ],
     "task": "Identifier provenance, unités, direction des axes et type de spectre",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v63"
     ],
     "issue": 98,
-    "pr": 99,
-    "branch": "ia/v64/M64-spectres"
+    "pr": 99
   },
   {
     "id": "M64-B",
@@ -1092,13 +1091,12 @@
       "jcamp"
     ],
     "task": "Relier pics et groupes, annotations, intégrations et incertitudes",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M64-A"
     ],
     "issue": 98,
-    "pr": 99,
-    "branch": "ia/v64/M64-spectres"
+    "pr": 99
   },
   {
     "id": "M64-C",
@@ -1110,13 +1108,12 @@
       "jcamp"
     ],
     "task": "Importer un témoin, vérifier position des pics et distinguer prédiction et mesure dans l’export",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M64-B"
     ],
     "issue": 98,
-    "pr": 99,
-    "branch": "ia/v64/M64-spectres"
+    "pr": 99
   },
   {
     "id": "M65-A",
@@ -1128,10 +1125,12 @@
       "spectral"
     ],
     "task": "Définir étalonnage, ligne de base et séries de références",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v64"
-    ]
+    ],
+    "issue": 100,
+    "pr": 101
   },
   {
     "id": "M65-B",
@@ -1143,10 +1142,12 @@
       "spectral"
     ],
     "task": "Annoter chromatogrammes, CCM et motifs isotopiques, conserver les données brutes",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M65-A"
-    ]
+    ],
+    "issue": 100,
+    "pr": 101
   },
   {
     "id": "M65-C",
@@ -1158,10 +1159,12 @@
       "spectral"
     ],
     "task": "Contrôler un rapport frontal connu, une échelle vide et deux pics superposés",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M65-B"
-    ]
+    ],
+    "issue": 100,
+    "pr": 101
   },
   {
     "id": "M66-A",

@@ -1,8 +1,14 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v64
+# mimosa v65
 
-**v64 en revue** · [Autonome](mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](reports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
+**v65 intégrée** · [Autonome](mimosa-v65.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/5a36cce4205aa2f003442d5ce3aad149f9be857f.zip) · [Contrôles](reports/v65/M65-C-codex.md) · [PR nº 101](https://github.com/ForEntasia/mimosa/pull/101)
+
+Avec **Ctrl + K**, ouvre **Analyses instrumentales**. Indique l’échantillon et la date. Pour la CCM, mesure le dépôt, le front et le centre sur le même axe. Pour une trace, colle les couples temps et signal, fixe les bornes puis choisis le fond. Pour un motif isotopique, indique les couples m/z et intensité. Clique sur **Calculer**, puis **Enregistrer la fiche**.
+
+**Reprendre une fiche** recharge le JSON et recalcule la mesure. La fiche conserve les données brutes, les réglages et l’annotation. Les 30 derniers calculs restent accessibles dans la fenêtre. Le dessin et l’historique des calculs ne font pas partie du fichier de mesures.
+
+**v64 intégrée** · [Autonome](mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](reports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
 
 Avec **Ctrl + K**, cherche **Importer un spectre expérimental**. Charge un JCAMP-DX ou indique le type et colle un CSV à deux colonnes. En RMN, sélectionne le noyau pour comparer les pics aux groupes carbonés du dessin. Utilise **Centrer** puis ajuste les bornes et ajoute la zone. Exporte les zones avant de fermer la fenêtre.
 
@@ -16,7 +22,7 @@ Dans **Analyse**, clique sur **Mésomérie simplifiée** pour voir jusqu’à hu
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v64.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v65.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 

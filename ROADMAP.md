@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v63. [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v65. [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -206,19 +206,21 @@ Préparation à partir de v57 · Périmètre `oxidation`, `polarity`, `chemistry
 
 Préparation à partir de v63 · Périmètre `infrared`, `spectral`, `jcamp`
 
-[Recette v64 à relire](reports/v64/M64-C-codex.md) · PR #99.
+[Recette v64](reports/v64/M64-C-codex.md) · PR #99.
 
-- [ ] **M64-A** · Identifier provenance, unités, direction des axes et type de spectre.
-- [ ] **M64-B** · Relier pics et groupes, annotations, intégrations et incertitudes.
-- [ ] **M64-C** · Importer un témoin, vérifier position des pics et distinguer prédiction et mesure dans l’export.
+- [x] **M64-A** · Identifier provenance, unités, direction des axes et type de spectre.
+- [x] **M64-B** · Relier pics et groupes, annotations, intégrations et incertitudes.
+- [x] **M64-C** · Importer un témoin, vérifier position des pics et distinguer prédiction et mesure dans l’export.
 
 ### mimosa v65 — Analyses instrumentales
 
 Préparation à partir de v64 · Périmètre `chromatography`, `isotopes`, `spectral`
 
-- [ ] **M65-A** · Définir étalonnage, ligne de base et séries de références.
-- [ ] **M65-B** · Annoter chromatogrammes, CCM et motifs isotopiques, conserver les données brutes.
-- [ ] **M65-C** · Contrôler un rapport frontal connu, une échelle vide et deux pics superposés.
+[Recette v65](reports/v65/M65-C-codex.md) · PR #101.
+
+- [x] **M65-A** · Définir étalonnage, ligne de base et séries de références.
+- [x] **M65-B** · Annoter chromatogrammes, CCM et motifs isotopiques, conserver les données brutes.
+- [x] **M65-C** · Contrôler un rapport frontal connu, une échelle vide et deux pics superposés.
 
 ### mimosa v66 — Orbitales atomiques et moléculaires
 

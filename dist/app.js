@@ -3550,6 +3550,7 @@ function commandPalette() {
     ['Descripteurs topologiques','Analyse',topologicalDialog],['Droite d’étalonnage','Analyse',()=>experimentalFitDialog()],
     ['Ajustement d’Arrhenius','Analyse',()=>experimentalFitDialog('arrhenius')],
     ['Ajustement de Van ’t Hoff','Analyse',()=>experimentalFitDialog('vanthoff')],
+    ['Analyses instrumentales · CCM, chromatogramme et motif isotopique','Analyse',workbench.instruments],
     ['Analyser un chromatogramme CSV','Analyse',workbench.chromatography],
     ['Atelier','Analyse',atelierDialog],['Exercice de nombres d’oxydation','Analyse',oxidationPractice],['Rendement cumulé','Réaction',yieldDialog],
     ['Vérifier le dessin','Structure',checkDrawingDialog],['Nettoyer la géométrie 2D','Structure',cleanDrawingAction],['Versions du projet','Fichier',snapshotsDialog],
@@ -4654,7 +4655,7 @@ function studioMenuGroups() {
       ]],
       ['Analyses expérimentales',[
         ['Importer un spectre CSV ou JCAMP-DX…',workbench.spectrum],['Enveloppe isotopique…',workbench.isotopes],['RMN ¹³C et DEPT…',workbench.dept],['Cartes RMN 2D…',workbench.nmr2d],
-        ['Analyser un chromatogramme CSV…',workbench.chromatography],['Ajustement cinétique…',workbench.kinetics],['Ajustement d’Arrhenius…',()=>experimentalFitDialog('arrhenius')],['Ajustement de Van ’t Hoff…',()=>experimentalFitDialog('vanthoff')],['Droite d’étalonnage…',()=>experimentalFitDialog()],['Distribution acide–base…',workbench.distribution],
+        ['Analyses instrumentales…',workbench.instruments],['Analyser un chromatogramme CSV…',workbench.chromatography],['Ajustement cinétique…',workbench.kinetics],['Ajustement d’Arrhenius…',()=>experimentalFitDialog('arrhenius')],['Ajustement de Van ’t Hoff…',()=>experimentalFitDialog('vanthoff')],['Droite d’étalonnage…',()=>experimentalFitDialog()],['Distribution acide–base…',workbench.distribution],
         ['Courbe de titrage…',workbench.titration],['Potentiel de Nernst…',workbench.nernst]
       ]],
       ['Calculer',[

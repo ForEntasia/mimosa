@@ -2,9 +2,18 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v65
+
+**v65 intégrée** · [Autonome](mimosa-v65.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/5a36cce4205aa2f003442d5ce3aad149f9be857f.zip) · [Contrôles](reports/v65/M65-C-codex.md) · [PR nº 101](https://github.com/ForEntasia/mimosa/pull/101)
+
+- Fiches JSON indépendantes du dessin pour les annotations de CCM, de chromatographie et de motifs isotopiques mesurés. Recalcul à la lecture, annulation et rétablissement dans la fenêtre.
+- Rf calculé à partir de trois positions. Un front confondu avec le dépôt bloque le calcul. Une tache hors trajet est signalée.
+- Aire signée par interpolation aux bornes, fond réversible, avertissements sur la résolution et les extrapolations. Étalonnage affine facultatif.
+- Le lecteur JCAMP-DX sépare les segments aux valeurs manquantes pour éviter les faux extrema. Les avertissements de la série superposée sont visibles.
+
 ## mimosa v64
 
-**v64 en revue** · [Autonome](mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](reports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
+**v64 intégrée** · [Autonome](mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](reports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
 
 - L’import JCAMP-DX distingue une trace d’une liste de pics. Les CSV demandent un type explicite. Les unités absentes sont signalées et les axes incompatibles refusés.
 - L’inversion de l’axe conserve les positions exportées. Les CSV des mesures importées et des estimations IR ou RMN identifient la provenance.
