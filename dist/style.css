@@ -834,3 +834,10 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
   #stepPreview .resonance-sign {transform:rotate(90deg)}
 }
 #analysisGallery {overflow:auto;max-height:54vh}
+.organic-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.organic-filters select,#orgList {width:100%;min-width:0}
+#orgDetails svg {display:block;background:white;border-radius:8px}
+#dialogBody label.org-exact {display:flex;align-items:center;gap:8px}
+#orgExact {width:auto}
+#dialog:has(#analysisChoice) {width:min(1160px,96vw)}
+#analysisGallery:has(svg:only-child) {max-height:46vh}

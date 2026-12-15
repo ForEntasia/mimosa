@@ -1,3 +1,4 @@
+import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {defaultTips} from './mechanics.js';
 import {inspectorPanel} from './inspectorpanel.js';
@@ -3563,7 +3564,7 @@ function commandPalette() {
     ['Charges partielles et polarité','Analyse',polarityDialog],['Nombres d’oxydation','Analyse',oxidationDialog],['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
     ['Formes mésomères','Structure',()=>resonanceDialog()],
     ['Tautomères carbonyle et énol','Structure',()=>resonanceDialog(true)],
-    ['Prédire une réaction et son mécanisme','Réaction',predictionDialog],['Mécanisme par étapes','Réaction',sequenceDialog],['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
+    ['Prédire une réaction et son mécanisme','Réaction',predictionDialog],['Bibliothèque de réactions organiques','Réaction',organicDialog],['Mécanisme par étapes','Réaction',sequenceDialog],['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
     ['Stéréodescripteurs justifiés','Structure',stereoReportDialog],
     ['Afficher les descripteurs R/S et E/Z','Structure',()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();}],
     ['Mode Lewis','Affichage',()=>representation('lewis')],['Mode topologique','Affichage',()=>representation('topological')],
@@ -4313,6 +4314,43 @@ function insertAnalysisResults(source,rows) {
   });
   setTool('select');
 }
+function organicDialog() {
+  const source=activeMolecule();
+  const selectors=Object.entries(criteria).map(([k,title])=>
+    `<label>${title}<select id="org-${k}"><option value="">Tous</option>${[...new Set(examples.map(e=>e[k]))].map(v=>`<option>${v}</option>`).join('')}</select></label>`).join('');
+  let drawing;
+  modal('Bibliothèque de réactions organiques',`
+    <div class="organic-filters">${selectors}</div>
+    <label class="org-exact"><input type="checkbox" id="orgExact" ${source.atoms.length?'checked':''}> Substrat identique au dessin ou à la sélection</label>
+    <label>Exemple documenté<select id="orgList"></select></label>
+    <div id="orgDetails" aria-live="polite"></div>`,()=>{
+      if(!drawing) return false;
+      insertDiagram(drawing);
+    },'Insérer une copie');
+  $('dialog').classList.add('chemistry-dialog');
+  const list=$('orgList'),details=$('orgDetails');
+  let matches=[];
+  function show() {
+    const e=matches[list.selectedIndex];
+    drawing=null;$('confirm').hidden=!e;
+    if(!e) {details.textContent='Produit inconnu pour cette combinaison. Élargir les filtres pour consulter d’autres exemples.';return;}
+    drawing=organicDrawing(e);
+    const preview=moleculePreview(drawing);
+    preview.setAttribute('height',145);
+    details.innerHTML=`<p><b>${e.conditions}</b> · ${e.medium} · ${e.level}</p>
+      <p><b>Hypothèse</b> · ${e.hypothesis}</p><p><b>Alternative</b> · ${e.alternative}</p>
+      <p><b>Limite</b> · ${e.exception}</p><small>Produit organique illustré, bilan partiel. Modèle adapté de ${e.reference}.</small>`;
+    details.prepend(preview);
+  }
+  function filter() {
+    const filters=Object.fromEntries(Object.keys(criteria).map(k=>[k,$('org-'+k).value]));
+    matches=organicMatches(filters,$('orgExact').checked?source:null);
+    list.replaceChildren(...matches.map(e=>new Option(e.start+' · '+e.change+' · '+e.selectivity+' · '+e.conditions)));
+    list.disabled=!matches.length;show();
+  }
+  for(const k of Object.keys(criteria)) $('org-'+k).onchange=filter;
+  $('orgExact').onchange=filter;list.onchange=show;filter();
+}
 function insertDiagram(drawing) {
   for(const key of ['atoms','bonds','items']) if(doc[key].length+drawing[key].length>50000)
     throw Error('Cet ajout dépasserait la capacité de la page.');
@@ -4337,7 +4375,7 @@ function analysisGallery(title,summary,messages,options,source,withPairs=false) 
     const views=pictures.map(d=>moleculePreview(d,withPairs));
     if(chain) {
       const b=getBounds(pictures[0],17);
-      views[0].setAttribute('style','min-width:'+b.w+'px;height:auto');
+      views[0].setAttribute('style','min-width:'+Math.min(800,b.w)+'px;margin:auto;max-width:'+(42*b.w/b.h)+'vh;height:auto;aspect-ratio:'+b.w+'/'+b.h);
       views[0].setAttribute('aria-label','Chaîne mésomère par lignes de quatre');
     }
     if(withPairs&&views.length===2) {
@@ -4550,7 +4588,7 @@ function studioMenuGroups() {
         ['Sélectionner les produits',()=>selectReactionSide(1)],
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
         ['Correspondance atomique',use('map')],['Comparer réactifs et produits…',reactionChangesDialog],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],['Rendement cumulé…',yieldDialog],
-        ['Prédire une réaction et son mécanisme…',predictionDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
+        ['Prédire une réaction et son mécanisme…',predictionDialog],['Bibliothèque de réactions organiques…',organicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Conformations',[
         ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
@@ -4597,7 +4635,7 @@ function studioMenuGroups() {
     ['Documents',pageList()],
     ['Extensions',[
       ['Calculateur de réaction…',reactionDialog],['Calculs de laboratoire…',labDialog],
-      ['Mécanisme par étapes…',sequenceDialog],['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
+      ['Bibliothèque de réactions organiques…',organicDialog],['Mécanisme par étapes…',sequenceDialog],['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
     ]],
     ['Aide',[
       ['Outils et raccourcis…',open('help')],['Rechercher une commande…',commandPalette,'Ctrl+K'],

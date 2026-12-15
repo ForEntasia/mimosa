@@ -24,3 +24,22 @@ test('fork uses a real return move or a marked restart',()=>{
   assert.ok(resonanceRoute(3,edges)[2].restart);
   assert.deepEqual(resonanceRoute(3,[...edges,{from:1,to:0},{from:2,to:0}]).map(n=>n.id),[0,1,0,2]);
 });
+
+import {examples,organicDrawing,organicMatches} from '../dist/organic.js';
+import {validateDoc} from '../dist/model.js';
+test('documented organic models are independent editable copies',()=>{
+  for(const e of examples) {
+    assert.ok(e.reference&&e.hypothesis&&e.exception&&e.alternative);
+    const d=validateDoc(organicDrawing(e));
+    assert.equal(d.atoms.length,fromSmiles(e.start).atoms.length+fromSmiles(e.end).atoms.length);
+    assert.notEqual(d.atoms[0].id,organicDrawing(e).atoms[0].id);
+    assert.ok(organicMatches(e,fromSmiles(e.start)).includes(e));
+  }
+});
+test('context changes for a primary halide, unknown remains unknown',()=>{
+  const substrate=fromSmiles('BrCCC');
+  assert.equal(organicMatches({medium:'Basique à chaud'},substrate)[0].selectivity,'E2');
+  assert.equal(organicMatches({medium:'Aprotique polaire'},substrate)[0].selectivity,'SN2');
+  assert.equal(organicMatches({level:'PC'},substrate).length,0);
+  assert.equal(organicMatches({},fromSmiles('CCCCBr')).length,0);
+});
