@@ -3043,7 +3043,6 @@ function chemistryPreview(title,forms,source) {
 }
 function resonanceDialog(tautomer=false) {
   if(!tautomer) return allResonanceDialog();
-  if(!tautomer) return allResonanceDialog();
   const source=activeMolecule(),forms=tautomerAlternatives(source);
   if(!forms.length) throw Error('Aucun motif carbonyle/énol compatible.');
   chemistryPreview('Tautomères cétone/énol',forms,source);
@@ -4230,8 +4229,8 @@ function insertAnalysisResults(source,rows) {
   let y=box.y;
   commit(()=>{
     selection=new Set();
-    for(const {pictures,label,style='resonance'} of rows) {
-      const boxes=pictures.map(d=>getBounds(d)),height=Math.max(...boxes.map(b=>b.h));
+    for(const {pictures,label,style='resonance',comparison} of rows) {
+      const boxes=pictures.map(d=>getBounds(d,comparison?48:34)),height=Math.max(...boxes.map(b=>b.h));
       const cy=y+height/2;
       for(const [i,d] of pictures.entries()) {
         const x=i===0?start:start+boxes[0].w+90;
@@ -4252,15 +4251,24 @@ function insertAnalysisResults(source,rows) {
 function analysisGallery(title,summary,messages,options,source,withPairs=false) {
   modal(title,`<p>${summary}</p>${messages.filter(Boolean).map(s=>`<p class="muted">${s}</p>`).join('')}
     <label>Afficher<select name="view" id="analysisChoice">${options.map((o,i)=>`<option value="${i}">${o.label}</option>`).join('')}</select></label>
-    <div id="analysisGallery" class="resonance-gallery"></div>
+    ${withPairs?'<p id="resonanceChanges" aria-live="polite"></p>':''}
+    <div id="analysisGallery"  class="resonance-gallery"></div>
     <button type="button" class="secondary-analysis" id="insertAllAnalysis">${withPairs?'Insérer toutes les formes':'Insérer toutes les configurations obtenues'}</button>`,data=>{
     insertAnalysisResults(source,[options[Number(data.get('view'))]]);
   },'Insérer la vue');
   $('dialog').classList.add('chemistry-dialog');
   const menu=$('analysisChoice'),gallery=$('analysisGallery');menu.value='0';
   const refresh=()=>{
-    const pictures=options[Number(menu.value)].pictures;
+    const {pictures,detail}=options[Number(menu.value)];
+    if(withPairs) $('resonanceChanges').textContent=detail??'';
     const views=pictures.map(d=>moleculePreview(d,withPairs));
+    if(withPairs&&views.length===2) {
+      const box=getBounds(pictures[0],26);
+      views.forEach((v,i)=>{
+        v.setAttribute('viewBox',`${box.x} ${box.y} ${box.w} ${box.h}`);
+        v.setAttribute('aria-label',i?'Forme d’arrivée':'Forme de départ avec flèches');
+      });
+    }
     if(views.length===2) {
       const arrow=document.createElement('span');arrow.textContent='↔';arrow.className='resonance-sign';
       views.splice(1,0,arrow);
@@ -4270,7 +4278,7 @@ function analysisGallery(title,summary,messages,options,source,withPairs=false) 
   menu.onchange=refresh;refresh();
   $('insertAllAnalysis').onclick=()=>{
     try {
-      insertAnalysisResults(source,options);
+      insertAnalysisResults(source,options.filter(o=>!o.comparison));
       $('dialog').close();
     } catch(error) {
       let warning=$('dialogBody').querySelector('.analysis-error');
@@ -4300,27 +4308,46 @@ function stereoVariantsDialog() {
 function allResonanceDialog() {
   const source=analysisSource();
   if(!source) return;
-  const {forms,steps,directedSteps,limited,localized,unsupported}=generateResonance(source);
+  const {forms,steps,directedSteps,limits,localized,unsupported}=generateResonance(source);
+  const reasons={forms:'64 formes',budget:'4 500 essais',cycles:'budget de recherche des cycles',atoms:'240 atomes'};
+  const warning=limits.length?'Énumération interrompue ('+limits.map(k=>reasons[k]).join(', ')+'). Résultats partiels.':'';
   if(!steps.length) {
     modal('Formes mésomères',`<p>Aucun déplacement électronique compatible trouvé.</p>
+      ${warning?'<p>'+warning+'</p>':''}
       ${unsupported?'<p class="muted">Ce système aromatique, radicalaire ou trop grand dépasse le domaine du moteur.</p>':''}`,null);
     return;
   }
+  const sites=new Map(source.atoms.map((a,i)=>[a.id,a.el+(a.map!=null?'·'+a.map:' nº'+(i+1))]));
+  const charge=n=>n>0?'+'+n:String(n).replace('-','−');
+  const net=source.atoms.reduce((total,a)=>total+a.charge,0);
+  const pictures=forms.map(({document:d})=>{
+    const g=graph(d);
+    return {...d,atoms:d.atoms.map(a=>({...a,lonePairs:automaticLonePairs(a,g.adj.get(a.id))})),items:[]};
+  });
+  const describe=step=>{
+    const {charges,bonds}=step.changes;
+    const values=charges.map(c=>sites.get(c.id)+' ('+charge(c.from)+' → '+charge(c.to)+')');
+    const orders=bonds.map(b=>sites.get(b.a)+'–'+sites.get(b.b)+' ('+b.from+' → '+b.to+')');
+    return [values.length?'Charges modifiées · '+values.join(', '):'Charges inchangées',
+      'Ordres de liaison · '+orders.join(', ')].join('   /   ');
+  };
   const views=forms.map((form,index)=>{
     const outgoing=directedSteps.filter(step=>step.from===index);
     const step=outgoing.find(s=>s.to===index+1)??outgoing.find(s=>s.to>index)??outgoing[0];
-    const g=graph(form.document);
-    const atoms=form.document.atoms.map(a=>({...a,lonePairs:automaticLonePairs(a,g.adj.get(a.id))}));
     const label=step?form.label+' → forme '+(step.to+1)+' · '+step.label:form.label;
-    return {label,pictures:[{...form.document,atoms,items:step?.arrows??[]}]};
+    return {label,detail:step?describe(step):'',pictures:[{...pictures[index],items:step?.arrows??[]}]};
   });
-  analysisGallery('Formes mésomères',`${forms.length} forme(s) et ${steps.length} transition(s) trouvées.`,[
+  for(const step of directedSteps) views.push({
+    label:'Comparer '+(step.from+1)+' → '+(step.to+1)+' · '+step.label,
+    detail:describe(step),comparison:true,
+    pictures:[{...pictures[step.from],items:step.arrows},pictures[step.to]]
+  });
+  analysisGallery('Formes mésomères',`${forms.length} formes · ${steps.length} transition(s) · charge totale ${charge(net)}`,[
+    'Les flèches courbes suivent les doublets. Choisis « Comparer » pour voir les deux écritures du même squelette.',
     localized?'Les cycles aromatiques simples sont représentés en formes de Kekulé.':'',
-    unsupported?'Une partie du système électronique est hors des règles prises en charge.':'',
-    limited?'Limite de recherche atteinte. La liste est partielle.':''
+    unsupported?'Une partie du système électronique est hors des règles prises en charge.':'',warning
   ],views,source,true);
 }
-
 function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
   const draw=mode==='draw',chem=mode==='chemistryMounts';
   const profile=draw||chem?null:physicsSections[mountEditor.scope()];

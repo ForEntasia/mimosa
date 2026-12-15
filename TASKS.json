@@ -870,11 +870,12 @@
       "render"
     ],
     "task": "Définir transitions électroniques autorisées et clé de dédoublonnage",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "v59"
     ],
-    "issue": 88
+    "issue": 88,
+    "pr": 89
   },
   {
     "id": "M60-B",
@@ -886,11 +887,12 @@
       "render"
     ],
     "task": "Espacer les formes et flèches, afficher doublets, charges et lacunes par étape",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M60-A"
     ],
-    "issue": 88
+    "issue": 88,
+    "pr": 89
   },
   {
     "id": "M60-C",
@@ -902,11 +904,12 @@
       "render"
     ],
     "task": "Comparer les deux formes étiquetées d’un carboxylate, vérifier squelette et charge totale",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M60-B"
     ],
-    "issue": 88
+    "issue": 88,
+    "pr": 89
   },
   {
     "id": "M61-A",

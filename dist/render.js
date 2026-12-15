@@ -447,6 +447,8 @@ function clearArrowLabels(item,g,options,nearAtom) {
   function boundary(ref,point,end) {
     const owner=ref&&['atom','pair','radical'].includes(ref.kind)?g.atoms.get(ref.id):nearAtom(point);
     if(!owner) return end;
+    if(end===0&&ref?.kind==='pair'&&options.autoPairs&&Math.hypot(point[0]-owner.x,point[1]-owner.y)>8)
+      return 0;
     const boxes=atomClearance(owner,g,options);
     const inside=([x,y])=>boxes.some(([l,t,r,b])=>x>l&&x<r&&y>t&&y<b);
     if(!inside(point)) return end;
