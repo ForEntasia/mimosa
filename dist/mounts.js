@@ -475,8 +475,12 @@ export function validateMount(data) {
     assert(l.ray==null||l.ray===true&&p.kind==='optical');
     assert(l.opticStyle==null||p.kind==='optical'&&Object.hasOwn(opticConnectionStyles,l.opticStyle));
     assert(l.simulated==null||p.kind==='optical'&&l.simulated===true);
+    const mark=l.mark;
+    if(mark!=null) assert(p.kind==='electric'&&[-1,0,1].includes(mark.dir)&&
+      Number.isInteger(mark.position)&&mark.position>=5&&mark.position<=95&&
+      typeof mark.text==='string'&&mark.text.length<=32);
     edges.add(key);
-    return {...layerFor(l),id:l.id,a,b,...(hose?{hose:{color:hose.color,diameter:hose.diameter}}:{}),...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
+    return {...layerFor(l),...(mark?{mark:{dir:mark.dir,position:mark.position,text:mark.text}}:{}),id:l.id,a,b,...(hose?{hose:{color:hose.color,diameter:hose.diameter}}:{}),...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
       ...(mechanical?{mechanical:Object.fromEntries(['tips','offset','extensions','style','label','coils','amplitude','curve','pulley','clockwise','follow']
         .filter(key=>mechanical[key]!=null).map(key=>[key,key==='tips'?[...mechanical.tips]:mechanical[key]]))}:{})};
   });
@@ -519,7 +523,7 @@ export function validateMount(data) {
     });
   }
   for(const id of parents.keys()) assert(!known.has(id));
-  return {...blankMount(domain),nodes,links,...(groups.length?{groups}:{}),...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
+  return {...blankMount(domain),nodes,links,...(groups.length?{groups}:{}),...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...Object.fromEntries(['netColors','potentials','loops'].filter(k=>domain==='physics'&&data[k]===true).map(k=>[k,true])),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
     ...(data.subject?{subject:data.subject}:{})};
 }
 export function quarter(x,y,turn) {
@@ -1075,6 +1079,13 @@ export function mountBounds(data,{visible=false}={}) {
   }
   for(const l of data.links.filter(shown)) {
     for(const [a,b] of (l.mechanical?mountMechanicalPaths(l,known).flat():mountLinkPath(l,data,known))) {include(a-8,b-8);include(a+8,b+8);}
+    if(l.mark) {
+      const anchor=wireAnchor(mountLinkPath(l,data,known),l.mark);
+      if(anchor) {
+        const w=Math.max(22,l.mark.text.length*5.5)+32;
+        include(anchor.x-w,anchor.y-84);include(anchor.x+w,anchor.y+84);
+      }
+    }
     if(l.mechanical?.label||l.mechanical?.style==='dimension') {
       const path=mountMechanicalPaths(l,known)[0],a=path[0],b=path.at(-1);
       const mid=['arc','trajectory','dimension'].includes(l.mechanical.style)&&path.length>2?path[Math.floor(path.length/2)]:[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -1102,7 +1113,7 @@ export function mountBounds(data,{visible=false}={}) {
     }
   }
   if(!Number.isFinite(x)) return {x:0,y:0,w:1,h:1};
-  const extension=data.numbered?18:0;
+  const extension=data.potentials||data.loops?76:data.numbered?18:0;
   return {x:x-extension,y:y-extension,w:x2-x+2*extension,h:y2-y+2*extension};
 }
 export function traceMountLink(link,data,known=new Map(data.nodes.map(n=>[n.id,n]))) {
@@ -1152,6 +1163,30 @@ export function nearestWirePoint(link,data,{x,y}) {
   return nearest;
 }
 
+export function wireAnchor(path,mark) {
+  const lengths=path.slice(1).map(([x,y],i)=>Math.hypot(x-path[i][0],y-path[i][1]));
+  let distance=lengths.reduce((sum,n)=>sum+n,0)*mark.position/100;
+  for(const [i,length] of lengths.entries()) {
+    if(!length) continue;
+    if(distance>length){distance-=length;continue;}
+    const [x,y]=path[i],dx=(path[i+1][0]-x)/length,dy=(path[i+1][1]-y)/length;
+    return {x:x+dx*distance,y:y+dy*distance,dx:dx*mark.dir,dy:dy*mark.dir};
+  }
+  return null;
+}
+
+// A cut creates two wires. Keep one annotation at its former distance along the route.
+export function splitMark(mark,{path,index,x,y},gap=0) {
+  if(!mark) return [];
+  const lengths=path.slice(1).map(([u,v],i)=>Math.hypot(u-path[i][0],v-path[i][1]));
+  const total=lengths.reduce((sum,n)=>sum+n,0);
+  const cut=lengths.slice(0,index-1).reduce((sum,n)=>sum+n,0)+Math.hypot(x-path[index-1][0],y-path[index-1][1]);
+  const distance=total*mark.position/100;
+  const at=t=>({...mark,position:Math.max(5,Math.min(95,Math.round(t*100)))});
+  if(distance<=cut) return [at(distance/Math.max(1,cut-gap))];
+  return [undefined,at((distance-cut-gap)/Math.max(1,total-cut-gap))];
+}
+
 export function splitElectricWire(data,linkId,at,makeId) {
   const link=data.links.find(l=>l.id===linkId);
   if(!link||link.rigid) throw Error('Choisis un fil électrique.');
@@ -1165,8 +1200,9 @@ export function splitElectricWire(data,linkId,at,makeId) {
   if(x===b.x&&y===b.y) return {data,ref:link.b};
   const node={id:makeId(),key:'junction',x,y,turn:0,label:''};
   const ref={id:node.id,port:0};
-  const first={id:makeId(),a:link.a,b:ref,bends:path.slice(1,index)};
-  const second={id:makeId(),a:ref,b:link.b,bends:path.slice(index,-1)};
+  const [before,after]=splitMark(link.mark,hit);
+  const first={...link,mark:before,a:link.a,b:ref,bends:path.slice(1,index)};
+  const second={...link,mark:after,id:makeId(),a:ref,b:link.b,bends:path.slice(index,-1)};
   const next=validateMount({...data,nodes:[...data.nodes,node],links:[...data.links.filter(l=>l!==link),first,second]});
   return {data:next,ref};
 }

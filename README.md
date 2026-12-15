@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.2
+# mimosa v78.3
+
+**[Mimosa v78.3 · autonome](mimosa-v78.3.html)** · [Guide et contrôles](reports/v78.3/M78.3-C.md) · [PR nº 123](https://github.com/ForEntasia/mimosa/pull/123)
+
+Dans **Physique → Électricité → Annotations…**, colorer les réseaux, afficher les potentiels, numéroter les mailles et annoter plusieurs fils. Sélectionner un dipôle puis **Flèches U et I…** pour choisir la convention. **Calculer U et I → Continu établi** fournit aussi la puissance reçue des dipôles pris en charge.
 
 **[Mimosa v78.2 · autonome](mimosa-v78.2.html)** · [Guide et contrôles](reports/v78.2/M78.2-C.md) · [PR nº 121](https://github.com/ForEntasia/mimosa/pull/121)
 
