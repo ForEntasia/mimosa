@@ -819,7 +819,7 @@
       "stereoview"
     ],
     "task": "Lier l’axe choisi aux identifiants atomiques et angles dièdres",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v58"
     ],
@@ -836,7 +836,7 @@
       "stereoview"
     ],
     "task": "Synchroniser Newman, chaise et vue spatiale, signaler toute géométrie illustrative",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M59-A"
     ],
@@ -853,7 +853,7 @@
       "stereoview"
     ],
     "task": "Faire pivoter le butane puis basculer une chaise sans inverser la configuration des substituants",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M59-B"
     ],
@@ -870,10 +870,11 @@
       "render"
     ],
     "task": "Définir transitions électroniques autorisées et clé de dédoublonnage",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "v59"
-    ]
+    ],
+    "issue": 88
   },
   {
     "id": "M60-B",
@@ -885,10 +886,11 @@
       "render"
     ],
     "task": "Espacer les formes et flèches, afficher doublets, charges et lacunes par étape",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M60-A"
-    ]
+    ],
+    "issue": 88
   },
   {
     "id": "M60-C",
@@ -900,10 +902,11 @@
       "render"
     ],
     "task": "Comparer les deux formes étiquetées d’un carboxylate, vérifier squelette et charge totale",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M60-B"
-    ]
+    ],
+    "issue": 88
   },
   {
     "id": "M61-A",

@@ -1,8 +1,8 @@
 # Passation · 15 décembre 2026
 
-**v59 candidate · Conformations et visualisation 3D** · [Autonome](mimosa-v59.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3bc0cff23ba7a87ec6e42684c996a62d96e04399.zip) · [Contrôles](reports/v59/M59-C-codex.md)
+**v59 · Conformations et visualisation 3D** · [Autonome](mimosa-v59.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3bc0cff23ba7a87ec6e42684c996a62d96e04399.zip) · [Contrôles](reports/v59/M59-C-codex.md)
 
-Une branche pour les trois lots, issue #86 et PR #87. La v58 est intégrée. Relire la v59 avant fusion autorisée. 259 tests Node réussis et deux largeurs Firefox vérifiées. Après intégration, reprendre M60-A.
+Une branche pour les trois lots, issue #86 et PR #87. La v59 est intégrée. 259 tests Node réussis et deux largeurs Firefox vérifiées. Après intégration, reprendre M60-A.
 
 ## Historique v58
 

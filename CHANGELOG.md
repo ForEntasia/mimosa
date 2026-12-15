@@ -2,7 +2,7 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v59 · candidate
+## mimosa v59
 
 - Axe et sens de visée modifiables, angle signé, préréglages anti, gauche et éclipsé. Fragment 3D synchronisé avec Newman.
 - Méthylcyclohexane et diméthylcyclohexanes. Inversion de chaise avec conservation des faces. Correction du rendu des conformères et du cadrage spatial.

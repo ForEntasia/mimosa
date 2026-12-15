@@ -1,6 +1,6 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v59 · candidate
+# mimosa v59
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
@@ -12,7 +12,7 @@ Ouvre `mimosa-v59.html` dans ton navigateur pour lancer cette version hors ligne
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v59 candidate · Conformations et visualisation 3D** · [Autonome](mimosa-v59.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3bc0cff23ba7a87ec6e42684c996a62d96e04399.zip) · [Contrôles](reports/v59/M59-C-codex.md)
+**v59 · Conformations et visualisation 3D** · [Autonome](mimosa-v59.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3bc0cff23ba7a87ec6e42684c996a62d96e04399.zip) · [Contrôles](reports/v59/M59-C-codex.md)
 
 Dessine le butane puis ouvre **Projection de Newman** par Ctrl+K. Sélectionne C2–C3, compare 180° et +60°, puis inverse la visée. Les angles se réfèrent aux quatre repères indiqués. La vue locale est illustrative. Dans **Chaises du cyclohexane**, bascule un ou deux méthyles avant insertion.
 
