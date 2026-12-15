@@ -311,7 +311,9 @@ export function valence(a,adj) {
   if(['F','Cl','Br','I'].includes(a.el) && a.charge===-1) allowed=[0];
   const aromatic=adj.some(({b})=>b.order===1.5);
   if(aromatic && ['N','O','S','Se'].includes(a.el)) allowed=[3+(a.h??0)+Math.max(0,a.charge)];
-  const occupied=used+(a.radical??0);
+  // Three aromatic edges at a fused carbon share one pi contribution.
+  const fused=a.el==='C'&&adj.filter(({b})=>b.order===1.5).length===3;
+  const occupied=used+(a.radical??0)-(fused ? .5 : 0);
   const target=allowed.find(n=>n>=occupied+(a.h??0));
   const implicit=a.h==null && !noImplicitH.has(a.el) && a.el!=='H' && !(aromatic && a.el!=='C');
   return {h:a.h??(implicit && target!==undefined?Math.floor(target-occupied):0),over:modeledValences.has(a.el)&&target===undefined};
