@@ -1,3 +1,5 @@
+import {modelFor,cleanRealModel,realFields} from './nonideal.js';
+import {compareModels,measurementText,nominalValue} from './measured.js';
 import {bodeDialog} from './bode.js';
 import {amplifierDialog} from './analog.js';
 import {tipFields,readTips} from './scientifictext.js';
@@ -12,7 +14,7 @@ import {exportMountTikz} from './tikz.js';
 import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
-import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
+import {supportsCircuitModel,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
@@ -260,6 +262,9 @@ export function initMountEditor(api) {
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
     label.disabled=value.disabled=note.disabled=side.disabled=!selected;
+    const sheet=byId('mountComponentSheet');
+    sheet.hidden=!electricMode()||!mountSymbols.get(selected?.key)?.component;
+    sheet.onclick=()=>safely(()=>componentSheet(selected.key,true));
     byId('mountElectricStyle').hidden=!electricMode();
     byId('mountElectricStyle').disabled=!isCircuitSymbol(selected?.key);
     byId('mountElectricStyle').title=isCircuitSymbol(selected?.key)?'Régler le symbole sélectionné':'Sélectionner un composant électrique';
@@ -648,6 +653,24 @@ export function initMountEditor(api) {
     selectMany([node.id]);openInspector();commit(next);rememberSymbol(key);pick('select');canvas.focus();
     status(mountSymbols.get(key).name+' · insertion effectuée.');
   }
+  const modelFilter=byId('componentFilter');
+  function componentSheet(key,reading=false){
+    const spec=mountSymbols.get(key),c=spec.component,solved=supportsCircuitModel(key);
+    const rows=[['Famille',c.family],['Recherche',c.alias],['Paramètres',c.parameters],
+      ['Relation de référence',c.law],['Limites',c.limit],['Origine',c.origin]];
+    const pins=c.pins.map((label,i)=>{
+      const [x,y,kind]=spec.ports[i];
+      return '<li>P'+(i+1)+' · '+safeText(label)+' · '+(kind==='electric'?'électrique':'signal')+' ('+x+', '+y+')</li>';
+    });
+    modal(spec.name,'<div class="component-sheet"><strong>'+([solved?'Calcul symbolique · modèle idéal':'',modelFor(key)?'Calcul numérique'+(modelFor(key).type==='diode'?' en continu':''):''].filter(Boolean).join(' · ')||'Dessin uniquement · modèle non calculé')+
+      '</strong><div id="componentPreview"></div><dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+safeText(v)+'</dd>').join('')+
+      '</dl><h3>Bornes au repos (x, y)</h3><ul>'+pins.join('')+'</ul><a href="'+c.reference+'" target="_blank" rel="noopener noreferrer">Pour approfondir · All About Circuits</a></div>',
+      reading?null:()=>insertSymbol(key,{x:camera.x+camera.w/2,y:camera.y+camera.h/2}),'Insérer au centre');
+    const [w,h]=mountExtent({key,turn:0}),surface=svg('svg',{viewBox:[-w-26,-h-12,2*w+52,2*h+24].join(' '),width:'100%',height:Math.min(245,h*3+80),'aria-hidden':'true'});
+    surface.append(mountSymbolSvg({key,turn:0,x:0,y:0,label:''},{label:false,mono:true}));
+    spec.ports.forEach(([x,y],i)=>surface.append(svg('text',{x:x+Math.sign(x)*12,y:y+2,'text-anchor':'middle','font-size':7,fill:'#16568c'},'P'+(i+1))));
+    byId('componentPreview').append(surface);
+  }
   function buildPalette() {
     const groups=[];
     function makeChoice(key) {
@@ -665,6 +688,10 @@ export function initMountEditor(api) {
       };
       button.ondragend=()=>{paletteDrag=null;if(ghost) {ghost=null;refresh();}};
       const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
+      if(s.component?.name){
+        const h=mountExtent({key,turn:0})[1]+4;
+        if(h>37) thumb.setAttribute('viewBox',[-38,-h,76,2*h].join(' '));
+      }
       thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,mechanic:mechanicalMode(),thumbnail:true}));
       if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
       button.append(thumb,el('span',s.name));
@@ -693,7 +720,14 @@ export function initMountEditor(api) {
         const link=el('a','Voir la source');link.href=source.page;link.target='_blank';link.rel='noopener noreferrer';
         info.append(link);
       }
-      card.append(button,star,info);
+      if(s.component&&electricMode()){
+        const sheet=el('button',(supportsCircuitModel(key)||modelFor(key))?'Fiche · calcul':'Fiche · dessin');
+        sheet.type='button';sheet.className='component-sheet-button';
+        sheet.setAttribute('data-component-sheet',key);
+        sheet.setAttribute('aria-label',sheet.textContent+' · '+s.name);
+        sheet.onclick=()=>safely(()=>componentSheet(key));
+        card.append(button,star,sheet);
+      } else card.append(button,star,info);
       return card;
     }
     const selected=family.value;
@@ -701,7 +735,9 @@ export function initMountEditor(api) {
     let count=0;
     for(const [name,keys] of shelves) {
       if(selected!=='all'&&selected!==name) continue;
-      const matches=index.find(search.value,keys);
+      const matches=index.find(search.value,keys).filter(key=>!electricMode()||modelFilter.value==='all'||
+        mountSymbols.get(key).component&&(modelFilter.value==='numeric'?!!modelFor(key):
+          modelFilter.value==='solved'?supportsCircuitModel(key):!supportsCircuitModel(key)&&!modelFor(key)));
       count+=matches.length;
       if(!matches.length) continue;
       const buttons=matches.map(makeChoice);
@@ -722,7 +758,7 @@ export function initMountEditor(api) {
       empty.append(el('p',search.value?'Aucun symbole trouvé.':selected==='Favoris'?'Marque un symbole avec ☆ pour le retrouver ici.':'Aucun symbole utilisé récemment.'));
       const reset=el('button',search.value?'Effacer la recherche':'Toutes les catégories');
       reset.type='button';
-      reset.onclick=()=>{if(search.value) search.value='';else family.value='all';buildPalette();search.focus();};
+      reset.onclick=()=>{if(search.value) search.value='';else {family.value='all';modelFilter.value='all';}buildPalette();search.focus();};
       empty.append(reset);groups.push(empty);
     }
     palette.replaceChildren(...groups);
@@ -1038,13 +1074,14 @@ export function initMountEditor(api) {
 
 
     byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
-    byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
+    byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
     libraryGroups=sections?physicsSymbolGroups(subject):profile.families.map((name,index)=>[
       name,[...mountSymbols].filter(([key,spec])=>!isLooseEnd(key)&&spec.domain===domain&&spec.family===index).map(([key])=>key)
     ]).filter(([,keys])=>keys.length);
+    modelFilter.hidden=!electricMode();modelFilter.value='all';
     index=symbolIndex(scope(),libraryGroups);
     starKey=opticalMode()?'orbital-optics-favorites':'mimosa-'+scope()+'-favorites';
     recentKey='mimosa-'+scope()+'-recent';
@@ -1066,7 +1103,7 @@ export function initMountEditor(api) {
   }
   drawingSelect.onchange=()=>chooseDrawing(drawingSelect.value);
   portType.onchange=()=>safely(()=>alterNode(()=>({portType:portType.value})));
-  search.oninput=family.onchange=buildPalette;
+  modelFilter.onchange=search.oninput=family.onchange=buildPalette;
   search.onkeydown=e=>navigateSymbols(e);
   function changeScope(next) {insideGroup=null;subject=next;selectMany([]);drag=null;populateProfile();buildPalette();restoreView();pick('select');onScopeChange?.();}
   for(const [key,section] of Object.entries(physicsSections)) byId(section.button).onclick=()=>changeScope(key);
@@ -1579,6 +1616,70 @@ export function initMountEditor(api) {
   byId('mountAxis').onclick=()=>pick(mode==='axis'?'select':'axis');
   byId('mountBeam').onclick=()=>pick(mode==='beam'?'select':'beam');
   byId('mountRay').onclick=()=>pick(mode==='ray'?'select':'ray');
+  function measuredDialog(){
+    const d=current(),{networks}=numberCircuit(d),layers=mountLayerState(d);
+    const editable=d.nodes.filter(n=>modelFor(n.key)?.fields.length);
+    if(!editable.length) throw Error('Insère un circuit, par exemple « Charge du voltmètre ».');
+    const reference=networks.some(n=>n.number==='0')?'<p>Masse du dessin · 0 V</p>':
+      '<label>Référence<select name="reference"><option value="">Automatique</option>'+
+      networks.map(n=>'<option>'+safeText(n.number)+'</option>').join('')+'</select></label>';
+    const controls=editable.map((n,i)=>{
+      const spec=modelFor(n.key),s=mountSymbols.get(n.key),locked=layers(n).locked||layers(n).hidden;
+      const title=safeText(n.label||s.name)+(n.label?' · '+safeText(s.name):'');
+      const nominal=spec.unit?'<label>Valeur ('+spec.unit+')<input name="v'+i+'" maxlength="100" placeholder="Unité SI ou préfixe" value="'+safeText(n.value??'')+'"></label>':'';
+      const fields=spec.fields.map(field=>{
+        const [label,min,max]=realFields[field];
+        return '<label>'+label+'<input type="number" step="any" name="p'+i+'_'+field+'" min="'+min+'" max="'+max+'" value="'+(n.realModel?.[field]??'')+'" placeholder="Idéal"></label>';
+      }).join('');
+      return '<details '+(n.id===selection||!n.value&&spec.unit?'open':'')+'><summary>'+title+(locked?' · verrouillé':'')+'</summary>'+
+        '<fieldset class="organic-filters" '+(locked?'disabled':'')+'>'+nominal+fields+'</fieldset></details>';
+    }).join('');
+    const number=(form,key,fallback)=>{
+      const value=String(form.get(key)??'').trim();
+      return value?Number(value.replace(',','.')):fallback;
+    };
+    function candidate(form){
+      const next=structuredClone(d),nodes=new Map(next.nodes.map(n=>[n.id,n]));
+      editable.forEach((n,i)=>{
+        if(layers(n).locked||layers(n).hidden) return;
+        const spec=modelFor(n.key),target=nodes.get(n.id),fields={};
+        if(spec.unit&&form.has('v'+i)){
+          target.value=String(form.get('v'+i)).trim();
+          if(target.value) nominalValue(target);
+        }
+        for(const key of spec.fields){
+          const value=number(form,'p'+i+'_'+key,undefined);
+          if(value!==undefined) fields[key]=value;
+        }
+        if(Object.keys(fields).length) target.realModel=cleanRealModel(n.key,fields);
+        else delete target.realModel;
+      });
+      return next;
+    }
+    modal('Modèles idéaux et réels',
+      '<p>Les champs vides gardent le modèle idéal. Les valeurs nominales acceptent les préfixes SI, par exemple 10 kΩ. Pour les corrections, saisir les nombres dans les unités indiquées.</p>'+
+      '<div class="organic-filters"><label>Température (°C)<input type="number" step="any" name="temperature" value="20"></label>'+
+      '<label>Fréquence (Hz, 0 en continu)<input type="number" min="0" step="any" name="hz" value="0"></label>'+reference+'</div>'+
+      '<p>Les sources indiquent la valeur imposée dans le régime choisi. En alternatif, elles partagent une phase de 0°. Diodes en continu uniquement. Le gain fini active la résistance de sortie de l’ALI.</p>'+
+      '<div class="real-models">'+controls+'</div><p>Comparer sans modifier le dessin. Enregistrer conserve les valeurs et corrections des composants en une opération. Température et fréquence restent propres à cet essai.</p>',
+      form=>commit(candidate(form)),'Enregistrer les paramètres');
+    const result=el('pre',''),compare=el('button','Comparer maintenant');
+    result.className='symbolic-result';result.setAttribute('aria-live','polite');
+    compare.type='button';compare.id='compareMeasured';
+    function preview(){
+      try{
+        const form=new FormData(byId('dialogForm'));
+        const settings={reference:form.get('reference'),hz:number(form,'hz',0),temperature:number(form,'temperature',20)};
+        result.textContent=measurementText(compareModels(candidate(form),settings));
+      }catch(error){result.textContent=error.message;}
+    }
+    compare.onclick=preview;
+    const body=byId('dialogBody');
+    body.append(compare,result);
+    for(const input of body.querySelectorAll('input,select')) input.oninput=()=>{result.textContent='Valeurs modifiées. Relancer la comparaison.';};
+    preview();
+  }
+  byId('mountMeasured').onclick=()=>safely(measuredDialog);
   function solveDialog() {
     const d=current(),{networks}=numberCircuit(d);
     if(!networks.length) {status('Ajoute un circuit électrique avant de lancer le calcul.');return;}

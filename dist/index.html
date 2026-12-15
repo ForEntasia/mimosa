@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v78.3</title>
+<title>mimosa v78.5</title>
 <link rel="icon" type="image/svg+xml" href="mimosa.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -18,7 +18,7 @@
 </div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v78.3</div></div>
+    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v78.5</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -140,6 +140,10 @@
     </label>
     <input id="mountSearch" type="search" title="Flèches pour parcourir, Entrée pour insérer au centre, Échap pour effacer" aria-controls="mountSymbols" placeholder="Rechercher un symbole" aria-label="Rechercher un symbole">
     <select id="mountFamily" aria-label="Catégorie de symboles"></select>
+    <select id="componentFilter" hidden aria-label="Modèle de calcul électrique">
+      <option value="all">Tous les symboles</option><option value="solved">Calcul symbolique</option>
+      <option value="numeric">Calcul numérique</option><option value="drawing">Composants illustratifs</option>
+    </select>
     <div id="mountMatches" role="status" class="symbol-count"></div>
     <div id="mountSymbols" class="mount-symbols"></div>
   </aside>
@@ -176,10 +180,12 @@
         <button id="mountCallout" aria-pressed="false" title="Ajouter une légende fléchée à un objet">Légende fléchée</button>
         <button id="mountNumberNodes" aria-pressed="false" hidden>Numéroter les nœuds</button>
         <button id="mountAmp" hidden>Étudier un ALI…</button>
+        <button id="mountComponentSheet" hidden>Fiche du composant…</button>
         <button id="mountElectricStyle" hidden>Style électrique…</button>
         <button id="mountAnnotations" hidden>Annotations…</button>
         <button id="mountSense" hidden>Flèches U et I…</button>
         <button id="mountSolveCircuit" hidden>Calculer U et I</button>
+        <button id="mountMeasured" hidden>Modèles idéaux et réels…</button>
         <button id="mountBode" hidden>Bode et échelon…</button>
         <button id="mountWiring" hidden>Câblage…</button>
         <button id="mountCircuitCheck" aria-expanded="false" hidden>Réseaux</button>

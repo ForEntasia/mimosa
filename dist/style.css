@@ -899,3 +899,18 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 #dialogBody .electric-dimensions {grid-template-columns:repeat(3,minmax(0,1fr))}
 #dialogBody .electric-dimensions label {min-width:0;margin:3px 0}
 #dialogBody .electric-dimensions input {min-width:0}
+
+.component-sheet dl { display:grid; grid-template-columns:minmax(7em,32%) 1fr; gap:.55rem .85rem }
+.component-sheet dt { font-weight:600 }
+.component-sheet dd { margin:0; overflow-wrap:anywhere }
+.component-sheet ul { padding:0; list-style:none; columns:2; column-width:12em }
+.component-sheet li { break-inside:avoid; margin-bottom:.3rem }
+#componentPreview { margin-top:.7rem; background:#fff; border-radius:8px }
+#componentFilter { width:100%; min-width:0 }
+.mount-symbols .component-sheet-button { color:var(--accent); font-size:.72rem; width:100%; min-height:25px; padding:2px; border:0; background:transparent }
+.mount-symbols .component-sheet-button:hover { text-decoration:underline }
+.real-models details { border-top:1px solid var(--edge); padding:.55rem 0 }
+.real-models summary { cursor:pointer; font-weight:600; overflow-wrap:anywhere }
+.real-models fieldset { border:0; margin:.6rem 0 0; padding:0; min-width:0 }
+.real-models input { width:100%; min-width:0 }
+#compareMeasured { width:100%; margin:.4rem 0 }

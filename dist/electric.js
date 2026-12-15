@@ -207,7 +207,7 @@ export function replaceDipole(data,id,key) {
   if(!node||!hasAxialLeads(node.key)||!hasAxialLeads(key)) throw Error('Sélectionne un dipôle axial.');
   if(node.key===key) return data;
   const next={...node,key,label:nextCircuitReference(key,data.nodes.filter(n=>n!==node))};
-  delete next.value;delete next.paint;
+  delete next.value;delete next.paint;delete next.realModel;
   if(node.paint?.scale&&node.paint.scale!==1) next.scale=(node.scale??1)*node.paint.scale;
   if(node.electricStyle&&!resistorShapes.includes(key)) {
     next.electricStyle={...node.electricStyle};delete next.electricStyle.shape;

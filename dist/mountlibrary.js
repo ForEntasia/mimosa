@@ -275,6 +275,14 @@ const passive=[
 
 const join=(a,from,b,to,style,settings={})=>[a,from,b,to,false,null,false,{style,...settings}];
 const experiments=[
+  montage('Charge du voltmètre','Mesures électriques',[
+    ['dc',144,192,3,'E',{value:'10 V'}],['resistor',276,96,0,'R₁',{value:'10 kΩ'}],
+    ['resistor',408,192,1,'R₂',{value:'10 kΩ'}],['earth',276,312,0,''],
+    ['voltmeter',564,192,1,'V',{realModel:{inputR:10000}}]],
+    [[0,1,1,0],[1,1,2,0],[2,1,3,0],[0,0,3,0],[4,0,2,0],[4,1,3,0]],
+    'Comparer un voltmètre idéal et une entrée de 10 kΩ sur un diviseur symétrique.',
+    'Rₚ = R₂ Rᵥ/(R₂ + Rᵥ), U = E Rₚ/(R₁ + Rₚ).',
+    'Ouvrir Modèles idéaux et réels. La tension mesurée passe de 5 V à 3,33 V. Vider la résistance d’entrée rétablit la limite idéale.'),
   {
     ...montage('Repère polaire · point mobile','Mécanique',
       [['mechanicalPoint',150,260,0,'O'],['mechanicalPoint',274,207,0,'M']],[],
@@ -761,7 +769,8 @@ export function physicsSymbolGroups(subject) {
     if(spec.domain!=='physics'||['opticalAxisPoint','opticalRayPoint','looseEnd'].includes(key)) continue;
     if(commonSymbols.includes(key)) groups.get('Annotations et conventions').push(key);
     else if(nativeSymbolSection(key)===subject) {
-      const label=symbolCategories.get(key)?.label??symbolGroups[subject].at(-1)[0];
+      const label=spec.component?spec.component.family:symbolCategories.get(key)?.label??symbolGroups[subject].at(-1)[0];
+      if(!groups.has(label)) groups.set(label,[]);
       groups.get(label).push(key);
     }
   }

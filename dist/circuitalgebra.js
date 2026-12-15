@@ -160,3 +160,31 @@ export function singularReason(matrix,rhs,symbols) {
   return conflict?'Contradiction pour des paramètres indépendants. Condition nécessaire · 0 = '+polynomialText(conflict.at(-1),symbols):
     'Indétermination · '+(rows.length-rank)+' degré(s) de liberté. Vérifier les réseaux flottants et les branches redondantes.';
 }
+
+// Scaled pivoting on the real block matrix of a complex linear system.
+// Keep the exact polynomial solver above independent of numerical tolerances.
+export function solveRealMatrix(rows){
+  const n=rows.length;
+  const scales=rows.map(r=>Math.max(...Array.from(r).slice(0,n).map(Math.abs)));
+  const singular=()=>Error('Système indéterminé ou mal conditionné. Vérifier la masse, les bornes flottantes et les sources idéales.');
+  for(let k=0;k<n;k++){
+    let p=k;
+    const score=i=>Math.abs(rows[i][k])/(scales[i]||1);
+    for(let i=k+1;i<n;i++) if(score(i)>score(p)) p=i;
+    if(!(score(p)>1e-14)) throw singular();
+    [rows[p],rows[k]]=[rows[k],rows[p]];
+    [scales[p],scales[k]]=[scales[k],scales[p]];
+    for(let i=k+1;i<n;i++){
+      const factor=rows[i][k]/rows[k][k];
+      if(factor) for(let j=k+1;j<=n;j++) rows[i][j]-=factor*rows[k][j];
+    }
+  }
+  const x=new Float64Array(n);
+  for(let i=n-1;i>=0;i--){
+    let v=rows[i][n];
+    for(let j=i+1;j<n;j++) v-=rows[i][j]*x[j];
+    x[i]=v/rows[i][i];
+    if(!Number.isFinite(x[i])) throw singular();
+  }
+  return x;
+}

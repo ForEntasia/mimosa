@@ -12,6 +12,8 @@ const openCircuit=new Set(['open','voltmeter','meter','scopeProbe','terminalOut'
 const idealWire=new Set(['closed','ammeter','fuse']);
 const junctions=new Set(['junction','corner','node','earth','netLabel']);
 const allowed=new Set([...resistors,...capacitors,...windings,...amps,...voltageSources,...openCircuit,...idealWire,'current','switcher']);
+// Only solver stamps count as supported. A reference equation on a card is descriptive.
+export function supportsCircuitModel(key){return allowed.has(key);}
 const sparse=(...pairs)=>{
   const result=new Map();
   for(const [index,coefficient] of pairs) if(index!==undefined) {
@@ -26,7 +28,7 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
   const netAt=(node,port)=>byPin.get(circuitPinKey({id:node.id,port}));
   const parts=drawing.nodes.filter(node=>netAt(node,0)&&!junctions.has(node.key));
   if(!parts.length) throw Error('Ajoute des composants électriques et des fils au schéma.');
-  const unsupported=parts.filter(({key})=>!allowed.has(key));
+  const unsupported=parts.filter(({key})=>!supportsCircuitModel(key));
   if(unsupported.length) throw Error('Modèle symbolique indisponible pour '+unsupported.map(n=>n.label||mountSymbols.get(n.key).name).join(', ')+'.');
   const dc=regime==='dc';
   const ground=networks.find(n=>n.number==='0')??networks.find(n=>n.number===reference)??

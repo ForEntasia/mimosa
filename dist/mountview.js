@@ -36,6 +36,7 @@ function mechanicalLabel(target,text,x,y,st,color,anchor='middle',heavy=false) {
 export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false,mechanic=false}={}) {
   const weight=node.electricStyle?.weight??node.paint?.weight??1;
   const size=mountSize(node),spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
+  if(spec.component&&!thumbnail) g.append(vector('desc',{},spec.name+' · '+spec.component.origin+' · '+spec.component.pins.map((label,i)=>'P'+(i+1)+' '+label).join(', ')));
   if(node.note) g.append(vector('title',{},node.note));
   if(node.key==='opticStudy') {
     g.append(studySvg(vector,node,{p,st:st*size,angle:mountAngle(node),mono,thumbnail:thumbnail||!node.study}));
@@ -613,7 +614,8 @@ export function paintMount(data,map={}) {
         const port=vector('circle',{cx,cy,r:(active?5.7:joined?3.7:mechanic?3.3:4.7)*st,opacity:compatible?1:.27,
           fill:active||joined?mountColors[a.kind]:'#fff',stroke:mountColors[a.kind],'stroke-width':1.4*st,
           'data-mount-port':i,'data-mount-node':n.id});
-        const name=n.key==='block'?['Gauche','Droite','Centre G','Milieu supérieur','Milieu inférieur',
+        const pin=mountSymbols.get(n.key).component?.pins[i];
+        const name=pin?'P'+(i+1)+' · '+pin+' · '+mountKinds[a.kind]:n.key==='block'?['Gauche','Droite','Centre G','Milieu supérieur','Milieu inférieur',
           'Sommet haut gauche','Sommet haut droit','Sommet bas gauche','Sommet bas droit','Milieu gauche','Milieu droit'][i]:
           mountSymbols.get(n.key).ports.length===7?['Entrée','Sortie','Centre O','Sommet haut','Sommet bas','Foyer objet F','Foyer image F′'][i]:null;
         port.append(vector('title',{},name??'Borne '+mountKinds[a.kind].toLowerCase()));

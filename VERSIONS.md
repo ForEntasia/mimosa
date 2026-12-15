@@ -87,5 +87,7 @@
 | [mimosa v78.1](mimosa-v78.1.html) | [Styles électriques](reports/v78.1/M78.1-C.md) |
 | [mimosa v78.2](mimosa-v78.2.html) | [Câblage intelligent](reports/v78.2/M78.2-C.md) |
 | [mimosa v78.3](mimosa-v78.3.html) | [Annotations scientifiques](reports/v78.3/M78.3-C.md) · [Sources et tests](https://github.com/ForEntasia/mimosa/archive/602251bcd4ff40ba579234c2aa664e8beac6adf9.zip) |
+| [mimosa v78.4](mimosa-v78.4.html) | [Catalogue électrique](reports/v78.4/M78.4-C.md) · [Inventaire](reports/v78.4/inventaire.md) |
+| [mimosa v78.5](mimosa-v78.5.html) | [Modèles idéaux et réels](reports/v78.5/M78.5-C.md) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.3.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.5.

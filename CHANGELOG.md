@@ -2,6 +2,23 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v78.5 · Modèles idéaux et réels
+
+**[Mimosa v78.5 · autonome](mimosa-v78.5.html)** · [Mesures et contrôles](reports/v78.5/M78.5-C.md)
+
+Dans **Physique → Électricité**, insérer **Charge du voltmètre**, puis ouvrir **Modèles idéaux et réels…**. Comparer les 5 V idéaux aux 3,33 V lus avec une entrée de 10 kΩ. Le filtre **Calcul numérique** présente les 27 fiches utilisables.
+
+## mimosa v78.4 · Catalogue des composants électriques
+
+**[Mimosa v78.4 · autonome](mimosa-v78.4.html)** · [Guide et contrôles](reports/v78.4/M78.4-C.md) · [Inventaire](reports/v78.4/inventaire.md) · [PR nº 125](https://github.com/ForEntasia/mimosa/pull/125)
+
+Dans **Physique → Électricité**, consulter les 315 fiches de 14 familles. Le filtre distingue les 26 composants du catalogue pris en charge par le solveur symbolique des 289 composants illustratifs. Rechercher un nom français ou anglais, ouvrir la fiche et choisir **Insérer au centre**.
+
+- 64 symboles existants documentés et 251 nouvelles entrées, dont des variantes de câblage. Les 1 131 bornes sont nommées.
+- Aperçu numéroté, équations indicatives, paramètres et limites. Consultation depuis la sélection ou la palette.
+- Les anciens identifiants sont conservés. Le filtre consulte les modèles du solveur. Les fiches illustratives ne modifient pas les lois de calcul.
+- Six nouveaux contrôles, dont la réouverture d’un RLC série de la v78.3.
+
 ## mimosa v78.3 · Annotations scientifiques
 
 **[Mimosa v78.3 · autonome](mimosa-v78.3.html)** · [Guide et contrôles](reports/v78.3/M78.3-C.md) · [PR nº 123](https://github.com/ForEntasia/mimosa/pull/123)
