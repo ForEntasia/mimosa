@@ -1,5 +1,11 @@
 # Passation · 15 décembre 2026
 
+**v62 candidate · Réactions organiques et mésomérie** · [Autonome](mimosa-v62.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3d4f5937fc361fdab62a459a97f0fe4657c6a815.zip) · [Contrôles](reports/v62/M62-C-codex.md)
+
+Issue #92 et PR #93. La v61 est intégrée. Relire la v62 avant fusion. Après intégration, reprendre M63-A, propriétés moléculaires.
+
+## Historique v61
+
 **v61 · Mécanismes réactionnels** · [Autonome](mimosa-v61.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/bcf2f313a9032a91ecbaec774b2dcb3da168dd8a.zip) · [Contrôles](reports/v61/M61-C-codex.md)
 
 Une branche pour les trois lots, issue #90 et PR #91. La v61 est intégrée. 267 tests Node réussis et deux largeurs Firefox vérifiées. Après intégration, reprendre M62-A.

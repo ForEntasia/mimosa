@@ -1,3 +1,4 @@
+import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {defaultTips} from './mechanics.js';
 import {inspectorPanel} from './inspectorpanel.js';
@@ -20,7 +21,7 @@ import {abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviati
 import {predictReactions,reactionMedia} from './prediction.js';
 import {analyzePolarity} from './polarity.js';
 import {calculateOxidation} from './oxidation.js';
-import {generateResonance} from './resonance.js';
+import {generateResonance,resonanceChain} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
 import {lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
@@ -3563,7 +3564,7 @@ function commandPalette() {
     ['Charges partielles et polarité','Analyse',polarityDialog],['Nombres d’oxydation','Analyse',oxidationDialog],['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
     ['Formes mésomères','Structure',()=>resonanceDialog()],
     ['Tautomères carbonyle et énol','Structure',()=>resonanceDialog(true)],
-    ['Prédire une réaction et son mécanisme','Réaction',predictionDialog],['Mécanisme par étapes','Réaction',sequenceDialog],['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
+    ['Prédire une réaction et son mécanisme','Réaction',predictionDialog],['Bibliothèque de réactions organiques','Réaction',organicDialog],['Mécanisme par étapes','Réaction',sequenceDialog],['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
     ['Stéréodescripteurs justifiés','Structure',stereoReportDialog],
     ['Afficher les descripteurs R/S et E/Z','Structure',()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();}],
     ['Mode Lewis','Affichage',()=>representation('lewis')],['Mode topologique','Affichage',()=>representation('topological')],
@@ -4313,20 +4314,70 @@ function insertAnalysisResults(source,rows) {
   });
   setTool('select');
 }
+function organicDialog() {
+  const source=activeMolecule();
+  const selectors=Object.entries(criteria).map(([k,title])=>
+    `<label>${title}<select id="org-${k}"><option value="">Tous</option>${[...new Set(examples.map(e=>e[k]))].map(v=>`<option>${v}</option>`).join('')}</select></label>`).join('');
+  let drawing;
+  modal('Bibliothèque de réactions organiques',`
+    <div class="organic-filters">${selectors}</div>
+    <label class="org-exact"><input type="checkbox" id="orgExact" ${source.atoms.length?'checked':''}> Substrat identique au dessin ou à la sélection</label>
+    <label>Exemple documenté<select id="orgList"></select></label>
+    <div id="orgDetails" aria-live="polite"></div>`,()=>{
+      if(!drawing) return false;
+      insertDiagram(drawing);
+    },'Insérer une copie');
+  $('dialog').classList.add('chemistry-dialog');
+  const list=$('orgList'),details=$('orgDetails');
+  let matches=[];
+  function show() {
+    const e=matches[list.selectedIndex];
+    drawing=null;$('confirm').hidden=!e;
+    if(!e) {details.textContent='Produit inconnu pour cette combinaison. Élargir les filtres pour consulter d’autres exemples.';return;}
+    drawing=organicDrawing(e);
+    const preview=moleculePreview(drawing);
+    preview.setAttribute('height',145);
+    details.innerHTML=`<p><b>${e.conditions}</b> · ${e.medium} · ${e.level}</p>
+      <p><b>Hypothèse</b> · ${e.hypothesis}</p><p><b>Alternative</b> · ${e.alternative}</p>
+      <p><b>Limite</b> · ${e.exception}</p><small>Produit organique illustré, bilan partiel. Modèle adapté de ${e.reference}.</small>`;
+    details.prepend(preview);
+  }
+  function filter() {
+    const filters=Object.fromEntries(Object.keys(criteria).map(k=>[k,$('org-'+k).value]));
+    matches=organicMatches(filters,$('orgExact').checked?source:null);
+    list.replaceChildren(...matches.map(e=>new Option(e.start+' · '+e.change+' · '+e.selectivity+' · '+e.conditions)));
+    list.disabled=!matches.length;show();
+  }
+  for(const k of Object.keys(criteria)) $('org-'+k).onchange=filter;
+  $('orgExact').onchange=filter;list.onchange=show;filter();
+}
+function insertDiagram(drawing) {
+  for(const key of ['atoms','bonds','items']) if(doc[key].length+drawing[key].length>50000)
+    throw Error('Cet ajout dépasserait la capacité de la page.');
+  const b=getBounds(doc),d=getBounds(drawing,0);
+  commit(()=>{selection=new Set(merge(doc,drawing,b.x+d.w/2,b.y+b.h+60+d.h/2));});
+  setTool('select');fit();
+}
 function analysisGallery(title,summary,messages,options,source,withPairs=false) {
   modal(title,`<p>${summary}</p>${messages.filter(Boolean).map(s=>`<p class="muted">${s}</p>`).join('')}
     <label>Afficher<select name="view" id="analysisChoice">${options.map((o,i)=>`<option value="${i}">${o.label}</option>`).join('')}</select></label>
     ${withPairs?'<p id="resonanceChanges" aria-live="polite"></p>':''}
     <div id="analysisGallery"  class="resonance-gallery"></div>
     <button type="button" class="secondary-analysis" id="insertAllAnalysis">${withPairs?'Insérer toutes les formes':'Insérer toutes les configurations obtenues'}</button>`,data=>{
-    insertAnalysisResults(source,[options[Number(data.get('view'))]]);
+    const view=options[Number(data.get('view'))];
+    if(view.chain) insertDiagram(view.pictures[0]);else insertAnalysisResults(source,[view]);
   },'Insérer la vue');
   $('dialog').classList.add('chemistry-dialog');
   const menu=$('analysisChoice'),gallery=$('analysisGallery');menu.value='0';
   const refresh=()=>{
-    const {pictures,detail}=options[Number(menu.value)];
+    const {pictures,detail,chain}=options[Number(menu.value)];
     if(withPairs) $('resonanceChanges').textContent=detail??'';
     const views=pictures.map(d=>moleculePreview(d,withPairs));
+    if(chain) {
+      const b=getBounds(pictures[0],17);
+      views[0].setAttribute('style','min-width:'+Math.min(800,b.w)+'px;margin:auto;max-width:'+(42*b.w/b.h)+'vh;height:auto;aspect-ratio:'+b.w+'/'+b.h);
+      views[0].setAttribute('aria-label','Chaîne mésomère par lignes de quatre');
+    }
     if(withPairs&&views.length===2) {
       const box=getBounds(pictures[0],26);
       views.forEach((v,i)=>{
@@ -4343,7 +4394,7 @@ function analysisGallery(title,summary,messages,options,source,withPairs=false) 
   menu.onchange=refresh;refresh();
   $('insertAllAnalysis').onclick=()=>{
     try {
-      insertAnalysisResults(source,options.filter(o=>!o.comparison));
+      if(withPairs) insertDiagram(options[0].pictures[0]);else insertAnalysisResults(source,options.filter(o=>!o.comparison));
       $('dialog').close();
     } catch(error) {
       let warning=$('dialogBody').querySelector('.analysis-error');
@@ -4396,14 +4447,19 @@ function allResonanceDialog() {
     return [values.length?'Charges modifiées · '+values.join(', '):'Charges inchangées',
       'Ordres de liaison · '+orders.join(', ')].join('   /   ');
   };
+  const {drawing,numbers,repeated}=resonanceChain(pictures,directedSteps);
   const views=forms.map((form,index)=>{
     const outgoing=directedSteps.filter(step=>step.from===index);
     const step=outgoing.find(s=>s.to===index+1)??outgoing.find(s=>s.to>index)??outgoing[0];
-    const label=step?form.label+' → forme '+(step.to+1)+' · '+step.label:form.label;
+    const name='Forme '+numbers.get(index);
+    const label=step?name+' → forme '+numbers.get(step.to)+' · '+step.label:name;
     return {label,detail:step?describe(step):'',pictures:[{...pictures[index],items:step?.arrows??[]}]};
   });
+  views.sort((a,b)=>a.label.localeCompare(b.label,'fr',{numeric:true}));
+  views.unshift({chain:true,label:'Chaîne complète · 4 formes par ligne',pictures:[drawing],
+    detail:'Suivre ↔ en alternant le sens de lecture à chaque ligne.'+(repeated?' Un numéro répété indique un retour à une bifurcation.':'')});
   for(const step of directedSteps) views.push({
-    label:'Comparer '+(step.from+1)+' → '+(step.to+1)+' · '+step.label,
+    label:'Comparer '+numbers.get(step.from)+' → '+numbers.get(step.to)+' · '+step.label,
     detail:describe(step),comparison:true,
     pictures:[{...pictures[step.from],items:step.arrows},pictures[step.to]]
   });
@@ -4532,7 +4588,7 @@ function studioMenuGroups() {
         ['Sélectionner les produits',()=>selectReactionSide(1)],
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
         ['Correspondance atomique',use('map')],['Comparer réactifs et produits…',reactionChangesDialog],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],['Rendement cumulé…',yieldDialog],
-        ['Prédire une réaction et son mécanisme…',predictionDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
+        ['Prédire une réaction et son mécanisme…',predictionDialog],['Bibliothèque de réactions organiques…',organicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Conformations',[
         ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
@@ -4579,7 +4635,7 @@ function studioMenuGroups() {
     ['Documents',pageList()],
     ['Extensions',[
       ['Calculateur de réaction…',reactionDialog],['Calculs de laboratoire…',labDialog],
-      ['Mécanisme par étapes…',sequenceDialog],['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
+      ['Bibliothèque de réactions organiques…',organicDialog],['Mécanisme par étapes…',sequenceDialog],['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
     ]],
     ['Aide',[
       ['Outils et raccourcis…',open('help')],['Rechercher une commande…',commandPalette,'Ctrl+K'],

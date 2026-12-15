@@ -441,8 +441,8 @@ test('the resonance gallery and inserted view retain wide, editable arcs',()=>{
     ui.ids.get('insertAllAnalysis').click();ui.paint();
     const saved=ui.save();
     assert.equal(saved.atoms.length,3*mol.atoms.length);
-    assert.equal(saved.items.filter(i=>i.style==='curved'&&i.curveScale===86&&i.startRef&&i.endRef).length,4);
-    assert.equal(saved.items.filter(i=>i.style==='resonance').length,0);
+    assert.equal(saved.items.filter(i=>i.style==='curved'&&i.curveScale===86&&i.startRef&&i.endRef).length,2);
+    assert.equal(saved.items.filter(i=>i.style==='resonance').length,1);
   } finally {fs.rmSync(folder,{recursive:true,force:true});}
 });
 

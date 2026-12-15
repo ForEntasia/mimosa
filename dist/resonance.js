@@ -1,4 +1,4 @@
-import {graph,valence,automaticLonePairs,item,arrowGeometry} from './model.js';
+import {blank,merge,getBounds,graph,valence,automaticLonePairs,item,arrowGeometry} from './model.js';
 import {electronPositions} from './geometry.js';
 import {electronProduct} from './mechanism.js';
 
@@ -139,7 +139,7 @@ export function generateResonance(source,{limit=64}={}) {
   if(count>240||base.atoms.some(a=>a.radical)) return {forms:[],steps:[],directedSteps:[],limited:count>240,limits:count>240?['atoms']:[],unsupported:true,localized:false};
   const {cycles,limited:cycleLimit}=cyclesOf(base,original);
   const initial=localized(base,original,cycles);
-  const seed=initial.copy,forms=[{document:seed,label:'Forme 1'}],steps=[],directedSteps=[],knownDirections=new Set();
+  const seed=initial.copy,forms=[{document:seed,label:'Forme 0'}],steps=[],directedSteps=[],knownDirections=new Set();
   const baseCharges=seed.atoms.reduce((n,a)=>n+Math.abs(a.charge),0);
   const limits=new Set(cycleLimit?['cycles']:[]);
   const netCharge=d=>d.atoms.reduce((n,a)=>n+a.charge,0);
@@ -170,7 +170,7 @@ export function generateResonance(source,{limit=64}={}) {
       let to=known.get(key);
       if(to===undefined) {
         if(forms.length>=limit) {limits.add('forms');return;}
-        to=forms.length;known.set(key,to);forms.push({label:'Forme '+(to+1),document:next});
+        to=forms.length;known.set(key,to);forms.push({label:'Forme '+to,document:next});
       }
       const pair=n<to?n+':'+to:to+':'+n;
       const direction=n+':'+to;
@@ -217,4 +217,64 @@ export function generateResonance(source,{limit=64}={}) {
     if(budget<0) break;
   }
   return {forms,steps,directedSteps,limited:limits.size>0,limits:[...limits],localized:initial.localized,unsupported:initial.unsupported};
+}
+
+// Prefer a simple path. On a fork, replay the shortest validated route
+// to an unvisited contributor. Never invent the reverse of an electron move.
+export function resonanceRoute(count,steps) {
+  const edges=Array.from({length:count},()=>[]);
+  for(const s of steps) edges[s.from].push(s);
+  const seen=new Set([0]),path=[0];
+  let best=[0],budget=3000;
+  function search(n) {
+    if(path.length>best.length) best=path.slice();
+    const degree=i=>edges[i].filter(s=>!seen.has(s.to)).length;
+    for(const {to} of edges[n].slice().sort((a,b)=>degree(a.to)-degree(b.to))) {
+      if(best.length===count||--budget<0) return;
+      if(seen.has(to)) continue;
+      seen.add(to);path.push(to);search(to);path.pop();seen.delete(to);
+    }
+  }
+  search(0);
+  const visited=new Set(best),route=best.map(id=>({id}));
+  while(visited.size<count) {
+    const start=route.at(-1).id,queue=[[start]],marked=new Set([start]);
+    let extension;
+    for(const branch of queue) {
+      if(!visited.has(branch.at(-1))) {extension=branch.slice(1);break;}
+      for(const {to} of edges[branch.at(-1)]) if(!marked.has(to)) {
+        marked.add(to);queue.push([...branch,to]);
+      }
+    }
+    if(!extension) {
+      const fork=steps.find(s=>visited.has(s.from)&&!visited.has(s.to));
+      if(!fork) break;
+      route.push({id:fork.from,restart:true});extension=[fork.to];
+    }
+    for(const id of extension) {route.push({id});visited.add(id);}
+  }
+  return route;
+}
+
+export function resonanceChain(pictures,steps) {
+  const route=resonanceRoute(pictures.length,steps),numbers=new Map(),drawing=blank('Mésomérie');
+  const cells=route.map(({id,restart},i)=>{
+    if(!numbers.has(id)) numbers.set(id,numbers.size);
+    const next=route[i+1];
+    const move=next&&!next.restart&&steps.find(s=>s.from===id&&s.to===next.id);
+    const picture={...pictures[id],items:move?.arrows??[]};
+    return {picture,move,restart,number:numbers.get(id),box:getBounds(picture,0)};
+  });
+  const w=Math.max(100,...cells.map(c=>c.box.w))+64,h=Math.max(...cells.map(c=>c.box.h))+66;
+  for(const [i,c] of cells.entries()) {
+    const row=Math.floor(i/4),dir=row%2?-1:1;
+    const x=(dir===1?i%4:3-i%4)*(w+82),y=row*(h+116);
+    merge(drawing,c.picture,x,y);
+    drawing.items.push(item('text',x,y+h/2,{text:(c.restart?'Reprise · ':'')+'Forme '+c.number,align:'middle',textSize:14}));
+    if(!c.move) continue;
+    const vertical=i%4===3;
+    const ax=vertical?x:x+dir*(w/2+8),ay=vertical?y+h/2+34:y;
+    drawing.items.push(item('arrow',ax,ay,{style:'resonance',x2:vertical?x:ax+dir*66,y2:vertical?ay+64:y}));
+  }
+  return {drawing,numbers,repeated:cells.length>numbers.size};
 }
