@@ -822,3 +822,14 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 @media(max-width:520px) {
   #resonanceChanges + .resonance-gallery .resonance-sign {transform:rotate(90deg)}
 }
+
+.step-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.step-fields input {width:100%;min-width:0}
+.step-row {display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding:7px 0}
+.step-row span {flex:1 1 200px;overflow-wrap:anywhere}
+#stepBalance {line-height:1.55}
+#stepPreview[hidden] {display:none}
+@media(max-width:520px){
+  .step-fields {grid-template-columns:1fr;gap:0}
+  #stepPreview .resonance-sign {transform:rotate(90deg)}
+}

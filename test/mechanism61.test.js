@@ -56,3 +56,13 @@ test('rejects detached arrows, invalid source indices and missing leaving arrows
   assert.throws(()=>mechanismStep(d));
   const q=example();q.items.pop();assert.throws(()=>mechanismStep(q));
 });
+test('leaving group is separated and drawn curves keep the chosen bend',()=>{
+  const d=example();
+  d.atoms.forEach((a,i)=>{a.x=[0,80,122,205][i];a.y=0;});
+  d.items[0].curve=.71;
+  const {source,product}=mechanismStep(d);
+  assert.equal(source.items[0].curve,.71);
+  assert.equal(source.items[1].curveScale,76);
+  assert.ok(product.atoms[2].x-product.atoms[1].x>70);
+  assert.equal(d.atoms[2].x,122);
+});

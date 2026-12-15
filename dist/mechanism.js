@@ -1,4 +1,4 @@
-import {analyze,automaticLonePairs,bond,graph,valence} from './model.js';
+import {components,getBounds,analyze,automaticLonePairs,bond,graph,valence} from './model.js';
 import {composition} from './chemistry.js';
 
 export function electronProduct(doc,ids) {
@@ -73,7 +73,7 @@ export function mechanismBalance(source,product) {
   const net=d=>d.atoms.reduce((sum,a)=>sum+a.charge,0);
   const left=composition(source,true),right=composition(product,true);
   const ids=new Map(product.atoms.map(a=>[a.id,a]));
-  const mapped=ids.size===source.atoms.length&&source.atoms.every(a=>{
+  const mapped=ids.size===product.atoms.length&&new Set(source.atoms.map(a=>a.id)).size===source.atoms.length&&ids.size===source.atoms.length&&source.atoms.every(a=>{
     const b=ids.get(a.id);
     return b&&a.el===b.el&&(a.isotope??0)===(b.isotope??0)&&(a.map??0)===(b.map??0);
   });
@@ -93,7 +93,21 @@ export function mechanismStep(doc,{medium='',note=''}={}) {
     throw Error('Les demi-flèches radicalaires ne sont pas prises en charge dans cette suite.');
   const arrows=source.items.filter(i=>i.type==='arrow'&&i.style==='curved');
   if(!arrows.length) throw Error('Trace les flèches courbes de cette étape depuis un doublet ou une liaison.');
+  // Leave the original handles and the reactant geometry untouched on the page.
+  for(const arrow of arrows) {
+    arrow.curveScale??=76;
+    arrow.curve??=arrow.startRef?.kind==='bond'?-.85:.65;
+  }
   const product=electronProduct(source,new Set(arrows.map(a=>a.id)));
+  // A leaving group can still occupy the end of the broken bond. Translate
+  // whole fragments, never the atoms within one connected component.
+  const parts=components(product).map(part=>({part,box:getBounds(part,0)})).sort((a,b)=>a.box.x-b.box.x);
+  let right=-Infinity;
+  for(const {part,box} of parts) {
+    const shift=Math.max(0,right+22-box.x);
+    for(const a of part.atoms) a.x+=shift;
+    right=box.x+shift+box.w;
+  }
   if(!mechanismBalance(source,product).complete) throw Error('Bilan incomplet. Vérifie les espèces et les charges.');
   return {source,product,medium:medium.trim().slice(0,160),note:note.trim().slice(0,500),stale:false};
 }
