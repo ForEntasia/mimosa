@@ -38,3 +38,21 @@ test('alias and fold are distinct from elements and temporary expansion',()=>{
   assert.equal(analyze(doc).formula,'C2H6O');
   assert.deepEqual(doc,before);
 });
+
+import {paint} from '../dist/render.js';
+test('developed rendering adds six inert strokes without extra selectable atoms',()=>{
+  const node=name=>({name,attrs:{},children:[],setAttribute(k,v){this.attrs[k]=v;},
+    append(...items){this.children.push(...items);},replaceChildren(f){this.children=f.children;}});
+  const old=globalThis.document;
+  globalThis.document={createElementNS:(_,name)=>node(name),createDocumentFragment:()=>node('fragment')};
+  try {
+    const target=node('svg'),doc=fromSmiles('CCO'),before=structuredClone(doc);
+    for(const mode of ['developed','semi','topological','developed']){
+      paint(target,doc,{representation:mode,ink:'black',paper:'white'});
+      assert.equal(target.children.filter(c=>c.attrs['data-kind']==='atom').length,3);
+      assert.equal(target.children.filter(c=>c.attrs['data-kind']==='bond').length,2);
+      assert.equal(target.children.filter(c=>c.attrs['data-view-h']).length,mode==='developed'?6:0);
+      assert.deepEqual(doc,before);
+    }
+  } finally {globalThis.document=old;}
+});

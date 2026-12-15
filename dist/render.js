@@ -1,3 +1,4 @@
+import {chemicalView} from './representation.js';
 import {tipFrames} from './mechanics.js';
 import {scientificText} from './scientifictext.js';
 import {renderMountItem} from './mountview.js';
@@ -28,8 +29,8 @@ function labelInfo(a,g,options) {
   const adj=g.adj.get(a.id);
   const neighbors=adj.map(({other})=>g.atoms.get(other));
   if(a.displayLabel) return {visible:true,core:a.displayLabel,hydrogen:'',neighbors,side:0,half:atomLabelHalf(a.displayLabel)};
-  const h=valence(a,adj).h;
-  const visible=options.representation==='semi'||show(a,adj), core=(a.isotope?sup(a.isotope):'')+a.el;
+  const h=options.representation==='developed'?0:valence(a,adj).h;
+  const visible=options.representation==='developed'||options.representation==='semi'||show(a,adj), core=(a.isotope?sup(a.isotope):'')+a.el;
   const hydrogen=visible&&a.el!=='H'&&h?'H'+(h===1?'':sub(h)):'';
   const balance=neighbors.reduce((sum,z)=>sum+Math.sign(z.x-a.x),0);
   return {visible,core,hydrogen,neighbors,side:hydrogen?(balance>0?-1:1):0,half:visible?Math.max(6,core.length*4.3):0};
@@ -467,7 +468,8 @@ function clearArrowLabels(item,g,options,nearAtom) {
 
 export function paint(target,doc,options={}) {
   const g=anchoredGraph(doc),fragment=document.createDocumentFragment(),cached=new Map();
-  const folded=options.expandAbbreviations||!doc.atoms.some(a=>a.abbreviation)?null:abbreviationView(doc,g);
+  const developed=options.representation==='developed'?chemicalView(doc,'developed',g):null;
+  const folded=developed||options.expandAbbreviations||!doc.atoms.some(a=>a.abbreviation)?null:abbreviationView(doc,g);
   if(folded) options={...options,folded:folded.labels};
   const locate=(a,ref)=>{
     if(!cached.has(a.id)) cached.set(a.id,electronLayout(a,g,{...options,autoPairs:true}));
@@ -475,6 +477,15 @@ export function paint(target,doc,options={}) {
   };
   if(options.stereoLabels) options={...options,descriptors:stereoDescriptors(doc,g)};
   for(const b of doc.bonds) if(!folded?.hidden.has(b.a)&&!folded?.hidden.has(b.b)) fragment.append(drawBond(b,g,options));
+  for(const end of developed?.strokes??[]) {
+    const a=g.atoms.get(end.parent),length=Math.hypot(end.x-a.x,end.y-a.y),dx=(end.x-a.x)/length,dy=(end.y-a.y)/length;
+    const mark=svg('g',{'pointer-events':'none','data-view-h':'true'});
+    const gap=Math.min(30,labelInfo(a,g,options).half*Math.abs(dx)+4);
+    mark.append(drawLine(a.x+dx*gap,a.y+dy*gap,end.x-dx*10,end.y-dy*10,{stroke:options.ink,'stroke-width':1.85}),
+      svg('text',{x:end.x,y:end.y,'font-size':16,'text-anchor':'middle','dominant-baseline':'central',
+        fill:options.ink,stroke:options.paper,'stroke-width':3,'paint-order':'stroke'},'H'));
+    fragment.append(mark);
+  }
   const buckets=new Map(),cell=12;
   for(const a of doc.atoms) if(!folded?.hidden.has(a.id)) {
     const key=Math.floor(a.x/cell)+':'+Math.floor(a.y/cell);
@@ -500,7 +511,7 @@ export function paint(target,doc,options={}) {
   target.replaceChildren(fragment);
 }
 export function imageSvg(doc,transparent=false,options={}) {
-  const b=getBounds(doc),paper=transparent?'transparent':'#ffffff';
+  const b=getBounds(doc,options.representation==='developed'?60:34),paper=transparent?'transparent':'#ffffff';
   const root=svg('svg',{viewBox:`${b.x} ${b.y} ${b.w} ${b.h}`,width:Math.ceil(b.w),height:Math.ceil(b.h),'font-family':'Arial, sans-serif',role:'img'});
   root.append(svg('title',{},doc.title));
   if(!transparent) root.append(svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,fill:paper}));
