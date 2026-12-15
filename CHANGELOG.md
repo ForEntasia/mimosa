@@ -2,35 +2,35 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v52 · candidate
+## mimosa v52
 
 - Le placement individuel compare les ports compatibles avant arrondi à la grille. Les centres, pivots, coins, surfaces et intersections des axes de centres complètent les cibles. Les éléments masqués sont exclus.
 - La distance est mesurée en pixels CSS. À égalité, les identifiants stabilisent le choix. La cible précédente bénéficie de 3 pixels de préférence dans la limite choisie.
 - Le bouton Accrochage règle le rayon initial de 8 pixels. Alt suspend le placement assisté, y compris au relâchement. Les repères restent temporaires. Aucun changement de format natif.
 - [Calcul](reports/v52/M52-A-codex.md) · [Interface](reports/v52/M52-B-codex.md) · [Recette](reports/v52/M52-C-codex.md)
 
-## mimosa v51 · candidate
+## mimosa v51
 
 - Les montages prennent en charge les groupes imbriqués. Un parent masqué ou verrouillé protège ses membres. Les cycles sont refusés à l’import. Les coordonnées restent absolues pendant le dégroupage.
 - Le premier plan et l’arrière-plan suivent la famille graphique. L’alignement et la répartition respectent les groupes au niveau ouvert. Le dessin libre conserve ses groupes historiques.
 - Les ateliers physiques proposent une commande Calques. Une copie reçoit de nouveaux identifiants. Les raccords suivent la visibilité des éléments référencés. Le SVG omet les éléments masqués et le natif les conserve.
 - [Recette et limites](reports/v51/M51-C-codex.md) sur la [candidate autonome](mimosa-v51.html).
 
-## mimosa v50 · candidate
+## mimosa v50
 
 - Rectangle et lasso partagent les modes « Objets touchés » et « Entièrement inclus ». Un segment qui traverse la zone peut être sélectionné même si ses extrémités sont dehors. Maj ajoute ou retire les objets visés.
 - En montage, le cadre commun affiche le pivot, une poignée de rotation par pas de 30° et quatre coins pour le redimensionnement proportionnel. Le raccourci R agit sur le groupe. Les références aux bornes restent attachées.
 - Les commandes de rotation et de miroir du dessin utilisent la moyenne des centres des objets et des positions atomiques. Le choix du pivot sur un atome reste disponible.
 - [Recette et limites](reports/v50/M50-C-codex.md) sur la [candidate autonome](mimosa-v50.html). Format des projets inchangé.
 
-## mimosa v49 · candidate
+## mimosa v49
 
 - Pages propose de récupérer la copie précédente lorsqu’elle est disponible. L’ouverture vérifie le projet complet et permet de revenir au projet précédent pendant la session.
 - Une entrée locale illisible suspend les écritures, y compris à la fermeture. Le bandeau permet de télécharger le projet ou les données illisibles avant de confirmer leur remplacement. Les préférences sont lues séparément.
 - Un dépassement de quota ou une modification détectée dans une autre fenêtre déclenche une alerte avec téléchargement manuel. La copie de secours utilise l’espace restant après la sauvegarde principale.
 - Le format de projet reste inchangé. La [recette v49](reports/v49/M49-C-codex.md) couvre les historiques par page, la duplication de circuit et le refus d’un fichier invalide sur l’[autonome](mimosa-v49.html).
 
-## mimosa v48 · candidate
+## mimosa v48
 
 - Structure, dessin et montage utilisent les mêmes unités de molette. Le zoom reste centré sur le pointeur dans les limites de chaque surface. Un pincement et sa molette simultanée comptent pour un seul geste.
 - Le bouton central déplace la vue en conservant la sélection. Les champs et dialogues gardent le défilement. En montage, F indique comment cadrer quand la sélection est vide.

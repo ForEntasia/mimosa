@@ -49,10 +49,10 @@
 | [mimosa v45](mimosa-v45.html) | [Sources testées](https://github.com/ForEntasia/mimosa/archive/0f3e00dc47f1f1a1d21a15f3bf6fa2fe0142da26.zip) |
 | [mimosa v46](mimosa-v46.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/186c0aff81caeeaa7faaf706fede86c7e6087989.zip) |
 | [mimosa v47](mimosa-v47.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/d563ee9e3b02cc3ab2eb4fdd357c9c93736d8ab1.zip) |
-| [mimosa v48 · candidate](mimosa-v48.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/f4724ef97423f336b518593f62fb8c3501b90719.zip) |
-| [mimosa v49 · candidate](mimosa-v49.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/26ffc53215e87551d8eb21d8d80db9cb66ae8fc3.zip) |
-| [mimosa v50 · candidate](mimosa-v50.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/3411a0f1720441110d83cc0d36988dedec4d77da.zip) |
-| [mimosa v51 · candidate](mimosa-v51.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/fc86fdea4a36c68960ed60b973657b1190ebda39.zip) |
-| [mimosa v52 · candidate](mimosa-v52.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/9d5e050f2083415374b3992c0b9c2893836a6917.zip) |
+| [mimosa v48](mimosa-v48.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/f4724ef97423f336b518593f62fb8c3501b90719.zip) |
+| [mimosa v49](mimosa-v49.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/26ffc53215e87551d8eb21d8d80db9cb66ae8fc3.zip) |
+| [mimosa v50](mimosa-v50.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/3411a0f1720441110d83cc0d36988dedec4d77da.zip) |
+| [mimosa v51](mimosa-v51.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/fc86fdea4a36c68960ed60b973657b1190ebda39.zip) |
+| [mimosa v52](mimosa-v52.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/9d5e050f2083415374b3992c0b9c2893836a6917.zip) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la candidate v52.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v52.

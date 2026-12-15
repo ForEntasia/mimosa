@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v47 intégrée. [v48](reports/v48/M48-C-codex.md), [v49](reports/v49/M49-C-codex.md), [v50](reports/v50/M50-C-codex.md), [v51](reports/v51/M51-C-codex.md) et [v52](reports/v52/M52-C-codex.md) candidates à relire dans cet ordre.** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la [v52](reports/v52/M52-C-codex.md). Prochaine étape, v53.** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -64,17 +64,17 @@ Préparation à partir de v46 · Périmètre `discovery`, `mountlibrary`, `catal
 
 Préparation à partir de v47 · Périmètre `canvascontrols`, `app`, `mounteditor`
 
-- [ ] **M48-A** · Uniformiser zoom, déplacement, cadrage de page et sélection.
-- [ ] **M48-B** · Conserver la vue par page et filtrer les gestes dans les champs.
-- [ ] **M48-C** · Comparer la position sous le pointeur avant/après pincement et vérifier le retour à la page précédente.
+- [x] **M48-A** · Uniformiser zoom, déplacement, cadrage de page et sélection.
+- [x] **M48-B** · Conserver la vue par page et filtrer les gestes dans les champs.
+- [x] **M48-C** · Comparer la position sous le pointeur avant/après pincement et vérifier le retour à la page précédente.
 
 ### mimosa v49 — Documents et historique
 
 Préparation à partir de v48 · Périmètre `project`, `model`, `app`
 
-- [ ] **M49-A** · Cartographier historique, sauvegarde automatique, reprise et erreurs de format.
-- [ ] **M49-B** · Séparer les piles par page, proposer duplication et récupération après interruption.
-- [ ] **M49-C** · Réouvrir un projet mixte, annuler seulement sur la deuxième page, refuser une entrée invalide sans perte.
+- [x] **M49-A** · Cartographier historique, sauvegarde automatique, reprise et erreurs de format.
+- [x] **M49-B** · Séparer les piles par page, proposer duplication et récupération après interruption.
+- [x] **M49-C** · Réouvrir un projet mixte, annuler seulement sur la deuxième page, refuser une entrée invalide sans perte.
 
 <a id="phase-50"></a>
 
@@ -84,25 +84,25 @@ Préparation à partir de v48 · Périmètre `project`, `model`, `app`
 
 Préparation à partir de v49 · Périmètre `mountselection`, `geometry`, `canvascontrols`
 
-- [ ] **M50-A** · Définir intersection et inclusion pour lasso et rectangle, exclusions et Ctrl+A.
-- [ ] **M50-B** · Aligner poignées, pivot, miroir, proportions et pas de 30°.
-- [ ] **M50-C** · Tourner puis redimensionner une sélection reliée, contrôler les ancres et annuler chaque geste.
+- [x] **M50-A** · Définir intersection et inclusion pour lasso et rectangle, exclusions et Ctrl+A.
+- [x] **M50-B** · Aligner poignées, pivot, miroir, proportions et pas de 30°.
+- [x] **M50-C** · Tourner puis redimensionner une sélection reliée, contrôler les ancres et annuler chaque geste.
 
 ### mimosa v51 — Groupes, calques et organisation
 
 Préparation à partir de v50 · Périmètre `model`, `mountselection`, `project`
 
-- [ ] **M51-A** · Définir appartenance, ordre, visibilité et verrouillage hérités.
-- [ ] **M51-B** · Grouper, entrer dans un groupe, répartir, dupliquer et déplacer entre calques.
-- [ ] **M51-C** · Masquer un calque, exporter puis rouvrir le natif et récupérer tous ses éléments.
+- [x] **M51-A** · Définir appartenance, ordre, visibilité et verrouillage hérités.
+- [x] **M51-B** · Grouper, entrer dans un groupe, répartir, dupliquer et déplacer entre calques.
+- [x] **M51-C** · Masquer un calque, exporter puis rouvrir le natif et récupérer tous ses éléments.
 
 ### mimosa v52 — Accrochage intelligent
 
 Préparation à partir de v51 · Périmètre `geometry`, `anchors`, `mounteditor`
 
-- [ ] **M52-A** · Classer centres, coins, axes, pivots, surfaces et intersections par pertinence.
-- [ ] **M52-B** · Afficher cible et guides avec tolérance en pixels, proposer Alt et préférences.
-- [ ] **M52-C** · Comparer la même dépose à 50 et 200 %, Alt laisse la position libre.
+- [x] **M52-A** · Classer centres, coins, axes, pivots, surfaces et intersections par pertinence.
+- [x] **M52-B** · Afficher cible et guides avec tolérance en pixels, proposer Alt et préférences.
+- [x] **M52-C** · Comparer la même dépose à 50 et 200 %, Alt laisse la position libre.
 
 ### mimosa v53 — Refonte des connexions
 

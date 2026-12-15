@@ -1,26 +1,10 @@
 {
-  "baseline": 47,
-  "next": 48,
+  "baseline": 52,
+  "next": 53,
   "state": "in_progress",
-  "active": [
-    "M48-A",
-    "M48-B",
-    "M48-C",
-    "M49-A",
-    "M49-B",
-    "M49-C",
-    "M50-A",
-    "M50-B",
-    "M50-C",
-    "M51-A",
-    "M51-B",
-    "M51-C",
-    "M52-A",
-    "M52-B",
-    "M52-C"
-  ],
+  "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v52/M52-C-codex.md",
-  "resume": "v48 à v52 en revue. Vérifier Firefox puis relire les PR 30, 31, 33, 35, 37, 39, 41, 43, 45, 47, 50, 52, 54 et 56 dans cet ordre. Dernière candidate v52 sur la PR 56."
+  "resume": "v48 à v52 intégrées. Reprendre M53-A depuis main. Firefox reste à vérifier."
 }
