@@ -11,7 +11,7 @@ import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,o
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
-import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,snapMount,splitElectricWire,validateMount} from './mounts.js';
+import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
@@ -89,35 +89,34 @@ export function initMountEditor(api) {
     }
     return {x:round(p.x),y:type==='axis'&&onAxis?origin.y:round(p.y)};
   }
+  let snapPrefs={enabled:true,radius:8};
+  try {
+    const saved=JSON.parse(localStorage.getItem('mimosa-mount-snap'));
+    if(typeof saved?.enabled==='boolean'&&Number.isInteger(saved.radius)&&saved.radius>=2&&saved.radius<=24)
+      snapPrefs={enabled:saved.enabled,radius:saved.radius};
+  } catch {}
+  byId('mountSnap').onclick=()=>modal('Accrochage des objets',
+    '<label><input name="enabled" type="checkbox" '+(snapPrefs.enabled?'checked':'')+'> Activer les cibles et la grille lors du placement</label>'+
+    '<label>Tolérance des cibles (pixels)<input name="radius" type="number" min="2" max="24" value="'+snapPrefs.radius+'"></label>'+
+    '<p>De 2 à 24 pixels, quel que soit le zoom. Maintiens Alt pour placer librement un objet.</p>',fields=>{
+      const radius=Number(fields.get('radius'));
+      if(!Number.isInteger(radius)||radius<2||radius>24) throw Error('Choisis un nombre entier de 2 à 24.');
+      snapPrefs={enabled:!!fields.get('enabled'),radius};
+      try {localStorage.setItem('mimosa-mount-snap',JSON.stringify(snapPrefs));} catch {}
+      ghost=null;refresh();
+    });
   function mountPlan(data,node,magnet) {
-    const plan=gridPlan(data,node,magnet);
-    if(!magnet||plan.a||freeEndpoints.has(node.key)) return plan;
+    if(!magnet||!snapPrefs.enabled) return {node};
     const grid=mechanicalMode()?mechanicalGrid:opticalMode()?opticalGrid:null;
-    if(grid&&(!grid.snap||['none','polar','iso'].includes(grid.type))) return plan;
-    const excluded=rigidMembers(data,node.id),layer=mountLayerState(data);
-    const guides=[];
-    for(const axis of ['x','y']) {
-      if(axis==='y'&&opticalMode()&&opticalGrid.type==='axis'&&opticalGrid.snap&&plan.node.y===300) continue;
-      let best=null,limit=5*handleScale();
-      for(const other of data.nodes) {
-        if(excluded.has(other.id)||layer(other).hidden||freeEndpoints.has(other.key)) continue;
-        const distance=Math.abs(node[axis]-other[axis]);
-        if(distance>limit) continue;
-        limit=distance;best=other;
-      }
-      if(best) {
-        plan.node[axis]=best[axis];
-        guides.push({axis,x:best.x,y:best.y});
-      }
-    }
-    return {...plan,guides};
-  }
-  function gridPlan(data,node,magnet) {
-    if(mechanicalMode())
-      return {node:{...node,...snapGrid(node,magnet,false,mechanicalGrid)}};
-    if(!opticalMode()) return snapMount(data,node,magnet);
-    const onAxis=opticalProperties[node.key]?.includes('focal')||['laser','rayObject','screen','slit','doubleSlit','grating','pointLight','plate'].includes(node.key);
-    return {node:{...node,...snapGrid(node,magnet,onAxis)}};
+    const onAxis=opticalMode()&&(opticalProperties[node.key]?.includes('focal')||['laser','rayObject','screen','slit','doubleSlit','grating','pointLight','plate'].includes(node.key));
+    const fallback={node:{...node,...(grid?snapGrid(node,true,onAxis,grid):{x:gridCoordinate(node.x),y:gridCoordinate(node.y)})}};
+    if(freeEndpoints.has(node.key)||grid&&(!grid.snap||['none','polar','iso'].includes(grid.type))) return fallback;
+    const box=canvas.getBoundingClientRect(),scale=Math.min(box.width/camera.w,box.height/camera.h)||1;
+    const previous=drag?.plan?.target?.id??ghost?.target?.id;
+    const plan=smartMountSnap(data,node,{scale,previous,radius:snapPrefs.radius,ports:!grid,
+      exclude:n=>freeEndpoints.has(n.key)});
+    if(onAxis&&grid.type==='axis'&&plan?.node.y!==300) return fallback;
+    return plan??(drag?.n?{node}:fallback);
   }
   let insideGroup=null;
   let multi=new Set(),overlap=null,clipboard=null,pasting=0,layerSignature='';
@@ -608,8 +607,12 @@ export function initMountEditor(api) {
       x1:opticalStart.x,y1:opticalStart.y,x2:hover.x,y2:hover.y,stroke:mode==='axis'?mountColors.opticalAxis:mountColors.optical,
       'stroke-width':1.7,'stroke-dasharray':'5 3','pointer-events':'none'
     }));
-    if(drag?.plan?.a) {
-      const {x,y}=drag.plan.b;
+    if(plan?.target) {
+      const {x,y,kind}=plan.target;
+      const names={port:'Borne',pivot:'Pivot',corner:'Coin',center:'Centre',surface:'Surface',axis:'Axe',intersection:'Intersection'};
+      const unit=handleScale();
+      scene.append(svg('text',{x:x+12*unit,y:y-10*unit,fill:'#075b53',stroke:'white','stroke-width':3*unit,
+        'paint-order':'stroke','font-size':13*unit,'pointer-events':'none','data-snap-target':kind},names[kind]));
       scene.append(svg('circle',{cx:x,cy:y,r:8*handleScale(),fill:'none',stroke:'#078868',
         'stroke-width':2*handleScale(),'pointer-events':'none','data-mount-snap-preview':'true'}));
     }
@@ -1540,7 +1543,7 @@ export function initMountEditor(api) {
     const key=e.dataTransfer.getData('application/x-orbital-symbol');
     if(cleanView()||mountSymbols.get(key)?.domain!==domain||['opticImported','opticStudy'].includes(key)) return;
     e.preventDefault();
-    paletteDrag=null;ghost=null;
+    paletteDrag=null;
     insertSymbol(key,coords(e),!e.altKey);
   });
   function areaPolygon(state) {
@@ -1796,7 +1799,7 @@ export function initMountEditor(api) {
       let dx=p.x-start.x,dy=p.y-start.y;
       if(Math.hypot(dx,dy)<3*handleScale()&&!drag.preview) return;
       const grid=mechanicalMode()?mechanicalGrid:opticalMode()?opticalGrid:null;
-      if(!e.altKey&&(!grid||grid.snap&&grid.type!=='none')) {
+      if(!e.altKey&&snapPrefs.enabled&&(!grid||grid.snap&&grid.type!=='none')) {
         const step=grid?.step??12;
         dx=Math.round(dx/step)*step;
         dy=Math.round(dy/step)*step;
@@ -1877,7 +1880,7 @@ export function initMountEditor(api) {
       const plan=mountPlan(drag.source,node,!e.altKey);
       if(e.shiftKey) {
         const axis=dx===0?'x':'y';
-        if(plan.a&&plan.node[axis]!==node[axis]) {plan.a=null;plan.b=null;plan.node=node;}
+        if(plan.target&&plan.node[axis]!==node[axis]) {plan.a=null;plan.b=null;plan.node=node;plan.target=null;plan.guides=[];}
         plan.node[axis]=node[axis];
         plan.guides=plan.guides?.filter(guide=>guide.axis!==axis);
       }
@@ -1887,6 +1890,8 @@ export function initMountEditor(api) {
   });
   canvas.onpointerup=e=>safely(()=>{
     if(drag?.id!==e.pointerId) return;
+    // Re-evaluate the release position and modifiers even without a last pointermove.
+    if(drag.preview&&drag.plan&&drag.n) canvas.onpointermove(e);
     const state=drag;
     if(state.rewire) {
       const point=coords(e),target=aimLink(state.source,state.linkFrom,point,e);
