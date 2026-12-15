@@ -1751,7 +1751,15 @@ test('mount editing reconnects one endpoint, selects only the connected network 
     assert.ok(end());
     pointer('down',end(),324,200);pointer('move',canvas,520,490);pointer('up',canvas,520,490);
     assert.deepEqual(model().links[0],original);
-    pointer('down',end(),324,200);pointer('move',canvas,564,300);pointer('up',canvas,564,300);
+    pointer('down',end(),324,200);pointer('move',canvas,564,300);
+    key('Escape');pointer('up',canvas,564,300);
+    assert.deepEqual(model().links[0],original);
+    pointer('down',end(),324,200);pointer('move',canvas,520,490);
+    pointer('up',canvas,520,490,{altKey:true});
+    assert.equal(model().nodes.at(-1).key,'looseEnd');
+    assert.deepEqual(model().links[0].a,original.a);
+    pointer('down',end(),520,490);pointer('move',canvas,564,300);pointer('up',canvas,564,300);
+    assert.equal(model().nodes.length,3);
     assert.deepEqual(model().links[0],{...original,b:{id:c.id,port:0}});
     id('mountConnected').click();
     assert.equal(scene.querySelectorAll('[data-mount-frame]').length,2);

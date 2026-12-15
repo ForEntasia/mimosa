@@ -758,7 +758,7 @@ export function physicsSymbolGroups(subject) {
   const groups=new Map(symbolGroups[subject].map(([label])=>[label,[]]));
   groups.set('Annotations et conventions',[]);
   for(const [key,spec] of mountSymbols) {
-    if(spec.domain!=='physics'||['opticalAxisPoint','opticalRayPoint'].includes(key)) continue;
+    if(spec.domain!=='physics'||['opticalAxisPoint','opticalRayPoint','looseEnd'].includes(key)) continue;
     if(commonSymbols.includes(key)) groups.get('Annotations et conventions').push(key);
     else if(nativeSymbolSection(key)===subject) {
       const label=symbolCategories.get(key)?.label??symbolGroups[subject].at(-1)[0];

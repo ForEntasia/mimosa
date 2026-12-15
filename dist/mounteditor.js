@@ -11,7 +11,7 @@ import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,o
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
-import {blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
+import {rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
@@ -190,7 +190,7 @@ export function initMountEditor(api) {
     else if(linkTarget?.blocked) hint.textContent='Borne incompatible, déjà utilisée ou déjà reliée.';
     else if(linkTarget?.wireId) hint.textContent='Relâche ou clique pour créer une jonction sur le fil.';
     else if(linkTarget) hint.textContent=(drag?.linkFrom?'Relâche':'Clique')+' pour confirmer · '+mountKinds[linkTarget.end.kind];
-    else if(drag?.rewire) hint.textContent='Vise une autre borne · Relâche dans le vide pour conserver le raccord.';
+    else if(drag?.rewire) hint.textContent=drag.canRelease?'Dans le vide, relâche pour conserver le raccord ou maintiens Alt pour détacher.':'Vise une autre borne · Relâche dans le vide pour conserver le raccord.';
     else if(mode==='select'&&selection&&!anchor&&current().links.some(l=>l.id===selection&&!l.rigid)) hint.textContent='Glisse une poignée carrée pour changer de borne · Échap annule.';
     else if(anchor&&mode==='select') hint.textContent='Vise une borne compatible · Échap annule.';
     else if(mode==='select') hint.textContent=multi.size?multi.size+' éléments sélectionnés · Glisse pour les déplacer.':
@@ -258,6 +258,7 @@ export function initMountEditor(api) {
     byId('mountScientificStyle').hidden=scientificArt.get(selected?.key)?.usage!=='object';
     byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
     const link=d.links.find(l=>l.id===selection);
+    byId('mountHose').hidden=!link||!hoseKinds.has(mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind);
     byId('mountMechanicalConnection').hidden=!(mechanicalMode()||link?.mechanical);
     byId('mountMechanicalConnection').disabled=!link?.mechanical;
     const guide=d.guides?.find(g=>g.id===selection);
@@ -600,7 +601,8 @@ export function initMountEditor(api) {
           ?style?mechanicalStroke([a.x,a.y],[b.x,b.y],style):[[[a.x,a.y],[b.x,b.y]]]
           :[route.length?orthogonalWire(a,b,route):routeMount(a,b,drawing.nodes.filter(n=>n.id!==anchor.id&&n.id!==b.id))];
         for(const path of paths) scene.append(svg('polyline',{points:path.map(p=>p.join(',')).join(' '),
-          stroke:color,'stroke-width':1.8*handleScale(),'stroke-dasharray':'5 3',fill:'none','pointer-events':'none'}));
+          stroke:target?.blocked?color:drag?.rewire?.hose?.color??color,'stroke-width':drag?.rewire?.hose?.diameter??1.8*handleScale(),
+          'stroke-dasharray':'5 3',fill:'none','pointer-events':'none','data-link-preview':drag?.side??'new'}));
       }
     }
     if(opticalStart&&hover) scene.append(svg('line',{
@@ -807,7 +809,7 @@ export function initMountEditor(api) {
     });
     const affected=new Set(d.links.filter(l=>!links.some(link=>link.id===l.id)).flatMap(l=>[l.a.id,l.b.id]));
     const retained=new Set(links.flatMap(l=>[l.a.id,l.b.id]));
-    const nodes=d.nodes.filter(n=>!ids.has(n.id)&&(!freeEndpoints.has(n.key)||!affected.has(n.id)||retained.has(n.id)));
+    const nodes=d.nodes.filter(n=>!ids.has(n.id)&&(!(freeEndpoints.has(n.key)||isLooseEnd(n.key))||!affected.has(n.id)||retained.has(n.id)));
     const remaining=new Set([...nodes,...links].map(element=>element.id));
     const guides=d.guides?.filter(g=>!ids.has(g.id)&&g.refs.every(ref=>remaining.has(ref)));
     return {...d,nodes,links,...(guides?{guides}:{})};
@@ -948,7 +950,7 @@ export function initMountEditor(api) {
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
     libraryGroups=sections?physicsSymbolGroups(subject):profile.families.map((name,index)=>[
-      name,[...mountSymbols].filter(([,spec])=>spec.domain===domain&&spec.family===index).map(([key])=>key)
+      name,[...mountSymbols].filter(([key,spec])=>!isLooseEnd(key)&&spec.domain===domain&&spec.family===index).map(([key])=>key)
     ]).filter(([,keys])=>keys.length);
     index=symbolIndex(scope(),libraryGroups);
     starKey=opticalMode()?'orbital-optics-favorites':'mimosa-'+scope()+'-favorites';
@@ -1515,6 +1517,19 @@ export function initMountEditor(api) {
   byId('mountDelete').onclick=()=>safely(remove);
   byId('mountRectangleSelect').onclick=()=>pick(mode==='rectangle'?'select':'rectangle');
   byId('mountLassoSelect').onclick=()=>pick(mode==='lasso'?'select':'lasso');
+  byId('mountHose').onclick=()=>safely(()=>{
+    const d=current(),link=d.links.find(l=>l.id===selection);
+    if(!link) return;
+    const kind=mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind;
+    if(!hoseKinds.has(kind)) return;
+    modal('Aspect du tuyau','<label>Couleur<input type="color" name="color" value="'+(link.hose?.color??mountColors[kind])+'"></label>'+
+      '<label>Diamètre du trait (unités du dessin)<input type="number" min="0.5" max="12" step="any" name="diameter" value="'+(link.hose?.diameter??2.45)+'"></label>',fields=>{
+        if(current()!==d) throw Error('Le montage a changé. Sélectionne à nouveau le tuyau.');
+        const hose={color:fields.get('color'),diameter:readNumber(fields.get('diameter'),'le diamètre')};
+        if(!(hose.diameter>=.5&&hose.diameter<=12)) throw Error('Diamètre attendu entre 0,5 et 12.');
+        commit({...d,links:d.links.map(l=>l===link?{...l,hose}:l)});
+      });
+  });
   byId('mountDetach').onclick=()=>safely(()=>{if(selection) {commit(detachMountNode(current(),selection));status('Pièce détachée.');}});
   byId('mountFit').onclick=fit;
   byId('mountZoom').onclick=()=>zoom(camera.w/960);
@@ -1588,10 +1603,13 @@ export function initMountEditor(api) {
     if(opticalTool()) {finishOptical(d,opticalPoint(d,p,port,e));return;}
     const rewire=e.target.closest('[data-rewire]');
     if(rewire&&mode==='select') {
+      e.preventDefault?.(); // Keep keyboard focus on the stage when the handle is redrawn.
       const side=rewire.getAttribute('data-rewire'),connection=d.links.find(l=>l.id===selection);
       if(!connection) return;
       anchor=connection[side==='a'?'b':'a'];
-      drag={id:e.pointerId,linkFrom:anchor,source:d,p,rewire:connection,side};
+      const kind=mountPort(d.nodes.find(n=>n.id===anchor.id),anchor.port).kind;
+      const canRelease=['electric','flexible'].includes(mountLinkMode(connection,kind))&&!['support','joint'].includes(kind);
+      drag={id:e.pointerId,linkFrom:anchor,source:d,p,rewire:connection,side,canRelease};
       canvas.setPointerCapture(e.pointerId);refresh();return;
     }
     const id=targetId(e.target);
@@ -1894,15 +1912,21 @@ export function initMountEditor(api) {
     if(drag.preview&&drag.plan&&drag.n) canvas.onpointermove(e);
     const state=drag;
     if(state.rewire) {
-      const point=coords(e),target=aimLink(state.source,state.linkFrom,point,e);
+      const {source,rewire,side}=state,point=coords(e);
+      const target=current()===source?aimLink(source,state.linkFrom,point,e):null;
       drag=null;cancelLink();refresh();
-      if(!target||target.blocked||Math.hypot(point.x-state.p.x,point.y-state.p.y)<4*handleScale()) return;
-      const {source,rewire,side}=state;
+      if(current()!==source||target?.blocked||Math.hypot(point.x-state.p.x,point.y-state.p.y)<4*handleScale()) return;
+      if(!target) {
+        if(e.altKey&&state.canRelease) {
+          const next=releaseMountEnd(source,rewire,side,point,newId());
+          if(next!==source) {commit(next);status('Extrémité libre. Glisse sa poignée pour la raccorder.');}
+        }
+        return;
+      }
       const {data,ref}=target.wireId?splitElectricWire(source,target.wireId,point,newId):{data:source,ref:target.end};
-      if(ref.id===rewire[side].id&&ref.port===rewire[side].port) return;
-      if(ref.id===rewire.mechanical?.pulley||ref.id===state.linkFrom.id) return;
-      const links=data.links.map(l=>l.id===rewire.id?{...l,[side]:{id:ref.id,port:ref.port}}:l);
-      commit({...data,links});status('Raccord déplacé.');return;
+      const next=rewireMount(data,data.links.find(l=>l.id===rewire.id),side,ref);
+      if(next!==data) {commit(next);status('Raccord déplacé.');}
+      return;
     }
     drag=null;
     if(state.area) {
@@ -1980,6 +2004,9 @@ export function initMountEditor(api) {
     };
   }
   canvas.onkeydown=e=>{
+    if(e.key==='Escape'&&drag?.rewire) {
+      e.preventDefault();e.stopPropagation();drag=null;cancelLink();refresh();return;
+    }
     if(drag&&e.key!=='Escape'&&(e.ctrlKey||e.metaKey||['Delete','Backspace','r','w','d','j','f','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))) {e.preventDefault();e.stopPropagation();return;}
     if(!cleanView()&&(e.ctrlKey||e.metaKey)&&!e.altKey) {
       const command=e.key.toLowerCase(),action={a:selectAll,c:copySelection,v:()=>pasteSelection(),d:duplicate}[command];

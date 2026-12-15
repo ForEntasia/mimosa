@@ -5,7 +5,7 @@ import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from 
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {mechanicalSchematic,schematicArt} from './mountart.js';
-import {mountSymbols,mountPort,mountKinds,mountNotation,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {hoseKinds,mountSymbols,mountPort,mountKinds,mountNotation,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -408,7 +408,7 @@ export function paintMount(data,map={}) {
       continue;
     }
     const editable=interactive&&!layerState(link).locked;
-    const clr=mono?ink:mountColors[start.kind];
+    const clr=mono?ink:link.hose?.color??mountColors[start.kind];
     if(link.simulated) {
       const result=traceMountLink(link,data,known);
       paintOpticLines(root,vector,result.segments.map(segment=>({label:'Rayon calculé',points:[segment.from,segment.to],arrow:true})),
@@ -432,9 +432,10 @@ export function paintMount(data,map={}) {
       continue;
     }
     const mapped=path.map(([x,y])=>p(x,y)),points=mapped.map(q=>q.join(',')).join(' ');
-    const rounded=['tube','coolant','liquid','vacuum','gas','vapor'].includes(start.kind);
+    const rounded=hoseKinds.has(start.kind);
+    const width=link.hose?.diameter??(rounded?2.45:1.65);
     const style={...(rounded?{d:hoseCurve(mapped,6*st)}:{points}),fill:'none',stroke:selectedId(link.id)?'#076dd0':clr,
-      'stroke-width':(selectedId(link.id)?3.35:rounded?2.45:1.65)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
+      'stroke-width':(selectedId(link.id)?Math.max(width,3.35):width)*st,'stroke-linecap':'round','stroke-linejoin':'round'};
     if(['thermal','signal','gas','vacuum','vapor','sound','field','opticalAxis'].includes(start.kind)) style['stroke-dasharray']=`${6*st} ${3*st}`;
     if(link.simulated) style.opacity=.3;
     if(link.opticStyle==='virtual'||link.opticStyle==='construction') style['stroke-dasharray']=`${5*st} ${4*st}`;
