@@ -1,4 +1,6 @@
-# Pause de la v68.1 · 15 décembre 2026
+# État historique avant reprise · voir [l’audit actualisé](AUDIT.md)
+
+## Pause de la v68.1 · 15 décembre 2026
 
 [PR brouillon nº 109](https://github.com/ForEntasia/mimosa/pull/109) · [Issue nº 108](https://github.com/ForEntasia/mimosa/issues/108) · branche `ia/v68.1/M68-1-reactions` depuis v68 `008eb6f`.
 

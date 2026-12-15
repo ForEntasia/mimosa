@@ -2,6 +2,14 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v68.1
+
+**v68.1 en cours de validation** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
+
+Dans Outils → Réactions → Banque de réactions ou avec Ctrl+K, chercher « Lindlar 303 » ou « saponification 317 ». Filtrer par domaine, famille, mécanisme ou substrat. Insérer une équation modifiable ou, si disponible, une illustration partielle.
+
+La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zones de virage distinguent les indicateurs. La recherche conserve les signes des ions. La commande historique reste disponible.
+
 ## mimosa v68
 
 **v68 intégrée** · [Autonome](mimosa-v68.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/b9fe8d1a20392ee405dfc545c0e3a2dad0cccca5.zip) · [Contrôles](reports/v68/M68-C-codex.md) · [PR nº 107](https://github.com/ForEntasia/mimosa/pull/107)

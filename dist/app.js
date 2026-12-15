@@ -1,3 +1,4 @@
+import {bank,findReactions,reactionDrawing} from './reactionbank.js';
 import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {defaultTips} from './mechanics.js';
@@ -3600,7 +3601,7 @@ function commandPalette() {
     ['Charges partielles et polarité','Analyse',polarityDialog],['Nombres d’oxydation','Analyse',oxidationDialog],['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
     ['Formes mésomères','Structure',()=>resonanceDialog()],['Mésomérie simplifiée','Structure',()=>allResonanceDialog(true)],
     ['Tautomères carbonyle et énol','Structure',()=>resonanceDialog(true)],
-    ['Prédire une réaction et son mécanisme','Réaction',predictionDialog],['Bibliothèque de réactions organiques','Réaction',organicDialog],['Mécanisme par étapes','Réaction',sequenceDialog],['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
+    ['Prédire une réaction et son mécanisme','Réaction',predictionDialog],['Banque de réactions','Réaction',organicDialog],['Bibliothèque de réactions organiques','Réaction',legacyOrganicDialog],['Mécanisme par étapes','Réaction',sequenceDialog],['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
     ['Stéréodescripteurs justifiés','Structure',stereoReportDialog],
     ['Afficher les descripteurs R/S et E/Z','Structure',()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();}],
     ['Mode Lewis','Affichage',()=>representation('lewis')],['Mode topologique','Affichage',()=>representation('topological')],
@@ -4394,6 +4395,72 @@ function insertAnalysisResults(source,rows) {
 }
 function organicDialog() {
   const source=activeMolecule();
+  const fields={domain:'Domaine',family:'Fonction ou famille',mechanism:'Mécanisme'};
+  const selectors=Object.entries(fields).map(([k,title])=>
+    `<label>${title}<select id="org-${k}"><option value="">Tous</option></select></label>`).join('');
+  let drawing,matches=[];
+  modal('Banque de réactions',`
+    <label>Nom, espèce, conditions ou page<input id="orgSearch" type="search" placeholder="NaBH4 cétone, Lindlar, 317…" autofocus></label>
+    <div class="organic-filters">${selectors}
+      <label>Collection<select id="orgCollection"><option value="">Toutes</option><option>Formulaire</option><option>OpenStax</option></select></label>
+    </div>
+    <label class="org-exact"><input type="checkbox" id="orgExact" ${source.atoms.length?'':'disabled'}> Substrat identique au dessin ou à la sélection</label>
+    <label><span id="orgCount"></span><select id="orgList"></select></label>
+    <label id="orgModeLabel">Insérer<select id="orgMode"><option value="text">Équation modifiable</option><option value="structure">Illustration partielle</option></select></label>
+    <div id="orgDetails" aria-live="polite"></div>`,()=>{
+      if(!drawing) return false;
+      insertDiagram(drawing);
+    },'Insérer une copie');
+  $('dialog').classList.add('chemistry-dialog');
+  const list=$('orgList'),details=$('orgDetails'),mode=$('orgMode');
+  function show() {
+    const e=matches[list.selectedIndex];
+    drawing=null;
+    $('confirm').hidden=!e;
+    $('orgModeLabel').hidden=!(e?.start&&e.equation);
+    details.replaceChildren();
+    if(!e) {details.textContent='Aucun résultat. Élargir les filtres ou désactiver la recherche par substrat.';return;}
+    const illustrated=e.start&&(!e.equation||mode.value==='structure');
+    drawing=reactionDrawing(e,illustrated);
+    if(illustrated){
+      const preview=moleculePreview(drawing);
+      preview.setAttribute('height',145);
+      details.append(preview);
+    }
+    if(illustrated&&e.pages.length){
+      const hint=document.createElement('p');
+      hint.textContent='Exemple de connectivité. Certains réactifs, coproduits et détails stéréochimiques sont omis.';
+      details.append(hint);
+    }
+    for(const [tag,value] of [['strong',e.equation],['p',[e.mechanism,e.conditions,e.medium,e.level].filter(Boolean).join(' · ')],
+      ['p',e.note],['p',e.alternative],['p',e.exception],['small',[
+        illustrated?'Illustration partielle':null,e.derived?'Modèle déduit':null,e.reference].filter(Boolean).join(' · ')]]) {
+      if(!value) continue;
+      const line=document.createElement(tag);line.textContent=value;details.append(line);
+    }
+  }
+  function filter() {
+    const filters=Object.fromEntries(Object.keys(fields).map(k=>[k,$('org-'+k).value]));
+    const collection=$('orgCollection').value;
+    matches=findReactions($('orgSearch').value,filters,$('orgExact').checked?source:null)
+      .filter(e=>!collection||(e.pages.length?'Formulaire':'OpenStax')===collection);
+    $('orgCount').textContent=matches.length+' résultat'+(matches.length===1?'':'s');
+    list.replaceChildren(...matches.map(e=>new Option(e.name+' · '+e.conditions+' · '+(e.pages.length?'p. '+e.pages.join(', '):'OpenStax'),e.id)));
+    list.disabled=!matches.length;
+    show();
+  }
+  for(const k of Object.keys(fields)){
+    const select=$('org-'+k);
+    for(const value of [...new Set(bank.map(e=>e[k]))].sort((a,b)=>a.localeCompare(b,'fr'))) select.add(new Option(value));
+    select.onchange=filter;
+  }
+  $('orgSearch').oninput=filter;
+  $('orgExact').onchange=$('orgCollection').onchange=filter;
+  list.onchange=mode.onchange=show;
+  filter();
+}
+function legacyOrganicDialog() {
+  const source=activeMolecule();
   const selectors=Object.entries(criteria).map(([k,title])=>
     `<label>${title}<select id="org-${k}"><option value="">Tous</option>${[...new Set(examples.map(e=>e[k]))].map(v=>`<option>${v}</option>`).join('')}</select></label>`).join('');
   let drawing;
@@ -4673,7 +4740,7 @@ function studioMenuGroups() {
         ['Sélectionner les produits',()=>selectReactionSide(1)],
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
         ['Correspondance atomique',use('map')],['Comparer réactifs et produits…',reactionChangesDialog],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],['Rendement cumulé…',yieldDialog],
-        ['Prédire une réaction et son mécanisme…',predictionDialog],['Bibliothèque de réactions organiques…',organicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
+        ['Prédire une réaction et son mécanisme…',predictionDialog],['Banque de réactions…',organicDialog],['Bibliothèque de réactions organiques…',legacyOrganicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Conformations',[
         ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
@@ -4720,7 +4787,7 @@ function studioMenuGroups() {
     ['Documents',pageList()],
     ['Extensions',[
       ['Calculateur de réaction…',reactionDialog],['Calculs de laboratoire…',labDialog],
-      ['Bibliothèque de réactions organiques…',organicDialog],['Mécanisme par étapes…',sequenceDialog],['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
+      ['Banque de réactions…',organicDialog],['Bibliothèque de réactions organiques…',legacyOrganicDialog],['Mécanisme par étapes…',sequenceDialog],['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
     ]],
     ['Aide',[
       ['Outils et raccourcis…',open('help')],['Rechercher une commande…',commandPalette,'Ctrl+K'],

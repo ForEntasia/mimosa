@@ -123,12 +123,12 @@ k 387|Potassium|K⁺ + e⁻ ⇌ K`;
 for(const line of half.trim().split('\n')){
   const [key,name,eq]=line.split('|');
   add('Électrochimie','Couple rédox',key,name,'Demi-équation',eq,'Convention de réduction',
-    key.startsWith('hg1 ')?'Charge incohérente dans le tableau. Écriture corrigée avec le dimère du mercure(I).':
+    key.startsWith('hg1 ')?'Notation de la source à vérifier. Écriture équilibrée avec le dimère du mercure(I).':
     key.includes('387')?'Sens inverse pour l’oxydation.':'Écriture déduite du couple cité.');
 }
-for(const row of ['thymol1|Bleu de thymol I|rouge|jaune','bromophenol|Bleu de bromophénol|jaune|bleu','methyle|Rouge de méthyle|rouge|jaune','bromothymol|Bleu de bromothymol|jaune|bleu','phenolred|Rouge de phénol|jaune|rouge','thymol2|Bleu de thymol II|jaune|bleu','phenolp|Phénolphtaléine|incolore|rose']){
-  const [key,name,a,b]=row.split('|');
-  add('Solutions','Indicateur',key+' 388',name,'Virage','Forme acide ('+a+') ⇌ forme basique ('+b+') + H⁺','pH croissant','Modèle de virage déduit des couleurs. Charges des formes omises.');
+for(const row of ['thymol1|1,2–2,8|Bleu de thymol I|rouge|jaune','bromophenol|3,0–4,6|Bleu de bromophénol|jaune|bleu','methyle|4,2–6,2|Rouge de méthyle|rouge|jaune','bromothymol|6,0–7,6|Bleu de bromothymol|jaune|bleu','phenolred|6,4–8,0|Rouge de phénol|jaune|rouge','thymol2|8,0–9,6|Bleu de thymol II|jaune|bleu','phenolp|8,0–9,9|Phénolphtaléine|incolore|rose']){
+  const [key,interval,name,a,b]=row.split('|');
+  add('Solutions','Indicateur',key+' 388',name,'Virage','Forme acide ('+a+') ⇌ forme basique ('+b+') + H⁺','Zone de virage · pH '+interval,'Modèle de virage déduit des couleurs. Charges des formes omises.');
 }
 function organic(family,rows){section('Organique',family,rows);}
 organic('Classes générales',`
@@ -138,7 +138,7 @@ elimination 288|Élimination|Élimination|X–C–A–Y → C=A + X–Y|Schéma 
 oxorg 288|Oxydation du carbone|Oxydation|–CH₂– → –C(O)–|Schéma partiel|Gain d’oxygène ou perte d’hydrogène.
 redorg 288|Réduction du carbone|Réduction|–C(O)– → –CH₂–|Schéma partiel|Diminution du degré d’oxydation.`);
 organic('Halogénoalcane',`
-sn2 296 297 299|2-bromobutane en butan-2-ol|SN2|CH₃CHBrEt + HO⁻ → CH₃CH(OH)Et + Br⁻|HO⁻|Attaque arrière concertée. Inversion de Walden (R vers S ici). E2 concurrente.|CC(Br)CC|CC(O)CC
+sn2 296 297 299|2-bromobutane en butan-2-ol|SN2|CH₃CHBrEt + HO⁻ → CH₃CH(OH)Et + Br⁻|HO⁻|Attaque arrière concertée. Inversion de Walden. La vue 2D ne précise pas la configuration. E2 concurrente.|CC(Br)CC|CC(O)CC
 sn1 297 298 299|Substitution via un carbocation|SN1|R₃CBr + HO⁻ → R₃COH + Br⁻|Milieu protique|Ionisation puis capture sur les deux faces. Racémisation limite si le centre est chiral.|CC(C)(C)Br|CC(C)(C)O
 e2 298 299 306|Déshydrohalogénation par l’éthanolate|E2|EtCH(CH₃)CHClCH₃ + EtO⁻ → EtC(CH₃)=CHCH₃ + EtOH + Cl⁻|Éthanolate · Δ|Départ anti-périplanaire. Zaïtsev, alcène E illustré dans le livre. Compétition SN2.|CCC(C)C(Cl)C|CCC(C)=CC
 carbanion 299|Allongement par substitution|SN2|R–X + R′⁻ → R–R′ + X⁻|Carbanion formel|Carbone électrophile accessible.
@@ -177,3 +177,75 @@ bhcet 302|Cétone en alcool secondaire|Réduction|4 RC(O)R′ + NaBH₄ + 4 EtOH
 acetal 309 311|Acétalisation cyclique et protection|Addition et élimination|RC(O)R′ + HOCH₂CH₂OH ⇌ acétal cyclique + H₂O|APTS · Dean-Stark|Hémiacétal puis cyclisation. Retirer l’eau favorise la protection.|CC=O|CC1OCCO1
 glucose 309 310|Hémiacétalisation du D-glucose|Addition intramoléculaire|D-glucose ouvert ⇌ α- ou β-D-glucopyranose|Catalyse acide|Attaque de C1 par OH en C5. Deux anomères à cycle de six atomes.
 deacetal 311|Déprotection d’un acétal|Hydrolyse|Acétal cyclique + H₂O ⇌ carbonyle + diol|H⁺ · eau|Ouverture puis libération de l’aldéhyde ou de la cétone.|CC1OCCO1|CC=O`);
+
+organic('Alcène et alcyne',`
+hydrene 302 303|Hydrogénation d’un alcène|Réduction|RCH=CH₂ + H₂ → RCH₂CH₃|H₂ · Pd/C|Addition syn à la surface du métal.|CC=C|CCC
+hydryne 302 303|Hydrogénation totale d’un alcyne|Réduction|RC≡CR′ + 2 H₂ → RCH₂CH₂R′|H₂ en excès · nickel de Raney|L’alcène intermédiaire est également réduit.|CC#CC|CCCC
+lindlar 302 303|Hydrogénation de Lindlar|Réduction|RC≡CR′ + H₂ → (Z)-RCH=CHR′|H₂ · catalyseur de Lindlar|Addition syn sur un alcyne interne. La configuration Z est précisée dans le bilan uniquement.|CC#CC|CC=CC
+epoxy 303|Époxydation d’un alcène|Oxydation|Alcène + RCO₃H → époxyde + RCO₂H|Peracide · mCPBA|Transfert concerté d’oxygène avec conservation de la configuration relative.|CC=C|CC1CO1
+diol 304|Ouverture d’un époxyde en diol|SN2|Époxyde + H₂O → diol vicinal|HO⁻ · eau|Attaque arrière au carbone le moins encombré, puis protonation. Ouverture anti.|CC1CO1|CC(O)CO
+markov 312|Hydratation de Markovnikov|Addition électrophile|RCH=CH₂ + H₂O ⇌ RCH(OH)CH₃|H⁺ · eau|Orientation usuelle sans réarrangement du carbocation.|CC=C|CC(O)C
+borane 313|Hydroboration d’un alcène|Addition concertée|3 RCH=CH₂ + BH₃ → (RCH₂CH₂)₃B|BH₃ · THF|Addition syn. Le bore se fixe préférentiellement au carbone le moins substitué.
+oxbor 313|Oxydation du trialkylborane|Oxydation|R₃B + 3 H₂O₂ + HO⁻ → 3 ROH + B(OH)₄⁻|Peroxyde d’hydrogène · base|Migration avec rétention. Après hydroboration, l’alcool suit l’orientation anti-Markovnikov.`);
+organic('Ester',`
+lial 304|Réduction totale d’un ester|Réduction|RCOOR′ + 4 [H] → RCH₂OH + R′OH|LiAlH₄ puis hydrolyse|[H] représente un équivalent formel de réduction. L’aldéhyde intermédiaire est réduit.|CC(=O)OC|CCO
+dibal 305|Réduction partielle d’un ester|Réduction|RCOOR′ + 2 [H] → RCHO + R′OH|DIBAL-H à basse température puis hydrolyse|Bilan formel en [H]. L’hydrolyse libère l’aldéhyde.|CC(=O)OC|CC=O
+fischer 313|Estérification de Fischer|Addition et élimination|RCOOH + R′OH ⇌ RCOOR′ + H₂O|H⁺ · chauffage|Retirer l’eau déplace l’équilibre vers l’ester.|CC(=O)O|CC(=O)OCC
+estercl 314|Estérification par chlorure d’acyle|Substitution acyle|RCOCl + R′OH → RCOOR′ + HCl|Alcool · pyridine|Bilan avant capture de HCl par la base.|CC(=O)Cl|CC(=O)OC
+esteranh 314|Estérification par anhydride|Substitution acyle|(RCO)₂O + R′OH → RCOOR′ + RCOOH|Alcool · anhydride symétrique|Un seul groupe acyle est transféré.|CC(=O)OC(=O)C|CC(=O)OC
+hydroester 316|Hydrolyse acide d’un ester|Hydrolyse|RCOOR′ + H₂O ⇌ RCOOH + R′OH|H⁺ · excès d’eau|Réaction inverse de l’estérification de Fischer.|CC(=O)OCC|CC(=O)O
+savon 317|Saponification d’un ester|Hydrolyse|RCOOR′ + HO⁻ → RCOO⁻ + R′OH|Soude aqueuse|La formation du carboxylate rend la transformation quasi totale.|CC(=O)OCC|CC(=O)[O-]`);
+organic('Acide carboxylique',`
+protonco 310|Protonation du carboxyle|Protonation|RCOOH + H⁺ ⇌ RC(=OH⁺)OH|Milieu acide|La protonation de l’oxygène du carbonyle augmente l’électrophilie du carbone.
+thionyle 310|Chlorure d’acyle par le chlorure de thionyle|Substitution acyle|RCOOH + SOCl₂ → RCOCl + SO₂ + HCl|SOCl₂|Les deux coproduits sont gazeux.|CC(=O)O|CC(=O)Cl
+pcl 310|Chlorure d’acyle par le pentachlorure de phosphore|Substitution acyle|RCOOH + PCl₅ → RCOCl + POCl₃ + HCl|PCl₅|Formation de trichlorure de phosphoryle.|CC(=O)O|CC(=O)Cl
+anhydride 310|Formation d’un anhydride|Déshydratation|2 RCOOH → (RCO)₂O + H₂O|P₂O₅|Bilan formel avant capture de l’eau.|CC(=O)O|CC(=O)OC(=O)C
+dcc 310 311|Activation par le DCC|Addition nucléophile|RCOOH + CyN=C=NCy → RCOO–C(=NCy)–NHCy|Dicyclohexylcarbodiimide|Cy désigne le cyclohexyle. L’O-acylisourée est un intermédiaire de couplage.`);
+organic('Éther',`
+debenzyl 312|Débenzylation d’un éther|Hydrogénolyse|ROCH₂Ph + H₂ → ROH + PhCH₃|H₂ · Pd/C|L’alcool est régénéré avec formation de toluène.|COCc1ccccc1|CO`);
+organic('Amide',`
+amidation 315|Amidation directe|Condensation|RCOOH + R′NH₂ → RCONHR′ + H₂O|Chauffage du sel|La réaction acide-base précède la déshydratation.|CC(=O)O|CC(=O)NC
+nylonbase 315|Sel du nylon 6,6|Protonation|HOOC(CH₂)₄COOH + H₂N(CH₂)₆NH₂ → ⁻OOC(CH₂)₄COO⁻ + ⁺H₃N(CH₂)₆NH₃⁺|Acide adipique et hexaméthylènediamine|Transfert de deux protons sans perte d’eau.
+nylon 315|Polycondensation du nylon 6,6|Condensation|n sels du nylon → [–CO(CH₂)₄CONH(CH₂)₆NH–]ₙ + 2n H₂O|Chauffage|Modèle par motif sans extrémités. Une chaîne ouverte issue de 2n monomères libère 2n − 1 eaux.
+amidecl 315|Amide par chlorure d’acyle|Substitution acyle|RCOCl + 2 R′NH₂ → RCONHR′ + R′NH₃⁺ + Cl⁻|Amine en excès|La seconde amine capte un proton.|CC(=O)Cl|CC(=O)NC
+amideanh 316|Amide par anhydride|Substitution acyle|(RCO)₂O + R′NH₂ → RCONHR′ + RCOOH|Amine primaire|Bilan avant neutralisation de l’acide coproduit.|CC(=O)OC(=O)C|CC(=O)NC
+hydroamide 317|Hydrolyse acide d’un amide|Hydrolyse|RCONHR′ + H₂O + H⁺ → RCOOH + R′NH₃⁺|Acide aqueux · chauffage|L’amine libérée est protonée.|CC(=O)NC|CC(=O)O
+baseamide 318|Hydrolyse basique d’un amide|Hydrolyse|RCONHR′ + HO⁻ → RCOO⁻ + R′NH₂|Base aqueuse · chauffage|Le produit acylé est un carboxylate.|CC(=O)NC|CC(=O)[O-]
+peptide 318|Formation d’une liaison peptidique|Condensation|H₂NCHRCOOH + H₂NCHR′COOH → H₂NCHRCONHCHR′COOH + H₂O|Bilan formel de couplage|La synthèse sélective demande une activation et des protections adaptées.|NCC(=O)O|NCC(=O)NCC(=O)O`);
+organic('Diène',`
+diels 319|Diels–Alder|Cycloaddition|Butadiène + éthène → cyclohexène|Diène conjugué s-cis · diénophile|Exemple modèle de cycloaddition concertée [4+2].|C=CC=C|C1=CCCCC1
+retro 319|Rétro-Diels–Alder|Cycloréversion|Cyclohexène → butadiène + éthène|Chauffage|Modèle inverse de la cycloaddition [4+2].|C1=CCCCC1|C=CC=C`);
+organic('Carbonyle',`
+enolate 319|Formation d’un énolate|Déprotonation|RCOCH₃ + B⁻ ⇌ RCOCH₂⁻ + BH|Base forte · LDA|La charge est délocalisée entre le carbone α et l’oxygène.
+enol 320|Tautomérie céto-énolique|Prototropie|RCOCH₃ ⇌ RC(OH)=CH₂|Catalyse acide ou basique|Les tautomères diffèrent par la position d’un proton.|CC(=O)C|CC(O)=C
+alkyl 320|C-alkylation d’un énolate|SN2|RCOCH₂⁻ + R′X → RCOCH₂R′ + X⁻|Halogénoalcane primaire|L’énolate est ambident. Le bilan décrit l’attaque par le carbone.
+aldol 321|Aldolisation de l’éthanal|Addition nucléophile|2 CH₃CHO ⇌ CH₃CH(OH)CH₂CHO|Base diluée|Formation de 3-hydroxybutanal, un β-hydroxyaldéhyde.|CC=O|CC(O)CC=O
+cetol 321|Cétolisation de l’acétone|Addition nucléophile|2 CH₃COCH₃ ⇌ CH₃COCH₂C(OH)(CH₃)₂|Catalyse basique|Formation d’une β-hydroxycétone.|CC(=O)C|CC(=O)CC(O)(C)C
+croiseald 322|Aldolisation croisée entre aldéhydes|Addition nucléophile|CH₃CHO + PhCHO → PhCH(OH)CH₂CHO|Énolate dirigé puis hydrolyse|Le benzaldéhyde ne possède pas de proton en α.|CC=O|O=CCC(O)c1ccccc1
+croisecet 322|Aldolisation croisée cétone et aldéhyde|Addition nucléophile|CH₃COCH₃ + PhCHO → PhCH(OH)CH₂COCH₃|Énolate d’acétone puis hydrolyse|Exemple déduit du cas général, avant déshydratation.|CC(=O)C|CC(=O)CC(O)c1ccccc1
+crotonh 322|Crotonisation acide|Déshydratation|CH₃CH(OH)CH₂CHO → CH₃CH=CHCHO + H₂O|H⁺ · chauffage|La protonation transforme OH en groupe partant.|CC(O)CC=O|CC=CC=O
+crotonb 322|Crotonisation basique|E1cb|CH₃CH(OH)CH₂CHO → CH₃CH=CHCHO + H₂O|HO⁻ · chauffage|Déprotonation en α puis élimination donnant un système conjugué.|CC(O)CC=O|CC=CC=O
+michael 323|Addition de Michael|Addition conjuguée|CH₃COCH₃ + CH₂=CHCOCH₃ → CH₃CO(CH₂)₃COCH₃|Énolate puis protonation|Exemple modèle d’addition 1,4 au carbone β d’une énone.|CC(=O)C|CC(=O)CCCC(=O)C`);
+
+examples.forEach((e,i)=>bank.push({...e,id:'legacy-'+i,pages:[],domain:'Organique',
+  name:e.change+' · '+e.selectivity,mechanism:e.selectivity,note:e.hypothesis,equation:''}));
+
+const models=new Set(['associatif','dissociatif','addox','elimred','insertion','alpha','beta','diels','retro','michael','nylon']);
+for(const e of bank){
+  e.derived=models.has(e.id)||/déduit/i.test(e.conditions+' '+e.note);
+}
+const searchIndex=new Map(bank.map(e=>[e,foldReference([e.name,e.family,e.mechanism,e.domain,e.equation,e.conditions,e.note,e.reference,e.medium,e.level,e.alternative,e.exception,e.start,e.end].join(' '))]));
+export function findReactions(query='',filters={},substrate=null){
+  const words=foldReference(query).split(/\s+|(?<=[a-z])-(?=[a-z])/).filter(Boolean);
+  return bank.filter(e=>Object.entries(filters).every(([k,v])=>!v||e[k]===v)
+    && words.every(w=>/^\d{3}$/.test(w)?e.pages.includes(Number(w)):searchIndex.get(e).includes(w))
+    && (!substrate||(e.start&&matchGraph(fromSmiles(e.start),substrate,true))));
+}
+export function reactionDrawing(e,illustrate=!!e.start){
+  if(illustrate&&e.start) return organicDrawing(e.pages.length?
+    {...e,change:e.name,selectivity:'illustration partielle'}:e);
+  if(!e.equation) return organicDrawing(e);
+  const d=blank(e.name);
+  d.items.push(item('text',0,0,{text:e.equation,align:'middle',textSize:16}));
+  return d;
+}
