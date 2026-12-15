@@ -1907,10 +1907,13 @@
       "mounteditor"
     ],
     "task": "Distinguer connexions réelles, superpositions, branches et obstacles. Définir les règles de conservation des dérivations.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.1"
-    ]
+    ],
+    "issue": 120,
+    "pr": 121,
+    "report": "reports/v78.2/M78.2-C.md"
   },
   {
     "id": "M78.2-B",
@@ -1922,10 +1925,13 @@
       "mounteditor"
     ],
     "task": "Router autour des composants, éliminer les doublons, aligner et déplacer une branche. Permettre le glisser-déposer sur fil, le remplacement, la conversion série ou parallèle et signaler les courts-circuits.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.2-A"
-    ]
+    ],
+    "issue": 120,
+    "pr": 121,
+    "report": "reports/v78.2/M78.2-C.md"
   },
   {
     "id": "M78.2-C",
@@ -1937,10 +1943,13 @@
       "mounteditor"
     ],
     "task": "Déplacer un pont, remplacer une résistance et vérifier la liste des réseaux. Confirmer tout changement de topologie intentionnel.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.2-B"
-    ]
+    ],
+    "issue": 120,
+    "pr": 121,
+    "report": "reports/v78.2/M78.2-C.md"
   },
   {
     "id": "M78.3-A",

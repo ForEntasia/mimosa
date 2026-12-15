@@ -1,4 +1,4 @@
-import {nearestWirePoint,mountLayerState,splitElectricWire,validateMount,mountPort,mountSymbols} from './mounts.js';
+import {mountLinkPath,hasAxialLeads,resistorShapes,nearestWirePoint,mountLayerState,splitElectricWire,validateMount,mountPort,mountSymbols} from './mounts.js';
 
 const joinsAll=new Set(['node','junction','corner']);
 const commonLabel=node=>node.key==='earth'?'0':(['rail','netLabel'].includes(node.key)?node.label.trim():'');
@@ -119,7 +119,8 @@ export function circuitReport(drawing) {
     return title+(net.names.length>1?' (plusieurs noms)':'')+' — '+(pins||'liaisons de réseau')+(!number||title===number?'':' · '+number);
   });
   const free=open.map(pinName);
-  return [networks.length+' réseau'+(networks.length===1?'':'x')+' câblé'+(networks.length===1?'':'s'),
+  const shorts=shortedParts(drawing).map(n=>'Court-circuit aux bornes de '+(n.label||mountSymbols.get(n.key).name));
+  return [...shorts,networks.length+' réseau'+(networks.length===1?'':'x')+' câblé'+(networks.length===1?'':'s'),
     ...rows,'',free.length?free.length+' borne(s) libre(s) · '+free.join(', '):'Aucune borne électrique libre.'].join('\n');
 }
 
@@ -168,4 +169,133 @@ export function joinCrossing(data,wire,point,uid) {
     return {data:validateMount({...data,nodes:[...data.nodes,node],links}),ref:{id,port:0}};
   }
   return splitElectricWire(data,wire,point,uid);
+}
+
+// A bypass requires continuity between the two pins, not an intersection on screen.
+export function shortedParts(data) {
+  const {byPin}=numberCircuit(data);
+  return data.nodes.filter(n=>hasAxialLeads(n.key)&&!['closed','ammeter','fuse'].includes(n.key)&&
+    byPin.get(n.id+':0')===byPin.get(n.id+':1'));
+}
+
+export function wireBranch(data,start) {
+  const nodes=new Map(data.nodes.map(n=>[n.id,n])),adj=new Map(),layers=mountLayerState(data);
+  const pin=ref=>joinsAll.has(nodes.get(ref.id).key)?ref.id:circuitPinKey(ref);
+  for(const link of data.links) for(const [a,b] of [[link.a,link.b],[link.b,link.a]]) {
+    const key=pin(a);
+    if(!adj.has(key)) adj.set(key,[]);
+    adj.get(key).push({ref:b,link});
+  }
+  const eligible=n=>hasAxialLeads(n.key)||joinsAll.has(n.key)&&(adj.get(n.id)?.length===2);
+  const ids=new Set(),queue=[start];
+  while(queue.length) {
+    const id=queue.pop(),n=nodes.get(id);
+    if(!n||ids.has(id)||!eligible(n)||layers(n).locked||layers(n).hidden) continue;
+    ids.add(id);
+    const groups=joinsAll.has(n.key)?[adj.get(id)]:[0,1].map(i=>adj.get(id+':'+i)).filter(a=>a?.length===1);
+    for(const edges of groups) for(const {ref,link} of edges) {
+      if(layers(link).locked||layers(link).hidden) continue;
+      if(joinsAll.has(nodes.get(ref.id).key)||adj.get(pin(ref)).length===1) queue.push(ref.id);
+    }
+  }
+  return ids;
+}
+
+export function replaceDipole(data,id,key) {
+  const node=data.nodes.find(n=>n.id===id);
+  if(!node||!hasAxialLeads(node.key)||!hasAxialLeads(key)) throw Error('Sélectionne un dipôle axial.');
+  if(node.key===key) return data;
+  const next={...node,key,label:nextCircuitReference(key,data.nodes.filter(n=>n!==node))};
+  delete next.value;delete next.paint;
+  if(node.paint?.scale&&node.paint.scale!==1) next.scale=(node.scale??1)*node.paint.scale;
+  if(node.electricStyle&&!resistorShapes.includes(key)) {
+    next.electricStyle={...node.electricStyle};delete next.electricStyle.shape;
+  }
+  return validateMount({...data,nodes:data.nodes.map(n=>n===node?next:n)});
+}
+
+const same=(a,b)=>a.id===b.id&&a.port===b.port;
+const touches=(link,p)=>same(link.a,p)||same(link.b,p);
+const opposite=(link,p)=>same(link.a,p)?link.b:link.a;
+const other=p=>({id:p.id,port:1-p.port});
+
+export function convertPair(data,first,second,mode,uid) {
+  const {byPin}=numberCircuit(data),net=p=>byPin.get(circuitPinKey(p));
+  const pair=[first,second].map(id=>data.nodes.find(n=>n.id===id));
+  if(first===second||!pair.every(n=>n&&hasAxialLeads(n.key))) throw Error('Choisis deux dipôles distincts.');
+  const pins=id=>[0,1].map(port=>({id,port}));
+  const [a,b]=[pins(first),pins(second)];
+  const shared=a.flatMap(x=>b.filter(y=>net(x)===net(y)).map(y=>[x,y]));
+  if(net(a[0])===net(a[1])||net(b[0])===net(b[1])) throw Error('Retire le court-circuit avant la conversion.');
+  const links=data.links.slice();
+  const attach=(x,y)=>links.push({id:uid(),a:x,b:y});
+  if(mode==='parallel') {
+    if(shared.length!==1) throw Error('Il faut deux dipôles en série.');
+    const [x,y]=shared[0];
+    const bridge=links.find(l=>touches(l,x)&&touches(l,y));
+    if(!bridge||links.filter(l=>touches(l,x)||touches(l,y)).length!==1)
+      throw Error('Un fil direct sans dérivation doit relier les deux dipôles.');
+    links.splice(links.indexOf(bridge),1);
+    attach(other(x),y);attach(x,other(y));
+  } else if(mode==='series') {
+    if(shared.length!==2) throw Error('Les deux dipôles doivent être en parallèle.');
+    // Preserve all external taps on the first input and the second output.
+    for(const [x,y] of shared) {
+      const [remove,keep]=x.port===1?[x,y]:[y,x];
+      const edges=links.filter(l=>touches(l,remove));
+      const direct=edges.find(l=>touches(l,keep));
+      if(!direct&&edges.length!==1) throw Error('Dérivation ambiguë. Regroupe les départs sur une jonction.');
+      const cut=direct??edges[0];
+      if(!cut) throw Error('Raccord de branche introuvable.');
+      links.splice(links.indexOf(cut),1);
+      for(const edge of edges) if(edge!==cut) {
+        const far=opposite(edge,remove);
+        if(links.some(l=>touches(l,keep)&&touches(l,far))) throw Error('Raccord en double. Nettoie les fils avant la conversion.');
+        links[links.indexOf(edge)]={...edge,[same(edge.a,remove)?'a':'b']:keep,bends:undefined};
+      }
+    }
+    attach(a[1],shared[0][1]);
+  } else throw Error('Association inconnue.');
+  return validateMount({...data,links});
+}
+
+// Only remove a line when its endpoints remain electrically linked AND the
+// remaining lines on that network cover every segment of its original route.
+export function cleanWires(data) {
+  const known=new Map(data.nodes.map(n=>[n.id,n])),layer=mountLayerState(data);
+  const segments=link=>{
+    const path=mountLinkPath(link,data,known);
+    return path.slice(1).map(([x,y],i)=>{
+      const [u,v]=path[i],vertical=x===u;
+      return [vertical?'v'+x:'h'+y,vertical?Math.min(y,v):Math.min(x,u),vertical?Math.max(y,v):Math.max(x,u)];
+    });
+  };
+  const routes=new Map(),lines=new Map();
+  for(const l of data.links) {
+    if(layer(l).hidden||mountPort(known.get(l.a.id),l.a.port).kind!=='electric') continue;
+    const route=segments(l);routes.set(l,route);
+    for(const [axis,start,end] of route) {
+      if(!lines.has(axis)) lines.set(axis,[]);
+      lines.get(axis).push({l,start,end});
+    }
+  }
+  for(const line of lines.values()) line.sort((a,b)=>a.start-b.start);
+  const active=new Set(data.links);
+  for(const [link,route] of routes){
+    if(layer(link).locked||link.group||!route.length) continue;
+    const covered=net=>route.every(([axis,start,end])=>{
+      let cursor=start;
+      for(const segment of lines.get(axis)){
+        if(segment.start>cursor) break;
+        if(segment.l!==link&&active.has(segment.l)&&(!net||net(segment.l.a)===net(link.a))) cursor=Math.max(cursor,segment.end);
+        if(cursor>=end) return true;
+      }
+      return false;
+    });
+    if(!covered()) continue;
+    const {byPin}=numberCircuit({...data,links:[...active].filter(l=>l!==link)});
+    const net=p=>byPin.get(circuitPinKey(p));
+    if(net(link.a)===net(link.b)&&covered(net)) active.delete(link);
+  }
+  return {...data,links:[...active]};
 }

@@ -880,10 +880,61 @@ export function routeMount(a,b,obstacles=[]) {
       return !((p[0]===q[0]&&q[0]===r[0]&&(q[1]-p[1])*(r[1]-q[1])>0)||
         (p[1]===q[1]&&q[1]===r[1]&&(q[0]-p[0])*(r[0]-q[0])>0));
     });
-    const value=score(path);
+    // A turn back along a lead would draw the wire over its own component.
+    // Prefer opposite sides for the two rails of an inline parallel pair.
+    let value=score(path);
+    if(a.kind==='electric'&&path.length>1) {
+      const first=path[1],last=path.at(-2);
+      if(path.some(([x,y],i)=>i&&i<path.length-1&&((x-path[i-1][0])*(path[i+1][0]-x)+(y-path[i-1][1])*(path[i+1][1]-y)<0))||
+        (first[0]-a.x)*dxA+(first[1]-a.y)*dyA<0||
+        (last[0]-b.x)*dxB+(last[1]-b.y)*dyB<0) value+=3000;
+      if(dxA===dxB&&dyA===dyB&&path.length>3&&
+        (path[2][1]-a.y)*dxA-(path[2][0]-a.x)*dyA<0) value+=1;
+    }
     if(value<penalty) {best=path;penalty=value;}
   }
+  // Fast paths above cover ordinary drawings. When blocked, search the
+  // rectilinear grid formed by obstacle edges without moving manual bends.
+  if(a.kind==='electric'&&walls.length&&walls.length<=32&&best.some((v,i)=>i&&obstaclePenalty(best[i-1],v))) {
+    const detour=wireDetour(p,q,walls,obstaclePenalty);
+    if(detour) return orthogonalWire(a,b,detour);
+  }
   return best;
+}
+function wireDetour(p,q,walls,blocked) {
+  const axes=[0,1].map(i=>{
+    const candidates=[p[i],q[i]];
+    for(const n of walls){
+      const center=i?n.y:n.x,margin=n.ext[i]+8;
+      candidates.push(center-margin,center+margin);
+    }
+    return [...new Set(candidates)].sort((a,b)=>a-b);
+  });
+  const [xs,ys]=axes,w=xs.length;
+  const index=([x,y])=>ys.indexOf(y)*w+xs.indexOf(x);
+  const point=i=>[xs[i%w],ys[Math.floor(i/w)]];
+  const goal=index(q),start=index(p);
+  const queue=[start],parent=new Map([[start,null]]);
+  // One breadth-first step covers a full unobstructed horizontal or vertical run.
+  for(let head=0;head<queue.length;head++){
+    const at=queue[head],origin=point(at);
+    if(at===goal){
+      const path=[];
+      for(let pos=goal;pos!=null;pos=parent.get(pos)) path.push(point(pos));
+      return path.reverse();
+    }
+    for(const step of [1,-1,w,-w]){
+      let last=origin;
+      for(let j=at+step;j>=0&&j<w*ys.length;j+=step){
+        if(Math.abs(step)===1&&Math.floor(j/w)!==Math.floor(at/w)) break;
+        const next=point(j);
+        if(blocked(last,next)) break;
+        if(!parent.has(j)){parent.set(j,at);queue.push(j);}
+        last=next;
+      }
+    }
+  }
+  return null;
 }
 export function mountExtent(n) {
   const {glyph}=mountSymbols.get(n.key);

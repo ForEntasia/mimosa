@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.1
+# mimosa v78.2
+
+**[Mimosa v78.2 · autonome](mimosa-v78.2.html)** · [Guide et contrôles](reports/v78.2/M78.2-C.md) · [PR nº 121](https://github.com/ForEntasia/mimosa/pull/121)
+
+Dans **Physique → Électricité → Câblage…**, déplacer une branche, remplacer un dipôle ou prévisualiser une conversion série ou parallèle. Déposer une résistance sur un fil puis confirmer pour l’insérer. **Réseaux** signale les dipôles dont les deux bornes sont reliées au même réseau.
 
 **[Mimosa v78.1 · autonome](mimosa-v78.1.html)** · [Guide et contrôles](reports/v78.1/M78.1-C.md) · [Plan des 20 versions électriques](ROADMAP.md#electricite-avancee)
 

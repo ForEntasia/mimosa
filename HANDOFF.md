@@ -1,10 +1,15 @@
 # Passation · 15 décembre 2026
 
+**[Mimosa v78.2 · autonome](mimosa-v78.2.html)** · [Guide et contrôles](reports/v78.2/M78.2-C.md) · [PR nº 121](https://github.com/ForEntasia/mimosa/pull/121)
+
+Dans **Physique → Électricité → Câblage…**, déplacer une branche, remplacer un dipôle ou prévisualiser une conversion série ou parallèle. Déposer une résistance sur un fil puis confirmer pour l’insérer. **Réseaux** signale les dipôles dont les deux bornes sont reliées au même réseau.
+
+371 tests Node réussis. Suite prévue · [v78.3, annotations scientifiques](specifications/v78.3.md). Vérifier main et les PR avant reprise.
+
 **[Mimosa v78.1 · autonome](mimosa-v78.1.html)** · [Guide et contrôles](reports/v78.1/M78.1-C.md) · [Plan des 20 versions électriques](ROADMAP.md#electricite-avancee)
 
 Dans **Physique → Électricité**, sélectionner une résistance puis **Style électrique…** pour passer du rectangle au zigzag. L’aperçu permet aussi de régler l’épaisseur, l’échelle, la longueur entre les bornes axiales et la position de la légende. Les modifications restent propres au composant.
 
-364 tests Node réussis. Suite prévue · [v78.2, câblage intelligent](specifications/v78.2.md). Vérifier main et les PR avant reprise.
 
 **[Mimosa v78 · autonome](mimosa-v78.html)** · [Guide, contrôles et limites](reports/v78/M78-C.md) · [PR nº 116](https://github.com/ForEntasia/mimosa/pull/116)
 
