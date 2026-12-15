@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v63
+# mimosa v64
+
+**v64 en revue** · [Autonome](mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](reports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
+
+Avec **Ctrl + K**, cherche **Importer un spectre expérimental**. Charge un JCAMP-DX ou indique le type et colle un CSV à deux colonnes. En RMN, sélectionne le noyau pour comparer les pics aux groupes carbonés du dessin. Utilise **Centrer** puis ajuste les bornes et ajoute la zone. Exporte les zones avant de fermer la fenêtre.
 
 **v63 intégrée** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
 
@@ -12,7 +16,7 @@ Dans **Analyse**, clique sur **Mésomérie simplifiée** pour voir jusqu’à hu
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v63.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v64.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 

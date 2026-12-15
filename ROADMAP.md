@@ -206,6 +206,8 @@ Préparation à partir de v57 · Périmètre `oxidation`, `polarity`, `chemistry
 
 Préparation à partir de v63 · Périmètre `infrared`, `spectral`, `jcamp`
 
+[Recette v64 à relire](reports/v64/M64-C-codex.md) · PR #99.
+
 - [ ] **M64-A** · Identifier provenance, unités, direction des axes et type de spectre.
 - [ ] **M64-B** · Relier pics et groupes, annotations, intégrations et incertitudes.
 - [ ] **M64-C** · Importer un témoin, vérifier position des pics et distinguer prédiction et mesure dans l’export.
