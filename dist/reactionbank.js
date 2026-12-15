@@ -130,3 +130,50 @@ for(const row of ['thymol1|Bleu de thymol I|rouge|jaune','bromophenol|Bleu de br
   const [key,name,a,b]=row.split('|');
   add('Solutions','Indicateur',key+' 388',name,'Virage','Forme acide ('+a+') ⇌ forme basique ('+b+') + H⁺','pH croissant','Modèle de virage déduit des couleurs. Charges des formes omises.');
 }
+function organic(family,rows){section('Organique',family,rows);}
+organic('Classes générales',`
+substitution 288|Substitution|Substitution|R–X + Y → R–Y + X|Schéma formel|Remplacement de X.
+addition 288|Addition|Addition|C=A + X–Y → X–C–A–Y|Schéma formel|Consommation d’une liaison π.
+elimination 288|Élimination|Élimination|X–C–A–Y → C=A + X–Y|Schéma formel|Formation d’une liaison π.
+oxorg 288|Oxydation du carbone|Oxydation|–CH₂– → –C(O)–|Schéma partiel|Gain d’oxygène ou perte d’hydrogène.
+redorg 288|Réduction du carbone|Réduction|–C(O)– → –CH₂–|Schéma partiel|Diminution du degré d’oxydation.`);
+organic('Halogénoalcane',`
+sn2 296 297 299|2-bromobutane en butan-2-ol|SN2|CH₃CHBrEt + HO⁻ → CH₃CH(OH)Et + Br⁻|HO⁻|Attaque arrière concertée. Inversion de Walden (R vers S ici). E2 concurrente.|CC(Br)CC|CC(O)CC
+sn1 297 298 299|Substitution via un carbocation|SN1|R₃CBr + HO⁻ → R₃COH + Br⁻|Milieu protique|Ionisation puis capture sur les deux faces. Racémisation limite si le centre est chiral.|CC(C)(C)Br|CC(C)(C)O
+e2 298 299 306|Déshydrohalogénation par l’éthanolate|E2|EtCH(CH₃)CHClCH₃ + EtO⁻ → EtC(CH₃)=CHCH₃ + EtOH + Cl⁻|Éthanolate · Δ|Départ anti-périplanaire. Zaïtsev, alcène E illustré dans le livre. Compétition SN2.|CCC(C)C(Cl)C|CCC(C)=CC
+carbanion 299|Allongement par substitution|SN2|R–X + R′⁻ → R–R′ + X⁻|Carbanion formel|Carbone électrophile accessible.
+grignard 299|Formation du réactif de Grignard|Insertion|R–X + Mg → RMgX|Éther anhydre|Organomagnésien mixte sensible aux protons.
+wurtz 299|Couplage de Wurtz parasite|Couplage|R–X + RMgX → R–R + MgX₂|Formation de RMgX|Voie concurrente de couplage dans le contexte magnésien.`);
+organic('Organomagnésien',`
+acetylure 300|Alcyne terminal en acétylure|Déprotonation|RC≡CH + R′MgBr → RC≡CMgBr + R′H|Et₂O anhydre|Le proton terminal consomme le réactif de Grignard.
+mgald 300|Grignard sur aldéhyde|Addition nucléophile|RCHO + R′MgX → RCH(OMgX)R′ → RCH(OH)R′|RMgX puis H₃O⁺|Alcool secondaire, primaire avec méthanal. Attaque des deux faces possible.|CC=O|CC(O)C
+mgcet 300|Grignard sur cétone|Addition nucléophile|RC(O)R′ + R″MgX → RR′R″COMgX → RR′R″COH|RMgX puis H₃O⁺|Protonation de l’alcoolate en alcool tertiaire.|CC(=O)C|CC(C)(C)O
+mgco2 300 301|Carboxylation par le dioxyde de carbone|Addition nucléophile|RMgX + CO₂ → RCO₂MgX → RCOOH|CO₂ puis H₃O⁺|Un carbone supplémentaire après acidification du carboxylate.
+mgepo 323|Grignard sur époxyde|SN2|Oxirane + RMgX → RCH₂CH₂OMgX → RCH₂CH₂OH|RMgX puis eau|Ouverture au carbone le moins encombré puis protonation.|C1CO1|CCCO
+mgester 324|Grignard sur ester|Double addition|RCOOR′ + 2 R″MgX → RC(O)R″ → RC(OH)(R″)₂ + R′OH|2 RMgX puis H₃O⁺|Schéma par étapes. Départ d’alcoolate puis seconde attaque sur la cétone. Alcool tertiaire pour R alkyle.|CC(=O)OC|CC(C)(C)O`);
+organic('Alcool',`
+oxprim 301 302|Alcool primaire en aldéhyde|Oxydation|RCH₂OH → RCHO + 2 H⁺ + 2 e⁻|Oxydation ménagée|Éviter la suroxydation. Éthanol vers éthanal.|CCO|CC=O
+oxsec 301 302|Alcool secondaire en cétone|Oxydation|RCH(OH)R′ → RC(O)R′ + 2 H⁺ + 2 e⁻|Oxydation ménagée|Pas de suite sans rupture C–C. Alcool tertiaire inerte dans ce modèle.|CC(O)C|CC(=O)C
+oxacide 301 302|Alcool primaire en acide|Oxydation|RCH₂OH + H₂O → RCOOH + 4 H⁺ + 4 e⁻|Oxydation poussée|Passage par un aldéhyde.|CCO|CC(=O)O
+amidure 305|Alcoolate par amidure|Déprotonation|ROH + NH₂⁻ → RO⁻ + NH₃|Base forte|Applicable aussi aux phénols.|CCO|CC[O-]
+hydrure 305 306|Alcoolate par hydrure|Déprotonation|ROH + H⁻ → RO⁻ + H₂|NaH|Formation de dihydrogène avant Williamson.|CCO|CC[O-]
+phenol 305|Phénol en phénolate|Déprotonation|PhOH + HO⁻ ⇌ PhO⁻ + H₂O|Hydroxyde|Phénol plus acide qu’un alcool aliphatique.|Oc1ccccc1|[O-]c1ccccc1
+metal 305|Alcoolate par métal alcalin|Oxydoréduction|2 ROH + 2 M → 2 RO⁻ + 2 M⁺ + H₂|Li, Na ou K|Oxydation du métal et libération de dihydrogène.|CCO|CC[O-]
+williamson 306|Synthèse de Williamson|SN2|RO⁻ + R′CH₂X → ROCH₂R′ + X⁻|Milieu anhydre|Éther-oxyde. Préférer un halogénure primaire, E2 concurrente.|CCBr|CCOCC
+e1 306 307|Déshydratation tertiaire|E1|R₂C(OH)CH₂R′ → R₂C=CHR′ + H₂O|H₂SO₄ · Δ|Protonation, départ d’eau puis perte de H en β. Zaïtsev.|CC(C)(C)O|CC(=C)C
+deshyd 307|Déshydratation primaire ou secondaire|E2|RCH₂CH₂OH → RCH=CH₂ + H₂O|Acide · Δ|Élimination concertée possible après protonation. Substitution concurrente.|CCCO|CC=C
+hx1 307|Alcool tertiaire en halogénure|SN1|R₃COH + HX → R₃CX + H₂O|HX|Départ de l’eau puis capture du carbocation.|CC(C)(C)O|CC(C)(C)Br
+hx2 307|Alcool en halogénure par attaque arrière|SN2|RCH(OH)R′ + HX → RCHXR′ + H₂O|HX|Voie possible sur alcool secondaire, favorisée sur primaire.|CC(O)C|CC(Br)C
+ms 307 308|Mésylation|Sulfonylation|ROH + MsCl + Et₃N → ROMs + Et₃NH⁺ + Cl⁻|MsCl · Et₃N|Activation en mésylate sans rompre C–O.|CCO|CCOS(=O)(=O)C
+ts 307 308|Tosylation|Sulfonylation|ROH + TsCl + Et₃N → ROTs + Et₃NH⁺ + Cl⁻|TsCl · Et₃N|Attaque sur le soufre puis perte de chlorure. Pyridine possible.|CCO|CCOS(=O)(=O)c1ccc(C)cc1
+benzyl 312|Protection par éther benzylique|SN2|RO⁻ + PhCH₂Br → ROCH₂Ph + Br⁻|Bromure de benzyle|Substitution au carbone benzylique.|CC[O-]|CCOCc1ccccc1`);
+organic('Sulfonate',`
+elims 308|Mésylate en nitroalcène|E1cb|RCH(OMs)CH₂NO₂ + Et₃N → RCH=CHNO₂ + MsO⁻ + Et₃NH⁺|Triéthylamine|Anion stabilisé par le groupe nitro avant élimination.
+snms 308|Sulfonate en halogénure|SN1 ou SN2|ROSO₂R′ + X⁻ → RX + R′SO₃⁻|Halogénure|La classe du carbone portant le groupe partant oriente le mécanisme.|CCOS(=O)(=O)C|CCBr`);
+organic('Carbonyle',`
+oxald 301|Aldéhyde en acide carboxylique|Oxydation|RCHO + H₂O → RCOOH + 2 H⁺ + 2 e⁻|Oxydant aqueux|Seconde étape de l’oxydation primaire.|CC=O|CC(=O)O
+bhald 302|Aldéhyde en alcool primaire|Réduction|4 RCHO + NaBH₄ + 4 EtOH → 4 RCH₂OH + NaB(OEt)₄|NaBH₄ · éthanol|Transfert d’hydrure et protonation.|CC=O|CCO
+bhcet 302|Cétone en alcool secondaire|Réduction|4 RC(O)R′ + NaBH₄ + 4 EtOH → 4 RCH(OH)R′ + NaB(OEt)₄|NaBH₄ · éthanol|Jusqu’à quatre transferts par borohydrure.|CC(=O)C|CC(O)C
+acetal 309 311|Acétalisation cyclique et protection|Addition et élimination|RC(O)R′ + HOCH₂CH₂OH ⇌ acétal cyclique + H₂O|APTS · Dean-Stark|Hémiacétal puis cyclisation. Retirer l’eau favorise la protection.|CC=O|CC1OCCO1
+glucose 309 310|Hémiacétalisation du D-glucose|Addition intramoléculaire|D-glucose ouvert ⇌ α- ou β-D-glucopyranose|Catalyse acide|Attaque de C1 par OH en C5. Deux anomères à cycle de six atomes.
+deacetal 311|Déprotection d’un acétal|Hydrolyse|Acétal cyclique + H₂O ⇌ carbonyle + diol|H⁺ · eau|Ouverture puis libération de l’aldéhyde ou de la cétone.|CC1OCCO1|CC=O`);
