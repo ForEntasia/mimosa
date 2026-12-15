@@ -1,4 +1,4 @@
-import {atom,bond,components,graph,valence,itemPivot,mapItemGeometry,rotateItemGeometry} from './model.js';
+import {atom,bond,ring,components,graph,valence,itemPivot,mapItemGeometry,rotateItemGeometry} from './model.js';
 
 export const bondLength=42;
 const tau=Math.PI*2;
@@ -136,4 +136,92 @@ export function electronPositions(a,neighbors,side,count,width) {
     result.push({x:a.x+d*Math.cos(best),y:a.y+d*Math.sin(best),angle:best});
   }
   return result;
+}
+
+// A local cleanup must keep every ring vertex fixed, including fused rings.
+// A vertex lies on a cycle if two of its neighbours remain connected without it.
+export function cycleAtoms(doc) {
+  const {adj}=graph(doc),fixed=new Set();
+  for(const [id,edges] of adj) {
+    if(edges.length<2) continue;
+    const owners=new Map(edges.map(({other})=>[other,other]));
+    const queue=[...owners.keys()];
+    for(let i=0;i<queue.length&&!fixed.has(id);i++) {
+      const current=queue[i],owner=owners.get(current);
+      for(const {other} of adj.get(current)) {
+        if(other===id) continue;
+        if(!owners.has(other)) {owners.set(other,owner);queue.push(other);}
+        else if(owners.get(other)!==owner) {fixed.add(id);break;}
+      }
+    }
+  }
+  return fixed;
+}
+
+const turn=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+function crowding(doc,g,a,p) {
+  let score=0;
+  const dx=p.x-a.x,dy=p.y-a.y,len2=dx*dx+dy*dy;
+  for(const z of doc.atoms) {
+    if(z===a||z===p) continue;
+    const t=Math.max(0,Math.min(1,((z.x-a.x)*dx+(z.y-a.y)*dy)/len2));
+    const gap=Math.hypot(z.x-a.x-t*dx,z.y-a.y-t*dy);
+    if(gap<12) return Infinity;
+    score+=Math.max(0,25-gap);
+  }
+  for(const edge of doc.bonds) {
+    const u=g.atoms.get(edge.a),v=g.atoms.get(edge.b);
+    if(turn(a,p,u)*turn(a,p,v)<0&&turn(u,v,a)*turn(u,v,p)<0) score+=100;
+    const vx=v.x-u.x,vy=v.y-u.y;
+    const t=Math.max(0,Math.min(1,((p.x-u.x)*vx+(p.y-u.y)*vy)/(vx*vx+vy*vy||1)));
+    if(p!==u&&p!==v&&Math.hypot(p.x-u.x-t*vx,p.y-u.y-t*vy)<8) return Infinity;
+  }
+  return score;
+}
+
+export function extensionPlan(doc,a,order=1) {
+  const g=graph(doc),edges=g.adj.get(a.id);
+  if(valence(a,[...edges,{b:{order}}]).over) return {error:'valence'};
+  const neighbors=edges.map(e=>g.atoms.get(e.other));
+  const linear=order===3||edges.some(({b})=>b.order===3||order===2&&b.order===2);
+  const parent=neighbors[0],back=neighbors.length===1?g.adj.get(parent.id).filter(e=>e.other!==a.id):[];
+  const previous=back.length===1?g.atoms.get(back[0].other):null;
+  let best=Infinity,point;
+  for(const theta of bondDirections(a,neighbors,linear)) {
+    const p=offset(a,bondLength,theta);
+    let score=crowding(doc,g,a,p);
+    if(previous&&turn(previous,parent,a)*turn(parent,a,p)>0) score+=4;
+    if(neighbors.length>1) {
+      const clearance=Math.min(...neighbors.map(z=>angularDistance(theta,angle(a,z))));
+      score+=Math.max(0,2*Math.PI/3-clearance)*12;
+    }
+    if(score<best) {point=p;best=score;}
+  }
+  return point?{point}:{error:'crowded'};
+}
+
+export function fusedRingPlan(doc,edge,n,aromatic,pointer) {
+  const g=graph(doc),a=g.atoms.get(edge.a),b=g.atoms.get(edge.b);
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  if(len<5||aromatic&&edge.stereo) return {error:'incompatible'};
+  const r=len/(2*Math.sin(Math.PI/n)),h=len/(2*Math.tan(Math.PI/n));
+  const preferred=turn(a,b,pointer)<0?-1:1;
+  let best=Infinity,plan;
+  for(const side of [preferred,-preferred]) {
+    const x=(a.x+b.x)/2-dy/len*h*side,y=(a.y+b.y)/2+dx/len*h*side;
+    const [first,second]=side>0?[a,b]:[b,a];
+    const shape=ring(n,aromatic,x,y,r,Math.atan2(first.y-y,first.x-x));
+    const atoms=shape.atoms.slice(2),path=[second,...atoms,first];
+    let score=0;
+    for(let i=1;i<path.length;i++) score+=crowding(doc,g,path[i-1],path[i]);
+    if(score>=best) continue;
+    best=score;
+    plan={atoms,bonds:path.slice(1).map((z,i)=>bond(path[i],z,aromatic?1.5:1))};
+  }
+  if(!plan) return {error:'crowded'};
+  for(const z of [a,b]) {
+    const edges=g.adj.get(z.id).map(({b})=>({b:b===edge&&aromatic?{order:1.5}:b}));
+    if(valence(z,[...edges,{b:{order:aromatic?1.5:1}}]).over) return {error:'valence'};
+  }
+  return plan;
 }
