@@ -1,10 +1,16 @@
 # Passation · 15 décembre 2026
 
+**[Mimosa v78.11 · autonome](mimosa-v78.11.html)** · [Mesures et contrôles](reports/v78.11/M78.11-C.md) · [PR nº 136](https://github.com/ForEntasia/mimosa/pull/136)
+
+Dans **Physique → Électricité → Oscilloscope virtuel**, observer les trois signaux de démonstration puis choisir **XY** pour voir le [cercle de quadrature](reports/v78.11/quadrature.svg). Pour mesurer le dessin, choisir le régime établi ou le transitoire et régler les références des voies.
+
+Huit tests ciblés réussis. Après la déconnexion du poste local, relancer la suite complète et vérifier le rendu dans Chrome et Firefox. Suite prévue · [v78.12](specifications/v78.12.md).
+
 **[Mimosa v78.10 · autonome](mimosa-v78.10.html)** · [Calculs et contrôles](reports/v78.10/M78.10-C.md) · [PR nº 134](https://github.com/ForEntasia/mimosa/pull/134)
 
 Dans **Physique → Électricité**, insérer **Trois cellules RC en cascade** et ouvrir **Simulation temporelle…**. Sélectionner C₃ et lancer la lecture. Fermer K pour observer la [décharge vers 1,25 V](reports/v78.10/commutation.svg).
 
-437 tests réussis. Contrôle visuel à effectuer. Suite prévue · [v78.11](specifications/v78.11.md).
+437 tests réussis. Contrôle visuel à effectuer.
 
 **[Mimosa v78.9 · autonome](mimosa-v78.9.html)** · [Calculs et contrôles](reports/v78.9/M78.9-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
 

@@ -143,6 +143,7 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
       system,solution:Array.from(x),triangular:rows.map((r,i)=>Array.from(r).slice(i)),
       nodes:nodes.map(n=>n.number),branches:data.map(({n,a,b,out})=>({id:n.id,label:label(n),a:a.number,b:b.number,out:out?.number}))
     };
+    if(potentials&&hz) result.quadrature=new Map([...used].map(net=>[net.number,potential(net,size)]));
     if(potentials) result.potentials=new Map([...used].map(net=>[net.number,potential(net)]));
     return result;
   }

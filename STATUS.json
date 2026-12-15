@@ -1,10 +1,10 @@
 {
-  "baseline": "78.10",
-  "next": "78.11",
+  "baseline": "78.11",
+  "next": "78.12",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.10/M78.10-C.md",
-  "resume": "v78.10 · 437 tests réussis, contrôle visuel restant. Suite · v78.11."
+  "lastReport": "reports/v78.11/M78.11-C.md",
+  "resume": "v78.11 · huit tests ciblés réussis. Relancer la suite complète après déconnexion, vérifier le rendu navigateur. Puis v78.12."
 }

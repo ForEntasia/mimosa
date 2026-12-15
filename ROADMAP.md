@@ -424,9 +424,9 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 
 ### [mimosa v78.11 — Oscilloscope virtuel](specifications/v78.11.md)
 
-- [ ] **M78.11-A** · Définir deux à quatre voies, références, couplages AC, DC et masse, échelles et base de temps.
-- [ ] **M78.11-B** · Ajouter déclenchement, offsets, curseurs, mode XY, persistance, amplitudes, crête à crête, moyenne, valeur efficace, fréquence, période, phase, temps de montée et rapport cyclique.
-- [ ] **M78.11-C** · Mesurer deux sinusoïdes en quadrature et un créneau, puis comparer aux paramètres imposés.
+- [x] **M78.11-A** · Définir deux à quatre voies, références, couplages AC, DC et masse, échelles et base de temps.
+- [x] **M78.11-B** · Ajouter déclenchement, offsets, curseurs, mode XY, persistance, amplitudes, crête à crête, moyenne, valeur efficace, fréquence, période, phase, temps de montée et rapport cyclique.
+- [x] **M78.11-C** · Mesurer deux sinusoïdes en quadrature et un créneau, puis comparer aux paramètres imposés.
 
 ### [mimosa v78.12 — GBF et instruments](specifications/v78.12.md)
 
