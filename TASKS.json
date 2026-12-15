@@ -2167,10 +2167,13 @@
       "reporting"
     ],
     "task": "Choisir inconnues, hypothèses, méthode et niveau rapide, standard ou détaillé.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.6"
-    ]
+    ],
+    "issue": 128,
+    "pr": 129,
+    "report": "reports/v78.7/M78.7-C.md"
   },
   {
     "id": "M78.7-B",
@@ -2181,10 +2184,13 @@
       "reporting"
     ],
     "task": "Justifier les équations, substitutions, simplifications, dimensions, valeurs numériques et limites. Exporter une correction LaTeX.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.7-A"
-    ]
+    ],
+    "issue": 128,
+    "pr": 129,
+    "report": "reports/v78.7/M78.7-C.md"
   },
   {
     "id": "M78.7-C",
@@ -2195,10 +2201,13 @@
       "reporting"
     ],
     "task": "Vérifier le même résultat et les unités dans les trois niveaux, puis le document exporté.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.7-B"
-    ]
+    ],
+    "issue": 128,
+    "pr": 129,
+    "report": "reports/v78.7/M78.7-C.md"
   },
   {
     "id": "M78.8-A",

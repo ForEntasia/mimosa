@@ -1,10 +1,16 @@
 # Passation · 15 décembre 2026
 
+**[Mimosa v78.7 · autonome](mimosa-v78.7.html)** · [Correction et contrôles](reports/v78.7/M78.7-C.md) · [PR nº 129](https://github.com/ForEntasia/mimosa/pull/129)
+
+Dans **Physique → Électricité**, insérer **Charge du voltmètre** et ouvrir **Résolution pédagogique…**. Choisir la résistance basse, une méthode et le niveau de détail. Vérifier les unités, puis exporter la [correction LaTeX](reports/v78.7/correction-diviseur.tex).
+
+411 tests réussis. Contrôle visuel et compilation LaTeX à effectuer. Suite prévue · [v78.8](specifications/v78.8.md).
+
 **[Mimosa v78.6 · autonome](mimosa-v78.6.html)** · [Théorèmes et contrôles](reports/v78.6/M78.6-C.md) · [PR nº 127](https://github.com/ForEntasia/mimosa/pull/127)
 
 Dans **Physique → Électricité**, insérer **Charge du voltmètre** et ouvrir **Théorèmes de circuits…**. Comparer les équivalents de Thévenin et Norton à la résolution directe. Avec la charge ajoutée de 5 kΩ, on obtient 5 V à vide et 0,5 mA en charge.
 
-402 tests réussis. Revue visuelle à effectuer. Suite prévue · [v78.7](specifications/v78.7.md).
+402 tests réussis. Revue visuelle à effectuer.
 
 **[Mimosa v78.5 · autonome](mimosa-v78.5.html)** · [Mesures et contrôles](reports/v78.5/M78.5-C.md)
 

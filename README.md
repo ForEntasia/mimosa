@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.6
+# mimosa v78.7
+
+**[Mimosa v78.7 · autonome](mimosa-v78.7.html)** · [Correction et contrôles](reports/v78.7/M78.7-C.md) · [PR nº 129](https://github.com/ForEntasia/mimosa/pull/129)
+
+Dans **Physique → Électricité**, insérer **Charge du voltmètre** et ouvrir **Résolution pédagogique…**. Choisir la résistance basse, une méthode et le niveau de détail. Vérifier les unités, puis exporter la [correction LaTeX](reports/v78.7/correction-diviseur.tex).
 
 **[Mimosa v78.6 · autonome](mimosa-v78.6.html)** · [Théorèmes et contrôles](reports/v78.6/M78.6-C.md) · [PR nº 127](https://github.com/ForEntasia/mimosa/pull/127)
 

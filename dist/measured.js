@@ -24,7 +24,7 @@ export function nominalValue(n){
 
 // One current unknown per component. Each row represents a terminal relation,
 // including an open circuit (I = 0) or an ideal short (U = 0).
-export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false}={}){
+export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false,explain=false}={}){
   if(!Number.isFinite(hz)||hz<0||hz>1e10||!Number.isFinite(temperature)||temperature<=-273.15||temperature>2000)
     throw Error('Fréquence de 0 à 10¹⁰ Hz et température entre −273,15 °C (exclu) et 2 000 °C.');
   const w=2*Math.PI*hz,{networks,byPin}=numberCircuit(d);
@@ -111,6 +111,7 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
       else if(type==='wire'||type==='ammeter') series(rs);
       else throw Error('Composant sans équation numérique.');
     }
+    const system=explain&&!hz?rows.map(r=>Array.from(r)):null;
     const x=solveRealMatrix(rows);
     const potential=(n,shift=0)=>n===ground?0:x[order.get(n)+shift];
     const values=[];
@@ -131,6 +132,10 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
         power:out?null:ur*ir+ui*ii});
     }
     const result={values,reference:ground.number,hz,temperature};
+    if(system) result.trace={
+      system,solution:Array.from(x),triangular:rows.map((r,i)=>Array.from(r).slice(i)),
+      nodes:nodes.map(n=>n.number),branches:data.map(({n,a,b,out})=>({id:n.id,label:label(n),a:a.number,b:b.number,out:out?.number}))
+    };
     if(potentials) result.potentials=new Map([...used].map(net=>[net.number,potential(net)]));
     return result;
   }
