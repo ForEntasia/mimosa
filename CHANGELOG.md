@@ -2,6 +2,13 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v52 · candidate
+
+- Le placement individuel compare les ports compatibles avant arrondi à la grille. Les centres, pivots, coins, surfaces et intersections des axes de centres complètent les cibles. Les éléments masqués sont exclus.
+- La distance est mesurée en pixels CSS. À égalité, les identifiants stabilisent le choix. La cible précédente bénéficie de 3 pixels de préférence dans la limite choisie.
+- Le bouton Accrochage règle le rayon initial de 8 pixels. Alt suspend le placement assisté, y compris au relâchement. Les repères restent temporaires. Aucun changement de format natif.
+- [Calcul](reports/v52/M52-A-codex.md) · [Interface](reports/v52/M52-B-codex.md) · [Recette](reports/v52/M52-C-codex.md)
+
 ## mimosa v51 · candidate
 
 - Les montages prennent en charge les groupes imbriqués. Un parent masqué ou verrouillé protège ses membres. Les cycles sont refusés à l’import. Les coordonnées restent absolues pendant le dégroupage.

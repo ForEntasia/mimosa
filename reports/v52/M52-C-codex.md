@@ -2,6 +2,8 @@
 
 Codex · 15 décembre 2026 · ia/v52/M52-C-recette · tâche #55 · à relire
 
+[PR 56](https://github.com/ForEntasia/mimosa/pull/56) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/9d5e050f2083415374b3992c0b9c2893836a6917.zip) · Révision testée 9d5e050.
+
 Départ b500b12, après [M52-A](M52-A-codex.md) et [M52-B](M52-B-codex.md). Le lot ajoute test/snap52.py, actualise dist/index.html et package.json et construit mimosa-v52.html. La v51 reste intacte.
 
 ## Recette hors connexion

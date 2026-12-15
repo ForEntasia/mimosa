@@ -14,10 +14,13 @@
     "M50-C",
     "M51-A",
     "M51-B",
-    "M51-C"
+    "M51-C",
+    "M52-A",
+    "M52-B",
+    "M52-C"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v51/M51-C-codex.md",
-  "resume": "v48 à v51 en revue. Vérifier Firefox puis relire les PR 30, 31, 33, 35, 37, 39, 41, 43, 45, 47 et 50 dans cet ordre. Dernière candidate v51 sur la PR 50."
+  "lastReport": "reports/v52/M52-C-codex.md",
+  "resume": "v48 à v52 en revue. Vérifier Firefox puis relire les PR 30, 31, 33, 35, 37, 39, 41, 43, 45, 47, 50, 52, 54 et 56 dans cet ordre. Dernière candidate v52 sur la PR 56."
 }

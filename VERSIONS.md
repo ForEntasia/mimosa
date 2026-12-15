@@ -53,5 +53,6 @@
 | [mimosa v49 · candidate](mimosa-v49.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/26ffc53215e87551d8eb21d8d80db9cb66ae8fc3.zip) |
 | [mimosa v50 · candidate](mimosa-v50.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/3411a0f1720441110d83cc0d36988dedec4d77da.zip) |
 | [mimosa v51 · candidate](mimosa-v51.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/fc86fdea4a36c68960ed60b973657b1190ebda39.zip) |
+| [mimosa v52 · candidate](mimosa-v52.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/9d5e050f2083415374b3992c0b9c2893836a6917.zip) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la candidate v51.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la candidate v52.

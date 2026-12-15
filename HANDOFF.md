@@ -1,4 +1,8 @@
-# Passation · 14 décembre 2026
+# Passation · 15 décembre 2026
+
+**v52 candidate sur ia/v52/M52-C-recette** · [Autonome](mimosa-v52.html) · [Calcul](reports/v52/M52-A-codex.md) · [Interface](reports/v52/M52-B-codex.md) · [Recette](reports/v52/M52-C-codex.md)
+
+Après #50, relire #52, #54 puis #56. Révision testée 9d5e050, 227 tests Node réussis et deux passages sous Chromium hors ligne à deux largeurs et deux zooms. Refaire avec `BROWSERS=firefox python3 -B test/snap52.py mimosa-v52.html` sur un poste équipé. Vérifier l’intégration des candidates v48 à v51 avant livraison. La v47 demeure sur main.
 
 **v51 candidate sur ia/v51/M51-C-recette** · [Autonome](mimosa-v51.html) · [Appartenance](reports/v51/M51-A-codex.md) · [Organisation](reports/v51/M51-B-codex.md) · [Recette](reports/v51/M51-C-codex.md)
 

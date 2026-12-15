@@ -444,10 +444,13 @@
       "mounteditor"
     ],
     "task": "Classer centres, coins, axes, pivots, surfaces et intersections par pertinence",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v51"
-    ]
+    ],
+    "issue": 51,
+    "pr": 52,
+    "branch": "ia/v52/M52-A-cibles"
   },
   {
     "id": "M52-B",
@@ -459,10 +462,13 @@
       "mounteditor"
     ],
     "task": "Afficher cible et guides avec tolérance en pixels, proposer Alt et préférences",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M52-A"
-    ]
+    ],
+    "issue": 53,
+    "pr": 54,
+    "branch": "ia/v52/M52-B-guides"
   },
   {
     "id": "M52-C",
@@ -474,10 +480,13 @@
       "mounteditor"
     ],
     "task": "Comparer la même dépose à 50 et 200 %, Alt laisse la position libre",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M52-B"
-    ]
+    ],
+    "issue": 55,
+    "pr": 56,
+    "branch": "ia/v52/M52-C-recette"
   },
   {
     "id": "M53-A",
