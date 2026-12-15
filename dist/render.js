@@ -1,3 +1,4 @@
+import {tipFrames} from './mechanics.js';
 import {scientificText} from './scientifictext.js';
 import {renderMountItem} from './mountview.js';
 import {plateRows} from './chromatography.js';
@@ -271,7 +272,7 @@ export function drawItem(i,options) {
 }
 function graphicArrowEnds(group,i,points,ink,width) {
   const style=i.pathArrow??(i.style==='arrowLine'?'forward':'none');
-  if(style==='none') return;
+  if(style==='none'&&!i.tips) return;
   const start=points[0],end=points.at(-1),first=points.find(p=>p[0]!==start[0]||p[1]!==start[1]);
   const last=[...points].reverse().find(p=>p[0]!==end[0]||p[1]!==end[1]);
   if(!first||!last) return;
@@ -294,6 +295,12 @@ function graphicArrowEnds(group,i,points,ink,width) {
       group.append(svg('polyline',{points:shape(corners),...attrs,fill:'none'}));
     }
   };
+  if(i.tips) {
+    tipFrames(points,i.style==='arc'?i.points[1]:null).forEach(([p,q],index)=>{
+      if(i.tips[index]!=='none') marker(geometry(p,q),i.tips[index]);
+    });
+    return;
+  }
   if(style==='equilibrium'||style==='retro') {
     const shifted=points.map((p,j)=>{
       const s=points[Math.max(0,j-1)],z=points[Math.min(points.length-1,j+1)];
@@ -354,7 +361,19 @@ function drawGraphic(i,ink,options) {
     const sampled=i.style==='arc'&&c?Array.from({length:25},(_,j)=>{
       const t=j/24,u=1-t;return [u*u*a[0]+2*u*t*b[0]+t*t*c[0],u*u*a[1]+2*u*t*b[1]+t*t*c[1]];
     }):points;
-    graphicArrowEnds(g,i,sampled,ink,strokeSize);
+    let route=sampled;
+    if(i.tips&&i.style==='curve') {
+      route=[a];
+      for(let j=1;j<points.length-1;j++) {
+        const from=route.at(-1),control=points[j],to=control.map((v,k)=>(v+points[j+1][k])/2);
+        for(let n=1;n<=12;n++) {
+          const t=n/12,u=1-t;
+          route.push(from.map((v,k)=>u*u*v+2*u*t*control[k]+t*t*to[k]));
+        }
+      }
+      route.push(points.at(-1));
+    }
+    graphicArrowEnds(g,i,route,ink,strokeSize);
     if(options.interactive&&outline) {
       const hit=outline.cloneNode();
       for(const [key,value] of Object.entries({stroke:'transparent','stroke-width':14,'stroke-dasharray':'none',fill:'none','pointer-events':'stroke'})) hit.setAttribute(key,value);

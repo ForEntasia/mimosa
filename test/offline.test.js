@@ -969,6 +969,13 @@ test('a selected arc can become an arrow without changing its control point',()=
     ui.paint();
     assert.equal(ui.save().items[0].pathArrow,'filled');
     assert.equal(ui.findAtom('arc').querySelectorAll('polygon').length,1);
+    ui.pointer('pointerdown',ui.findAtom('arc'),300,240);
+    ui.pointer('pointerup',ui.findAtom('arc'),300,240);
+    menu.querySelectorAll('button').find(b=>b.getAttribute('data-path-arrow')==='custom').click();
+    ui.submit({tip0:'full',tip1:'full',tip2:'none'});
+    ui.paint();
+    assert.deepEqual(ui.save().items[0].tips,['full','full','none']);
+    assert.equal(ui.findAtom('arc').querySelectorAll('polygon').length,2);
     assert.deepEqual(ui.save().items[0].points,points);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });

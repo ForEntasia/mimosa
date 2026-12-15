@@ -1,3 +1,5 @@
+import {tipFields,readTips} from './scientifictext.js';
+import {defaultTips} from './mechanics.js';
 import {inspectorPanel} from './inspectorpanel.js';
 import {bindCanvasMenus,contextIds} from './contextmenu.js';
 import {selectionArea,bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
@@ -1378,17 +1380,29 @@ function openPathArrows(target,p) {
   const buttons=Object.entries(graphicArrowKinds).map(([key,title])=>{
     const button=document.createElement('button'),symbol=document.createElement('span');
     button.type='button';button.title=title;button.setAttribute('data-path-arrow',key);
-    button.setAttribute('aria-pressed',String(key===current));
+    button.setAttribute('aria-pressed',String(!target.tips&&key===current));
     symbol.textContent=labels[key];symbol.setAttribute('aria-hidden','true');
     button.append(symbol,document.createTextNode(title));
     button.onclick=()=>{
       const item=doc.items.find(i=>i.id===target.id);
-      if(item&&arrowableShapes.includes(item.style)) commit(()=>{item.pathArrow=key;});
+      if(item&&arrowableShapes.includes(item.style)) commit(()=>{item.pathArrow=key;delete item.tips;});
       closePathArrows();
     };
     return button;
   });
-  area.replaceChildren(...buttons);area.hidden=false;
+  const custom=document.createElement('button');
+  custom.type='button';custom.textContent='Trois pointes…';custom.setAttribute('data-path-arrow','custom');
+  custom.setAttribute('aria-pressed',String(!!target.tips));
+  custom.onclick=()=>{
+    closePathArrows();
+    modal('Pointes du tracé',tipFields(target.tips),fields=>{
+      const item=doc.items.find(i=>i.id===target.id);
+      if(!item) return;
+      const tips=readTips(fields,defaultTips(current));
+      commit(()=>{if(tips) item.tips=tips;else delete item.tips;});
+    });
+  };
+  area.replaceChildren(...buttons,custom);area.hidden=false;
   const width=area.offsetWidth||260,height=area.offsetHeight||220;
   area.style.left=Math.max(15,Math.min(p.x+12,stage.clientWidth-width-4))+'px';
   area.style.top=Math.max(16,Math.min(p.y+14,stage.clientHeight-height-4))+'px';

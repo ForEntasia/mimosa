@@ -85,6 +85,7 @@ test('editable Draw and Writer packages contain native shapes and a real embedde
     powered.numbered=true;
     doc.items.push(item('shape',10,610,{x2:740,y2:900,style:'physics',mount:powered}));
 
+    doc.items.push(item('text',40,940,{text:'F_{A/B} = 10^{-3} N · θ_0'}));
     const exportSvg=new XMLSerializer().serializeToString(mountSvgExport(mount));
     const svgPath=join(directory,'montage.svg');
     writeFileSync(svgPath,exportSvg);
@@ -121,6 +122,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert 'u(t)' in drawing and '<draw:polyline' in drawing
     assert 'Réfrigérant' in drawing and 'Sortie d' in drawing and 'Bouchon rodé' in drawing
     assert 'Ballon 1²' in drawing and 'Contenu H₂O' in drawing and '>N1<' in drawing
+    assert '>A/B<' in drawing and '10⁻³ N · θ₀' in drawing and 'F_{A/B}' not in drawing
     assert '10 kΩ' in drawing and '47 kΩ' in drawing and '15 V' in drawing and '∞' in drawing
     assert any('Pictures/rotation-' in name for name in z.namelist())
     assert 'Cα' in drawing and 'Produit attendu' in drawing and 'Milieu aqueux' in drawing

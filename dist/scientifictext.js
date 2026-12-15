@@ -40,3 +40,14 @@ export function scientificText(create,attrs,text) {
 export function measureLabel(a,b,manual,unit='u.') {
   return manual?.trim()?manual:Math.hypot(b[0]-a[0],b[1]-a[1]).toFixed(1)+' '+unit;
 }
+
+export function tipFields(tips) {
+  const options={auto:'Selon le type',none:'Aucune',open:'Ouverte',full:'Pleine'};
+  return ['Début','Milieu','Fin'].map((title,i)=>
+    '<label>'+title+'<select name="tip'+i+'">'+Object.entries(options).map(([key,label])=>
+      '<option value="'+key+'" '+(key===(tips?.[i]??'auto')?'selected':'')+'>'+label+'</option>').join('')+'</select></label>').join('');
+}
+export function readTips(fields,defaults) {
+  const choices=defaults.map((_,i)=>fields.get('tip'+i)||'auto');
+  return choices.every(k=>k==='auto')?null:choices.map((key,i)=>key==='auto'?defaults[i]:key);
+}

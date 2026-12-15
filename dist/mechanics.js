@@ -14,7 +14,7 @@ const TAU=2*Math.PI;
 const wrap=angle=>((angle%TAU)+TAU)%TAU;
 
 // The at-rest diagram is rebuilt from the two moving attachment points.
-export function mechanicalStroke(a,b,style,{coils=7,amplitude=9,curve=0.28}={}) {
+export function mechanicalStroke(a,b,style,{coils=7,amplitude=9,curve=style==='dimension'?0:0.28,offset=0,extensions=true}={}) {
   const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
   if(length<1e-6) return [[a,b]];
   const local=(u,v)=>[a[0]+u*dx/length-v*dy/length,a[1]+u*dy/length+v*dx/length];
@@ -40,7 +40,10 @@ export function mechanicalStroke(a,b,style,{coils=7,amplitude=9,curve=0.28}={}) 
     return [Array.from({length:33},(_,i)=>trajectoryFrame(a,b,curve,i/32).point)];
   }
   if(style==='dimension') {
-    return [[a,b],points([0,-4],[0,4]),points([length,-4],[length,4])];
+    const start=local(0,offset),end=local(length,offset);
+    const path=curve?mechanicalStroke(start,end,'arc',{curve})[0]:[start,end];
+    const pad=offset<0?-4:4;
+    return extensions?[path,...[0,length].map(u=>points([u,-pad],[u,offset+pad]))]:[path];
   }
   return [[a,b]];
 }
@@ -237,4 +240,37 @@ export function guideGeometry(guide,refs) {
     arrow(first.a,sub(end,first.a),guide.subtract?'u − v':'u + v');
   }
   return {paths,labels,circles,marker};
+}
+
+export const validTips=tips=>Array.isArray(tips)&&tips.length===3&&
+  tips.every(kind=>['none','open','full'].includes(kind));
+
+export function defaultTips(style) {
+  const end=['force','vector','filled','doubleFilled'].includes(style)?'full':
+    ['dimension','arc','arrowLine','double','forward','resonance'].includes(style)?'open':'none';
+  return [style==='doubleFilled'?'full':['dimension','double','reverse','resonance'].includes(style)?'open':'none','none',end];
+}
+
+// Each pair is the tip and a point behind it on the tangent.
+export function tipFrames(points,control=null) {
+  const first=points[0],last=points.at(-1),distinct=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])>1e-8;
+  const next=points.find(p=>distinct(p,first)),prev=points.findLast(p=>distinct(p,last));
+  if(!next||!prev) return [];
+  let length=0;
+  const spans=points.slice(1).map((p,i)=>{
+    const span=Math.hypot(p[0]-points[i][0],p[1]-points[i][1]);
+    length+=span;return span;
+  });
+  let remaining=length/2;
+  for(let i=0;i<spans.length;i++) {
+    if(!spans[i]) continue;
+    if(remaining>spans[i]+1e-8) {remaining-=spans[i];continue;}
+    const a=points[i],b=points[i+1],t=remaining/spans[i];
+    const mid=a.map((v,k)=>v+(b[k]-v)*t);
+    const behind=Math.abs(t-1)<1e-8&&points[i+2]&&distinct(points[i+2],a)
+      ?mid.map((v,k)=>v-(points[i+2][k]-a[k])/2):a;
+    return [[first,control&&distinct(first,control)?control:next],[mid,behind],
+      [last,control&&distinct(last,control)?control:prev]];
+  }
+  return [];
 }
