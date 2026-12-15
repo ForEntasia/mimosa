@@ -659,6 +659,65 @@ export function mountConnectionTarget(data,from,point,radius,{flexibleSupport=fa
   return blocked;
 }
 
+// The editor supplies CSS pixels per drawing unit. Only port matches may create a link.
+export function smartMountSnap(data,node,{scale=1,radius=8,previous,ports=true,geometry=true,exclude=()=>false}={}) {
+  const members=rigidMembers(data,node.id),layer=mountLayerState(data);
+  const local=(n,x,y)=>{
+    const [dx,dy]=mountLocal(n,x*mountSize(n),y*mountSize(n));
+    return {x:n.x+dx,y:n.y+dy};
+  };
+  const occupied=new Set(data.links.filter(l=>l.rigid).flatMap(l=>[portKey(l.a),portKey(l.b)]));
+  const available=p=>!rigidKind(p.kind)||!occupied.has(portKey(p));
+  const pins=ports?mountSymbols.get(node.key).ports.map((_,i)=>mountPort(node,i)).filter(available):[];
+  const surfaces={mechanicalGround:[-36,0,36,0],bench:[-32,-2,32,-2],incline:[-30,20,30,-21]};
+  let best=null;
+  const axes={};
+  function better(old,id,distance,held=previous===id) {
+    if(distance>radius) return false;
+    const score=distance-(held?3:0);
+    return !old||score<old.score||score===old.score&&id<old.id?{id,score}:false;
+  }
+  function offer(kind,id,to,from=node,pair={}) {
+    const dx=to.x-from.x,dy=to.y-from.y,port=kind==='port';
+    if(best?.a&&!port) return;
+    const rank=better(port&&!best?.a?null:best,id,Math.hypot(dx,dy)*scale);
+    if(rank) best={...rank,node:{...node,x:node.x+dx,y:node.y+dy},target:{kind,id,x:to.x,y:to.y},...pair};
+  }
+  for(const n of data.nodes) {
+    if(members.has(n.id)||layer(n).hidden||exclude(n)) continue;
+    if(pins.length&&!layer(n).locked) {
+      for(const [i] of mountSymbols.get(n.key).ports.entries()) {
+        const b=mountPort(n,i);
+        if(!available(b)) continue;
+        for(const a of pins) if(a.kind===b.kind&&facing(a,b))
+          offer('port',n.id+':port:'+i+':'+a.port,b,a,{a,b});
+      }
+    }
+    if(!geometry||best?.a) continue;
+    offer(['pivot','fulcrum','pulley'].includes(n.key)?'pivot':'center',n.id+':center',n);
+    const [w,h]=n.key==='block'?[22,17]:mountExtent({...n,turn:0,angle:0,scale:1,paint:undefined});
+    for(const x of [-w,w]) for(const y of [-h,h]) offer('corner',n.id+':corner:'+x+':'+y,local(n,x,y));
+    if(surfaces[n.key]) {
+      const [x,y,u,v]=surfaces[n.key],a=local(n,x,y),b=local(n,u,v);
+      const foot=node.key==='block'?local(node,0,17):node;
+      const dx=b.x-a.x,dy=b.y-a.y,t=((foot.x-a.x)*dx+(foot.y-a.y)*dy)/(dx*dx+dy*dy);
+      if(t>=0&&t<=1) offer('surface',n.id+':surface',{x:a.x+t*dx,y:a.y+t*dy},foot);
+    }
+    for(const axis of ['x','y']) {
+      const id=n.id+':'+axis;
+      const rank=better(axes[axis],id,Math.abs(node[axis]-n[axis])*scale,previous?.split('|').includes(id));
+      if(rank) axes[axis]={...rank,axis,x:n.x,y:n.y};
+    }
+  }
+  if(best) return best;
+  if(axes.x&&axes.y&&Math.hypot(axes.x.x-node.x,axes.y.y-node.y)*scale>radius)
+    delete axes[axes.x.score<=axes.y.score?'y':'x'];
+  const guides=Object.values(axes);
+  if(!guides.length) return null;
+  const x=axes.x?.x??node.x,y=axes.y?.y??node.y;
+  return {node:{...node,x,y},guides,target:{x,y,kind:guides.length===2?'intersection':'axis',id:guides.map(g=>g.id).join('|')}};
+}
+
 export function snapMount(data,node,magnet=true) {
   if(!magnet) return {node,a:null,b:null};
   const draft={...node,x:gridCoordinate(node.x),y:gridCoordinate(node.y)},members=rigidMembers(data,node.id);
