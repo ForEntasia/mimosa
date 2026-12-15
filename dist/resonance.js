@@ -61,7 +61,12 @@ function routeArrow(doc,g,edges,from,to,previous) {
     for(const t of samples) {
       const p=curveSample(candidate,geometry,t);
       for(const q of near) {
-        const radius=q.el==='C'&&!q.charge?14:23;
+        const radius=q.el==='C'&&!q.charge&&!q.map&&!q.isotope?14:23;
+        if(q.displayLabel||q.map||q.charge||q.isotope) {
+          const half=Math.max(12,(q.displayLabel?.length??0)*5.2)+(q.map||q.charge?13:0);
+          const gap=Math.hypot(Math.max(0,Math.abs(p.x-q.x)-half),Math.max(0,Math.abs(p.y-q.y)-17));
+          cost+=Math.max(0,9-gap)*1.2;
+        }
         cost+=Math.max(0,radius-Math.hypot(p.x-q.x,p.y-q.y))*.65;
       }
       for(const e of links) cost+=Math.max(0,9-pointOnSegment(p,g.atoms.get(e.a),g.atoms.get(e.b)))*.32;
@@ -79,24 +84,64 @@ function routeArrow(doc,g,edges,from,to,previous) {
     strokeSize:3,color:'#086d86',startRef,endRef
   });
 }
+// Canonical within one labelled skeleton. Never identify symmetry-related sites.
+export function resonanceKey(d) {
+  const atoms=d.atoms.map(a=>[a.id,a.el,a.isotope??0,a.map??0,a.charge,a.radical??0]);
+  const bonds=d.bonds.map(b=>[...([b.a,b.b].sort()),b.order]);
+  return JSON.stringify([atoms.map(a=>JSON.stringify(a)).sort(),bonds.map(b=>JSON.stringify(b)).sort()]);
+}
+export function sameNuclei(source,target) {
+  if(source.atoms.length!==target.atoms.length||source.bonds.length!==target.bonds.length) return false;
+  const g=graph(source),next=graph(target);
+  if(g.atoms.size!==source.atoms.length||next.atoms.size!==target.atoms.length) return false;
+  for(const a of source.atoms) {
+    const z=next.atoms.get(a.id);
+    if(!z||['el','isotope','map','x','y','radical'].some(k=>a[k]!==z[k])||
+      JSON.stringify(a.xyz)!==JSON.stringify(z.xyz)||
+      valence(a,g.adj.get(a.id)).h!==valence(z,next.adj.get(a.id)).h) return false;
+  }
+  const edges=new Map(source.bonds.map(b=>[b.id,b]));
+  for(const b of target.bonds) {
+    const old=edges.get(b.id);
+    if(!old||old.a!==b.a||old.b!==b.b) return false;
+    edges.delete(b.id);
+  }
+  return !edges.size;
+}
+function electronicChanges(before,after) {
+  const g=graph(after),edges=new Map(after.bonds.map(b=>[b.id,b]));
+  const charges=[],bonds=[];
+  for(const a of before.atoms){
+    const to=g.atoms.get(a.id).charge;
+    if(to!==a.charge) charges.push({id:a.id,map:a.map,from:a.charge,to});
+  }
+  for(const b of before.bonds){
+    const to=edges.get(b.id).order;
+    if(to!==b.order) bonds.push({id:b.id,a:b.a,b:b.b,from:b.order,to});
+  }
+  return {charges,bonds};
+}
 export function generateResonance(source,{limit=64}={}) {
+  limit=Number.isInteger(limit)?Math.max(1,Math.min(64,limit)):64;
   const base={...source,items:[]},original=graph(base),count=base.atoms.length;
-  if(count>240||base.atoms.some(a=>a.radical)) return {forms:[],steps:[],directedSteps:[],limited:false,unsupported:true,localized:false};
+  if(count>240||base.atoms.some(a=>a.radical)) return {forms:[],steps:[],directedSteps:[],limited:count>240,limits:count>240?['atoms']:[],unsupported:true,localized:false};
   const {cycles,limited:cycleLimit}=cyclesOf(base,original);
   const initial=localized(base,original,cycles);
   const seed=initial.copy,forms=[{document:seed,label:'Forme 1'}],steps=[],directedSteps=[],knownDirections=new Set();
   const baseCharges=seed.atoms.reduce((n,a)=>n+Math.abs(a.charge),0);
-  const stateKey=d=>d.atoms.map(a=>a.charge).join(',')+'|'+d.bonds.map(b=>b.order).join(',');
-  const known=new Map([[stateKey(seed),0]]),knownSteps=new Set();
-  let budget=4500,limited=cycleLimit;
+  const limits=new Set(cycleLimit?['cycles']:[]);
+  const netCharge=d=>d.atoms.reduce((n,a)=>n+a.charge,0);
+  const charge=netCharge(seed);
+  const known=new Map([[resonanceKey(seed),0]]),knownSteps=new Set();
+  let budget=4500;
   for(let n=0;n<forms.length;n++) {
     const doc=forms[n].document,g=graph(doc),edges=new Map(doc.bonds.map(b=>[b.id,b]));
     const connect=(label,edits)=>{
-      if(--budget<0) {limited=true;return;}
+      if(--budget<0) {limits.add('budget');return;}
       const arrows=edits.map(([startRef,endRef])=>item('arrow',0,0,{style:'curved',startRef,endRef}));
       let next;
       try {next=electronProduct({...doc,items:arrows},new Set(arrows.map(a=>a.id)));} catch {return;}
-      if(next.bonds.length!==seed.bonds.length||next.atoms.reduce((sum,a)=>sum+Math.abs(a.charge),0)>baseCharges+2) return;
+      if(netCharge(next)!==charge||!sameNuclei(seed,next)||next.atoms.reduce((sum,a)=>sum+Math.abs(a.charge),0)>baseCharges+2) return;
       const after=graph(next);
       for(const a of next.atoms) {
         const prior=g.atoms.get(a.id),adj=after.adj.get(a.id);
@@ -109,10 +154,10 @@ export function generateResonance(source,{limit=64}={}) {
         // Keep hydrogens implicit when the new graph still infers the same count.
         if(prior.h==null&&a.h!=null&&valence({...a,h:null},adj).h===a.h) a.h=null;
       }
-      const key=stateKey(next);
+      const key=resonanceKey(next);
       let to=known.get(key);
       if(to===undefined) {
-        if(forms.length>=limit) {limited=true;return;}
+        if(forms.length>=limit) {limits.add('forms');return;}
         to=forms.length;known.set(key,to);forms.push({label:'Forme '+(to+1),document:next});
       }
       const pair=n<to?n+':'+to:to+':'+n;
@@ -121,7 +166,7 @@ export function generateResonance(source,{limit=64}={}) {
         const routed=[];
         for(const [from,to] of edits) routed.push(routeArrow(doc,g,edges,from,to,routed));
         knownDirections.add(direction);
-        const step={from:n,to,label,arrows:routed};directedSteps.push(step);
+        const step={from:n,to,label,arrows:routed,changes:electronicChanges(doc,next)};directedSteps.push(step);
         if(!knownSteps.has(pair)) {knownSteps.add(pair);steps.push(step);}
       }
     };
@@ -159,5 +204,5 @@ export function generateResonance(source,{limit=64}={}) {
     }
     if(budget<0) break;
   }
-  return {forms,steps,directedSteps,limited,localized:initial.localized,unsupported:initial.unsupported};
+  return {forms,steps,directedSteps,limited:limits.size>0,limits:[...limits],localized:initial.localized,unsupported:initial.unsupported};
 }
