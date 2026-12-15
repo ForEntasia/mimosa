@@ -1,5 +1,9 @@
 # Passation · 14 décembre 2026
 
+**v51 candidate sur ia/v51/M51-C-recette** · [Autonome](mimosa-v51.html) · [Appartenance](reports/v51/M51-A-codex.md) · [Organisation](reports/v51/M51-B-codex.md) · [Recette](reports/v51/M51-C-codex.md)
+
+La PR #47 prolonge la PR #45. La PR #50 réunit B et C après #47. Sur fc86fde, les 222 tests Node et les parcours Chromium hors connexion ont réussi à deux largeurs. Prochaine vérification sur un poste équipé de Firefox Playwright, `BROWSERS=firefox python3 -B test/groups51.py mimosa-v51.html captures`. Relire les PR de la v48 à la v51 dans l’ordre avant livraison. La v47 demeure sur main.
+
 **v50 candidate sur ia/v50/M50-C-recette** · [Autonome](mimosa-v50.html) · [Zones](reports/v50/M50-A-codex.md) · [Pivot](reports/v50/M50-B-codex.md) · [Recette](reports/v50/M50-C-codex.md)
 
 Les PR #41, #43 et #45 prolongent la PR #39. Révision testée 3411a0f, 214 tests Node réussis et parcours Chromium hors ligne sur deux largeurs. Relancer `BROWSERS=firefox python3 -B test/selection50.py mimosa-v50.html captures` avec Firefox Playwright. Vérifier les captures et l’intégration des v48 et v49 avant livraison. La v47 demeure sur main.

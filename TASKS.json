@@ -390,10 +390,13 @@
       "project"
     ],
     "task": "Définir appartenance, ordre, visibilité et verrouillage hérités",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v50"
-    ]
+    ],
+    "issue": 46,
+    "pr": 47,
+    "branch": "ia/v51/M51-A-appartenance"
   },
   {
     "id": "M51-B",
@@ -405,10 +408,13 @@
       "project"
     ],
     "task": "Grouper, entrer dans un groupe, répartir, dupliquer et déplacer entre calques",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M51-A"
-    ]
+    ],
+    "issue": 48,
+    "pr": 50,
+    "branch": "ia/v51/M51-B-organisation"
   },
   {
     "id": "M51-C",
@@ -420,10 +426,13 @@
       "project"
     ],
     "task": "Masquer un calque, exporter puis rouvrir le natif et récupérer tous ses éléments",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M51-B"
-    ]
+    ],
+    "issue": 49,
+    "pr": 50,
+    "branch": "ia/v51/M51-C-recette"
   },
   {
     "id": "M52-A",

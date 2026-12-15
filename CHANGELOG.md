@@ -2,6 +2,13 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v51 · candidate
+
+- Les montages prennent en charge les groupes imbriqués. Un parent masqué ou verrouillé protège ses membres. Les cycles sont refusés à l’import. Les coordonnées restent absolues pendant le dégroupage.
+- Le premier plan et l’arrière-plan suivent la famille graphique. L’alignement et la répartition respectent les groupes au niveau ouvert. Le dessin libre conserve ses groupes historiques.
+- Les ateliers physiques proposent une commande Calques. Une copie reçoit de nouveaux identifiants. Les raccords suivent la visibilité des éléments référencés. Le SVG omet les éléments masqués et le natif les conserve.
+- [Recette et limites](reports/v51/M51-C-codex.md) sur la [candidate autonome](mimosa-v51.html).
+
 ## mimosa v50 · candidate
 
 - Rectangle et lasso partagent les modes « Objets touchés » et « Entièrement inclus ». Un segment qui traverse la zone peut être sélectionné même si ses extrémités sont dehors. Maj ajoute ou retire les objets visés.
