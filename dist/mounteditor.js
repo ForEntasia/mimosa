@@ -13,8 +13,8 @@ import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,o
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
-import {rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
-import {mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
+import {mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
+import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
 
@@ -588,9 +588,10 @@ export function initMountEditor(api) {
         if(target) scene.append(svg('circle',{cx:b.x,cy:b.y,r:8*handleScale(),fill:'none',stroke:color,
           'stroke-width':2*handleScale(),'pointer-events':'none','data-mount-link-target':target.blocked?'blocked':'ready'}));
         if(target&&!target.blocked&&(a.kind==='joint'||a.kind==='support'&&!mechanicalMode())) {
-          const preview=connectMount(drawing,a,b,'preview-link'),node=preview.nodes.find(n=>n.id===b.id);
-          const ghost=svg('g',{opacity:.48,'pointer-events':'none','data-mount-fit-preview':'true'});
-          ghost.append(mountSymbolSvg(node,{stroke:color,mono:true,label:false}));
+          const preview=connectMount(drawing,a,b,'preview-link'),group=rigidMembers(drawing,b.id);
+          const ghost=svg('g',{opacity:.55,'pointer-events':'none','data-mount-fit-preview':'true'});
+          for(const node of preview.nodes) if(group.has(node.id))
+            ghost.append(mountSymbolSvg(node,{stroke:'#68737d',mono:true,label:false}));
           scene.append(ghost);
           const fitted=svg('circle',{cx:a.x,cy:a.y,r:8*handleScale(),fill:'none',stroke:color,
             'stroke-width':2*handleScale(),'pointer-events':'none'});
@@ -821,7 +822,62 @@ export function initMountEditor(api) {
     if(next!==data&&bends.length) next.links.at(-1).bends=bends;
     return next;
   }
+  function fittingName(kind) {
+    if(kind==='joint') return 'Joint de verrerie';
+    if(kind==='support') return 'Pince ou support';
+    return hoseKinds.has(kind)?'Tuyau · '+mountKinds[kind]:mountKinds[kind];
+  }
+  function fittingDialog(d,options,detach=false) {
+    const snapshot=JSON.stringify(d),linkId=newId();
+    cancelLink();refresh();
+    const name=ref=>{
+      const n=d.nodes.find(node=>node.id===ref.id);
+      return (n.label||mountSymbols.get(n.key).name)+' · P'+(ref.port+1);
+    };
+    const plan=option=>detach?detachMountNode(d,option.a.id,option.a.port):
+      connectMount(d,option.a,option.b,linkId);
+    const title=detach?'Détacher un raccord':'Relier les pièces';
+    modal(title,'',fields=>{
+      if(JSON.stringify(current())!==snapshot) throw Error('Montage modifié. Recommence le raccordement.');
+      const value=fields.get('fitting');
+      const all=detach&&value==='all',option=options[Number(value)];
+      if(!all&&(!option||value==null)) throw Error('Choisis un raccord.');
+      commit(all?detachMountNode(d,options[0].a.id):plan(option));
+      status(all?'Tous les raccords rigides de cette pièce sont détachés.':detach?'Raccord détaché.':fittingName(option.kind)+' · liaison créée.');
+    },detach?'Détacher':'Relier');
+    const label=document.createElement('label'),select=document.createElement('select');
+    label.textContent=detach?'Raccord à libérer':'Raccord proposé';
+    select.setAttribute('name','fitting');
+    label.style.gridTemplateColumns='minmax(0,1fr)';select.style.minWidth='0';select.style.width='100%';
+    function add(value,text){
+      const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o);
+    }
+    options.forEach(({a,b,kind},i)=>add(String(i),'P'+(a.port+1)+' → P'+(b.port+1)+' · '+fittingName(kind)+(detach?' · '+name(b):'')));
+    if(detach) add('all','Tous les raccords rigides de cette pièce');
+    const preview=document.createElement('div'),detail=document.createElement('p');
+    detail.setAttribute('aria-live','polite');detail.style.overflowWrap='anywhere';
+    label.append(select);byId('dialogBody').append(label,preview,detail);
+    select.value='0';
+    select.onchange=()=>{
+      const option=options[Number(select.value)];
+      if(!option){
+        preview.replaceChildren();
+        detail.textContent='Les '+options.length+' raccords rigides seront libérés. Les tuyaux resteront reliés.';
+        return;
+      }
+      const {a,b,rigid}=option;
+      preview.replaceChildren(fittingPreview(detach?d:plan(option),a,b));
+      detail.textContent=name(a)+' → '+name(b)+' · '+(detach?'Seul ce raccord sera libéré.':
+        rigid?'La première pièce reste fixe. La seconde entraîne ses pièces solidaires.':'Raccord souple, sans déplacement des pièces.');
+    };
+    select.onchange();select.focus();
+  }
   function connectTargets(d,from,to) {
+    if(domain==='chemistry'&&(from.port==null||to.port==null)){
+      const options=mountConnectionOptions(d,from,to);
+      if(!options.length) throw Error('Aucun raccord compatible et libre.');
+      fittingDialog(d,options);return;
+    }
     const {a,b,kind}=chooseMountConnection(d,from,to,{flexibleSupport:mechanicalMode()});
     if(mechanicalMode()&&kind==='support') {
       const style=quickLink.value;
@@ -1547,7 +1603,17 @@ export function initMountEditor(api) {
         commit({...d,links:d.links.map(l=>l===link?{...l,hose}:l)});
       });
   });
-  byId('mountDetach').onclick=()=>safely(()=>{if(selection) {commit(detachMountNode(current(),selection));status('Pièce détachée.');}});
+  byId('mountDetach').onclick=()=>safely(()=>{
+    const d=current(),node=d.nodes.find(n=>n.id===selection);
+    if(!node) return;
+    const options=d.links.filter(l=>l.rigid&&(l.a.id===selection||l.b.id===selection)).map(l=>{
+      const [a,b]=l.a.id===selection?[l.a,l.b]:[l.b,l.a];
+      return {a,b,kind:mountPort(node,a.port).kind,rigid:true};
+    }).sort((u,v)=>u.a.port-v.a.port);
+    if(!options.length) return;
+    if(domain==='chemistry'&&options.length>1) {fittingDialog(d,options,true);return;}
+    commit(detachMountNode(d,selection));status('Pièce détachée.');
+  });
   byId('mountFit').onclick=fit;
   byId('mountZoom').onclick=()=>zoom(camera.w/960);
   byId('mountMinus').onclick=()=>zoom(1/1.2);

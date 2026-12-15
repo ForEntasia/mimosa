@@ -7,7 +7,7 @@ import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from 
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {mechanicalSchematic,schematicArt} from './mountart.js';
-import {hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {rigidMembers,hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -605,4 +605,21 @@ export function mountSvgExport(data,{mono=false}={}) {
   const b=mountBounds(data,{visible:true});
   const root=vector('svg',{xmlns:ns,viewBox:`${b.x} ${b.y} ${b.w} ${b.h}`,width:b.w,height:b.h,role:'img','aria-label':'Schéma de montage'});
   root.append(paintMount(data,{mono}));return root;
+}
+
+
+// Render only the two assemblies involved. Preview nodes never register hit targets.
+export function fittingPreview(data,a,b){
+  const ids=new Set([...rigidMembers(data,a.id),...rigidMembers(data,b.id)]);
+  const nodes=data.nodes.filter(n=>ids.has(n.id)).map(n=>({...n,label:'',callouts:[]}));
+  const links=data.links.filter(l=>ids.has(l.a.id)&&ids.has(l.b.id));
+  const drawing={...data,nodes,links},box=mountBounds(drawing);
+  const view=vector('svg',{viewBox:[box.x,box.y,box.w,box.h].join(' '),width:'100%',height:195,
+    role:'img','aria-label':'Aperçu du raccord choisi','data-fitting-view':'true'});
+  view.append(paintMount(drawing,{mono:true,ink:'#64717d',mechanic:false}));
+  for(const ref of [a,b]){
+    const p=mountPort(nodes.find(n=>n.id===ref.id),ref.port);
+    view.append(vector('circle',{cx:p.x,cy:p.y,r:6,fill:'none',stroke:'#087c72','stroke-width':2}));
+  }
+  return view;
 }

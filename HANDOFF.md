@@ -1,8 +1,12 @@
 # Passation · 15 décembre 2026
 
-**v69 candidate** · [Autonome](mimosa-v69.html) · [Inventaire](reports/v69/inventaire.md) · [Recette](reports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
+**v70 candidate** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
 
-Contrôler le rendu dans un navigateur et les cas sans contour intérieur avant de poursuivre sur la v70. Travail sur ia/v69/M69-verrerie, issue #110.
+Branche ia/v70/M70-assemblage · #112. Vérifier visuellement les aperçus sur écran étroit. Après intégration, reprendre la [v71](specifications/v71.md) sur le contenu des récipients.
+
+**v69 intégrée** · [Autonome](mimosa-v69.html) · [Inventaire](reports/v69/inventaire.md) · [Recette](reports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
+
+Fusion 7eda90e. Vérification visuelle de la verrerie et sections intérieures manquantes à reprendre pour la v71.
 
 **v68.1 intégrée** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
 
