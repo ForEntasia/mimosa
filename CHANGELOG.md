@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v78.1 · Styles électriques
+
+**[Mimosa v78.1 · autonome](mimosa-v78.1.html)** · [Guide et contrôles](reports/v78.1/M78.1-C.md) · [Plan des 20 versions électriques](ROADMAP.md#electricite-avancee)
+
+Dans **Physique → Électricité**, sélectionner une résistance puis **Style électrique…** pour passer du rectangle au zigzag. L’aperçu permet aussi de régler l’épaisseur, l’échelle, la longueur entre les bornes axiales et la position de la légende. Les modifications restent propres au composant.
+
 ## mimosa v78 · Analyse fréquentielle et temporelle
 
 Bode et échelon utilise les polynômes du solveur. Les valeurs sont locales au dialogue, initialisation nulle et autres sources annulées. Tracés sur 401 points. Phase principale, approximation asymptotique par termes dominants. Échelon limité aux fonctions propres jusqu’au second ordre sans pôle nul. Des singularités très étroites d’ordre supérieur peuvent échapper à la grille.

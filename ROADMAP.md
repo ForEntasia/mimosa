@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v78. [Contrôles électricité et chimie](reports/v78/M78-C.md). [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v78.1. [Styles électriques](reports/v78.1/M78.1-C.md). [Contrôles électricité et chimie](reports/v78/M78-C.md). [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -364,9 +364,9 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 
 ### [mimosa v78.1 — Symboles et styles de schéma](specifications/v78.1.md)
 
-- [ ] **M78.1-A** · Conserver les bornes, la rotation et les schémas v78. Définir les variantes européenne et américaine des résistances.
-- [ ] **M78.1-B** · Régler longueur des dipôles, échelle, épaisseur et position des légendes. Conserver indices mathématiques, annotations horizontales et impression monochrome dans un rendu de type CircuitikZ.
-- [ ] **M78.1-C** · Insérer un RC, changer la résistance en zigzag, tourner, annuler, recharger puis contrôler les points de connexion et les exports SVG et TikZ.
+- [x] **M78.1-A** · Conserver les bornes, la rotation et les schémas v78. Définir les variantes européenne et américaine des résistances.
+- [x] **M78.1-B** · Régler longueur des dipôles, échelle, épaisseur et position des légendes. Conserver indices mathématiques, annotations horizontales et impression monochrome dans un rendu de type CircuitikZ.
+- [x] **M78.1-C** · Insérer un RC, changer la résistance en zigzag, tourner, annuler, recharger puis contrôler les points de connexion et les exports SVG et TikZ.
 
 ### [mimosa v78.2 — Câblage intelligent](specifications/v78.2.md)
 

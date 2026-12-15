@@ -84,5 +84,6 @@
 | [mimosa v76](mimosa-v76.html) | [Bibliothèque électrique de prépa](reports/v76/M76-C.md) |
 | [mimosa v77](mimosa-v77.html) | [Résolution symbolique](reports/v77/M77-C.md) |
 | [mimosa v78](mimosa-v78.html) | [Analyse fréquentielle et temporelle](reports/v78/M78-C.md) |
+| [mimosa v78.1](mimosa-v78.1.html) | [Styles électriques](reports/v78.1/M78.1-C.md) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.1.

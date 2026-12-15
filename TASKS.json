@@ -1853,10 +1853,13 @@
       "mounteditor"
     ],
     "task": "Conserver les bornes, la rotation et les schémas v78. Définir les variantes européenne et américaine des résistances.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78"
-    ]
+    ],
+    "issue": 118,
+    "pr": 119,
+    "report": "reports/v78.1/M78.1-C.md"
   },
   {
     "id": "M78.1-B",
@@ -1868,10 +1871,13 @@
       "mounteditor"
     ],
     "task": "Régler longueur des dipôles, échelle, épaisseur et position des légendes. Conserver indices mathématiques, annotations horizontales et impression monochrome dans un rendu de type CircuitikZ.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.1-A"
-    ]
+    ],
+    "issue": 118,
+    "pr": 119,
+    "report": "reports/v78.1/M78.1-C.md"
   },
   {
     "id": "M78.1-C",
@@ -1883,10 +1889,13 @@
       "mounteditor"
     ],
     "task": "Insérer un RC, changer la résistance en zigzag, tourner, annuler, recharger puis contrôler les points de connexion et les exports SVG et TikZ.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.1-B"
-    ]
+    ],
+    "issue": 118,
+    "pr": 119,
+    "report": "reports/v78.1/M78.1-C.md"
   },
   {
     "id": "M78.2-A",

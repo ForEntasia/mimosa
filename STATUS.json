@@ -1,10 +1,10 @@
 {
-  "baseline": 78,
-  "next": "78.1",
+  "baseline": "78.1",
+  "next": "78.2",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78/M78-C.md",
-  "resume": "Électricité avancée, voir specifications/v78.1.md et #118. Le banc optique conserve le numéro 79."
+  "lastReport": "reports/v78.1/M78.1-C.md",
+  "resume": "Reprendre le câblage intelligent selon specifications/v78.2.md. L’optique reste en v79."
 }
