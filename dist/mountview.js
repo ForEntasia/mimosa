@@ -8,7 +8,7 @@ import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from 
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {mechanicalSchematic,schematicArt} from './mountart.js';
-import {rigidMembers,hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {leadX,rigidMembers,hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -34,6 +34,7 @@ function mechanicalLabel(target,text,x,y,st,color,anchor='middle',heavy=false) {
 }
 
 export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false,mechanic=false}={}) {
+  const weight=node.electricStyle?.weight??node.paint?.weight??1;
   const size=mountSize(node),spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   if(node.note) g.append(vector('title',{},node.note));
   if(node.key==='opticStudy') {
@@ -49,14 +50,14 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     g.setAttribute('data-glass-view',thumbnail?'thumbnail':'sheet');
     if(!imported) g.append(vector('desc',{},piece.name+' · '+piece.source));
   }
-  const scientific=!profile.length&&!node.vector&&(thumbnail||imported?.usage==='object')?imported:null;
+  const scientific=node.electricStyle?.shape!=='us'&&!profile.length&&!node.vector&&(thumbnail||imported?.usage==='object')?imported:null;
   const source=scientific??(art?catalogProvenance(node.key):opticSources[node.key])??node.provenance;
   if(source) g.append(vector('desc',{},[source.title,source.author,source.license,source.licenseUrl,source.page,source.changes].filter(Boolean).join(' — ')));
   const xy=(x,y)=>{
-    const [a,b]=mountLocal(node,x*size,y*size);
+    const [a,b]=mountLocal(node,leadX(node,x,y)*size,y*size);
     return p(node.x+a,node.y+b);
   };
-  let declared=node.key==='pendulum'&&node.pendulumAngle!=null?pendulumGlyph(node):piece?.layers??schematicArt(node.key,spec);
+  let declared=node.key==='pendulum'&&node.pendulumAngle!=null?pendulumGlyph(node):piece?.layers??schematicArt(node.key,spec,node.electricStyle?.shape);
   if(mechanic) declared=mechanicalSchematic(node.key,spec,{sideLeads:node.mechLeads||thumbnail,routedRope:node.routedRope})??declared;
   else if(node.key==='block'&&node.shortBlock) declared=declared.filter((_,index)=>index!==2&&index!==3);
   if(node.key==='pulley'&&node.routedRope) {
@@ -79,7 +80,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
   const ink=stroke??(!mono&&node.paint?.color||theme.outline);
   const color=key=>!key?'none':mono?ink:key==='outline'?ink:theme[key]??ink;
   const tint=key=>!key?'none':mono?(key==='detail'||key==='accent'||key==='outline'?ink:key==='liquid'?'#ddd':'none'):theme[key]??'none';
-  const base={stroke:ink,'stroke-width':1.65*st*(node.paint?.weight??1),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
+  const base={stroke:ink,'stroke-width':1.65*st*weight,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
   if(scientific) for(const [commands,edge,fill,width,opacity,edgeOpacity,rule] of scientific.paths) {
     const d=commands.map(([verb,...coords])=>{
       const values=[];
@@ -89,7 +90,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     const outline=fill!=='none'&&parseInt(fill.slice(1,3),16)<80&&parseInt(fill.slice(3,5),16)<80&&parseInt(fill.slice(5),16)<80;
     g.append(vector('path',{...base,d,
       fill:fill==='none'?'none':outline?ink:mono?'#dedede':fill,
-      stroke:edge==='none'?'none':ink,'stroke-width':width*st*(node.paint?.weight??1),
+      stroke:edge==='none'?'none':ink,'stroke-width':width*st*weight,
       'fill-opacity':opacity,'stroke-opacity':edgeOpacity,'fill-rule':rule}));
   }
   if(art&&!scientific) for(const [path,stroke,fill,width,opacity] of art.parts) {
@@ -99,7 +100,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
       return [verb,...values].join(' ');
     }).join(' ');
     g.append(vector('path',{...base,d,fill:mono&&fill!=='none'?'#ddd':fill,
-      stroke:stroke==='none'?'none':mono?ink:node.paint?.color??stroke,'stroke-width':width*st*(node.paint?.weight??1),'fill-opacity':opacity}));
+      stroke:stroke==='none'?'none':mono?ink:node.paint?.color??stroke,'stroke-width':width*st*weight,'fill-opacity':opacity}));
   }
   if(profile.length) {
     const at=(x,y)=>xy(x/size,y/size);
@@ -116,7 +117,7 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     const isStyled=Object.hasOwn(glyph,'color');
     const fill=isStyled?tint(glyph.fill):spec.domain==='chemistry'&&glyph.type==='polygon'&&spec.family<3?tint('glass'):'none';
     const width=glyph.color==='highlight'?1.45:glyph.color==='detail'?1.05:1.75;
-    const attrs=isStyled?{...base,stroke:color(glyph.color),'stroke-width':width*st*(node.paint?.weight??1),fill}:{...base,fill};
+    const attrs=isStyled?{...base,stroke:color(glyph.color),'stroke-width':width*st*weight,fill}:{...base,fill};
     if(piece) attrs['data-glass-layer']=glyph.fill??glyph.color??'outline';
     if(glyph.commands) {
       const d=glyph.commands.map(([command,...coords])=>{

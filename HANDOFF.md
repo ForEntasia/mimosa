@@ -1,10 +1,15 @@
 # Passation · 15 décembre 2026
 
+**[Mimosa v78.1 · autonome](mimosa-v78.1.html)** · [Guide et contrôles](reports/v78.1/M78.1-C.md) · [Plan des 20 versions électriques](ROADMAP.md#electricite-avancee)
+
+Dans **Physique → Électricité**, sélectionner une résistance puis **Style électrique…** pour passer du rectangle au zigzag. L’aperçu permet aussi de régler l’épaisseur, l’échelle, la longueur entre les bornes axiales et la position de la légende. Les modifications restent propres au composant.
+
+364 tests Node réussis. Suite prévue · [v78.2, câblage intelligent](specifications/v78.2.md). Vérifier main et les PR avant reprise.
+
 **[Mimosa v78 · autonome](mimosa-v78.html)** · [Guide, contrôles et limites](reports/v78/M78-C.md) · [PR nº 116](https://github.com/ForEntasia/mimosa/pull/116)
 
 Les six versions électriques incluent la chimie v72.2. Dans **Physique → Électricité**, insérer « Filtre RC passe-bas, sortie sur C ». Sélectionner la résistance pour régler les flèches U et I, puis ouvrir **Calculer U et I** ou **Bode et échelon**. Le bouton **Étudier un ALI** ouvre six modèles indépendants du dessin.
 
-Les 361 tests Node passent. La suite prévue est le [banc optique v79](specifications/v79.md). Vérifier les PR avant reprise.
 
 ## Historique électrique et chimie
 

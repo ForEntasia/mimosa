@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v78. [Contrôles électricité et chimie](reports/v78/M78-C.md). [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v78.1. [Styles électriques](reports/v78.1/M78.1-C.md). [Contrôles électricité et chimie](reports/v78/M78-C.md). [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -20,6 +20,7 @@ Chaque lot C comprend aussi annulation, sauvegarde et réouverture, contrôle ho
 - [v63 · Analyses et chimie physique](#phase-63)
 - [v69 · Laboratoire](#phase-69)
 - [v73 · Électricité](#phase-73)
+- [v78.1 à v78.20 · Électricité avancée](#electricite-avancee)
 - [v79 · Optique](#phase-79)
 - [v85 · Mécanique](#phase-85)
 - [v91 · Outils transversaux et stabilisation](#phase-91)
@@ -354,6 +355,132 @@ Préparation à partir de v77 · Périmètre `circuitsolve`, `circuitalgebra`, `
 - [x] **M78-A** · Définir entrée, sortie, conditions initiales et domaine de validité.
 - [x] **M78-B** · Tracer gain, phase, asymptotes, réponse indicielle et curseurs.
 - [x] **M78-C** · Pour un RC passe-bas contrôler le gain à la coupure et la réponse à une constante de temps.
+
+<a id="electricite-avancee"></a>
+
+## Électricité avancée · v78.1 à v78.20
+
+Les suffixes sont des numéros successifs. Les objectifs de catalogue se comptent en références distinctes. Les versions v79 à v100 conservent leurs numéros.
+
+### [mimosa v78.1 — Symboles et styles de schéma](specifications/v78.1.md)
+
+- [x] **M78.1-A** · Conserver les bornes, la rotation et les schémas v78. Définir les variantes européenne et américaine des résistances.
+- [x] **M78.1-B** · Régler longueur des dipôles, échelle, épaisseur et position des légendes. Conserver indices mathématiques, annotations horizontales et impression monochrome dans un rendu de type CircuitikZ.
+- [x] **M78.1-C** · Insérer un RC, changer la résistance en zigzag, tourner, annuler, recharger puis contrôler les points de connexion et les exports SVG et TikZ.
+
+### [mimosa v78.2 — Câblage intelligent](specifications/v78.2.md)
+
+- [ ] **M78.2-A** · Distinguer connexions réelles, superpositions, branches et obstacles. Définir les règles de conservation des dérivations.
+- [ ] **M78.2-B** · Router autour des composants, éliminer les doublons, aligner et déplacer une branche. Permettre le glisser-déposer sur fil, le remplacement, la conversion série ou parallèle et signaler les courts-circuits.
+- [ ] **M78.2-C** · Déplacer un pont, remplacer une résistance et vérifier la liste des réseaux. Confirmer tout changement de topologie intentionnel.
+
+### [mimosa v78.3 — Annotations scientifiques](specifications/v78.3.md)
+
+- [ ] **M78.3-A** · Associer tensions, courants et potentiels aux références stables. Définir les conventions générateur et récepteur.
+- [ ] **M78.3-B** · Régler les flèches sur fils et dipôles, colorer les équipotentielles, repérer mailles et potentiels, numéroter et placer les annotations libres sans chevauchement.
+- [ ] **M78.3-C** · Inverser une mesure, déplacer une branche puis comparer signe, ancre et puissance.
+
+### [mimosa v78.4 — Catalogue de composants](specifications/v78.4.md)
+
+- [ ] **M78.4-A** · Inventorier les symboles existants et viser 300 à 500 composants distincts avec provenance, paramètres, équations et limites.
+- [ ] **M78.4-B** · Classer résistances, capacités, bobines, sources, diodes, transistors, amplificateurs, commutateurs, machines, capteurs, instruments et logique.
+- [ ] **M78.4-C** · Contrôler chaque fiche, les ports, les alias, les doublons et les modèles effectivement simulables.
+
+### [mimosa v78.5 — Modèles idéaux et réels](specifications/v78.5.md)
+
+- [ ] **M78.5-A** · Définir unités, hypothèses et paramètres mesurables. Garder les modèles idéaux par défaut.
+- [ ] **M78.5-B** · Intégrer tolérances, température, pertes, fuites et parasites, impédances des sources et instruments, gain fini et modèles de diode.
+- [ ] **M78.5-C** · Retrouver la limite idéale et quantifier la charge d’un diviseur par un voltmètre réel.
+
+### [mimosa v78.6 — Théorèmes de circuits](specifications/v78.6.md)
+
+- [ ] **M78.6-A** · Sélectionner deux bornes, la charge et les sources indépendantes ou commandées.
+- [ ] **M78.6-B** · Dérouler Ohm, Kirchhoff, diviseurs, Millman, Thévenin, Norton, superposition, étoile-triangle, associations et transfert maximal de puissance. Dessiner les équivalents.
+- [ ] **M78.6-C** · Comparer tension à vide et courant en charge sur un même réseau. Conserver les sources commandées dans le calcul de résistance.
+
+### [mimosa v78.7 — Résolution pédagogique](specifications/v78.7.md)
+
+- [ ] **M78.7-A** · Choisir inconnues, hypothèses, méthode et niveau rapide, standard ou détaillé.
+- [ ] **M78.7-B** · Justifier les équations, substitutions, simplifications, dimensions, valeurs numériques et limites. Exporter une correction LaTeX.
+- [ ] **M78.7-C** · Vérifier le même résultat et les unités dans les trois niveaux, puis le document exporté.
+
+### [mimosa v78.8 — Équations différentielles](specifications/v78.8.md)
+
+- [ ] **M78.8-A** · Déterminer ordre, variable de sortie, continuités et conditions initiales.
+- [ ] **M78.8-B** · Calculer polynôme caractéristique, racines, pulsation propre, amortissement, qualité, solutions homogène et particulière et constantes.
+- [ ] **M78.8-C** · Comparer les trois régimes du RLC série et contrôler les conditions à zéro et à l’infini.
+
+### [mimosa v78.9 — Puissances et énergie](specifications/v78.9.md)
+
+- [ ] **M78.9-A** · Fixer conventions de signe, valeurs efficaces et domaine sinusoïdal.
+- [ ] **M78.9-B** · Présenter puissances instantanée, moyenne, active, réactive et apparente, facteur de puissance, effet Joule, stockage L et C et bilan global.
+- [ ] **M78.9-C** · Contrôler la conservation de l’énergie d’un RC en charge et le bilan complexe d’un RLC.
+
+### [mimosa v78.10 — Simulation temporelle interactive](specifications/v78.10.md)
+
+- [ ] **M78.10-A** · Définir pas de temps, erreurs numériques et états initiaux non nuls pour les ordres supérieurs à deux.
+- [ ] **M78.10-B** · Jouer, suspendre, réinitialiser, modifier vitesse, composants et interrupteurs. Montrer courants, potentiels et charge des condensateurs.
+- [ ] **M78.10-C** · Tester convergence, continuité et reprise après pause sur un réseau du troisième ordre.
+
+### [mimosa v78.11 — Oscilloscope virtuel](specifications/v78.11.md)
+
+- [ ] **M78.11-A** · Définir deux à quatre voies, références, couplages AC, DC et masse, échelles et base de temps.
+- [ ] **M78.11-B** · Ajouter déclenchement, offsets, curseurs, mode XY, persistance, amplitudes, crête à crête, moyenne, valeur efficace, fréquence, période, phase, temps de montée et rapport cyclique.
+- [ ] **M78.11-C** · Mesurer deux sinusoïdes en quadrature et un créneau, puis comparer aux paramètres imposés.
+
+### [mimosa v78.12 — GBF et instruments](specifications/v78.12.md)
+
+- [ ] **M78.12-A** · Spécifier amplitude, fréquence, phase, offset, rapport cyclique et résistance de sortie.
+- [ ] **M78.12-B** · Produire sinus, carré, triangle, dent de scie, échelon, impulsion, signal arbitraire, bruit et balayage. Relier multimètre, V, A, Ω, wattmètre, fréquencemètre et analyseur de spectre.
+- [ ] **M78.12-C** · Contrôler la tension à vide et sous charge, les unités et la répétabilité du bruit avec graine fixe.
+
+### [mimosa v78.13 — Bode avancé](specifications/v78.13.md)
+
+- [ ] **M78.13-A** · Factoriser la fonction de transfert, identifier pôles, zéros et forme canonique.
+- [ ] **M78.13-B** · Identifier passe-bas, passe-haut, passe-bande, réjecteur, passe-tout, intégrateur et dérivateur. Tracer asymptotes par facteur, coupures, pentes, résonance, bande passante, qualité, phase déroulée, superpositions et export.
+- [ ] **M78.13-C** · Comparer aux résultats analytiques des ordres 1 et 2, puis contrôler les ruptures et les filtres d’ordre supérieur.
+
+### [mimosa v78.14 — Fourier et échantillonnage](specifications/v78.14.md)
+
+- [ ] **M78.14-A** · Définir normalisation, fréquence d’échantillonnage et fenêtres.
+- [ ] **M78.14-B** · Calculer série, coefficients, FFT, spectres d’amplitude, phase et puissance. Reconstruire progressivement, filtrer les harmoniques et illustrer le repliement.
+- [ ] **M78.14-C** · Comparer les harmoniques impaires d’un carré, contrôler Parseval et une fréquence repliée.
+
+### [mimosa v78.15 — Représentations complexes et stabilité](specifications/v78.15.md)
+
+- [ ] **M78.15-A** · Définir boucle ouverte, boucle fermée, sens de parcours et conventions de phase.
+- [ ] **M78.15-B** · Tracer Fresnel, Nyquist, pôles, zéros et lieu des racines. Calculer marges, critères de stabilité et conditions de Barkhausen.
+- [ ] **M78.15-C** · Comparer un système stable, un système instable et un cas limite sans conclure sur une marge indéfinie.
+
+### [mimosa v78.16 — ALI intégrés au solveur](specifications/v78.16.md)
+
+- [ ] **M78.16-A** · Déduire le régime de chaque ALI du câblage, des rails et des rétroactions.
+- [ ] **M78.16-B** · Modéliser gain fini, bande et vitesse de balayage. Traiter inverseur, non-inverseur, sommateur, soustracteur, intégrateur, dérivateur, convertisseur, différentiel, instrumentation, Schmitt, relaxation, Wien et Sallen-Key.
+- [ ] **M78.16-C** · Vérifier écrêtage, seuils et régimes de plusieurs ALI. Signaler les solutions multiples ou incompatibles.
+
+### [mimosa v78.17 — Électronique non linéaire](specifications/v78.17.md)
+
+- [ ] **M78.17-A** · Définir modèles, point de repos, tolérance et convergence du solveur.
+- [ ] **M78.17-B** · Tracer caractéristiques et droites de charge. Étudier redressement simple et double, Graetz, écrêtage, Zener, commutation, amplification et petits signaux.
+- [ ] **M78.17-C** · Comparer point statique et variation locale, puis vérifier le diagnostic de non-convergence.
+
+### [mimosa v78.18 — Électronique numérique](specifications/v78.18.md)
+
+- [ ] **M78.18-A** · Définir niveaux, horloge, propagation et états indéterminés.
+- [ ] **M78.18-B** · Construire portes, tables de vérité, Boole, Karnaugh, multiplexeurs, décodeurs, bascules, registres, compteurs, CAN, CNA et chronogrammes.
+- [ ] **M78.18-C** · Vérifier exhaustivement une table combinatoire et la séquence d’un compteur avec remise à zéro.
+
+### [mimosa v78.19 — Banque de 500 circuits](specifications/v78.19.md)
+
+- [ ] **M78.19-A** · Définir identifiants, classes, difficulté, références et dédoublonnage des modèles existants.
+- [ ] **M78.19-B** · Fournir par circuit un schéma éditable, principe, hypothèses, équations, exemple, courbes, erreurs classiques, simulation si prise en charge, sources et rapprochements.
+- [ ] **M78.19-C** · Rapprocher chaque identifiant de l’inventaire et contrôler connexions, valeurs, références et indépendance des copies.
+
+### [mimosa v78.20 — Laboratoire virtuel et audit](specifications/v78.20.md)
+
+- [ ] **M78.20-A** · Définir fiches de TP, acquisition, bruit, incertitudes et protocole d’audit des 500 montages.
+- [ ] **M78.20-B** · Comparer mesures et théorie, effectuer régressions linéaires et non linéaires, générer des comptes rendus, exporter CSV, SVG, PDF, LaTeX et CircuitikZ, importer et exporter le sous-ensemble SPICE documenté.
+- [ ] **M78.20-C** · Publier une matrice des 500 circuits avec unités, signes, résultats, écarts, aller-retour SPICE et limites. Signaler tout modèle non pris en charge.
 
 <a id="phase-79"></a>
 

@@ -1,10 +1,10 @@
 {
-  "baseline": 78,
-  "next": 79,
+  "baseline": "78.1",
+  "next": "78.2",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78/M78-C.md",
-  "resume": "Électricité v73 à v78 avec chimie v72.2. Prochaine étape prévue dans specifications/v79.md, banc optique."
+  "lastReport": "reports/v78.1/M78.1-C.md",
+  "resume": "Reprendre le câblage intelligent selon specifications/v78.2.md. L’optique reste en v79."
 }
