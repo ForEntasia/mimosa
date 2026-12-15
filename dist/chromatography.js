@@ -124,3 +124,49 @@ export function migrationFromPhoto(start,front,points,distance=null) {
     return {pixels,ratio,millimeters:distance===null?null:ratio*distance,inRange:ratio>=0&&ratio<=1};
   });
 }
+
+// Signed trapezoids over the selected interval, assuming a zero baseline.
+export function intervalArea(points,start,end) {
+  const lo=Math.min(start,end),hi=Math.max(start,end);
+  if(!(lo<hi)||lo<points[0][0]||hi>points.at(-1)[0]) throw Error('Zone invalide. Choisis deux bornes distinctes sur l’axe.');
+  let area=0;
+  for(let i=1;i<points.length;i++) {
+    const [a,y]=points[i-1],[b,z]=points[i];
+    if(a>=hi) break;
+    if(b<=lo) continue;
+    const left=Math.max(a,lo),right=Math.min(b,hi);
+    const value=x=>y+(z-y)*(x-a)/(b-a);
+    area+=(right-left)*(value(left)+value(right))/2;
+  }
+  return area;
+}
+
+export function rfValue(start,front,center) {
+  const [a,b,c]=[start,front,center].map((v,i)=>number(v,['Ligne de dépôt','Front','Centre'][i],-1e6,1e6));
+  if(a===b) throw Error('Rf indéfini, le front coïncide avec le dépôt.');
+  return (c-a)/(b-a);
+}
+
+export function calibrateArea(refs,area) {
+  if(refs.length<2||refs.some(([x,y])=>!(x>=0&&x<=1e12&&Number.isFinite(y))))
+    throw Error('Il faut au moins deux étalons de concentration positive ou nulle.');
+  const mean=i=>refs.reduce((sum,p)=>sum+p[i],0)/refs.length;
+  const x=mean(0),y=mean(1);
+  let xx=0,xy=0;
+  for(const [a,b] of refs) {xx+=(a-x)**2;xy+=(a-x)*(b-y);}
+  const slope=xy/xx,offset=y-slope*x,value=(area-offset)/slope;
+  if(!Number.isFinite(value)||!Number.isFinite(slope)||!slope)
+    throw Error('Étalonnage impossible, vérifie la gamme et la pente.');
+  const concentrations=refs.map(p=>p[0]);
+  return {slope,offset,value,outside:value<Math.min(...concentrations)||value>Math.max(...concentrations)};
+}
+
+export function windowMeasurement(points,start,end,baseline) {
+  const result=chromatogram(points,{minimum:0,baseline});
+  const [[x0,y0],[x1,y1]]=result.baseline;
+  const corrected=points.map(([x,y])=>[x,y-(y0+(y1-y0)*(x-x0)/(x1-x0))]);
+  const area=intervalArea(corrected,start,end);
+  const peaks=result.peaks.filter(p=>p.time>=Math.min(start,end)&&p.time<=Math.max(start,end));
+  const unresolved=peaks.some((p,i)=>i>0&&(p.resolution===null||p.resolution<1.5));
+  return {area,corrected,peaks,unresolved};
+}

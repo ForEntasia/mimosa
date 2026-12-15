@@ -1,3 +1,4 @@
+import {intervalArea} from './chromatography.js';
 import {graph,valence,nmrShift} from './model.js';
 
 export function tracePeaks(points,minima=false) {
@@ -72,26 +73,22 @@ export function spectrumInfo(raw,choice='auto') {
   if(raw.samples>points.length) warnings.push('Trace incomplète. Des points manquent, intégration désactivée.');
   const [label,x,yName]=axes[type];
   const y=yUnit&&yUnit.toLowerCase()!==yName.toLowerCase()?yName+' ('+yUnit+')':yName;
-  const peaks=raw.peakTable?points.map(([x,y])=>({x,y})):tracePeaks(points,type==='ir');
+  const segments=[];
+  let start=0;
+  for(const gap of raw.missing??[]) {
+    let end=start;
+    while(end<points.length&&points[end][0]<gap) end++;
+    if(end>start) segments.push(points.slice(start,end));
+    start=end;
+  }
+  if(start<points.length) segments.push(points.slice(start));
+  const peaks=raw.peakTable?points.map(([x,y])=>({x,y})):segments.flatMap(part=>tracePeaks(part,type==='ir'))
+    .sort((a,b)=>b.prominence-a.prominence||a.x-b.x).slice(0,30);
   const origin='Import '+('samples' in raw?'JCAMP-DX':'CSV/TSV');
-  return {type,label,x,y,peaks,origin,reverse:type!=='ms',warning:warnings.join(' ')};
+  return {type,label,x,y,peaks,segments,origin,reverse:type!=='ms',warning:warnings.join(' ')};
 }
 
-// Signed trapezoids over the selected interval, assuming a zero baseline.
-export function zoneArea(points,start,end) {
-  const lo=Math.min(start,end),hi=Math.max(start,end);
-  if(!(lo<hi)||lo<points[0][0]||hi>points.at(-1)[0]) throw Error('Zone invalide. Choisis deux bornes distinctes sur l’axe.');
-  let area=0;
-  for(let i=1;i<points.length;i++) {
-    const [a,y]=points[i-1],[b,z]=points[i];
-    if(a>=hi) break;
-    if(b<=lo) continue;
-    const left=Math.max(a,lo),right=Math.min(b,hi);
-    const value=x=>y+(z-y)*(x-a)/(b-a);
-    area+=(right-left)*(value(left)+value(right))/2;
-  }
-  return area;
-}
+export const zoneArea=intervalArea;
 
 export function nmrCandidates(doc,nucleus) {
   const proton=nucleus==='H';

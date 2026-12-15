@@ -1,4 +1,4 @@
-import {chromatogram} from './chromatography.js';
+import {chromatogram,rfValue,calibrateArea,windowMeasurement} from './chromatography.js';
 import {readJcamp} from './jcamp.js';
 import {systematicName} from './nomenclature.js';
 import {aldohexoses,sugarPattern,readFischer,openSugar,fischerDrawing,haworthDrawing,pyranoseGraph} from './carbohydrates.js';
@@ -49,18 +49,20 @@ export function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero
     label((left+right)/2,260,xLabel),svg('text',{x:13,y:123,transform:'rotate(-90 13 123)','text-anchor':'middle',fill:'#233747','font-size':11},yLabel));
   for(const [index,s] of series.entries()) {
     const color=s.color??colors[index%colors.length];
-    if(sticks) for(const [X,Y] of s.points) chart.append(svg('line',{x1:x(X),x2:x(X),y1:y(0),y2:y(Y),stroke:color,'stroke-width':2}));
-    else if(s.dots) for(const [X,Y] of s.points) chart.append(svg('circle',{cx:x(X),cy:y(Y),r:3,fill:color}));
-    else {
-      const density=Math.ceil(s.points.length/1800),thin=[];
-      for(let i=0;i<s.points.length;i+=density) {
-        const batch=s.points.slice(i,i+density);
-        let lo=0,hi=0;
-        for(let j=1;j<batch.length;j++) {if(batch[j][1]<batch[lo][1]) lo=j;if(batch[j][1]>batch[hi][1]) hi=j;}
-        if(lo===hi) thin.push(batch[lo]);
-        else thin.push(batch[Math.min(lo,hi)],batch[Math.max(lo,hi)]);
+    for(const part of s.segments??[s.points]) {
+      if(sticks) for(const [X,Y] of part) chart.append(svg('line',{x1:x(X),x2:x(X),y1:y(0),y2:y(Y),stroke:color,'stroke-width':2}));
+      else if(s.dots||part.length===1) for(const [X,Y] of part) chart.append(svg('circle',{cx:x(X),cy:y(Y),r:3,fill:color}));
+      else {
+        const density=Math.ceil(part.length/1800),thin=[];
+        for(let i=0;i<part.length;i+=density) {
+          const batch=part.slice(i,i+density);
+          let lo=0,hi=0;
+          for(let j=1;j<batch.length;j++) {if(batch[j][1]<batch[lo][1]) lo=j;if(batch[j][1]>batch[hi][1]) hi=j;}
+          if(lo===hi) thin.push(batch[lo]);
+          else thin.push(batch[Math.min(lo,hi)],batch[Math.max(lo,hi)]);
+        }
+        chart.append(svg('polyline',{points:thin.map(([X,Y])=>`${x(X)},${y(Y)}`).join(' '),fill:'none',stroke:color,'stroke-width':2}));
       }
-      chart.append(svg('polyline',{points:thin.map(([X,Y])=>`${x(X)},${y(Y)}`).join(' '),fill:'none',stroke:color,'stroke-width':2}));
     }
   }
   const wrap=node('div');wrap.className='chemistry-plot';wrap.append(chart);return wrap;
@@ -87,6 +89,134 @@ export function workbenchViews(api) {
   const listPk=text=>text.trim().split(/[;\s]+/).filter(Boolean).map(s=>Number(s.replace(',','.')));
   const field=(title,key,value,extra='')=>`<label>${title}<input name="${key}" value="${value}" ${extra} required></label>`;
   const csvButton=(label,head,rows)=>button(label,()=>download([head,...rows].map(row=>row.join(';')).join('\n'),'csv','text/csv;charset=utf-8'));
+
+  function instruments() {
+    modal('Analyses instrumentales',`
+      <p class="muted">Une fiche par mesure. Calcule puis enregistre la fiche JSON avant de fermer. Le dessin reste indépendant.</p>
+      <label>Reprendre une fiche<input type="file" id="instrumentFile" accept=".json,application/json"></label>
+      <div class="instrument-grid">
+        <label>Échantillon<input name="sample" required maxlength="100"></label>
+        <label>Date de mesure<input type="date" name="date" required></label>
+      </div>
+      <label>Mesure<select name="method"><option value="tlc">CCM · rapport frontal</option><option value="chrom">Chromatogramme · aire</option><option value="mass">Motif isotopique mesuré</option></select></label>
+      <div data-method="tlc" class="instrument-grid">
+        <label>Dépôt (mm)<input name="deposit" inputmode="decimal"></label>
+        <label>Front (mm)<input name="front" inputmode="decimal"></label>
+        <label>Centre de la tache (mm)<input name="center" inputmode="decimal"></label>
+      </div>
+      <div data-method="chrom">
+        <label>Trace brute · temps (min) ; signal<textarea name="raw" maxlength="500000" rows="5"></textarea></label>
+        <div class="instrument-grid">
+          <label>Début (min)<input name="from" inputmode="decimal"></label>
+          <label>Fin (min)<input name="to" inputmode="decimal"></label>
+        </div>
+        <label>Fond<select name="background"><option value="linear">Soustraire la droite des extrémités</option><option value="zero">Garder le signal brut</option></select></label>
+        <label>Étalons facultatifs · concentration (mg/L) ; aire<textarea name="standards" maxlength="500000" rows="3"></textarea></label>
+        <p class="muted">Utilise le même fond et la même fenêtre pour les étalons. Un couple par ligne.</p>
+      </div>
+      <div data-method="mass"><label>Pics mesurés · m/z ; intensité (un couple par ligne)<textarea name="pattern" maxlength="500000" rows="5"></textarea></label></div>
+      <label>Annotation de la tache, de la fenêtre ou du motif<textarea name="note" rows="2" maxlength="2000"></textarea></label>
+      <div class="spectral-actions" id="instrumentActions"></div>
+      <div id="instrumentResult" aria-live="polite"></div>`,()=>{
+        const record=Object.fromEntries(fields.map(f=>[f.name,f.value]));
+        if(!record.sample.trim()) throw Error('Indique un échantillon.');
+        render(record);
+        history.splice(cursor+1);
+        history.push(record);
+        if(history.length>30) history.shift();
+        cursor=history.length-1;
+        controls();
+        output.scrollIntoView({block:'nearest'});
+        return false;
+      },'Calculer');
+    const root=body(),output=root.querySelector('#instrumentResult'),file=root.querySelector('#instrumentFile');
+    root.closest('dialog').classList.add('chemistry-dialog');
+    const fields=[...root.querySelectorAll('[name]')],method=root.querySelector('[name=method]');
+    const history=[];
+    let cursor=-1;
+    const undo=button('Annuler le calcul',()=>restore(history[--cursor]));
+    const redo=button('Rétablir le calcul',()=>restore(history[++cursor]));
+    const save=button('Enregistrer la fiche',()=>download(JSON.stringify({format:'mimosa-instrument-1',record:history[cursor]},null,2),'json','application/json'));
+    root.querySelector('#instrumentActions').append(undo,redo,save);
+    function controls() {
+      undo.disabled=cursor<1;
+      redo.disabled=cursor+1>=history.length;
+      save.disabled=cursor<0||fields.some(f=>f.value!==history[cursor][f.name]);
+      for(const div of root.querySelectorAll('[data-method]')) div.hidden=div.dataset.method!==method.value;
+    }
+    function restore(record) {
+      for(const f of fields) f.value=record[f.name];
+      root.querySelector('.form-error')?.remove();
+      render(record);
+      controls();
+    }
+    for(const f of fields) f.oninput=()=>{
+      root.querySelector('.form-error')?.remove();
+      output.replaceChildren();
+      controls();
+    };
+    controls();
+    file.onchange=async()=>{
+      const selected=file.files[0];
+      if(!selected) return;
+      try {
+        if(selected.size>10000000) throw Error('Fiche trop volumineuse.');
+        const {format,record}=JSON.parse(await selected.text());
+        if(!root.contains(file)) return;
+        if(format!=='mimosa-instrument-1'||fields.some(f=>{
+          const copy=f.cloneNode(true);
+          if(typeof record?.[f.name]!=='string') return true;
+          copy.value=record[f.name];
+          return copy.value!==record[f.name]||!copy.checkValidity();
+        })||!record.sample.trim()) throw Error('Fiche invalide.');
+        render(record);
+        history.splice(0,history.length,record);cursor=0;
+        for(const f of fields) f.value=record[f.name];
+        controls();
+      } catch(error) {output.textContent='Lecture impossible. '+error.message;}
+      finally {file.value='';}
+    };
+    function render(r) {
+      const nodes=[node('h3',r.sample+' · '+r.date)];
+      if(r.method==='tlc') {
+        const rf=rfValue(r.deposit,r.front,r.center);
+        nodes.push(node('p','Rf = '+format(rf)+(rf<0||rf>1?' · Tache hors du trajet de migration.':'')));
+        const plate=svg('svg',{viewBox:'0 0 360 112',width:'100%',role:'img','aria-label':'Position relative de la tache'});
+        const lo=Math.min(0,rf),hi=Math.max(1,rf);
+        const x=v=>42+276*(v-lo)/(hi-lo);
+        plate.append(svg('rect',{x:16,y:24,width:328,height:64,rx:4,fill:'#f2f6f7',stroke:'#758493'}));
+        for(const [v,title,y] of [[0,'Dépôt',17],[1,'Front',105]]) {
+          plate.append(svg('line',{x1:x(v),x2:x(v),y1:24,y2:88,stroke:'#758493','stroke-dasharray':v?'4 3':'none'}),
+            svg('text',{x:x(v),y,'text-anchor':'middle',fill:'currentColor','font-size':12},title));
+        }
+        plate.append(svg('ellipse',{cx:x(rf),cy:56,rx:7,ry:12,fill:'#126c79'}));
+        nodes.push(plate);
+      } else if(r.method==='chrom') {
+        const points=dataPairs(r.raw);
+        const bound=v=>v.trim()?Number(v.replace(',','.')):NaN;
+        const a=bound(r.from),b=bound(r.to);
+        const m=windowMeasurement(points,a,b,r.background);
+        nodes.push(node('p','Aire signée = '+format(m.area)+' signal·min · '+m.peaks.length+' maximum(s) dans la fenêtre.'));
+        if(m.unresolved) nodes.push(node('p','Pics non séparés ou résolution indéterminée. Aire globale uniquement.'));
+        if(r.standards.trim()) {
+          const c=calibrateArea(dataPairs(r.standards),m.area);
+          nodes.push(node('p','Concentration = '+format(c.value)+' mg/L'+(c.outside?' · Extrapolation hors gamme.':'')),
+            node('p','Aire = '+format(c.slope)+' × concentration + ('+format(c.offset)+')'));
+        }
+        const series=[{label:'Brut',points},{label:'Après traitement',points:m.corrected}];
+        const ys=m.corrected.map(p=>p[1]);
+        for(const x of [a,b]) series.push({label:x+' min',points:[[x,Math.min(...ys)],[x,Math.max(...ys)]],color:'#758493'});
+        nodes.push(plot(series,{xLabel:'Temps (min)',yLabel:'Signal'}),legend(series));
+      } else {
+        const points=dataPairs(r.pattern),max=Math.max(...points.map(p=>p[1]));
+        if(max<=0||points.some(([x,y],i)=>x<=0||y<0||i&&x===points[i-1][0])) throw Error('Vérifie les masses et les intensités du motif.');
+        nodes.push(plot([{points}],{sticks:true,xLabel:'m/z',yLabel:'Intensité'}),
+          table(['m/z','Intensité brute','% du maximum'],points.map(([x,y])=>[x,y,format(100*y/max)])));
+      }
+      nodes.push(node('p',r.note));
+      output.replaceChildren(...nodes);
+    }
+  }
 
   function chromatography() {
     form('Analyse chromatographique',`
@@ -210,12 +340,14 @@ export function workbenchViews(api) {
         const {type,x,y,peaks,origin,label,warning}=info;
         const nucleus=data.get('nucleus'),nmr=type==='nmr',ir=type==='ir'||type==='absorbance';
         const technique=nmr?label+(nucleus==='H'?' ¹H':nucleus==='C'?' ¹³C':''):label;
-        const series=[{label:raw.title||'Spectre 1',points,dots:raw.peakTable},
+        const series=[{label:raw.title||'Spectre 1',points,segments:info.segments,dots:raw.peakTable},
           {label:'Pics du spectre 1',points:peaks.map(p=>[p.x,p.y]),dots:true,color:'#ad3853'}];
+        let comparisonWarning='';
         if(extra) {
           const second=parse(extra),other=spectrumInfo(second,kind);
           if(type!==other.type||y!==other.y) throw Error('Superposition impossible. Vérifie les unités et les ordonnées.');
-          series.push({label:second.title||'Spectre 2',points:second.points,dots:second.peakTable});
+          if(other.warning) comparisonWarning='Deuxième série · '+other.warning;
+          series.push({label:second.title||'Spectre 2',points:second.points,segments:other.segments,dots:second.peakTable});
         }
         const doc=documentSource();
         const candidates=ir?infraredBands(doc):nmr&&nucleus?nmrCandidates(doc,nucleus):[];
@@ -240,7 +372,7 @@ export function workbenchViews(api) {
           ()=>peaks.map(p=>[...metadata,p.x,p.y,assigned(p.x,p.x)])));
         const notes=[origin+' · '+technique+'.',warning,
           raw.peakTable?'Liste de pics fournie, sans courbe continue.':'Les extrema détectés sont indicatifs (30 au maximum).',
-          extra?'Les analyses portent sur la première série.':'',
+          extra?'Les analyses portent sur la première série.':'',comparisonWarning,
           nmr?'Aucun multiplet déduit. '+(nucleus?'Les candidats sont les déplacements approximatifs des groupes carbonés du dessin.':'Choisis un noyau à l’import pour rechercher les groupes carbonés.'):'',
           ir?'Plusieurs bandes du dessin peuvent convenir à une même zone.':'',
           'Les zones restent dans cette fenêtre. Exporte-les avant de fermer.'].filter(Boolean).join(' ');
@@ -566,5 +698,5 @@ export function workbenchViews(api) {
       ...(r.substituents.length?[table(['Substituant','Position(s)'],r.substituents.map(s=>[s.name,s.positions.join(', ')]))]:[]),
       button('Télécharger le nom',()=>download(r.name+'\n','txt','text/plain;charset=utf-8'))]);
   }
-  return {chromatography,kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals,sugars,names,nmr2d};
+  return {instruments,chromatography,kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals,sugars,names,nmr2d};
 }

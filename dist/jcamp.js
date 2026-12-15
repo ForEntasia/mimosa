@@ -64,11 +64,12 @@ export function readJcamp(text) {
   if(!mode||!lines.length||!ended) throw Error('Spectre JCAMP-DX incomplet. Vérifie la table XY et la fin ##END=.');
   const xf=numeric(headers,'XFACTOR',1),yf=numeric(headers,'YFACTOR',1),expected=numeric(headers,'NPOINTS',null);
   if(!xf||!yf||expected!==null&&(!Number.isInteger(expected)||expected<2||expected>maxPoints)) throw Error('Facteurs ou nombre de points JCAMP-DX hors limites.');
-  const points=[];
+  const points=[],missing=[];
   let samples=0;
   function add(x,y) {
     if(++samples>maxPoints||!Number.isFinite(x)||y!==null&&!Number.isFinite(y)) throw Error('Point JCAMP-DX hors limites.');
     if(y!==null) points.push([x,y*yf]);
+    else missing.push(x);
   }
   if(mode==='pairs') {
     for(const line of lines) {
@@ -116,5 +117,5 @@ export function readJcamp(text) {
   if(expected!==null&&expected!==samples) throw Error(`Le fichier annonce ${expected} points et en contient ${samples}.`);
   if(points.length<2) throw Error('Au moins deux points valides sont nécessaires.');
   points.sort((a,b)=>a[0]-b[0]);
-  return {points,peakTable,title:headers.get('TITLE')??'',kind:headers.get('DATATYPE')??'',xUnit:headers.get('XUNITS')??'',yUnit:headers.get('YUNITS')??'',samples};
+  return {points,missing:missing.sort((a,b)=>a-b),peakTable,title:headers.get('TITLE')??'',kind:headers.get('DATATYPE')??'',xUnit:headers.get('XUNITS')??'',yUnit:headers.get('YUNITS')??'',samples};
 }
