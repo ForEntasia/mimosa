@@ -196,6 +196,8 @@ Préparation à partir de v61 · Périmètre `reactions`, `prediction`, `templat
 
 Préparation à partir de v57 · Périmètre `oxidation`, `polarity`, `chemistry`
 
+[Recette v63 à relire](reports/v63/M63-C-codex.md) · PR #97 sur v62.1.
+
 - [ ] **M63-A** · Séparer nombres d’oxydation, charges partielles et estimation du dipôle.
 - [ ] **M63-B** · Détailler contributions par liaison, moyennes par élément et hypothèses de géométrie.
 - [ ] **M63-C** · Vérifier somme des nombres d’oxydation et opposer CO₂ linéaire et eau coudée.

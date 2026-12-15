@@ -97,27 +97,51 @@ function acyclicGeometry(doc,g,implicit) {
 
 const hydrogenId=(id,i)=>JSON.stringify([id,'H',i]);
 
-export function analyzePolarity(doc) {
-  const g=graph(doc),implicit=new Map(doc.atoms.map(a=>[a.id,valence(a,g.adj.get(a.id)).h]));
+function paulingValue(element) {
+  const value=periodicBySymbol[element]?.en;
+  return value==null||String(value).trim()===''||!Number.isFinite(Number(value))?null:Number(value);
+}
+
+export function partialCharges(doc,g=graph(doc)) {
+  const implicit=new Map(doc.atoms.map(a=>[a.id,valence(a,g.adj.get(a.id)).h]));
   const rows=doc.atoms.map(a=>({atom:a,partial:0,implicit:implicit.get(a.id),hydrogen:null}));
   const rowById=new Map(rows.map(row=>[row.atom.id,row]));
   const links=doc.bonds.map(b=>({a:g.atoms.get(b.a),b:g.atoms.get(b.b),bond:b}));
   for(const row of rows) {
-    for(let i=0;i<row.implicit;i++) links.push({a:row.atom,b:{id:hydrogenId(row.atom.id,i),el:'H'},bond:null});
+    for(let i=0;i<row.implicit;i++) links.push({a:row.atom,b:{id:hydrogenId(row.atom.id,i),el:'H'},bond:null,hIndex:i+1});
   }
   const dipoles=links.map(link=>{
     const {a,b,bond}=link;
-    const enA=Number(periodicBySymbol[a.el]?.en),enB=Number(periodicBySymbol[b.el]?.en);
-    const diff=enB-enA;
+    const enA=paulingValue(a.el),enB=paulingValue(b.el);
+    const diff=enA===null||enB===null?NaN:enB-enA;
     // Pauling's empirical fraction of ionic character, used as an effective bond-charge model.
     const q=a.el===b.el?0:Number.isFinite(diff)?Math.sign(diff)*(-Math.expm1(-diff*diff/4)):null;
     const from=rowById.get(a.id),to=rowById.get(b.id);
     from.partial=from.partial===null||q===null?null:from.partial+q;
     if(to) to.partial=to.partial===null||q===null?null:to.partial-q;
     if(!bond) from.hydrogen=q===null?null:-q;
-    return {...link,q};
+    return {...link,q,enA,enB,distance:null,debye:null,vector:null};
   });
-  const result={rows,dipoles,classification:'indéterminée',geometry:null,vector:null,debye:null,reason:''};
+  const partialTotal=dipoles.some(d=>d.q===null)?null:
+    rows.reduce((sum,r)=>sum+r.partial+r.implicit*(r.hydrogen??0),0);
+  return {rows,dipoles,partialTotal};
+}
+
+function triatomicAngle(dipoles,coords) {
+  if(dipoles.length!==2) return null;
+  const [first,second]=dipoles;
+  const center=[first.a,first.b].find(a=>a===second.a||a===second.b);
+  if(!center) return null;
+  const [u,v]=dipoles.map(({a,b,distance})=>
+    scale(plus(coords.get((a===center?b:a).id),scale(coords.get(center.id),-1)),1/distance));
+  const cosine=u.reduce((sum,x,i)=>sum+x*v[i],0);
+  return Math.acos(Math.max(-1,Math.min(1,cosine)))*180/Math.PI;
+}
+
+export function analyzePolarity(doc) {
+  const g=graph(doc),charges=partialCharges(doc,g),{rows,dipoles}=charges;
+  const implicit=new Map(rows.map(r=>[r.atom.id,r.implicit]));
+  const result={...charges,angle:null,classification:'indéterminée',geometry:null,vector:null,debye:null,reason:''};
   if(!doc.atoms.length||components(doc,g).length!==1) {
     result.reason='Choisis une seule molécule connectée pour calculer son moment.';
   } else if(doc.atoms.reduce((sum,a)=>sum+(a.charge??0),0)!==0) {
@@ -138,10 +162,17 @@ export function analyzePolarity(doc) {
       return ring.length===2 && (ring.every(l=>l.b.order===1.5)||ring[0].b.order+ring[1].b.order===3&&ring[0].b.order!==ring[1].b.order) &&
         neighbors.filter(l=>g.atoms.get(l.other).el==='H').length+implicit.get(a.id)===1;
     });
-    if(coords&&dipoles.every(({a,b})=>norm(plus(coords.get(a.id),scale(coords.get(b.id),-1)))>1e-6)) {
+    if(coords&&[...coords.values()].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))&&dipoles.every(({a,b})=>norm(plus(coords.get(a.id),scale(coords.get(b.id),-1)))>1e-6)) {
       result.geometry=actual?'Coordonnées 3D du document':local?'Géométrie VSEPR idéalisée':'Un conformère acyclique idéalisé';
       // SI dipole points from negative to positive. 1 e⋅Å = 4.8032047 D.
-      result.vector=dipoles.reduce((v,{a,b,q})=>plus(v,scale(plus(coords.get(a.id),scale(coords.get(b.id),-1)),4.8032047*q)),[0,0,0]);
+      for(const d of dipoles) {
+        const displacement=plus(coords.get(d.a.id),scale(coords.get(d.b.id),-1));
+        d.distance=norm(displacement);
+        d.vector=scale(displacement,4.8032047*d.q);
+        d.debye=norm(d.vector);
+      }
+      result.angle=triatomicAngle(dipoles,coords);
+      result.vector=dipoles.reduce((v,d)=>plus(v,d.vector),[0,0,0]);
     } else if(!coords&&(dipoles.every(d=>d.q===0)||aromaticBenzene)) {
       result.geometry=aromaticBenzene?'Symétrie du benzène':'Liaisons sans polarisation dans le modèle';
       result.vector=[0,0,0];

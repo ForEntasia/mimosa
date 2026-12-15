@@ -32,7 +32,7 @@ function compareElements(element,neighbor,order) {
       'L’autre atome reçoit les électrons de la liaison. On ajoute l’ordre de liaison.' :
       'Cet atome reçoit les électrons de la liaison. On soustrait l’ordre de liaison.';
   }
-  return {delta,reason,chi,neighborChi};
+  return {delta,reason,chi,neighborChi,assigned:delta===null?null:order-delta};
 }
 
 function averageByElement(rows) {

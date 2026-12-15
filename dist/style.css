@@ -841,3 +841,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 #orgExact {width:auto}
 #dialog:has(#analysisChoice) {width:min(1160px,96vw)}
 #analysisGallery:has(svg:only-child) {max-height:46vh}
+
+.property-table { max-width:100%; overflow-x:auto; font-variant-numeric:tabular-nums }
+.bond-dipoles td { white-space:nowrap }

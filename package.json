@@ -1,6 +1,6 @@
 {
   "name": "mimosa",
-  "version": "62.1.0",
+  "version": "63.0.0",
   "private": true,
   "type": "module",
   "scripts": {

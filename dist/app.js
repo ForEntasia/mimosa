@@ -4063,14 +4063,31 @@ function polarityDialog() {
   const number=(n,d=2)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const symbol=q=>q===null?'?':q>.0049?'δ⁺':q<-.0049?'δ⁻':'δ ≈ 0';
   const signed=q=>q===null?'—':(q>.0005?'+':q<-.0005?'−':'')+number(Math.abs(q),3);
+  const vector=v=>v?'('+v.map(signed).join(' / ')+')':'—';
+  const angle=report.angle===null?'':` · forme ${report.angle>179.95?'linéaire':'coudée'} (${number(report.angle,1)}°)`;
   const summary=report.debye===null?report.reason:
-    `Molécule ${report.classification} · μ ≈ ${number(report.debye)} D · ${report.geometry}.`;
+    `Dipôle total estimé ≈ ${number(report.debye)} D · ${report.classification} · ${report.geometry}${angle}.`;
   modal('Charges partielles et polarité',
-    `<p><strong>${summary}</strong></p><p class="muted">Les charges partielles et le moment sont estimés par un modèle de dipôles de liaison à partir des électronégativités de Pauling. Les charges partielles s’ajoutent aux indications de charge formelle. Les dipôles dessinés pointent vers δ⁻. Le vecteur physique μ, orienté vers δ⁺, est exprimé dans le repère du calcul. Le seuil d’affichage de la polarité est 0,05 D.</p>${report.vector?`<p>μ ≈ (${report.vector.map(n=>number(Math.abs(n)<.005?0:n)).join(' ; ')}) D</p>`:''}`,null);
+    `<p><strong>${summary}</strong></p>
+    ${report.vector?`<p>Somme des vecteurs (x / y / z) ≈ ${vector(report.vector)} D</p>`:''}
+    <p>Les flèches du dessin vont vers δ⁻. Les vecteurs physiques vont vers δ⁺. Le dessin 2D ne détermine pas la polarité.</p>
+    <details class="oxidation-method"><summary>Hypothèses du modèle</summary>
+      <p>Pour chaque liaison A–B, |q| = 1 − exp(−Δχ²/4), avec les électronégativités de Pauling. Le pôle le plus électronégatif reçoit −|q|. Chaque liaison compte une fois, quel que soit son ordre. Les charges partielles cumulent ces contributions en charges élémentaires (e), hors charges formelles et nombres d’oxydation.</p>
+      <p>Le calcul utilise les coordonnées 3D complètes avec H explicites, sinon une géométrie idéalisée si disponible. Un seul conformère peut ne pas représenter la molécule en solution. Une symétrie peut suffire à conclure sans connaître les longueurs.</p>
+      <p>Chaque dipôle vaut 4,8032 × |q| × distance (Å) en debyes (D). On additionne les vecteurs avant de comparer la norme au seuil de 0,05 D. Un tiret indique une valeur indisponible.</p>
+    </details>`,null);
   $('dialog').classList.add('chemistry-dialog');
   const body=$('dialogBody'),plot=document.createElement('div'),table=document.createElement('table');
   plot.className='chemistry-plot';table.className='dialog-table';
-  body.append(plot,table);
+  const scrollTable=element=>{
+    const wrap=document.createElement('div');
+    wrap.className='property-table';
+    wrap.append(element);
+    return wrap;
+  };
+  const heading=document.createElement('h3');
+  heading.textContent='Charges partielles par atome';
+  body.append(plot,heading,scrollTable(table));
   const bounds=getBounds(source,34);
   const surface=svg('svg',{viewBox:`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`,width:'100%',height:300,
     role:'img','aria-label':'Molécule annotée avec les signes des charges partielles et les dipôles de liaison'});
@@ -4102,6 +4119,24 @@ function polarityDialog() {
     list.append(row);
   }
   plot.append(surface);
+  const balance=document.createElement('p'),title=document.createElement('h3');
+  balance.textContent=`Somme des charges de liaison, H inclus ≈ ${signed(report.partialTotal)} e`;
+  title.textContent='Dipôles de liaison';
+  const bonds=document.createElement('table'),terms=document.createElement('tbody');
+  bonds.className='dialog-table bond-dipoles';
+  bonds.innerHTML='<thead><tr><th>A–B</th><th>χ A / B</th><th>q sur A (e)</th><th>q sur B (e)</th><th>Distance (Å)</th><th>|μ| (D)</th><th>Vecteur x / y / z (D)</th></tr></thead>';
+  bonds.append(terms);
+  const en=n=>n===null?'—':number(n);
+  for(const d of report.dipoles) {
+    const row=document.createElement('tr');
+    const label=labels.get(d.a.id)+'–'+(d.bond?labels.get(d.b.id):`H${d.hIndex} (implicite)`);
+    for(const text of [label,en(d.enA)+' / '+en(d.enB),signed(d.q),signed(d.q===null?null:-d.q),
+      d.distance===null?'—':number(d.distance,3),d.debye===null?'—':number(d.debye,3),vector(d.vector)]) {
+      const cell=document.createElement('td');cell.textContent=text;row.append(cell);
+    }
+    terms.append(row);
+  }
+  body.append(balance,title,scrollTable(bonds));
 }
 function oxidationDialog() {
   const source=analysisSource();
@@ -4236,15 +4271,17 @@ function oxidationDialog() {
     const comparison=(term,other)=>term.chi===null||term.neighborChi===null?
       `χ(${row.atom.el}) = ${chi(term.chi)}, χ(${other}) = ${chi(term.neighborChi)}`:
       `χ(${row.atom.el}) = ${chi(term.chi)} ${term.chi<term.neighborChi?'<':term.chi>term.neighborChi?'>':'='} ${chi(term.neighborChi)} = χ(${other})`;
+    const allocation=(term,order)=>term.assigned===null?'Attribution indéterminée.':
+      `Par liaison, ${term.assigned} e⁻ sur ${names.get(row.atom.id)} et ${2*order-term.assigned} e⁻ sur le voisin.`;
     addTerm(`Charge formelle de départ ${signed(row.charge)}.`);
     for(const term of row.bonds) {
       const {neighbor,order,delta,reason}=term;
       const kind=order===1?'simple':order===2?'double':order===3?'triple':'aromatique';
-      addTerm(`Liaison ${kind} avec ${names.get(neighbor.id)} (${comparison(term,neighbor.el)}) · contribution ${signed(delta)}. ${reason}`);
+      addTerm(`Liaison ${kind} avec ${names.get(neighbor.id)} (${comparison(term,neighbor.el)}) · contribution ${signed(delta)}. ${reason} ${allocation(term,order)}`);
     }
     if(row.hydrogen) {
       const {count,delta,reason}=row.hydrogen;
-      addTerm(`${count} H implicite${count===1?'':'s'} (${comparison(row.hydrogen,'H')}) · contribution ${signed(delta)} par liaison. ${reason}`);
+      addTerm(`${count} H implicite${count===1?'':'s'} (${comparison(row.hydrogen,'H')}) · contribution ${signed(delta)} par liaison. ${reason} ${allocation(row.hydrogen,1)}`);
       addTerm(`N.O. de chaque H implicite ${signed(delta===null?null:-delta)}.`);
     }
     details.replaceChildren(heading,equation,terms);

@@ -457,7 +457,9 @@ test('the offline polarity and reaction buttons show analysis and insert editabl
     const ui=createHarness(html);
     ui.ids.get('polarity').click();
     assert.equal(ui.ids.get('dialogTitle').textContent,'Charges partielles et polarité');
-    assert.equal(ui.ids.get('dialogBody').querySelectorAll('tr').length,13);
+    const tables=ui.ids.get('dialogBody').querySelectorAll('table');
+    assert.equal(tables[0].querySelectorAll('tr').length,13);
+    assert.ok(tables[1].querySelectorAll('tr').length>0);
 
     const other=createHarness(html);
     other.ids.get('predict').click();
