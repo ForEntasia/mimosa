@@ -5,7 +5,7 @@ import {aldohexoses,sugarPattern,readFischer,openSugar,fischerDrawing,haworthDra
 import {infraredBands} from './infrared.js';
 import {svg,spatialSvg} from './render.js';
 import {dataPairs,kineticsFit,protonFractions,titrationCurve,nernstPotential,isotopeEnvelope} from './workbench.js';
-import {newmanGroups,geometry3d,chairModel,torsionEnsemble,peptideStructure,polymerNames,polymerRepeat} from './conformations.js';
+import {newmanGroups,newmanFrame,flipChair,geometry3d,chairModel,torsionEnsemble,peptideStructure,polymerNames,polymerRepeat} from './conformations.js';
 import {physicalNmr,tracePeaks,correlationPeaks} from './spectral.js';
 
 const format=(n,d=5)=>n.toLocaleString('fr-FR',{maximumSignificantDigits:d});
@@ -290,52 +290,97 @@ export function workbenchViews(api) {
     ]);
   }
   function newman() {
-    const d=documentSource(),ids=selection(),bond=d.bonds.find(b=>ids.has(b.id));
-    if(!bond) throw Error('Sélectionne la liaison C–C à observer par projection de Newman.');
-    const {groups,coordinates}=newmanGroups(d,bond.id);
-    modal('Projection de Newman','',null);
-    const description=node('p',coordinates?'La position initiale reprend les coordonnées 3D explicites.':'La position initiale est une projection idéalisée. Le curseur fait tourner le carbone arrière.');
-    const board=node('div');board.className='chemistry-plot';
-    const label=node('label','Rotation du carbone arrière'),range=node('input'),readout=node('output');
-    range.type='range';range.min='0';range.max='360';range.step='1';range.value='0';
-    range.setAttribute('aria-label','Angle de rotation');
-    label.append(range,readout);
-    body().append(description,label,board);
-    function draw() {
-      const field=svg('svg',{viewBox:'0 0 440 250',width:'100%',height:250,role:'img','aria-label':'Projection de Newman interactive'});
-      const delta=Number(range.value);
-      function arms(list,back) {
-        for(const [i,group] of list.entries()) {
-          const t=(group.angle+(back?delta:0)-90)*Math.PI/180,u=Math.cos(t),v=Math.sin(t),r=back?30:0;
-          const color=back?'#487099':'#172a39';
-          field.append(svg('line',{x1:220+r*u,y1:125+r*v,x2:220+72*u,y2:125+72*v,stroke:color,'stroke-width':2.6}));
-          field.append(svg('text',{x:220+88*u,y:125+88*v,'text-anchor':'middle','dominant-baseline':'central',fill:color,'font-size':13},
-            group.label+(group.id?`·${d.atoms.findIndex(a=>a.id===group.id)+1}`:'')));
+    const d=documentSource(),ids=selection(),index=new Map(d.atoms.map((a,i)=>[a.id,i+1]));
+    const carbon=new Set(d.atoms.filter(a=>a.el==='C'&&!a.charge&&!a.radical).map(a=>a.id));
+    for(const b of d.bonds) if(b.order!==1){carbon.delete(b.a);carbon.delete(b.b);}
+    const choices=d.bonds.filter(b=>carbon.has(b.a)&&carbon.has(b.b));
+    if(!choices.length) throw Error('Aucun axe C–C tétraédrique disponible.');
+    const selected=choices.find(b=>ids.has(b.id))??choices.find(b=>ids.has(b.a)&&ids.has(b.b));
+    const degree=new Map();
+    for(const b of choices) for(const id of [b.a,b.b]) degree.set(id,(degree.get(id)??0)+1);
+    const initial=selected??choices.find(b=>degree.get(b.a)>1&&degree.get(b.b)>1)??choices[0];
+    const tag=id=>'C·'+index.get(id);
+    const select=node('select'),axisLabel=node('label','Liaison observée');
+    select.id='newmanAxis';
+    for(const b of choices){
+      const o=node('option',tag(b.a)+' — '+tag(b.b));o.value=b.id;select.append(o);
+    }
+    select.value=initial.id;axisLabel.append(select);
+    let reversed=false,axis;
+    const caption=node('p'),note=node('p'),plots=node('div'),board=node('div'),space=node('div');
+    plots.className='torsion-views';board.className='chemistry-plot';plots.append(board,space);
+    const controls=node('div'),label=node('label','Dièdre signé'),range=node('input'),readout=node('output');
+    range.id='newmanAngle';range.type='range';range.min='-180';range.max='180';range.step='any';
+    label.append(range,readout);controls.className='small-actions';
+    const reverse=button('Inverser la visée',()=>{reversed=!reversed;draw();});
+    reverse.id='newmanReverse';controls.append(reverse);
+    for(const [text,value] of [['Anti 180°',180],['Gauche +60°',60],['Gauche −60°',-60],['Éclipsée 0°',0]])
+      controls.append(button(text,()=>{range.value=value;draw();}));
+    controls.append(button('Position initiale',()=>{range.value=axis.dihedral;draw();}));
+    show('Projection de Newman','',[axisLabel,caption,label,controls,plots,note]);
+    body().closest('dialog')?.classList.add('chemistry-dialog');
+    function change(){
+      reversed=false;
+      try {axis=newmanGroups(d,select.value);}
+      catch(error){
+        caption.textContent=error.message;note.textContent='';
+        for(const el of [label,controls,plots]) el.hidden=true;
+        return;
+      }
+      for(const el of [label,controls,plots]) el.hidden=false;
+      range.value=axis.dihedral;draw();
+    }
+    function draw(){
+      const angle=Number(range.value),frame=newmanFrame(axis,angle,reversed),[front,back]=frame.centers;
+      const name=a=>a.label+(a.id?'·'+index.get(a.id):'');
+      caption.textContent='Avant '+tag(front)+' → arrière '+tag(back)+'   •   '+[name(frame.groups[0][0]),tag(front),tag(back),name(frame.groups[1][0])].join(' — ');
+      readout.textContent=(angle>0?'+':'')+format(angle,5)+'°';
+      note.textContent=(axis.measured?'Dièdre initial mesuré sur les coordonnées XYZ.':'Position initiale idéalisée, sans mesure XYZ complète.')+
+        ' Le dièdre va du groupe avant au groupe arrière, positif dans le sens horaire. Fragment local illustratif, sans minimisation d’énergie ni modification du dessin.';
+      const field=svg('svg',{viewBox:'0 0 360 260',width:'100%',role:'img','aria-label':'Projection de Newman interactive'});
+      for(const side of [1,0]){
+        const color=side?'#2764a5':'#152b36';
+        if(!side) field.append(svg('circle',{cx:180,cy:127,r:31,fill:'white',stroke:'#2764a5','stroke-width':2.5}));
+        for(const [i,a] of frame.groups[side].entries()){
+          const t=a.angle*Math.PI/180,u=Math.sin(t),v=-Math.cos(t),r=side?31:0,end=side?87:57;
+          field.append(svg('line',{x1:180+r*u,y1:127+r*v,x2:180+end*u,y2:127+end*v,stroke:color,'stroke-width':i?2:3}),
+            svg('text',{x:180+(end+14)*u,y:127+(end+14)*v,'text-anchor':'middle','dominant-baseline':'central',
+            fill:color,'font-size':14,'font-weight':i?450:750,stroke:'white','stroke-width':4,'paint-order':'stroke'},name(a)));
         }
       }
-      arms(groups[1],true);
-      field.append(svg('circle',{cx:220,cy:125,r:30,fill:'white',stroke:'#487099','stroke-width':2.4}));
-      arms(groups[0],false);
-      field.append(svg('circle',{cx:220,cy:125,r:3,fill:'#172a39'}));
-      readout.textContent=`${delta}°`;
-      board.replaceChildren(field);
+      field.append(svg('circle',{cx:180,cy:127,r:4,fill:'#152b36'}));
+      board.replaceChildren(field);space.replaceChildren(spatialSvg(frame.doc,.52,.52).board);
     }
-    range.oninput=draw;draw();
+    range.oninput=draw;select.onchange=change;change();
   }
   function measure3d() {
     const d=documentSource(),ids=[...selection()].filter(id=>d.atoms.some(a=>a.id===id)),r=geometry3d(d,ids);
     show('Mesure 3D','Les atomes sont lus dans l’ordre où ils ont été sélectionnés.',[node('p',`${format(r.value,6)} ${r.unit}`)]);
   }
   function chair() {
-    form('Chaises de cyclohexane','<label>Diméthylcyclohexane<select name="position"><option value="2">1,2</option><option value="3">1,3</option><option value="4">1,4</option></select></label><label>Configuration<select name="configuration"><option>cis</option><option>trans</option></select></label>',data=>{
-      const position=Number(data.get('position')),cis=data.get('configuration')==='cis';
-      const modes=[chairModel(position,cis),chairModel(position,cis,true)];
-      show('Basculement de la chaise','Le basculement échange axial et équatorial sur chaque site et conserve la relation cis/trans.',modes.map(({doc,kinds},i)=>{
-        const pane=node('div');pane.className='chemistry-plot';
-        pane.append(node('h3',`Chaise ${i+1} · ${kinds.join(' / ')}`),spatialSvg(doc,.35,.30),button('Insérer le modèle',()=>{insert(doc);close();}));
-        return pane;
-      }));
-    });
+    const position=node('select'),configuration=node('select'),plot=node('div'),detail=node('p');
+    position.id='chairPosition';configuration.id='chairConfig';
+    for(const i of [1,2,3,4]){
+      const option=node('option',i===1?'Méthylcyclohexane':'1,'+i+'-diméthylcyclohexane');
+      option.value=String(i);position.append(option);
+    }
+    for(const value of ['cis','trans']) configuration.append(node('option',value));
+    position.setAttribute('aria-label','Substitution');configuration.setAttribute('aria-label','Configuration');
+    const actions=node('div');actions.className='small-actions';
+    let current;
+    function draw(){
+      const {doc,kinds,faces}=current;
+      detail.textContent=kinds.map((kind,i)=>'C'+(i?current.position:1)+' · '+kind+' · '+faces[i]).join('   /   ');
+      plot.replaceChildren(spatialSvg(doc,-1.16,.22).board);
+    }
+    function reset(){
+      configuration.hidden=position.value==='1';
+      current=chairModel(Number(position.value),configuration.value==='cis');draw();
+    }
+    const flip=button('Basculer la chaise',()=>{current=flipChair(current);draw();});
+    flip.id='chairFlip';actions.append(flip,button('Insérer le modèle',()=>{insert(current.doc);close();}));
+    show('Chaises du cyclohexane','Modèle 3D illustratif sans minimisation d’énergie. Le basculement conserve la face de chaque méthyle.',[position,configuration,detail,plot,actions]);
+    position.onchange=configuration.onchange=reset;reset();
   }
   function peptide() {
     form('Éditeur de peptide',field('Séquence standard en code à une lettre','sequence','GAS'),data=>{
@@ -365,7 +410,7 @@ export function workbenchViews(api) {
     list.value='0';
     list.onchange=()=>{
       const f=forms[Number(list.value)];
-      board.replaceChildren(spatialSvg(f.doc,.35,.30));
+      board.replaceChildren(spatialSvg(f.doc,.35,.30).board);
       detail.textContent=`Rotation de ${f.angle}° · score de contacts ${format(f.score)}`;
     };
     list.onchange();

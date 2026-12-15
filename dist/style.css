@@ -809,3 +809,8 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .cip-path table { width:100%; margin-top:6px; border-collapse:collapse; text-align:left }
 .cip-path th,.cip-path td { padding:5px; border:1px solid var(--edge); overflow-wrap:anywhere }
 .cip-path tr:last-child { color:var(--accent); font-weight:650 }
+
+.torsion-views:not([hidden]) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:12px}
+.torsion-views .spatial-board {margin:0}
+#newmanAngle {width:100%}
+@media (max-width:660px) {.torsion-views:not([hidden]) {grid-template-columns:1fr}}

@@ -540,7 +540,9 @@ export function spatialSvg(doc,pitch,yaw) {
   const {points,actual}=spatialCoordinates(doc);
   const projected=projectPoints(points,pitch,yaw);
   const extent=Math.max(1,...points.map(a=>Math.hypot(...a.xyz.map((x,k)=>x-points[0].xyz[k]))));
-  const size=350,scale=250/extent;
+  const size=350;
+  // Retain a common rotation scale, shrinking only where a projected label would clip.
+  const scale=projected.reduce((k,p)=>Math.min(k,155/Math.abs(p.x),110/Math.abs(p.y)),250/extent);
   const board=svg('svg',{viewBox:`0 0 ${size} 260`,class:'spatial-board','aria-label':'Projection spatiale'});
   const memo=new Map(projected.map(a=>[a.id,a]));
   const pos=a=>[size/2+a.x*scale,130+a.y*scale];
@@ -551,6 +553,8 @@ export function spatialSvg(doc,pitch,yaw) {
     const [x,y]=pos(a),[x2,y2]=pos(z);
     objects.push([(a.depth+z.depth)/2,drawLine(x,y,x2,y2,{stroke:'#819c96','stroke-linecap':'round','stroke-width':b.order===2?6:4})]);
   }
+  objects.sort((a,b)=>a[0]-b[0]).forEach(([,object])=>board.append(object));
+  objects.length=0;
   for(const a of projected) {
     const [x,y]=pos(a),fill=darkPalette[a.el]??(a.el==='H'?'#dce8e7':'#6d8b83');
     const g=svg('g');
