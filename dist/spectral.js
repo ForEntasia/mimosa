@@ -43,3 +43,35 @@ export function correlationPeaks(text) {
   if(!points.length) throw Error('Aucun pic trouvé.');
   return points;
 }
+
+// Points are sorted by the importers. Reversing a plot never changes the data.
+export function spectrumInfo(raw,choice='auto') {
+  const {points,xUnit='',yUnit='',kind=''}=raw;
+  const unit=xUnit.toUpperCase().replace(/\s/g,'');
+  const axes={
+    ir:['IR','Nombre d’onde (cm⁻¹)','Transmittance'],
+    absorbance:['IR','Nombre d’onde (cm⁻¹)','Absorbance'],
+    nmr:['RMN','Déplacement (ppm)','Intensité'],
+    ms:['Masse','m/z','Intensité']
+  };
+  const declared=/NMR|RMN/i.test(kind)?'nmr':/MASS/i.test(kind)?'ms':/INFRARED|\bIR\b/i.test(kind)?'ir':null;
+  const family=unit==='PPM'?'nmr':unit==='M/Z'?'ms':
+    /^(1\/CM|CM\^?-1|CM⁻¹|WAVENUMBERS)$/.test(unit)?'ir':null;
+  if(unit&&!family) throw Error('Unité non prise en charge. Convertis l’axe en ppm, cm⁻¹ ou m/z avant import.');
+  const ordinate=/ABSORB/i.test(yUnit)?'absorbance':/TRANSMIT|^%T$/i.test(yUnit)?'ir':null;
+  const type=choice!=='auto'?choice:ordinate??([family,declared].find(t=>t&&t!=='ir'));
+  if(!axes[type]) throw Error('Précise le type de spectre et son ordonnée. Unités ou métadonnées manquantes.');
+  const expected=type==='absorbance'?'ir':type;
+  if([family,declared].some(t=>t&&t!==expected)||ordinate&&ordinate!==type)
+    throw Error('Type de spectre incompatible avec les unités ou les métadonnées.');
+  if(points.length<2||points.some(([x,y],i)=>!Number.isFinite(x)||!Number.isFinite(y)||(i&&x<=points[i-1][0])))
+    throw Error('Axe incomplet ou abscisses répétées. Vérifie les points.');
+  const warnings=[];
+  if(!unit||!yUnit) warnings.push('Unité ou ordonnée absente. Vérifie les axes supposés avant interprétation.');
+  if(raw.samples>points.length) warnings.push('Trace incomplète. Des points manquent, intégration désactivée.');
+  const [label,x,yName]=axes[type];
+  const y=yUnit&&yUnit.toLowerCase()!==yName.toLowerCase()?yName+' ('+yUnit+')':yName;
+  const peaks=raw.peakTable?points.map(([x,y])=>({x,y})):tracePeaks(points,type==='ir');
+  const origin='Import '+('samples' in raw?'JCAMP-DX':'CSV/TSV');
+  return {type,label,x,y,peaks,origin,reverse:type!=='ms',warning:warnings.join(' ')};
+}
