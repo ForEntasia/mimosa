@@ -2,6 +2,13 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v53 · candidate
+
+- Les deux poignées réaffectent une extrémité à la fois. Une cible absente ou incompatible et une modification du montage pendant le geste annulent la réaffectation. Les coudes manuels restent en place.
+- Les tuyaux acceptent une couleur et un diamètre de trait de 0,5 à 12 unités, conservés dans le fichier natif et visibles dans le SVG couleur.
+- Alt au relâchement dans le vide crée un point libre pour les fils et les tuyaux. Le réancrage retire le point devenu inutile. Les outils spécialisés de mécanique et d’optique restent disponibles.
+- [Contrat](reports/v53/M53-A-codex.md) · [Interface](reports/v53/M53-B-codex.md) · [Recette](reports/v53/M53-C-codex.md)
+
 ## mimosa v52
 
 - Le placement individuel compare les ports compatibles avant arrondi à la grille. Les centres, pivots, coins, surfaces et intersections des axes de centres complètent les cibles. Les éléments masqués sont exclus.

@@ -499,10 +499,13 @@
       "mountview"
     ],
     "task": "Spécifier compatibilités et modes rigide, souple, électrique et géométrique",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v52"
-    ]
+    ],
+    "issue": 58,
+    "pr": 59,
+    "branch": "ia/v53/M53-A-contrat"
   },
   {
     "id": "M53-B",
@@ -515,10 +518,13 @@
       "mountview"
     ],
     "task": "Prévisualiser et réaffecter chaque extrémité indépendamment, conserver les réglages",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M53-A"
-    ]
+    ],
+    "issue": 60,
+    "pr": 61,
+    "branch": "ia/v53/M53-B-raccords"
   },
   {
     "id": "M53-C",
@@ -531,10 +537,13 @@
       "mountview"
     ],
     "task": "Déplacer, copier, supprimer puis annuler un assemblage à trois branches sans lien orphelin",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M53-B"
-    ]
+    ],
+    "issue": 62,
+    "pr": 63,
+    "branch": "ia/v53/M53-C-recette"
   },
   {
     "id": "M54-A",
