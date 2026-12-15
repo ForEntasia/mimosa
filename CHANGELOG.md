@@ -2,6 +2,10 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v62.1
+
+- Mésomérie simplifiée, bascule vers toutes les formes et insertion de la sélection. [Rapport](reports/v62/M62-1-codex.md).
+
 ## mimosa v62
 
 - Mésomérie par lignes de quatre dès la forme 0, parcours électronique et flèches d’équivalence entre les lignes.
