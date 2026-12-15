@@ -47,3 +47,18 @@ test('ethanol carbon environments depend on the selected nucleus',()=>{
   assert.deepEqual(spectra.nmrCandidates(doc,'H').map(g=>g.lo),[.92,3.65]);
   assert.deepEqual(spectra.nmrCandidates(doc,'C').map(g=>g.lo),[16,62]);
 });
+
+test('missing JCAMP samples separate peaks even on descending axes',()=>{
+  const raw=readJcamp('##XUNITS=PPM\n##YUNITS=INTENSITY\n##DELTAX=-1\n##XYDATA=(X++(Y..Y))\n6 0 3 0 ? 8 1 0\n##END=');
+  const info=spectra.spectrumInfo(raw);
+  assert.match(info.warning,/incomplète/);
+  assert.deepEqual(info.peaks.map(p=>p.x),[5]);
+  assert.deepEqual(info.segments,[[[0,0],[1,1],[2,8]],[[4,0],[5,3],[6,0]]]);
+});
+
+test('missing values in unordered pairs leave isolated measurements intact',()=>{
+  const raw=readJcamp('##XUNITS=1/CM\n##YUNITS=TRANSMITTANCE\n##XYPOINTS=(XY..XY)\n4,90 1,90 3,? 2,10 5,? 6,90\n##END=');
+  const info=spectra.spectrumInfo(raw);
+  assert.deepEqual(info.peaks,[]);
+  assert.deepEqual(info.segments.map(s=>s.length),[2,1,1]);
+});
