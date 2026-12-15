@@ -11,7 +11,7 @@ import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanica
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
-import {renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
+import {insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
 import {mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
@@ -1825,8 +1825,10 @@ export function initMountEditor(api) {
       canvas.setPointerCapture(e.pointerId);return;
     }
     if(mode==='place') {
-      if(link&&['junction','netLabel'].includes(chosen)) {
-        const split=splitElectricWire(d,link.getAttribute('data-mount-link'),p,newId);
+      if(electricMode()&&link&&(insertable.includes(chosen)||['junction','netLabel'].includes(chosen))) {
+        const wire=link.getAttribute('data-mount-link');
+        const split=insertable.includes(chosen)?insertDipole(d,wire,p,chosen,newId):
+          chosen==='junction'?joinCrossing(d,wire,p,newId):splitElectricWire(d,wire,p,newId);
         let next=split.data;
         selection=split.ref.id;
         if(chosen==='netLabel') {

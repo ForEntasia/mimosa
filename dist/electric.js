@@ -1,4 +1,4 @@
-import {mountPort,mountSymbols} from './mounts.js';
+import {nearestWirePoint,mountLayerState,splitElectricWire,validateMount,mountPort,mountSymbols} from './mounts.js';
 
 const joinsAll=new Set(['node','junction','corner']);
 const commonLabel=node=>node.key==='earth'?'0':(['rail','netLabel'].includes(node.key)?node.label.trim():'');
@@ -114,4 +114,51 @@ export function circuitReport(drawing) {
   const free=open.map(pinName);
   return [networks.length+' réseau'+(networks.length===1?'':'x')+' câblé'+(networks.length===1?'':'s'),
     ...rows,'',free.length?free.length+' borne(s) libre(s) · '+free.join(', '):'Aucune borne électrique libre.'].join('\n');
+}
+
+// Freeze the original routes before changing the graph. Only explicit commands split wires.
+function wireHit(data,link,point,layer) {
+  if(!link||layer(link).locked||layer(link).hidden||link.rigid) return null;
+  const node=data.nodes.find(n=>n.id===link.a.id);
+  if(mountPort(node,link.a.port).kind!=='electric') return null;
+  return nearestWirePoint(link,data,point);
+}
+function spliceBranch(link,hit,id,exit,uid) {
+  return [{...link,b:{id,port:0},bends:hit.path.slice(1,hit.index)},
+    {...link,id:uid(),a:{id,port:exit},bends:hit.path.slice(hit.index,-1)}];
+}
+export const insertable=['resistor','capacitor','inductor','diode','open','closed'];
+export function insertDipole(data,wire,point,key,uid) {
+  const link=data.links.find(l=>l.id===wire),hit=wireHit(data,link,point,mountLayerState(data));
+  if(!hit||!insertable.includes(key)) throw Error('Choisis un fil électrique modifiable.');
+  const {path,index}=hit,[x,y]=path[index-1],[u,v]=path[index];
+  const turn=x===u?(v>y?1:3):(u>x?0:2);
+  const length=Math.hypot(u-x,v-y);
+  const margin=Math.max(...mountSymbols.get(key).ports.map(([px])=>Math.abs(px)))+6;
+  if(length<2*margin) throw Error('Segment trop court pour ce dipôle. Allonge le fil ou choisis un autre segment.');
+  const t=Math.max(margin,Math.min(length-margin,Math.hypot(hit.x-x,hit.y-y)))/length;
+  const id=uid(),node={id,key,x:x+(u-x)*t,y:y+(v-y)*t,turn,label:nextCircuitReference(key,data.nodes),
+    layer:link.layer,group:link.group};
+  const links=data.links.flatMap(l=>l===link?spliceBranch(l,hit,id,1,uid):[l]);
+  return {data:validateMount({...data,nodes:[...data.nodes,node],links}),ref:{id,port:0}};
+}
+export function joinCrossing(data,wire,point,uid) {
+  const layer=mountLayerState(data),first=data.links.find(l=>l.id===wire);
+  const hit=wireHit(data,first,point,layer);
+  if(!hit) throw Error('Choisis un fil électrique modifiable.');
+  const vertical=h=>h.path[h.index][0]===h.path[h.index-1][0];
+  const inside=(h,x,y)=>[h.path[h.index-1],h.path[h.index]].every(([a,b])=>a!==x||b!==y);
+  for(const other of data.links) {
+    if(other===first) continue;
+    const second=wireHit(data,other,point,layer);
+    if(!second||vertical(hit)===vertical(second)) continue;
+    const x=vertical(hit)?hit.x:second.x,y=vertical(hit)?second.y:hit.y;
+    if(Math.hypot(x-point.x,y-point.y)>9) continue;
+    const crosses=h=>inside(h,x,y)&&[x,y].every((v,i)=>(h.path[h.index-1][i]-v)*(h.path[h.index][i]-v)<=0);
+    if(!crosses(hit)||!crosses(second)) continue;
+    const id=uid(),node={id,key:'junction',x,y,label:'',turn:0,layer:first.layer};
+    const links=data.links.flatMap(l=>l===first||l===other?spliceBranch(l,l===first?hit:second,id,0,uid):[l]);
+    return {data:validateMount({...data,nodes:[...data.nodes,node],links}),ref:{id,port:0}};
+  }
+  return splitElectricWire(data,wire,point,uid);
 }
