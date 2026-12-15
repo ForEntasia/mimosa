@@ -1,8 +1,12 @@
 # Passation · 15 décembre 2026
 
+**v66 intégrée** · [Autonome](mimosa-v66.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/34738b422e2e8739c24693dce283a1b9ea4b8542.zip) · [Contrôles](reports/v66/M66-C-codex.md) · [PR nº 103](https://github.com/ForEntasia/mimosa/pull/103)
+
+Lots M66-A à C de #102. Prochaine étape proposée sur [v67](specifications/v67.md), chimie des solutions et électrochimie. Vérifier main et les PR ouvertes avant réservation.
+
 **v65 intégrée** · [Autonome](mimosa-v65.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/5a36cce4205aa2f003442d5ce3aad149f9be857f.zip) · [Contrôles](reports/v65/M65-C-codex.md) · [PR nº 101](https://github.com/ForEntasia/mimosa/pull/101)
 
-Lots M65-A à C de #100. Reprise proposée sur [v66](specifications/v66.md), orbitales atomiques et moléculaires. Vérifier main et les PR ouvertes avant réservation.
+Lots M65-A à C intégrés par #101.
 
 **v64 intégrée** · [Autonome](mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](reports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
 

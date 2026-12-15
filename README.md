@@ -1,6 +1,12 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v65
+# mimosa v66
+
+**v66 intégrée** · [Autonome](mimosa-v66.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/34738b422e2e8739c24693dce283a1b9ea4b8542.zip) · [Contrôles](reports/v66/M66-C-codex.md) · [PR nº 103](https://github.com/ForEntasia/mimosa/pull/103)
+
+Avec **Ctrl + K**, ouvre **Orbitales atomiques et moléculaires**. Choisis 1s, 2p_z ou 3d_xy pour examiner les symétries. Pour l’éthène, importe le SMILES `C=C`, sélectionne **π · dessin actuel** puis compare π1 et π2. Inverse la phase et passe en densité relative pour retrouver les mêmes poids par site.
+
+Le dessin conserve la structure. Exporte les lobes et les niveaux en SVG avant de fermer la fenêtre si tu veux garder la vue choisie.
 
 **v65 intégrée** · [Autonome](mimosa-v65.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/5a36cce4205aa2f003442d5ce3aad149f9be857f.zip) · [Contrôles](reports/v65/M65-C-codex.md) · [PR nº 101](https://github.com/ForEntasia/mimosa/pull/101)
 
@@ -22,7 +28,7 @@ Dans **Analyse**, clique sur **Mésomérie simplifiée** pour voir jusqu’à hu
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v65.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v66.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
