@@ -666,7 +666,7 @@
       "model"
     ],
     "task": "Distinguer graphe, labels, abréviations, hydrogènes et affichages",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v55"
     ],
@@ -683,7 +683,7 @@
       "model"
     ],
     "task": "Basculer entre topologique, développée et semi-développée, déplier un groupe",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M56-A"
     ],
@@ -700,7 +700,7 @@
       "model"
     ],
     "task": "Vérifier la conservation de la formule et des liaisons après deux bascules",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M56-B"
     ],
@@ -717,10 +717,11 @@
       "render"
     ],
     "task": "Distinguer charge formelle, radicaux, doublets, lacunes et cas non pris en charge",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "v56"
-    ]
+    ],
+    "issue": 82
   },
   {
     "id": "M57-B",
@@ -732,10 +733,11 @@
       "render"
     ],
     "task": "Placer les traits de Lewis sans chevauchement, cycler manuellement, expliquer les alertes",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M57-A"
-    ]
+    ],
+    "issue": 82
   },
   {
     "id": "M57-C",
@@ -747,10 +749,11 @@
       "render"
     ],
     "task": "Contrôler eau, ammonium et carboxylate, aucune création silencieuse d’atomes lourds",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M57-B"
-    ]
+    ],
+    "issue": 82
   },
   {
     "id": "M58-A",

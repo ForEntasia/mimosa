@@ -1,8 +1,8 @@
 # Passation · 15 décembre 2026
 
-**v56 candidate · Représentations chimiques** · [Autonome](mimosa-v56.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/725ba879605f80898c96618d58739199df98b586.zip) · [Recette](reports/v56/M56-C-codex.md)
+**v56 · Représentations chimiques** · [Autonome](mimosa-v56.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/725ba879605f80898c96618d58739199df98b586.zip) · [Recette](reports/v56/M56-C-codex.md)
 
-Base v55. Intégrer après autorisation les PR #77, #80 et #81 dans cet ordre. Contrôles sur 725ba87, 248 tests Node et deux largeurs Firefox. Prochain lot après intégration, M57-A.
+Les PR #77, #80 et #81 sont intégrées. Contrôles sur 725ba87, 248 tests Node et deux largeurs Firefox. Prochain lot après intégration, M57-A.
 
 ## Historique v55
 

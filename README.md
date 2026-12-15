@@ -1,6 +1,6 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v56 · candidate
+# mimosa v56
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
@@ -12,7 +12,7 @@ Ouvre `mimosa-v56.html` dans ton navigateur pour lancer cette version hors ligne
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v56 candidate · Représentations chimiques** · [Autonome](mimosa-v56.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/725ba879605f80898c96618d58739199df98b586.zip) · [Recette](reports/v56/M56-C-codex.md)
+**v56 · Représentations chimiques** · [Autonome](mimosa-v56.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/725ba879605f80898c96618d58739199df98b586.zip) · [Recette](reports/v56/M56-C-codex.md)
 
 Avec Ctrl+K, cherche **Mode développé** pour dessiner les hydrogènes et ouvrir temporairement les groupes. **Mode semi-développé** et **Mode topologique** rétablissent les groupes repliés. Les hydrogènes réels, dont le deutérium, restent explicites. La vue est locale. Choisis SVG pour transmettre le dessin.
 

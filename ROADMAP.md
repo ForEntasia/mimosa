@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v55. [v56 en revue](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v56. [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -136,9 +136,9 @@ Préparation à partir de v54 · Périmètre `editing`, `geometry`, `model`
 
 Préparation à partir de v55 · Périmètre `render`, `fragments`, `model`
 
-- [ ] **M56-A** · Distinguer graphe, labels, abréviations, hydrogènes et affichages.
-- [ ] **M56-B** · Basculer entre topologique, développée et semi-développée, déplier un groupe.
-- [ ] **M56-C** · Vérifier la conservation de la formule et des liaisons après deux bascules.
+- [x] **M56-A** · Distinguer graphe, labels, abréviations, hydrogènes et affichages.
+- [x] **M56-B** · Basculer entre topologique, développée et semi-développée, déplier un groupe.
+- [x] **M56-C** · Vérifier la conservation de la formule et des liaisons après deux bascules.
 
 ### mimosa v57 — Électrons, valence et charges
 

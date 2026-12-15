@@ -2,7 +2,7 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v56 · candidate
+## mimosa v56
 
 - Mode développé dans les préférences, les commandes et le menu. Les traits vers les H calculés ne créent aucune cible sélectionnable. La vue déplie les groupes sans modifier le document.
 - Cadrage élargi pour la vue développée, export SVG et avertissements sur les formats qui peuvent perdre les informations visuelles.
