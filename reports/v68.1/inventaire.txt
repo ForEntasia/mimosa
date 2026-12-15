@@ -1,0 +1,65 @@
+225 226 227 237 | bilan
+229 | formation rupture
+237 238 | simple
+238 | decay
+238 239 | double
+240 | jumelles concurrentes inverses suite
+242 | aer
+243 | enzyme
+251 270 271 | sel
+259 260 | chelate
+262 263 | rhodium
+261 | complexe dissociation palier
+263 | associatif dissociatif addox elimred insertion alpha beta
+267 | proton transfert eau
+268 269 | acidite
+269 | sulfurique sulfate nitrique chlorhydrique soude potasse ammoniaque bicarbonate
+271 | agi calcaire solph sollig
+272 275 279 280 | electron
+272 273 276 278 281 282 | pile
+273 | thiosulfate tetrathionate peroxyde dioxygene chlore dismutation mediation
+274 387 | h2
+277 281 | murh muro
+288 | substitution addition elimination oxorg redorg
+296 297 299 | sn2
+297 298 299 | sn1
+298 299 306 | e2
+299 | carbanion grignard wurtz
+300 | acetylure mgald mgcet
+300 301 | mgco2
+301 302 | oxprim oxsec oxacide
+301 | oxald
+302 | bhald bhcet
+302 303 | hydrene hydryne lindlar
+303 | epoxy
+304 | diol lial
+305 | dibal amidure phenol metal
+305 306 | hydrure
+306 | williamson
+306 307 | e1
+307 | deshyd hx1 hx2
+307 308 | ms ts
+308 | elims snms
+309 311 | acetal
+309 310 | glucose
+310 | protonco thionyle pcl anhydride
+310 311 | dcc
+311 | deacetal
+312 | benzyl debenzyl markov
+313 | borane oxbor fischer
+314 | estercl esteranh
+315 | amidation nylonbase nylon amidecl
+316 | amideanh hydroester
+317 | savon hydroamide
+318 | baseamide peptide
+319 | diels retro enolate
+320 | enol alkyl
+321 | aldol cetol
+322 | croiseald croisecet crotonh crotonb
+323 | michael mgepo
+324 | mgester
+386 | hs hox hf hno2 hclo hcn h2s benzo h2so3 oxalique
+269 386 | hpo4 hco3 nh4 h2po4 co2 acetate h3po4
+387 | mn74 cr63 mn42 br hg2 ag hg1 fe32 mn76 i cu20 cu21 fe30 pb sn fe20 zn mn20 al ca ba k
+273 387 | mn72 na
+388 | thymol1 bromophenol methyle bromothymol phenolred thymol2 phenolp
