@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v62. [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v63. [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -196,11 +196,11 @@ Préparation à partir de v61 · Périmètre `reactions`, `prediction`, `templat
 
 Préparation à partir de v57 · Périmètre `oxidation`, `polarity`, `chemistry`
 
-[Recette v63 à relire](reports/v63/M63-C-codex.md) · PR #97 sur v62.1.
+[Recette v63](reports/v63/M63-C-codex.md) · PR #97 sur v62.1.
 
-- [ ] **M63-A** · Séparer nombres d’oxydation, charges partielles et estimation du dipôle.
-- [ ] **M63-B** · Détailler contributions par liaison, moyennes par élément et hypothèses de géométrie.
-- [ ] **M63-C** · Vérifier somme des nombres d’oxydation et opposer CO₂ linéaire et eau coudée.
+- [x] **M63-A** · Séparer nombres d’oxydation, charges partielles et estimation du dipôle.
+- [x] **M63-B** · Détailler contributions par liaison, moyennes par élément et hypothèses de géométrie.
+- [x] **M63-C** · Vérifier somme des nombres d’oxydation et opposer CO₂ linéaire et eau coudée.
 
 ### mimosa v64 — Spectroscopie IR et RMN
 

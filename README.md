@@ -2,11 +2,11 @@
 
 # mimosa v63
 
-**v63 en revue** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
+**v63 intégrée** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
 
 Dans **Analyse**, sélectionne un atome dans les nombres d’oxydation pour examiner les électrons attribués. Ouvre la polarité pour comparer les dipôles de liaison à leur somme. Essaie O=C=O puis O pour comparer le CO₂ et l’eau.
 
-**v62.1 en revue** · [Autonome](mimosa-v62.1.html) · [Contrôles](reports/v62/M62-1-codex.md) · [PR nº 95](https://github.com/ForEntasia/mimosa/pull/95)
+**v62.1 intégrée** · [Autonome](mimosa-v62.1.html) · [Contrôles](reports/v62/M62-1-codex.md) · [PR nº 95](https://github.com/ForEntasia/mimosa/pull/95)
 
 Dans **Analyse**, clique sur **Mésomérie simplifiée** pour voir jusqu’à huit formes distinctes. **Voir toutes les formes** rétablit la galerie complète.
 

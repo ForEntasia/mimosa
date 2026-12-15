@@ -1,16 +1,15 @@
 # Passation · 15 décembre 2026
 
-**v63 en revue** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
+**v63 intégrée** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
 
-La PR #97 repose sur la v62.1 (5c36191). Vérifier Firefox puis la cible de #97 après intégration de #95.
+Les PR #95 et #97 ont été intégrées dans cet ordre. 279 tests réussis, contrôle Firefox de la v63 restant.
 
-**v62.1 en revue** · [Autonome](mimosa-v62.1.html) · [Contrôles](reports/v62/M62-1-codex.md) · [PR nº 95](https://github.com/ForEntasia/mimosa/pull/95)
+**v62.1 intégrée** · [Autonome](mimosa-v62.1.html) · [Contrôles](reports/v62/M62-1-codex.md) · [PR nº 95](https://github.com/ForEntasia/mimosa/pull/95)
 
-La v62 reste intégrée. Le correctif #94 est à relire avant fusion.
 
 **v62 · Réactions organiques et mésomérie** · [Autonome](mimosa-v62.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3d4f5937fc361fdab62a459a97f0fe4657c6a815.zip) · [Contrôles](reports/v62/M62-C-codex.md)
 
-Issue #92 et PR #93. La v62 est intégrée sur main (671f7eb). 272 tests réussis. Prochaine tâche à réserver après autorisation, M63-A, propriétés moléculaires.
+Issue #92 et PR #93. La v62 est intégrée sur main (671f7eb). 272 tests réussis.
 
 ## Historique v61
 

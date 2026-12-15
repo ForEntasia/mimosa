@@ -4,7 +4,7 @@ Les versions sont numérotées à partir des instantanés conservés. Les invent
 
 ## mimosa v63
 
-**v63 en revue** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
+**v63 intégrée** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
 
 - Reprise de la v62.1, y compris les deux galeries de mésomérie.
 - Le détail du nombre d’oxydation indique combien d’électrons de chaque liaison reviennent à chaque atome. Les effectifs et moyennes incluent les H implicites.

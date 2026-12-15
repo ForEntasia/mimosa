@@ -1,14 +1,10 @@
 {
-  "baseline": 62,
-  "next": 63,
-  "state": "in_progress",
-  "active": [
-    "M63-A",
-    "M63-B",
-    "M63-C"
-  ],
+  "baseline": 63,
+  "next": 64,
+  "state": "ready",
+  "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v63/M63-C-codex.md",
-  "resume": "Relire #97 sur la v62.1 (#95), vérifier Firefox et la cible avant fusion."
+  "resume": "v62.1 et v63 intégrées par #95 et #97. Suite en v64, spectroscopie IR et RMN."
 }
