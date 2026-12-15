@@ -318,17 +318,28 @@ export function valence(a,adj) {
   const implicit=a.h==null && !noImplicitH.has(a.el) && a.el!=='H' && !(aromatic && a.el!=='C');
   return {h:a.h??(implicit && target!==undefined?Math.floor(target-occupied):0),over:modeledValences.has(a.el)&&target===undefined};
 }
-export function automaticLonePairs(a,adj) {
+// An unsupported count is distinct from a supported atom with zero pairs.
+export function lewisState(a,adj) {
+  const charge=a.charge??0,radicals=a.radical??0;
+  const unknown=reason=>({charge,radicals,pairs:null,vacancy:false,reason});
   const available=valenceElectrons[a.el];
   const v=valence(a,adj);
-  if(available==null || v.over) return 0;
+  if(available==null) return unknown('Élément hors du modèle de Lewis.');
+  if(v.over) return unknown('Valence dépassée. Vérifier les liaisons et la charge.');
   let shared=adj.reduce((sum,{b})=>sum+b.order,0)+v.h;
   const aromaticCount=adj.filter(({b})=>b.order===1.5).length;
   const aromaticDonor= ['O','S','Se'].includes(a.el) ||
     a.el==='N' && (a.h>0 || a.charge<0 || adj.some(({b})=>b.order===1)&&a.charge===0);
   if(aromaticDonor) shared-=aromaticCount*.5;
-  const free=available-a.charge-shared-(a.radical??0);
-  return Math.min(6,Math.max(0,Math.floor(free/2)));
+  const free=available-charge-shared-radicals;
+  if(free<0||free>12||!Number.isInteger(free/2))
+    return unknown('Bilan électronique ambigu. Vérifier charge, hydrogènes et électrons célibataires.');
+  const vacancy=shared===3&&free===0&&!radicals&&
+    ((a.el==='B'&&charge===0)||(a.el==='C'&&charge===1));
+  return {charge,radicals,pairs:free/2,vacancy,reason:null};
+}
+export function automaticLonePairs(a,adj) {
+  return lewisState(a,adj).pairs??0;
 }
 export function displayedLonePairs(a,adj,auto=true) {
   return a.lonePairs??(auto?automaticLonePairs(a,adj):0);

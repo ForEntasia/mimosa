@@ -124,8 +124,9 @@ export function transformObjects(doc,kind) {
     if(b.stereo==='up') b.stereo='down'; else if(b.stereo==='down') b.stereo='up';
   }
 }
-export function electronPositions(a,neighbors,side,count,width) {
+export function electronPositions(a,neighbors,side,count,width,fixed=[]) {
   const occupied=neighbors.map(b=>angle(a,b));
+  for(const t of fixed) if(Number.isFinite(t)) occupied.push(t);
   const angles=[-90,-150,150,90,30,-30,180,0,-60,60,-120,120].map(d=>d*Math.PI/180);
   if(a.charge) occupied.push(-Math.PI/4);
   if(a.map) occupied.push(Math.PI/4);
@@ -135,7 +136,8 @@ export function electronPositions(a,neighbors,side,count,width) {
     const score=t=>occupied.length?Math.min(...occupied.map(o=>angularDistance(t,o))):Math.PI;
     let best=angles[0];
     for(const t of angles) if(score(t)>score(best)+1e-9) best=t;
-    angles.splice(angles.indexOf(best),1);occupied.push(best);
+    if(Number.isFinite(fixed[i])) best=fixed[i];
+    else {angles.splice(angles.indexOf(best),1);occupied.push(best);}
     const d=Math.min(35,12+Math.max(0,width-6)*Math.abs(Math.cos(best)));
     result.push({x:a.x+d*Math.cos(best),y:a.y+d*Math.sin(best),angle:best});
   }

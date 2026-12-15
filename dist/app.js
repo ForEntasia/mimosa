@@ -23,7 +23,7 @@ import {calculateOxidation} from './oxidation.js';
 import {generateResonance} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
-import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
+import {lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
@@ -122,7 +122,7 @@ const instructions={
   measure:'Cliquer sur les atomes dans l’ordre de mesure',
   map:'Cliquer sur un atome, puis sur son correspondant dans le produit',
   chain:'Glisser pour tracer une chaîne en zigzag de longueur réglable',
-  pairs:'Clique sur un atome pour ajouter un doublet. Après le maximum, le cycle revient à zéro, puis au calcul automatique.',
+  pairs:'Clique sur un atome pour ajouter un doublet. Après six, le cycle repart de zéro. Retrouver la valeur de départ rétablit le mode automatique.',
   charge:'Cliquer sur un atome pour modifier sa charge formelle',
   stereo:'Glisser du sommet étroit vers l’extrémité large · Cliquer sur une liaison pour la modifier',
   ring:'Cliquer à vide ou sur un atome · Cliquer sur une liaison pour fusionner un cycle',
@@ -847,15 +847,22 @@ function renderSelection() {
     labelButton.onclick=()=>editAtomLabel(a);panel.append(labelButton);
     $('selectedEl').textContent=`${a.el} · ${periodicBySymbol[a.el].name}`; $('selectedCharge').value=a.charge; $('selectedIsotope').value=a.isotope??''; $('selectedH').value=a.h??'';
     $('selectedPairs').value=a.lonePairs??'';
-    $('selectedPairs').placeholder='Auto · '+automaticLonePairs(a,graph(doc).adj.get(a.id));
+    const state=lewisState(a,graph(doc).adj.get(a.id));
+    $('selectedPairs').placeholder=state.reason?'Non déterminé':'Auto · '+state.pairs;
+    const hint=document.createElement('p');
+    hint.className='muted';
+    hint.textContent=state.reason?state.reason+' Saisie manuelle possible.':
+      'Calcul local · '+state.pairs+' doublet(s), '+state.radicals+' célibataire(s)'+(state.vacancy?' · lacune':'')+
+      (a.lonePairs!=null&&a.lonePairs!==state.pairs?' · valeur manuelle différente du calcul.':'');
+    panel.append(hint);
     $('selectedRadical').value=a.radical??0; $('selectedMap').value=a.map??'';
-    $('resetPairs').onclick=()=>commit(()=>{a.lonePairs=null;});
+    $('resetPairs').onclick=()=>commit(()=>{a.lonePairs=null;a.pairAngles=null;});
     $('selectedEl').onclick=()=>openPeriodic(a.el,(symbol,isotope)=>{if(symbol!==a.el||isotope!==(a.isotope??null)) commit(()=>replaceElement(a,symbol,isotope));});
     for(const [input,key,min,max] of [['selectedCharge','charge',-15,15],['selectedIsotope','isotope',1,999],['selectedH','h',0,9],['selectedPairs','lonePairs',0,6],['selectedRadical','radical',0,2],['selectedMap','map',1,999]]) {
       $(input).onchange=e=>{
         const value=e.target.value===''?(['charge','radical'].includes(key)?0:null):Number(e.target.value);
         if(value!==null&&(!Number.isInteger(value)||value<min||value>max)) { e.target.value=a[key]??'';setStatus('Valeur hors limites');return; }
-        commit(()=>{a[key]=value;});
+        commit(()=>{a[key]=value;if(key==='lonePairs') a.pairAngles=null;});
       };
     }
   } else {
@@ -999,7 +1006,7 @@ function cycleLonePairs(a) {
   const adjacency=graph(doc).adj.get(a.id),automatic=automaticLonePairs(a,adjacency);
   const current=a.lonePairs??(preferences.autoPairs?automatic:0);
   const next=(current+1)%7;
-  a.lonePairs=preferences.autoPairs&&next===automatic?null:next;
+  a.lonePairs=next===(preferences.autoPairs?automatic:0)?null:next;
   a.pairAngles=null;
   return next;
 }
@@ -1957,7 +1964,7 @@ function applyStructureCommand(action,scoped) {
         a.map=next++;
       }
     } else if(action==='clearMap') { for(const a of target.atoms) a.map=null; }
-    else if(action==='autoPairs') { for(const a of target.atoms) a.lonePairs=null; }
+    else if(action==='autoPairs') { for(const a of target.atoms) {a.lonePairs=null;a.pairAngles=null;} }
     else if(action==='rotate') transformPrecisely(target,{angle:rotationStep,pivot:selectionPivot(target)});
     else transformObjects(target,action);
   });

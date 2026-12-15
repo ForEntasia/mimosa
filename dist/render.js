@@ -3,7 +3,7 @@ import {tipFrames} from './mechanics.js';
 import {scientificText} from './scientifictext.js';
 import {renderMountItem} from './mountview.js';
 import {plateRows} from './chromatography.js';
-import {valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout,arrowableShapes,itemPivot,itemBounds} from './model.js';
+import {lewisState,valence,getBounds,displayedLonePairs,arrowGeometry,abbreviationView,atomLabelHalf,textItemLayout,arrowableShapes,itemPivot,itemBounds} from './model.js';
 import {electronPositions} from './geometry.js';
 import {anchoredGraph,anchoredItem} from './anchors.js';
 import {stereoDescriptors} from './stereo.js';
@@ -35,12 +35,19 @@ function labelInfo(a,g,options) {
   const balance=neighbors.reduce((sum,z)=>sum+Math.sign(z.x-a.x),0);
   return {visible,core,hydrogen,neighbors,side:hydrogen?(balance>0?-1:1):0,half:visible?Math.max(6,core.length*4.3):0};
 }
+function electronNeighbors(a,g,label,options) {
+  if(options.representation!=='developed') return label.neighbors;
+  const ends=options.hDirections?.get(a.id)??(options.hDirections?[]:
+    chemicalView({atoms:[...g.atoms.values()]},'developed',g).strokes.filter(s=>s.parent===a.id));
+  return label.neighbors.concat(ends);
+}
 export function electronLayout(a,g,options={}) {
   const label=labelInfo(a,g,options),adj=g.adj.get(a.id);
   const pairs=displayedLonePairs(a,adj,options.autoPairs??true),radicals=a.radical??0;
   const width=label.half+(label.side?label.hydrogen.length*4:0),distance=options.electronDistance??0;
-  return electronPositions(a,label.neighbors,label.side,pairs+radicals,width).map((mark,index)=>{
-    const angle=index<pairs?a.pairAngles?.[index]??mark.angle:mark.angle;
+  if(!pairs&&!radicals) return [];
+  const neighbors=electronNeighbors(a,g,label,options);
+  return electronPositions(a,neighbors,label.side,pairs+radicals,width,a.pairAngles?.slice(0,pairs)).map(({angle},index)=>{
     const d=Math.min(35,12+Math.max(0,width-6)*Math.abs(Math.cos(angle)))+distance;
     return {x:a.x+d*Math.cos(angle),y:a.y+d*Math.sin(angle),angle,kind:index<pairs?'pair':'radical',index:index<pairs?index:index-pairs};
   });
@@ -83,10 +90,8 @@ function drawAtom(a,g,options) {
     group.append(mark);
   }
   const adjacency=g.adj.get(a.id);
-  if(['B','C'].includes(a.el)&&a.charge===(a.el==='C'?1:0)&&
-    adjacency.reduce((sum,{b})=>sum+b.order,0)+valence(a,adjacency).h===3&&
-    (options.autoPairs||a.lonePairs!=null)) {
-    const [vacancy]=electronPositions(a,label.neighbors,label.side,1,label.half);
+  if((options.autoPairs||a.lonePairs!=null)&&!a.lonePairs&&lewisState(a,adjacency).vacancy) {
+    const [vacancy]=electronPositions(a,electronNeighbors(a,g,label,options),label.side,1,label.half);
     group.append(svg('rect',{x:vacancy.x-3.6,y:vacancy.y-3.6,width:7.2,height:7.2,
       stroke:options.ink,'stroke-width':1.4,fill:'none','data-electron-vacancy':'true'}));
   }
@@ -469,6 +474,14 @@ function clearArrowLabels(item,g,options,nearAtom) {
 export function paint(target,doc,options={}) {
   const g=anchoredGraph(doc),fragment=document.createDocumentFragment(),cached=new Map();
   const developed=options.representation==='developed'?chemicalView(doc,'developed',g):null;
+  if(developed) {
+    const hDirections=new Map();
+    for(const end of developed.strokes) {
+      if(!hDirections.has(end.parent)) hDirections.set(end.parent,[]);
+      hDirections.get(end.parent).push(end);
+    }
+    options={...options,hDirections};
+  }
   const folded=developed||options.expandAbbreviations||!doc.atoms.some(a=>a.abbreviation)?null:abbreviationView(doc,g);
   if(folded) options={...options,folded:folded.labels};
   const locate=(a,ref)=>{

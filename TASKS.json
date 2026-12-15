@@ -717,11 +717,12 @@
       "render"
     ],
     "task": "Distinguer charge formelle, radicaux, doublets, lacunes et cas non pris en charge",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "v56"
     ],
-    "issue": 82
+    "issue": 82,
+    "pr": 83
   },
   {
     "id": "M57-B",
@@ -733,11 +734,12 @@
       "render"
     ],
     "task": "Placer les traits de Lewis sans chevauchement, cycler manuellement, expliquer les alertes",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M57-A"
     ],
-    "issue": 82
+    "issue": 82,
+    "pr": 83
   },
   {
     "id": "M57-C",
@@ -749,11 +751,12 @@
       "render"
     ],
     "task": "Contrôler eau, ammonium et carboxylate, aucune création silencieuse d’atomes lourds",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M57-B"
     ],
-    "issue": 82
+    "issue": 82,
+    "pr": 83
   },
   {
     "id": "M58-A",
