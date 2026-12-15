@@ -1,10 +1,10 @@
 {
-  "baseline": 72,
+  "baseline": 72.2,
   "next": 73,
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v72/M72-C-codex.md",
-  "resume": "Reprendre la v73 selon specifications/v73.md. Vérifier visuellement les autonomes v71 et v72 sur écran étroit."
+  "lastReport": "reports/v72.2/recette.md",
+  "resume": "v72.2 · 350 tests réussis. Contrôle Chrome et Firefox à reprendre. v73 réservée au dessin électrique."
 }

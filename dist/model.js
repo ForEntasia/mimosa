@@ -15,7 +15,21 @@ export const elements = {
   Au:[196.967,0,1,3], As:[74.922,3,5], Bi:[208.980,0,3,5], He:[4.003,0], Ne:[20.180,0], Ar:[39.948,0],
   Kr:[83.798,0,2], Xe:[131.293,0,2,4,6,8]
 };
-const modeledValences = new Set(Object.keys(elements));
+export const mostAbundant={
+  H:1.00782503223,B:11.00930536,C:12,N:14.00307400443,O:15.99491461957,F:18.99840316273,
+  Li:7.0160034366,Na:22.989769282,Mg:23.985041697,Al:26.98153853,Si:27.97692653465,
+  P:30.97376199842,S:31.9720711744,Cl:34.968852682,K:38.9637064864,Ca:39.962590863,
+  Fe:55.93493633,Cu:62.92959772,Zn:63.92914201,Se:79.9165218,Br:78.9183376,
+  Pd:105.9034804,Ag:106.9050916,I:126.9044719,Pt:194.9647917
+};
+export const explicitMass={
+  '1H':mostAbundant.H,'2H':2.01410177812,'3H':3.01604928199,'10B':10.01293695,'11B':mostAbundant.B,
+  '12C':12,'13C':13.00335483507,'14C':14.0032419884,'14N':mostAbundant.N,'15N':15.00010889888,
+  '16O':mostAbundant.O,'17O':16.9991317565,'18O':17.99915961286,'19F':mostAbundant.F,
+  '31P':mostAbundant.P,'32S':mostAbundant.S,'33S':32.9714589098,'34S':33.967867004,
+  '35Cl':mostAbundant.Cl,'37Cl':36.965902602,'79Br':mostAbundant.Br,'81Br':80.9162897,'127I':mostAbundant.I
+};
+export const modeledValences = new Set(Object.keys(elements));
 for (const entry of periodicElements) {
   elements[entry.symbol] ??= [Number(entry.mass.replace(/[\[\]\s]/g,'')),0];
 }
@@ -125,6 +139,13 @@ export function validateDoc(input) {
   function assert(value) { if(!value) throw Error('Document Mimosa invalide ou version non prise en charge.'); }
   assert(input?.version===1 && typeof input.title==='string');
   const doc=blank(input.title.slice(0,96));
+  if(input.nmrLinks!==undefined){
+    assert(Array.isArray(input.nmrLinks)&&input.nmrLinks.length<=2000);
+    doc.nmrLinks=input.nmrLinks.map(({x,y,kind,sites})=>{
+      assert(Number.isFinite(x)&&Number.isFinite(y)&&['COSY','HSQC','HMBC'].includes(kind)&&Array.isArray(sites)&&sites.length===2&&sites.every(id=>typeof id==='string'&&id.length<=128));
+      return {x,y,kind,sites:[...sites]};
+    });
+  }
   const ids=new Set();
   const colorOf=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?{color:value}:{};
   for(const name of ['atoms','bonds','items']) {
@@ -141,8 +162,14 @@ export function validateDoc(input) {
     assert(a.xyz==null || Array.isArray(a.xyz) && a.xyz.length===3 && a.xyz.every(finite));
     assert(a.pairAngles==null || Array.isArray(a.pairAngles) && a.pairAngles.length<=6 && a.pairAngles.every(t=>t==null||finite(t)));
     assert(optionalInteger(a.lonePairs,0,6) && optionalInteger(a.radical,0,2) && optionalInteger(a.map,1,999));
+    assert(a.role===undefined||['reactant','product','solvent','catalyst'].includes(a.role));
+    assert(a.sdfId===undefined||typeof a.sdfId==='string'&&a.sdfId.length>0&&a.sdfId.length<=128);
+    assert(a.sdfData===undefined||a.sdfId&&typeof a.sdfData==='string'&&a.sdfData.length<=1000000&&!/^\$\$\$\$/m.test(a.sdfData));
+    assert(a.sdfTitle===undefined||a.sdfId&&typeof a.sdfTitle==='string'&&a.sdfTitle.length<=1000);
+    assert(a.showCarbon===undefined||a.el==='C'&&typeof a.showCarbon==='boolean');
     assert(a.displayLabel==null||typeof a.displayLabel==='string'&&a.displayLabel.length<=atomLabelLimit&&!/[\x00-\x1f]/.test(a.displayLabel));
-    doc.atoms.push({id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
+    doc.atoms.push({...(a.role?{role:a.role}:{}),...(a.sdfId?{sdfId:a.sdfId}:{}),
+      ...(a.sdfData!==undefined?{sdfData:a.sdfData,sdfTitle:a.sdfTitle??''}:{}),...(a.showCarbon!==undefined?{showCarbon:a.showCarbon}:{}),id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
       xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...(a.displayLabel?.trim()?{displayLabel:a.displayLabel.trim()}:{}),...colorOf(a.color),...(typeof a.abbreviation?.label==='string'&&Array.isArray(a.abbreviation.members)&&a.abbreviation.members.length<=150?{abbreviation:{label:a.abbreviation.label,members:[...a.abbreviation.members]}}:{})});
   }
   const graphIds=new Set(doc.atoms.map(a=>a.id));
@@ -395,7 +422,7 @@ export function analyze(doc) {
     add(a.el,1);
     if(v.h) add('H',v.h);
     hCount+=v.h+(a.el==='H'?1:0);
-    mass+=(a.isotope??elements[a.el][0])+v.h*elements.H[0];
+    mass+=(a.isotope?(explicitMass[a.isotope+a.el]??a.isotope):elements[a.el][0])+v.h*elements.H[0];
     if(a.el==='C') {
       const [hp,cp]=nmrShift(a,adj,g);
       const attachedH=v.h+adj.filter(({other})=>g.atoms.get(other).el==='H').length;
@@ -417,7 +444,12 @@ export function merge(doc,source,x,y) {
   const copy=structuredClone(source), bounds=getBounds(copy,0);
   const dx=x-(bounds.x+bounds.w/2), dy=y-(bounds.y+bounds.h/2);
   const ids=new Map([...copy.atoms,...copy.bonds].map(a=>[a.id,uid()]));
+  const recordIds=new Map();
   for(const a of copy.atoms) {
+    if(a.sdfId) {
+      if(!recordIds.has(a.sdfId)) recordIds.set(a.sdfId,uid());
+      a.sdfId=recordIds.get(a.sdfId);
+    }
     a.id=ids.get(a.id);a.x+=dx;a.y+=dy;
     if(a.abbreviation) a.abbreviation.members=a.abbreviation.members.map(id=>ids.get(id));
   }
@@ -452,7 +484,7 @@ export function getBounds(doc,pad=34) {
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   function point(x,y) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
   for(const a of doc.atoms) {
-    const decorated=a.el!=='C'||a.charge||a.isotope||a.h||a.radical||a.map||a.lonePairs;
+    const decorated=a.showCarbon||a.el!=='C'||a.charge||a.isotope||a.h||a.radical||a.map||a.lonePairs;
     const distance=decorated?36:12;
     const half=a.displayLabel?Math.max(distance,atomLabelHalf(a.displayLabel)+18):distance;
     point(a.x-half,a.y-distance); point(a.x+half,a.y+distance);

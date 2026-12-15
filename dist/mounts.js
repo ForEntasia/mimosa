@@ -1,4 +1,4 @@
-import {cleanContents} from './contents.js';
+import {cleanContents,contentsBands,interiors} from './contents.js';
 import {scientificRuns} from './scientifictext.js';
 import {scientificArt} from './scientificcatalog.js';
 import {validTips,guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
@@ -380,8 +380,9 @@ export function validateMount(data) {
       (n.angle==null||Number.isFinite(n.angle)&&n.angle>=0&&n.angle<90)&&typeof n.label==='string'&&n.label.length<=100&&[n.value,n.note].every(value=>value==null||field(value))&&
       (n.labelSide==null||mountLabelSides.includes(n.labelSide))&&
       (isLooseEnd(n.key)?mountProfile(domain).kinds.includes(n.portType):n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
+    assert(n.jointSize==null||typeof n.jointSize==='string'&&/^[1-9]\d?\/[1-9]\d?$/.test(n.jointSize));
     assert(n.callouts==null||Array.isArray(n.callouts)&&n.callouts.length<=16&&n.callouts.every(c=>
-      c&&(c.offset===undefined||Number.isFinite(c.offset)&&Math.abs(c.offset)<=500)&&bounded(c.x)&&bounded(c.y)&&Math.abs(c.x)<=1000&&Math.abs(c.y)<=1000&&['left','right'].includes(c.side)&&
+      c&&(c.target===undefined||['interface','upper','deposit','return'].includes(c.target))&&(c.offset===undefined||Number.isFinite(c.offset)&&Math.abs(c.offset)<=500)&&bounded(c.x)&&bounded(c.y)&&Math.abs(c.x)<=1000&&Math.abs(c.y)<=1000&&['left','right'].includes(c.side)&&
       typeof c.text==='string'&&c.text.trim()&&c.text.length<=480&&!/[\x00-\x08\x0b-\x1f]/.test(c.text)));
     assert(n.optics==null||typeof n.optics==='object'&&!Array.isArray(n.optics)&&Object.entries(n.optics).every(([field,value])=>
       opticalProperties[n.key]?.includes(field)&&validOptical(field,value)));
@@ -405,7 +406,7 @@ export function validateMount(data) {
       ...(n.angle?{angle:n.angle}:{}),...(n.pendulumAngle!=null?{pendulumAngle:n.pendulumAngle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
-      ...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text,offset})=>({x,y,side,text,...(offset?{offset}:{})}))}:{}),...(n.portType?{portType:n.portType}:{})};
+      ...(n.jointSize?{jointSize:n.jointSize}:{}),...(n.callouts?.length?{callouts:n.callouts.map(({x,y,side,text,offset,target})=>({x,y,side,text,...(target?{target}:{}),...(offset?{offset}:{})}))}:{}),...(n.portType?{portType:n.portType}:{})};
     known.set(n.id,copy);return copy;
   });
   const point=ref=>{
@@ -878,14 +879,34 @@ export function mountResize(data,id,corner,dx,dy,padding=6) {
 }
 export const mountNotation=scientificRuns;
 
+export function jointStatus(a,b){
+  if(!a?.jointSize||!b?.jointSize) return 'Taille inconnue';
+  return a.jointSize===b.jointSize?'Même taille':'Rodages incompatibles';
+}
+export function phaseAnchor(node,target){
+  const xy=(x,y)=>mountLocal(node,x*mountSize(node),y*mountSize(node));
+  if(target==='return') return node.key==='chemDean'?xy(8,-21):null;
+  const profile=interiors[node.key.slice(4)];
+  if(!node.contents||!profile) return null;
+  const bands=contentsBands(profile,xy,node.contents);
+  let points=bands.find(b=>b.index===(target==='deposit'?0:2))?.points;
+  if(!points?.length) return null;
+  if(target==='interface'){
+    const lower=bands.find(b=>b.index===1);
+    points=points.filter(([x,y])=>lower?.points.some(([u,v])=>Math.hypot(x-u,y-v)<1e-5));
+    if(!points.length) return null;
+  }
+  return [0,1].map(i=>points.reduce((s,p)=>s+p[i],0)/points.length);
+}
 export function mountCallouts(data) {
   const result=[],placed=[];
   for(const node of data.nodes) {
     const [extent]=mountExtent(node);
     for(const [index,note] of (node.callouts??[]).entries()) {
-      const [x,y]=mountLocal(node,note.x,note.y),tip=[node.x+x,node.y+y];
+      const anchor=note.target&&phaseAnchor(node,note.target);
+      const [x,y]=anchor||mountLocal(node,note.x,note.y),tip=[node.x+x,node.y+y];
       const side=note.side==='left'?-1:1,edge=node.x+side*(extent+28),tx=edge+side*25;
-      const lines=note.text.split('\n').map(line=>mountNotation(line).map(run=>({
+      const lines=(note.text+(note.target&&!anchor?' [cible absente]':'')).split('\n').map(line=>mountNotation(line).map(run=>({
         ...run,size:run.script?9:12,width:Array.from(run.text).length*(run.script?5:7)
       })));
       const width=Math.max(2,...lines.map(line=>line.reduce((sum,run)=>sum+run.width,0))),h=lines.length*16;

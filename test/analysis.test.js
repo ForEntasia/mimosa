@@ -165,7 +165,7 @@ test('the offline reference index finds named entries, exact formulas and source
 });
 
 test('each abbreviation has a valid attachment and may be placed separately',()=>{
-  assert.equal(abbreviationGroups.length,122);
+  assert.equal(abbreviationGroups.length,124);
   for(const entry of abbreviationGroups) {
     const preview=previewAbbreviation(entry);
     assert.ok(preview.atoms.some(a=>a.id===preview.attachment),entry.key);

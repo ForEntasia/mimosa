@@ -1,11 +1,12 @@
+import {matchGraph} from './catalog.js';
 import {intervalArea} from './chromatography.js';
 import {graph,valence,nmrShift} from './model.js';
 
-export function tracePeaks(points,minima=false) {
+export function tracePeaks(points,minima=false,minimum=.02,limit=30) {
   const sign=minima?-1:1;
   let min=Infinity,max=-Infinity;
   for(const [,v] of points) {min=Math.min(v,min);max=Math.max(v,max);}
-  const threshold=.02*(max-min);
+  const threshold=minimum*(max-min);
   const candidates=[];
   for(let i=1;i<points.length-1;i++) {
     const [x,y]=points[i],left=points[i-1][1],right=points[i+1][1];
@@ -16,9 +17,21 @@ export function tracePeaks(points,minima=false) {
     const prominence=sign*y-Math.max(Math.min(...lo),Math.min(...hi));
     if(prominence>0&&prominence>=threshold) candidates.push({x,y,prominence});
   }
-  return candidates.sort((a,b)=>b.prominence-a.prominence||a.x-b.x).slice(0,30);
+  return candidates.sort((a,b)=>b.prominence-a.prominence||a.x-b.x).slice(0,limit);
 }
 
+// Equivalence of graph sites, independent of the empirical shift model.
+export function carbonEnvironments(doc){
+  const groups=[];
+  if(doc.atoms.length>60) throw Error('Équivalence topologique limitée à 60 atomes.');
+  for(const [i,a] of doc.atoms.entries()){
+    if(a.el!=='C') continue;
+    const match=groups.find(row=>matchGraph(doc,doc,true,(x,y)=>x.id!==a.id||y.id===row[0].id));
+    const site={id:a.id,index:i+1};
+    if(match) match.push(site);else groups.push([site]);
+  }
+  return groups;
+}
 export function physicalNmr(doc) {
   const g=graph(doc);
   return doc.atoms.flatMap((atom,i)=>{
@@ -47,7 +60,7 @@ export function correlationPeaks(text) {
 }
 
 // Points are sorted by the importers. Reversing a plot never changes the data.
-export function spectrumInfo(raw,choice='auto') {
+export function spectrumInfo(raw,choice='auto',{limit=30,minimum=.02}={}) {
   const {points,xUnit='',yUnit='',kind=''}=raw;
   const unit=xUnit.toUpperCase().replace(/\s/g,'');
   const axes={
@@ -82,10 +95,12 @@ export function spectrumInfo(raw,choice='auto') {
     start=end;
   }
   if(start<points.length) segments.push(points.slice(start));
-  const peaks=raw.peakTable?points.map(([x,y])=>({x,y})):segments.flatMap(part=>tracePeaks(part,type==='ir'))
-    .sort((a,b)=>b.prominence-a.prominence||a.x-b.x).slice(0,30);
+  if(!Number.isInteger(limit)||limit<1||limit>2000||!Number.isFinite(minimum)||minimum<0||minimum>1) throw Error('Seuil ou nombre de pics incorrect.');
+  const candidates=raw.peakTable?points.map(([x,y])=>({x,y})):segments.flatMap(part=>tracePeaks(part,type==='ir',minimum,Infinity))
+    .sort((a,b)=>b.prominence-a.prominence||a.x-b.x);
+  const peaks=raw.peakTable?candidates:candidates.slice(0,limit);
   const origin='Import '+('samples' in raw?'JCAMP-DX':'CSV/TSV');
-  return {type,label,x,y,peaks,segments,origin,reverse:type!=='ms',warning:warnings.join(' ')};
+  return {type,label,x,y,peaks,discarded:candidates.length-peaks.length,segments,origin,reverse:type!=='ms',warning:warnings.join(' ')};
 }
 
 export const zoneArea=intervalArea;
@@ -94,6 +109,7 @@ export function nmrCandidates(doc,nucleus) {
   const proton=nucleus==='H';
   return physicalNmr(doc).filter(c=>!proton||c.h).map(c=>{
     const ppm=proton?c.proton:c.carbon;
-    return {lo:ppm,hi:ppm,label:c.label+' · '+c.type+' ≈ '+ppm+' ppm'};
+    const tolerance=proton ? .4 : 8;
+    return {ppm,lo:ppm-tolerance,hi:ppm+tolerance,label:c.label+' · '+c.type+' ≈ '+ppm+' ± '+tolerance+' ppm (indicatif)'};
   });
 }

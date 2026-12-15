@@ -41,6 +41,7 @@ class Element {
   insertAdjacentHTML() {}
   addEventListener(name,fn) { this.events[name]=fn; }
   getBoundingClientRect() { return {left:0,top:0}; }
+  remove() { if(this.parent) this.parent.children=this.parent.children.filter(c=>c!==this); }
   focus() {}
   showModal() { this.open=true; }
   close() { this.open=false; }
@@ -80,7 +81,7 @@ function createHarness(html,initialDocument,sharedStorage) {
       readAsDataURL(file){this.result=file.sample;this.onload();}
     },Image:class {
       async decode(){this.naturalWidth=400;this.naturalHeight=300;}
-    },FormData:class {constructor(form){return form.testValues;}},innerWidth:1280,localStorage:storage,window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
+    },FormData:class {constructor(form){return form.testValues;}},innerWidth:1280,innerHeight:800,localStorage:storage,window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
     ResizeObserver:class {observe(){}},structuredClone,clearTimeout(){},setTimeout(){},
     requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
   vm.runInNewContext(html.match(/<script>([\s\S]+)<\/script>/)[1],context);
@@ -112,7 +113,7 @@ function createHarness(html,initialDocument,sharedStorage) {
   function save() { const project=saveProject();return project.pages.find(page=>page.id===project.active).document; }
   function findAtom(id) { return ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===id); }
   paint();
-  return {ids,pointer,key,save,saveProject,download:()=>downloaded,findAtom,paint,submit,menu,setHits:items=>{hits=items;}};
+  return {body:document.body,ids,pointer,key,save,saveProject,download:()=>downloaded,findAtom,paint,submit,menu,setHits:items=>{hits=items;}};
 }
 
 test('standalone page boots without an imported script and edits the document',()=>{
@@ -2222,4 +2223,42 @@ test('v72 · aperçus hors ligne, insertion cumulative et historique',()=>{
   id('undo').click();ui.paint();assert.ok(lab(ui).nodes.length<previous.nodes.length);
   id('redo').click();ui.paint();assert.deepEqual(lab(ui),previous);
   assert.deepEqual(lab(createHarness(html,ui.save())),previous);
+});
+
+test('v72.1 · clic droit sur un seul carbone, historique et recharge',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v72.1.html',import.meta.url),'utf8');
+  const ui=createHarness(html),stage=ui.ids.get('stage');
+  const carbon=ui.save().atoms.find(a=>a.el==='C'&&!a.charge);
+  const symbol=()=>ui.findAtom(carbon.id).querySelectorAll('text').some(t=>t.textContent==='C');
+  function choose(action){
+    stage.oncontextmenu({target:ui.findAtom(carbon.id),clientX:240,clientY:180,preventDefault(){},stopPropagation(){}});
+    const button=ui.body.lastElementChild.children.find(b=>b.textContent===action);
+    assert.ok(button,action);button.click();ui.paint();
+  }
+  assert.equal(symbol(),false);
+  ui.key('a',true);
+  choose('Afficher ce carbone');
+  assert.equal(symbol(),true);
+  assert.deepEqual(ui.save().atoms.filter(a=>a.showCarbon).map(a=>a.id),[carbon.id]);
+  const reopened=createHarness(html,ui.save());
+  assert.ok(reopened.findAtom(carbon.id).querySelectorAll('text').some(t=>t.textContent==='C'));
+  choose('Masquer ce carbone');assert.equal(symbol(),false);
+  ui.ids.get('undo').click();ui.paint();assert.equal(symbol(),true);
+  ui.ids.get('redo').click();ui.paint();assert.equal(symbol(),false);
+  choose('Affichage automatique du carbone');
+  assert.ok(ui.save().atoms.every(a=>a.showCarbon===undefined));
+});
+test('v72.1 · recherche MgBr- et pose repliée sans hydrogène ajouté',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v72.1.html',import.meta.url),'utf8');
+  const ui=createHarness(html),id=k=>ui.ids.get(k),stage=id('stage');
+  for(const key of ['MgBr','MgBr⁻']) assert.ok(id('referenceTools').children.some(b=>b.textContent===key));
+  id('groupCatalog').click();
+  const body=id('dialogBody'),input=body.querySelector('input');
+  input.value='MgBr-';input.oninput();
+  assert.match(body.querySelector('h3').textContent,/^MgBr⁻/);
+  body.querySelectorAll('button').find(b=>b.textContent==='Placer replié').click();
+  ui.pointer('pointerdown',stage,55,195);ui.pointer('pointerup',stage,55,195);
+  const mg=ui.save().atoms.find(a=>a.el==='Mg');
+  assert.equal(mg.abbreviation.label,'MgBr⁻');
+  assert.equal(mg.charge,-1);assert.equal(mg.h,0);
 });

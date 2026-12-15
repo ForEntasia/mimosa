@@ -1,7 +1,37 @@
 import {components,getBounds,analyze,automaticLonePairs,bond,graph,valence} from './model.js';
 import {composition} from './chemistry.js';
 
+// Two complementary one-electron arrows remove or create one single bond.
+export function radicalProduct(doc,arrows) {
+  const product=structuredClone(doc),g=graph(product),old=graph(doc);
+  if(arrows.length!==2) throw Error('Deux demi-flèches complémentaires sont nécessaires.');
+  const [a,b]=arrows.map(i=>i.startRef),[x,y]=arrows.map(i=>i.endRef);
+  if(!a||!b||!x||!y) throw Error('Ancrer les deux demi-flèches.');
+  let sites,delta;
+  if(a.kind==='bond'&&b.kind==='bond'&&a.id===b.id){
+    const edge=product.bonds.find(z=>z.id===a.id);
+    if(!edge||edge.order!==1||x.kind!=='atom'||y.kind!=='atom'||x.id===y.id||![x.id,y.id].every(id=>[edge.a,edge.b].includes(id)))
+      throw Error('Viser les deux extrémités de la même liaison simple.');
+    product.bonds=product.bonds.filter(z=>z!==edge);sites=[x.id,y.id];delta=1;
+  } else {
+    sites=[a.id,b.id];delta=-1;
+    const target=(ref,other)=>ref.kind==='atom'&&ref.id===other||ref.kind==='newbond'&&ref.id!==ref.other&&sites.includes(ref.id)&&sites.includes(ref.other);
+    if(![a,b].every(s=>['atom','radical'].includes(s.kind)&&g.atoms.get(s.id)?.radical>0)||a.id===b.id||
+      !target(x,b.id)||!target(y,a.id)||g.adj.get(a.id).some(e=>e.other===b.id)) throw Error('Relier deux radicaux distincts par deux demi-flèches opposées.');
+    product.bonds.push(bond(a.id,b.id));
+  }
+  for(const id of sites){
+    const z=g.atoms.get(id);z.h=valence(old.atoms.get(id),old.adj.get(id)).h;
+    z.radical=(z.radical??0)+delta;
+    if(z.radical>2) throw Error('Plus de deux électrons célibataires sur un site.');
+  }
+  product.items=[];
+  if(!mechanismBalance(doc,product).complete||analyze(product).issues.length) throw Error('Bilan radicalaire incohérent.');
+  return product;
+}
 export function electronProduct(doc,ids) {
+  const hooks=doc.items.filter(i=>ids.has(i.id)&&i.type==='arrow'&&i.style==='fishhook');
+  if(hooks.length&&hooks.length===ids.size) return radicalProduct(doc,hooks);
   const arrows=doc.items.filter(i=>ids.has(i.id)&&i.type==='arrow'&&i.style==='curved');
   if(!arrows.length||arrows.length!==ids.size) throw Error('Sélectionne une ou plusieurs flèches à deux électrons.');
   if(arrows.some(i=>!i.startRef||!i.endRef)) throw Error('Chaque flèche doit partir et arriver sur un objet chimique.');
@@ -89,9 +119,7 @@ function speciesKey(d) {
 export function mechanismStep(doc,{medium='',note=''}={}) {
   const {mechanism,...page}=doc;
   const source=structuredClone(page);
-  if(source.items.some(i=>i.type==='arrow'&&i.style==='fishhook'))
-    throw Error('Les demi-flèches radicalaires ne sont pas prises en charge dans cette suite.');
-  const arrows=source.items.filter(i=>i.type==='arrow'&&i.style==='curved');
+  const arrows=source.items.filter(i=>i.type==='arrow'&&['curved','fishhook'].includes(i.style));
   if(!arrows.length) throw Error('Trace les flèches courbes de cette étape depuis un doublet ou une liaison.');
   // Leave the original handles and the reactant geometry untouched on the page.
   for(const arrow of arrows) {

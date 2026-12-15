@@ -1,12 +1,12 @@
 import {chromatogram,rfValue,calibrateArea,windowMeasurement} from './chromatography.js';
-import {readJcamp} from './jcamp.js';
+import {spectralBlocks,readJcamp} from './jcamp.js';
 import {systematicName} from './nomenclature.js';
-import {aldohexoses,sugarPattern,readFischer,openSugar,fischerDrawing,haworthDrawing,pyranoseGraph} from './carbohydrates.js';
+import {ketohexoses,ketoseViews,furanoseToFischer,aldohexoses,sugarPattern,readFischer,openSugar,fischerDrawing,haworthDrawing,pyranoseGraph} from './carbohydrates.js';
 import {infraredBands} from './infrared.js';
 import {svg,spatialSvg} from './render.js';
 import {dataPairs,kineticStudy,gasIsotherms,solutionCurve,solutionMeasurements,activityLog,isotopeEnvelope} from './workbench.js';
 import {newmanGroups,newmanFrame,flipChair,geometry3d,chairModel,torsionEnsemble,peptideStructure,polymerNames,polymerRepeat} from './conformations.js';
-import {physicalNmr,spectrumInfo,zoneArea,nmrCandidates,correlationPeaks} from './spectral.js';
+import {carbonEnvironments,physicalNmr,spectrumInfo,zoneArea,nmrCandidates,correlationPeaks} from './spectral.js';
 
 const format=(n,d=5)=>n.toLocaleString('fr-FR',{maximumSignificantDigits:d});
 const colors=['#126c79','#ad3853','#3d62ab','#8b5a16','#664997','#287946'];
@@ -332,13 +332,17 @@ export function workbenchViews(api) {
       const law=['c = c₀ − kt','c = c₀ exp(−kt)','c = 1/(1/c₀ + kt)'][fit.order];
       const series=[{label:'Ordre '+fit.order+' · calcul',points:curve},
         {label:'Mesures retenues',points:used,dots:true,ring:true,color:'#ad3853'}];
-      if(excluded.length) series.push({label:'Hors plage',points:excluded,dots:true,color:'#77818e'});
+      if(excluded.length) series.push({label:'Mesures exclues',points:excluded,dots:true,color:'#77818e'});
       const range=used[0][0]+' à '+used.at(-1)[0]+' '+time;
       const residualLabel='Résidu ('+concentration+')';
       const residuals=[{points:[[used[0][0],0],[used.at(-1)[0],0]],color:'#77818e'},
         {points:fit.residuals,dots:true,color:'#ad3853'}];
       const actions=node('div');
       actions.className='spectral-actions';
+      const original=[...used,...excluded].sort((a,b)=>a.line-b.line);
+      actions.append(csvButton('Exporter les mesures originales',['Ligne','Saisie','Incluse'],original.map(row=>[row.line,row.raw,used.includes(row)?'oui':'non'])));
+      if(excluded.some(row=>row[1]===0)) actions.append(node('p','Les valeurs nulles hors plage ou incompatibles avec ln(c) et 1/c sont exclues.'));
+      if(used.some(row=>row[1]===0)) actions.append(node('p','Concentration nulle · seul le modèle d’ordre zéro reste défini.'));
       actions.append(csvButton('Exporter les résidus',[xLabel,'Mesure ('+concentration+')','Calcul ('+concentration+')',residualLabel,'Ordre','k ('+unit+')','c₀ ('+concentration+')'],
         used.map(([t,c],i)=>[t,c,fit.predicted[i][1],fit.residuals[i][1],fit.order,fit.k,fit.initial])),
         csvButton('Exporter la loi intégrée',[xLabel,yLabel,'Ordre','k ('+unit+')'],curve.map(([t,c])=>[t,c,fit.order,fit.k])));
@@ -366,6 +370,7 @@ export function workbenchViews(api) {
     const numberField=(label,key,value)=>field(label,key,value,'inputmode="decimal"');
     const pk=field('pKa successifs (séparateur « ; »)','pka',titrating?'4,76':'2,15; 7,20; 12,35');
     const settings=titrating?`
+      <p>Neutralisation par NaOH, dilution et autoprotolyse incluses. Modèle idéal · 1 à 5 pKa croissants entre −5 et 25, concentrations ≤ 10 mol/L.</p>
       <label>Acide<select name="model"><option value="strong">HCl · acide fort</option><option value="weak">Acide faible ou polyacide</option></select></label>
       ${pk}
       ${numberField('Volume initial (mL)','va','10')}
@@ -381,9 +386,9 @@ export function workbenchViews(api) {
       pk+numberField('Repère · pH','marker','7'))+
       numberField(xLabel+' minimum','min',redox?'-3':'0')+numberField(xLabel+' maximum','max',redox?'3':'14');
     const assumptions=redox?
-      'Réduction Ox + n e⁻ → Red. Q = a(Red)/a(Ox), activités sans dimension. E et E° utilisent la même électrode de référence. E = E° − RT ln(Q)/(nF).':
+      'Bornes croissantes de log Q, température au-dessus de −273,15 °C et n entier positif. Réduction Ox + n e⁻ → Red. Q = a(Red)/a(Ox), activités sans dimension. E et E° utilisent la même électrode de référence. E = E° − RT ln(Q)/(nF).':
       titrating?'Volumes additifs, NaOH entièrement dissocié. Le pH est obtenu par électroneutralité, en tenant compte de la dilution et de l’autoprotolyse de l’eau.':
-      'Chaque espèce correspond au nombre de protons perdus depuis la forme entièrement protonée. La somme des fractions vaut 100 %.';
+      'De 1 à 5 pKa croissants, pKa et pH entre −5 et 25. Chaque espèce correspond au nombre de protons perdus depuis la forme entièrement protonée. La somme des fractions vaut 100 %.';
     const temperature=redox?'E°':titrating?'pKe et, si nécessaire, les pKa':'les pKa';
     const history=[];
     let cursor=-1;
@@ -454,7 +459,7 @@ export function workbenchViews(api) {
       const actions=node('div');
       actions.className='spectral-actions';
       const exportData=(name,origin,columns,data)=>csvButton(name,['Provenance',...columns],data.map(row=>[origin,...row]));
-      actions.append(exportData('Exporter les calculs','Calcul · '+title,[xLabel,...labels],rows));
+      actions.append(exportData('Exporter les calculs','Calcul · '+title+' · '+options.temp+' °C · '+(redox?'Nernst, quotient d’activités sans dimension':'Solution idéale'),[xLabel,...labels],rows));
       if(measured.length) actions.append(exportData('Exporter les mesures','Mesure saisie',[xLabel,model==='distribution'?labels[0]:yLabel],measured));
       result.replaceChildren(heading,chart,legend(series),values);
       if(titrating) {
@@ -489,11 +494,16 @@ export function workbenchViews(api) {
       <p class="muted">Pour un CSV, précise le type. Utilise des cm⁻¹ en IR ou des ppm en RMN. Les en-têtes CSV ne servent pas à convertir les unités.</p>
       <label>Deux colonnes (CSV/TSV) ou texte JCAMP-DX<textarea name="points" rows="8"></textarea></label>
       <label>Ou charger un fichier CSV, TSV ou JCAMP-DX<input name="spectralFile" type="file" accept=".csv,.tsv,.txt,.dx,.jdx,.jcamp,text/csv,text/plain"></label>
+      <label>Bloc JCAMP-DX (nº à partir de 1)<input type="number" name="block" min="1" value="1"></label>
+      <label>Proéminence minimale (% de l’amplitude)<input type="number" name="threshold" min="0" max="100" step="any" value="2"></label>
+      <label>Maximum de pics détectés<input type="number" name="limit" min="1" max="2000" value="30"></label>
       <label>Deuxième série à superposer (facultative)<textarea name="comparison" rows="4"></textarea></label>`,data=>{
       const file=data.get('spectralFile'),text=data.get('points').trim(),kind=data.get('kind'),extra=data.get('comparison').trim();
       const display=input=>{
         const parse=t=>/^\s*(?:\$\$[^\n]*\n\s*)*##/m.test(t)?readJcamp(t):{points:dataPairs(t)};
-        const raw=parse(input),{points}=raw,info=spectrumInfo(raw,kind);
+        const blocks=spectralBlocks(input),index=Number(data.get('block')||1)-1;
+        if(!blocks[index]) throw Error('Choisir un bloc entre 1 et '+blocks.length);
+        const raw=parse(blocks[index]),{points}=raw,info=spectrumInfo(raw,kind,{limit:Number(data.get('limit')||30),minimum:Number(data.get('threshold')||2)/100});
         const {type,x,y,peaks,origin,label,warning}=info;
         const nucleus=data.get('nucleus'),nmr=type==='nmr',ir=type==='ir'||type==='absorbance';
         const technique=nmr?label+(nucleus==='H'?' ¹H':nucleus==='C'?' ¹³C':''):label;
@@ -525,10 +535,11 @@ export function workbenchViews(api) {
           download(csv,'csv','text/csv;charset=utf-8');
         });
         controls.append(button('Inverser l’axe',()=>{reverse=!reverse;redraw();}));
+        if(nmr&&candidates.length) controls.append(exportRows('Prévisions RMN',['Site et motif','Estimation (ppm)','Borne basse','Borne haute'],()=>candidates.map(g=>[g.label,g.ppm,g.lo,g.hi])));
         if(peaks.length) controls.append(exportRows('Exporter les extrema',[...headers,x,y,'Candidats estimés'],
           ()=>peaks.map(p=>[...metadata,p.x,p.y,assigned(p.x,p.x)])));
-        const notes=[origin+' · '+technique+'.',warning,
-          raw.peakTable?'Liste de pics fournie, sans courbe continue.':'Les extrema détectés sont indicatifs (30 au maximum).',
+        const notes=[origin+' · '+technique+' · bloc '+(index+1)+'/'+blocks.length+' · '+points.length+' points source. Tracé continu réduit par extrema au-delà de 1 800 points par segment. Calculs sur les points importés.',warning,
+          raw.peakTable?'Liste de pics fournie, sans courbe continue.':'Extrema indicatifs · '+info.discarded+' candidats écartés par le plafond.',
           extra?'Les analyses portent sur la première série.':'',comparisonWarning,
           nmr?'Aucun multiplet déduit. '+(nucleus?'Les candidats sont les déplacements approximatifs des groupes carbonés du dessin.':'Choisis un noyau à l’import pour rechercher les groupes carbonés.'):'',
           ir?'Plusieurs bandes du dessin peuvent convenir à une même zone.':'',
@@ -624,11 +635,22 @@ export function workbenchViews(api) {
       const detail=node('p','Clique sur un pic pour lire ou modifier son attribution.');
       const markerList=[];
       const attribution=node('input');attribution.type='text';attribution.maxLength=120;attribution.setAttribute('aria-label','Attribution du pic actif');
+      const molecule=documentSource();
+      const sites=[1,2].map(n=>{
+        const list=node('select');list.setAttribute('aria-label','Site '+n);
+        list.add(new Option('Site '+n,''));
+        molecule.atoms.forEach((a,i)=>list.add(new Option(a.el+' · '+(i+1)+(a.map?' (carte '+a.map+')':''),a.id)));
+        return list;
+      });
+      const linkStatus=node('p','');
       let active=null;
       function choose(index) {
         if(active!==null) markerList[active].setAttribute('stroke','none');
         active=index;
         const p=points[index];
+        const assignment=molecule.nmrLinks?.find(q=>q.x===p.x&&q.y===p.y&&q.kind===kind);
+        sites.forEach((list,i)=>{list.value=assignment?.sites[i]??'';});
+        linkStatus.textContent=assignment?(sites.every(l=>l.value)?'Attribution enregistrée':'Un site a été supprimé. Réattribuer le pic.'):'';
         attribution.value=p.label;
         detail.textContent=`F2 = ${format(p.x)} ppm · F1 = ${format(p.y)} ppm · intensité ${format(p.intensity)}`;
         markerList[index].setAttribute('stroke','#142233');
@@ -643,8 +665,13 @@ export function workbenchViews(api) {
       attribution.oninput=()=>{if(active!==null) points[active].label=attribution.value.slice(0,120);};
       const box=node('div');box.className='chemistry-plot';box.append(canvas);
       show(`Carte ${kind}`,'Carte des pics fournis, en ppm. Les attributions saisies sont exportables avec leurs coordonnées.',[
-        box,detail,attribution,button('Exporter les attributions',()=>download(
-          ['F2;F1;Intensité;Attribution',...points.map(p=>[p.x,p.y,p.intensity,p.label.replace(/[;\r\n]/g,' ')].join(';'))].join('\n'),'csv','text/csv;charset=utf-8'))
+        box,detail,attribution,...sites,button('Lier aux deux sites',()=>{
+          if(!sites.every(l=>l.value)) {linkStatus.textContent='Choisir deux sites.';return;}
+          api.linkPeak(points[active],kind,sites.map(l=>l.value));choose(active);
+        }),linkStatus,button('Exporter les attributions',()=>download(
+          ['F2;F1;Intensité;Attribution manuelle;Site F2;Site F1',...points.map(p=>{
+            const ids=molecule.nmrLinks?.find(q=>q.x===p.x&&q.y===p.y&&q.kind===kind)?.sites??['',''];
+            return [p.x,p.y,p.intensity,p.label.replace(/[;\r\n]/g,' ').replace(/^(\s*[=+@-])/,"'$1"),...ids.map(id=>'"'+id.replaceAll('"','""')+'"')].join(';');})].join('\n'),'csv','text/csv;charset=utf-8'))
       ]);
       choose(0);
     });
@@ -653,7 +680,11 @@ export function workbenchViews(api) {
     const d=source();
     if(!d) return;
     const rows=physicalNmr(d);
+    let topology;
+    try{topology=table(['Environnement topologique','Sites compatibles'],carbonEnvironments(d).map((sites,i)=>[i+1,sites.map(s=>'C·'+s.index).join(', ')]));}
+    catch(e){topology=node('p',e.message);}
     show('RMN ¹³C et DEPT', 'Repérage selon le nombre d’hydrogènes liés à chaque carbone. Les déplacements chimiques restent indicatifs et aucune équivalence expérimentale n’est déduite.',[
+      topology,node('p','Symétries du graphe, hors stéréochimie et dynamique. Fenêtres indicatives autour des estimations locales, ±8 ppm pour C et ±0,4 ppm pour H.'),
       table(['Carbone','Groupe','DEPT-90','DEPT-135'],rows.map(r=>[r.label,r.type,r.h===1?'+':'—',r.h===2?'−':r.h===1||r.h===3?'+':'—']))
     ]);
   }
@@ -822,13 +853,22 @@ export function workbenchViews(api) {
     draw(false);
   }
   function sugars() {
-    form('Projections de Fischer et de Haworth',`<label>Aldohexose<select name="sugar">
+    form('Projections de Fischer et de Haworth',`<label>Hexose<select name="sugar">
       <option value="drawn">Lire la chaîne ouverte dessinée</option>${Object.keys(aldohexoses).map(name=>`<option value="${name}" ${name==='glucose'?'selected':''}>${name}</option>`).join('')}
-      </select></label><label>Série du modèle<select name="series"><option>D</option><option>L</option></select></label>
+      <optgroup label="Cétohexoses · furanoses">${Object.keys(ketohexoses).map(n=>'<option>'+n+'</option>').join('')}</optgroup></select></label><label>Série du modèle<select name="series"><option>D</option><option>L</option></select></label>
       <label>Anomère<select name="anomer"><option value="alpha">α</option><option value="beta">β</option></select></label>`,data=>{
       const choice=data.get('sugar'),anomer=data.get('anomer');
       const d=choice==='drawn'?source():null;
       if(choice==='drawn'&&!d) throw Error('Sélectionne un aldohexose ouvert.');
+      if(Object.hasOwn(ketohexoses,choice)){
+        const views=ketoseViews(choice,data.get('series'),anomer),back=furanoseToFischer(views);
+        const boards=node('div');boards.className='oxidation-layout';
+        for(const [title,part] of [['Fischer',views.fischer],['Haworth · furanose',views.haworth]]){
+          const pane=node('div');pane.append(node('h3',title),preview(part),button('Insérer le schéma',()=>{insert(part);close();}));boards.append(pane);
+        }
+        show(choice+' · série '+data.get('series'),'C2 anomérique · '+back.anomer+' · fermeture C2–O5. Retour en Fischer depuis le cycle, OH de C3 à C5 · '+[...back.pattern].map(v=>v==='R'?'droite':'gauche').join(', ')+'.',[boards]);
+        return;
+      }
       const pattern=d?readFischer(d):sugarPattern(choice,data.get('series'));
       const series=pattern[3]==='R'?'D':'L';
       const fischer=fischerDrawing(pattern),haworth=haworthDrawing(pattern,anomer),ring=pyranoseGraph(pattern,anomer);

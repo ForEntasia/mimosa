@@ -44,8 +44,8 @@ test('a peak table preserves endpoints and is not a continuous signal',()=>{
 import {fromSmiles} from '../dist/formats.js';
 test('ethanol carbon environments depend on the selected nucleus',()=>{
   const doc=fromSmiles('CCO');
-  assert.deepEqual(spectra.nmrCandidates(doc,'H').map(g=>g.lo),[.92,3.65]);
-  assert.deepEqual(spectra.nmrCandidates(doc,'C').map(g=>g.lo),[16,62]);
+  assert.deepEqual(spectra.nmrCandidates(doc,'H').map(g=>g.ppm),[.92,3.65]);
+  assert.deepEqual(spectra.nmrCandidates(doc,'C').map(g=>g.ppm),[16,62]);
 });
 
 test('missing JCAMP samples separate peaks even on descending axes',()=>{

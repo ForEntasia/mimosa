@@ -17,7 +17,7 @@ export function equationText(text,format) {
   const sides=source.split(' → ').map(side=>side.split(/\s+\+\s+/).map(species));
   if(sides.length>2||sides.some(side=>!side.length)) throw Error('Saisis une formule ou une seule équation.');
   const convert=({coefficient,species:{label,charge}})=>{
-    const bare=charge?label.replace(/\^(\d+)?[+−–-]$|[+−–-]$/,''):label;
+    const bare=charge?label.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]$|\^(\d+)?[+−–-]$|[+−–-]$/,''):label;
     const normalized=bare.replace(/[₀-₉]/g,ch=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(ch));
     const q=charge?`${Math.abs(charge)>1?Math.abs(charge):''}${charge>0?'+':'-'}`:'';
     if(format==='latex') return (coefficient?coefficient+' ':'')+normalized+(q?'^{'+q+'}':'');
@@ -37,9 +37,9 @@ export function moleculeReport(doc,options={}) {
   const d=detailedAnalysis(doc),ox=calculateOxidation(doc),polar=analyzePolarity(doc),st=stereoDescriptors(doc);
   const image=imageSvg(doc,false,{...options,expandAbbreviations:true});
   const metrics=[
-    ['Formule',d.formula],['Masse molaire',number(d.mass)+' g/mol'],['Charge',number(d.charge)],
+    ['Formule',d.formula],['Masse molaire',number(d.mass)+' g/mol · '+d.massNote],['Charge',number(d.charge)],
     ['Masse isotopique de référence',number(d.exactMass)+' Da'],['Indice d’insaturation',number(d.dbe)],
-    ['Polarité (modèle)',polar.classification],['Moment dipolaire',polar.debye===null?'Indéterminé':`${number(polar.debye)} D · ${polar.geometry}`]
+    ['Polarité (modèle)',polar.classification],['Moment dipolaire',polar.debye===null?'Indéterminé · '+polar.reason:`${number(polar.debye)} D · ${polar.geometry}`]
   ];
   const table=(headers,data)=>`<table><thead><tr>${headers.map(h=>`<th>${escape(h)}</th>`).join('')}</tr></thead><tbody>${data.map(row=>`<tr>${row.map(c=>`<td>${escape(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const stereochemistry=doc.atoms.flatMap((a,i)=>st.atoms.has(a.id)?[[`${a.el}·${i+1}`,st.atoms.get(a.id)]]:[]);

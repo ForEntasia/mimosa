@@ -35,7 +35,14 @@ export function cleanContents(key,c) {
     !c.colors.every(v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)))
     throw Error('Contenu incorrect. Vérifier les hauteurs et les couleurs des phases.');
   const {level,deposit,upper,gravity,colors}=c;
-  return {level,deposit,upper,gravity,colors:[...colors]};
+  const result={level,deposit,upper,gravity,colors:[...colors]};
+  const a=c.calibration;
+  if(a!=null){
+    if(!Array.isArray(a)||a.length<2||a.length>100||!a.every((p,i)=>Array.isArray(p)&&p.length===2&&percent(p[0])&&Number.isFinite(p[1])&&p[1]>=0&&(!i||p[0]>a[i-1][0]&&p[1]>a[i-1][1])))
+      throw Error('Étalonnage attendu · 2 à 100 couples hauteur,volume strictement croissants.');
+    result.calibration=a.map(p=>[...p]);
+  }
+  return result;
 }
 
 // Clip in sheet coordinates for gravity, in vessel coordinates otherwise.
@@ -60,4 +67,14 @@ export function contentsBands(profile,xy,c) {
     const band=clip(clip(polygon,cuts[i],-1),cuts[i+1],1);
     return [{fill,index:i,points:c.gravity?band:band.map(p=>xy(...p))}];
   });
+}
+
+export function calibratedVolume(node) {
+  const {level,calibration}=node.contents??{};
+  if(!calibration||node.angle||node.turn||node.flipY) return null;
+  for(let i=1;i<calibration.length;i++){
+    const [a,v]=calibration[i-1],[b,w]=calibration[i];
+    if(level>=a&&level<=b) return v+(w-v)*(level-a)/(b-a);
+  }
+  return null;
 }

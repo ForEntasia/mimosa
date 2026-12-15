@@ -50,7 +50,10 @@ function ligandTree(atom,root,g,budget) {
   function unfold(center,parent,depth) {
     const branch=node(center);
     const links=g.adj.get(center.id),state=valence(center,links);
-    if(--remaining<0||--budget.left<0||depth>48||links.some(({b})=>b.order===1.5)||state.over) {
+    const aromatic=links.filter(({b})=>b.order===1.5);
+    // A carbon in a simple all-carbon aromatic ring contributes one duplicate carbon.
+    const simpleAryl=aromatic.length===2&&center.el==='C'&&aromatic.every(e=>g.atoms.get(e.other).el==='C');
+    if(--remaining<0||--budget.left<0||depth>48||aromatic.length&&!simpleAryl||state.over) {
       branch.blocked=true;
       return branch;
     }
@@ -61,8 +64,9 @@ function ligandTree(atom,root,g,budget) {
         branch.children.push(previous===undefined?unfold(atom,center.id,depth+1):
           node(atom,{duplicateDepth:previous,duplicate:'cycle'}));
       }
-      for(let i=1;i<b.order;i++) branch.children.push(node(atom,{duplicateDepth:previous??depth+1,duplicate:'multiple'}));
+      for(let i=1;i<Math.floor(b.order);i++) branch.children.push(node(atom,{duplicateDepth:previous??depth+1,duplicate:'multiple'}));
     }
+    if(simpleAryl) branch.children.push(node({el:'C'},{duplicateDepth:depth+1,duplicate:'multiple'}));
     path.delete(center.id);
     for(let i=0;i<state.h;i++) branch.children.push(node(hydrogen,{implicit:true}));
     return branch;

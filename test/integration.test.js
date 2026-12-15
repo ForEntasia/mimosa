@@ -38,7 +38,7 @@ test('nomenclature selects a qualifying chain, suffix and locants within its sta
     ['C[C@@H](O)CC','(2R)-butan-2-ol']
   ]) assert.equal(systematicName(fromSmiles(text)).name,expected,text);
   assert.throws(()=>systematicName(fromSmiles('c1ccccc1')),/acycliques/);
-  assert.throws(()=>systematicName(fromSmiles('OCCO')),/une seule fonction/);
+  assert.equal(systematicName(fromSmiles('OCCO')).name,'éthane-1,2-diol');
 });
 
 test('JCAMP-DX handles factors, increments, DIF checkpoints, repeats and peak tables',()=>{

@@ -1,4 +1,4 @@
-import {bank,findReactions,reactionDrawing} from './reactionbank.js';
+import {bankStatus,bank,findReactions,reactionDrawing} from './reactionbank.js';
 import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {defaultTips} from './mechanics.js';
@@ -9,7 +9,7 @@ import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
 import {blankMount,mountBounds} from './mounts.js';
 import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
-import {migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
+import {rectifyPlate,migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
 import {selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
 import {orbitalView} from './orbitalview.js';
 import {huckel} from './huckel.js';
@@ -19,24 +19,24 @@ import {plot,workbenchViews} from './workbenchview.js';
 import {searchStructures,compareMolecules,readSdfCollection} from './discovery.js';
 import {exportOpenDocument,importOpenDocument} from './opendocument.js';
 import {referenceCount,referenceSources,foldReference,searchReference} from './referenceview.js';
-import {abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviation,validateCustomAbbreviation} from './fragments.js';
+import {magnesiumKeys,abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviation,validateCustomAbbreviation} from './fragments.js';
 import {predictReactions,reactionMedia} from './prediction.js';
 import {analyzePolarity} from './polarity.js';
 import {calculateOxidation} from './oxidation.js';
 import {generateResonance,resonanceChain,simplifiedResonance} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
-import {lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
+import {modeledValences,explicitMass,lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
-import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
+import {atomLabelVisible,svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
 import {extensionPlan,fusedRingPlan,bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,selectionPivot,transformObjects} from './geometry.js';
 import {functionalGroups,detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} from './chemistry.js';
 import {electronProduct,mechanismBalance,recordStep,openStep} from './mechanism.js';
-import {balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
+import {alignReaction,balanceMatrix,balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
 import {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} from './anchors.js';
 import {newProject,newPage,validateProject,pageSize,projectStorage} from './project.js';
-import {fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
+import {attachXyz,fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
 import {catalogEntry,validateCatalog,matchGraph,substructureSelection} from './catalog.js';
 import {vseprModels,vseprModel} from './spatial.js';
 import {dataPairs,regressionRange,linearCalibration,arrheniusFit,vanTHoffFit,gelCalibration} from './workbench.js';
@@ -59,6 +59,7 @@ try {
   }
 } catch {}
 const abbreviationFor=key=>abbreviationByKey.get(key)??personalAbbreviations.get(key);
+const quickFragments={...fragmentNames,...Object.fromEntries(magnesiumKeys.map(key=>[key,key]))};
 const allAbbreviations=()=>[...abbreviationGroups,...personalAbbreviations.values()];
 const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,symbols:innerWidth>480,models:innerWidth>850,snap:false,autoPairs:true,
   representation:'topological',chargeStyle:'circle',electronStyle:'line',electronSize:1.55,electronGap:2.5,
@@ -318,13 +319,13 @@ function setTool(next) {
 function renderOptions() {
   const values={
     charge:['increase','decrease','neutral'],stereo:['up','down','either'],ring:[3,4,5,6,7,8,'aromatic'],
-    arrow:arrowStyles,fragment:Object.keys(fragmentNames),measure:['distance','angle']
+    arrow:arrowStyles,fragment:Object.keys(quickFragments),measure:['distance','angle']
   }[tool];
   const options=$('options');
   options.hidden=!values; options.replaceChildren();
   if(!values) return;
   const selected={bond:order,stereo,charge:chargeAction,ring:aromatic?'aromatic':ringSize,arrow,shape:shapeStyle,fragment:fragmentStyle,measure:measureMode===2?'distance':'angle'}[tool];
-  if(tool==='fragment'&&abbreviationFor(selected)) values.push(selected);
+  if(tool==='fragment'&&abbreviationFor(selected)&&!values.includes(selected)) values.push(selected);
   const display={...fragmentNames,distance:'Distance',angle:'Angle',rectangle:'Rectangle',ellipse:'Ellipse',line:'Ligne',bracket:'Crochets',add:'+ Doublet',subtract:'− Doublet',auto:'Automatique',hide:'Masquer',radical:'Radical •',rotatePair:'Orienter',increase:'⊕ Augmenter',decrease:'⊖ Diminuer',neutral:'Neutre',1:'Simple',2:'Double',3:'Triple',1.5:'Aromatique',up:'Coin plein',down:'Coin hachuré',either:'Ondulée',aromatic:'Aromatique',...names};
   for(const value of values) {
     const button=document.createElement('button');
@@ -632,13 +633,24 @@ function renderDetails() {
   check.innerHTML=icon(a.issues.length?'warning':'check');
   const checkText=document.createElement('span');
   checkText.textContent=!has?'Aucune structure à analyser':a.issues.length?`Valence dépassée pour ${a.issues.length} atome(s)`:'Valences usuelles compatibles';
+  const unknown=activeMolecule().atoms.filter(a=>!modeledValences.has(a.el));
+  if(unknown.length) {
+    check.className='check warn';
+    checkText.textContent=(a.issues.length?checkText.textContent+' · ':'')+'Valence non évaluée pour '+[...new Set(unknown.map(a=>a.el))].join(', ');
+  }
   check.title=a.issues.slice(0,12).join('\n');
+  if(doc.nmrLinks?.length){
+    const live=new Set(doc.atoms.map(z=>z.id));
+    if(doc.nmrLinks.some(p=>p.sites.some(id=>!live.has(id)))){
+      check.className='check warn';checkText.textContent+=' · Attribution RMN 2D à revoir (site supprimé)';
+    }
+  }
   check.append(checkText);
   $('summary').replaceChildren(check);
   const formula=a.formula.replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]);
   $('properties').replaceChildren(...[
-    ['Formule brute',formula||'—'],['Masse molaire',has?a.mass.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' g·mol⁻¹':'—'],
-    ['Masse monoisotopique',has&&a.exactMass!=null?a.exactMass.toFixed(5)+' Da':'—'],
+    ['Formule brute',formula||'—'],['Masse molaire',has?a.mass.toLocaleString('fr-FR',{minimumFractionDigits:4,maximumFractionDigits:4})+' g·mol⁻¹':'—'],
+    ['Base de masse',a.massNote],['Masse monoisotopique',has&&a.exactMass!=null?a.exactMass.toFixed(5)+' Da':'—'],
     ['Indice d’insaturation',a.dbe??'—'],['Charge formelle',has?(a.charge>0?'+':'')+a.charge:'—'],['Cycles indépendants',has?a.cycles:'—'],
     ['Composants moléculaires',has?a.groups:'—']
   ].map(([label,value])=>metric(label,value)));
@@ -646,6 +658,10 @@ function renderDetails() {
   $('composition').replaceChildren(
     ...a.composition.map(e=>metric(e.el,`${e.n} · ${e.massPercent.toFixed(2)} % m/m`)),
     ...a.groupsFound.map(e=>metric(e.name,String(e.ids.length))));
+  for(const name of ['Organomagnésien','Ester','Anhydride']) if(a.groupsFound.some(e=>e.name===name)){
+    const link=document.createElement('button');link.textContent='Banque de réactions · '+name;
+    link.onclick=()=>organicDialog(name);$('composition').append(link);
+  }
   $('compositionDetails').hidden=!has;
   renderSpectrum(has?a:null);
   renderSelection();
@@ -844,7 +860,25 @@ function editLabels(target,type,p) {
   });
   const input=$('dialogBody').querySelector('input'); input.value=target?.text??''; input.select();
 }
+function batchCarbons(){
+  const connected=new Set(doc.bonds.flatMap(b=>[b.a,b.b]));
+  const folded=abbreviationView(doc).hidden;
+  return doc.atoms.filter(a=>selection.has(a.id)&&a.el==='C'&&connected.has(a.id)&&!a.isotope&&!a.displayLabel&&!a.abbreviation&&!folded.has(a.id));
+}
+$('carbonMode').onchange=()=>{
+  const mode=$('carbonMode').value,atoms=batchCarbons();
+  if(!atoms.length||mode==='mixed') return;
+  commit(()=>{for(const a of atoms) {
+    if(mode==='auto') delete a.showCarbon;else a.showCarbon=mode==='show';
+  }});
+};
 function renderSelection() {
+  const carbons=selection.size?batchCarbons():[];
+  $('carbonBatch').hidden=carbons.length===0;
+  if(carbons.length){
+    const modes=new Set(carbons.map(a=>a.showCarbon===undefined?'auto':a.showCarbon?'show':'hide'));
+    $('carbonMode').value=modes.size===1?[...modes][0]:'mixed';
+  }
   const panel=$('selection');
   if(selection.size!==1) { panel.hidden=true; return; }
   const id=[...selection][0],a=doc.atoms.find(v=>v.id===id),b=doc.bonds.find(v=>v.id===id),i=doc.items.find(v=>v.id===id);
@@ -1022,7 +1056,7 @@ function cycleLonePairs(a) {
   return next;
 }
 function replaceElement(a,symbol,isotope=null) {
-  if(a.el!==symbol) delete a.displayLabel;
+  if(a.el!==symbol) {delete a.displayLabel;delete a.showCarbon;}
   Object.assign(a,{el:symbol,h:null,isotope,lonePairs:null,pairAngles:null,aromatic:false});
 }
 function changeCharge(a,action,coupleOxygen=false) {
@@ -1486,6 +1520,21 @@ function drawingContext(target,keyboard) {
     title='Objet graphique';
     entries=graphicItemCommands(single);
   }
+  const carbon=keyboard?single:itemByHit(hit(target));
+  if(workMode==='structure'&&carbon?.el==='C'&&!carbon.abbreviation&&!carbon.displayLabel&&!carbon.isotope) {
+    const adj=graph(doc).adj.get(carbon.id);
+    if(!adj.length) entries.unshift(['Carbone isolé · symbole nécessaire',null,false]);
+    if(adj.length) {
+      const shown=atomLabelVisible(carbon,adj,preferences.representation);
+      const actions=[[shown?'Masquer ce carbone':'Afficher ce carbone',()=>commit(()=>{carbon.showCarbon=!shown;})]];
+      if(carbon.showCarbon!==undefined) actions.push(['Affichage automatique du carbone',()=>commit(()=>{delete carbon.showCarbon;})]);
+      entries.unshift(...actions);
+    }
+  }
+  if(carbon?.el==='C'&&!carbon.abbreviation){
+    if(carbon.isotope) entries.unshift(['Isotope · symbole conservé',null,false]);
+    if(carbon.displayLabel) entries.unshift(['Retirer l’alias · conserver le carbone et son isotope',()=>commit(()=>{delete carbon.displayLabel;})]);
+  }
   if(entries.length) entries.push(null);
   entries.push(['Copier',()=>copySelection(),true,'Ctrl+C'],['Dupliquer',duplicateOffset],
     ['Cadrer la sélection',fitSelection],null,['Supprimer',removeSelection,true,'Suppr']);
@@ -1707,7 +1756,15 @@ stage.addEventListener('pointerup',e=>{
   }
   if(d.mode==='measure'&&d.hit?.kind==='atom'&&!d.moved) measureAt(d.hit.id);
   if(d.mode==='map'&&d.hit?.kind==='atom'&&!d.moved) mapAt(d.hit.id);
-  if(d.mode==='template'&&!d.moved&&template) commit(()=>{ selection=merge(doc,template(),p.x,p.y); });
+  if(d.mode==='template'&&!d.moved&&template) {
+    const next=structuredClone(doc),ids=merge(next,template(),p.x,p.y);
+    const conflicts=checkDrawing(next).filter(i=>i.ids.some(id=>ids.has(id))&&i.ids.some(id=>!ids.has(id)));
+    const apply=()=>commit(()=>{doc=next;selection=ids;});
+    if(conflicts.length){
+      modal('Conflits à l’insertion','<p>'+conflicts.length+' chevauchement(s) possible(s). Annuler pour repositionner.</p>',apply,'Insérer quand même');
+      $('dialogBody').append(moleculePreview(next));
+    } else apply();
+  }
   if(d.mode==='shape') finishDrawGesture(d,p);
   if(d.mode==='arrow') {
     const startRef=d.startRef,endRef=d.moved?arrowAnchor(mouseHit(e),p):null;
@@ -1880,6 +1937,10 @@ function exportDialog(initial='svg') {
     }
     setStatus('Export '+fmt.toUpperCase()+' téléchargé');
   },'Exporter');
+  const preservation=document.createElement('details');
+  preservation.innerHTML='<summary>Que conserve chaque format ?</summary><table class="dialog-table"><tr><th>Format</th><th>Conservé</th><th>Limites</th></tr>'+
+    [['Mimosa','Graphe et dessin','Projet pour toutes les pages'],['SVG, PNG, PDF','Aspect des symboles et flèches','Pas de graphe chimique rééditable'],['MOL, SDF','Charges, isotopes, numéros, radicaux','Pas de flèches ni de visibilité locale'],['SMILES','Connectivité et charges','Pas de coordonnées ni de radicaux explicites'],['RXN','Réactifs et produits','Pas d’agents séparés'],['CDXML','Structure 2D et charges','Pas de radicaux ni de correspondances'],['CML','Graphe et coordonnées','Pas de légendes Mimosa'],['XYZ','Positions 3D','Ni liaison ni charge'],['CSV','Propriétés','Pas de dessin']].map(row=>'<tr><td>'+row.join('</td><td>')+'</td></tr>').join('')+'</table><p>Enregistrer aussi le projet Mimosa pour conserver les choix visuels.</p>';
+  $('dialogBody').append(preservation);
   const hints={odt:'Crée un document Writer avec un dessin Draw incorporé. Double-clique sur le dessin pour modifier ses éléments. Mimosa peut rouvrir le graphe exporté depuis ce fichier.',
     odg:'Crée un dessin vectoriel modifiable dans Draw, insérable dans Writer comme objet OLE depuis un fichier. Mimosa peut rouvrir le graphe exporté depuis ce fichier.',
     orbproj:'Inclut toutes les pages, les annotations et la mise en page.',
@@ -1888,7 +1949,7 @@ function exportDialog(initial='svg') {
     xyz:'Exige des coordonnées 3D déjà disponibles. XYZ conserve les éléments et positions, sans liaisons ni charges.',
     pdf:'Ouvre l’impression du navigateur. Choisis Enregistrer au format PDF.',svg:'Conserve le texte et les traits vectoriels.',png:'L’image est cadrée sur le dessin, sans la grille ni l’interface.',
     orbital:'Conserve les molécules, flèches et annotations.',smi:'Exporte les molécules sans coordonnées ni annotations.',
-    mol:'Exporte les atomes, les liaisons et les coordonnées 2D.',v3000:'Adapté aux structures qui dépassent les limites du V2000.',sdf:'Un enregistrement par composant moléculaire.',
+    mol:'Exporte les atomes, les liaisons et les coordonnées 2D.',v3000:'Adapté aux structures qui dépassent les limites du V2000.',sdf:'Fiches SDF et champs importés conservés. Les fragments dessinés ensemble forment une fiche.',
     rxn:'Une flèche directe, avec des molécules de chaque côté.',cdxml:'Exporte les structures 2D et les liaisons en coin. Les annotations et flèches restent dans Mimosa.'};
   $('format').onchange=e=>{
     const fmt=e.target.value;
@@ -1900,6 +1961,8 @@ function exportDialog(initial='svg') {
     const chemical=['smi','mol','v3000','sdf','rxn','cdxml','cml','xyz','csv'].includes(fmt);
     if(chemical&&(doc.items.length||doc.atoms.some(a=>a.lonePairs!=null||a.pairAngles)))
       warnings.push('Conservez les annotations et doublets manuels dans le fichier Mimosa.');
+    if(chemical&&doc.atoms.some(a=>a.showCarbon!==undefined))
+      warnings.push('La visibilité individuelle des carbones est conservée dans Mimosa et les exports graphiques.');
     if(chemical&&doc.atoms.some(a=>a.displayLabel||a.abbreviation))
       warnings.push('Les alias et groupes repliés peuvent disparaître. Les éléments du graphe restent la référence.');
     if(preferences.representation==='developed'&&doc.atoms.length&&!['svg','pdf','png'].includes(fmt))
@@ -2243,6 +2306,10 @@ function checkDrawingDialog() {
   for(const {ids,text} of issues) {
     const b=document.createElement('button');b.type='button';b.textContent=text;
     b.onclick=()=>{select(new Set(ids));setTool('select');$('dialog').close();setStatus(text);};wrapper.append(b);
+    if(ids.length>1&&/étiquettes|trait sur/.test(text)){
+      const move=document.createElement('button');move.type='button';move.textContent='Déplacer la première étiquette…';
+      move.onclick=()=>{select(new Set([ids[0]]));$('dialog').close();numericTransformDialog();};wrapper.append(move);
+    }
   }
   if(!issues.length) wrapper.textContent='Aucun signalement dans les contrôles du dessin.';
   $('dialogBody').append(wrapper);
@@ -2250,8 +2317,14 @@ function checkDrawingDialog() {
 function cleanDrawingAction() {
   const working=structuredClone(doc);
   const report=cleanDrawing(working,selection.size?selection:null);
-  if(report.kept&&working.atoms.some((a,i)=>a.x!==doc.atoms[i].x||a.y!==doc.atoms[i].y))
-    commit(()=>{doc.atoms=working.atoms;});
+  const moved=report.kept&&working.atoms.some((a,i)=>a.x!==doc.atoms[i].x||a.y!==doc.atoms[i].y);
+  if(report.skipped){
+    modal('Aperçu du nettoyage','',moved?()=>commit(()=>{doc.atoms=working.atoms;}):null,'Appliquer');
+    const info=document.createElement('p');
+    info.textContent=report.skipped+' composant(s) préservé(s) · '+[...new Set(report.reasons)].join(', ');
+    $('dialogBody').append(info,moleculePreview(working));return;
+  }
+  if(moved) commit(()=>{doc.atoms=working.atoms;});
   setStatus(`${report.kept} composant(s) nettoyé(s)${report.skipped?` · ${report.skipped} ignoré(s) pour préserver les cycles, la stéréochimie ou la taille du dessin`:''}`);
 }
 function importProject(incoming,append) {
@@ -2423,16 +2496,28 @@ function reactionDialog() {
   modal('Bilan stœchiométrique',`<label>Source<select name="mode" id="reactionMode"><option value="drawing">Dessin de la page</option><option value="text">Équation saisie</option></select></label>
     <p class="muted" id="reactionDrawingHelp">Sélectionne la flèche d’une étape ou utilise une seule flèche sur la page.</p>
     <label id="reactionText" hidden>Équation<textarea name="equation" placeholder="Fe2O3 + CO → Fe + CO2"></textarea></label>
-    <p class="muted" id="reactionTextHelp" hidden>Sépare les espèces par « espace + espace ». Saisis les charges multiples comme Fe^3+.</p>
+    <p class="muted" id="reactionTextHelp" hidden>Sépare les espèces par « espace + espace ». Utilise Fe³⁺ ou Fe^3+, [13C]H4 pour un isotope et 2 H2O pour un coefficient. Le bilan recalcule les coefficients minimaux.</p>
+    <pre id="balancePreview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
     <div id="reactionResults"></div>`,data=>{
     const chosen=doc.items.find(i=>selection.has(i.id)&&i.type==='arrow');
     const sides=data.get('mode')==='text'?textReaction(data.get('equation')):reactionFromDrawing(doc,chosen?.id);
+    previewBalance(sides);
     const coefficients=balance(...sides);
     fillReactionResults(sides,coefficients);
     return false;
   },'Équilibrer');
+  function previewBalance(sides){
+    const lines=sides.flat().map(s=>(s.coefficient?s.coefficient+' × ':'')+s.label+' · '+[...s.counts].map(([el,n])=>el+' × '+n).join(', ')+' · charge '+s.charge);
+    lines.push('Matrice · réactifs (+), produits (−)',...balanceMatrix(...sides).map(r=>r.key+'   '+r.values.join('   ')));
+    $('balancePreview').textContent=lines.join('\n');
+  }
+  const eq=$('reactionText').querySelector('textarea');
+  if(eq) eq.oninput=()=>{
+    try {previewBalance(textReaction(eq.value));}catch(e){$('balancePreview').textContent=e.message;}
+  };
   const mode=$('reactionMode');
   mode.onchange=()=>{
+    $('balancePreview').textContent='';
     const text=mode.value==='text';
     $('reactionText').hidden=!text;$('reactionTextHelp').hidden=!text;$('reactionDrawingHelp').hidden=text;
     $('reactionResults').replaceChildren();
@@ -2442,7 +2527,7 @@ function reactionDialog() {
 function fillReactionResults(sides,coefficients) {
   const results=$('reactionResults'),view=document.createElement('p');
   let i=0;
-  const speciesLabel=s=>s.charge&&!/[+\-−]$/.test(s.label)?s.label+'^'+(Math.abs(s.charge)===1?'':Math.abs(s.charge))+(s.charge>0?'+':'−'):s.label;
+  const speciesLabel=s=>s.charge&&!/[+\-−⁻⁺]$/.test(s.label)?s.label+'^'+(Math.abs(s.charge)===1?'':Math.abs(s.charge))+(s.charge>0?'+':'−'):s.label;
   const equation=sides.map(side=>side.map(s=>{ const n=coefficients[i++];return (n===1?'':n+' ')+speciesLabel(s); }).join(' + ')).join(' → ');
   view.className='equation-display';view.textContent=equation;
   const detail=document.createElement('p');
@@ -2490,7 +2575,9 @@ function labDialog() {
     <div id="labFields"></div><div id="labResult" class="equation-display" hidden></div>`,data=>{
     const [label,value]=labResult(data.get('tool'),Object.fromEntries(data));
     if(!Number.isFinite(value)) throw Error('Résultat hors plage.');
-    $('labResult').textContent=label+' · '+shortNumber(value);$('labResult').hidden=false;
+    const tool=labTools[data.get('tool')];
+    $('labResult').textContent=label+' · '+shortNumber(value)+' — '+tool.title+' · '+tool.fields.map(([k,name])=>name+' = '+data.get(k)).join(' · ')+
+      (['buffer','weakAcid','amphiprotic'].includes(data.get('tool'))?' · Solution idéale, activités approchées par les concentrations réduites.':'');$('labResult').hidden=false;
     return false;
   },'Calculer');
   const select=$('labTool');
@@ -2628,12 +2715,12 @@ function decodeLocalRaster(file) {
   });
 }
 function photoMigrationDialog(gel) {
-  let picture=null,points=[],request=0,displayScale=1;
+  let picture=null,points=[],corners=[],request=0,displayScale=1;
   const title=gel?'Mesurer la migration sur une photo de gel':'Mesurer les Rf sur une photo de CCM';
   modal(title,`<label>Photographie locale<input id="migrationPhoto" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
     <label>Distance réelle départ → front en mm (facultative)<input id="migrationDistance" type="number" step="any" min="0.1" max="1000"></label>
-    <p class="muted">Choisis le départ et le front sur le même axe de migration, puis clique au centre de chaque ${gel?'bande':'tache'}. Utilise une photo prise de face. Les positions sont projetées sur cet axe.</p>
-    <div id="migrationPreview"></div><p id="migrationStatus" aria-live="polite"></p><div id="migrationTable"></div>
+    <p class="muted">Choisis le départ et le front sur le même axe de migration, puis clique au centre de chaque ${gel?'bande':'tache'}. Sur une photo oblique, pointe les quatre coins en premier. Les positions sont projetées sur cet axe.</p>
+    <label><input id="rectify" type="checkbox"> Corriger la perspective · haut gauche, haut droit, bas droit, bas gauche</label><div id="migrationPreview"></div><p id="migrationStatus" aria-live="polite"></p><div id="migrationTable"></div>
     <div class="small-actions"><button type="button" id="migrationUndo">Retirer le dernier point</button>
     <button type="button" id="migrationCsv">Exporter les mesures en CSV</button></div>`,()=>{
     if(!picture||points.length<3) throw Error('Renseigne le départ, le front et au moins un point de mesure.');
@@ -2653,7 +2740,10 @@ function photoMigrationDialog(gel) {
     setTool('select');
   },'Insérer la photo annotée');
   const input=$('migrationPhoto'),preview=$('migrationPreview'),distance=$('migrationDistance'),status=$('migrationStatus'),table=$('migrationTable');
-  const measure=()=>migrationFromPhoto(points[0],points[1],points.slice(2),distance.value===''?null:Number(distance.value));
+  const measure=()=>{
+    const [a,b,...rest]=$('rectify').checked?rectifyPlate(corners,points):points;
+    return migrationFromPhoto(a,b,rest,distance.value===''?null:Number(distance.value));
+  };
   const resultRows=()=>measure().map((m,i)=>[i+1,m.pixels.toFixed(2),m.ratio.toFixed(4),
     m.millimeters?.toFixed(2)??'',m.inRange?'Dans l’intervalle':'Hors intervalle']);
   const headings=['Point','Distance (px)',gel?'Position relative':'Rf','Distance (mm)','État'];
@@ -2661,11 +2751,14 @@ function photoMigrationDialog(gel) {
     table.replaceChildren();preview.replaceChildren();
     if(!picture) {status.textContent='Choisis une photographie.';return;}
     status.textContent=['Clique sur la ligne de départ.','Clique sur le front.','Clique sur les taches ou bandes à mesurer.'][Math.min(2,points.length)];
+    headings[1]=$('rectify').checked?'Distance rectifiée (hauteur = 1000)':'Distance (px)';
+    if($('rectify').checked&&corners.length<4) status.textContent='Coin '+(corners.length+1)+' · '+['haut gauche','haut droit','bas droit','bas gauche'][corners.length];
     displayScale=Math.min(1,570/picture.w,410/picture.h);
     const surface=svg('svg',{viewBox:`0 0 ${picture.w} ${picture.h}`,width:picture.w*displayScale,height:picture.h*displayScale,
       role:'img','aria-label':'Photographie pour le pointage manuel'});
     surface.append(svg('image',{href:picture.data,x:0,y:0,width:picture.w,height:picture.h}));
     const radius=4/displayScale;
+    for(const p of corners) surface.append(svg('circle',{cx:p.x,cy:p.y,r:radius,fill:'#099'}));
     if(points.length>=2) surface.append(svg('line',{x1:points[0].x,y1:points[0].y,x2:points[1].x,y2:points[1].y,stroke:'#ffb230',
       'stroke-width':2/displayScale,'pointer-events':'none'}));
     for(const [i,p] of points.entries()) {
@@ -2677,7 +2770,7 @@ function photoMigrationDialog(gel) {
     surface.onclick=e=>{
       if(points.length>=162) {status.textContent='La mesure accepte au plus 160 marques.';return;}
       const r=surface.getBoundingClientRect();
-      points.push({x:(e.clientX-r.left)*picture.w/r.width,y:(e.clientY-r.top)*picture.h/r.height});redraw();
+      ($('rectify').checked&&corners.length<4?corners:points).push({x:(e.clientX-r.left)*picture.w/r.width,y:(e.clientY-r.top)*picture.h/r.height});redraw();
     };
     preview.append(surface);
     if(points.length<2) return;
@@ -2697,11 +2790,12 @@ function photoMigrationDialog(gel) {
     try {
       const decoded=await decodeLocalRaster(file);
       if(turn!==request||!input.isConnected) return;
-      picture=decoded;points=[];redraw();
+      picture=decoded;corners=[];points=[];redraw();
     } catch(error) {if(turn===request&&input.isConnected) status.textContent=error.message;}
   };
   distance.oninput=redraw;
-  $('migrationUndo').onclick=()=>{points.pop();redraw();};
+  $('rectify').onchange=()=>{corners=[];redraw();};
+  $('migrationUndo').onclick=()=>{(points.length?points:corners).pop();redraw();};
   $('migrationCsv').onclick=()=>{
     try {
       if(points.length<3) throw Error('Place le départ, le front et au moins un point.');
@@ -2744,6 +2838,7 @@ function experimentalFitDialog(mode='calibration') {
     }
     if(signal) add(result.inverted===null?'Conversion impossible sur une droite de pente nulle.':
       `Concentration estimée ${n(result.inverted)}${result.extrapolated?' (extrapolation hors de l’intervalle des étalons)':''}`);
+    if(!thermal) add('Incertitudes types · pente '+n(result.slopeError)+(result.inverseError==null?'':' · concentration '+n(result.inverseError))+' (régression ordinaire, variance constante, une lecture inconnue).');
     const observed=result.residuals.map(([x,y])=>[x,y]).sort((a,b)=>a[0]-b[0]);
     const fitted=[observed[0][0],observed.at(-1)[0]].map(x=>[x,result.offset+result.slope*x]);
     const compact=parent.clientWidth<520;
@@ -2788,7 +2883,7 @@ function spatialDialog() {
     if(molecule.atoms.length>800) { holder.textContent='Sélectionne un composant de 800 atomes au maximum.';$('saveXyz').disabled=true;return; }
     const {board,actual}=spatialSvg(molecule,pitch,yaw);holder.replaceChildren(board);
     $('spatialNote').textContent=select.value!=='drawing'?'Géométrie VSEPR idéale. Les longueurs servent à la visualisation.':
-      actual?'Coordonnées 3D de la structure.':'Projection plane du dessin. Importe des coordonnées XYZ ou CML pour une géométrie 3D.';
+      actual?'Coordonnées 3D de la structure.':'Projection plane · '+molecule.atoms.filter(a=>!a.xyz).length+' atome(s) sans coordonnées 3D. Aucune mesure spatiale sur cette projection.';
     $('saveXyz').disabled=!actual;
   };
   if(!current.atoms.length) select.value='methane';
@@ -2942,7 +3037,7 @@ function referenceDialog(initial='molecules') {
     search.placeholder=kind==='molecules'?'Nom, formule, NCI, CAS ou CID':'Abréviation ou nom, par ex. Boc, OMe, sulfonyle';
     notice.textContent=kind==='molecules'?
       'Les entrées sont disponibles hors ligne. Les SMILES intégrés représentent la connectivité. La configuration doit être vérifiée pour les molécules stéréogènes.':
-      'Le cercle repère l’atome de greffe. Clique sur un atome pour greffer le groupe ou sur le fond pour le poser avec un hydrogène au point d’attache.';
+      'Le cercle repère l’atome de greffe. Clique sur un atome pour greffer le groupe ou sur le fond pour le poser. MgBr et MgBr⁻ se posent sans ajout d’hydrogène.';
     render();search.focus();
   }
 
@@ -2960,6 +3055,7 @@ function referenceDialog(initial='molecules') {
     meta.className='muted';
     meta.textContent=isMolecule?`${entry.formula} · ${referenceSources[entry.source]}${entry.source==='esol'?` · entrée ${entry.id}`:entry.source==='pubchem'?` · CID ${entry.id} · CAS ${entry.cas}${entry.aliases?' · '+entry.aliases:''}`:''}`:
       `${entry.category}${entry.aliases?` · ${entry.aliases}`:''}`;
+    if(!isMolecule&&entry.key==='MgBr⁻') meta.textContent+=' · Charge formelle −1 portée par Mg dans le dessin.';
     const plot=document.createElement('div');plot.className='chemistry-plot reference-structure';
     const image=moleculePreview(sample);
     if(!isMolecule) {
@@ -3161,7 +3257,9 @@ function predictionDialog() {
         gallery.replaceChildren(moleculePreview(before,true),arrow,moleculePreview(after,true));
       };
       const changeRoute=()=>{
-        const route=selectedRoute();explanation.textContent=route.explanation;
+        const route=selectedRoute();explanation.textContent=route.explanation+' · Motifs détectés · '+([...functionalGroups(reactants).keys()].join(', ')||'voir les sites du mécanisme')+
+          (medium.select.value==='unknown'?' · Milieu inconnu, la solvatation peut changer le classement des voies.':' · Milieu retenu · '+reactionMedia[medium.select.value])+
+          (temp.select.value==='warm'?' · Chauffage.':' · Température non quantifiée.');
         steps.select.replaceChildren(...route.steps.map((s,i)=>{
           const option=document.createElement('option');option.value=i;option.textContent=`${i+1} · ${s.label}`;return option;
         }));
@@ -3234,10 +3332,25 @@ function sequenceDialog() {
     const modified=[...a.keys()].filter(k=>b.has(k)&&a.get(k)!==b.get(k)).length;
     status.textContent=`Bilan complet · ${s.source.atoms.length} atomes explicites · charge nette ${from} → ${to} · liaisons formées ${added}, rompues ${lost}, modifiées ${modified}.`+
       (cursor+1<steps.length?' Les étapes suivantes seront à réexaminer.':'');
+    const sites=new Map(s.source.atoms.map((z,i)=>[z.id,z.el+'·'+(i+1)]));
+    const changes=[];
+    for(const z of s.source.atoms){
+      const after=s.product.atoms.find(q=>q.id===z.id);
+      if(z.charge!==after.charge) changes.push(sites.get(z.id)+' charge '+z.charge+' → '+after.charge);
+      if((z.radical??0)!==(after.radical??0)) changes.push(sites.get(z.id)+' électrons célibataires '+(z.radical??0)+' → '+(after.radical??0));
+    }
+    for(const edge of [...s.source.bonds,...s.product.bonds.filter(e=>!a.has(e.id))])
+      if(a.get(edge.id)!==b.get(edge.id)) changes.push(sites.get(edge.a)+'–'+sites.get(edge.b)+' ordre '+(a.get(edge.id)??0)+' → '+(b.get(edge.id)??0));
+    status.textContent+=' '+changes.join(' · ');
     view(s.source,s.product);
   } catch(error) {
     $('confirm').hidden=true;
     status.textContent=error.message;
+    const anchors=doc.items.filter(i=>['curved','fishhook'].includes(i.style)).flatMap(i=>[i.startRef?.id,i.endRef?.id]).filter(Boolean);
+    if(anchors.length){
+      const locate=document.createElement('button');locate.type='button';locate.textContent='Cadrer les sites des flèches';
+      locate.onclick=()=>{$('dialog').close();select(new Set(anchors));fitSelection();};status.append(locate);
+    }
     if(steps.length&&cursor===steps.length){
       const previous=steps.at(-1);
       view(previous.source,previous.product);
@@ -3246,7 +3359,7 @@ function sequenceDialog() {
   }
 }
 function mechanismDialog() {
-  const curves=doc.items.filter(i=>i.type==='arrow'&&i.style==='curved');
+  const curves=doc.items.filter(i=>i.type==='arrow'&&['curved','fishhook'].includes(i.style));
   const chosen=curves.filter(i=>selection.has(i.id));
   const arrows=chosen.length?chosen:curves;
   const targetIds=new Set(arrows.flatMap(i=>[i.startRef?.id,i.endRef?.id,i.endRef?.other]));
@@ -3270,6 +3383,11 @@ function representation(kind) {
 }
 const workbench=workbenchViews({
   modal,body:()=>$('dialogBody'),close:()=>$('dialog').close(),download,source:analysisSource,preview:moleculePreview,
+  linkPeak:(peak,kind,sites)=>commit(()=>{
+    const others=(doc.nmrLinks??[]).filter(p=>p.kind!==kind||p.x!==peak.x||p.y!==peak.y);
+    if(others.length>=2000) throw Error('Limite de 2 000 corrélations.');
+    doc.nmrLinks=[...others,{kind,x:peak.x,y:peak.y,sites}];
+  }),
   selection:()=>selection,documentSource:()=>doc,insert:part=>{
     const p=world({x:stage.clientWidth/2,y:stage.clientHeight/2});
     commit(()=>{selection=merge(doc,part,p.x,p.y);});setTool('select');
@@ -3507,8 +3625,9 @@ function exploreOrbitals(initial={}) {
 function huckelDialog() {
   const source=analysisSource();
   if(!source) return;
-  modal('Orbitales π · calcul de Hückel','<label>α (unité d’énergie choisie)<input name="alpha" type="number" step="any" value="0" required></label><label>β (négatif)<input name="beta" type="number" step="any" value="-1" required></label><p class="muted">Système carboné conjugué neutre. Un électron π par carbone retenu, occupations moyennées dans les niveaux dégénérés.</p>',data=>{
-    const r=huckel(source,Number(data.get('alpha')),Number(data.get('beta')));
+  modal('Orbitales π · calcul de Hückel','<label>α (unité d’énergie choisie)<input name="alpha" type="number" step="any" value="0" required></label><label>β (négatif)<input name="beta" type="number" step="any" value="-1" required></label><p class="muted">Système π neutre. Un électron par site. Pour C=O, αO = α + hβ et βCO = kβ. Valeurs pédagogiques réglables.</p><label><input type="checkbox" name="carbonyl"> Inclure O carbonyle</label><label>h<input type="number" step="any" name="oxygenH" value="1"></label><label>k<input type="number" step="any" name="oxygenK" value="1"></label><p>Modèle qualitatif.</p>',data=>{
+    const oxygen=data.has('carbonyl')?{h:Number(data.get('oxygenH')),k:Number(data.get('oxygenK'))}:null;
+    const r=huckel(source,Number(data.get('alpha')),Number(data.get('beta')),oxygen);
     modal('Résultats de Hückel','',null);
     const parent=$('dialogBody');
     const intro=document.createElement('p');
@@ -3517,13 +3636,14 @@ function huckelDialog() {
     const explore=document.createElement('button');
     explore.type='button';explore.textContent='Explorer les phases et les nœuds';
     explore.onclick=()=>exploreOrbitals({alpha:data.get('alpha'),beta:data.get('beta'),mode:'pi'});
-    parent.append(intro,explore);
+    if(oxygen) intro.textContent+=' · O carbonyle · h = '+oxygen.h+' et k = '+oxygen.k;
+    parent.append(intro);if(!oxygen) parent.append(explore);
     const preview=moleculePreview(source);
     for(const [index,site] of r.atoms.entries()) {
       preview.append(svg('text',{x:site.x+7,y:site.y-7,fill:'#16488b',stroke:'#fff','stroke-width':3,
         'paint-order':'stroke','font-family':'Arial, sans-serif','font-size':11},String(index+1)));
     }
-    preview.setAttribute('aria-label','Carbones π numérotés selon l’ordre des coefficients');
+    preview.setAttribute('aria-label','Sites π numérotés selon l’ordre des coefficients');
     parent.append(preview);
     const minimum=r.levels[0].energy,maximum=r.levels.at(-1).energy;
     const ladder=svg('svg',{viewBox:'0 0 530 240',width:'100%',role:'img','aria-label':'Diagramme des niveaux d’énergie π'});
@@ -3678,7 +3798,8 @@ function renderReferences() {
     ['⬠','Cyclopentane',()=>insertNamedTemplate('Cyclopentane')],
     fragment('methyl','Me'),fragment('ethyl','Et'),fragment('isopropyl','i‑Pr'),fragment('tertbutyl','t‑Bu'),
     fragment('acetyl','COCH₃'),fragment('carboxyl','CO₂H'),fragment('benzoyl','COPh'),fragment('nitro','NO₂'),fragment('acetoxy','OAc'),
-    fragment('sulfonic','SO₃H'),fragment('phosphonic','PO₃H₂')
+    fragment('sulfonic','SO₃H'),fragment('phosphonic','PO₃H₂'),
+    ...magnesiumKeys.map(key=>[key,abbreviationByKey.get(key).name,()=>pickFragment(key)])
   ];
   for(const [label,title,action] of entries) {
     const button=document.createElement('button');
@@ -4393,7 +4514,7 @@ function insertAnalysisResults(source,rows) {
   });
   setTool('select');
 }
-function organicDialog() {
+function organicDialog(query='') {
   const source=activeMolecule();
   const fields={domain:'Domaine',family:'Fonction ou famille',mechanism:'Mécanisme'};
   const selectors=Object.entries(fields).map(([k,title])=>
@@ -4434,7 +4555,7 @@ function organicDialog() {
     }
     for(const [tag,value] of [['strong',e.equation],['p',[e.mechanism,e.conditions,e.medium,e.level].filter(Boolean).join(' · ')],
       ['p',e.note],['p',e.alternative],['p',e.exception],['small',[
-        illustrated?'Illustration partielle':null,e.derived?'Modèle déduit':null,e.reference].filter(Boolean).join(' · ')]]) {
+        illustrated?'Illustration partielle':null,e.derived?'Modèle déduit':null,bankStatus(e),e.reference].filter(Boolean).join(' · ')]]) {
       if(!value) continue;
       const line=document.createElement(tag);line.textContent=value;details.append(line);
     }
@@ -4454,6 +4575,7 @@ function organicDialog() {
     for(const value of [...new Set(bank.map(e=>e[k]))].sort((a,b)=>a.localeCompare(b,'fr'))) select.add(new Option(value));
     select.onchange=filter;
   }
+  if(typeof query==='string') $('orgSearch').value=query;
   $('orgSearch').oninput=filter;
   $('orgExact').onchange=$('orgCollection').onchange=filter;
   list.onchange=mode.onchange=show;
@@ -4559,7 +4681,7 @@ function stereoVariantsDialog() {
     return;
   }
   analysisGallery('Stéréoisomères',`${forms.length} configuration(s) obtenue(s) pour ${result.count} unité(s) stéréogène(s).`,[
-    `${result.examined} combinaison(s) examinée(s) · ${result.duplicates} doublon(s) de symétrie retiré(s).`,
+    `${result.theoretical} combinaisons théoriques avant symétrie. ${result.examined} combinaison(s) examinée(s) · ${result.duplicates} doublon(s) de symétrie retiré(s).`,
     result.limited?'Énumération partielle, limitée aux 64 premières combinaisons.':'',
     result.unresolved?'Certains centres ou certaines doubles liaisons cycliques restent hors de l’énumération.':'',
     result.failed?`${result.failed} combinaison(s) n’ont pas pu être représentées avec cette géométrie.`:'',
@@ -4567,15 +4689,19 @@ function stereoVariantsDialog() {
   ],forms.map((f,i)=>({label:`${i+1} · ${f.label}`,pictures:[f.document]})),source);
 }
 function allResonanceDialog(simple=false) {
-  const source=analysisSource();
+  let source=analysisSource(),fragmentOnly=false;
   if(!source) return;
+  if(source.atoms.length>240&&selection.size){
+    const fragment=exportSubset();
+    if(fragment.atoms.length>=2&&fragment.atoms.length<=240){source={...fragment,items:[]};fragmentOnly=true;}
+  }
   const full=generateResonance(source);
-  const {forms,steps,directedSteps,limits,localized,unsupported}=simple?simplifiedResonance(full):full;
+  const {forms,steps,directedSteps,limits,localized,unsupported,selectionInfo}=simple?simplifiedResonance(full):full;
   const title=simple?'Mésomérie simplifiée':'Formes mésomères';
   const reasons={forms:'64 formes',budget:'4 500 essais',cycles:'budget de recherche des cycles',atoms:'240 atomes'};
   const warning=limits.length?'Énumération interrompue ('+limits.map(k=>reasons[k]).join(', ')+'). Résultats partiels.':'';
   if(!steps.length) {
-    modal(title,`<p>Aucun déplacement électronique compatible trouvé.</p>
+    modal(title,`<p>${source.atoms.some(a=>a.radical)?'Radicaux hors domaine.':limits.length?'Calcul tronqué. Sélectionner un fragment conjugué plus petit.':'Aucun déplacement électronique compatible trouvé.'}</p>
       ${warning?'<p>'+warning+'</p>':''}
       ${unsupported?'<p class="muted">Ce système aromatique, radicalaire ou trop grand dépasse le domaine du moteur.</p>':''}`,null);
     return;
@@ -4598,7 +4724,7 @@ function allResonanceDialog(simple=false) {
   const views=forms.map((form,index)=>{
     const outgoing=directedSteps.filter(step=>step.from===index);
     const step=outgoing.find(s=>s.to===index+1)??outgoing.find(s=>s.to>index)??outgoing[0];
-    const name='Forme '+numbers.get(index);
+    const name='Forme '+numbers.get(index)+(selectionInfo?.intermediates.includes(index)?' · intermédiaire':'');
     const label=step?name+' → forme '+numbers.get(step.to)+' · '+step.label:name;
     return {label,detail:step?describe(step):'',pictures:[{...pictures[index],items:step?.arrows??[]}]};
   });
@@ -4613,7 +4739,9 @@ function allResonanceDialog(simple=false) {
   const count=simple?forms.length+' formes retenues sur '+full.forms.length:forms.length+' formes';
   analysisGallery(title,`${count} · ${steps.length} transition(s) · charge totale ${charge(net)}
     <button id="switchResonance" class="secondary-analysis" type="button">${simple?'Voir toutes les formes':'Mésomérie simplifiée'}</button>`,[
-    simple?'Sélection indicative de 8 formes distinctes au maximum. Priorité aux octets complets et aux charges peu séparées. La forme 0 et les passages nécessaires sont conservés.':'',
+    fragmentOnly?'Calcul sur le fragment sélectionné. Les valences aux coupures sont complétées implicitement.':'',
+    selectionInfo?.omitted.length?'Indices écartés dans le calcul initial (départ 0) · '+selectionInfo.omitted.join(', '):'',
+    simple?(full.forms.length-forms.length)+' forme(s) écartée(s). Classement qualitatif, sans populations mesurées. Sélection indicative de 8 formes distinctes au maximum. Priorité aux octets complets et aux charges peu séparées. La forme 0 et les passages nécessaires sont conservés.':'',
     'Les flèches courbes suivent les doublets. Choisis « Comparer » pour voir les deux écritures du même squelette.',
     localized?'Les cycles aromatiques simples sont représentés en formes de Kekulé.':'',
     unsupported?'Une partie du système électronique est hors des règles prises en charge.':'',warning
@@ -4736,6 +4864,16 @@ function studioMenuGroups() {
         ['Replier en abréviation…',foldSelectionDialog],['Déplier les abréviations',unfoldSelection],['Formes mésomères…',()=>resonanceDialog()],['Mésomérie simplifiée…',()=>allResonanceDialog(true)],['Tautomères carbonyle / énol…',()=>resonanceDialog(true)]
       ]],
       ['Réactions',[
+        ['Aligner les étapes sur les flèches',()=>replace(alignReaction(doc))],
+        ['Rôle de la sélection…',()=>{
+          const part=activeMolecule();
+          if(part===doc) throw Error('Sélectionne un atome ou une liaison du composé.');
+          modal('Rôle du composé','<label>Rôle<select name="role"><option value="">Automatique</option><option value="reactant">Réactif</option><option value="product">Produit</option><option value="catalyst">Catalyseur</option><option value="solvent">Solvant</option></select></label>',data=>commit(()=>{
+            for(const a of part.atoms) if(data.get('role')) a.role=data.get('role');else delete a.role;
+          }));
+          $('dialogForm').elements.role.value=part.atoms[0].role??'';
+        }],
+        ['Associer des coordonnées XYZ…',()=>modal('Coordonnées XYZ','<label>Bloc XYZ de la page entière<textarea name="xyz" required rows="8"></textarea></label><p>Respecte l’ordre des atomes. Une permutation de deux éléments identiques est indétectable. L’annulation restaure les coordonnées antérieures.</p>',data=>replace(attachXyz(doc,data.get('xyz'))))],
         ['Sélectionner l’étape',()=>selectReactionSide(null)],['Sélectionner les réactifs',()=>selectReactionSide(0)],
         ['Sélectionner les produits',()=>selectReactionSide(1)],
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
@@ -4767,7 +4905,7 @@ function studioMenuGroups() {
       ['Catalogue de molécules…',referenceDialog],['Abréviations de groupes…',()=>referenceDialog('groups')],
       ['Bibliothèque de modèles',showTemplates],['Rechercher / gérer…',catalogDialog],['Enregistrer la sélection…',saveCatalogDialog],
       ['Cycles',[...templates.slice(0,4),...templates.filter(([n])=>['Naphtalène','Décaline','Spiro[4.5]décane','Norbornane'].includes(n))].map(([name])=>[name,()=>insertNamedTemplate(name)])],
-      ['Groupements',Object.entries(fragmentNames).map(([key,name])=>[name,()=>pickFragment(key)])],
+      ['Groupements',Object.entries(quickFragments).map(([key,name])=>[name,()=>pickFragment(key)])],
       ['Stéréochimie',templates.filter(([name])=>name.startsWith('(')).map(([name])=>[name,()=>insertNamedTemplate(name)])],
       ['Réactions et voies biologiques',templates.slice(-2).map(([name])=>[name,()=>insertNamedTemplate(name)])]
     ]],

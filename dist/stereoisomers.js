@@ -122,5 +122,5 @@ export function generateStereoisomers(source,limit=64) {
     }).join(' · ');
     forms.push({document:d,label});previous.push({signature,current});
   }
-  return {forms,count,duplicates,examined,unresolved,failed,limited:total>limit,symmetryLimited};
+  return {forms,count,theoretical:total,duplicates,examined,unresolved,failed,limited:total>limit,symmetryLimited};
 }

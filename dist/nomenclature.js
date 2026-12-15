@@ -4,13 +4,20 @@ import {stereoDescriptors} from './stereo.js';
 const stems=['','méth','éth','prop','but','pent','hex','hept','oct','non','déc','undéc','dodéc'];
 const counts=['','', 'di','tri','tétra','penta','hexa','hepta','octa'];
 const halogen={F:'fluoro',Cl:'chloro',Br:'bromo',I:'iodo'};
-const limits='Le moteur nomme les chaînes carbonées acycliques, avec de petits substituants et une seule famille principale.';
+const limits='Domaines reconnus · cycloalcanes simples, polyols et aminoalcools linéaires saturés, chaînes acycliques avec petits substituants et une famille principale.';
 const fail=message=>{throw Error(message??limits);};
 const collator=new Intl.Collator('fr');
 const cmp=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++) if(a[i]!==b[i]) return (a[i]??Infinity)-(b[i]??Infinity);return 0;};
 
 export function systematicName(doc) {
   const d=graph(doc),carbons=doc.atoms.filter(x=>x.el==='C');
+  const saturated=doc.bonds.every(b=>b.order===1)&&doc.atoms.every(a=>!a.isotope&&!a.charge&&!a.aromatic&&!a.radical&&a.h==null);
+  if(saturated&&carbons.length===doc.atoms.length&&stems[carbons.length]&&carbons.length>=3&&
+    components(doc,d).length===1&&carbons.every(a=>d.adj.get(a.id).length===2)){
+    const chain=[carbons[0]];
+    while(chain.length<carbons.length) chain.push(d.atoms.get(d.adj.get(chain.at(-1).id).find(e=>!chain.includes(d.atoms.get(e.other))).other));
+    return {name:'cyclo'+stems[chain.length]+'ane',chain,principal:'cycloalcane',locant:0,substituents:[],stereochemistry:[]};
+  }
   if(!carbons.length||carbons.length>24||components(doc,d).length!==1||
     doc.bonds.length!==doc.atoms.length-1||doc.atoms.some(a=>a.charge||a.aromatic||a.isotope||a.radical||valence(a,d.adj.get(a.id)).over)) fail();
   const links=new Map(carbons.map(a=>[a.id,d.adj.get(a.id).filter(l=>d.atoms.get(l.other).el==='C')]));
@@ -29,6 +36,22 @@ export function systematicName(doc) {
     else fail();
   }
   const main=hetero.filter(l=>l.type!=='sub');
+  // Unbranched saturated polyols and amino alcohols.
+  if(carbons.every(a=>links.get(a.id).length>=1)&&carbons.reduce((n,a)=>n+links.get(a.id).length,0)===2*(carbons.length-1)&&main.length>1&&main.every(h=>['ol','amine'].includes(h.type))&&main.some(h=>h.type==='ol')&&
+    main.length===hetero.length&&stems[carbons.length]&&carbons.length>1&&saturated&&carbons.every(a=>links.get(a.id).length<=2)){
+    const chain=[carbons.find(a=>links.get(a.id).length===1)];
+    while(chain.length<carbons.length) chain.push(d.atoms.get(links.get(chain.at(-1).id).find(e=>!chain.includes(d.atoms.get(e.other))).other));
+    const loc=(arr,type)=>main.filter(h=>h.type===type).map(h=>arr.findIndex(a=>a.id===h.id)+1).sort((a,b)=>a-b);
+    const rev=chain.slice().reverse(),rank=a=>[...loc(a,'ol'),...loc(a,'amine')];
+    if(cmp(rank(chain),rank(rev))>0) chain.reverse();
+    const ol=loc(chain,'ol'),am=loc(chain,'amine'),stem=stems[chain.length];
+    if(ol.length>=counts.length||am.length>=counts.length||chain.length!==carbons.length) fail();
+    const prefix=am.length?am.join(',')+'-'+counts[am.length]+'amino':'';
+    const name=prefix+stem+(ol.length>1?'ane-'+ol.join(',')+'-'+counts[ol.length]+'ol':'an-'+ol[0]+'-ol');
+    const config=stereoDescriptors(doc,d);
+    const stereochemistry=chain.flatMap((a,i)=>config.atoms.has(a.id)?[(i+1)+config.atoms.get(a.id)]:[]);
+    return {name:(stereochemistry.length?'('+stereochemistry.join(',')+')-':'')+name,chain,principal:'ol',locant:ol[0],substituents:am.length?[{name:'amino',positions:am}]:[],stereochemistry};
+  }
   let functionId=null,kind='';
   if(main.length===2&&main[0].id===main[1].id&&main.some(l=>l.type==='carbonyl')&&main.some(l=>l.type==='ol')) {
     kind='oïque';functionId=main[0].id;

@@ -170,6 +170,8 @@ function showRanks(section,ranked,title,name) {
   section.append(html('h4',title));
   const order=html('p',ranked.reason?'Ordre complet indéterminé':ranked.ligands.map(o=>`${o.rank} · ${name(o.atom)}`).join('  >  '),'cip-order');
   section.append(order);
+  const first=ranked.comparisons.findIndex(c=>c.blocked);
+  if(first>=0) section.append(html('p','Première comparaison incomplète · '+name(ranked.ligands[first].atom)+' et '+name(ranked.ligands[first+1].atom)));
   const comparisons=html('ol',null,'cip-comparisons');
   for(const [index,d] of ranked.comparisons.entries()) {
     const left=ranked.ligands[index],right=ranked.ligands[index+1];
