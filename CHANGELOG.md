@@ -2,6 +2,13 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v55 · candidate
+
+- Le prolongement C sur C privilégie le zigzag à 120° et tient compte des croisements. Les triples liaisons entrantes ou sortantes et les doubles cumulées privilégient l’alignement. Un carbone saturé déclenche un message.
+- La fusion compare les deux faces d’une liaison et conserve le côté commun. Le calcul de valence tient compte du partage aromatique entre cycles.
+- Le nettoyage local limite les déplacements à la sélection en gardant les sommets cycliques fixes. Le contrôle stéréochimique porte sur la composante entière. Aucun changement de format.
+- [Angles](reports/v55/M55-A-codex.md) · [Édition](reports/v55/M55-B-codex.md) · [Recette](reports/v55/M55-C-codex.md)
+
 ## mimosa v54 · candidate
 
 - Les textes de feuille et de montage partagent les indices, les exposants et les lettres grecques Unicode. Une accolade non fermée reste littérale. Les fragments sont repris dans les exports SVG et OpenDocument.
