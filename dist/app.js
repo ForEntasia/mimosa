@@ -20,7 +20,7 @@ import {abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviati
 import {predictReactions,reactionMedia} from './prediction.js';
 import {analyzePolarity} from './polarity.js';
 import {calculateOxidation} from './oxidation.js';
-import {generateResonance} from './resonance.js';
+import {generateResonance,resonanceChain} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
 import {lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
@@ -4313,20 +4313,33 @@ function insertAnalysisResults(source,rows) {
   });
   setTool('select');
 }
+function insertDiagram(drawing) {
+  for(const key of ['atoms','bonds','items']) if(doc[key].length+drawing[key].length>50000)
+    throw Error('Cet ajout dépasserait la capacité de la page.');
+  const b=getBounds(doc),d=getBounds(drawing,0);
+  commit(()=>{selection=new Set(merge(doc,drawing,b.x+d.w/2,b.y+b.h+60+d.h/2));});
+  setTool('select');fit();
+}
 function analysisGallery(title,summary,messages,options,source,withPairs=false) {
   modal(title,`<p>${summary}</p>${messages.filter(Boolean).map(s=>`<p class="muted">${s}</p>`).join('')}
     <label>Afficher<select name="view" id="analysisChoice">${options.map((o,i)=>`<option value="${i}">${o.label}</option>`).join('')}</select></label>
     ${withPairs?'<p id="resonanceChanges" aria-live="polite"></p>':''}
     <div id="analysisGallery"  class="resonance-gallery"></div>
     <button type="button" class="secondary-analysis" id="insertAllAnalysis">${withPairs?'Insérer toutes les formes':'Insérer toutes les configurations obtenues'}</button>`,data=>{
-    insertAnalysisResults(source,[options[Number(data.get('view'))]]);
+    const view=options[Number(data.get('view'))];
+    if(view.chain) insertDiagram(view.pictures[0]);else insertAnalysisResults(source,[view]);
   },'Insérer la vue');
   $('dialog').classList.add('chemistry-dialog');
   const menu=$('analysisChoice'),gallery=$('analysisGallery');menu.value='0';
   const refresh=()=>{
-    const {pictures,detail}=options[Number(menu.value)];
+    const {pictures,detail,chain}=options[Number(menu.value)];
     if(withPairs) $('resonanceChanges').textContent=detail??'';
     const views=pictures.map(d=>moleculePreview(d,withPairs));
+    if(chain) {
+      const b=getBounds(pictures[0],17);
+      views[0].setAttribute('style','min-width:'+b.w+'px;height:auto');
+      views[0].setAttribute('aria-label','Chaîne mésomère par lignes de quatre');
+    }
     if(withPairs&&views.length===2) {
       const box=getBounds(pictures[0],26);
       views.forEach((v,i)=>{
@@ -4343,7 +4356,7 @@ function analysisGallery(title,summary,messages,options,source,withPairs=false) 
   menu.onchange=refresh;refresh();
   $('insertAllAnalysis').onclick=()=>{
     try {
-      insertAnalysisResults(source,options.filter(o=>!o.comparison));
+      if(withPairs) insertDiagram(options[0].pictures[0]);else insertAnalysisResults(source,options.filter(o=>!o.comparison));
       $('dialog').close();
     } catch(error) {
       let warning=$('dialogBody').querySelector('.analysis-error');
@@ -4396,14 +4409,19 @@ function allResonanceDialog() {
     return [values.length?'Charges modifiées · '+values.join(', '):'Charges inchangées',
       'Ordres de liaison · '+orders.join(', ')].join('   /   ');
   };
+  const {drawing,numbers,repeated}=resonanceChain(pictures,directedSteps);
   const views=forms.map((form,index)=>{
     const outgoing=directedSteps.filter(step=>step.from===index);
     const step=outgoing.find(s=>s.to===index+1)??outgoing.find(s=>s.to>index)??outgoing[0];
-    const label=step?form.label+' → forme '+(step.to+1)+' · '+step.label:form.label;
+    const name='Forme '+numbers.get(index);
+    const label=step?name+' → forme '+numbers.get(step.to)+' · '+step.label:name;
     return {label,detail:step?describe(step):'',pictures:[{...pictures[index],items:step?.arrows??[]}]};
   });
+  views.sort((a,b)=>a.label.localeCompare(b.label,'fr',{numeric:true}));
+  views.unshift({chain:true,label:'Chaîne complète · 4 formes par ligne',pictures:[drawing],
+    detail:'Suivre ↔ en alternant le sens de lecture à chaque ligne.'+(repeated?' Un numéro répété indique un retour à une bifurcation.':'')});
   for(const step of directedSteps) views.push({
-    label:'Comparer '+(step.from+1)+' → '+(step.to+1)+' · '+step.label,
+    label:'Comparer '+numbers.get(step.from)+' → '+numbers.get(step.to)+' · '+step.label,
     detail:describe(step),comparison:true,
     pictures:[{...pictures[step.from],items:step.arrows},pictures[step.to]]
   });

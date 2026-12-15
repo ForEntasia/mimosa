@@ -833,3 +833,4 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
   .step-fields {grid-template-columns:1fr;gap:0}
   #stepPreview .resonance-sign {transform:rotate(90deg)}
 }
+#analysisGallery {overflow:auto;max-height:54vh}
