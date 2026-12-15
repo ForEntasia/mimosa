@@ -1,14 +1,10 @@
 {
-  "baseline": 63,
-  "next": 64,
-  "state": "in_progress",
-  "active": [
-    "M64-A",
-    "M64-B",
-    "M64-C"
-  ],
+  "baseline": 65,
+  "next": 66,
+  "state": "ready",
+  "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v64/M64-C-codex.md",
-  "resume": "Relire la v64 sur #99 et vérifier Firefox avant intégration."
+  "lastReport": "reports/v65/M65-C-codex.md",
+  "resume": "Vérifier main et les PR avant de réserver M66-A, orbitales atomiques et moléculaires."
 }
