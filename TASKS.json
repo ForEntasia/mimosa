@@ -666,10 +666,12 @@
       "model"
     ],
     "task": "Distinguer graphe, labels, abréviations, hydrogènes et affichages",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v55"
-    ]
+    ],
+    "issue": 76,
+    "pr": 77
   },
   {
     "id": "M56-B",
@@ -681,10 +683,12 @@
       "model"
     ],
     "task": "Basculer entre topologique, développée et semi-développée, déplier un groupe",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M56-A"
-    ]
+    ],
+    "issue": 78,
+    "pr": 80
   },
   {
     "id": "M56-C",
@@ -696,10 +700,12 @@
       "model"
     ],
     "task": "Vérifier la conservation de la formule et des liaisons après deux bascules",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M56-B"
-    ]
+    ],
+    "issue": 79,
+    "pr": 81
   },
   {
     "id": "M57-A",

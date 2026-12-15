@@ -2,9 +2,13 @@
   "baseline": 55,
   "next": 56,
   "state": "in_progress",
-  "active": [],
+  "active": [
+    "M56-A",
+    "M56-B",
+    "M56-C"
+  ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v55/M55-C-codex.md",
-  "resume": "v53 à v55 intégrées. Reprendre M56-A depuis main après vérification des réservations. Contrôles Firefox, tactile et LibreOffice encore à faire."
+  "lastReport": "reports/v56/M56-C-codex.md",
+  "resume": "v55 intégrée. Relire #77, #80 et #81 dans cet ordre avant fusion de la v56."
 }
