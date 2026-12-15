@@ -1,14 +1,14 @@
 {
-  "baseline": 57,
-  "next": 58,
+  "baseline": 58,
+  "next": 59,
   "state": "in_progress",
   "active": [
-    "M58-A",
-    "M58-B",
-    "M58-C"
+    "M59-A",
+    "M59-B",
+    "M59-C"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v58/M58-C-codex.md",
-  "resume": "v57 intégrée. M58-A, B et C réunis dans la PR #85 à relire avant fusion."
+  "resume": "v58 intégrée. M59-A à M59-C réservés par #86."
 }

@@ -768,7 +768,7 @@
       "stereoisomers"
     ],
     "task": "Expliciter priorités CIP, égalités et géométrie indéterminée",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v57"
     ],
@@ -785,7 +785,7 @@
       "stereoisomers"
     ],
     "task": "Dessiner arbre, projection avec rang 4 arrière et rotation, comparer les deux côtés E/Z",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M58-A"
     ],
@@ -802,7 +802,7 @@
       "stereoisomers"
     ],
     "task": "Tester inversion d’un centre, alcènes E/Z, substituants égaux et dédoublonnage des formes méso",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M58-B"
     ],
@@ -819,10 +819,11 @@
       "stereoview"
     ],
     "task": "Lier l’axe choisi aux identifiants atomiques et angles dièdres",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "v58"
-    ]
+    ],
+    "issue": 86
   },
   {
     "id": "M59-B",
@@ -834,10 +835,11 @@
       "stereoview"
     ],
     "task": "Synchroniser Newman, chaise et vue spatiale, signaler toute géométrie illustrative",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M59-A"
-    ]
+    ],
+    "issue": 86
   },
   {
     "id": "M59-C",
@@ -849,10 +851,11 @@
       "stereoview"
     ],
     "task": "Faire pivoter le butane puis basculer une chaise sans inverser la configuration des substituants",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M59-B"
-    ]
+    ],
+    "issue": 86
   },
   {
     "id": "M60-A",

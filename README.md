@@ -1,6 +1,6 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v58 · candidate
+# mimosa v58
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
@@ -12,7 +12,7 @@ Ouvre `mimosa-v58.html` dans ton navigateur pour lancer cette version hors ligne
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v58 candidate · Stéréochimie** · [Autonome](mimosa-v58.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/fedb0f5619448aca9409c74690fee0e2222ceeba.zip) · [Contrôles](reports/v58/M58-C-codex.md)
+**v58 · Stéréochimie** · [Autonome](mimosa-v58.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/fedb0f5619448aca9409c74690fee0e2222ceeba.zip) · [Contrôles](reports/v58/M58-C-codex.md)
 
 Depuis Ctrl+K, ouvre **Stéréodescripteurs justifiés**. Déplie **Suivre les deux branches** pour voir où les priorités divergent. Le bouton **Tourner de 30°** fait pivoter la projection sans modifier la molécule. Affiche le groupe 4 avant export pour préciser la visée. Sur un alcène, vérifie les deux groupes de rang 1.
 

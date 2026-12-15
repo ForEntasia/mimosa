@@ -2,7 +2,7 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v58 · candidate
+## mimosa v58
 
 - Chemins comparés sphère par sphère dans la justification CIP. Les égalités et branches bloquées restent sans attribution.
 - Rotation de la projection avec priorité 4 en arrière. Exports SVG alignés sur la vue. Identification des deux groupes prioritaires E/Z.

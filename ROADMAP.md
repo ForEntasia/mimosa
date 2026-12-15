@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v57. [v58 en revue](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v58. [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -152,9 +152,9 @@ Préparation à partir de v56 · Périmètre `chemistry`, `model`, `render`
 
 Préparation à partir de v57 · Périmètre `stereo`, `stereoview`, `stereoisomers`
 
-- [ ] **M58-A** · Expliciter priorités CIP, égalités et géométrie indéterminée.
-- [ ] **M58-B** · Dessiner arbre, projection avec rang 4 arrière et rotation, comparer les deux côtés E/Z.
-- [ ] **M58-C** · Tester inversion d’un centre, alcènes E/Z, substituants égaux et dédoublonnage des formes méso.
+- [x] **M58-A** · Expliciter priorités CIP, égalités et géométrie indéterminée.
+- [x] **M58-B** · Dessiner arbre, projection avec rang 4 arrière et rotation, comparer les deux côtés E/Z.
+- [x] **M58-C** · Tester inversion d’un centre, alcènes E/Z, substituants égaux et dédoublonnage des formes méso.
 
 ### mimosa v59 — Conformations et visualisation 3D
 

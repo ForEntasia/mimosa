@@ -1,8 +1,8 @@
 # Passation · 15 décembre 2026
 
-**v58 candidate · Stéréochimie** · [Autonome](mimosa-v58.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/fedb0f5619448aca9409c74690fee0e2222ceeba.zip) · [Contrôles](reports/v58/M58-C-codex.md)
+**v58 · Stéréochimie** · [Autonome](mimosa-v58.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/fedb0f5619448aca9409c74690fee0e2222ceeba.zip) · [Contrôles](reports/v58/M58-C-codex.md)
 
-Une branche pour les trois lots, issue #84 et PR #85. La v57 est intégrée. Relire la v58 avant fusion autorisée. 256 tests Node réussis et deux largeurs Firefox vérifiées. Après intégration, reprendre M59-A.
+Une branche pour les trois lots, issue #84 et PR #85. La v58 est intégrée. 256 tests Node réussis et deux largeurs Firefox vérifiées. Après intégration, reprendre M59-A.
 
 ## Historique v57
 
