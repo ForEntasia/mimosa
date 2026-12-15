@@ -1,5 +1,9 @@
 # Passation · 15 décembre 2026
 
+**v64 en revue** · [Autonome](mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](reports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
+
+Les lots M64-A à C de #98 sont à relire sur #99. Vérifier Firefox. Les zones ne sont pas incluses dans le format natif.
+
 **v63 intégrée** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
 
 Les PR #95 et #97 ont été intégrées dans cet ordre. 279 tests réussis, contrôle Firefox de la v63 restant.

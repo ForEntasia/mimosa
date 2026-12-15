@@ -40,7 +40,7 @@ const close=(a,b,tolerance)=>Math.abs(a-b)<=tolerance;
 
 export function readJcamp(text) {
   const headers=new Map(),lines=[];
-  let mode=null,ended=false,indata=false;
+  let peakTable=false,mode=null,ended=false,indata=false;
   for(const raw of text.replace(/^\uFEFF/,'').split(/\r?\n/)) {
     const line=raw.split('$$')[0].trim();
     if(!line) continue;
@@ -57,6 +57,7 @@ export function readJcamp(text) {
     if(['XYDATA','XYPOINTS','PEAKTABLE'].includes(label)) {
       if(mode) throw Error('Le fichier contient plusieurs tables spectrales.');
       if(label==='XYDATA'&&!/X\+\+\s*\(Y/i.test(value)) throw Error('Les données XYDATA doivent utiliser la forme X++(Y..Y).');
+      peakTable=label==='PEAKTABLE';
       mode=label==='XYDATA'?'incremental':'pairs';indata=true;
     } else headers.set(label,value);
   }
@@ -115,5 +116,5 @@ export function readJcamp(text) {
   if(expected!==null&&expected!==samples) throw Error(`Le fichier annonce ${expected} points et en contient ${samples}.`);
   if(points.length<2) throw Error('Au moins deux points valides sont nécessaires.');
   points.sort((a,b)=>a[0]-b[0]);
-  return {points,title:headers.get('TITLE')??'',kind:headers.get('DATATYPE')??'',xUnit:headers.get('XUNITS')??'',yUnit:headers.get('YUNITS')??'',samples};
+  return {points,peakTable,title:headers.get('TITLE')??'',kind:headers.get('DATATYPE')??'',xUnit:headers.get('XUNITS')??'',yUnit:headers.get('YUNITS')??'',samples};
 }

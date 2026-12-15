@@ -368,7 +368,7 @@ export function benzeneLike(a,g) {
   }
   return walk(a.id,0,0,{ids:new Set([a.id]),first:null});
 }
-function nmrShift(a,neighbors,g) {
+export function nmrShift(a,neighbors,g) {
   if(neighbors.some(({b})=>b.order===1.5) || neighbors.some(({b})=>b.order===2)&&benzeneLike(a,g)) return [7.05,125];
   const double=neighbors.find(({b})=>b.order===2);
   if(double && g.atoms.get(double.other).el==='O') {

@@ -2,6 +2,16 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v64
+
+**v64 en revue** · [Autonome](mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](reports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
+
+- L’import JCAMP-DX distingue une trace d’une liste de pics. Les CSV demandent un type explicite. Les unités absentes sont signalées et les axes incompatibles refusés.
+- L’inversion de l’axe conserve les positions exportées. Les CSV des mesures importées et des estimations IR ou RMN identifient la provenance.
+- Les zones annotées rapprochent les pics des bandes IR ou des déplacements approximatifs des groupes carbonés du dessin. Aucun multiplet n’est prédit.
+- Sur une trace RMN continue, l’intégration utilise les trapèzes et interpole aux bornes. Le rapport se réfère à la première zone, avec une ligne de base supposée nulle.
+- Le document natif ne change pas. Les annotations sont temporaires et exportables en CSV.
+
 ## mimosa v63
 
 **v63 intégrée** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)

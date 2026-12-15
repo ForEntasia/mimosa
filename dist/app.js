@@ -711,8 +711,16 @@ function renderSpectrum(a) {
     line.append(svg('title',{},`${ppm.toLocaleString('fr-FR')} ppm`)); scope.append(line);
   }
   const p=document.createElement('p'); p.className='muted';
-  p.textContent=peaks.size?'Déplacements approximatifs par environnement chimique.':'Aucun signal estimé pour ce noyau.';
+  p.textContent=peaks.size?'Profil estimé · hauteur relative selon le nombre de noyaux. Aucun multiplet déduit.':'Aucun signal estimé pour ce noyau.';
   $('spectrum').replaceChildren(scope,p);
+  if(peaks.size) {
+    const save=document.createElement('button');
+    save.type='button';save.textContent='Exporter la RMN estimée';
+    save.onclick=()=>download([['Provenance','Noyau','Déplacement (ppm)','Nombre de noyaux'],
+      ...Array.from(peaks,([ppm,count])=>['Estimation RMN',h?'¹H':'¹³C',ppm,count])]
+      .map(row=>row.join(';')).join('\n'),'csv','text/csv;charset=utf-8');
+    $('spectrum').append(save);
+  }
 }
 function switchTab(tab) {
   currentTab=tab;
@@ -4322,6 +4330,11 @@ function infraredDialog() {
     svg('text',{x:345,y:239,'text-anchor':'middle',fill:'#33465a','font-size':12},'Nombre d’onde (cm⁻¹)'),
     svg('text',{x:13,y:111,transform:'rotate(-90 13 111)','text-anchor':'middle',fill:'#33465a','font-size':11},'Transmittance (%)'));
   $('irPlot').replaceChildren(scope);
+  const save=document.createElement('button');
+  save.type='button';save.textContent='Exporter les bandes estimées';
+  save.onclick=()=>download([['Provenance','Attribution','Début (cm⁻¹)','Fin (cm⁻¹)'],
+    ...bands.map(b=>['Estimation IR',b.label,b.lo,b.hi])].map(row=>row.join(';')).join('\n'),'csv','text/csv;charset=utf-8');
+  $('dialogBody').append(save);
 }
 function insertAnalysisResults(source,rows) {
   for(const key of ['atoms','bonds','items']) {

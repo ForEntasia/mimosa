@@ -1074,10 +1074,13 @@
       "jcamp"
     ],
     "task": "Identifier provenance, unités, direction des axes et type de spectre",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v63"
-    ]
+    ],
+    "issue": 98,
+    "pr": 99,
+    "branch": "ia/v64/M64-spectres"
   },
   {
     "id": "M64-B",
@@ -1089,10 +1092,13 @@
       "jcamp"
     ],
     "task": "Relier pics et groupes, annotations, intégrations et incertitudes",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M64-A"
-    ]
+    ],
+    "issue": 98,
+    "pr": 99,
+    "branch": "ia/v64/M64-spectres"
   },
   {
     "id": "M64-C",
@@ -1104,10 +1110,13 @@
       "jcamp"
     ],
     "task": "Importer un témoin, vérifier position des pics et distinguer prédiction et mesure dans l’export",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M64-B"
-    ]
+    ],
+    "issue": 98,
+    "pr": 99,
+    "branch": "ia/v64/M64-spectres"
   },
   {
     "id": "M65-A",
