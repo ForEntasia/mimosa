@@ -400,9 +400,9 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 
 ### [mimosa v78.7 — Résolution pédagogique](specifications/v78.7.md)
 
-- [ ] **M78.7-A** · Choisir inconnues, hypothèses, méthode et niveau rapide, standard ou détaillé.
-- [ ] **M78.7-B** · Justifier les équations, substitutions, simplifications, dimensions, valeurs numériques et limites. Exporter une correction LaTeX.
-- [ ] **M78.7-C** · Vérifier le même résultat et les unités dans les trois niveaux, puis le document exporté.
+- [x] **M78.7-A** · Choisir inconnues, hypothèses, méthode et niveau rapide, standard ou détaillé.
+- [x] **M78.7-B** · Justifier les équations, substitutions, simplifications, dimensions, valeurs numériques et limites. Exporter une correction LaTeX.
+- [x] **M78.7-C** · Vérifier le même résultat et les unités dans les trois niveaux, puis le document exporté.
 
 ### [mimosa v78.8 — Équations différentielles](specifications/v78.8.md)
 

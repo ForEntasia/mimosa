@@ -90,5 +90,6 @@
 | [mimosa v78.4](mimosa-v78.4.html) | [Catalogue électrique](reports/v78.4/M78.4-C.md) · [Inventaire](reports/v78.4/inventaire.md) |
 | [mimosa v78.5](mimosa-v78.5.html) | [Modèles idéaux et réels](reports/v78.5/M78.5-C.md) |
 | [mimosa v78.6](mimosa-v78.6.html) | [Théorèmes de circuits](reports/v78.6/M78.6-C.md) |
+| [mimosa v78.7](mimosa-v78.7.html) | [Résolution pédagogique](reports/v78.7/M78.7-C.md) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.6.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.7.

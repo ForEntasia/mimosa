@@ -2372,3 +2372,25 @@ test('v78.6 · reprise v78.5, équivalents, charge et conservation du dessin',as
   assert.match(text.textContent,/distinctes/);assert.equal(body.children.at(-2).innerHTML,'');
   assert.deepEqual(model(ui),before);
 });
+
+test('v78.7 · reprise du diviseur v78.6, correction et téléchargement LaTeX',async()=>{
+  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
+  const storage=new Map(),old=createHarness(read('78.6'),undefined,storage);
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
+  old.ids.get('mountMode').click();
+  const search=old.ids.get('mountTemplateSearch');search.value='Charge du voltmètre';search.oninput();
+  old.ids.get('mountUseTemplate').click();old.paint();
+  const before=model(old),ui=createHarness(read('78.7'),undefined,storage),id=k=>ui.ids.get(k);
+  assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
+  const load=before.nodes.filter(n=>n.key==='resistor').at(-1);
+  const fields=new Map([['id',load.id],['method','nodal'],['quantity','all'],['level','detailed']]);
+  id('dialogForm').testValues=fields;id('mountLesson').click();
+  const body=id('dialogBody'),text=body.querySelector('pre'),[solve,save]=body.querySelectorAll('button');
+  assert.match(text.textContent,/U = 5 V/);assert.match(text.textContent,/remontée/);
+  fields.set('method','thevenin');fields.set('model','real');fields.set('quantity','I');
+  solve.click();assert.match(text.textContent,/I = 0,00033333333 A/);
+  save.click();const file=ui.download();assert.match(file.type,/application\/x-tex/);
+  const tex=await file.text();assert.ok(tex.includes('0{,}00033333333\\,\\mathrm{A}'));
+  assert.ok(tex.includes('\\end{document}'));assert.deepEqual(model(ui),before);
+  fields.set('id','absent');solve.click();assert.equal(save.disabled,true);
+});
