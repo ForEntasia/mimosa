@@ -815,6 +815,18 @@ test('chemistry assembly moves as one object and the Physics template filter dis
       assert.deepEqual([n.x-before.nodes[i].x,n.y-before.nodes[i].y],fixed?[0,0]:[dx,dy]);
     });
     ui.ids.get('mountDetach').click();
+    assert.equal(mounted().links.length,2);
+    ui.submit({fitting:'0'});
+    assert.equal(mounted().links.length,1);
+    assert.deepEqual(mounted().links,after.links.filter(l=>![l.a,l.b].some(r=>r.id===ball.id&&r.port===0)));
+    ui.ids.get('undo').click();ui.paint();
+    assert.deepEqual(mounted(),after);
+    ui.ids.get('redo').click();ui.paint();
+    assert.equal(mounted().links.length,1);
+    ui.ids.get('undo').click();ui.paint();
+    canvas.onpointerdown(p(target,520,362));canvas.onpointerup(p(canvas,520,362));
+    ui.ids.get('mountDetach').click();
+    ui.submit({fitting:'all'});
     assert.equal(mounted().links.length,0);
     ui.ids.get('mountMode').click();
     search.value='Schmitt inverseur';search.oninput();
@@ -2117,6 +2129,42 @@ test('v69 · Rotation, miroir, annulation et réouverture du bicol autonome',()=
   const after=lab(ui);
   assert.equal(after.nodes.find(n=>n.id===ball.id).flipX,true);
   assert.deepEqual(after.links,before.links);
+  id('undo').click();ui.paint();assert.deepEqual(lab(ui),before);
+  id('redo').click();ui.paint();assert.deepEqual(lab(ui),after);
+  assert.deepEqual(lab(createHarness(html,ui.save())),after);
+});
+
+test('v70 · Choix des cols, aperçu sans écriture, annulation et réouverture',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v70.html',import.meta.url),'utf8');
+  const ui=createHarness(html),id=name=>ui.ids.get(name),canvas=id('mountStage');
+  canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
+  const down=(target,x,y)=>canvas.onpointerdown({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
+  id('chemMountMode').click();
+  for(const [key,x] of [['chemTwoNeck',220],['chemCondenser',510]]){
+    id('mountSymbols').querySelectorAll('[data-mount-choice]').find(b=>b.getAttribute('data-mount-choice')===key).click();
+    down(canvas,x,200);
+  }
+  const lab=u=>u.save().items.find(i=>i.mount?.domain==='chemistry').mount;
+  const before=lab(ui);
+  id('mountConnect').click();
+  function propose(){
+    for(const n of before.nodes){
+      const target=id('mountScene').querySelectorAll('[data-mount-node]').find(el=>el.tag==='g'&&el.getAttribute('data-mount-node')===n.id);
+      down(target,n.x,n.y);
+    }
+    assert(id('dialog').open,id('statusText').textContent);
+    const select=id('dialogBody').querySelectorAll('select').at(-1);
+    assert.equal(select.children.length,4);
+    assert(id('dialogBody').querySelector('[data-fitting-view]'));
+    select.value='2';select.onchange();
+    assert.deepEqual(lab(ui),before);
+  }
+  propose();id('dialog').close();
+  assert.deepEqual(lab(ui),before);
+  propose();ui.submit({fitting:'2'});
+  const after=lab(ui);
+  assert.equal(after.links.length,1,id('statusText').textContent);
+  assert(after.links[0].rigid);
   id('undo').click();ui.paint();assert.deepEqual(lab(ui),before);
   id('redo').click();ui.paint();assert.deepEqual(lab(ui),after);
   assert.deepEqual(lab(createHarness(html,ui.save())),after);

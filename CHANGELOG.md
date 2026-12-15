@@ -2,9 +2,20 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v70
+
+**v70 candidate** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
+
+Dans les montages de chimie, activer **Relier**, puis cliquer sur le corps de deux pièces. Choisir les ports, observer le résultat en gris et confirmer. Pour libérer un seul col, sélectionner le ballon puis **Détacher** et choisir le raccord à retirer.
+
+- Le classement des raccords tient compte de la distance, de l’orientation et de la disponibilité des ports.
+- Le glissement montre le groupe rigide mobile. Un tuyau ne déplace aucune pièce.
+- Le détachement collectif reste accessible. Les connexions souples sont conservées.
+- Aucun changement du format de sauvegarde.
+
 ## mimosa v69
 
-**v69 candidate** · [Autonome](mimosa-v69.html) · [Inventaire](reports/v69/inventaire.md) · [Recette](reports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
+**v69 intégrée** · [Autonome](mimosa-v69.html) · [Inventaire](reports/v69/inventaire.md) · [Recette](reports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
 
 Dans les montages de chimie, choisir « Ballon bicol et deux embouts », sélectionner le ballon, le tourner de 30° puis utiliser Organiser → Inverser gauche ↔ droite. Les deux raccords restent solidaires. Style du symbole permet de régler les traits et, sur les tracés concernés, de masquer les reflets.
 

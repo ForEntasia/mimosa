@@ -612,24 +612,29 @@ export function connectMount(data,a,b,id,{rigid=null}={}) {
   const link={id,a:{id:a.id,port:a.port},b:{id:b.id,port:b.port},...(attach?{rigid:true}:{})};
   return {...positioned,links:[...positioned.links.filter(l=>l!==existing),link]};
 }
-export function chooseMountConnection(data,from,to,{flexibleSupport=false}={}) {
+export function mountConnectionOptions(data,from,to,{flexibleSupport=false}={}) {
   const first=data.nodes.find(n=>n.id===from.id),second=data.nodes.find(n=>n.id===to.id);
   if(!first||!second||first===second) throw Error('Choisis deux objets distincts.');
   const candidates=(node,ref)=>mountSymbols.get(node.key).ports.flatMap((_,i)=>{
     const allowed=ref.port!=null?ref.port===i:!flexibleSupport||node.key!=='block'||i>=2;
     return allowed?[mountPort(node,i)]:[];
   });
-  let best=null,score=Infinity;
+  const options=[],group=rigidMembers(data,first.id);
   for(const a of candidates(first,from)) for(const b of candidates(second,to)) {
     if(a.kind!==b.kind||(rigidKind(a.kind)&&!(a.kind==='support'&&flexibleSupport)&&(portIsOccupied(data,a)||portIsOccupied(data,b)))) continue;
     if(data.links.some(link=>edgeKey(link.a,link.b)===edgeKey(a,b))) continue;
     const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
     const penalty=distance?(Math.max(0,-(a.dx*dx+a.dy*dy))+Math.max(0,b.dx*dx+b.dy*dy))/distance*18:0;
-    if(distance+penalty>=score) continue;
-    score=distance+penalty;best={a,b,kind:a.kind};
+    const rigid=rigidKind(a.kind)&&!(a.kind==='support'&&flexibleSupport);
+    if(rigid&&group.has(b.id)&&(!facing(a,b)||distance>1e-6)) continue;
+    options.push({a,b,kind:a.kind,rigid,score:distance+penalty});
   }
+  return options.sort((x,y)=>x.score-y.score);
+}
+export function chooseMountConnection(data,from,to,settings) {
+  const best=mountConnectionOptions(data,from,to,settings)[0];
   if(!best) throw Error('Aucun raccord compatible et libre. Tu peux viser une borne précise.');
-  return best;
+  return {a:best.a,b:best.b,kind:best.kind};
 }
 export const hoseKinds=new Set(['tube','coolant','liquid','vacuum','gas','vapor']);
 export const isLooseEnd=key=>key==='looseEnd'||key==='chemLooseEnd';
@@ -671,8 +676,10 @@ export function releaseMountEnd(data,link,side,point,id) {
   const result=rewireMount(draft,link,side,{id,port:0});
   return result===draft?data:result;
 }
-export function detachMountNode(data,id) {
-  return {...data,links:data.links.filter(l=>!l.rigid||l.a.id!==id&&l.b.id!==id)};
+export function detachMountNode(data,id,port=null) {
+  const matches=r=>r.id===id&&(port===null||r.port===port);
+  const links=data.links.filter(l=>!l.rigid||!matches(l.a)&&!matches(l.b));
+  return links.length===data.links.length?data:{...data,links};
 }
 export function mountConnectionTarget(data,from,point,radius,{flexibleSupport=false,wireId=null}={}) {
   const origin=data.nodes.find(node=>node.id===from.id);
