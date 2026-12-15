@@ -1,8 +1,12 @@
 # Passation · 15 décembre 2026
 
+**v68 intégrée** · [Autonome](mimosa-v68.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/b9fe8d1a20392ee405dfc545c0e3a2dad0cccca5.zip) · [Contrôles](reports/v68/M68-C-codex.md) · [PR nº 107](https://github.com/ForEntasia/mimosa/pull/107)
+
+Lots M68-A à C de #106. Conserver le plafond de 50 000 fiches du catalogue intégré. Prochaine étape proposée sur [v69](specifications/v69.md), refonte de la verrerie. Vérifier main et les PR ouvertes avant réservation.
+
 **v67 intégrée** · [Autonome](mimosa-v67.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/666fc849a92648cdafb41a431cd359245ec48024.zip) · [Contrôles](reports/v67/M67-C-codex.md) · [PR nº 105](https://github.com/ForEntasia/mimosa/pull/105)
 
-Lots M67-A à C de #104. Prochaine étape proposée sur [v68](specifications/v68.md), thermodynamique et cinétique. Vérifier main et les PR ouvertes avant réservation.
+Lots M67-A à C intégrés par #105.
 
 **v66 intégrée** · [Autonome](mimosa-v66.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/34738b422e2e8739c24693dce283a1b9ea4b8542.zip) · [Contrôles](reports/v66/M66-C-codex.md) · [PR nº 103](https://github.com/ForEntasia/mimosa/pull/103)
 

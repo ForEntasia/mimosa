@@ -2,6 +2,15 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v68
+
+**v68 intégrée** · [Autonome](mimosa-v68.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/b9fe8d1a20392ee405dfc545c0e3a2dad0cccca5.zip) · [Contrôles](reports/v68/M68-C-codex.md) · [PR nº 107](https://github.com/ForEntasia/mimosa/pull/107)
+
+- 44 153 nouvelles fiches nommées issues de PubChem via ChEDL, pour 50 000 entrées au total. Filtre dédié, recherches CAS et CID, quelques alias français. Index textuel créé à la première recherche. Sources et licence intégrées à l’autonome.
+- Lois cinétiques des ordres 0, 1 et 2, choix manuel ou comparaison, unités et bornes réglables. Courbes continues, points exclus identifiables, résidus et exports numériques du modèle sélectionné.
+- Isothermes du gaz parfait dans un diagramme p(V) distinct, jusqu’à six températures. Annulation et rétablissement dans ces deux fenêtres.
+- Régression d’Arrhenius et de Van ’t Hoff sur une plage de température réglable, avec tracé des résidus logarithmiques et unité explicite de la constante cinétique.
+
 ## mimosa v67
 
 **v67 intégrée** · [Autonome](mimosa-v67.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/666fc849a92648cdafb41a431cd359245ec48024.zip) · [Contrôles](reports/v67/M67-C-codex.md) · [PR nº 105](https://github.com/ForEntasia/mimosa/pull/105)

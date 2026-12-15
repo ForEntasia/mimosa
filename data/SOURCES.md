@@ -4,6 +4,7 @@
 | --- | --- | ---: |
 | NCI dans RDKit | [Data/NCI/first_5K.smi](https://raw.githubusercontent.com/rdkit/rdkit/master/Data/NCI/first_5K.smi) | 4 866 |
 | ESOL, Delaney 2004, distribution DeepChem | [datasets/delaney-processed.csv](https://raw.githubusercontent.com/deepchem/deepchem/master/datasets/delaney-processed.csv) | 866 |
+| PubChem via ChEDL | [chemicals 1.5.2](https://pypi.org/project/chemicals/1.5.2/) | 44 153 |
 | Essentiels | `essentiels.tsv` préparé pour Mimosa | 115 |
 
 ESOL provient du travail de John S. Delaney sur la solubilité aqueuse. [DOI 10.1021/ci034243x](https://doi.org/10.1021/ci034243x). Le catalogue reprend les noms et SMILES d’ESOL et les identifiants et SMILES de NCI. Les formules sont déduites par Mimosa. Des doublons entre collections peuvent subsister, notamment pour conserver les identifiants d’origine. Les écritures que le moteur ne représente pas correctement, dont les marqueurs stéréochimiques SMILES non pris en charge et certaines valences aromatiques fusionnées, ont été écartées.
@@ -23,6 +24,19 @@ Reconstruction depuis la racine du dossier
 python3 scripts/catalog_input.py | node scripts/build_catalog.mjs
 python3 scripts/offline.py mimosa.html
 ```
+
+## Extension PubChem de la v68
+
+Les deux tables chemical identifiers pubchem small et large de [chemicals](https://chemicals.readthedocs.io/chemicals.identifiers.html) fournissent les noms, CID, CAS, formules et SMILES. Licence MIT reproduite dans LICENSE-CHEMICALS.txt et dans l’autonome. Les identifiants sont ceux de la distribution, sans vérification individuelle auprès des registres. Les noms sont principalement anglais. Quelques alias français sont fournis dans referenceview.js.
+
+Installer chemicals==1.5.2 et rdkit==2026.9.3 avec Python 3.12. Après la reconstruction historique ci-dessus, exécuter :
+
+```sh
+python3 scripts/extend_catalog.py | node scripts/extend_catalog.mjs
+python3 scripts/offline.py mimosa-v68.html
+```
+
+Le script vérifie les empreintes des deux tables, privilégie les noms usuels et exclut les connectivités déjà reconnues par RDKit dans les trois collections initiales. Les nouveaux SMILES canoniques ne distinguent pas les stéréoisomères. Le générateur écarte les mélanges, charges nettes, radicaux, isotopes et structures dépassant 100 atomes explicites. Il exige une formule concordante et une analyse sans alerte dans Mimosa. Limite de 50 000 fiches au total, collections historiques préservées, sans garantie d’unicité entre leurs anciennes fiches.
 
 ## Physique — Optique (19.10)
 

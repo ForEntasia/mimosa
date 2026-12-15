@@ -4,7 +4,7 @@ import {systematicName} from './nomenclature.js';
 import {aldohexoses,sugarPattern,readFischer,openSugar,fischerDrawing,haworthDrawing,pyranoseGraph} from './carbohydrates.js';
 import {infraredBands} from './infrared.js';
 import {svg,spatialSvg} from './render.js';
-import {dataPairs,kineticsFit,solutionCurve,solutionMeasurements,activityLog,isotopeEnvelope} from './workbench.js';
+import {dataPairs,kineticStudy,gasIsotherms,solutionCurve,solutionMeasurements,activityLog,isotopeEnvelope} from './workbench.js';
 import {newmanGroups,newmanFrame,flipChair,geometry3d,chairModel,torsionEnsemble,peptideStructure,polymerNames,polymerRepeat} from './conformations.js';
 import {physicalNmr,spectrumInfo,zoneArea,nmrCandidates,correlationPeaks} from './spectral.js';
 
@@ -256,27 +256,104 @@ export function workbenchViews(api) {
     };
   }
 
-  function kinetics() {
-    form('Ajustement cinétique',`<label>Temps (s) et concentration (mol/L), deux colonnes<textarea name="pairs" rows="7" required>t;c
-0;0,100
-30;0,0741
-60;0,0549
-90;0,0407
-120;0,0301</textarea></label>`,data=>{
-      const points=dataPairs(data.get('pairs')),fits=kineticsFit(points);
-      if(!fits.length) throw Error('Aucun modèle de décroissance compatible avec ces données.');
-      const series=[{label:'Mesures',points,dots:true},...fits.map(f=>({label:'Ordre '+f.order,points:f.predicted}))];
-      const residual=fits[0],units=['mol·L⁻¹·s⁻¹','s⁻¹','L·mol⁻¹·s⁻¹'];
-      show('Ajustement cinétique',
-        `Plus faible erreur sur les concentrations mesurées pour l’ordre ${residual.order}. Les modèles sont ajustés par linéarisation et comparés dans les unités d’origine.`,[
-          plot(series,{xLabel:'Temps (s)',yLabel:'Concentration (mol/L)',zero:true}),legend(series),
-          table(['Ordre','k','C₀ (mol/L)','RMSE (mol/L)'],fits.map(f=>[f.order,`${format(f.k)} ${units[f.order]}`,format(f.initial),format(f.rmse)])),
-          plot([{points:residual.residuals,dots:true}],{xLabel:'Temps (s)',yLabel:'Résidu (mol/L)',zero:true}),
-          csvButton('Exporter les résidus','temps_s;concentration;modele;residu'.split(';'),
-            points.map(([t,c],i)=>[t,c,residual.predicted[i][1],residual.residuals[i][1]]))
-        ]);
+  function kinetics() {studyPanel(false);}
+  function isotherms() {studyPanel(true);}
+
+  function studyPanel(gas) {
+    const title=gas?'Diagramme d’état · isothermes du gaz parfait':'Ajustement cinétique';
+    const settings=gas?`
+      ${field('Quantité (mol)','moles','1')}
+      ${field('Températures (K) séparées par ;','temperatures','300; 450; 600')}
+      ${field('Volume minimal (L)','min','10')}
+      ${field('Volume maximal (L)','max','50')}`:`
+      <label>Modèle<select name="order"><option value="auto">Comparer les trois ordres</option>
+      <option value="0">Ordre 0</option><option value="1">Ordre 1</option><option value="2">Ordre 2</option></select></label>
+      <label>Temps<select name="time"><option>s</option><option>min</option><option>h</option></select></label>
+      <label>Concentration<select name="concentration"><option>mol/L</option><option>mmol/L</option></select></label>
+      <label>Début (facultatif)<input name="start" inputmode="decimal"></label>
+      <label>Fin (facultative)<input name="end" inputmode="decimal"></label>`;
+    form(title,`<div class="solution-grid">${settings}</div>
+      ${gas?'<p>États d’équilibre · pV = nRT avec R ≈ 8,314 kPa·L/(mol·K). Le volume est en abscisse, sans évolution temporelle.</p>':
+      `<label>Mesures · temps ; concentration<textarea name="pairs" rows="5" required>0;1
+1;0,5
+2;0,25</textarea></label>
+      <p class="muted">Au moins trois mesures dans la plage, bornes incluses. Les unités décrivent les valeurs saisies sans les convertir. Les bornes vides utilisent toute la série.</p>`}
+      <div id="studyActions" class="spectral-actions"></div>
+      <div id="studyResult" aria-live="polite"></div>
+      <p class="muted">Les calculs restent dans cette fenêtre. Exporte les données avant de fermer.</p>`,()=>{
+      const record=Object.fromEntries(inputs.map(f=>[f.name,f.value]));
+      display(record);
+      history.splice(cursor+1);
+      history.push(record);
+      if(history.length>30) history.shift();
+      cursor=history.length-1;
+      controls();
+      output.scrollIntoView({block:'start'});
     });
+    const root=body(),inputs=[...root.querySelectorAll('[name]')],output=root.querySelector('#studyResult');
+    root.closest('dialog').classList.add('chemistry-dialog');
+    const history=[];
+    let cursor=-1;
+    const undo=button('Annuler le calcul',()=>restore(--cursor));
+    const redo=button('Rétablir le calcul',()=>restore(++cursor));
+    root.querySelector('#studyActions').append(undo,redo);
+    function controls() {
+      undo.disabled=cursor<1;
+      redo.disabled=cursor+1>=history.length;
+    }
+    function restore(i) {
+      for(const f of inputs) f.value=history[i][f.name];
+      root.querySelector('.form-error')?.remove();
+      display(history[i]);
+      controls();
+    }
+    for(const f of inputs) f.oninput=()=>{
+      root.querySelector('.form-error')?.remove();
+      output.replaceChildren();
+    };
+    controls();
+    function display(r) {
+      const decimal=v=>v.trim()?Number(v.replace(',','.')):null;
+      const compact=root.clientWidth<520;
+      if(gas) {
+        const curves=gasIsotherms(decimal(r.moles),listPk(r.temperatures),decimal(r.min),decimal(r.max));
+        const series=curves.map(c=>({label:c.temperature+' K',points:c.points}));
+        output.replaceChildren(node('h3','Pression calculée · '+r.moles+' mol'),
+          plot(series,{xLabel:'Volume (L)',yLabel:'Pression (kPa)',compact,zero:true}),legend(series),
+          csvButton('Exporter les isothermes',['Modèle','n (mol)','T (K)','V (L)','p (kPa)'],
+            curves.flatMap(c=>c.points.map(([v,p])=>['Gaz parfait',decimal(r.moles),c.temperature,v,p]))));
+        return;
+      }
+      const {time,concentration}=r;
+      const study=kineticStudy(dataPairs(r.pairs),{time,concentration,start:decimal(r.start),end:decimal(r.end),
+        order:r.order==='auto'?'auto':Number(r.order)});
+      const {used,excluded,fit,fits,units,curve,unit}=study;
+      const xLabel='Temps ('+time+')',yLabel='Concentration ('+concentration+')';
+      const law=['c = c₀ − kt','c = c₀ exp(−kt)','c = 1/(1/c₀ + kt)'][fit.order];
+      const series=[{label:'Ordre '+fit.order+' · calcul',points:curve},
+        {label:'Mesures retenues',points:used,dots:true,ring:true,color:'#ad3853'}];
+      if(excluded.length) series.push({label:'Hors plage',points:excluded,dots:true,color:'#77818e'});
+      const range=used[0][0]+' à '+used.at(-1)[0]+' '+time;
+      const residualLabel='Résidu ('+concentration+')';
+      const residuals=[{points:[[used[0][0],0],[used.at(-1)[0],0]],color:'#77818e'},
+        {points:fit.residuals,dots:true,color:'#ad3853'}];
+      const actions=node('div');
+      actions.className='spectral-actions';
+      actions.append(csvButton('Exporter les résidus',[xLabel,'Mesure ('+concentration+')','Calcul ('+concentration+')',residualLabel,'Ordre','k ('+unit+')','c₀ ('+concentration+')'],
+        used.map(([t,c],i)=>[t,c,fit.predicted[i][1],fit.residuals[i][1],fit.order,fit.k,fit.initial])),
+        csvButton('Exporter la loi intégrée',[xLabel,yLabel,'Ordre','k ('+unit+')'],curve.map(([t,c])=>[t,c,fit.order,fit.k])));
+      output.replaceChildren(node('h3','Ordre '+fit.order+' · k = '+format(fit.k,7)+' '+unit),
+        node('p',law+' · c₀ ajustée = '+format(fit.initial,7)+' '+concentration+'. '+used.length+' mesures de '+range+'.'),
+        node('p',(r.order==='auto'?'Modèle retenu par erreur quadratique moyenne minimale. ':'Ordre choisi manuellement. ')+
+          'Régression linéaire de '+['c','ln(c)','1/c'][fit.order]+' en fonction du temps, sans décalage. Un bon ajustement ne démontre pas un mécanisme.'),
+        plot(series,{xLabel,yLabel,compact,zero:true}),legend(series),
+        table(['Ordre','k ajusté','c₀ ('+concentration+')','RMSE ('+concentration+')'],
+          fits.map(f=>[f.order,format(f.k,7)+' '+units[f.order],format(f.initial,7),format(f.rmse,5)])),
+        node('h3','Résidus · mesure − calcul'),
+        plot(residuals,{xLabel,yLabel:residualLabel,compact,zero:true}),actions);
+    }
   }
+
   function distribution() {solutionPanel('distribution');}
   function titration() {solutionPanel('titration');}
   function nernst() {solutionPanel('redox');}
@@ -778,5 +855,5 @@ export function workbenchViews(api) {
       ...(r.substituents.length?[table(['Substituant','Position(s)'],r.substituents.map(s=>[s.name,s.positions.join(', ')]))]:[]),
       button('Télécharger le nom',()=>download(r.name+'\n','txt','text/plain;charset=utf-8'))]);
   }
-  return {instruments,chromatography,kinetics,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals,sugars,names,nmr2d};
+  return {instruments,chromatography,kinetics,isotherms,distribution,titration,nernst,isotopes,spectrum,dept,newman,measure3d,chair,peptide,polymer,conformers,frontierOrbitals,sugars,names,nmr2d};
 }

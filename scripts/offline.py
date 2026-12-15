@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 dist = Path(__file__).resolve().parents[1] / "dist"
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("mimosa.html")
-names = ["scientifictext", "canvascontrols", "contextmenu", "scientificcatalog", "opticcatalog", "opticassets", "optics", "opticsview", "periodic", "isotopes", "chromatography", "mechanics", "mounts", "symbolindex", "inspector", "inspectorpanel", "mountselection", "electric", "circuitalgebra", "circuitsolve", "circuits", "mountlibrary", "mountart", "model", "oxidation", "polarity", "geometry", "representation", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "inspection", "editorplus", "huckel", "stereoisomers", "anchors", "editing", "formats", "reference", "referenceview", "fragments", "extras", "spatial", "project", "catalog", "organic", "discovery", "workbench", "conformations", "carbohydrates", "nomenclature", "spectral", "jcamp", "prediction", "lab", "mountview", "render", "orbitalview", "reporting", "opendocument", "tikz", "templates", "icons", "stereoview", "workbenchview", "mounteditor", "app"]
+names = ["scientifictext", "canvascontrols", "contextmenu", "scientificcatalog", "opticcatalog", "opticassets", "optics", "opticsview", "periodic", "isotopes", "chromatography", "mechanics", "mounts", "symbolindex", "inspector", "inspectorpanel", "mountselection", "electric", "circuitalgebra", "circuitsolve", "circuits", "mountlibrary", "mountart", "model", "oxidation", "polarity", "geometry", "representation", "chemistry", "reactions", "mechanism", "resonance", "infrared", "stereo", "inspection", "editorplus", "huckel", "stereoisomers", "anchors", "editing", "formats", "pubchem", "reference", "referenceview", "fragments", "extras", "spatial", "project", "catalog", "organic", "discovery", "workbench", "conformations", "carbohydrates", "nomenclature", "spectral", "jcamp", "prediction", "lab", "mountview", "render", "orbitalview", "reporting", "opendocument", "tikz", "templates", "icons", "stereoview", "workbenchview", "mounteditor", "app"]
 modules = ["const modules = Object.create(null);"]
 for name in names:
     source = (dist / f"{name}.js").read_text()
@@ -32,7 +32,7 @@ html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}
 html = html.replace('<script type="module" src="app.js"></script>', "")
 html = html.replace("</body>", f"{bootstrap}\n</body>")
 data = dist.parent / "data"
-notices = "\n\n".join((data / name).read_text() for name in ["SOURCES.md", "LICENSE-RDKIT.txt", "LICENSE-DEEPCHEM.txt", "optics/LICENSE-APACHE.txt","optics/photonics/LICENSE","scientific/LICENSE-SCHEMDRAW.txt","scientific/LICENSE-DIAGRAMS.txt"])
+notices = "\n\n".join((data / name).read_text() for name in ["SOURCES.md", "LICENSE-RDKIT.txt", "LICENSE-DEEPCHEM.txt", "LICENSE-CHEMICALS.txt", "optics/LICENSE-APACHE.txt","optics/photonics/LICENSE","scientific/LICENSE-SCHEMDRAW.txt","scientific/LICENSE-DIAGRAMS.txt"])
 notice = notices.replace("--", "—")
 html = html.replace("</body>", f"<!-- Catalogue et attributions\n{notice}\n-->\n</body>")
 output.write_text(html)

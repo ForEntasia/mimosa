@@ -249,3 +249,51 @@ export function solutionCurve(options) {
   if(rows.some(row=>row.some(v=>!Number.isFinite(v)))) throw Error('Résultat hors limites.');
   return {rows,equivalents,at:evaluate(marker)};
 }
+
+export function regressionRange(points,start=null,end=null) {
+  if(points.length<3||points.some(([x,y])=>!Number.isFinite(x)||!Number.isFinite(y)))
+    throw Error('Il faut au moins trois mesures finies.');
+  const sorted=[...points].sort((a,b)=>a[0]-b[0]);
+  const lo=start??sorted[0][0],hi=end??sorted.at(-1)[0];
+  if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo>=hi) throw Error('Choisis deux bornes croissantes.');
+  const used=[],excluded=[];
+  for(const p of sorted) (p[0]>=lo&&p[0]<=hi?used:excluded).push(p);
+  if(used.length<3||new Set(used.map(p=>p[0])).size<2)
+    throw Error('La plage doit contenir au moins trois mesures et deux abscisses distinctes.');
+  return {used,excluded};
+}
+
+export function kineticStudy(points,{order='auto',time='s',concentration='mol/L',start=null,end=null}={}) {
+  if(!['s','min','h'].includes(time)||!['mol/L','mmol/L'].includes(concentration))
+    throw Error('Unité de temps ou de concentration inconnue.');
+  if(points.some(([t])=>t<0)) throw Error('Le temps doit être positif ou nul.');
+  const {used,excluded}=regressionRange(points,start,end);
+  if(used.some(([,c])=>c<=0)) throw Error('Concentration strictement positive requise dans la plage. La linéarisation logarithmique est impossible pour c ≤ 0.');
+  const fits=kineticsFit(used).filter(f=>Number.isFinite(f.k)&&Number.isFinite(f.rmse));
+  const fit=order==='auto'?fits[0]:fits.find(f=>f.order===order);
+  if(!fit) throw Error('Aucune décroissance compatible avec le modèle choisi sur cette plage.');
+  const {initial,k}=fit,lo=used[0][0],hi=used.at(-1)[0];
+  const curve=Array.from({length:201},(_,i)=>{
+    const t=lo+(hi-lo)*(i/200);
+    const c=fit.order===0?initial-k*t:fit.order===1?initial*Math.exp(-k*t):1/(1/initial+k*t);
+    return [t,real(c,'Concentration calculée')];
+  });
+  const amount=concentration.split('/')[0];
+  const units=[amount+'·L⁻¹·'+time+'⁻¹',time+'⁻¹','L·'+amount+'⁻¹·'+time+'⁻¹'];
+  return {used,excluded,fit,fits,curve,units,unit:units[fit.order]};
+}
+
+export function gasIsotherms(moles,temperatures,min,max) {
+  positive(moles,'Quantité de gaz');positive(min,'Volume minimal');positive(max,'Volume maximal');
+  if(max<=min) throw Error('Le volume maximal doit dépasser le volume minimal.');
+  if(!temperatures.length||temperatures.length>6||new Set(temperatures).size!==temperatures.length)
+    throw Error('Indique de une à six températures distinctes.');
+  return temperatures.map(temperature=>{
+    positive(temperature,'Température absolue');
+    const points=Array.from({length:201},(_,i)=>{
+      const volume=min+(max-min)*(i/200);
+      return [volume,positive(moles*8.31446261815324*temperature/volume,'Pression')];
+    });
+    return {temperature,points};
+  });
+}

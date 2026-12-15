@@ -1,6 +1,12 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v67
+# mimosa v68
+
+**v68 intégrée** · [Autonome](mimosa-v68.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/b9fe8d1a20392ee405dfc545c0e3a2dad0cccca5.zip) · [Contrôles](reports/v68/M68-C-codex.md) · [PR nº 107](https://github.com/ForEntasia/mimosa/pull/107)
+
+Dans **Modèles → Catalogue de molécules**, essaie « vanilline », « CID 1183 » ou « 121-33-5 ». Les 50 000 fiches sont accessibles sans réseau. Les nouveaux noms sont surtout en anglais. La structure représente la connectivité, sans attribution stéréochimique.
+
+Avec **Ctrl + K**, ouvre **Ajustement cinétique**. Choisis l’ordre, les unités et la plage de régression. Clique sur **Calculer** pour comparer les mesures à la loi intégrée puis exporter les résidus. Ouvre **Isothermes du gaz parfait** pour tracer la pression en fonction du volume à plusieurs températures.
 
 **v67 intégrée** · [Autonome](mimosa-v67.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/666fc849a92648cdafb41a431cd359245ec48024.zip) · [Contrôles](reports/v67/M67-C-codex.md) · [PR nº 105](https://github.com/ForEntasia/mimosa/pull/105)
 
@@ -34,7 +40,7 @@ Dans **Analyse**, clique sur **Mésomérie simplifiée** pour voir jusqu’à hu
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v67.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v68.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
@@ -227,7 +233,7 @@ Le nombre d’oxydation est calculé d’après le graphe de Lewis dessiné. La 
 
 ## Catalogue moléculaire et abréviations
 
-Dans **Modèles → Catalogue de molécules**, recherche par nom, formule brute, alias, identifiant NCI ou fragment de SMILES. Le catalogue hors ligne contient 5 847 entrées, dont 115 essentiels indexés en français, 866 structures nommées d’ESOL et 4 866 structures NCI indexées par identifiant. **Placer au clic** arme le placement sur le plan. **Insérer au centre** insère la structure immédiatement. Les entrées représentent la connectivité présente dans les SMILES, avec la stéréochimie non précisée.
+Dans **Modèles → Catalogue de molécules**, recherche par nom, formule brute, alias, identifiant NCI, CID PubChem, numéro CAS ou fragment de SMILES. Le catalogue hors ligne contient 50 000 entrées, dont 115 essentiels indexés en français, 866 structures nommées d’ESOL, 4 866 structures NCI et 44 153 fiches PubChem issues de ChEDL. **Placer au clic** arme le placement sur le plan. **Insérer au centre** insère la structure immédiatement. Les entrées représentent la connectivité présente dans les SMILES, avec la stéréochimie non précisée.
 
 Dans **Modèles → Abréviations de groupes**, recherche par symbole, synonyme ou famille. Les 122 groupes couvrent notamment les alkyles, aryles, fonctions, groupes partants et protections. Choisis une abréviation, puis **Greffer ou placer**. Un clic sur un atome greffe le groupe par son point d’attache. Un clic sur le plan pose le groupe sous forme développée avec un hydrogène au point de connexion. Toutes les liaisons et tous les atomes restent éditables.
 
