@@ -2,6 +2,13 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v54 · candidate
+
+- Les textes de feuille et de montage partagent les indices, les exposants et les lettres grecques Unicode. Une accolade non fermée reste littérale. Les fragments sont repris dans les exports SVG et OpenDocument.
+- Sur les tracés ouverts et les liaisons mécaniques, les pointes de début, milieu et fin se règlent séparément. Un tracé nul ne crée pas de pointe.
+- Les cotes mécaniques acceptent une courbure, un décalage signé, des rappels facultatifs et une mesure symbolique. L’inversion préserve la forme de la courbe. Conserver une copie pour les anciennes versions qui ignorent les nouvelles options.
+- [Texte](reports/v54/M54-A-codex.md) · [Pointes](reports/v54/M54-B-codex.md) · [Recette](reports/v54/M54-C-codex.md)
+
 ## mimosa v53 · candidate
 
 - Les deux poignées réaffectent une extrémité à la fois. Une cible absente ou incompatible et une modification du montage pendant le geste annulent la réaffectation. Les coudes manuels restent en place.
