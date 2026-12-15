@@ -1,6 +1,6 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v62 · candidate
+# mimosa v62
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
@@ -12,7 +12,7 @@ Ouvre `mimosa-v62.html` dans ton navigateur pour lancer cette version hors ligne
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v62 candidate · Réactions organiques et mésomérie** · [Autonome](mimosa-v62.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3d4f5937fc361fdab62a459a97f0fe4657c6a815.zip) · [Contrôles](reports/v62/M62-C-codex.md)
+**v62 · Réactions organiques et mésomérie** · [Autonome](mimosa-v62.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3d4f5937fc361fdab62a459a97f0fe4657c6a815.zip) · [Contrôles](reports/v62/M62-C-codex.md)
 
 Sélectionne la molécule puis ouvre **Formes mésomères**. Suis les doubles flèches depuis la forme 0, de gauche à droite puis en sens inverse à la ligne suivante. **Insérer toutes les formes** copie la chaîne sous le dessin. Avec Ctrl+K, ouvre **Bibliothèque de réactions organiques** pour comparer les exemples. Décoche la correspondance exacte pour consulter les autres substrats.
 

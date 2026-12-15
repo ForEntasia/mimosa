@@ -1,14 +1,10 @@
 {
-  "baseline": 61,
-  "next": 62,
-  "state": "in_progress",
-  "active": [
-    "M62-A",
-    "M62-B",
-    "M62-C"
-  ],
+  "baseline": 62,
+  "next": 63,
+  "state": "ready",
+  "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v62/M62-C-codex.md",
-  "resume": "v61 intégrée. M62-A, B et C réunis dans la PR #93 à relire avant fusion."
+  "resume": "v62 intégrée par la PR #93. M63-A reste à réserver après autorisation."
 }

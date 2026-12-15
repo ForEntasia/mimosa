@@ -972,7 +972,7 @@
       "templates"
     ],
     "task": "Classer par fonction, transformation, milieu et limites",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v61"
     ],
@@ -989,7 +989,7 @@
       "templates"
     ],
     "task": "Filtrer par contexte et distinguer exemples documentés, alternatives et inconnues",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M62-A"
     ],
@@ -1006,7 +1006,7 @@
       "templates"
     ],
     "task": "Comparer deux milieux et vérifier qu’un substrat non couvert ne donne pas une certitude artificielle",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M62-B"
     ],
