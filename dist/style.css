@@ -891,3 +891,8 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .mount-template-details li { margin-bottom:.45rem }
 .mount-template-details li strong { color:var(--text) }
 #modelPanel .mount-template-details .mount-template-preview { display:block }
+#bodePlots {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:14px;font-variant-numeric:tabular-nums}
+#bodePlots p {grid-column:1/-1}
+#bodePlots section {min-width:0;border-top:1px solid var(--edge);padding-block:10px}
+#bodePlots svg {display:block;font-size:12px}
+#bodePlots output {display:block;text-align:center}

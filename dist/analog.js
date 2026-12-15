@@ -31,7 +31,7 @@ export function amplifierDialog(modal,byId,model) {
     return false;
   }
   modal('Étudier un ALI','<p>Modèle indépendant du câblage · entrées idéales, référence 0 V, saturations prises égales aux rails.</p>'+
-    '<label>Montage<select name="mode">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(model.endsWith(v.toLowerCase())?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
+    '<label>Montage<select name="mode">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+((model.split(' · ').at(-1)===v.toLowerCase()||k==='follower'&&model.includes('suiveur'))?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
     '<div class="organic-filters">'+num('input','Entrée (V)',1)+num('low','Rail bas (V)',-15)+num('high','Rail haut (V)',15)+'</div>'+
     '<div class="organic-filters" id="ampRes">'+num('r','R entrée ou masse (kΩ)',10)+num('f','R retour (kΩ)',20)+'</div>'+
     '<label id="ampPrev">État précédent<select name="previous"><option value="high">Haut</option><option value="low">Bas</option></select></label>'+
@@ -39,6 +39,7 @@ export function amplifierDialog(modal,byId,model) {
   const mode=byId('dialogForm').elements.mode;
   function refresh(){
     byId('ampRes').hidden=!['inverse','positive','schmitt'].includes(mode.value);
+    for(const input of byId('ampRes').querySelectorAll('input')) input.disabled=byId('ampRes').hidden;
     byId('ampPrev').hidden=!['positive','schmitt'].includes(mode.value);
     byId('ampResult').textContent='';
   }

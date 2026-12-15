@@ -950,6 +950,11 @@ export function mountBounds(data,{visible=false}={}) {
   const nodes=data.nodes.filter(shown),labels=mountLabels({...data,nodes});
   for(const n of nodes) {
     const [w,h]=mountExtent(n),label=mountLabelText(n).length*3.8;
+    if(n.sense) {include(n.x-72,n.y-72);include(n.x+72,n.y+72);}
+    if(n.netOffset&&data.numbered) {
+      const [dx,dy]=n.netOffset;
+      include(n.x+dx-40,n.y+dy-22);include(n.x+dx+40,n.y+dy+22);
+    }
     include(n.x-w-10,n.y-h-14);include(n.x+w+10,n.y+h+14);
     if(mountLabelText(n)) {
       const t=labels.get(n.id);

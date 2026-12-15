@@ -1,3 +1,4 @@
+import {bodeDialog} from './bode.js';
 import {amplifierDialog} from './analog.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {symbolIndex} from './symbolindex.js';
@@ -1031,7 +1032,7 @@ export function initMountEditor(api) {
 
 
     byId('mountJunction').hidden=check.hidden=!electricMode();
-    byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
+    byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
@@ -1614,6 +1615,7 @@ export function initMountEditor(api) {
     }
   }
   byId('mountCallout').onclick=()=>pick(mode==='callout'?'select':'callout');
+  byId('mountBode').onclick=()=>safely(()=>bodeDialog(current(),modal,byId));
   byId('mountAmp').onclick=()=>safely(()=>amplifierDialog(modal,byId,templateLists.physics[Number(template.value)]?.name.toLowerCase()??''));
   byId('mountSense').onclick=()=>safely(()=>{
     const d=current(),node=d.nodes.find(n=>n.id===selection);

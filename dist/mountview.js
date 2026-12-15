@@ -613,7 +613,10 @@ export function paintMount(data,map={}) {
     const dx=(b.x-a.x)/length,dy=(b.y-a.y)/length;
     for(const [index,sense] of node.sense.entries()){
       const side=index?1:-1,dir=side*sense;
-      const at=(u,v)=>p(node.x+dir*u*dx-(side*26+v)*dy,node.y+dir*u*dy+(side*26+v)*dx);
+      const label=labels.get(node.id);
+      const near=label&&side*((label.y-node.y)*dx-(label.x-node.x)*dy);
+      const gap=near>0&&near<50?Math.max(28,near+15):26;
+      const at=(u,v)=>p(node.x+dir*u*dx-(side*gap+v)*dy,node.y+dir*u*dy+(side*gap+v)*dx);
       const color=mono?ink:index?'#b34c16':'#1564a3';
       const [x,y]=at(0,side*10);
       root.append(vector('polyline',{points:[at(-22,0),at(22,0),at(15,-3),at(22,0),at(15,3)].join(' '),
