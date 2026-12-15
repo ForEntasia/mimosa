@@ -1154,6 +1154,26 @@ function withPractical(t) {
   if(!connections.length) connections.push('Disposition libre, sans liaison imposée. Voir la circulation ci-dessous.');
   return {...t,practical:{parts,connections,flow,variant}};
 }
+function electricalGuide(t) {
+  if(!isElectricTemplate(t)) return t;
+  const keys=t.nodes.map(n=>n[0]);
+  const level=/Schmitt|oscillateur|Sallen|acquisition|transistor/i.test(t.name+' '+t.category)?'Avancé':
+    keys.length<=6&&!keys.some(k=>k.startsWith('opamp'))?'Initiation':'Intermédiaire';
+  const family=/oscillateur|Wien|astable/i.test(t.name)?'Oscillateurs':
+    /filtre|Sallen|passe-|résonance/i.test(t.name)?'Filtres':
+    /mesure|pont|acquisition/i.test(t.category)?'Instrumentation':
+    /transitoire/i.test(t.category)?'Transitoire':t.category==='Électricité'?'Circuits de base':t.category;
+  const list=types=>t.nodes.filter(n=>types.includes(n[0])).map(n=>n[4]||mountSymbols.get(n[0]).name).join(', ');
+  const source=list(['terminalIn','dc','ac','battery','cellSupply','current','generator','functionGenerator']);
+  const target=list(['terminalOut','scopeProbe','voltmeter','ammeter','meter']);
+  const ports='Entrée · '+(source||'excitation selon le montage')+'   Sortie · '+(target||'mesure aux bornes du dipôle étudié')+
+    '   Référence · '+(keys.includes('earth')?'masse indiquée':'à choisir sur le schéma');
+  const roles={voltmeter:'Voltmètre en parallèle',ammeter:'Ampèremètre en série',scopeProbe:'Sonde de tension référencée à la masse',
+    functionGenerator:'GBF pour imposer le signal',opamp:'ALI idéal selon le régime indiqué'};
+  const instruments=Object.keys(roles).filter(k=>keys.includes(k)).map(k=>roles[k]).join(' · ');
+  return {...t,electrical:{level,family,ports,instruments}};
+}
+
 export function explainedMountTemplates(domain) {
   const base=mountProfile(domain).templates.map(template=>{
     const help=existingNotes[template.name];
@@ -1165,5 +1185,5 @@ export function explainedMountTemplates(domain) {
   });
   if(domain==='chemistry') return [...base,...laboratory].map(withPractical);
   const revised=new Map(revisedCircuits.map(t=>[t.name,t]));
-  return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits,opticsExamples(),sphericalExamples);
+  return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits,opticsExamples(),sphericalExamples).map(electricalGuide);
 }

@@ -934,6 +934,7 @@ export function initMountEditor(api) {
     if(!t) return;
     const fresh=instantiateMount(t,newId,domain),d=current();
     if(d.nodes.length) {
+      if(electricMode()) renewCircuitReferences(d.nodes,fresh.nodes);
       const a=mountBounds(d),b=mountBounds(fresh);
       const dx=gridCoordinate(a.x+a.w+120-b.x),dy=gridCoordinate(a.y-b.y);
       for(const node of fresh.nodes) {node.x+=dx;node.y+=dy;}
@@ -965,6 +966,11 @@ export function initMountEditor(api) {
     sample.setAttribute('aria-label','Aperçu de '+t.name);
     const law=el('p',t.law);law.className='mount-template-law';
     templateDetails.append(sample,el('h3',t.name),el('p',t.purpose),law,el('p',t.notes));
+    if(t.electrical) {
+      const {level,family,ports,instruments}=t.electrical;
+      templateDetails.append(el('strong',family+' · '+level),el('p',ports));
+      if(instruments) templateDetails.append(el('p',instruments));
+    }
     if(t.practical) {
       const {parts,connections,flow,variant}=t.practical;
       const list=el('ol','');
@@ -981,7 +987,7 @@ export function initMountEditor(api) {
   function buildTemplateList() {
     const term=normalize(templateSearch.value??''),groups=new Map(),values=[];
     for(const [index,t] of templateLists[domain].entries()) {
-      if(domain==='physics'&&physicsSectionFor(t)!==subject||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes,t.practical?.parts.map(p=>p.name+' '+p.label).join(' ')].join(' ')).includes(term)) continue;
+      if(domain==='physics'&&physicsSectionFor(t)!==subject||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes,t.electrical?.level,t.electrical?.family,t.electrical?.ports,t.practical?.parts.map(p=>p.name+' '+p.label).join(' ')].join(' ')).includes(term)) continue;
       const option=el('option',t.name);option.value=String(index);values.push(option.value);
       if(!groups.has(t.category)) {
         const group=document.createElement('optgroup');group.label=t.category;groups.set(t.category,group);

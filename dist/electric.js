@@ -10,7 +10,13 @@ const referencePrefixes={
   npn:'Q',pnp:'Q',mos:'Q',transformer:'T',netLabel:'N'
 };
 export function renewCircuitReferences(nodes,added) {
-  const existing=[...nodes];
+  const existing=[...nodes],scopes=new Map();
+  // Only copied aliases share the new namespace. Explicit wires still join any two pins.
+  for(const node of added) if(nodes.length&&['earth','rail','netLabel'].includes(node.key)){
+    const scope=node.netScope??'';
+    if(!scopes.has(scope)) scopes.set(scope,node.id);
+    node.netScope=scopes.get(scope);
+  }
   for(const node of added) {
     const prefix=referencePrefixes[node.key];
     if(prefix&&node.key!=='netLabel'&&new RegExp('^'+prefix+'[0-9₀-₉]+$').test(node.label)) {
@@ -52,7 +58,7 @@ export function inspectCircuit(drawing,{includeOpen=false}={}) {
       return [key];
     });
     if(joinsAll.has(node.key)) for(const pin of terminals.slice(1)) join(terminals[0],pin);
-    const label=commonLabel(node);
+    const label=commonLabel(node)&&JSON.stringify([node.netScope??'',commonLabel(node)]);
     if(label&&terminals.length) {
       if(named.has(label)) join(named.get(label),terminals[0]);
       else named.set(label,terminals[0]);
@@ -82,7 +88,7 @@ export function numberCircuit(drawing) {
   const {networks}=inspectCircuit(drawing,{includeOpen:true});
   const byPin=new Map();
   const reserved=new Set(networks.flatMap(net=>net.names));
-  let next=1,branch=1;
+  let next=1,branch=1,grounded=false;
   function branchNumber() {
     while(reserved.has('N'+branch)) branch++;
     return 'N'+branch++;
@@ -91,7 +97,8 @@ export function numberCircuit(drawing) {
     const equipment=new Set(net.pins.filter(({node})=>
       mountSymbols.get(node.key).ports.filter(port=>port[2]==='electric').length>=2).map(({node})=>node.id));
     net.branchName=equipment.size>2?(net.names.join(' / ')||branchNumber()):null;
-    net.number=net.names.includes('0')?'0':'N'+next++;
+    net.number=net.names.includes('0')&&!grounded?'0':'N'+next++;
+    if(net.number==='0') grounded=true;
     for(const {node,port} of net.contacts) byPin.set(circuitPinKey({id:node.id,port}),net);
   }
   return {networks,byPin};

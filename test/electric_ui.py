@@ -50,6 +50,12 @@ def check(browser, version, width):
         page.locator("select[name=mode]").select_option("schmitt")
         click("confirm")
         expect(page.locator("#ampResult")).to_contain_text("-5 V et 5 V")
+    if version==76:
+        expect(page.locator("#mountTemplateDetails")).to_contain_text("Référence")
+        click("mountUseTemplate")
+        cloned=save()
+        assert len(cloned["nodes"])==2*len(original["nodes"])
+        assert any(n.get("netScope") for n in cloned["nodes"])
     assert not errors,errors
     page.close()
     print(version,width,'OK',flush=True)
