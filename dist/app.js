@@ -21,7 +21,7 @@ import {abbreviationByKey,abbreviationGroups,previewAbbreviation,graftAbbreviati
 import {predictReactions,reactionMedia} from './prediction.js';
 import {analyzePolarity} from './polarity.js';
 import {calculateOxidation} from './oxidation.js';
-import {generateResonance,resonanceChain} from './resonance.js';
+import {generateResonance,resonanceChain,simplifiedResonance} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
 import {lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
@@ -3562,7 +3562,7 @@ function commandPalette() {
     ['Catalogue de molécules','Bibliothèque',referenceDialog],['Abréviations de groupes','Bibliothèque',()=>referenceDialog('groups')],
     ['Calculs de laboratoire','Analyse',labDialog],['Masses après coupure','Analyse',fragmentSpectrum],
     ['Charges partielles et polarité','Analyse',polarityDialog],['Nombres d’oxydation','Analyse',oxidationDialog],['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
-    ['Formes mésomères','Structure',()=>resonanceDialog()],
+    ['Formes mésomères','Structure',()=>resonanceDialog()],['Mésomérie simplifiée','Structure',()=>allResonanceDialog(true)],
     ['Tautomères carbonyle et énol','Structure',()=>resonanceDialog(true)],
     ['Prédire une réaction et son mécanisme','Réaction',predictionDialog],['Bibliothèque de réactions organiques','Réaction',organicDialog],['Mécanisme par étapes','Réaction',sequenceDialog],['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
     ['Stéréodescripteurs justifiés','Structure',stereoReportDialog],
@@ -4421,14 +4421,16 @@ function stereoVariantsDialog() {
     result.symmetryLimited?'Limite de vérification des symétries atteinte. Des doublons peuvent subsister.':''
   ],forms.map((f,i)=>({label:`${i+1} · ${f.label}`,pictures:[f.document]})),source);
 }
-function allResonanceDialog() {
+function allResonanceDialog(simple=false) {
   const source=analysisSource();
   if(!source) return;
-  const {forms,steps,directedSteps,limits,localized,unsupported}=generateResonance(source);
+  const full=generateResonance(source);
+  const {forms,steps,directedSteps,limits,localized,unsupported}=simple?simplifiedResonance(full):full;
+  const title=simple?'Mésomérie simplifiée':'Formes mésomères';
   const reasons={forms:'64 formes',budget:'4 500 essais',cycles:'budget de recherche des cycles',atoms:'240 atomes'};
   const warning=limits.length?'Énumération interrompue ('+limits.map(k=>reasons[k]).join(', ')+'). Résultats partiels.':'';
   if(!steps.length) {
-    modal('Formes mésomères',`<p>Aucun déplacement électronique compatible trouvé.</p>
+    modal(title,`<p>Aucun déplacement électronique compatible trouvé.</p>
       ${warning?'<p>'+warning+'</p>':''}
       ${unsupported?'<p class="muted">Ce système aromatique, radicalaire ou trop grand dépasse le domaine du moteur.</p>':''}`,null);
     return;
@@ -4456,18 +4458,23 @@ function allResonanceDialog() {
     return {label,detail:step?describe(step):'',pictures:[{...pictures[index],items:step?.arrows??[]}]};
   });
   views.sort((a,b)=>a.label.localeCompare(b.label,'fr',{numeric:true}));
-  views.unshift({chain:true,label:'Chaîne complète · 4 formes par ligne',pictures:[drawing],
+  views.unshift({chain:true,label:simple?'Sélection · 4 formes par ligne':'Chaîne complète · 4 formes par ligne',pictures:[drawing],
     detail:'Suivre ↔ en alternant le sens de lecture à chaque ligne.'+(repeated?' Un numéro répété indique un retour à une bifurcation.':'')});
   for(const step of directedSteps) views.push({
     label:'Comparer '+numbers.get(step.from)+' → '+numbers.get(step.to)+' · '+step.label,
     detail:describe(step),comparison:true,
     pictures:[{...pictures[step.from],items:step.arrows},pictures[step.to]]
   });
-  analysisGallery('Formes mésomères',`${forms.length} formes · ${steps.length} transition(s) · charge totale ${charge(net)}`,[
+  const count=simple?forms.length+' formes retenues sur '+full.forms.length:forms.length+' formes';
+  analysisGallery(title,`${count} · ${steps.length} transition(s) · charge totale ${charge(net)}
+    <button id="switchResonance" class="secondary-analysis" type="button">${simple?'Voir toutes les formes':'Mésomérie simplifiée'}</button>`,[
+    simple?'Sélection indicative de 8 formes distinctes au maximum. Priorité aux octets complets et aux charges peu séparées. La forme 0 et les passages nécessaires sont conservés.':'',
     'Les flèches courbes suivent les doublets. Choisis « Comparer » pour voir les deux écritures du même squelette.',
     localized?'Les cycles aromatiques simples sont représentés en formes de Kekulé.':'',
     unsupported?'Une partie du système électronique est hors des règles prises en charge.':'',warning
   ],views,source,true);
+  $('switchResonance').onclick=()=>allResonanceDialog(!simple);
+  if(simple) $('insertAllAnalysis').textContent='Insérer les formes retenues';
 }
 function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
   const draw=mode==='draw',chem=mode==='chemistryMounts';
@@ -4581,7 +4588,7 @@ function studioMenuGroups() {
         ['Afficher les hydrogènes explicites',transform('addH')],['Replier les hydrogènes',transform('hideH')],
         ['Numéroter les atomes',transform('number')],['Effacer la numérotation',transform('clearMap')],
         ['Doublets',use('pairs')],['Charges formelles',use('charge')],
-        ['Replier en abréviation…',foldSelectionDialog],['Déplier les abréviations',unfoldSelection],['Formes mésomères…',()=>resonanceDialog()],['Tautomères carbonyle / énol…',()=>resonanceDialog(true)]
+        ['Replier en abréviation…',foldSelectionDialog],['Déplier les abréviations',unfoldSelection],['Formes mésomères…',()=>resonanceDialog()],['Mésomérie simplifiée…',()=>allResonanceDialog(true)],['Tautomères carbonyle / énol…',()=>resonanceDialog(true)]
       ]],
       ['Réactions',[
         ['Sélectionner l’étape',()=>selectReactionSide(null)],['Sélectionner les réactifs',()=>selectReactionSide(0)],
@@ -4744,7 +4751,8 @@ $('groupCatalog').textContent=`Abréviations (${allAbbreviations().length})`;
 $('oxidation').onclick=oxidationDialog;
 $('polarity').onclick=polarityDialog;
 $('stereoVariants').onclick=stereoVariantsDialog;
-$('allResonance').onclick=allResonanceDialog;
+$('allResonance').onclick=()=>allResonanceDialog();
+$('simpleResonance').onclick=()=>allResonanceDialog(true);
 $('stereoReport').onclick=stereoReportDialog;
 $('stereoOverlay').onclick=()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();};
 $('spatial').onclick=spatialDialog;

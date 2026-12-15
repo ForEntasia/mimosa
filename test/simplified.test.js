@@ -30,3 +30,6 @@ test('equivalent and polarized forms remain available',()=>{
   assert.equal(select('C=CC=O').length,3);
   assert.equal(select('CC').length,1);
 });
+test('large conjugated systems keep a connected selection of at most eight forms',()=>{
+  assert.equal(select('NC(=O)NC(=O)NC(=O)NC=O').length,8);
+});
