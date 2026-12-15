@@ -921,11 +921,12 @@
       "anchors"
     ],
     "task": "Relier la source électronique au doublet ou à la liaison et définir la cible",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "v60"
     ],
-    "issue": 90
+    "issue": 90,
+    "pr": 91
   },
   {
     "id": "M61-B",
@@ -937,11 +938,12 @@
       "anchors"
     ],
     "task": "Créer une suite d’étapes éditables avec courbes décalées, conditions et bilan",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M61-A"
     ],
-    "issue": 90
+    "issue": 90,
+    "pr": 91
   },
   {
     "id": "M61-C",
@@ -953,11 +955,12 @@
       "anchors"
     ],
     "task": "Rejouer une substitution simple, déplacer les réactifs, annuler sans casser les flèches",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M61-B"
     ],
-    "issue": 90
+    "issue": 90,
+    "pr": 91
   },
   {
     "id": "M62-A",
