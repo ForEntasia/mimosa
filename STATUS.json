@@ -2,9 +2,13 @@
   "baseline": 52,
   "next": 53,
   "state": "in_progress",
-  "active": [],
+  "active": [
+    "M53-A",
+    "M53-B",
+    "M53-C"
+  ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v52/M52-C-codex.md",
-  "resume": "v48 à v52 intégrées. Reprendre M53-A depuis main. Firefox reste à vérifier."
+  "lastReport": "reports/v53/M53-C-codex.md",
+  "resume": "v52 intégrée par #57. v53 candidate à relire dans les PR 59, 61 et 63. Vérifier Firefox avant livraison."
 }

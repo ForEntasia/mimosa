@@ -1,5 +1,9 @@
 # Passation · 15 décembre 2026
 
+**v53 candidate sur ia/v53/M53-C-recette** · [Autonome](mimosa-v53.html) · [Contrat](reports/v53/M53-A-codex.md) · [Interface](reports/v53/M53-B-codex.md) · [Recette](reports/v53/M53-C-codex.md)
+
+Relire les PR #59, #61 et #63 dans cet ordre. Base intégrée 2632d81 via #57. Révision testée 95a8ec7, 231 tests Node réussis et réseau à trois branches vérifié sous Chromium hors connexion à deux largeurs. Prochaine vérification sur un poste équipé, BROWSERS=firefox python3 -B test/connections53.py mimosa-v53.html.
+
 **Intégration des v48 à v52** · Les 14 PR sont réunies dans le même historique. Repartir de main pour M53-A. Les consignes de fusion plus bas sont historiques. Vérification Firefox encore à faire.
 
 ## Historique des candidates

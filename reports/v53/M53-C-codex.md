@@ -2,6 +2,8 @@
 
 Codex · 15 décembre 2026 · ia/v53/M53-C-recette · tâche #62 · à relire
 
+[PR 63](https://github.com/ForEntasia/mimosa/pull/63) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/95a8ec737c5b273909407d3619b90cf82998b202.zip) · Révision testée 95a8ec7.
+
 Départ 34c1f3a, après [le contrat](M53-A-codex.md) et [l’interface](M53-B-codex.md). Le lot ajoute test/connections53.py, actualise le titre et package.json et construit mimosa-v53.html.
 
 ## Résultats
