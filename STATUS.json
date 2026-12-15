@@ -9,6 +9,6 @@
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v60/M60-C-codex.md",
-  "resume": "v60 intégrée. M61-A à M61-C réservés par #90."
+  "lastReport": "reports/v61/M61-C-codex.md",
+  "resume": "v60 intégrée. M61-A, B et C réunis dans la PR #91 à relire avant fusion."
 }

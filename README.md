@@ -1,16 +1,20 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v60
+# mimosa v61 · candidate
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v60.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v61.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Développement partagé
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
+**v61 candidate · Mécanismes réactionnels** · [Autonome](mimosa-v61.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/bcf2f313a9032a91ecbaec774b2dcb3da168dd8a.zip) · [Contrôles](reports/v61/M61-C-codex.md)
+
+Sur une page dédiée, place toutes les espèces et trace les flèches courbes de la première étape. Avec Ctrl+K, ouvre **Mécanisme par étapes**. Renseigne le milieu et les annotations, vérifie le bilan et clique sur **Enregistrer et avancer**. Le produit devient le dessin actif. Pour reprendre une étape, clique sur **Modifier**, corrige les flèches et rouvre la commande. Enregistre le document complet avec la v61 pour conserver les instantanés.
 
 **v60 · Mésomérie** · [Autonome](mimosa-v60.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/c32af688973493c15cf9ec69ec70a8b2ccdf2ef6.zip) · [Contrôles](reports/v60/M60-C-codex.md)
 
@@ -124,7 +128,7 @@ En fenêtre étroite, fais défiler la rangée des ateliers et les barres du mon
 
 ## Démarrer
 
-Ouvre `mimosa-v60.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v61.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 

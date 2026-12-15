@@ -29,7 +29,7 @@ import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js
 import {aspirin,templates} from './templates.js';
 import {extensionPlan,fusedRingPlan,bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,selectionPivot,transformObjects} from './geometry.js';
 import {functionalGroups,detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} from './chemistry.js';
-import {electronProduct} from './mechanism.js';
+import {electronProduct,mechanismBalance,recordStep,openStep} from './mechanism.js';
 import {balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
 import {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} from './anchors.js';
 import {newProject,newPage,validateProject,pageSize,projectStorage} from './project.js';
@@ -1885,6 +1885,7 @@ function exportDialog(initial='svg') {
     $('scaleOption').hidden=fmt!=='png';$('transparentOption').hidden=!['svg','png'].includes(fmt);
     $('formatHint').textContent=hints[fmt];
     const warnings=[];
+    if(doc.mechanism&&!['orbital','orbproj'].includes(fmt)) warnings.push('Pour garder toutes les étapes, enregistre la page complète au format Mimosa.');
     const chemical=['smi','mol','v3000','sdf','rxn','cdxml','cml','xyz','csv'].includes(fmt);
     if(chemical&&(doc.items.length||doc.atoms.some(a=>a.lonePairs!=null||a.pairAngles)))
       warnings.push('Conservez les annotations et doublets manuels dans le fichier Mimosa.');
@@ -3151,6 +3152,70 @@ function predictionDialog() {
     } catch(error) { note(error.message,'form-error'); }
   }
 }
+function sequenceDialog() {
+  const {steps=[],cursor=0}=doc.mechanism??{};
+  const current=steps[cursor];
+  const fields=()=>({medium:$('stepMedium').value,note:$('stepNote').value});
+  modal('Mécanisme par étapes',`
+    <p class="muted">Place toutes les espèces sur cette page, ions spectateurs compris. Trace les flèches courbes depuis les doublets ou les liaisons. Une étape conserve le dessin de départ et ouvre le produit sur la feuille.</p>
+    <div id="stepHistory"></div>
+    <h3>Étape ${cursor+1} · ${current?'Révision du dessin':'Dessin actuel'}</h3>
+    <div class="step-fields">
+      <label>Milieu et conditions<input id="stepMedium" maxlength="160" placeholder="Solvant, température…"></label>
+      <label>Annotation<input id="stepNote" maxlength="500" placeholder="Commentaire de cette étape"></label>
+    </div>
+    <p id="stepBalance" role="status"></p>
+    <div id="stepPreview" class="resonance-gallery"></div>
+    <p class="muted">La validation contrôle les atomes, les liaisons et la charge. Elle ne prédit pas la faisabilité de la réaction. Enregistre la page complète au format Mimosa pour conserver la suite.</p>`,()=>{
+      replace(recordStep(doc,cursor,fields()));
+      setTool('select');
+      setStatus('Étape '+(cursor+1)+' mémorisée · '+(cursor+1<steps.length?'Étapes suivantes à réexaminer':'Produit prêt à éditer'));
+    },current?'Mettre à jour et avancer':'Enregistrer et avancer');
+  $('dialog').classList.add('chemistry-dialog');
+  $('stepMedium').value=current?.medium??'';
+  $('stepNote').value=current?.note??'';
+  function view(source,product){
+    const sign=document.createElement('span');sign.textContent='→';sign.className='resonance-sign';
+    const left=moleculePreview(source,true),right=moleculePreview(product,true);
+    left.setAttribute('aria-label','Réactifs et mouvements électroniques');
+    right.setAttribute('aria-label','Produit et autres espèces');
+    $('stepPreview').replaceChildren(left,sign,right);
+  }
+  for(const [index,s] of steps.entries()){
+    const row=document.createElement('div'),title=document.createElement('span');
+    row.className='step-row';
+    const valid=mechanismBalance(s.source,s.product).complete;
+    title.textContent=[(index+1)+'. '+(!valid?'Bilan incomplet':s.stale?'À réexaminer':'Enregistrée'),s.medium,s.note].filter(Boolean).join(' · ');
+    row.append(title);
+    for(const [text,product] of [['Modifier',false],['Reprendre du produit',true]]){
+      const b=document.createElement('button');b.type='button';b.textContent=text;
+      b.disabled=product&&(s.stale||!valid);
+      b.onclick=()=>{replace(openStep(doc,index,product));$('dialog').close();setTool('select');};
+      row.append(b);
+    }
+    $('stepHistory').append(row);
+  }
+  const status=$('stepBalance');
+  try {
+    const next=recordStep(doc,cursor,fields()),s=next.mechanism.steps[cursor];
+    const {from,to}=mechanismBalance(s.source,s.product);
+    const bonds=d=>new Map(d.bonds.map(b=>[b.id,b.order]));
+    const a=bonds(s.source),b=bonds(s.product);
+    const lost=[...a.keys()].filter(k=>!b.has(k)).length,added=[...b.keys()].filter(k=>!a.has(k)).length;
+    const modified=[...a.keys()].filter(k=>b.has(k)&&a.get(k)!==b.get(k)).length;
+    status.textContent=`Bilan complet · ${s.source.atoms.length} atomes explicites · charge nette ${from} → ${to} · liaisons formées ${added}, rompues ${lost}, modifiées ${modified}.`+
+      (cursor+1<steps.length?' Les étapes suivantes seront à réexaminer.':'');
+    view(s.source,s.product);
+  } catch(error) {
+    $('confirm').hidden=true;
+    status.textContent=error.message;
+    if(steps.length&&cursor===steps.length){
+      const previous=steps.at(-1);
+      view(previous.source,previous.product);
+      status.textContent+=' Aperçu de la dernière étape enregistrée.';
+    } else $('stepPreview').hidden=true;
+  }
+}
 function mechanismDialog() {
   const curves=doc.items.filter(i=>i.type==='arrow'&&i.style==='curved');
   const chosen=curves.filter(i=>selection.has(i.id));
@@ -3498,7 +3563,7 @@ function commandPalette() {
     ['Charges partielles et polarité','Analyse',polarityDialog],['Nombres d’oxydation','Analyse',oxidationDialog],['Spectre IR','Analyse',infraredDialog],['Générer les stéréoisomères','Structure',stereoVariantsDialog],
     ['Formes mésomères','Structure',()=>resonanceDialog()],
     ['Tautomères carbonyle et énol','Structure',()=>resonanceDialog(true)],
-    ['Prédire une réaction et son mécanisme','Réaction',predictionDialog],['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
+    ['Prédire une réaction et son mécanisme','Réaction',predictionDialog],['Mécanisme par étapes','Réaction',sequenceDialog],['Calculer une étape de mécanisme','Réaction',mechanismDialog],['Propriétés et transformations','Structure',structureCommands],
     ['Stéréodescripteurs justifiés','Structure',stereoReportDialog],
     ['Afficher les descripteurs R/S et E/Z','Structure',()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();}],
     ['Mode Lewis','Affichage',()=>representation('lewis')],['Mode topologique','Affichage',()=>representation('topological')],
@@ -4467,7 +4532,7 @@ function studioMenuGroups() {
         ['Sélectionner les produits',()=>selectReactionSide(1)],
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
         ['Correspondance atomique',use('map')],['Comparer réactifs et produits…',reactionChangesDialog],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],['Rendement cumulé…',yieldDialog],
-        ['Prédire une réaction et son mécanisme…',predictionDialog],['Calculer une étape de mécanisme…',mechanismDialog]
+        ['Prédire une réaction et son mécanisme…',predictionDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Conformations',[
         ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
@@ -4514,7 +4579,7 @@ function studioMenuGroups() {
     ['Documents',pageList()],
     ['Extensions',[
       ['Calculateur de réaction…',reactionDialog],['Calculs de laboratoire…',labDialog],
-      ['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
+      ['Mécanisme par étapes…',sequenceDialog],['Mécanisme local…',mechanismDialog],['Modèles VSEPR…',spatialDialog]
     ]],
     ['Aide',[
       ['Outils et raccourcis…',open('help')],['Rechercher une commande…',commandPalette,'Ctrl+K'],

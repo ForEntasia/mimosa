@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v61 · candidate
+
+- Suite de 32 étapes par page au maximum, instantanés reliés par identifiants atomiques. Milieu et annotation séparés.
+- Bilan incluant les spectateurs, détection des ruptures de continuité et indication des étapes à réexaminer. Espacement des espèces et courbes courtes.
+- Champ natif optionnel mechanism. Les anciennes versions ignorent cet historique. [Contrôles et limites](reports/v61/M61-C-codex.md).
+
 ## mimosa v60
 
 - Comparaison des formes mésomères par trajet orienté. Variation des charges et des ordres de liaison avec repères atomiques.

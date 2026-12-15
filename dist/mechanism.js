@@ -1,4 +1,4 @@
-import {analyze,automaticLonePairs,bond,graph,valence} from './model.js';
+import {components,getBounds,analyze,automaticLonePairs,bond,graph,valence} from './model.js';
 import {composition} from './chemistry.js';
 
 export function electronProduct(doc,ids) {
@@ -19,7 +19,7 @@ export function electronProduct(doc,ids) {
     if(source.kind==='pair'&&target.kind==='atom'&&old.atoms.has(source.id)&&old.atoms.has(target.id)&&source.id!==target.id) {
       const a=old.atoms.get(source.id),adj=old.adj.get(a.id),pairs=automaticLonePairs(a,adj);
       const indices=donors.get(a.id)??new Set();
-      if(source.index>=pairs||indices.has(source.index)) throw Error('Un doublet de départ est absent ou utilisé par plusieurs flèches.');
+      if(!Number.isInteger(source.index)||source.index<0||source.index>=pairs||indices.has(source.index)) throw Error('Un doublet de départ est absent ou utilisé par plusieurs flèches.');
       indices.add(source.index);donors.set(a.id,indices);
       addBond(a.id,target.id,1);addCharge(a.id,1);addCharge(target.id,-1);
     } else if(source.kind==='bond'&&oldEdges.has(source.id)) {
@@ -65,4 +65,69 @@ export function electronProduct(doc,ids) {
     throw Error('Le produit proposé dépasse une valence ou ne conserve pas les atomes et la charge. Sélectionne ensemble les flèches de l’étape concertée.');
   }
   return product;
+}
+
+// Compare every species, including disconnected counterions. Coordinates do not
+// enter the correspondence, so moving a reactant cannot change its identity.
+export function mechanismBalance(source,product) {
+  const net=d=>d.atoms.reduce((sum,a)=>sum+a.charge,0);
+  const left=composition(source,true),right=composition(product,true);
+  const ids=new Map(product.atoms.map(a=>[a.id,a]));
+  const mapped=ids.size===product.atoms.length&&new Set(source.atoms.map(a=>a.id)).size===source.atoms.length&&ids.size===source.atoms.length&&source.atoms.every(a=>{
+    const b=ids.get(a.id);
+    return b&&a.el===b.el&&(a.isotope??0)===(b.isotope??0)&&(a.map??0)===(b.map??0);
+  });
+  const from=net(source),to=net(product);
+  return {from,to,mapped,complete:mapped&&from===to&&left.size===right.size&&[...left].every(([k,n])=>right.get(k)===n)};
+}
+function speciesKey(d) {
+  const g=graph(d);
+  const atoms=d.atoms.map(a=>JSON.stringify([a.id,a.el,a.isotope??0,a.map??0,a.charge,a.radical??0,valence(a,g.adj.get(a.id)).h]));
+  const bonds=d.bonds.map(b=>JSON.stringify([[b.a,b.b].sort(),b.order,b.stereo||'',b.stereo?b.a:null]));
+  return JSON.stringify([atoms.sort(),bonds.sort()]);
+}
+export function mechanismStep(doc,{medium='',note=''}={}) {
+  const {mechanism,...page}=doc;
+  const source=structuredClone(page);
+  if(source.items.some(i=>i.type==='arrow'&&i.style==='fishhook'))
+    throw Error('Les demi-flèches radicalaires ne sont pas prises en charge dans cette suite.');
+  const arrows=source.items.filter(i=>i.type==='arrow'&&i.style==='curved');
+  if(!arrows.length) throw Error('Trace les flèches courbes de cette étape depuis un doublet ou une liaison.');
+  // Leave the original handles and the reactant geometry untouched on the page.
+  for(const arrow of arrows) {
+    arrow.curveScale??=76;
+    arrow.curve??=arrow.startRef?.kind==='bond'?-.85:.65;
+  }
+  const product=electronProduct(source,new Set(arrows.map(a=>a.id)));
+  // A leaving group can still occupy the end of the broken bond. Translate
+  // whole fragments, never the atoms within one connected component.
+  const parts=components(product).map(part=>({part,box:getBounds(part,0)})).sort((a,b)=>a.box.x-b.box.x);
+  let right=-Infinity;
+  for(const {part,box} of parts) {
+    const shift=Math.max(0,right+22-box.x);
+    for(const a of part.atoms) a.x+=shift;
+    right=box.x+shift+box.w;
+  }
+  if(!mechanismBalance(source,product).complete) throw Error('Bilan incomplet. Vérifie les espèces et les charges.');
+  return {source,product,medium:medium.trim().slice(0,160),note:note.trim().slice(0,500),stale:false};
+}
+export function recordStep(doc,index,fields) {
+  const steps=structuredClone(doc.mechanism?.steps??[]);
+  if(!Number.isInteger(index)||index<0||index>steps.length||index>=32) throw Error('Limite de 32 étapes par page.');
+  if(index){
+    const previous=steps[index-1];
+    if(previous.stale) throw Error('Réexamine d’abord l’étape précédente.');
+    if(!mechanismBalance(previous.product,doc).complete||speciesKey(previous.product)!==speciesKey(doc))
+      throw Error('Bilan incomplet ou structure différente du produit précédent. Repars de ce produit avec toutes les espèces.');
+  }
+  const step=mechanismStep(doc,fields);
+  steps[index]=step;
+  for(let i=index+1;i<steps.length;i++) steps[i].stale=true;
+  return {...structuredClone(step.product),mechanism:{steps,cursor:index+1}};
+}
+export function openStep(doc,index,product=false) {
+  const mechanism=structuredClone(doc.mechanism),step=mechanism?.steps[index];
+  if(!step) throw Error('Étape absente.');
+  mechanism.cursor=index+Number(product);
+  return {...structuredClone(product?step.product:step.source),title:doc.title,mechanism};
 }
