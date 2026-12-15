@@ -1,16 +1,20 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v58
+# mimosa v59 · candidate
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v58.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v59.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 
 ## Développement partagé
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
+
+**v59 candidate · Conformations et visualisation 3D** · [Autonome](mimosa-v59.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/3bc0cff23ba7a87ec6e42684c996a62d96e04399.zip) · [Contrôles](reports/v59/M59-C-codex.md)
+
+Dessine le butane puis ouvre **Projection de Newman** par Ctrl+K. Sélectionne C2–C3, compare 180° et +60°, puis inverse la visée. Les angles se réfèrent aux quatre repères indiqués. La vue locale est illustrative. Dans **Chaises du cyclohexane**, bascule un ou deux méthyles avant insertion.
 
 **v58 · Stéréochimie** · [Autonome](mimosa-v58.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/fedb0f5619448aca9409c74690fee0e2222ceeba.zip) · [Contrôles](reports/v58/M58-C-codex.md)
 
@@ -116,7 +120,7 @@ En fenêtre étroite, fais défiler la rangée des ateliers et les barres du mon
 
 ## Démarrer
 
-Ouvre `mimosa-v58.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
+Ouvre `mimosa-v59.html` dans Chrome ou Firefox. Pour reprendre un document d’une version antérieure, télécharge-le au format `.orbital` depuis l’ancienne version, puis utilise **Importer**. Selon le navigateur, deux fichiers HTML locaux peuvent avoir des espaces de sauvegarde différents.
 
 Chaque page a son propre historique de dessin. **Enregistrer** télécharge un fichier `.orbital` pour une page ou `.orbproj` pour un projet multipage. Le projet reste également en sauvegarde locale quand le navigateur l’autorise. **Pages** permet de dupliquer, réordonner ou supprimer une page, de choisir A4, A3 ou Letter et de régler orientation et marges. La palette **Commandes** s’ouvre avec `Ctrl+K`.
 
