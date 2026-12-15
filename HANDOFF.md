@@ -1,8 +1,12 @@
 # Passation · 15 décembre 2026
 
+**v67 intégrée** · [Autonome](mimosa-v67.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/666fc849a92648cdafb41a431cd359245ec48024.zip) · [Contrôles](reports/v67/M67-C-codex.md) · [PR nº 105](https://github.com/ForEntasia/mimosa/pull/105)
+
+Lots M67-A à C de #104. Prochaine étape proposée sur [v68](specifications/v68.md), thermodynamique et cinétique. Vérifier main et les PR ouvertes avant réservation.
+
 **v66 intégrée** · [Autonome](mimosa-v66.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/34738b422e2e8739c24693dce283a1b9ea4b8542.zip) · [Contrôles](reports/v66/M66-C-codex.md) · [PR nº 103](https://github.com/ForEntasia/mimosa/pull/103)
 
-Lots M66-A à C de #102. Prochaine étape proposée sur [v67](specifications/v67.md), chimie des solutions et électrochimie. Vérifier main et les PR ouvertes avant réservation.
+Lots M66-A à C intégrés par #103.
 
 **v65 intégrée** · [Autonome](mimosa-v65.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/5a36cce4205aa2f003442d5ce3aad149f9be857f.zip) · [Contrôles](reports/v65/M65-C-codex.md) · [PR nº 101](https://github.com/ForEntasia/mimosa/pull/101)
 
