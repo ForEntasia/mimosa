@@ -1226,10 +1226,12 @@
       "analysis.test.js"
     ],
     "task": "Définir espèces, unités, domaines de pH et hypothèses redox",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v66"
-    ]
+    ],
+    "issue": 104,
+    "pr": 105
   },
   {
     "id": "M67-B",
@@ -1240,10 +1242,12 @@
       "analysis.test.js"
     ],
     "task": "Tracer distributions, titrages et potentiels avec repères éditables",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M67-A"
-    ]
+    ],
+    "issue": 104,
+    "pr": 105
   },
   {
     "id": "M67-C",
@@ -1254,10 +1258,12 @@
       "analysis.test.js"
     ],
     "task": "Comparer un cas acide fort/base forte à l’équivalence et signaler les paramètres manquants",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M67-B"
-    ]
+    ],
+    "issue": 104,
+    "pr": 105
   },
   {
     "id": "M68-A",

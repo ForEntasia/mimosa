@@ -1,10 +1,10 @@
 {
-  "baseline": 66,
-  "next": 67,
+  "baseline": 67,
+  "next": 68,
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v66/M66-C-codex.md",
-  "resume": "Vérifier main et les PR avant de réserver M67-A, chimie des solutions et électrochimie."
+  "lastReport": "reports/v67/M67-C-codex.md",
+  "resume": "Vérifier main et les PR avant de réserver M68-A, thermodynamique et cinétique."
 }

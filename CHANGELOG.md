@@ -2,6 +2,15 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v67
+
+**v67 intégrée** · [Autonome](mimosa-v67.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/666fc849a92648cdafb41a431cd359245ec48024.zip) · [Contrôles](reports/v67/M67-C-codex.md) · [PR nº 105](https://github.com/ForEntasia/mimosa/pull/105)
+
+- Titrage de HCl par NaOH avec autoprotolyse de l’eau, dilution et bilans. Conservation du modèle des acides faibles et polyacides. Volumes et pH des équivalences dans le tableau.
+- Distribution sur un domaine de pH réglable. Les pourcentages sont désormais identiques à l’écran et dans les CSV.
+- Courbe de potentiel pour une réduction, repère en Q ou log₁₀ Q. Saisie de température en °C et conversion en kelvins. Rejet de Q nul ou négatif.
+- Repères modifiables, annulation et rétablissement des calculs. Mesures en cercles orange, exports distincts. Tracé compact en fenêtre étroite.
+
 ## mimosa v66
 
 **v66 intégrée** · [Autonome](mimosa-v66.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/34738b422e2e8739c24693dce283a1b9ea4b8542.zip) · [Contrôles](reports/v66/M66-C-codex.md) · [PR nº 103](https://github.com/ForEntasia/mimosa/pull/103)
