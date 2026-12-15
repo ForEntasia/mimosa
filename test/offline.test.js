@@ -2029,3 +2029,36 @@ test('v47 · mêmes ports après clic, dépôt, clavier, annulation et réouvert
   assert.deepEqual(anchors[0],anchors[1]);
   assert.deepEqual(anchors[1],anchors[2]);
 });
+
+test('v55 · triple bond, saturation and fusion on a common edge in the standalone editor',()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa55-'));
+  try {
+    const file=path.join(directory,'app.html');
+    assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
+    const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'Géométrie',atoms:[],bonds:[],items:[]}),stage=ui.ids.get('stage');
+    function click(id,x=250,y=250) {
+      const target=id?ui.findAtom(id):stage;
+      ui.pointer('pointerdown',target,x,y);ui.pointer('pointerup',target,x,y);
+    }
+    ui.key('c');click();click(ui.save().atoms[0].id);
+    ui.key('3');click(ui.save().atoms[1].id);
+    const triple=ui.save(),[a,b,c]=triple.atoms;
+    assert.equal(triple.bonds[1].order,3);
+    assert.ok(Math.abs(Math.hypot(a.x-c.x,a.y-c.y)-84)<1e-8);
+    ui.key('1');click(b.id);
+    assert.match(ui.ids.get('statusText').textContent,/valence/);
+    assert.deepEqual(ui.save(),triple);
+    ui.ids.get('addPage').onclick();ui.paint();
+    ui.key('r');click();
+    const single=ui.save(),edge=single.bonds[0];
+    click(edge.id);
+    const fused=ui.save();
+    assert.equal(fused.atoms.length,10);
+    assert.equal(fused.bonds.length,11);
+    assert.deepEqual(fused.bonds[0],edge);
+    click(edge.id);
+    assert.deepEqual(ui.save(),fused);
+    ui.key('z',true);assert.deepEqual(ui.save(),single);
+    ui.key('y',true);assert.deepEqual(ui.save(),fused);
+  } finally {fs.rmSync(directory,{recursive:true,force:true});}
+});
