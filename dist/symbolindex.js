@@ -45,16 +45,16 @@ const disciplines={chemistry:'chimie chemistry',electric:'électricité electron
 export function symbolIndex(scope,groups) {
   const rows=new Map();
   for(const [category,keys] of groups) for(const key of keys) {
-    const {name}=mountSymbols.get(key);
+    const {name,component}=mountSymbols.get(key);
     const source=scientificArt.get(key)??catalogProvenance(key)??opticSources[key];
     const {provider,author,license,page}=source??{};
-    const origin=[provider,author,license].filter(Boolean).join(' · ')||'Catalogue Mimosa';
+    const origin=[provider,author,license].filter(Boolean).join(' · ')||component?.origin||'Catalogue Mimosa';
     const words=key.replace(/^chem(?=[A-Z])/,'').replace(/([a-z])([A-Z])/g,'$1 $2');
     const extra=key.startsWith('opamp')?'AOP ALI op amp operational amplifier amplificateur opérationnel':'';
-    const label=foldSymbol(name);
-    const text=foldSymbol([key,words,name,aliases[key],extra,source?.english,scientificOpticalKeywords[key],
-      category,disciplines[scope],origin].join(' '));
-    rows.set(key,{id:scope+':'+key,key,category,name,label,text,origin,provider,license,page});
+    const label=foldSymbol(name),code=foldSymbol(component?.code),alias=foldSymbol(component?.alias);
+    const text=foldSymbol([key,words,name,aliases[key],component?.alias,component?.code,component?.family,extra,source?.english,scientificOpticalKeywords[key],
+      category,disciplines[scope],component?'Mimosa':origin].join(' '));
+    rows.set(key,{id:scope+':'+key,key,category,name,label,text,code,alias,origin,provider,license,page});
   }
   function find(query,keys=rows.keys()) {
     const phrase=foldSymbol(query).replace(/\bbeakers\b/g,'beaker');
@@ -62,7 +62,7 @@ export function symbolIndex(scope,groups) {
     for(const key of new Set(keys)) {
       const row=rows.get(key);
       if(!row||!terms.every(t=>row.text.includes(t))) continue;
-      const exact=phrase&&(row.label===phrase||key.toLowerCase()===phrase||aliases[key]===phrase);
+      const exact=phrase&&(row.label===phrase||key.toLowerCase()===phrase||aliases[key]===phrase||row.code===phrase||row.alias===phrase);
       (exact?top:rest).push(key);
     }
     return top.concat(rest);

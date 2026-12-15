@@ -2262,3 +2262,90 @@ test('v72.1 · recherche MgBr- et pose repliée sans hydrogène ajouté',()=>{
   assert.equal(mg.abbreviation.label,'MgBr⁻');
   assert.equal(mg.charge,-1);assert.equal(mg.h,0);
 });
+
+test('v78.4 · fiche, filtre, insertion, annulation et réouverture autonome',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v78.4.html',import.meta.url),'utf8');
+  const storage=new Map(),ui=createHarness(html,undefined,storage),id=k=>ui.ids.get(k);
+  const keys=()=>id('mountSymbols').querySelectorAll('[data-mount-choice]').map(x=>x.getAttribute('data-mount-choice'));
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric')?.mount.nodes??[];
+  id('mountMode').click();ui.paint();
+  const filter=id('componentFilter'),search=id('mountSearch');
+  filter.value='solved';filter.onchange();
+  assert.ok(keys().includes('resistor'));assert.ok(!keys().includes('ecTC'));
+  filter.value='drawing';filter.onchange();
+  assert.ok(!keys().includes('resistor'));
+  search.value='thermocouple';search.oninput();
+  assert.deepEqual(keys(),['ecTC']);
+  ui.ids.set('componentPreview',new Element('div'));
+  id('mountSymbols').querySelectorAll('[data-component-sheet]')[0].click();
+  assert.match(id('dialogBody').innerHTML,/Dessin uniquement/);
+  assert.match(id('dialogBody').innerHTML,/V\/K/);
+  assert.equal(id('componentPreview').querySelectorAll('svg').length,1);
+  ui.submit({});
+  assert.equal(model(ui).at(-1).key,'ecTC');
+  assert.equal(id('mountComponentSheet').hidden,false);
+  id('undo').click();ui.paint();assert.equal(model(ui).length,0);
+  id('redo').click();ui.paint();assert.equal(model(ui).at(-1).key,'ecTC');
+  const restored=createHarness(html,undefined,storage);
+  assert.equal(model(restored).at(-1).key,'ecTC');
+  id('mountOptics').click();assert.equal(filter.hidden,true);
+});
+
+test('v78.4 · reprise du RLC v78.3 avec bornes et connexions inchangées',()=>{
+  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
+  const storage=new Map(),old=createHarness(read('78.3'),undefined,storage);
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
+  old.ids.get('mountMode').click();
+  const search=old.ids.get('mountTemplateSearch');
+  search.value='Circuit RLC série';search.oninput();
+  old.ids.get('mountUseTemplate').click();old.paint();
+  const before=model(old);
+  assert.ok(before.nodes.some(n=>n.key==='inductor')&&before.links.length);
+  const ui=createHarness(read('78.4'),undefined,storage);
+  assert.deepEqual(model(ui),before);
+  ui.ids.get('mountMode').click();ui.paint();
+  const filter=ui.ids.get('componentFilter');filter.value='solved';filter.onchange();
+  assert.equal(ui.ids.get('mountSymbols').querySelectorAll('[data-component-sheet]').length,26);
+  assert.deepEqual(model(ui),before);
+});
+
+test('v78.5 · simulation hors connexion, annulation et réouverture',()=>{
+  const html=fs.readFileSync(new URL('../mimosa-v78.5.html',import.meta.url),'utf8');
+  const storage=new Map(),ui=createHarness(html,undefined,storage),id=k=>ui.ids.get(k);
+  const input=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount.nodes.find(n=>n.key==='voltmeter').realModel.inputR;
+  id('mountMode').click();ui.paint();
+  const search=id('mountTemplateSearch');search.value='Charge du voltmètre';search.oninput();
+  id('mountUseTemplate').click();ui.paint();
+  assert.equal(input(ui),10000);
+  const fields={v0:'10 V',v1:'10 kΩ',v2:'10 kΩ',p3_inputR:'10000'};
+  id('dialogForm').testValues=new Map(Object.entries(fields));
+  id('mountMeasured').click();
+  const body=id('dialogBody'),output=body.querySelector('pre');
+  assert.match(output.textContent,/5 V/);assert.match(output.textContent,/3,33333 V/);
+  fields.p3_inputR='20000';id('dialogForm').testValues=new Map(Object.entries(fields));
+  body.querySelector('button').click();assert.match(output.textContent,/4 V/);
+  assert.equal(input(ui),10000);
+  ui.submit(fields);ui.paint();assert.equal(input(ui),20000);
+  id('undo').click();ui.paint();assert.equal(input(ui),10000);
+  id('redo').click();ui.paint();assert.equal(input(ui),20000);
+  assert.equal(input(createHarness(html,undefined,storage)),20000);
+});
+
+test('v78.5 · reprise sans modification du RLC v78.4',()=>{
+  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
+  const storage=new Map(),old=createHarness(read('78.4'),undefined,storage);
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
+  old.ids.get('mountMode').click();
+  const search=old.ids.get('mountTemplateSearch');search.value='Circuit RLC série';search.oninput();
+  old.ids.get('mountUseTemplate').click();old.paint();
+  const before=model(old);assert.ok(before.links.length);
+  assert.deepEqual(model(createHarness(read('78.5'),undefined,storage)),before);
+});
+
+test('v78.5 · catalogue filtré par modèle numérique',()=>{
+  const ui=createHarness(fs.readFileSync(new URL('../mimosa-v78.5.html',import.meta.url),'utf8'));
+  ui.ids.get('mountMode').click();ui.paint();
+  const filter=ui.ids.get('componentFilter');filter.value='numeric';filter.onchange();
+  assert.equal(ui.ids.get('mountSymbols').querySelectorAll('[data-component-sheet]').length,27);
+  for(const sheet of ui.ids.get('mountSymbols').querySelectorAll('[data-component-sheet]')) assert.match(sheet.textContent,/calcul/);
+});

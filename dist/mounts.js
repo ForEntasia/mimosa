@@ -1,3 +1,5 @@
+import {cleanRealModel} from './nonideal.js';
+import {componentCards} from './components.js';
 import {cleanContents,contentsBands,interiors} from './contents.js';
 import {scientificRuns} from './scientifictext.js';
 import {scientificArt} from './scientificcatalog.js';
@@ -424,6 +426,7 @@ export function validateMount(data) {
       assert(goodId(n.netScope)&&['earth','rail','netLabel'].includes(n.key));
       copy.netScope=n.netScope;
     }
+    if(n.realModel!==undefined) copy.realModel=cleanRealModel(n.key,n.realModel);
     if(n.sense!=null) {
       const ports=mountSymbols.get(n.key).ports;
       assert(ports.length===2&&ports.every(p=>p[2]==='electric')&&Array.isArray(n.sense)&&n.sense.length===2&&n.sense.every(x=>x===1||x===-1));
@@ -1834,3 +1837,26 @@ apparatus('chemDADLiquid',4,'Détecteur UV avec sortie liquide',[left('liquid'),
 apparatus('chemWasteBottle',0,'Flacon de déchets liquides',[top('liquid')],[22,36]);
 apparatus('chemClearCell',3,'Cellule transparente à trois électrodes',[[-36,-24,'electric'],[-36,-8,'electric'],[-36,8,'electric']],[36,37]);
 apparatus('chemClearGelTank',3,'Cuve avec gel et électrodes',[left('electric'),right('electric')],[37,29]);
+
+// Native symbols retain the same glyph and pin numbers. Functional blocks
+// use the routing grid and reserve a central area for their mnemonic.
+for(const [key,card] of componentCards){
+  if(card.name){
+    const inputs=card.inputs,outputs=card.pins.length-inputs;
+    const h=Math.max(16,6*(Math.max(inputs,outputs)-1)+10);
+    const round=inputs===1&&outputs===1&&['I','E','M'].includes(card.group);
+    const ports=[],glyph=[round?ellipse(0,0,22,16):box(-22,-h,44,2*h),text(0,0,card.code,Math.min(11,57/card.code.length))];
+    for(const side of [-1,1]){
+      const n=side<0?inputs:outputs;
+      for(let j=0;j<n;j++){
+        const y=(j-Math.floor(n/2))*12+(n%2?0:6);
+        ports.push([side*36,y,card.kind,'horizontal']);
+        glyph.push(line(side*36,y,side*22,y));
+      }
+    }
+    add(key,1,card.name,ports,glyph);
+  }
+  const spec=mountSymbols.get(key);
+  if(!spec||spec.ports.length!==card.pins.length) throw Error('Bornes incohérentes · '+key);
+  spec.component={...card,kind:spec.ports[0][2]};
+}

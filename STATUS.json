@@ -1,10 +1,10 @@
 {
-  "baseline": "78.3",
-  "next": "78.4",
+  "baseline": "78.5",
+  "next": "78.6",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.3/M78.3-C.md",
-  "resume": "Reprendre le catalogue de composants selon specifications/v78.4.md. L’optique reste en v79."
+  "lastReport": "reports/v78.5/M78.5-C.md",
+  "resume": "v78.5 · 392 tests réussis, contrôle visuel restant. Suite · v78.6, théorèmes de circuits."
 }

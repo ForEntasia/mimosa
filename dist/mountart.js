@@ -274,6 +274,18 @@ const benchInstruments=new Set(['detectorLight','scopeSignal','speaker','mic','s
   'beamPower','positionSensor','speedSensor','weighing','accelerometer','gatePhysics','functionElectric',
   'rotameter','thermocouple','pt100','thermistor']);
 const zigzag=stroke(M(-18,0),L(-15,-7),L(-9,7),L(-3,-7),L(3,7),L(9,-7),L(15,7),L(18,0));
+// Additional symbols reuse the same lead geometry as the historical set.
+// The other entries are functional diagrams, identified by their mnemonic.
+const adjust=P('accent',null,M(-13,15),L(13,-15),L(6,-14),M(13,-15),L(13,-8));
+physicalArt.set('ecCVAR',[...physicalArt.get('capacitor'),adjust]);
+physicalArt.set('ecCTRM',[...physicalArt.get('capacitor'),edge(-12,14,12,-14),edge(8,-17,16,-11)]);
+physicalArt.set('ecLVAR',[...coil,adjust]);
+physicalArt.set('ecPTC',[...physicalArt.get('resistor'),stroke(M(-17,13),L(-10,13),L(12,-12)),T(-9,-12,'+T',8)]);
+physicalArt.set('ecMOV',[...physicalArt.get('resistor'),stroke(M(-17,13),L(-10,13),L(12,-12)),T(-9,-12,'U',8)]);
+physicalArt.set('ecVARI',[...clipDiode.slice(0,3),edge(14,0,18,0),...clipDiode.slice(4),edge(14,-11,14,11)]);
+physicalArt.set('ecPUL',[...leads,E('outline','paper',0,0,18,18),stroke(M(-12,6),L(-7,6),L(-7,-6),L(6,-6),L(6,6),L(12,6))]);
+physicalArt.set('ecTRI',[...leads,E('outline','paper',0,0,18,18),stroke(M(-13,6),L(-6,-6),L(0,6),L(6,-6),L(13,6))]);
+physicalArt.set('ecSAW',[...leads,E('outline','paper',0,0,18,18),stroke(M(-12,6),L(0,-6),L(0,6),L(12,-6),L(12,6))]);
 export function schematicArt(key,spec,shape='eu') {
   if(shape==='us'&&(key==='resistor'||key==='variable'))
     return [...leads,zigzag,...physicalArt.get(key).slice(3)];

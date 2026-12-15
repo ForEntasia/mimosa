@@ -382,15 +382,15 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 
 ### [mimosa v78.4 — Catalogue de composants](specifications/v78.4.md)
 
-- [ ] **M78.4-A** · Inventorier les symboles existants et viser 300 à 500 composants distincts avec provenance, paramètres, équations et limites.
-- [ ] **M78.4-B** · Classer résistances, capacités, bobines, sources, diodes, transistors, amplificateurs, commutateurs, machines, capteurs, instruments et logique.
-- [ ] **M78.4-C** · Contrôler chaque fiche, les ports, les alias, les doublons et les modèles effectivement simulables.
+- [x] **M78.4-A** · Inventorier les symboles existants et viser 300 à 500 composants distincts avec provenance, paramètres, équations et limites.
+- [x] **M78.4-B** · Classer résistances, capacités, bobines, sources, diodes, transistors, amplificateurs, commutateurs, machines, capteurs, instruments et logique.
+- [x] **M78.4-C** · Contrôler chaque fiche, les ports, les alias, les doublons et les modèles effectivement simulables.
 
 ### [mimosa v78.5 — Modèles idéaux et réels](specifications/v78.5.md)
 
-- [ ] **M78.5-A** · Définir unités, hypothèses et paramètres mesurables. Garder les modèles idéaux par défaut.
-- [ ] **M78.5-B** · Intégrer tolérances, température, pertes, fuites et parasites, impédances des sources et instruments, gain fini et modèles de diode.
-- [ ] **M78.5-C** · Retrouver la limite idéale et quantifier la charge d’un diviseur par un voltmètre réel.
+- [x] **M78.5-A** · Définir unités, hypothèses et paramètres mesurables. Garder les modèles idéaux par défaut.
+- [x] **M78.5-B** · Intégrer tolérances, température, pertes, fuites et parasites, impédances des sources et instruments, gain fini et modèles de diode.
+- [x] **M78.5-C** · Retrouver la limite idéale et quantifier la charge d’un diviseur par un voltmètre réel.
 
 ### [mimosa v78.6 — Théorèmes de circuits](specifications/v78.6.md)
 

@@ -1,5 +1,17 @@
 # Passation · 15 décembre 2026
 
+**[Mimosa v78.5 · autonome](mimosa-v78.5.html)** · [Mesures et contrôles](reports/v78.5/M78.5-C.md)
+
+Dans **Physique → Électricité**, insérer **Charge du voltmètre**, puis ouvrir **Modèles idéaux et réels…**. Comparer les 5 V idéaux aux 3,33 V lus avec une entrée de 10 kΩ. Le filtre **Calcul numérique** présente les 27 fiches utilisables.
+
+392 tests réussis. Versions v78.4 et v78.5 regroupées dans la [PR nº 125](https://github.com/ForEntasia/mimosa/pull/125). Revue visuelle à effectuer. Suite prévue · [v78.6](specifications/v78.6.md).
+
+**[Mimosa v78.4 · autonome](mimosa-v78.4.html)** · [Guide et contrôles](reports/v78.4/M78.4-C.md) · [Inventaire](reports/v78.4/inventaire.md) · [PR nº 125](https://github.com/ForEntasia/mimosa/pull/125)
+
+Dans **Physique → Électricité**, consulter les 315 fiches de 14 familles. Le filtre distingue les 26 composants du catalogue pris en charge par le solveur symbolique des 289 composants illustratifs. Rechercher un nom français ou anglais, ouvrir la fiche et choisir **Insérer au centre**.
+
+380 tests réussis. Contrôle visuel à reprendre. Voir v78.5 ci-dessus.
+
 **[Mimosa v78.3 · autonome](mimosa-v78.3.html)** · [Guide et contrôles](reports/v78.3/M78.3-C.md) · [PR nº 123](https://github.com/ForEntasia/mimosa/pull/123)
 
 Dans **Physique → Électricité → Annotations…**, colorer les réseaux, afficher les potentiels, numéroter les mailles et annoter plusieurs fils. Sélectionner un dipôle puis **Flèches U et I…** pour choisir la convention. **Calculer U et I → Continu établi** fournit aussi la puissance reçue des dipôles pris en charge.

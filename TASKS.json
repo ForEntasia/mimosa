@@ -2015,10 +2015,13 @@
       "mountart"
     ],
     "task": "Inventorier les symboles existants et viser 300 à 500 composants distincts avec provenance, paramètres, équations et limites.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.3"
-    ]
+    ],
+    "issue": 124,
+    "pr": 125,
+    "report": "reports/v78.4/M78.4-C.md"
   },
   {
     "id": "M78.4-B",
@@ -2030,10 +2033,13 @@
       "mountart"
     ],
     "task": "Classer résistances, capacités, bobines, sources, diodes, transistors, amplificateurs, commutateurs, machines, capteurs, instruments et logique.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.4-A"
-    ]
+    ],
+    "issue": 124,
+    "pr": 125,
+    "report": "reports/v78.4/M78.4-C.md"
   },
   {
     "id": "M78.4-C",
@@ -2045,10 +2051,13 @@
       "mountart"
     ],
     "task": "Contrôler chaque fiche, les ports, les alias, les doublons et les modèles effectivement simulables.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.4-B"
-    ]
+    ],
+    "issue": 124,
+    "pr": 125,
+    "report": "reports/v78.4/M78.4-C.md"
   },
   {
     "id": "M78.5-A",
@@ -2059,10 +2068,12 @@
       "circuitalgebra"
     ],
     "task": "Définir unités, hypothèses et paramètres mesurables. Garder les modèles idéaux par défaut.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.4"
-    ]
+    ],
+    "report": "reports/v78.5/M78.5-C.md",
+    "pr": 125
   },
   {
     "id": "M78.5-B",
@@ -2073,10 +2084,12 @@
       "circuitalgebra"
     ],
     "task": "Intégrer tolérances, température, pertes, fuites et parasites, impédances des sources et instruments, gain fini et modèles de diode.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.5-A"
-    ]
+    ],
+    "report": "reports/v78.5/M78.5-C.md",
+    "pr": 125
   },
   {
     "id": "M78.5-C",
@@ -2087,10 +2100,12 @@
       "circuitalgebra"
     ],
     "task": "Retrouver la limite idéale et quantifier la charge d’un diviseur par un voltmètre réel.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.5-B"
-    ]
+    ],
+    "report": "reports/v78.5/M78.5-C.md",
+    "pr": 125
   },
   {
     "id": "M78.6-A",

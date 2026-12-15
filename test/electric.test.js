@@ -60,7 +60,7 @@ test('references, values, label sides and notes survive serializing and named la
 
 test('reference models have the expected electrical topology and routes',()=>{
   const models=explainedMountTemplates('physics').filter(isElectricTemplate);
-  assert.equal(models.length,87);
+  assert.equal(models.length,88);
   for(const name of models.map(t=>t.name)) {
     const d=getModel(name);
     for(const l of d.links) {
