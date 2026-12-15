@@ -1,10 +1,10 @@
 {
-  "baseline": "78.2",
-  "next": "78.3",
+  "baseline": "78.3",
+  "next": "78.4",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.2/M78.2-C.md",
-  "resume": "Reprendre les annotations scientifiques selon specifications/v78.3.md. L’optique reste en v79."
+  "lastReport": "reports/v78.3/M78.3-C.md",
+  "resume": "Reprendre le catalogue de composants selon specifications/v78.4.md. L’optique reste en v79."
 }
