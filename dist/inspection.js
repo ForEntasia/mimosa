@@ -1,6 +1,6 @@
 import {graph,valence,components} from './model.js';
 import {stereoDescriptors,analyzeStereo} from './stereo.js';
-import {normalizeBonds} from './geometry.js';
+import {cycleAtoms,normalizeBonds} from './geometry.js';
 
 export function checkDrawing(doc) {
   const issues=[],g=graph(doc),cells=new Map();
@@ -34,19 +34,27 @@ export function cleanDrawing(doc,ids=null) {
     if(!part.bonds.length) continue;
     if(part.atoms.length>250) {skipped++;continue;}
     const before=stereoDescriptors(part),working=structuredClone(part);
-    normalizeBonds(working);
+    const movable=new Set(working.atoms.filter(a=>!ids||ids.has(a.id)).map(a=>a.id));
+    if(ids) {
+      for(const b of working.bonds) if(ids.has(b.id)) {movable.add(b.a);movable.add(b.b);}
+      for(const id of cycleAtoms(working)) movable.delete(id);
+    }
+    if(!movable.size) {skipped++;continue;}
+    normalizeBonds(working,movable);
     const g=graph(working),direct=new Set(working.bonds.map(b=>[b.a,b.b].sort().join('\u0000')));
     for(let pass=0;pass<12;pass++) {
       for(const [i,a] of working.atoms.entries()) for(const b of working.atoms.slice(i+1)) {
         const dx=b.x-a.x||.001,dy=b.y-a.y,d=Math.hypot(dx,dy);
         if(d>22||direct.has([a.id,b.id].sort().join('\u0000'))) continue;
         const k=(22-d)*.13/d;
-        a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;
+        if(movable.has(a.id)) {a.x-=dx*k;a.y-=dy*k;}
+        if(movable.has(b.id)) {b.x+=dx*k;b.y+=dy*k;}
       }
     }
     const after=stereoDescriptors(working,g);
     if(!same(before.atoms,after.atoms)||!same(before.bonds,after.bonds)) {skipped++;continue;}
     for(const [i,a] of part.atoms.entries()) {
+      if(!movable.has(a.id)) continue;
       a.x=working.atoms[i].x;a.y=working.atoms[i].y;
     }
     kept++;

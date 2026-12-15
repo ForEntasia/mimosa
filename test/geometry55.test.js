@@ -49,3 +49,25 @@ test('aromatic fusion gives two shared carbons with no extra free valence',()=>{
   d.atoms.push(...addition.atoms);d.bonds.push(...addition.bonds);
   assert.equal(geo.extensionPlan(d,d.atoms[0]).error,'valence');
 });
+
+import {cleanDrawing} from '../dist/inspection.js';
+import {stereoDescriptors} from '../dist/stereo.js';
+import {fromSmiles} from '../dist/formats.js';
+
+test('local cleanup fixes the ring and the rest of the same connected component',()=>{
+  const d=ring(6,false,0,0,38,0),root=d.atoms[0],tail=atom(125,0),outside=atom(0,200);
+  d.atoms.push(tail,outside);d.bonds.push(bond(root,tail));
+  const before=structuredClone(d.atoms);
+  cleanDrawing(d,new Set([tail.id,root.id]));
+  assert.deepEqual(d.atoms.slice(0,6),before.slice(0,6));
+  assert.deepEqual(outside,before.at(-1));
+  assert.ok(Math.abs(tail.x-80)<.1);
+});
+test('a selected bond can move its ends only, keeping stereochemical descriptors',()=>{
+  const d=fromSmiles('N[C@@H](C)C(=O)O'),edge=d.bonds[0],chosen=new Set([edge.a,edge.b]);
+  const before=structuredClone(d),stereo=stereoDescriptors(d);
+  cleanDrawing(d,new Set([edge.id]));
+  assert.deepEqual(d.atoms.filter(a=>!chosen.has(a.id)),before.atoms.filter(a=>!chosen.has(a.id)));
+  assert.deepEqual(stereoDescriptors(d).atoms,stereo.atoms);
+  assert.deepEqual(d.bonds,before.bonds);
+});

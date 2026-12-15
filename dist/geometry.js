@@ -71,7 +71,7 @@ export function collapseHydrogens(doc,ids) {
   doc.atoms=doc.atoms.filter(a=>!removed.has(a.id));
   doc.bonds=doc.bonds.filter(b=>!edges.has(b.id));
 }
-export function normalizeBonds(doc) {
+export function normalizeBonds(doc,movable=null) {
   for(const part of components(doc)) {
     if(!part.bonds.length) continue;
     const g=graph(part),n=part.atoms.length;
@@ -79,11 +79,15 @@ export function normalizeBonds(doc) {
     for(let pass=0;pass<22;pass++) {
       for(const b of part.bonds) {
         const a=g.atoms.get(b.a),z=g.atoms.get(b.b);
-        const dx=(z.x-a.x)||.0001,dy=z.y-a.y,len=Math.hypot(dx,dy);
+        const moveA=!movable||movable.has(a.id),moveZ=!movable||movable.has(z.id);
+        if(!moveA&&!moveZ) continue;
+        const dy=z.y-a.y,dx=z.x-a.x||(dy?0:.0001),len=Math.hypot(dx,dy);
         const amount=(len-bondLength)*.3/len;
-        a.x+=dx*amount;a.y+=dy*amount;z.x-=dx*amount;z.y-=dy*amount;
+        if(moveA) {a.x+=dx*amount;a.y+=dy*amount;}
+        if(moveZ) {z.x-=dx*amount;z.y-=dy*amount;}
       }
     }
+    if(movable&&part.atoms.some(a=>!movable.has(a.id))) continue;
     const tx=cx-part.atoms.reduce((s,a)=>s+a.x,0)/n,ty=cy-part.atoms.reduce((s,a)=>s+a.y,0)/n;
     for(const a of part.atoms) { a.x+=tx;a.y+=ty; }
   }

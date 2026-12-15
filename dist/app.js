@@ -27,7 +27,7 @@ import {bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,g
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
-import {bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,selectionPivot,transformObjects} from './geometry.js';
+import {extensionPlan,fusedRingPlan,bondLength,nextBond,constrainedBond,chainPoints,addHydrogens,collapseHydrogens,normalizeBonds,selectionPivot,transformObjects} from './geometry.js';
 import {functionalGroups,detailedAnalysis,geometryValues,cutBond,tautomerAlternatives,fragmentNames,insertFragment} from './chemistry.js';
 import {electronProduct} from './mechanism.js';
 import {balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
@@ -1030,16 +1030,13 @@ function changeCharge(a,action,coupleOxygen=false) {
   return coupleOxygen&&action!=='neutral'?'Charge et oxygènes liés mis à jour':'Charge formelle mise à jour';
 }
 function extendCarbon(a) {
-  const adjacency=graph(doc).adj.get(a.id);
-  if(valence(a,[...adjacency,{b:{order}}]).over) {
-    setStatus('Ce carbone ne dispose plus de valence libre.');
+  const {point,error}=extensionPlan(doc,a,order);
+  if(error) {
+    setStatus(error==='valence'?'Ce carbone ne dispose plus de valence libre.':'Espace occupé · Glisse pour choisir une autre direction');
     return;
   }
-  const linear=adjacency.some(({b})=>b.order===3)||adjacency.filter(({b})=>b.order===2).length===2;
-  const p=nextBond(a,atomNeighbors(a),{linear,avoid:doc.atoms});
-  if(nearbyAtom(p,12)) {setStatus('Espace occupé · Glisse pour choisir une autre direction');return;}
   commit(()=>{
-    const z=drawingAtom(p,'C');
+    const z=drawingAtom(point,'C');
     doc.atoms.push(z);doc.bonds.push(bond(a,z,order));
   });
 }
@@ -1137,8 +1134,17 @@ function placementGhost() {
     const preview=blank('Aperçu');
     try {
       if(tool==='ring') {
-        const part=ring(ringSize,aromatic,p.x,p.y);
-        preview.atoms=part.atoms;preview.bonds=part.bonds;
+        if(target?.kind==='bond') {
+          const edge=itemByHit(target);
+          if(!edge) return null;
+          const plan=fusedRingPlan(doc,edge,ringSize,aromatic,p);
+          if(plan.error) return null;
+          preview.atoms=[...doc.atoms.filter(a=>a.id===edge.a||a.id===edge.b),...plan.atoms];
+          preview.bonds=plan.bonds;
+        } else {
+          const part=ring(ringSize,aromatic,p.x,p.y,bondLength/(2*Math.sin(Math.PI/ringSize)),-Math.PI/2+Math.PI/ringSize);
+          preview.atoms=part.atoms;preview.bonds=part.bonds;
+        }
       } else if(tool==='template'&&template) merge(preview,template(),p.x,p.y);
       else if(tool==='fragment') {
         const entry=abbreviationFor(fragmentStyle);
@@ -1316,23 +1322,25 @@ function placeContinuous(target,point,free) {
 function placementRing(target,p) {
   if(target?.kind==='bond') {
     const existing=itemByHit(target);
-    const g=graph(doc),a=g.atoms.get(existing.a),z=g.atoms.get(existing.b);
-    const dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy);
-    if(len<5) return;
-    const r=len/(2*Math.sin(Math.PI/ringSize)),height=len/(2*Math.tan(Math.PI/ringSize));
-    const side=(p.x-(a.x+z.x)/2)*(-dy)+(p.y-(a.y+z.y)/2)*dx<0?-1:1;
-    const cx=(a.x+z.x)/2-dy/len*height*side,cy=(a.y+z.y)/2+dx/len*height*side;
-    const first=side>0?a:z,second=side>0?z:a;
-    const shape=ring(ringSize,aromatic,cx,cy,r,Math.atan2(first.y-cy,first.x-cx));
+    const plan=fusedRingPlan(doc,existing,ringSize,aromatic,p);
+    if(plan.error) {
+      setStatus({crowded:'Les deux côtés de la liaison sont encombrés.',valence:'Fusion impossible · Valence dépassée.',
+        incompatible:'Cette liaison ne permet pas la fusion demandée.'}[plan.error]);
+      return;
+    }
     commit(()=>{
-      const keys=new Map([[shape.atoms[0].id,first.id],[shape.atoms[1].id,second.id]]);
-      doc.atoms.push(...shape.atoms.slice(2));
-      for(const b of shape.bonds.slice(1)) doc.bonds.push({...b,a:keys.get(b.a)??b.a,b:keys.get(b.b)??b.b});
-      if(aromatic) { existing.order=1.5;existing.stereo=''; }
+      doc.atoms.push(...plan.atoms);
+      doc.bonds.push(...plan.bonds);
+      if(aromatic) {
+        existing.order=1.5;
+        for(const z of doc.atoms) if((z.id===existing.a||z.id===existing.b)&&z.el==='C') z.aromatic=true;
+      }
     });
   } else if(target?.kind==='atom') {
     const a=itemByHit(target),r=bondLength/(2*Math.sin(Math.PI/ringSize));
-    const direction=nextBond(a,atomNeighbors(a)),t=Math.atan2(direction.y-a.y,direction.x-a.x);
+    const extra={b:{order:aromatic?1.5:1}};
+    if(valence(a,[...graph(doc).adj.get(a.id),extra,extra]).over) {setStatus('Cycle impossible · Valence dépassée.');return;}
+    const direction=nextBond(a,atomNeighbors(a),{avoid:doc.atoms}),t=Math.atan2(direction.y-a.y,direction.x-a.x);
     const shape=ring(ringSize,aromatic,a.x+r*Math.cos(t),a.y+r*Math.sin(t),r,t+Math.PI);
     commit(()=>{
       doc.atoms.push(...shape.atoms.slice(1));
@@ -1929,7 +1937,7 @@ function applyStructureCommand(action,scoped) {
   if(!target.atoms.length&&!target.items.length) throw Error('Sélectionne des objets ou dessine une structure.');
   commit(()=>{
     const ids=scoped?new Set(target.atoms.map(a=>a.id)):null;
-    if(action==='clean') normalizeBonds(target);
+    if(action==='clean') {if(scoped) cleanDrawing(doc,selection);else normalizeBonds(target);}
     else if(action==='addH') addHydrogens(doc,ids);
     else if(action==='hideH') collapseHydrogens(doc,ids);
     else if(action==='number') {
@@ -2213,9 +2221,11 @@ function checkDrawingDialog() {
   $('dialogBody').append(wrapper);
 }
 function cleanDrawingAction() {
-  let report;
-  commit(()=>{report=cleanDrawing(doc,selection.size?selection:null);});
-  setStatus(`${report.kept} composant(s) nettoyé(s)${report.skipped?` · ${report.skipped} ignoré(s) pour préserver la stéréochimie ou la taille du dessin`:''}`);
+  const working=structuredClone(doc);
+  const report=cleanDrawing(working,selection.size?selection:null);
+  if(report.kept&&working.atoms.some((a,i)=>a.x!==doc.atoms[i].x||a.y!==doc.atoms[i].y))
+    commit(()=>{doc.atoms=working.atoms;});
+  setStatus(`${report.kept} composant(s) nettoyé(s)${report.skipped?` · ${report.skipped} ignoré(s) pour préserver les cycles, la stéréochimie ou la taille du dessin`:''}`);
 }
 function importProject(incoming,append) {
   if(append) {
