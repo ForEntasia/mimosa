@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {solutionCurve,solutionMeasurements} from '../dist/workbench.js';
+import {activityLog,solutionCurve,solutionMeasurements} from '../dist/workbench.js';
 
 const strong={model:'strong',ca:.1,va:10,cb:.1,pkw:14,temp:25,marker:10};
 const redox={model:'redox',standard:.77,n:1,temp:25,marker:0,min:-3,max:3};
@@ -36,4 +36,9 @@ test('measurements accept a single point and reject invalid units or missing ord
   assert.throws(()=>solutionMeasurements('-1;7','weak'));
   assert.throws(()=>solutionMeasurements('2;101','distribution'));
   assert.throws(()=>solutionMeasurements('1;','redox'));
+});
+test('a quotient is strictly positive even though log Q can be zero or negative',()=>{
+  for(const q of [-1,0,Infinity,NaN]) assert.throws(()=>activityLog(q));
+  close(activityLog(.1),-1);
+  close(activityLog(1),0);
 });

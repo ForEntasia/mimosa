@@ -870,3 +870,12 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
   #orbitalPanel .orb-controls label { margin:4px 0; font-size:.83rem }
   .orb-controls label:last-child { grid-column:1/-1 }
 }
+
+.solution-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr)); gap:0 12px; align-items:end }
+.solution-grid label, .solution-grid input, .solution-grid select { min-width:0 }
+#dialogBody .solution-grid label[hidden] { display:none }
+#solutionResult { overflow-x:auto }
+#solutionResult h3 { margin-top:12px }
+#solutionResult .chemistry-plot { overflow:auto }
+#solutionResult .chemistry-plot svg { height:auto }
+#solutionResult p { margin:8px 0; line-height:1.45 }

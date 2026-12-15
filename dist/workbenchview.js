@@ -4,7 +4,7 @@ import {systematicName} from './nomenclature.js';
 import {aldohexoses,sugarPattern,readFischer,openSugar,fischerDrawing,haworthDrawing,pyranoseGraph} from './carbohydrates.js';
 import {infraredBands} from './infrared.js';
 import {svg,spatialSvg} from './render.js';
-import {dataPairs,kineticsFit,protonFractions,titrationCurve,nernstPotential,isotopeEnvelope} from './workbench.js';
+import {dataPairs,kineticsFit,solutionCurve,solutionMeasurements,activityLog,isotopeEnvelope} from './workbench.js';
 import {newmanGroups,newmanFrame,flipChair,geometry3d,chairModel,torsionEnsemble,peptideStructure,polymerNames,polymerRepeat} from './conformations.js';
 import {physicalNmr,spectrumInfo,zoneArea,nmrCandidates,correlationPeaks} from './spectral.js';
 
@@ -28,13 +28,13 @@ function table(columns,rows) {
 function button(label,action) {
   const b=node('button',label);b.type='button';b.onclick=action;return b;
 }
-export function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero=false}={}) {
-  const chart=svg('svg',{viewBox:'0 0 640 275',width:'100%',role:'img','aria-label':`${yLabel} en fonction de ${xLabel}`});
+export function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero=false,compact=false}={}) {
+  const chart=svg('svg',{viewBox:compact?'0 0 340 275':'0 0 640 275',width:'100%',role:'img','aria-label':`${yLabel} en fonction de ${xLabel}`});
   const all=series.flatMap(s=>s.points);
   if(!all.length) return chart;
   let x0=Infinity,x1=-Infinity,y0=zero||sticks?0:Infinity,y1=-Infinity;
   for(const [x,y] of all) {x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
-  const left=65,right=616,top=14,bottom=222;
+  const left=65,right=compact?312:616,top=14,bottom=222;
   const x=v=>reverse?right-(v-x0)/(x1-x0||1)*(right-left):left+(v-x0)/(x1-x0||1)*(right-left);
   const y=v=>bottom-(v-y0)/(y1-y0||1)*(bottom-top);
   const line=(x1,y1,x2,y2,stroke)=>svg('line',{x1,y1,x2,y2,stroke});
@@ -50,8 +50,9 @@ export function plot(series,{xLabel='',yLabel='',reverse=false,sticks=false,zero
   for(const [index,s] of series.entries()) {
     const color=s.color??colors[index%colors.length];
     for(const part of s.segments??[s.points]) {
-      if(sticks) for(const [X,Y] of part) chart.append(svg('line',{x1:x(X),x2:x(X),y1:y(0),y2:y(Y),stroke:color,'stroke-width':2}));
-      else if(s.dots||part.length===1) for(const [X,Y] of part) chart.append(svg('circle',{cx:x(X),cy:y(Y),r:3,fill:color}));
+      if(s.guide) chart.append(svg('line',{x1:x(part[0][0]),y1:top,x2:x(part[0][0]),y2:bottom,stroke:color,'stroke-dasharray':'5 4'}));
+      else if(sticks) for(const [X,Y] of part) chart.append(svg('line',{x1:x(X),x2:x(X),y1:y(0),y2:y(Y),stroke:color,'stroke-width':2}));
+      else if(s.dots||part.length===1) for(const [X,Y] of part) chart.append(svg('circle',{cx:x(X),cy:y(Y),r:s.ring?6:3,fill:s.ring?'none':color,stroke:s.ring?color:'none','stroke-width':2}));
       else {
         const density=Math.ceil(part.length/1800),thin=[];
         for(let i=0;i<part.length;i+=density) {
@@ -276,41 +277,120 @@ export function workbenchViews(api) {
         ]);
     });
   }
-  function distribution() {
-    form('Distribution acide–base',field('pKa successifs séparés par des points-virgules','pka','2,15; 7,20; 12,35')+
-      field('pH du calcul','ph','7'),data=>{
-      const pka=listPk(data.get('pka')),ph=Number(data.get('ph').replace(',','.')),fractions=protonFractions(pka,ph);
-      const grid=Array.from({length:141},(_,i)=>i/10);
-      const series=fractions.map((_,j)=>({label:`${j} proton${j===1?'':'s'} perdu${j===1?'':'s'}`,points:grid.map(x=>[x,protonFractions(pka,x)[j]*100])}));
-      show('Distribution et domaines de prédominance',`Fractions pour pH = ${format(ph)}. Modèle en solution idéale, selon les pKa fournis.`,[
-        plot(series,{xLabel:'pH',yLabel:'Fraction (%)',zero:true}),legend(series),
-        table(['Espèce','Fraction (%)'],fractions.map((f,i)=>[series[i].label,format(f*100)])),
-        csvButton('Exporter les fractions',['pH',...series.map(s=>s.label)],grid.map(x=>[x,...protonFractions(pka,x)]))
-      ]);
+  function distribution() {solutionPanel('distribution');}
+  function titration() {solutionPanel('titration');}
+  function nernst() {solutionPanel('redox');}
+
+  function solutionPanel(kind) {
+    const titrating=kind==='titration',redox=kind==='redox';
+    const title=titrating?'Courbe de titrage':redox?'Potentiel de Nernst':'Distribution acide–base';
+    const xLabel=titrating?'Volume de NaOH (mL)':redox?'log₁₀ Q':'pH';
+    const yLabel=titrating?'pH':redox?'E (V)':'Fraction (%)';
+    const numberField=(label,key,value)=>field(label,key,value,'inputmode="decimal"');
+    const pk=field('pKa successifs (séparateur « ; »)','pka',titrating?'4,76':'2,15; 7,20; 12,35');
+    const settings=titrating?`
+      <label>Acide<select name="model"><option value="strong">HCl · acide fort</option><option value="weak">Acide faible ou polyacide</option></select></label>
+      ${pk}
+      ${numberField('Volume initial (mL)','va','10')}
+      ${numberField('Acide (mol/L)','ca','0,10')}
+      ${numberField('Titrant NaOH (mol/L)','cb','0,10')}
+      ${numberField('pKe à cette température','pkw','14')}
+      ${numberField('Repère · NaOH versé (mL)','marker','10')}`:
+      (redox?`
+      ${numberField('E° de réduction (V)','standard','0,77')}
+      ${numberField('Électrons échangés','n','1')}
+      <label>Convention du repère<select name="inputKind"><option value="log">log₁₀ Q</option><option value="ratio">Q (strictement positif)</option></select></label>
+      ${numberField('Valeur du repère','marker','1')}`:
+      pk+numberField('Repère · pH','marker','7'))+
+      numberField(xLabel+' minimum','min',redox?'-3':'0')+numberField(xLabel+' maximum','max',redox?'3':'14');
+    const assumptions=redox?
+      'Réduction Ox + n e⁻ → Red. Q = a(Red)/a(Ox), activités sans dimension. E et E° utilisent la même électrode de référence. E = E° − RT ln(Q)/(nF).':
+      titrating?'Volumes additifs, NaOH entièrement dissocié. Le pH est obtenu par électroneutralité, en tenant compte de la dilution et de l’autoprotolyse de l’eau.':
+      'Chaque espèce correspond au nombre de protons perdus depuis la forme entièrement protonée. La somme des fractions vaut 100 %.';
+    const temperature=redox?'E°':titrating?'pKe et, si nécessaire, les pKa':'les pKa';
+    const history=[];
+    let cursor=-1;
+    form(title,`
+      <div class="solution-grid">${settings}${numberField('Température (°C)','temp','25')}</div>
+      <p class="muted">${assumptions} ${redox?'':'Solution idéale, activités assimilées aux concentrations rapportées à 1 mol/L.'} Renseigne ${temperature} à la température choisie, sans correction automatique.</p>
+      <label>Mesures facultatives · ${xLabel} ; ${yLabel}${!redox&&!titrating?' de la forme entièrement protonée':''}<textarea name="measures" rows="2" maxlength="100000" placeholder="Un couple par ligne"></textarea></label>
+      <div class="spectral-actions" id="solutionActions"></div>
+      <div id="solutionResult" aria-live="polite"></div>
+      <p class="muted">Les réglages et mesures restent dans cette fenêtre. Exporte les données avant de fermer.</p>`,()=>{
+      const record=Object.fromEntries(inputs.map(input=>[input.name,input.value]));
+      display(record);
+      history.splice(cursor+1);
+      history.push(record);
+      if(history.length>30) history.shift();
+      cursor=history.length-1;
+      controls();
+      result.scrollIntoView({block:'nearest'});
     });
-  }
-  function titration() {
-    form('Titrage d’un acide par une base forte',field('pKa successifs','pka','4,76')+
-      field('Concentration de l’acide (mol/L)','ca','0,10')+field('Volume prélevé (mL)','va','20')+
-      field('Concentration de la base (mol/L)','cb','0,10')+field('pKe','pkw','14'),data=>{
-      const n=k=>Number(data.get(k).replace(',','.'));
-      const r=titrationCurve(listPk(data.get('pka')),n('ca'),n('va'),n('cb'),n('pkw'));
-      show('Courbe de titrage','Modèle idéal par conservation des espèces et électroneutralité. Les volumes équivalents sont stœchiométriques.',[
-        plot([{points:r.points}],{xLabel:'Volume de base (mL)',yLabel:'pH'}),
-        table(['Équivalence','Volume (mL)'],r.equivalents.map((v,i)=>[i+1,format(v)])),
-        csvButton('Exporter la courbe',['volume_mL','pH'],r.points)
-      ]);
-    });
-  }
-  function nernst() {
-    form('Potentiel de Nernst',field('Potentiel standard E° (V)','standard','0,77')+
-      field('Nombre d’électrons n','n','1')+field('log₁₀ Q','q','1')+field('Température (K)','t','298,15'),data=>{
-      const n=k=>Number(data.get(k).replace(',','.'));
-      const e=nernstPotential(n('standard'),n('n'),n('q'),n('t'));
-      show('Potentiel de Nernst','Pour une demi-équation écrite dans le sens de la réduction, Q est le quotient d’activités associé.',[
-        node('p',`E = E° − RT ln(10) × log₁₀(Q) / (nF) = ${format(e,6)} V`)
-      ]);
-    });
+    const root=body(),inputs=[...root.querySelectorAll('[name]')],result=root.querySelector('#solutionResult');
+    root.closest('dialog').classList.add('chemistry-dialog');
+    const undo=button('Annuler le calcul',()=>restore(--cursor));
+    const redo=button('Rétablir le calcul',()=>restore(++cursor));
+    root.querySelector('#solutionActions').append(undo,redo);
+    function controls() {
+      if(titrating) {
+        const pka=root.querySelector('[name=pka]');
+        pka.disabled=root.querySelector('[name=model]').value==='strong';
+        pka.parentElement.hidden=pka.disabled;
+      }
+      undo.disabled=cursor<1;
+      redo.disabled=cursor+1>=history.length;
+    }
+    function restore(i) {
+      for(const input of inputs) input.value=history[i][input.name];
+      root.querySelector('.form-error')?.remove();
+      controls();
+      display(history[i]);
+    }
+    for(const input of inputs) input.oninput=()=>{
+      root.querySelector('.form-error')?.remove();
+      result.replaceChildren();
+      controls();
+    };
+    controls();
+    function display(record) {
+      const model=record.model??kind;
+      const options={model};
+      for(const input of inputs) {
+        if(input.disabled||input.tagName!=='INPUT') continue;
+        const key=input.name,value=record[key].trim();
+        if(!value) throw Error('Paramètre manquant · '+input.parentElement.textContent);
+        options[key]=key==='pka'?listPk(value):Number(value.replace(',','.'));
+      }
+      if(record.inputKind==='ratio') options.marker=activityLog(options.marker);
+      const measured=solutionMeasurements(record.measures,model);
+      const {rows,at,equivalents}=solutionCurve(options);
+      const labels=at.map((_,j)=>titrating?'pH calculé':redox?'Potentiel calculé (V)':
+        (j===0?'Forme protonée':j+' H⁺ perdu'+(j===1?'':'s'))+' (%)');
+      const series=labels.map((label,j)=>({label,points:rows.map(row=>[row[0],row[j+1]])}));
+      const marker=options.marker;
+      series.push({label:'Repère',points:[[marker,at[0]]],color:'#67558c',guide:true});
+      series.push({label:'Calcul au repère',points:at.map(y=>[marker,y]),dots:true,color:'#193447'});
+      if(measured.length) series.push({label:'Mesures saisies',points:measured,dots:true,ring:true,color:'#ce5012'});
+      const heading=node('h3',xLabel+' = '+format(marker,7)+' · '+format(options.temp)+' °C');
+      const chart=plot(series,{xLabel,yLabel,zero:model==='distribution',compact:root.clientWidth<520});
+      const values=table(['Au repère','Valeur calculée'],labels.map((label,i)=>[label,format(at[i],7)]));
+      const actions=node('div');
+      actions.className='spectral-actions';
+      const exportData=(name,origin,columns,data)=>csvButton(name,['Provenance',...columns],data.map(row=>[origin,...row]));
+      actions.append(exportData('Exporter les calculs','Calcul · '+title,[xLabel,...labels],rows));
+      if(measured.length) actions.append(exportData('Exporter les mesures','Mesure saisie',[xLabel,model==='distribution'?labels[0]:yLabel],measured));
+      result.replaceChildren(heading,chart,legend(series),values);
+      if(titrating) {
+        const {ca,va,cb}=options;
+        const left=ca*va,right=cb*marker;
+        result.append(node('p','Acide initial · '+format(left)+' mmol. NaOH ajouté · '+format(right)+' mmol. Volume total · '+format(va+marker)+' mL.'),
+          node('p',model==='strong'?'HCl totalement dissocié. [H₃O⁺] − [OH⁻] = (Ca Va − Cb Vb) / (Va + Vb).':
+            'Acide initialement neutre. [H₃O⁺] + [Na⁺] = [OH⁻] + Σ j [Aⱼ], où j compte les protons perdus.'),
+          table(['Équivalence','NaOH (mL)','pH calculé'],equivalents.map((v,i)=>[i+1,format(v,7),format(rows.find(row=>row[0]===v)[1],7)])));
+      }
+      if(redox) result.append(node('p','T = '+format(options.temp+273.15,7)+' K. Q = 1 correspond à E = E°.'));
+      result.append(actions);
+    }
   }
   function isotopes() {
     const d=source();

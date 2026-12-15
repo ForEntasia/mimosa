@@ -10,7 +10,7 @@ const positive=(n,label)=>{
   return n;
 };
 
-export function dataPairs(text) {
+function parsePairs(text,minimum) {
   const cleaned=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
   if(!cleaned.length||cleaned.length>2001) throw Error('Colle au maximum 2 000 lignes de données.');
   const rows=[];
@@ -23,7 +23,7 @@ export function dataPairs(text) {
     }
     rows.push(fields.map(x=>Number(x.replace(',','.'))));
   }
-  if(rows.length<2) throw Error('Deux points au minimum.');
+  if(rows.length<minimum) throw Error(minimum===1?'Une mesure au minimum.':'Deux points au minimum.');
   return rows.sort((a,b)=>a[0]-b[0]);
 }
 
@@ -186,4 +186,66 @@ export function isotopeEnvelope(doc,adduct='neutral',limit=24) {
   const peaks=[...envelope].sort(([a],[b])=>a-b).filter(([,v])=>v.p>max*1e-5).map(([shift,{p,w}])=>
     ({shift,mz:(w/p+ionOffset)/Math.max(1,Math.abs(charge)),relative:100*p/max,probability:p}));
   return {label:!z&&charge?'Ion dessiné':label,peaks,captured:[...envelope.values()].reduce((p,v)=>p+v.p,0),charge};
+}
+
+export function dataPairs(text) {
+  return parsePairs(text,2);
+}
+
+export function solutionMeasurements(text,model) {
+  if(!text.trim()) return [];
+  const rows=parsePairs(text,1);
+  for(const [x,y] of rows) {
+    if((model==='weak'||model==='strong')&&x<0) throw Error('Volume mesuré négatif.');
+    if(model==='distribution'&&(y<0||y>100)) throw Error('Fraction mesurée attendue entre 0 et 100 %.');
+  }
+  return rows;
+}
+
+export function activityLog(q) {
+  return Math.log10(positive(q,'Quotient Q'));
+}
+
+function strongPh(ca,va,cb,v,pkw) {
+  // Use the conjugate root in excess base to avoid subtracting nearly equal numbers.
+  const excess=(ca*va-cb*v)/(va+v),ke=10**(-pkw);
+  const root=Math.hypot(excess,2*Math.sqrt(ke));
+  const h=excess>=0?(excess+root)/2:2*ke/(root-excess);
+  return -activityLog(h);
+}
+
+export function solutionCurve(options) {
+  const {model,pka,ca,va,cb,pkw,temp,standard,n,marker}=options;
+  real(marker,'Repère');
+  const kelvin=positive(real(temp,'Température')+273.15,'Température absolue');
+  let {min,max}=options;
+  let evaluate,equivalents=[],landmarks=[];
+  if(model==='strong'||model==='weak') {
+    positive(ca,'Concentration acide');positive(cb,'Concentration du titrant');positive(va,'Volume initial');
+    positive(pkw,'pKe');
+    if(marker<0) throw Error('Le volume versé doit être positif ou nul.');
+    if(ca>10||cb>10||pkw>20) throw Error('Modèle limité à 10 mol/L et à pKe ≤ 20.');
+    if(model==='weak') checkPk(pka);
+    equivalents=Array.from({length:model==='weak'?pka.length:1},(_,i)=>(i+1)*ca*va/cb);
+    min=0;max=Math.max(marker,1.5*equivalents.at(-1));
+    if(!Number.isFinite(max)||equivalents[0]<=0) throw Error('Volumes calculés hors limites.');
+    landmarks=equivalents.flatMap(v=>[v*.999,v,v*1.001]);
+    evaluate=v=>[model==='strong'?strongPh(ca,va,cb,v,pkw):titrationPh(pka,ca,va,cb,v,pkw)];
+  } else {
+    real(min,'Borne inférieure');real(max,'Borne supérieure');
+    if(min>=max||marker<min||marker>max) throw Error('Choisis deux bornes croissantes et un repère dans cet intervalle.');
+    if(model==='distribution') {
+      checkPk(pka);
+      if(min< -5||max>25) throw Error('Domaine de pH limité à −5 … 25.');
+      landmarks=pka.filter(x=>x>=min&&x<=max);
+      evaluate=x=>protonFractions(pka,x).map(f=>100*f);
+    } else if(model==='redox') {
+      evaluate=x=>[nernstPotential(standard,n,x,kelvin)];
+    } else throw Error('Modèle inconnu.');
+  }
+  const grid=Array.from({length:241},(_,i)=>min+(max-min)*(i/240));
+  const xs=[...new Set([...grid,...landmarks,marker])].sort((a,b)=>a-b);
+  const rows=xs.map(x=>[x,...evaluate(x)]);
+  if(rows.some(row=>row.some(v=>!Number.isFinite(v)))) throw Error('Résultat hors limites.');
+  return {rows,equivalents,at:evaluate(marker)};
 }
