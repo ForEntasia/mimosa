@@ -212,6 +212,16 @@ export function validateDoc(input) {
       ...(graphicsFonts.includes(i.font)?{font:i.font}:{}),
       ...(['middle','end'].includes(i.align)?{align:i.align}:{}),...(i.bold===true?{bold:true}:{}),...(i.italic===true?{italic:true}:{}),...(i.underline===true?{underline:true}:{})});
   }
+  if(input.mechanism!=null) {
+    const {steps,cursor}=input.mechanism;
+    assert(Array.isArray(steps)&&steps.length>0&&steps.length<=32);
+    assert(Number.isInteger(cursor)&&cursor>=0&&cursor<=steps.length);
+    doc.mechanism={cursor,steps:steps.map(s=>{
+      assert(s&&s.source&&s.product&&s.source.mechanism==null&&s.product.mechanism==null);
+      assert(typeof s.medium==='string'&&s.medium.length<=160&&typeof s.note==='string'&&s.note.length<=500&&typeof s.stale==='boolean');
+      return {source:validateDoc(s.source),product:validateDoc(s.product),medium:s.medium,note:s.note,stale:s.stale};
+    })};
+  }
   reconcileAbbreviations(doc);
   return doc;
 }
