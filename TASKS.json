@@ -972,11 +972,12 @@
       "templates"
     ],
     "task": "Classer par fonction, transformation, milieu et limites",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "v61"
     ],
-    "issue": 92
+    "issue": 92,
+    "pr": 93
   },
   {
     "id": "M62-B",
@@ -988,11 +989,12 @@
       "templates"
     ],
     "task": "Filtrer par contexte et distinguer exemples documentés, alternatives et inconnues",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M62-A"
     ],
-    "issue": 92
+    "issue": 92,
+    "pr": 93
   },
   {
     "id": "M62-C",
@@ -1004,11 +1006,12 @@
       "templates"
     ],
     "task": "Comparer deux milieux et vérifier qu’un substrat non couvert ne donne pas une certitude artificielle",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M62-B"
     ],
-    "issue": 92
+    "issue": 92,
+    "pr": 93
   },
   {
     "id": "M63-A",

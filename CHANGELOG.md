@@ -2,6 +2,11 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v62 · candidate
+
+- Mésomérie par lignes de quatre dès la forme 0, parcours électronique et flèches d’équivalence entre les lignes.
+- Douze exemples organiques filtrables et modifiables. [Contrôles et limites](reports/v62/M62-C-codex.md).
+
 ## mimosa v61
 
 - Suite de 32 étapes par page au maximum, instantanés reliés par identifiants atomiques. Milieu et annotation séparés.

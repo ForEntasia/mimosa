@@ -9,6 +9,6 @@
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v61/M61-C-codex.md",
-  "resume": "v61 intégrée. M62-A à M62-C et chaînes de mésomérie réservés par #92."
+  "lastReport": "reports/v62/M62-C-codex.md",
+  "resume": "v61 intégrée. M62-A, B et C réunis dans la PR #93 à relire avant fusion."
 }
