@@ -13,7 +13,7 @@ import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanica
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
-import {insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
+import {shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
 import {jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
@@ -280,6 +280,8 @@ export function initMountEditor(api) {
     if(document.activeElement!==value) value.value=selected?.value??'';
     if(document.activeElement!==note) note.value=selected?.note??'';
     side.value=selected?.labelSide??'auto';
+    const shorts=electricMode()?shortedParts(d).length:0;
+    check.textContent=shorts?'⚠ Réseaux · '+shorts+' court-circuit(s)':'Réseaux';
     if(!report.hidden) report.textContent=circuitReport(d);
     const custom=['custom','chemCustom'].includes(selected?.key);
     byId('mountPortTypeRow').hidden=!custom;
@@ -1035,7 +1037,7 @@ export function initMountEditor(api) {
     }
 
 
-    byId('mountJunction').hidden=check.hidden=!electricMode();
+    byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
@@ -1686,6 +1688,90 @@ export function initMountEditor(api) {
   byId('mountNumberNodes').onclick=()=>safely(()=>{const d=current();commit({...d,numbered:!d.numbered});});
   byId('mountSolveCircuit').onclick=()=>safely(solveDialog);
   function chooseJunction() {chosen='junction';pick('place');canvas.focus();}
+  function wiringPreview(root,data,message) {
+    const svg=mountSvgExport(data,{mono:appearance.value==='print'});
+    svg.setAttribute('width','100%');svg.setAttribute('height','170');
+    svg.setAttribute('aria-label','Aperçu du câblage');
+    const warnings=shortedParts(data).map(n=>'Court-circuit aux bornes de '+(n.label||mountSymbols.get(n.key).name));
+    root.replaceChildren(svg,el('p',[message,...warnings].join(' · ')));
+  }
+  function confirmInsertion(d,wire,p,key) {
+    const {data,ref}=insertDipole(d,wire,p,key,newId);
+    pick('select');
+    modal('Insérer sur le fil','<div id="wirePreview"></div>',()=>{
+      commit(data);selectMany([ref.id]);rememberSymbol(key);pick('select');
+    },'Confirmer');
+    wiringPreview(byId('wirePreview'),data,'Le fil sera coupé pour insérer le dipôle en série.');
+  }
+  function wiringDialog() {
+    const d=current(),layer=mountLayerState(d),selected=selectedIds();
+    const editable=o=>!layer(o).locked&&!layer(o).hidden;
+    const parts=d.nodes.filter(n=>editable(n)&&hasAxialLeads(n.key)).sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
+    const choices=parts.map((n,i)=>'<option value="'+safeText(n.id)+'">'+(i+1)+' · '+safeText(n.label||mountSymbols.get(n.key).name)+'</option>').join('');
+    const types=[...mountSymbols].filter(([key])=>hasAxialLeads(key)).map(([key,s])=>'<option value="'+key+'">'+safeText(s.name)+'</option>').join('');
+    let candidate;
+    modal('Câblage électrique','<label>Opération<select name="wiring">'+
+      '<option value="branch">Sélectionner la branche</option><option value="move">Déplacer ou aligner la branche</option>'+
+      '<option value="replace">Remplacer un dipôle</option><option value="parallel">Passer en parallèle</option>'+
+      '<option value="series">Passer en série</option><option value="route">Recalculer les trajets</option>'+
+      '<option value="clean">Retirer les fils redondants</option></select></label>'+
+      '<div id="wireFirst"><label>Dipôle de départ<select name="first">'+choices+'</select></label></div>'+
+      '<div id="wireSecond"><label>Second dipôle<select name="second">'+choices+'</select></label></div>'+
+      '<div id="wireReplace"><label>Nouveau type<select name="replacement">'+types+'</select></label></div>'+
+      '<div id="wireMove"><label>Alignement sur le départ<select name="align"><option value="">Conserver</option>'+
+      '<option value="y">Horizontal</option><option value="x">Vertical</option></select></label>'+
+      '<label>Décalage X<input name="dx" type="number" value="0"></label><label>Décalage Y<input name="dy" type="number" value="0"></label></div>'+
+      '<div id="wirePreview" aria-live="polite"></div>',()=>{
+        if(!candidate) return false;
+        if(candidate.data!==d) commit(candidate.data);
+        selectMany(candidate.ids);pick('select');
+      },'Confirmer');
+    const body=byId('dialogBody'),field=name=>body.querySelector('[name="'+name+'"]');
+    const preview=byId('wirePreview');
+    field('second').selectedIndex=1;
+    function update() {
+      candidate=null;
+      const op=field('wiring').value,a=field('first').value,b=field('second').value;
+      const global=['clean','route'].includes(op);
+      byId('wireFirst').hidden=global;
+      byId('wireSecond').hidden=!['series','parallel'].includes(op);
+      byId('wireReplace').hidden=op!=='replace';byId('wireMove').hidden=op!=='move';
+      let data=d,ids=[a],message;
+      try {
+        if(!global&&!a) throw Error('Ajoute un dipôle axial sur un calque modifiable.');
+        if(op==='branch'||op==='move') {
+          ids=[...wireBranch(d,a)];
+          const nodes=d.nodes.filter(n=>ids.includes(n.id)),start=parts.find(n=>n.id===a);
+          message='Branche jusqu’aux dérivations · '+nodes.map(n=>n.label||mountSymbols.get(n.key).name).join(', ');
+          if(op==='move') {
+            const axis=field('align').value;
+            const targets=new Map(nodes.map(n=>[n.id,{x:(axis==='x'?start:n).x+Number(field('dx').value),
+              y:(axis==='y'?start:n).y+Number(field('dy').value)}]));
+            if(new Set([...targets.values()].map(p=>p.x+','+p.y)).size<targets.size) throw Error('Cet alignement superpose des éléments.');
+            data=transformMountSelection(d,targets);
+          }
+        } else if(op==='replace') {
+          data=replaceDipole(d,a,field('replacement').value);
+          if(data===d) throw Error('Choisis un autre type de dipôle.');
+          message='Les bornes restent raccordées. La référence est réattribuée et la valeur effacée.';
+        } else if(op==='route') {
+          const nodes=new Map(d.nodes.map(n=>[n.id,n]));
+          data={...d,links:d.links.map(l=>editable(l)&&mountPort(nodes.get(l.a.id),l.a.port).kind==='electric'?{...l,bends:undefined}:l)};
+          ids=[];message='Tous les fils électriques modifiables repassent en automatique. Les coudes manuels seront effacés.';
+        } else if(op==='clean') {
+          data=cleanWires(d);ids=[];message=(d.links.length-data.links.length)+' fil(s) recouvert(s) et redondant(s) à retirer.';
+        } else {
+          data=convertPair(d,a,b,op,newId);ids=[a,b];
+          message='Les raccordements des deux dipôles seront modifiés. Vérifie le schéma avant de confirmer.';
+        }
+        wiringPreview(preview,data,message);
+        candidate={data,ids};
+      } catch(error) {preview.textContent=error.message;}
+    }
+    for(const input of body.querySelectorAll('select,input')) input.oninput=update;
+    update();
+  }
+  byId('mountWiring').onclick=()=>safely(wiringDialog);
   byId('mountJunction').onclick=chooseJunction;
   check.onclick=()=>{
     report.hidden=!report.hidden;check.setAttribute('aria-expanded',String(!report.hidden));refresh();
@@ -1763,6 +1849,10 @@ export function initMountEditor(api) {
     if(cleanView()||mountSymbols.get(key)?.domain!==domain||['opticImported','opticStudy'].includes(key)) return;
     e.preventDefault();
     paletteDrag=null;
+    const wire=e.target?.closest?.('[data-mount-link]')?.getAttribute('data-mount-link');
+    if(electricMode()&&wire&&insertable.includes(key)&&!e.altKey) {
+      ghost=null;refresh();return confirmInsertion(current(),wire,coords(e),key);
+    }
     insertSymbol(key,coords(e),!e.altKey);
   });
   function areaPolygon(state) {
@@ -1903,8 +1993,8 @@ export function initMountEditor(api) {
     if(mode==='place') {
       if(electricMode()&&link&&(insertable.includes(chosen)||['junction','netLabel'].includes(chosen))) {
         const wire=link.getAttribute('data-mount-link');
-        const split=insertable.includes(chosen)?insertDipole(d,wire,p,chosen,newId):
-          chosen==='junction'?joinCrossing(d,wire,p,newId):splitElectricWire(d,wire,p,newId);
+        if(insertable.includes(chosen)) return confirmInsertion(d,wire,p,chosen);
+        const split=chosen==='junction'?joinCrossing(d,wire,p,newId):splitElectricWire(d,wire,p,newId);
         let next=split.data;
         selection=split.ref.id;
         if(chosen==='netLabel') {

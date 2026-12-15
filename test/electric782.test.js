@@ -52,3 +52,26 @@ test('Routage automatique autour d’obstacles décalés',()=>{
     for(const n of d.nodes.slice(2))assert(!(Math.min(x,u)<n.x+36&&Math.max(x,u)>n.x-36&&Math.min(y,v)<n.y+10&&Math.max(y,v)>n.y-10));
   }
 });
+
+import {instantiateMount} from '../dist/mounts.js';
+import {explainedMountTemplates} from '../dist/mountlibrary.js';
+const example=name=>instantiateMount(explainedMountTemplates('physics').find(t=>t.name===name),uid,'physics');
+test('Pont de Wheatstone · déplacer un bras et remplacer R₁ sans modifier les réseaux',()=>{
+  const d=example('Pont de Wheatstone'),r=d.nodes.find(n=>n.label==='R₁');
+  const ids=wireBranch(d,r.id);
+  assert(ids.has(r.id));
+  assert(!d.nodes.some(n=>ids.has(n.id)&&['A','B','R₂','R₃','Rₓ'].includes(n.label)));
+  const moved=transformMountSelection(d,new Map(d.nodes.filter(n=>ids.has(n.id)).map(n=>[n.id,{x:n.x+24,y:n.y}])));
+  assert.deepEqual(nets(replaceDipole(moved,r.id,'variable')),nets(d));
+});
+test('Les deux rails parallèles du RLC évitent les corps des deux dipôles',()=>{
+  const d=example('Circuit RLC série'),[r,l]=d.nodes.slice(1,3);
+  const parallel=convertPair(d,r.id,l.id,'parallel',uid);
+  const rails=parallel.links.slice(-2).map(link=>mountLinkPath(link,parallel));
+  assert(rails.some(path=>path.some(([,y])=>y<r.y)));
+  assert(rails.some(path=>path.some(([,y])=>y>r.y)));
+  for(const path of rails) for(const [i,[x,y]] of path.entries()) if(i){
+    const [u,v]=path[i-1];
+    if(y===v&&y===r.y) for(const n of [r,l]) assert(Math.max(x,u)<=n.x-36||Math.min(x,u)>=n.x+36);
+  }
+});
