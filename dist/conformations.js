@@ -21,20 +21,65 @@ export function newmanGroups(doc,bondId) {
     }
     return [...neighbors.map(({other})=>atoms.get(other)),...Array.from({length:h},()=>({el:'H'}))];
   });
-  const coordinates=centers.every(a=>a.xyz)&&raw.flat().every(a=>a.xyz);
-  if(coordinates) {
-    const axis=normalize(vector(centers[1].xyz,centers[0].xyz));
-    if(axis) {
-      const up=normalize(cross(axis,Math.abs(axis[2])<.9?[0,0,1]:[0,1,0]));
-      const right=cross(up,axis);
-      const groups=raw.map((list,i)=>list.map(atom=>{
-        const ray=vector(atom.xyz,centers[i].xyz);
-        return {id:atom.id,label:atom.el,angle:mod(Math.atan2(dot(ray,right),dot(ray,up))*180/Math.PI)};
-      }));
-      return {groups,coordinates:true};
-    }
-  }
-  return {groups:raw.map((list,i)=>list.map((atom,k)=>({id:atom.id,label:atom.el,angle:120*k+(i?60:0)}))),coordinates:false};
+  // Anchor the torsion to a heavy neighbour when available, independently of implicit H.
+  for(const list of raw) list.sort((a,b)=>Number(a.el==='H')-Number(b.el==='H'));
+  const axis=centers.every(a=>a.xyz)?normalize(vector(centers[1].xyz,centers[0].xyz)):null;
+  if(!axis&&centers.every(a=>a.xyz)) throw Error('Axe indéterminé, carbones confondus.');
+  if(!axis&&Math.hypot(centers[0].x-centers[1].x,centers[0].y-centers[1].y)<1e-8)
+    throw Error('Axe indéterminé, carbones confondus.');
+  const up=axis&&normalize(cross(axis,Math.abs(axis[2])<.9?[0,0,1]:[0,1,0]));
+  const right=axis&&cross(axis,up);
+  const measured=!!axis&&raw.every(list=>list[0].xyz);
+  const groups=raw.map((list,i)=>{
+    const angles=list.map(a=>{
+      if(!axis||!a.xyz) return null;
+      const ray=vector(a.xyz,centers[i].xyz),x=dot(ray,right),y=dot(ray,up);
+      if(Math.hypot(x,y)<1e-8) throw Error('Substituant colinéaire à l’axe, dièdre indéterminé.');
+      return mod(Math.atan2(x,y)*180/Math.PI);
+    });
+    const base=angles[0]??(i?180:0);
+    const occupied=angles.filter(t=>t!=null);
+    return list.map((a,k)=>{
+      let angle=angles[k];
+      if(angle==null){
+        const score=t=>Math.min(360,...occupied.map(o=>Math.abs(mod(t-o+180)-180)));
+        angle=k?[mod(base+120),mod(base-120)].sort((a,b)=>score(b)-score(a))[0]:base;
+        occupied.push(angle);
+      }
+      return {id:a.id,el:a.el,label:(a.isotope??'')+a.el,angle};
+    });
+  });
+  const dihedral=mod(groups[1][0].angle-groups[0][0].angle);
+  return {bondId,centers:centers.map(a=>a.id),groups,measured,coordinates:!!axis&&raw.flat().every(a=>a.xyz),
+    dihedral:dihedral>180?dihedral-360:dihedral};
+}
+
+// Local illustrative fragment only. Never write these coordinates into the source.
+export function newmanFrame(axis,angle=axis.dihedral,reverse=false) {
+  if(!Number.isFinite(angle)) throw Error('Angle non valide.');
+  const centers=reverse?[...axis.centers].reverse():axis.centers.slice();
+  const order=reverse?[1,0]:[0,1],doc={atoms:[],bonds:[],items:[]};
+  const used=new Set([...centers,...axis.groups.flat().map(a=>a.id)]);
+  const groups=order.map((side,i)=>{
+    const x=i ? .77 : -.77,list=axis.groups[side];
+    doc.atoms.push({id:centers[i],el:'C',xyz:[x,0,0]});
+    return list.map((a,k)=>{
+      const theta=mod((reverse?-1:1)*(a.angle-list[0].angle)+(i?angle:0));
+      const t=theta*Math.PI/180,r=a.el==='H'?1.09:1.52;
+      let id=a.id;
+      if(!id||doc.atoms.some(z=>z.id===id)){
+        id='view-'+side+'-'+k;
+        while(used.has(id)) id+='_';
+        used.add(id);
+      }
+      const radial=r*Math.sqrt(8)/3;
+      doc.atoms.push({id,el:a.el,xyz:[x+(i?1:-1)*r/3,radial*Math.cos(t),radial*Math.sin(t)]});
+      doc.bonds.push({a:centers[i],b:id,order:1});
+      return {...a,angle:theta,viewId:id};
+    });
+  });
+  doc.bonds.push({a:centers[0],b:centers[1],order:1});
+  return {groups,centers,angle,doc,references:[groups[0][0].viewId,...centers,groups[1][0].viewId]};
 }
 export function geometry3d(doc,ids) {
   const byId=new Map(doc.atoms.map(a=>[a.id,a])),atoms=ids.map(id=>byId.get(id));
@@ -50,16 +95,17 @@ export function geometry3d(doc,ids) {
 }
 
 export function chairModel(position=2,cis=true,flipped=false) {
-  if(![2,3,4].includes(position)) throw Error('Utilise les positions 1,2, 1,3 ou 1,4.');
-  const doc=blank(`Diméthylcyclohexane 1,${position} · ${cis?'cis':'trans'}`);
+  if(![1,2,3,4].includes(position)) throw Error('Utilise un méthyle ou les positions 1,2, 1,3 ou 1,4.');
+  const doc=blank(position===1?'Méthylcyclohexane':`Diméthylcyclohexane 1,${position} · ${cis?'cis':'trans'}`);
   const side=flipped?-1:1;
   for(let i=0;i<6;i++) {
     const t=i*Math.PI/3,sign=i%2?-side:side;
     doc.atoms.push(atom(45*Math.cos(t),45*Math.sin(t),'C',{xyz:[1.45*Math.cos(t),1.45*Math.sin(t),.25*sign]}));
   }
   for(let i=0;i<6;i++) doc.bonds.push(bond(doc.atoms[i],doc.atoms[(i+1)%6]));
-  const kinds=[];
-  for(const [index,desired] of [[0,1],[position-1,cis?1:-1]]) {
+  const kinds=[],faces=[];
+  for(const [index,desired] of position===1?[[0,1]]:[[0,1],[position-1,cis?1:-1]]) {
+    faces.push(desired>0?'haut':'bas');
     const a=doc.atoms[index],t=index*Math.PI/3,sign=index%2?-side:side,axial=sign===desired;
     const radial=axial?0:1.42;
     const x=a.xyz[0]+radial*Math.cos(t),y=a.xyz[1]+radial*Math.sin(t);
@@ -67,7 +113,15 @@ export function chairModel(position=2,cis=true,flipped=false) {
     doc.atoms.push(methyl);doc.bonds.push(bond(a,methyl,1,desired>0?'up':'down'));
     kinds.push(axial?'axial':'équatorial');
   }
-  return {doc,kinds};
+  return {doc,kinds,faces,position,cis,flipped};
+}
+
+export function flipChair(model) {
+  const next=chairModel(model.position,model.cis,!model.flipped);
+  const original=structuredClone(model.doc);
+  original.atoms.forEach((a,i)=>{a.xyz=next.doc.atoms[i].xyz;});
+  next.doc=original;
+  return next;
 }
 
 const residue={
