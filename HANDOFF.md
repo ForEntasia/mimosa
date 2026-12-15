@@ -1,5 +1,9 @@
 # Passation · 15 décembre 2026
 
+**v54 candidate sur ia/v54/M54-C-recette** · [Autonome](mimosa-v54.html) · [Texte](reports/v54/M54-A-codex.md) · [Pointes](reports/v54/M54-B-codex.md) · [Recette](reports/v54/M54-C-codex.md)
+
+Après les PR #59, #61 et #63 de la v53, relire #65, #67 puis #69. Révision testée df07403, 236 tests Node et parcours Chromium hors ligne à deux largeurs réussis. Refaire avec BROWSERS=firefox python3 -B test/scientific54.py mimosa-v54.html sur un poste équipé. Vérifier la v53 avant intégration.
+
 **v53 candidate sur ia/v53/M53-C-recette** · [Autonome](mimosa-v53.html) · [Contrat](reports/v53/M53-A-codex.md) · [Interface](reports/v53/M53-B-codex.md) · [Recette](reports/v53/M53-C-codex.md)
 
 Relire les PR #59, #61 et #63 dans cet ordre. Base intégrée 2632d81 via #57. Révision testée 95a8ec7, 231 tests Node réussis et réseau à trois branches vérifié sous Chromium hors connexion à deux largeurs. Prochaine vérification sur un poste équipé, BROWSERS=firefox python3 -B test/connections53.py mimosa-v53.html.

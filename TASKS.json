@@ -556,10 +556,13 @@
       "opendocument"
     ],
     "task": "Partager le traitement des indices, exposants, grec et mesures symboliques",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v53"
-    ]
+    ],
+    "issue": 64,
+    "pr": 65,
+    "branch": "ia/v54/M54-A-texte"
   },
   {
     "id": "M54-B",
@@ -572,10 +575,13 @@
       "opendocument"
     ],
     "task": "Éditer pointe de début, milieu et fin, courbure, décalage et rappels",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M54-A"
-    ]
+    ],
+    "issue": 66,
+    "pr": 67,
+    "branch": "ia/v54/M54-B-cotations"
   },
   {
     "id": "M54-C",
@@ -588,10 +594,13 @@
       "opendocument"
     ],
     "task": "Vérifier F_{A/B}, 10^{-3} et arc inversé en SVG et après réouverture",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M54-B"
-    ]
+    ],
+    "issue": 68,
+    "pr": 69,
+    "branch": "ia/v54/M54-C-recette"
   },
   {
     "id": "M55-A",

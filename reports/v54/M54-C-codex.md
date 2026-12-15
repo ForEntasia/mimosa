@@ -2,6 +2,8 @@
 
 Codex · 15 décembre 2026 · ia/v54/M54-C-recette · tâche #68 · à relire
 
+[PR 69](https://github.com/ForEntasia/mimosa/pull/69) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/df074036b49134a51af8cbd0dcf45222914b204b.zip) · Révision testée df07403.
+
 Départ 9d70431 après [le texte scientifique](M54-A-codex.md) et [les cotations](M54-B-codex.md). Le lot ajoute test/scientific54.py, aligne le titre et package.json et construit mimosa-v54.html.
 
 ## Résultats
