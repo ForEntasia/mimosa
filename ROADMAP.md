@@ -418,9 +418,9 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 
 ### [mimosa v78.10 — Simulation temporelle interactive](specifications/v78.10.md)
 
-- [ ] **M78.10-A** · Définir pas de temps, erreurs numériques et états initiaux non nuls pour les ordres supérieurs à deux.
-- [ ] **M78.10-B** · Jouer, suspendre, réinitialiser, modifier vitesse, composants et interrupteurs. Montrer courants, potentiels et charge des condensateurs.
-- [ ] **M78.10-C** · Tester convergence, continuité et reprise après pause sur un réseau du troisième ordre.
+- [x] **M78.10-A** · Définir pas de temps, erreurs numériques et états initiaux non nuls pour les ordres supérieurs à deux.
+- [x] **M78.10-B** · Jouer, suspendre, réinitialiser, modifier vitesse, composants et interrupteurs. Montrer courants, potentiels et charge des condensateurs.
+- [x] **M78.10-C** · Tester convergence, continuité et reprise après pause sur un réseau du troisième ordre.
 
 ### [mimosa v78.11 — Oscilloscope virtuel](specifications/v78.11.md)
 

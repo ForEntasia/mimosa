@@ -6,8 +6,8 @@ import {inspectCircuit,numberCircuit,renewCircuitReferences} from '../dist/elect
 const templates=explainedMountTemplates('physics').filter(isElectricTemplate);
 let n=0;
 const build=t=>instantiateMount(t,()=>String(++n));
-test('88 modèles avec fiche et bornes raccordées',()=>{
-  assert.equal(templates.length,88);
+test('89 modèles avec fiche et bornes raccordées',()=>{
+  assert.equal(templates.length,89);
   for(const t of templates){
     assert.deepEqual(inspectCircuit(build(t)).open,[],t.name);
     assert.ok(t.electrical.level&&t.electrical.ports,t.name);

@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.9
+# mimosa v78.10
+
+**[Mimosa v78.10 · autonome](mimosa-v78.10.html)** · [Calculs et contrôles](reports/v78.10/M78.10-C.md) · [PR nº 134](https://github.com/ForEntasia/mimosa/pull/134)
+
+Dans **Physique → Électricité**, insérer **Trois cellules RC en cascade** et ouvrir **Simulation temporelle…**. Sélectionner C₃ et lancer la lecture. Fermer K pour observer la [décharge vers 1,25 V](reports/v78.10/commutation.svg).
 
 **[Mimosa v78.9 · autonome](mimosa-v78.9.html)** · [Calculs et contrôles](reports/v78.9/M78.9-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
 

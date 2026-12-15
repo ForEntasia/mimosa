@@ -916,3 +916,8 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 #compareMeasured { width:100%; margin:.4rem 0 }
 .theorem-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:0 12px}
 .theorem-grid label,.theorem-grid select,.theorem-grid input {min-width:0;width:100%}
+.simulation-dialog {width:min(720px,calc(100% - 24px));max-height:94dvh}
+.simulation-keys {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.simulation-keys button:first-child {background:#11694f;color:white}
+.simulation-dialog .symbolic-result {max-height:26vh;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+.simulation-dialog [role=status]:empty {display:none}

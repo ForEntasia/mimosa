@@ -2320,10 +2320,13 @@
       "mountview"
     ],
     "task": "Définir pas de temps, erreurs numériques et états initiaux non nuls pour les ordres supérieurs à deux.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.9"
-    ]
+    ],
+    "issue": 133,
+    "pr": 134,
+    "report": "reports/v78.10/M78.10-C.md"
   },
   {
     "id": "M78.10-B",
@@ -2334,10 +2337,13 @@
       "mountview"
     ],
     "task": "Jouer, suspendre, réinitialiser, modifier vitesse, composants et interrupteurs. Montrer courants, potentiels et charge des condensateurs.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.10-A"
-    ]
+    ],
+    "issue": 133,
+    "pr": 134,
+    "report": "reports/v78.10/M78.10-C.md"
   },
   {
     "id": "M78.10-C",
@@ -2348,10 +2354,13 @@
       "mountview"
     ],
     "task": "Tester convergence, continuité et reprise après pause sur un réseau du troisième ordre.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.10-B"
-    ]
+    ],
+    "issue": 133,
+    "pr": 134,
+    "report": "reports/v78.10/M78.10-C.md"
   },
   {
     "id": "M78.11-A",

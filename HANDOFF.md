@@ -1,10 +1,16 @@
 # Passation · 15 décembre 2026
 
+**[Mimosa v78.10 · autonome](mimosa-v78.10.html)** · [Calculs et contrôles](reports/v78.10/M78.10-C.md) · [PR nº 134](https://github.com/ForEntasia/mimosa/pull/134)
+
+Dans **Physique → Électricité**, insérer **Trois cellules RC en cascade** et ouvrir **Simulation temporelle…**. Sélectionner C₃ et lancer la lecture. Fermer K pour observer la [décharge vers 1,25 V](reports/v78.10/commutation.svg).
+
+437 tests réussis. Contrôle visuel à effectuer. Suite prévue · [v78.11](specifications/v78.11.md).
+
 **[Mimosa v78.9 · autonome](mimosa-v78.9.html)** · [Calculs et contrôles](reports/v78.9/M78.9-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
 
 Dans **Physique → Électricité**, insérer **Circuit RLC série** et ouvrir **Puissances et énergie…**. Comparer les puissances active et réactive, puis choisir un échelon pour suivre les énergies fournies, dissipées et stockées.
 
-429 tests réussis. Contrôle visuel à effectuer. Suite prévue · [v78.10](specifications/v78.10.md).
+429 tests réussis. Contrôle visuel à effectuer.
 
 **[Mimosa v78.8 · autonome](mimosa-v78.8.html)** · [Calculs et contrôles](reports/v78.8/M78.8-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
 

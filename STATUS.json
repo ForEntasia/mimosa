@@ -1,10 +1,10 @@
 {
-  "baseline": "78.9",
-  "next": "78.10",
+  "baseline": "78.10",
+  "next": "78.11",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.9/M78.9-C.md",
-  "resume": "v78.9 · 429 tests réussis. Contrôle visuel à effectuer. Puis v78.10."
+  "lastReport": "reports/v78.10/M78.10-C.md",
+  "resume": "v78.10 · 437 tests réussis, contrôle visuel restant. Suite · v78.11."
 }

@@ -93,5 +93,6 @@
 | [mimosa v78.7](mimosa-v78.7.html) | [Résolution pédagogique](reports/v78.7/M78.7-C.md) |
 | [mimosa v78.8](mimosa-v78.8.html) | [Équations différentielles](reports/v78.8/M78.8-C.md) |
 | [mimosa v78.9](mimosa-v78.9.html) | [Puissances et énergie](reports/v78.9/M78.9-C.md) |
+| [mimosa v78.10](mimosa-v78.10.html) | [Simulation temporelle](reports/v78.10/M78.10-C.md) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.9.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.10.
