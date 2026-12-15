@@ -15,7 +15,8 @@ import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,o
 import {solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
-import {mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
+import {calibratedVolume} from './contents.js';
+import {jointStatus,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
@@ -855,7 +856,7 @@ export function initMountEditor(api) {
     function add(value,text){
       const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o);
     }
-    options.forEach(({a,b,kind},i)=>add(String(i),'P'+(a.port+1)+' → P'+(b.port+1)+' · '+fittingName(kind)+(detach?' · '+name(b):'')));
+    options.forEach(({a,b,kind},i)=>add(String(i),'P'+(a.port+1)+' → P'+(b.port+1)+' · '+fittingName(kind)+(kind==='joint'?' · '+jointStatus(...[a,b].map(ref=>d.nodes.find(n=>n.id===ref.id))):'')+(detach?' · '+name(b):'')));
     if(detach) add('all','Tous les raccords rigides de cette pièce');
     const preview=document.createElement('div'),detail=document.createElement('p');
     detail.setAttribute('aria-live','polite');detail.style.overflowWrap='anywhere';
@@ -1524,7 +1525,8 @@ export function initMountEditor(api) {
     const percent=(name,title)=>'<label>'+title+' (%)<input type="number" min="0" max="100" step="any" required name="'+name+'" value="'+c[name]+'"></label>';
     const color=(i,title)=>'<label>'+title+'<input type="color" name="phase'+i+'" value="'+c.colors[i]+'"></label>';
     modal('Contenu · '+glassware.get(node.key).name,
-      '<p>Hauteur qualitative, sans étalonnage de volume. 0 % vide le récipient.</p>'+
+      '<p>Hauteur qualitative par défaut. Volume enregistré · '+(calibratedVolume(node)?.toFixed(2)??'indéterminé')+' mL. Interpolation à la verticale uniquement.</p>'+
+      '<label>Étalonnage facultatif · hauteur %,mL<input name="calibration" placeholder="0,0;50,20;100,100" value="'+(c.calibration??[]).join(';')+'"></label>'+
       percent('level','Hauteur totale')+
       '<label><input type="checkbox" name="gravity" '+(c.gravity?'checked':'')+'> Gravité graphique · surface horizontale</label>'+
       '<p>Parts de la hauteur remplie, du bas vers le haut. La phase inférieure occupe le reste.</p>'+
@@ -1534,7 +1536,9 @@ export function initMountEditor(api) {
       fields=>{
         const level=Number(fields.get('level')),upper=Number(fields.get('upper')),deposit=Number(fields.get('deposit'));
         if(upper+deposit>100) throw Error('Le précipité et la phase supérieure dépassent 100 %.');
-        alterNode(()=>({contents:{level,upper,deposit,gravity:fields.has('gravity'),
+        const raw=String(fields.get('calibration')??'').trim();
+        const calibration=raw?raw.split(';').map(s=>s.split(',').map(v=>v.trim()?Number(v):NaN)):undefined;
+        alterNode(()=>({contents:{calibration,level,upper,deposit,gravity:fields.has('gravity'),
           colors:[0,1,2].map(i=>fields.get('phase'+i))}}));
       },'Appliquer');
   }
@@ -1556,11 +1560,12 @@ export function initMountEditor(api) {
       checkbox('flipX','Miroir gauche / droite')+checkbox('flipY','Miroir haut / bas')+
       (attached&&piece?'<p>Utiliser Organiser… pour retourner tout l’assemblage.</p>':'')+
       (highlights?'<label><input type="checkbox" name="hideHighlights" '+(node.hideHighlights?'checked':'')+'> Masquer les reflets</label>':'')+
+      (piece?.ports.some(p=>p.kind==='joint')?'<label>Rodage commun de la pièce<input name="jointSize" placeholder="14/23" value="'+(node.jointSize??'')+'"></label><p>'+d.links.filter(l=>[l.a,l.b].some(r=>r.id===node.id&&mountPort(node,r.port).kind==='joint')).map(l=>jointStatus(...[l.a,l.b].map(r=>current().nodes.find(n=>n.id===r.id)))).join(' · ')+'</p>':'')+
       (piece?'<p>'+safeText([piece.name,piece.graduation,...piece.ports.map(p=>'P'+(p.port+1)+' · '+({joint:'rodage',coolant:'eau',liquid:'liquide',thermal:'chauffage',probe:'sonde',vapor:'vapeur',gas:'gaz',vacuum:'vide',sample:'échantillon',optical:'optique'}[p.kind]??p.kind))].filter(Boolean).join(' — '))+'</p>':'')+
       (local?'<p class="muted">'+safeText(piece.source)+'</p>':
       '<p class="muted">'+safeText([art.provider,art.author,art.license].join(' · '))+'</p>'+
       '<p><a href="'+safeText(art.page)+'" rel="noopener noreferrer" target="_blank">Illustration source</a></p>'),
-      fields=>alterNode(()=>({paint:{color:String(fields.get('color')),weight:Number(fields.get('weight')),
+      fields=>alterNode(()=>({jointSize:fields.get('jointSize')||undefined,paint:{color:String(fields.get('color')),weight:Number(fields.get('weight')),
         opacity:Number(fields.get('opacity')),scale:style.scale},
         ...(highlights?{hideHighlights:fields.has('hideHighlights')}:{}),
         ...(attached?{}:{flipX:fields.has('flipX'),flipY:fields.has('flipY')})})));
@@ -1594,6 +1599,9 @@ export function initMountEditor(api) {
     const [localX,localY]=rotateCoordinates(point.x-node.x,point.y-node.y,-mountAngle(node));
     const [x,y]=old?[old.x,old.y]:[node.flipX?-localX:localX,node.flipY?-localY:localY];
     modal(old?'Modifier la légende fléchée':'Légende fléchée',
+      '<label>Ancrage<select name="target"><option value="">Point fixe</option>'+
+      (glassware.get(node.key)?.interior?'<option value="upper">Phase supérieure</option><option value="interface">Interface</option><option value="deposit">Précipité</option>':'')+
+      (node.key==='chemDean'?'<option value="return">Retour Dean–Stark</option>':'')+'</select></label>'+
       '<label>Texte<textarea name="text" rows="3" maxlength="480" placeholder="H_{2}O ou cm^{3}"></textarea></label>'+
       '<label>Côté<select name="side"><option value="right">À droite</option><option value="left">À gauche</option></select></label>'+
       '<label>Décalage vertical<input name="offset" type="number" min="-500" max="500" value="'+(old?.offset??0)+'"></label>'+
@@ -1602,6 +1610,7 @@ export function initMountEditor(api) {
         if(!text&&!old) throw Error('Saisis le texte de la légende.');
         const drawing=current(),target=drawing.nodes.find(n=>n.id===node.id),callouts=[...(target.callouts??[])];
         const offset=Number(data.get('offset')??0),note={x,y,text,side,...(offset?{offset}:{})};
+        if(data.get('target')) note.target=data.get('target');
         if(old) callouts.splice(index,1,...(text?[note]:[]));
         else callouts.push(note);
         selection=node.id;
@@ -1609,6 +1618,7 @@ export function initMountEditor(api) {
       },'Appliquer');
     const controls=byId('dialogForm').elements;
     if(controls) {
+      if(controls.target) controls.target.value=old?.target??'';
       controls.text.value=old?.text??'';
       controls.side.value=old?.side??(point.x<node.x-4?'left':'right');
       controls.text.focus();

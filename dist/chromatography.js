@@ -170,3 +170,30 @@ export function windowMeasurement(points,start,end,baseline) {
   const unresolved=peaks.some((p,i)=>i>0&&(p.resolution===null||p.resolution<1.5));
   return {area,corrected,peaks,unresolved};
 }
+
+// Map the photographed quadrilateral to a normalized 1000 × 1000 plate.
+export function rectifyPlate(corners,points) {
+  if(corners.length!==4||!corners.every(({x,y})=>Number.isFinite(x)&&Number.isFinite(y))) throw Error('Quatre coins requis.');
+  const rows=[];
+  corners.forEach(({x,y},i)=>{
+    const b=corners[(i+1)%4],c=corners[(i+2)%4];
+    if((b.x-x)*(c.y-y)-(b.y-y)*(c.x-x)<=0) throw Error('Coins invalides ou mal ordonnés.');
+    const u=+(i===1||i===2),v=+(i>=2);
+    rows.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v]);
+  });
+  for(let i=0;i<8;i++){
+    let p=i;
+    for(let j=i+1;j<8;j++) if(Math.abs(rows[j][i])>Math.abs(rows[p][i])) p=j;
+    [rows[p],rows[i]]=[rows[i],rows[p]];
+    const pivot=rows[i][i];
+    if(Math.abs(pivot)<1e-10) throw Error('Perspective dégénérée.');
+    rows[i]=rows[i].map(n=>n/pivot);
+    for(let j=0;j<8;j++) if(i!==j) rows[j]=rows[j].map((n,k)=>n-rows[j][i]*rows[i][k]);
+  }
+  const [a,b,c,d,e,f,g,h]=rows.map(r=>r[8]);
+  return points.map(({x,y})=>{
+    const w=1+g*x+h*y;
+    if(Math.abs(w)<1e-8) throw Error('Point hors du plan de mesure.');
+    return {x:1000*(a*x+b*y+c)/w,y:1000*(d*x+e*y+f)/w};
+  });
+}

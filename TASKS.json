@@ -1532,10 +1532,13 @@
       "mountview"
     ],
     "task": "Séparer graphe électrique, tracé orthogonal et symboles européens",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v54"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v73/M73-C.md"
   },
   {
     "id": "M73-B",
@@ -1547,10 +1550,13 @@
       "mountview"
     ],
     "task": "Éditer coudes, insérer un dipôle sur un fil et différencier pont et jonction",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M73-A"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v73/M73-C.md"
   },
   {
     "id": "M73-C",
@@ -1562,10 +1568,13 @@
       "mountview"
     ],
     "task": "Déplacer une résistance sur une branche, comparer connectivité avant/après et tester un croisement isolé",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M73-B"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v73/M73-C.md"
   },
   {
     "id": "M74-A",
@@ -1576,10 +1585,13 @@
       "circuits"
     ],
     "task": "Regrouper les bornes équipotentielles et compter les dipôles distincts",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v73"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v74/M74-C.md"
   },
   {
     "id": "M74-B",
@@ -1590,10 +1602,13 @@
       "circuits"
     ],
     "task": "Nommer automatiquement à partir de trois dipôles, ancrer texte, polarités et sens choisis",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M74-A"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v74/M74-C.md"
   },
   {
     "id": "M74-C",
@@ -1604,10 +1619,13 @@
       "circuits"
     ],
     "task": "Tester deux résistances en série puis ajouter une bobine en dérivation, vérifier un nom unique près du nœud",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M74-B"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v74/M74-C.md"
   },
   {
     "id": "M75-A",
@@ -1619,10 +1637,13 @@
       "mountart"
     ],
     "task": "Définir entrées, sortie, alimentations et modes de fonctionnement",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v74"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v75/M75-C.md"
   },
   {
     "id": "M75-B",
@@ -1634,10 +1655,13 @@
       "mountart"
     ],
     "task": "Proposer représentations européennes, inverseur, suiveur, comparateur et Schmitt",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M75-A"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v75/M75-C.md"
   },
   {
     "id": "M75-C",
@@ -1649,10 +1673,13 @@
       "mountart"
     ],
     "task": "Contrôler signes après miroir et ne pas imposer l’égalité des entrées en saturation",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M75-B"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v75/M75-C.md"
   },
   {
     "id": "M76-A",
@@ -1664,10 +1691,13 @@
       "templates"
     ],
     "task": "Classer continu, transitoire, filtres, oscillateurs et instrumentation",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v75"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v76/M76-C.md"
   },
   {
     "id": "M76-B",
@@ -1679,10 +1709,13 @@
       "templates"
     ],
     "task": "Créer exemples RC, RL, RLC, pont, Sallen-Key et acquisition avec commentaires",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M76-A"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v76/M76-C.md"
   },
   {
     "id": "M76-C",
@@ -1694,10 +1727,13 @@
       "templates"
     ],
     "task": "Vérifier sur chaque montage références, bornes, masse, valeurs éditables et absence de branche accidentellement ouverte",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M76-B"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v76/M76-C.md"
   },
   {
     "id": "M77-A",
@@ -1709,10 +1745,13 @@
       "circuitsolve"
     ],
     "task": "Établir inconnues, hypothèses et référence de potentiel",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v76"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v77/M77-C.md"
   },
   {
     "id": "M77-B",
@@ -1724,10 +1763,13 @@
       "circuitsolve"
     ],
     "task": "Expliquer équations et expressions littérales de tensions et intensités, signaler les singularités",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M77-A"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v77/M77-C.md"
   },
   {
     "id": "M77-C",
@@ -1739,10 +1781,13 @@
       "circuitsolve"
     ],
     "task": "Comparer le diviseur à deux résistances au calcul manuel et refuser un réseau flottant indéterminé",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M77-B"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v77/M77-C.md"
   },
   {
     "id": "M78-A",
@@ -1754,10 +1799,13 @@
       "workbenchview"
     ],
     "task": "Définir entrée, sortie, conditions initiales et domaine de validité",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v77"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v78/M78-C.md"
   },
   {
     "id": "M78-B",
@@ -1769,10 +1817,13 @@
       "workbenchview"
     ],
     "task": "Tracer gain, phase, asymptotes, réponse indicielle et curseurs",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78-A"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v78/M78-C.md"
   },
   {
     "id": "M78-C",
@@ -1784,10 +1835,13 @@
       "workbenchview"
     ],
     "task": "Pour un RC passe-bas contrôler le gain à la coupure et la réponse à une constante de temps",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78-B"
-    ]
+    ],
+    "issue": 115,
+    "pr": 116,
+    "report": "reports/v78/M78-C.md"
   },
   {
     "id": "M79-A",

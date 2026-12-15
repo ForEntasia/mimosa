@@ -5,10 +5,11 @@ export function infraredBands(doc) {
   const g=graph(doc),bands=new Map(),add=(label,lo,hi,strength)=>bands.set(label,{label,lo,hi,strength});
   const groups=functionalGroups(doc);
   const carbonyl={
-    'Amide':[1630,1700],'Ester ou anhydride':[1730,1770],'Acide carboxylique':[1700,1750],
+    'Amide':[1630,1700],'Ester':[1730,1770],'Anhydride':[1740,1780],'Acide carboxylique':[1700,1750],
     'Cétone':[1690,1750],'Aldéhyde':[1705,1740],'Autre carbonyle':[1650,1850]
   };
   for(const [name,[lo,hi]] of Object.entries(carbonyl)) if(groups.has(name)) add('C=O · '+name,lo,hi,.72);
+  if(groups.has('Anhydride')) add('C=O · Anhydride (seconde bande)',1800,1850,.72);
   if(groups.has('Acide carboxylique')) add('O–H · acide',2500,3300,.53);
   if(groups.has('Hydroxyle')) add('O–H · alcool ou phénol',3200,3650,.55);
   if(groups.has('Carboxylate')) {add('COO⁻ · asymétrique',1550,1650,.65);add('COO⁻ · symétrique',1360,1450,.52);}

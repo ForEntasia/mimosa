@@ -2,6 +2,54 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v78 · Analyse fréquentielle et temporelle
+
+Bode et échelon utilise les polynômes du solveur. Les valeurs sont locales au dialogue, initialisation nulle et autres sources annulées. Tracés sur 401 points. Phase principale, approximation asymptotique par termes dominants. Échelon limité aux fonctions propres jusqu’au second ordre sans pôle nul. Des singularités très étroites d’ordre supérieur peuvent échapper à la grille.
+
+[Autonome](mimosa-v78.html) · [Contrôles](reports/v78/M78-C.md)
+
+## mimosa v77 · Résolution symbolique
+
+Calculer U et I présente le système signé, le critère d’unicité et les expressions par composant. Une seconde élimination sur la matrice augmentée distingue contradiction générique et indétermination. Les paramètres de même famille et de même nom ont la même valeur. Au-delà des limites algébriques le résultat reste formel.
+
+[Autonome](mimosa-v77.html) · [Contrôles](reports/v77/M77-C.md)
+
+## mimosa v76 · Bibliothèque électrique de prépa
+
+Les 87 modèles se recherchent par difficulté indicative, fonction et bornes. Le montage inverseur historique reçoit ses bornes d’entrée et de sortie. Une copie reçoit une portée locale pour les masses, rails et étiquettes. Relier explicitement deux réseaux pour les réunir. Le contrôle automatique des ports libres ne garantit pas la justesse physique de chaque modèle.
+
+[Autonome](mimosa-v76.html) · [Contrôles](reports/v76/M76-C.md)
+
+## mimosa v75 · ALI et électronique analogique
+
+Étudier un ALI compare six configurations canoniques avec rails réglables. Les valeurs sont saisies séparément du schéma. Les symboles existants conservent leurs rôles par numéro de port. Le solveur général reste limité au régime linéaire. Vérifier le gain −2 et les seuils ±5 V avec les paramètres initiaux.
+
+[Autonome](mimosa-v75.html) · [Contrôles](reports/v75/M75-C.md)
+
+## mimosa v74 · Nœuds, tensions et courants
+
+Sélectionner un dipôle puis Flèches U et I. Les deux sens sont indépendants et utilisés dans les résultats. Numéroter les nœuds affiche un nom par dérivation à trois dipôles distincts. Clic droit sur une jonction pour décaler son nom. Test de régression dans test/electric74.test.js.
+
+[Autonome](mimosa-v74.html) · [Contrôles](reports/v74/M74-C.md)
+
+## mimosa v73 · Refonte du dessin électrique
+
+Les fils restent séparés au croisement. Choisir Jonction (J) puis cliquer au croisement pour relier les deux fils. Pour insérer une résistance, bobine, diode, capacité ou interrupteur, choisir le composant puis cliquer sur un segment assez long. Les bornes et les coudes extérieurs sont conservés. Les deux scénarios de test/electric73.test.js passent.
+
+[Autonome](mimosa-v73.html) · [Contrôles](reports/v73/M73-C.md)
+
+## mimosa v72.2 · Chimie
+
+Affichage collectif des carbones, conservation des fiches SDF, rôles et bilans des réactions, projections de cétohexoses, RMN, étalonnage et verrerie. Les captures Chrome et Firefox restent à contrôler.
+
+[Autonome](mimosa-v72.2.html) · [Guide, limites et tests des 50 points](reports/v72.2/recette.md)
+
+## mimosa v72.1 · Affichage du carbone et groupes magnésiens
+
+[Autonome](mimosa-v72.1.html) · [Utilisation et tests](reports/v72.1/recette.md) · [Audit de la chimie](reports/v72.1/audit-chimie.md)
+
+Clic droit sur un carbone lié pour afficher ou masquer son symbole. MgBr et MgBr⁻ sont disponibles dans les groupements et les 124 abréviations. Les équations acceptent les charges en exposant. Le champ facultatif showCarbon ne change pas la formule. La pose libre de ces deux groupes ne crée aucun hydrogène. Les exports de formules normalisent les charges Unicode.
+
 ## mimosa v72 · Bibliothèque de TP
 
 **v72** · [Autonome](mimosa-v72.html) · [Guide](reports/v72/M72-B-codex.md) · [Recette](reports/v72/M72-C-codex.md)

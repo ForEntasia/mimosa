@@ -11,17 +11,23 @@ const positive=(n,label)=>{
 };
 
 function parsePairs(text,minimum) {
-  const cleaned=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
+  const cleaned=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
   if(!cleaned.length||cleaned.length>2001) throw Error('Colle au maximum 2 000 lignes de données.');
   const rows=[];
+  let lineIndex=0;
+  const original=text.replace(/^\uFEFF/,'').split(/\r?\n/);
   for(const [index,line] of cleaned.entries()) {
+    while(lineIndex<original.length&&original[lineIndex].trim()!==line) lineIndex++;
+    const lineNumber=++lineIndex;
     const delimiter=line.includes(';')?';':line.includes('\t')?'\t':line.includes(' ')?/\s+/ : ',';
     const fields=line.split(delimiter).map(x=>x.trim().replace(/^"(.*)"$/,'$1'));
     if(index===0&&fields.length===2&&fields.every(x=>/[a-zÀ-ÿ]/i.test(x)&&!Number.isFinite(Number(x.replace(',','.'))))) continue;
     if(fields.length!==2||fields.some(x=>x===''||!Number.isFinite(Number(x.replace(',','.'))))) {
-      throw Error(`Ligne ${index+1} invalide. Fournis deux colonnes numériques (séparateur « ; » recommandé).`);
+      throw Error(`Ligne ${lineNumber} invalide. Fournis deux colonnes numériques (séparateur « ; » recommandé).`);
     }
-    rows.push(fields.map(x=>Number(x.replace(',','.'))));
+    const pair=fields.map(x=>Number(x.replace(',','.')));
+    Object.defineProperties(pair,{line:{value:lineNumber},raw:{value:original[lineNumber-1]}});
+    rows.push(pair);
   }
   if(rows.length<minimum) throw Error(minimum===1?'Une mesure au minimum.':'Deux points au minimum.');
   return rows.sort((a,b)=>a[0]-b[0]);
@@ -50,7 +56,11 @@ export function linearCalibration(points,signal=null) {
   const inverted=signal!==null&&slope!==0?(signal-offset)/slope:null;
   if(![slope,offset,error,total,inverted??0].every(Number.isFinite)) throw Error('Résultat hors plage numérique.');
   const x=points.map(p=>p[0]);
-  return {slope,offset,r2:total>0?1-error/total:null,residuals,inverted,
+  const meanX=x.reduce((s,v)=>s+v,0)/x.length,sxx=x.reduce((s,v)=>s+(v-meanX)**2,0);
+  const scatter=Math.sqrt(error/(points.length-2)),slopeError=scatter/Math.sqrt(sxx);
+  const inverseError=inverted===null?null:scatter/Math.abs(slope)*Math.sqrt(1+1/points.length+(inverted-meanX)**2/sxx);
+  if(![slopeError,inverseError??0].every(Number.isFinite)) throw Error('Incertitude hors plage.');
+  return {slopeError,inverseError,slope,offset,r2:total>0?1-error/total:null,residuals,inverted,
     extrapolated:inverted!==null&&(inverted<Math.min(...x)||inverted>Math.max(...x))};
 }
 
@@ -87,10 +97,11 @@ export function gelCalibration(plate,lane) {
   return {...fit,estimates:plate.marks.filter(m=>m.size===null).map(m=>({...m,
     estimate:m.ratio>=min&&m.ratio<=max?10**(fit.offset+fit.slope*m.ratio):null}))};
 }
-export function kineticsFit(points) {
-  if(points.length<3||points.some(([t,c])=>t<0||c<=0)) throw Error('Il faut au moins trois points, avec t ≥ 0 et c > 0.');
+export function kineticsFit(points,allowZero=false) {
+  if(points.length<3||points.some(([t,c])=>t<0||c<0||(!allowZero&&c===0))) throw Error('Il faut au moins trois points, avec t ≥ 0 et c > 0.');
   const transformations=[x=>x,Math.log,x=>1/x],back=[x=>x,Math.exp,x=>1/x];
   return transformations.flatMap((f,order)=>{
+    if(order&&points.some(([,c])=>c===0)) return [];
     const {slope,offset}=regress(points.map(([t,c])=>[t,f(c)]));
     const k=order===2?slope:-slope,initial=back[order](offset);
     const predict=t=>back[order](offset+slope*t);
@@ -268,8 +279,12 @@ export function kineticStudy(points,{order='auto',time='s',concentration='mol/L'
     throw Error('Unité de temps ou de concentration inconnue.');
   if(points.some(([t])=>t<0)) throw Error('Le temps doit être positif ou nul.');
   const {used,excluded}=regressionRange(points,start,end);
-  if(used.some(([,c])=>c<=0)) throw Error('Concentration strictement positive requise dans la plage. La linéarisation logarithmique est impossible pour c ≤ 0.');
-  const fits=kineticsFit(used).filter(f=>Number.isFinite(f.k)&&Number.isFinite(f.rmse));
+  if(used.some(([,c])=>c<0)) throw Error('Concentration positive ou nulle requise.');
+  if(order===1||order===2){
+    for(let i=used.length-1;i>=0;i--) if(!used[i][1]) excluded.push(...used.splice(i,1));
+    if(used.length<3) throw Error('Il reste moins de trois mesures de concentration strictement positive. Les zéros sont exclus pour ln(c) et 1/c.');
+  }
+  const fits=kineticsFit(used,true).filter(f=>Number.isFinite(f.k)&&Number.isFinite(f.rmse));
   const fit=order==='auto'?fits[0]:fits.find(f=>f.order===order);
   if(!fit) throw Error('Aucune décroissance compatible avec le modèle choisi sur cette plage.');
   const {initial,k}=fit,lo=used[0][0],hi=used.at(-1)[0];

@@ -20,7 +20,7 @@ test('masses, substitution patterns and elemental composition are deterministic'
   assert.equal(aspirinProps.exactMass.toFixed(5),'180.04226');
   assert.equal(aspirinProps.dbe,6);
   assert.ok(Math.abs(aspirinProps.composition.reduce((n,x)=>n+x.massPercent,0)-100)<1e-10);
-  assert.deepEqual(aspirinProps.groupsFound.map(x=>x.name).sort(),['Acide carboxylique','Ester ou anhydride']);
+  assert.deepEqual(aspirinProps.groupsFound.map(x=>x.name).sort(),['Acide carboxylique','Ester']);
   assert.ok(Math.abs(detailedAnalysis(fromSmiles('[13CH4]')).exactMass-17.034654964)<1e-8);
   assert.equal(detailedAnalysis(fromSmiles('[17CH4]')).exactMass,null);
   assert.match(propertyCsv(aspirin()),/"C9H8O4"/);

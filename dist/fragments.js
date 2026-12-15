@@ -3,6 +3,7 @@ import {atom,bond,blank,graph,valence,merge,validateDoc,components} from './mode
 
 // First atom in each SMILES is the attachment site. Prefixing a temporary spectator
 // carbon reserves the bond to the host before arranging and rendering the fragment.
+export const magnesiumKeys=['MgBr','MgBr⁻'];
 const groups=[
   ['Alkyles et aryles',[
     ['Me','Méthyle','C'],['Et','Éthyle','CC'],['n-Pr','n-Propyle','CCC','Pr'],
@@ -81,6 +82,10 @@ const groups=[
     ['OTIPS','Triisopropylsilyloxy','O[Si](C(C)C)(C(C)C)C(C)C'],
     ['TBDPS','tert-Butyldiphénylsilyle','[Si](c1ccccc1)(c1ccccc1)C(C)(C)C'],
     ['OTBDPS','tert-Butyldiphénylsilyloxy','O[Si](c1ccccc1)(c1ccccc1)C(C)(C)C']
+  ]],
+  ['Groupes magnésiens',[
+    ['MgBr','Bromomagnésium','[Mg]Br','organomagnésien Grignard magnesium bromide'],
+    ['MgBr⁻','Bromomagnésium · charge −1','[Mg-]Br','MgBr- MgBr− anion magnésium bromure']
   ]]
 ];
 
@@ -136,7 +141,7 @@ export function graftAbbreviation(doc,host,p,entry) {
     hostH=host.h>0?host.h-1:host.h;
     const prospective=[...graph(doc).adj.get(host.id),{other:anchor.id,b:link}];
     if(valence({...host,h:hostH},prospective).over) throw Error('Aucune valence disponible sur cet atome.');
-  } else {
+  } else if(!magnesiumKeys.includes(entry.key)) {
     // Cap the connection when placing a free-standing group, including atoms encoded in brackets.
     if(anchor.h!=null) anchor.h++;
     else if(valence(anchor,graph(d).adj.get(anchor.id)).h===0) {

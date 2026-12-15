@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v72. [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v78. [Contrôles électricité et chimie](reports/v78/M78-C.md). [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -311,49 +311,49 @@ Préparation à partir de v71 · Périmètre `mountlibrary`, `lab`, `templates`
 
 Préparation à partir de v54 · Périmètre `electric`, `mounts`, `mountview`
 
-- [ ] **M73-A** · Séparer graphe électrique, tracé orthogonal et symboles européens.
-- [ ] **M73-B** · Éditer coudes, insérer un dipôle sur un fil et différencier pont et jonction.
-- [ ] **M73-C** · Déplacer une résistance sur une branche, comparer connectivité avant/après et tester un croisement isolé.
+- [x] **M73-A** · Séparer graphe électrique, tracé orthogonal et symboles européens.
+- [x] **M73-B** · Éditer coudes, insérer un dipôle sur un fil et différencier pont et jonction.
+- [x] **M73-C** · Déplacer une résistance sur une branche, comparer connectivité avant/après et tester un croisement isolé.
 
 ### mimosa v74 — Nœuds, tensions et courants
 
 Préparation à partir de v73 · Périmètre `electric`, `circuits`
 
-- [ ] **M74-A** · Regrouper les bornes équipotentielles et compter les dipôles distincts.
-- [ ] **M74-B** · Nommer automatiquement à partir de trois dipôles, ancrer texte, polarités et sens choisis.
-- [ ] **M74-C** · Tester deux résistances en série puis ajouter une bobine en dérivation, vérifier un nom unique près du nœud.
+- [x] **M74-A** · Regrouper les bornes équipotentielles et compter les dipôles distincts.
+- [x] **M74-B** · Nommer automatiquement à partir de trois dipôles, ancrer texte, polarités et sens choisis.
+- [x] **M74-C** · Tester deux résistances en série puis ajouter une bobine en dérivation, vérifier un nom unique près du nœud.
 
 ### mimosa v75 — ALI et électronique analogique
 
 Préparation à partir de v74 · Périmètre `electric`, `circuitsolve`, `mountart`
 
-- [ ] **M75-A** · Définir entrées, sortie, alimentations et modes de fonctionnement.
-- [ ] **M75-B** · Proposer représentations européennes, inverseur, suiveur, comparateur et Schmitt.
-- [ ] **M75-C** · Contrôler signes après miroir et ne pas imposer l’égalité des entrées en saturation.
+- [x] **M75-A** · Définir entrées, sortie, alimentations et modes de fonctionnement.
+- [x] **M75-B** · Proposer représentations européennes, inverseur, suiveur, comparateur et Schmitt.
+- [x] **M75-C** · Contrôler signes après miroir et ne pas imposer l’égalité des entrées en saturation.
 
 ### mimosa v76 — Bibliothèque électrique de prépa
 
 Préparation à partir de v75 · Périmètre `mountlibrary`, `circuits`, `templates`
 
-- [ ] **M76-A** · Classer continu, transitoire, filtres, oscillateurs et instrumentation.
-- [ ] **M76-B** · Créer exemples RC, RL, RLC, pont, Sallen-Key et acquisition avec commentaires.
-- [ ] **M76-C** · Vérifier sur chaque montage références, bornes, masse, valeurs éditables et absence de branche accidentellement ouverte.
+- [x] **M76-A** · Classer continu, transitoire, filtres, oscillateurs et instrumentation.
+- [x] **M76-B** · Créer exemples RC, RL, RLC, pont, Sallen-Key et acquisition avec commentaires.
+- [x] **M76-C** · Vérifier sur chaque montage références, bornes, masse, valeurs éditables et absence de branche accidentellement ouverte.
 
 ### mimosa v77 — Résolution symbolique
 
 Préparation à partir de v76 · Périmètre `circuits`, `circuitalgebra`, `circuitsolve`
 
-- [ ] **M77-A** · Établir inconnues, hypothèses et référence de potentiel.
-- [ ] **M77-B** · Expliquer équations et expressions littérales de tensions et intensités, signaler les singularités.
-- [ ] **M77-C** · Comparer le diviseur à deux résistances au calcul manuel et refuser un réseau flottant indéterminé.
+- [x] **M77-A** · Établir inconnues, hypothèses et référence de potentiel.
+- [x] **M77-B** · Expliquer équations et expressions littérales de tensions et intensités, signaler les singularités.
+- [x] **M77-C** · Comparer le diviseur à deux résistances au calcul manuel et refuser un réseau flottant indéterminé.
 
 ### mimosa v78 — Analyse fréquentielle et temporelle
 
 Préparation à partir de v77 · Périmètre `circuitsolve`, `circuitalgebra`, `workbenchview`
 
-- [ ] **M78-A** · Définir entrée, sortie, conditions initiales et domaine de validité.
-- [ ] **M78-B** · Tracer gain, phase, asymptotes, réponse indicielle et curseurs.
-- [ ] **M78-C** · Pour un RC passe-bas contrôler le gain à la coupure et la réponse à une constante de temps.
+- [x] **M78-A** · Définir entrée, sortie, conditions initiales et domaine de validité.
+- [x] **M78-B** · Tracer gain, phase, asymptotes, réponse indicielle et curseurs.
+- [x] **M78-C** · Pour un RC passe-bas contrôler le gain à la coupure et la réponse à une constante de temps.
 
 <a id="phase-79"></a>
 

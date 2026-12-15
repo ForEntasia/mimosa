@@ -38,6 +38,12 @@ const numeric=(headers,key,fallback)=>{
 };
 const close=(a,b,tolerance)=>Math.abs(a-b)<=tolerance;
 
+export function spectralBlocks(text){
+  const blocks=text.replace(/\r/g,'').split(/(?=^##TITLE\s*=)/im)
+    .filter(t=>/^##(?:XYDATA|XYPOINTS|PEAK\s*TABLE)\s*=/im.test(t));
+  if(!blocks.length) return [text];
+  return blocks.map(t=>t.replace(/(^##END\s*=.*$)[\s\S]*/im,'$1'));
+}
 export function readJcamp(text) {
   const headers=new Map(),lines=[];
   let peakTable=false,mode=null,ended=false,indata=false;

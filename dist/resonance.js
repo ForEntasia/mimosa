@@ -321,5 +321,8 @@ export function simplifiedResonance(result) {
   const ids=stats.filter(s=>keep.has(s.id)).map(s=>s.id);
   const remap=steps=>steps.filter(s=>keep.has(s.from)&&keep.has(s.to))
     .map(s=>({...s,from:ids.indexOf(s.from),to:ids.indexOf(s.to)}));
-  return {...result,forms:ids.map(i=>forms[i]),steps:remap(result.steps),directedSteps:remap(directedSteps)};
+  const targets=new Set(candidates.map(s=>s.id));
+  const selectionInfo={omitted:stats.filter(s=>!keep.has(s.id)).map(s=>s.id),
+    intermediates:ids.flatMap((id,i)=>id&&!targets.has(id)&&ids.some(j=>j!==id&&paths.get(j)?.includes(id))?[i]:[])};
+  return {...result,selectionInfo,forms:ids.map(i=>forms[i]),steps:remap(result.steps),directedSteps:remap(directedSteps)};
 }

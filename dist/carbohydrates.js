@@ -140,3 +140,30 @@ export function pyranoseGraph(pattern,anomer='alpha') {
   d.title=`Aldohexopyranose ${anomer==='alpha'?'α':'β'}`;
   return d;
 }
+
+export const ketohexoses={fructose:'LRR',psicose:'RRR',sorbose:'RLR',tagatose:'LLR'};
+export function furanoseToFischer({oh,c6}){
+  if(oh.length!==3||![...oh,c6].every(v=>v===1||v===-1)) throw Error('Orientation manquante.');
+  return {pattern:[oh[1],oh[2],-c6].map(v=>v===1?'R':'L').join(''),anomer:oh[0]===c6?'beta':'alpha'};
+}
+export function ketoseViews(name,series='D',anomer='alpha'){
+  if(!Object.hasOwn(ketohexoses,name)||!['D','L'].includes(series)||!['alpha','beta'].includes(anomer)) throw Error('Cétohexose inconnu.');
+  const pattern=[...ketohexoses[name]].map(v=>series==='D'?v:v==='R'?'L':'R');
+  const fischer=blank('Fischer · '+name),haworth=blank('Furanose · '+name);
+  const f=pen(fischer),h=pen(haworth);
+  f.centered(0,0,'CH₂OH');f.centered(0,260,'CH₂OH');
+  f.line(0,12,0,241);f.line(0,48,38,48);f.line(0,52,38,52);f.text(42,56,'O');
+  pattern.forEach((v,i)=>{
+    const y=100+50*i;
+    f.line(-35,y,35,y);f.text(-62,y+5,v==='R'?'H':'HO');f.text(40,y+5,v==='R'?'OH':'H');
+  });
+  // y grows down the page. C2 is anomeric, C5 supplies the ring oxygen.
+  const c6=series==='D'?-1:1,oh=[anomer==='alpha'?-c6:c6,...pattern.slice(0,2).map(v=>v==='R'?1:-1)];
+  h.centered(0,-52,'O');h.line(12,-54,108,0);h.line(108,0,49,60,3);
+  h.line(49,60,-49,60,5);h.line(-49,60,-108,0,3);h.line(-108,0,-12,-54);
+  for(const [x,y,v,label] of [[108,0,oh[0],'OH'],[108,0,-oh[0],'CH₂OH'],[49,60,oh[1],'OH'],[-49,60,oh[2],'OH'],[-108,0,c6,'CH₂OH']]){
+    h.line(x,y,x,y+v*34);h.centered(x,y+v*48+5,label);
+  }
+  h.text(117,5,'C2',12);
+  return {fischer,haworth,oh,c6,pattern:pattern.join('')};
+}

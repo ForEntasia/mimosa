@@ -1,6 +1,22 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v72
+# mimosa v78
+
+**[Mimosa v78 · autonome](mimosa-v78.html)** · [Guide, contrôles et limites](reports/v78/M78-C.md) · [PR nº 116](https://github.com/ForEntasia/mimosa/pull/116)
+
+Les six versions électriques incluent la chimie v72.2. Dans **Physique → Électricité**, insérer « Filtre RC passe-bas, sortie sur C ». Sélectionner la résistance pour régler les flèches U et I, puis ouvrir **Calculer U et I** ou **Bode et échelon**. Le bouton **Étudier un ALI** ouvre six modèles indépendants du dessin.
+
+**v72.2 · Chimie**
+
+[Autonome](mimosa-v72.2.html) · [Guide, limites et tests des 50 points](reports/v72.2/recette.md)
+
+Affichage collectif des carbones, conservation des fiches SDF, rôles et bilans des réactions, projections de cétohexoses, RMN, étalonnage et verrerie. Les captures Chrome et Firefox restent à contrôler.
+
+**v72.1**
+
+[Autonome](mimosa-v72.1.html) · [Utilisation et tests](reports/v72.1/recette.md) · [Audit de la chimie](reports/v72.1/audit-chimie.md)
+
+Clic droit sur un carbone lié pour afficher ou masquer son symbole. MgBr et MgBr⁻ sont disponibles dans les groupements et les 124 abréviations. Les équations acceptent les charges en exposant.
 
 **v72** · [Autonome](mimosa-v72.html) · [Guide](reports/v72/M72-B-codex.md) · [Recette](reports/v72/M72-C-codex.md)
 
