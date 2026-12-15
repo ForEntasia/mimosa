@@ -172,7 +172,7 @@ function applyPreferences() {
   document.documentElement.dataset.theme=preferences.theme;
   document.documentElement.dataset.paper=preferences.paper;
   document.body.dataset.compact=preferences.compact;
-  $('representationLabel').textContent={topological:'Topologique',lewis:'Lewis',semi:'Semi-développée'}[preferences.representation]??'Lewis';
+  $('representationLabel').textContent={topological:'Topologique',lewis:'Lewis',developed:'Développée',semi:'Semi-développée'}[preferences.representation]??'Lewis';
   $('inspector').hidden=!preferences.panel;
   $('panel').setAttribute('aria-pressed',String(preferences.panel));
   $('workspace').classList.toggle('expanded',!preferences.panel);
@@ -979,7 +979,7 @@ function fitSelection() {
   fit(4,subset());
 }
 function fit(max=2,source=doc) {
-  const b=getBounds(source,20),w=stage.clientWidth,h=stage.clientHeight;
+  const b=getBounds(source,preferences.representation==='developed'?60:20),w=stage.clientWidth,h=stage.clientHeight;
   const usableWidth=Math.max(50,w-50),usableHeight=Math.max(50,h-140);
   view.k=Math.max(.08,Math.min(max,usableWidth/b.w,usableHeight/b.h));
   view.x=w/2-(b.x+b.w/2)*view.k;
@@ -1877,8 +1877,16 @@ function exportDialog(initial='svg') {
     $('allPagesOption').hidden=fmt!=='pdf'||project.pages.length<2;
     $('scaleOption').hidden=fmt!=='png';$('transparentOption').hidden=!['svg','png'].includes(fmt);
     $('formatHint').textContent=hints[fmt];
-    $('formatLoss').hidden=!['smi','mol','v3000','sdf','rxn','cdxml','cml','xyz'].includes(fmt)||
-      !doc.items.length&&!doc.atoms.some(a=>a.lonePairs!=null||a.pairAngles);
+    const warnings=[];
+    const chemical=['smi','mol','v3000','sdf','rxn','cdxml','cml','xyz','csv'].includes(fmt);
+    if(chemical&&(doc.items.length||doc.atoms.some(a=>a.lonePairs!=null||a.pairAngles)))
+      warnings.push('Conservez les annotations et doublets manuels dans le fichier Mimosa.');
+    if(chemical&&doc.atoms.some(a=>a.displayLabel||a.abbreviation))
+      warnings.push('Les alias et groupes repliés peuvent disparaître. Les éléments du graphe restent la référence.');
+    if(preferences.representation==='developed'&&doc.atoms.length&&!['svg','pdf','png'].includes(fmt))
+      warnings.push('Les H dessinés sont une préférence visuelle. Utilisez SVG, PDF ou PNG pour conserver cette vue.');
+    $('formatLoss').textContent=warnings.join(' ');
+    $('formatLoss').hidden=!warnings.length;
   };
   const format=$('format');
   format.value=typeof initial==='string'?initial:'svg';
@@ -1978,7 +1986,7 @@ function settings() {
   modal('Préférences du plan de travail',`<label>Thème de l’interface<select name="theme"><option value="dark">Sombre</option><option value="light">Clair</option></select></label>
     <label>Couleur du plan<select name="paper"><option value="light">Claire</option><option value="dark">Sombre</option></select></label>
     <label class="toggle"><input type="checkbox" name="grid"> Afficher la grille</label>
-    <label>Représentation<select name="representation"><option value="lewis">Lewis</option><option value="topological">Topologique</option><option value="semi">Semi-développée</option></select></label>
+    <label>Représentation<select name="representation"><option value="lewis">Lewis</option><option value="topological">Topologique</option><option value="developed">Développée</option><option value="semi">Semi-développée</option></select></label>
     <label>Charges<select name="chargeStyle"><option value="circle">Cerclées</option><option value="superscript">En exposant</option></select></label>
     <label>Taille des points<input type="number" step=".1" min="1" max="3" name="electronSize" required></label>
     <label>Écart entre les points (demi-distance)<input type="number" step=".1" min="1.5" max="5" name="electronGap" required></label>
@@ -3488,7 +3496,7 @@ function commandPalette() {
     ['Stéréodescripteurs justifiés','Structure',stereoReportDialog],
     ['Afficher les descripteurs R/S et E/Z','Structure',()=>{preferences.stereoLabels=!preferences.stereoLabels;applyPreferences();}],
     ['Mode Lewis','Affichage',()=>representation('lewis')],['Mode topologique','Affichage',()=>representation('topological')],
-    ['Mode semi-développé','Affichage',()=>representation('semi')],
+    ['Mode développé','Affichage',()=>representation('developed')],['Mode semi-développé','Affichage',()=>representation('semi')],
     ['Mise en page et impression','Fichier',pageDialog],['Nouvelle page','Fichier',()=>appendPage()],
     ['Exporter la sélection ou la page','Fichier',exportDialog],['Importer une structure','Fichier',openDialog],
     ['Préférences de dessin','Affichage',settings],['Rechercher dans les modèles','Bibliothèque',catalogDialog],
@@ -4460,7 +4468,7 @@ function studioMenuGroups() {
       ['Guide de mise en page',pref('pageGuide')],['Inspecteur',open('panel')],
       ['Représentation',[
         ['Topologique',()=>representation('topological')],['Lewis',()=>representation('lewis')],
-        ['Semi-développée',()=>representation('semi')],['Doublets automatiques',pref('autoPairs')]
+        ['Développée',()=>representation('developed')],['Semi-développée',()=>representation('semi')],['Doublets automatiques',pref('autoPairs')]
       ]],
       ['Zoom',[
         ['Avant',open('plus')],['Arrière',open('minus')],['100 %',()=>zoom(1/view.k)],
