@@ -2,7 +2,7 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
-## mimosa v61 · candidate
+## mimosa v61
 
 - Suite de 32 étapes par page au maximum, instantanés reliés par identifiants atomiques. Milieu et annotation séparés.
 - Bilan incluant les spectateurs, détection des ruptures de continuité et indication des étapes à réexaminer. Espacement des espèces et courbes courtes.

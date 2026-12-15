@@ -1,14 +1,14 @@
 {
-  "baseline": 60,
-  "next": 61,
+  "baseline": 61,
+  "next": 62,
   "state": "in_progress",
   "active": [
-    "M61-A",
-    "M61-B",
-    "M61-C"
+    "M62-A",
+    "M62-B",
+    "M62-C"
   ],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
   "lastReport": "reports/v61/M61-C-codex.md",
-  "resume": "v60 intégrée. M61-A, B et C réunis dans la PR #91 à relire avant fusion."
+  "resume": "v61 intégrée. M62-A à M62-C et chaînes de mésomérie réservés par #92."
 }

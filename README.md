@@ -1,6 +1,6 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v61 · candidate
+# mimosa v61
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
@@ -12,7 +12,7 @@ Ouvre `mimosa-v61.html` dans ton navigateur pour lancer cette version hors ligne
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**v61 candidate · Mécanismes réactionnels** · [Autonome](mimosa-v61.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/bcf2f313a9032a91ecbaec774b2dcb3da168dd8a.zip) · [Contrôles](reports/v61/M61-C-codex.md)
+**v61 · Mécanismes réactionnels** · [Autonome](mimosa-v61.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/bcf2f313a9032a91ecbaec774b2dcb3da168dd8a.zip) · [Contrôles](reports/v61/M61-C-codex.md)
 
 Sur une page dédiée, place toutes les espèces et trace les flèches courbes de la première étape. Avec Ctrl+K, ouvre **Mécanisme par étapes**. Renseigne le milieu et les annotations, vérifie le bilan et clique sur **Enregistrer et avancer**. Le produit devient le dessin actif. Pour reprendre une étape, clique sur **Modifier**, corrige les flèches et rouvre la commande. Enregistre le document complet avec la v61 pour conserver les instantanés.
 

@@ -921,7 +921,7 @@
       "anchors"
     ],
     "task": "Relier la source électronique au doublet ou à la liaison et définir la cible",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "v60"
     ],
@@ -938,7 +938,7 @@
       "anchors"
     ],
     "task": "Créer une suite d’étapes éditables avec courbes décalées, conditions et bilan",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M61-A"
     ],
@@ -955,7 +955,7 @@
       "anchors"
     ],
     "task": "Rejouer une substitution simple, déplacer les réactifs, annuler sans casser les flèches",
-    "status": "in_review",
+    "status": "integrated",
     "requires": [
       "M61-B"
     ],
@@ -972,10 +972,11 @@
       "templates"
     ],
     "task": "Classer par fonction, transformation, milieu et limites",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "v61"
-    ]
+    ],
+    "issue": 92
   },
   {
     "id": "M62-B",
@@ -987,10 +988,11 @@
       "templates"
     ],
     "task": "Filtrer par contexte et distinguer exemples documentés, alternatives et inconnues",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M62-A"
-    ]
+    ],
+    "issue": 92
   },
   {
     "id": "M62-C",
@@ -1002,10 +1004,11 @@
       "templates"
     ],
     "task": "Comparer deux milieux et vérifier qu’un substrat non couvert ne donne pas une certitude artificielle",
-    "status": "planned",
+    "status": "in_progress",
     "requires": [
       "M62-B"
-    ]
+    ],
+    "issue": 92
   },
   {
     "id": "M63-A",
