@@ -1023,10 +1023,13 @@
       "chemistry"
     ],
     "task": "Séparer nombres d’oxydation, charges partielles et estimation du dipôle",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "v57"
-    ]
+    ],
+    "issue": 96,
+    "pr": 97,
+    "branch": "ia/v63/M63-proprietes"
   },
   {
     "id": "M63-B",
@@ -1038,10 +1041,13 @@
       "chemistry"
     ],
     "task": "Détailler contributions par liaison, moyennes par élément et hypothèses de géométrie",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M63-A"
-    ]
+    ],
+    "issue": 96,
+    "pr": 97,
+    "branch": "ia/v63/M63-proprietes"
   },
   {
     "id": "M63-C",
@@ -1053,10 +1059,13 @@
       "chemistry"
     ],
     "task": "Vérifier somme des nombres d’oxydation et opposer CO₂ linéaire et eau coudée",
-    "status": "planned",
+    "status": "in_review",
     "requires": [
       "M63-B"
-    ]
+    ],
+    "issue": 96,
+    "pr": 97,
+    "branch": "ia/v63/M63-proprietes"
   },
   {
     "id": "M64-A",

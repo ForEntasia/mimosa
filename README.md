@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v62.1
+# mimosa v63
+
+**v63 en revue** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
+
+Dans **Analyse**, sélectionne un atome dans les nombres d’oxydation pour examiner les électrons attribués. Ouvre la polarité pour comparer les dipôles de liaison à leur somme. Essaie O=C=O puis O pour comparer le CO₂ et l’eau.
 
 **v62.1 en revue** · [Autonome](mimosa-v62.1.html) · [Contrôles](reports/v62/M62-1-codex.md) · [PR nº 95](https://github.com/ForEntasia/mimosa/pull/95)
 
@@ -8,7 +12,7 @@ Dans **Analyse**, clique sur **Mésomérie simplifiée** pour voir jusqu’à hu
 
 [Journal des versions](CHANGELOG.md) · [Correspondance des versions](VERSIONS.md)
 
-Ouvre `mimosa-v62.1.html` dans ton navigateur pour lancer cette version hors ligne.
+Ouvre `mimosa-v63.html` dans ton navigateur pour lancer cette version hors ligne.
 
 Éditeur chimique local de structures, de mécanismes et de schémas scientifiques. La version autonome contient le code et les modèles. Elle se lance dans un navigateur sans installation. La lecture des données et les calculs se font dans le navigateur, sans appel réseau.
 

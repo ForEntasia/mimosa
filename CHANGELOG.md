@@ -2,6 +2,16 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v63
+
+**v63 en revue** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
+
+- Reprise de la v62.1, y compris les deux galeries de mésomérie.
+- Le détail du nombre d’oxydation indique combien d’électrons de chaque liaison reviennent à chaque atome. Les effectifs et moyennes incluent les H implicites.
+- Les charges calculées avec les électronégativités de Pauling sont consultables sans géométrie. Le tableau distingue les deux pôles, les distances en Å et les vecteurs en D.
+- Le dipôle total indique la géométrie utilisée et l’angle des molécules triatomiques lorsque les coordonnées sont disponibles. Le dessin 2D seul ne fournit pas de direction physique.
+- Les données enregistrées restent compatibles avec la v62.1. Les tableaux sont recalculés à la demande.
+
 ## mimosa v62.1
 
 - Mésomérie simplifiée, bascule vers toutes les formes et insertion de la sélection. [Rapport](reports/v62/M62-1-codex.md).

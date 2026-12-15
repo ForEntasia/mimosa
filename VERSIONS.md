@@ -65,5 +65,6 @@
 | [mimosa v61](mimosa-v61.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/bcf2f313a9032a91ecbaec774b2dcb3da168dd8a.zip) |
 | [mimosa v62](mimosa-v62.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/3d4f5937fc361fdab62a459a97f0fe4657c6a815.zip) |
 | [mimosa v62.1](mimosa-v62.1.html) | [Sources](https://github.com/ForEntasia/mimosa/archive/d92a31b556cac8d9f4a5d84e6d09b67119416f9e.zip) |
+| [mimosa v63](mimosa-v63.html) | [Sources et tests](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v62.1.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v63.
