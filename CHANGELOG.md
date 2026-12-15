@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v59 · candidate
+
+- Axe et sens de visée modifiables, angle signé, préréglages anti, gauche et éclipsé. Fragment 3D synchronisé avec Newman.
+- Méthylcyclohexane et diméthylcyclohexanes. Inversion de chaise avec conservation des faces. Correction du rendu des conformères et du cadrage spatial.
+- [Contrôles et limites](reports/v59/M59-C-codex.md). Format natif inchangé.
+
 ## mimosa v58
 
 - Chemins comparés sphère par sphère dans la justification CIP. Les égalités et branches bloquées restent sans attribution.

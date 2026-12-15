@@ -819,11 +819,12 @@
       "stereoview"
     ],
     "task": "Lier l’axe choisi aux identifiants atomiques et angles dièdres",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "v58"
     ],
-    "issue": 86
+    "issue": 86,
+    "pr": 87
   },
   {
     "id": "M59-B",
@@ -835,11 +836,12 @@
       "stereoview"
     ],
     "task": "Synchroniser Newman, chaise et vue spatiale, signaler toute géométrie illustrative",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M59-A"
     ],
-    "issue": 86
+    "issue": 86,
+    "pr": 87
   },
   {
     "id": "M59-C",
@@ -851,11 +853,12 @@
       "stereoview"
     ],
     "task": "Faire pivoter le butane puis basculer une chaise sans inverser la configuration des substituants",
-    "status": "in_progress",
+    "status": "in_review",
     "requires": [
       "M59-B"
     ],
-    "issue": 86
+    "issue": 86,
+    "pr": 87
   },
   {
     "id": "M60-A",
