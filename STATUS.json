@@ -1,10 +1,10 @@
 {
-  "baseline": "78.1",
-  "next": "78.2",
+  "baseline": "78.2",
+  "next": "78.3",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.1/M78.1-C.md",
-  "resume": "Reprendre le câblage intelligent selon specifications/v78.2.md. L’optique reste en v79."
+  "lastReport": "reports/v78.2/M78.2-C.md",
+  "resume": "Reprendre les annotations scientifiques selon specifications/v78.3.md. L’optique reste en v79."
 }
