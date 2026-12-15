@@ -852,3 +852,21 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .instrument-grid label { min-width:0 }
 #instrumentResult { overflow-wrap:anywhere; overflow-x:auto }
 #instrumentResult h3 { margin-top:1rem }
+
+.orb-controls:not([hidden]), #orbFigures { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:12px }
+.orb-controls label, #orbFigures > div { min-width:0 }
+.orb-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.orb-actions button[aria-pressed=true] { border-color:var(--accent); font-weight:700 }
+#orbSummary { font-weight:650; line-height:1.55 }
+#orbFigures { grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)) }
+.orb-scroll { overflow:auto; max-height:360px; border-radius:12px; background:#f7fafb; margin-bottom:8px }
+.orb-scroll svg { display:block; margin:auto; height:auto }
+.orb-scroll svg[width="400"], .orb-scroll svg[width="300"] { max-width:100% }
+#orbDetails { overflow-x:auto }
+#orbitalPanel p { line-height:1.5; margin:10px 0 }
+.orb-controls input, .orb-controls select { margin:0; min-width:0; accent-color:#08766e }
+@media (max-width:540px) {
+  #orbitalPanel .orb-controls:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 10px }
+  #orbitalPanel .orb-controls label { margin:4px 0; font-size:.83rem }
+  .orb-controls label:last-child { grid-column:1/-1 }
+}
