@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.16
+# mimosa v78.17
+
+**[Mimosa v78.17 · autonome](mimosa-v78.17.html)** · [Mesures et contrôles](reports/v78.17/M78.17-C.md) · [PR nº 148](https://github.com/ForEntasia/mimosa/pull/148)
+
+Dans **Physique → Électricité**, insérer « Pont de Graetz à quatre diodes », puis ouvrir **Électronique non linéaire**. À +6 V comme à −6 V, la charge de 1 kΩ reçoit environ 4,58 V. Comparer les alternances et mesurer le gain autour du point de repos.
 
 **[Mimosa v78.16 · autonome](mimosa-v78.16.html)** · [Mesures et contrôles](reports/v78.16/M78.16-C.md) · [PR nº 146](https://github.com/ForEntasia/mimosa/pull/146)
 

@@ -1,3 +1,4 @@
+import {nonlinearDialog} from './nonlinear.js';
 import {ampNetworkDialog} from './ampnetwork.js';
 import {stabilityDialog} from './stability.js';
 import {fourierDialog} from './fourier.js';
@@ -1084,7 +1085,7 @@ export function initMountEditor(api) {
 
 
     byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
-    byId('mountStability').hidden=byId('mountBode').hidden=byId('mountAmpNetwork').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountFourier').hidden=byId('mountGenerator').hidden=byId('mountOscilloscope').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
+    byId('mountStability').hidden=byId('mountBode').hidden=byId('mountNonlinear').hidden=byId('mountAmpNetwork').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountFourier').hidden=byId('mountGenerator').hidden=byId('mountOscilloscope').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
@@ -1791,6 +1792,7 @@ export function initMountEditor(api) {
   });
   byId('mountStability').onclick=()=>safely(()=>stabilityDialog(modal,byId));
   byId('mountBode').onclick=()=>safely(()=>bodeDialog(current(),modal,byId));
+  byId('mountNonlinear').onclick=()=>safely(()=>nonlinearDialog(current(),modal,byId,safeText));
   byId('mountAmpNetwork').onclick=()=>safely(()=>ampNetworkDialog(current(),modal,byId,safeText));
   byId('mountAmp').onclick=()=>safely(()=>amplifierDialog(modal,byId,templateLists.physics[Number(template.value)]?.name.toLowerCase()??''));
   function annotationDialog() {

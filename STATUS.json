@@ -1,10 +1,10 @@
 {
-  "baseline": "78.16",
-  "next": "78.17",
+  "baseline": "78.17",
+  "next": "78.18",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.16/M78.16-C.md",
-  "resume": "Poursuivre avec l’électronique non linéaire selon specifications/v78.17.md."
+  "lastReport": "reports/v78.17/M78.17-C.md",
+  "resume": "Poursuivre avec l’électronique numérique selon specifications/v78.18.md."
 }

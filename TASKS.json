@@ -2677,10 +2677,13 @@
       "workbenchview"
     ],
     "task": "Définir modèles, point de repos, tolérance et convergence du solveur.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.16"
-    ]
+    ],
+    "issue": 147,
+    "pr": 148,
+    "report": "reports/v78.17/M78.17-C.md"
   },
   {
     "id": "M78.17-B",
@@ -2691,10 +2694,13 @@
       "workbenchview"
     ],
     "task": "Tracer caractéristiques et droites de charge. Étudier redressement simple et double, Graetz, écrêtage, Zener, commutation, amplification et petits signaux.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.17-A"
-    ]
+    ],
+    "issue": 147,
+    "pr": 148,
+    "report": "reports/v78.17/M78.17-C.md"
   },
   {
     "id": "M78.17-C",
@@ -2705,10 +2711,13 @@
       "workbenchview"
     ],
     "task": "Comparer point statique et variation locale, puis vérifier le diagnostic de non-convergence.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.17-B"
-    ]
+    ],
+    "issue": 147,
+    "pr": 148,
+    "report": "reports/v78.17/M78.17-C.md"
   },
   {
     "id": "M78.18-A",
