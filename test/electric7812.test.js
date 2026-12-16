@@ -28,3 +28,15 @@ test('GBF · source du dessin et charge de 50 Ω sans mutation',()=>{
   const copy=structuredClone(d),r=bench({drawing:d,probe:'R'});
   near(r.rms,Math.SQRT1_2);near(r.power,.01);assert.deepEqual(d,copy);
 });
+test('GBF · continu nul sans effacer un faible décalage réel',()=>{
+  const r=bench();
+  assert.equal(r.mean,0);assert.equal(r.dcCurrent,0);assert.equal(r.spectrum[0],0);
+  assert(Math.abs(bench({rs:0,offset:1e-9}).mean-1e-9)<1e-14);
+});
+test('GBF · condensateur idéal en quadrature, puissance active nulle',()=>{
+  const drawing={nodes:[{id:'E',key:'ac',label:'E'},{id:'C',key:'capacitor',label:'C',value:'1 µF'}].map(n=>({...n,x:0,y:0,turn:0})),
+    links:[0,1].map(port=>({id:'l'+port,a:{id:'E',port},b:{id:'C',port}}))};
+  const r=bench({drawing,probe:'C',rs:0});
+  near(r.current,2*Math.PI*1000*1e-6*Math.SQRT2);
+  assert.equal(r.power,0);
+});
