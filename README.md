@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.17
+# mimosa v78.18
+
+**[Mimosa v78.18 · autonome](mimosa-v78.18.html)** · [Mesures et contrôles](reports/v78.18/M78.18-C.md) · [PR nº 150](https://github.com/ForEntasia/mimosa/pull/150)
+
+Dans **Physique → Électricité → Électronique numérique**, tester une fonction booléenne, lire les portes du dessin ou afficher le chronogramme du compteur. Pour observer une remise à zéro au sixième front, saisir `00000100` dans le champ correspondant.
 
 **[Mimosa v78.17 · autonome](mimosa-v78.17.html)** · [Mesures et contrôles](reports/v78.17/M78.17-C.md) · [PR nº 148](https://github.com/ForEntasia/mimosa/pull/148)
 

@@ -2728,10 +2728,13 @@
       "mountview"
     ],
     "task": "Définir niveaux, horloge, propagation et états indéterminés.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.17"
-    ]
+    ],
+    "issue": 149,
+    "pr": 150,
+    "report": "reports/v78.18/M78.18-C.md"
   },
   {
     "id": "M78.18-B",
@@ -2742,10 +2745,13 @@
       "mountview"
     ],
     "task": "Construire portes, tables de vérité, Boole, Karnaugh, multiplexeurs, décodeurs, bascules, registres, compteurs, CAN, CNA et chronogrammes.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.18-A"
-    ]
+    ],
+    "issue": 149,
+    "pr": 150,
+    "report": "reports/v78.18/M78.18-C.md"
   },
   {
     "id": "M78.18-C",
@@ -2756,10 +2762,13 @@
       "mountview"
     ],
     "task": "Vérifier exhaustivement une table combinatoire et la séquence d’un compteur avec remise à zéro.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.18-B"
-    ]
+    ],
+    "issue": 149,
+    "pr": 150,
+    "report": "reports/v78.18/M78.18-C.md"
   },
   {
     "id": "M78.19-A",
