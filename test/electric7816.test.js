@@ -38,3 +38,38 @@ test('ALI · bande du suiveur et vitesse de balayage',()=>{
   const trace=ampTrace(d,{dt:1e-7,slew:1e6,steps:24});
   near(trace[1][0],.1);near(trace.at(-1)[0],1);
 });
+test('ALI · non-inverseur, intégrateur, dérivateur et Sallen–Key à la pulsation RC',()=>{
+  near(out(model('non-inverseur')),2);
+  const at=name=>analyseAmps(model(name),{hz:1000/(2*Math.PI),gbw:1e9}).ac[0];
+  near(at('intégrateur inverseur').u,1);near(at('intégrateur inverseur').phaseU,90,.01);
+  near(at('dérivateur inverseur').phaseU,-90,.01);
+  near(at('Sallen–Key passe-bas, gain unité').u,.5);
+  near(at('Sallen–Key passe-haut, gain unité').u,.5);
+});
+test('ALI · relaxation et pont de Wien après perturbation',()=>{
+  const capture=(name,rf)=>ampTrace(model('oscillateur à '+name,{Rf:rf}),{initial:.1,steps:1800,dt:1e-5}).flat();
+  const relaxation=capture('relaxation RC',1000);
+  near(Math.min(...relaxation),-15);near(Math.max(...relaxation),15);
+  const edges=relaxation.flatMap((x,i)=>x>=0&&relaxation[i-1]<0?[i]:[]);
+  near((edges[2]-edges[1])*1e-5,.002*Math.log(3),.0001);
+  const wien=capture('pont de Wien',2200);
+  const changes=wien.flatMap((x,i)=>x>=0&&wien[i-1]<0?[i]:[]);
+  near((changes[2]-changes[1])*1e-5,.002*Math.PI,.0004);
+});
+test('ALI · sortie en conflit avec une source idéale, aucun régime compatible',()=>{
+  const d=model('suiveur de tension');
+  const amp=d.nodes.find(n=>n.key==='opampEuropeanPlus');
+  d.nodes.push({id:'extra',key:'terminalIn',label:'E',value:'2',x:10,y:12,turn:0});
+  d.links.push({id:'linkExtra',a:{id:'extra',port:0},b:{id:amp.id,port:2}});
+  const r=analyseAmps(d);assert.equal(r.solutions.length,0);assert(r.singular);
+});
+test('ALI · saturation isolée du dernier étage et seuils non-inverseurs',()=>{
+  const d=model('amplificateur d’instrumentation à trois étages',{'u₁':0,'u₂':6});
+  const copy=structuredClone(d);
+  const r=analyseAmps(d);
+  assert.deepEqual(r.solutions[0].map(v=>v.state),['linéaire','linéaire','haut']);
+  [-6,12,15].forEach((v,i)=>near(r.solutions[0][i].u,v));
+  assert.deepEqual(d,copy);
+  const schmitt=analyseAmps(model('Schmitt non-inverseur',{'uₑ':0}));
+  near(schmitt.stages[0].thresholds[0],-15);near(schmitt.stages[0].thresholds[1],15);
+});
