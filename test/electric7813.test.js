@@ -31,3 +31,14 @@ test('Trois ruptures distinctes, pôle triple et déroulement de phase',()=>{
   near(analyse([1],[1,3,3,1]).cuts[0],Math.sqrt(2**(1/3)-1)/tau);
   assert.deepEqual(unwrapPhase([-175,179,161,null,173]),[-175,-181,-199,null,173]);
 });
+test('Réduction des facteurs communs et stabilité',()=>{
+  const reduced=analyse([1,1],[1,3,2]);
+  assert.equal(reduced.zeros.length,0);near(reduced.poles[0].re,-.5);
+  near(analyse([1],[1,2,1]).q,.5);
+  assert.deepEqual(analyse([1],[1,-1]).cuts,[]);
+});
+test('Ordre quatre · deux paires complexes et asymptote à −80 dB/décade',()=>{
+  const r=analyse([1],[1,1.5,2.5,1.5,1]);
+  assert.equal(r.poles.length,4);assert(r.poles.every(z=>z.re<0));
+  assert.equal(r.breaks.at(-1).slope,-80);near(r.asym(10/tau),-80);
+});
