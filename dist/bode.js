@@ -1,3 +1,4 @@
+import {stabilityDialog} from './stability.js';
 import {polynomialRoots} from './circuitalgebra.js';
 import {solveCircuit} from './circuitsolve.js';
 
@@ -192,6 +193,7 @@ export function bodeDialog(drawing,modal,byId){
     function action(id,text,fn){
       const b=document.createElement('button');b.type='button';b.id=id;b.textContent=text;b.onclick=fn;bar.append(b);
     }
+    if(!current) action('bodeStability','Stabilité de ce transfert…',()=>stabilityDialog(modal,byId,{h,setting,min,max}));
     action('bodeKeep','Mémoriser ce tracé',()=>{reference={h,current,label,setting};plot(form);});
     if(reference) action('bodeClear','Effacer la référence',()=>{reference=null;plot(form);});
     const save=(ext,mime,contents)=>{

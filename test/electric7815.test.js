@@ -33,3 +33,16 @@ test('Retour positif · oscillation limite et mode continu distincts',()=>{
   assert.equal(dc.closed.state,'limite');assert.deepEqual(dc.barkhausen,[]);
   assert.throws(()=>stability({a:[1],b:[1]},1,-1));
 });
+test('Pôle imaginaire double instable et deux paires simples voisines',()=>{
+  const repeated=stability({a:[1],b:[1,0,4,0,1]},3);
+  assert.equal(repeated.closed.state,'instable');
+  assert.equal(repeated.barkhausen.length,1);
+  const simple=stability({a:[1],b:[1.00001,0,4.00001,0,1]},3.00001);
+  assert.equal(simple.closed.state,'limite');
+});
+test('Intégrateur · marge de phase seule et lieu singulier signalé',()=>{
+  const r=stability({a:[1],b:[0,1]},1);
+  near(r.phaseMargins[0].degrees,90);
+  assert.deepEqual(r.gainMargins,[]);
+  assert.equal(rootLocus({a:[1,1],b:[2,1]},2,-1)[50].roots,null);
+});
