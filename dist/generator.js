@@ -1,3 +1,4 @@
+import {analyseFourier,fourierDialog} from './fourier.js';
 import {acquireScope,scopeSvg} from './oscilloscope.js';
 import {solveMeasured,nominalValue} from './measured.js';
 import {modelFor} from './nonideal.js';
@@ -7,25 +8,6 @@ const N=2048,tau=2*Math.PI;
 const average=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const rms=a=>Math.sqrt(average(a.map(x=>x*x)));
 const clean=(value,scale)=>Math.abs(value)<scale*1e-14?0:value;
-
-// Single-sided peak amplitudes, retaining the DC and Nyquist bins once.
-function spectrum(samples){
-  const re=samples.slice(),im=new Float64Array(N);
-  for(let i=1,j=0;i<N;i++){
-    let bit=N>>1;
-    while(j&bit){j^=bit;bit>>=1;}
-    j^=bit;
-    if(i<j) [re[i],re[j]]=[re[j],re[i]];
-  }
-  for(let size=2;size<=N;size*=2) for(let j=0;j<size/2;j++){
-    const c=Math.cos(tau*j/size),s=-Math.sin(tau*j/size);
-    for(let i=j;i<N;i+=size){
-      const k=i+size/2,x=c*re[k]-s*im[k],y=s*re[k]+c*im[k];
-      re[k]=re[i]-x;im[k]=im[i]-y;re[i]+=x;im[i]+=y;
-    }
-  }
-  return re.slice(0,N/2+1).map((x,i)=>Math.hypot(x,im[i])*(i===0||i===N/2?1:2)/N);
-}
 
 function drawingProbe(d,probe,rs,hz,amplitude,phase){
   const sources=d.nodes.filter(n=>['V','I'].includes(modelFor(n.key)?.type));
@@ -83,7 +65,7 @@ export function bench({shape='sin',hz=1000,end=5000,amplitude=2,phase=0,offset=0
   const voltage=rms(volts),current=rms(amps);
   return {capture,volts,amps,mean:clean(average(volts),voltage),rms:voltage,current,dcCurrent:clean(average(amps),current),
     power:clean(average(volts.map((u,i)=>u*amps[i])),voltage*current),frequency,
-    spectrum:spectrum(volts).map(v=>clean(v,voltage)),bin:1/duration,
+    spectrum:analyseFourier(volts,1/dt).bins.map(v=>clean(v.amplitude,voltage)),bin:1/duration,
     resistance:drawing?null:load};
 }
 
@@ -120,7 +102,7 @@ export function generatorDialog(d,modal,byId,safeText){
     '<div id="gbfDrawing"><p>Une source de tension, sinus sans décalage. Les essais utilisent les composants idéaux du dessin et la résistance de sortie du GBF. Les valeurs d’essai ne modifient pas le projet.</p>'+
     '<div class="scope-controls">'+list('probe','Mesure sur le dipôle',names)+values+'</div></div>'+
     '<label><input type="checkbox" name="full"> Spectre complet (sinon, les 80 premières raies après le continu)</label>'+
-    '<p id="gbfHint"></p><div class="scope-layout"><div id="gbfScreen"></div><pre class="symbolic-result" id="gbfResult" aria-live="polite"></pre></div>'+
+    '<button type="button" id="gbfFourier">Analyser V2 avec Fourier…</button><p id="gbfHint"></p><div class="scope-layout"><div id="gbfScreen"></div><pre class="symbolic-result" id="gbfResult" aria-live="polite"></pre></div>'+
     '<details><summary>Conventions et précision</summary><p>V1 est la tension à vide. V2 est mesurée aux bornes de la charge ou du dipôle choisi, en convention récepteur. Les valeurs efficaces incluent la composante continue. La puissance active est la moyenne des produits instantanés. L’ohmmètre indique la résistance isolée, source débranchée.</p>'+
     '<p>La fenêtre contient 2 048 points sur huit périodes de référence. Le spectre unilatéral utilise une fenêtre rectangulaire. La fréquence provient des passages au niveau médian. Les fronts rapides et les harmoniques au-delà de la demi-fréquence d’échantillonnage sont mal résolus.</p></details></div>',null);
   const dialog=byId('dialog'),body=byId('dialogBody'),screen=byId('gbfScreen'),out=byId('gbfResult');
@@ -156,6 +138,7 @@ export function generatorDialog(d,modal,byId,safeText){
         resistance=modelFor(parts.find(n=>n.id===config.probe).key).type==='R'?trial.get(config.probe):null;
       }
       const r=bench(config);
+      byId('gbfFourier').disabled=false;byId('gbfFourier').onclick=()=>fourierDialog(modal,byId,r);
       const peaks=r.spectrum.map((v,k)=>({v,k})).filter(p=>p.k&&p.v>Math.max(1e-12,r.rms*1e-8)).sort((a,b)=>b.v-a.v).slice(0,6);
       screen.innerHTML=scopeSvg(r.capture)+spectrumSvg(r,get('full').checked);
       out.textContent=['MULTIMÈTRE · V2','Tension efficace   '+fmt(r.rms)+' V','Tension moyenne    '+fmt(r.mean)+' V',
@@ -164,7 +147,7 @@ export function generatorDialog(d,modal,byId,safeText){
         '','WATTMÈTRE','Puissance reçue    '+fmt(r.power)+' W','','FRÉQUENCEMÈTRE',r.frequency?fmt(r.frequency)+' Hz':'—',
         '','SPECTRE · V2','Pas   '+fmt(r.bin)+' Hz','Continu   '+fmt(r.spectrum[0])+' V',
         ...peaks.map(({k,v})=>fmt(k*r.bin)+' Hz   '+fmt(v)+' V crête')].join('\n');
-    }catch(error){screen.replaceChildren();out.textContent=error.message;}
+    }catch(error){byId('gbfFourier').disabled=true;screen.replaceChildren();out.textContent=error.message;}
   }
   for(const input of body.querySelectorAll('input,select')) input.oninput=refresh;
   refresh();

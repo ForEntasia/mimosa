@@ -2524,10 +2524,13 @@
       "workbenchview"
     ],
     "task": "Définir normalisation, fréquence d’échantillonnage et fenêtres.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.13"
-    ]
+    ],
+    "issue": 141,
+    "pr": 142,
+    "report": "reports/v78.14/M78.14-C.md"
   },
   {
     "id": "M78.14-B",
@@ -2538,10 +2541,13 @@
       "workbenchview"
     ],
     "task": "Calculer série, coefficients, FFT, spectres d’amplitude, phase et puissance. Reconstruire progressivement, filtrer les harmoniques et illustrer le repliement.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.14-A"
-    ]
+    ],
+    "issue": 141,
+    "pr": 142,
+    "report": "reports/v78.14/M78.14-C.md"
   },
   {
     "id": "M78.14-C",
@@ -2552,10 +2558,13 @@
       "workbenchview"
     ],
     "task": "Comparer les harmoniques impaires d’un carré, contrôler Parseval et une fréquence repliée.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.14-B"
-    ]
+    ],
+    "issue": 141,
+    "pr": 142,
+    "report": "reports/v78.14/M78.14-C.md"
   },
   {
     "id": "M78.15-A",

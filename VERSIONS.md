@@ -97,5 +97,6 @@
 | [mimosa v78.11](mimosa-v78.11.html) | [Oscilloscope virtuel](reports/v78.11/M78.11-C.md) |
 | [mimosa v78.12](mimosa-v78.12.html) | [GBF et instruments](reports/v78.12/M78.12-C.md) · [Sources et tests](https://github.com/ForEntasia/mimosa/archive/7c02d9cbf316ae20036b89896361ef59ac034b98.zip) |
 | [mimosa v78.13](mimosa-v78.13.html) | [Bode avancé](reports/v78.13/M78.13-C.md) · [Sources et tests](https://github.com/ForEntasia/mimosa/archive/60eff9939f28a0e9b92738f60149d2db909fb7be.zip) |
+| [mimosa v78.14](mimosa-v78.14.html) | [Fourier et échantillonnage](reports/v78.14/M78.14-C.md) · [Sources et tests](https://github.com/ForEntasia/mimosa/archive/6366d8d02d23dfdafcd5a21c4bd492dc59adebd5.zip) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.13.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.14.

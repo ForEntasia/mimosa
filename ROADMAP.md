@@ -2,7 +2,7 @@
 
 [Procédure de reprise](REPRISE.md) · [Prompt pour une IA](PROMPT-REPRISE.md) · [Spécifications par version](specifications/README.md) · [Contrats communs](specifications/COMMUN.md)
 
-**Versions intégrées jusqu’à la v78.13. [Bode avancé](reports/v78.13/M78.13-C.md). [GBF et instruments](reports/v78.12/M78.12-C.md). [Oscilloscope](reports/v78.11/M78.11-C.md). [Annotations scientifiques](reports/v78.3/M78.3-C.md). [Câblage intelligent](reports/v78.2/M78.2-C.md). [Styles électriques](reports/v78.1/M78.1-C.md). [Contrôles électricité et chimie](reports/v78/M78-C.md). [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
+**Versions intégrées jusqu’à la v78.14. [Fourier et échantillonnage](reports/v78.14/M78.14-C.md). [Bode avancé](reports/v78.13/M78.13-C.md). [GBF et instruments](reports/v78.12/M78.12-C.md). [Oscilloscope](reports/v78.11/M78.11-C.md). [Annotations scientifiques](reports/v78.3/M78.3-C.md). [Câblage intelligent](reports/v78.2/M78.2-C.md). [Styles électriques](reports/v78.1/M78.1-C.md). [Contrôles électricité et chimie](reports/v78/M78-C.md). [Recette v68](reports/v68/M68-C-codex.md). [Recette v67](reports/v67/M67-C-codex.md). [Recette v66](reports/v66/M66-C-codex.md). [Recette v65](reports/v65/M65-C-codex.md). [Recette v62](reports/v62/M62-C-codex.md). [Recette v61](reports/v61/M61-C-codex.md). [Recette v60](reports/v60/M60-C-codex.md). [Recette v59](reports/v59/M59-C-codex.md). [Recette v58](reports/v58/M58-C-codex.md). [Recette v57](reports/v57/M57-C-codex.md). [Recette v56](reports/v56/M56-C-codex.md). Voir les rapports [v53](reports/v53/M53-C-codex.md), [v54](reports/v54/M54-C-codex.md) et [v55](reports/v55/M55-C-codex.md).** Voir [la recette v46](reports/v46/M46-C-recette.md) et [la recette v47](reports/v47/M47-C-codex.md). Les titres et l’ordre reprennent le plan produit. Les lots, dépendances techniques et scénarios ci-dessous sont une proposition de mise en œuvre. Certains outils existent déjà en partie. Commencer par constater le comportement et documenter les écarts.
 
 [État](STATUS.json) · [Tâches](TASKS.json) · [Règles](AGENTS.md) · [Rapports](reports/)
 
@@ -442,9 +442,9 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 
 ### [mimosa v78.14 — Fourier et échantillonnage](specifications/v78.14.md)
 
-- [ ] **M78.14-A** · Définir normalisation, fréquence d’échantillonnage et fenêtres.
-- [ ] **M78.14-B** · Calculer série, coefficients, FFT, spectres d’amplitude, phase et puissance. Reconstruire progressivement, filtrer les harmoniques et illustrer le repliement.
-- [ ] **M78.14-C** · Comparer les harmoniques impaires d’un carré, contrôler Parseval et une fréquence repliée.
+- [x] **M78.14-A** · Définir normalisation, fréquence d’échantillonnage et fenêtres.
+- [x] **M78.14-B** · Calculer série, coefficients, FFT, spectres d’amplitude, phase et puissance. Reconstruire progressivement, filtrer les harmoniques et illustrer le repliement.
+- [x] **M78.14-C** · Comparer les harmoniques impaires d’un carré, contrôler Parseval et une fréquence repliée.
 
 ### [mimosa v78.15 — Représentations complexes et stabilité](specifications/v78.15.md)
 
