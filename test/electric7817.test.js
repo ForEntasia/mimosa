@@ -43,3 +43,28 @@ test('Convergence · refus d’un résultat non convergé',()=>{
   assert.throws(()=>nonlinearCircuit(d,{iterations:1}).point(5),/convergence/i);
   assert.deepEqual(d,copy);
 });
+test('Deux périodes · alternances, lissage et précision',()=>{
+  const trace=name=>nonlinearCircuit(model(name)).sweep(0,6,50);
+  const a=trace(half),b=trace('Pont de Graetz à quatre diodes'),c=trace('Pont de Graetz avec filtrage capacitif');
+  near(a[320].time,.04);near(a[120].u,0);assert(a[40].u>5);
+  near(b[40].u,b[120].u);assert(b[120].u>4.5);
+  near(b[160].u,0);assert(c[160].u>4&&c[160].u<c[120].u);
+  const p=trace('ALI · redresseur de précision monoalternance');
+  near(p[40].u,6,.001);near(p[120].u,0);
+});
+test('Bornes des paramètres et dessin sans référence active',()=>{
+  const d=model(half);
+  assert.throws(()=>nonlinearCircuit(d,{tol:0}),/tolérance/);
+  assert.throws(()=>nonlinearCircuit(d).sweep(0,1,-1),/sinusoïde/);
+  assert.throws(()=>nonlinearCircuit({nodes:[],links:[]}),/entrée/);
+});
+test('Graetz · le sens des diodes détermine les rails de sortie',()=>{
+  const d=model('Pont de Graetz à quatre diodes');
+  const diodes=d.nodes.filter(n=>n.key==='diode');
+  d.nodes.reverse();
+  near(nonlinearCircuit(d).point(6).u,4.57829,.0001);
+  for(const link of d.links) for(const end of [link.a,link.b]){
+    if(end.id===diodes[0].id) end.port=1-end.port;
+  }
+  assert.throws(()=>nonlinearCircuit(d),/pont/);
+});
