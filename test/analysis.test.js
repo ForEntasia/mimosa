@@ -142,7 +142,7 @@ test('aqueous acid and base mechanisms include traceable atoms, intermediates an
 });
 
 test('the offline reference index finds named entries, exact formulas and source identifiers',()=>{
-  assert.equal(referenceCount,50000);
+  assert.equal(referenceCount,50000+searchReference('','prepa').length);
   const added=searchReference('','pubchem');
   assert.equal(added.length,44153);
   assert.equal(new Set(added.map(e=>e.id)).size,added.length);

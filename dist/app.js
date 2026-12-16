@@ -2894,7 +2894,6 @@ function spatialDialog() {
   redraw();
 }
 function writeCatalog(next) {
-  if(next.length>200) throw Error('La bibliothèque est limitée à 200 modèles.');
   try { localStorage.setItem(catalogKey,JSON.stringify({format:'orbital-library',version:1,entries:next})); }
   catch { throw Error('Sauvegarde locale de la bibliothèque indisponible.'); }
   catalog=next;renderCards();
@@ -2968,13 +2967,12 @@ function compareDialog() {
   },'Comparer');
 }
 function importSdfCatalog() {
-  modal('Importer une collection SDF','<label>Fichier SDF de 200 entrées au maximum<input name="sdf" type="file" accept=".sdf,chemical/x-mdl-sdfile" required></label>',data=>{
+  modal('Importer une collection SDF','<label>Fichier SDF<input name="sdf" type="file" accept=".sdf,chemical/x-mdl-sdfile" required></label>',data=>{
     const file=data.get('sdf');
     if(!file?.size||file.size>8e6) throw Error('Sélectionne un fichier SDF de moins de 8 Mo.');
     file.text().then(text=>{
-      const {entries,errors}=readSdfCollection(text),room=200-catalog.length,accepted=[];
+      const {entries,errors}=readSdfCollection(text),accepted=[];
       for(const {name,document,fields} of entries) {
-        if(accepted.length>=room) break;
         try { accepted.push({...catalogEntry(name||'Structure importée','SDF',document),fields}); }
         catch(error) { errors.push(`${name} · ${error.message}`); }
       }
@@ -2982,7 +2980,6 @@ function importSdfCatalog() {
       modal('Import SDF dans la bibliothèque','',null);
       const note=document.createElement('p'),list=document.createElement('ul');
       note.textContent=`${accepted.length} modèle${accepted.length===1?'':'s'} ajouté${accepted.length===1?'':'s'} à la bibliothèque personnelle.`;
-      if(entries.length>room) errors.push('La bibliothèque personnelle accepte au maximum 200 modèles.');
       for(const message of errors) {const li=document.createElement('li');li.textContent=message;list.append(li);}
       $('dialogBody').append(note,list);
     }).catch(error=>{
@@ -3055,6 +3052,7 @@ function referenceDialog(initial='molecules') {
     meta.className='muted';
     meta.textContent=isMolecule?`${entry.formula} · ${referenceSources[entry.source]}${entry.source==='esol'?` · entrée ${entry.id}`:entry.source==='pubchem'?` · CID ${entry.id} · CAS ${entry.cas}${entry.aliases?' · '+entry.aliases:''}`:''}`:
       `${entry.category}${entry.aliases?` · ${entry.aliases}`:''}`;
+    if(isMolecule&&entry.source==="prepa") meta.textContent+=" · "+entry.aliases;
     if(!isMolecule&&entry.key==='MgBr⁻') meta.textContent+=' · Charge formelle −1 portée par Mg dans le dessin.';
     const plot=document.createElement('div');plot.className='chemistry-plot reference-structure';
     const image=moleculePreview(sample);

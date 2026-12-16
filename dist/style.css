@@ -950,3 +950,21 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .digital-panel th {background:#f1f5f8;color:#284257}
 .digital-panel td.high {background:#c9eee4;color:#154e41;font-weight:bold}
 .digital-panel .chosen {outline:2px solid #bc6109;outline-offset:-2px}
+
+.electric-compact.mount-toolbar { gap:4px; padding:4px 6px }
+.electric-compact .mount-actions { gap:2px }
+.electric-compact .mount-actions > button { padding:3px 5px; font-size:12px }
+.electric-menu { margin:0; width:min(248px,95vw); max-height:50dvh; overflow:auto; padding:5px; border:1px solid var(--edge); border-radius:9px; background:var(--panel); color:var(--text); box-shadow:0 6px 24px #0003 }
+.electric-menu:popover-open { display:grid; gap:2px }
+.electric-menu button { justify-content:flex-start; text-align:left; border-color:transparent }
+.electric-menu button:hover { background:var(--active) }
+#studyFamily { width:100%; min-width:0 }
+.mount-template-details details { margin-top:8px }
+.mount-template-details summary { cursor:pointer; color:var(--text); font-weight:600 }
+.mount-template-details :is(textarea,input) { width:100%; min-width:0 }
+.tp-sheet { display:none }
+@media print {
+  body:has(.tp-sheet) > :not(.tp-sheet) { display:none!important }
+  body:has(.tp-sheet),body .tp-sheet { display:block!important; height:auto; overflow:visible; color:black; background:white }
+  .tp-sheet svg { width:70%; max-height:220px }
+}

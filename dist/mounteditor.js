@@ -1,3 +1,4 @@
+import {studies,studyPanel,compactTools,identifySpice} from './studies.js';
 import {digitalDialog} from './digital.js';
 import {nonlinearDialog} from './nonlinear.js';
 import {ampNetworkDialog} from './ampnetwork.js';
@@ -155,6 +156,12 @@ export function initMountEditor(api) {
   function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
   const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const templateLists={physics:explainedMountTemplates('physics'),chemistry:explainedMountTemplates('chemistry')};
+  const compact=compactTools(byId),studyFamily=byId('studyFamily');
+  const bank=studies(templateLists.physics);
+  templateLists.physics.push(...bank);
+  for(const name of new Set(bank.map(t=>t.category))) studyFamily.append(el('option',name));
+  studyFamily.onchange=()=>{templateSearch.value='';buildTemplateList();};
+
   function safely(action) {try {action();}catch(e){status(e.message);}}
   function current() {return read()??blankMount(domain);}
   function place(data,node,magnet=true) {
@@ -1021,6 +1028,7 @@ export function initMountEditor(api) {
     sample.setAttribute('aria-label','Aperçu de '+t.name);
     const law=el('p',t.law);law.className='mount-template-law';
     templateDetails.append(sample,el('h3',t.name),el('p',t.purpose),law,el('p',t.notes));
+    if(t.code) templateDetails.append(studyPanel(t));
     if(t.electrical) {
       const {level,family,ports,instruments}=t.electrical;
       templateDetails.append(el('strong',family+' · '+level),el('p',ports));
@@ -1042,7 +1050,9 @@ export function initMountEditor(api) {
   function buildTemplateList() {
     const term=normalize(templateSearch.value??''),groups=new Map(),values=[];
     for(const [index,t] of templateLists[domain].entries()) {
-      if(domain==='physics'&&physicsSectionFor(t)!==subject||term&&!normalize([t.name,t.category,t.purpose,t.law,t.notes,t.electrical?.level,t.electrical?.family,t.electrical?.ports,t.practical?.parts.map(p=>p.name+' '+p.label).join(' ')].join(' ')).includes(term)) continue;
+      if(t.code&&!electricMode()) continue;
+      if(electricMode()&&studyFamily.value&&studyFamily.value!=='all'&&(!t.code||studyFamily.value!==t.category)) continue;
+      if(!t.code&&domain==='physics'&&physicsSectionFor(t)!==subject||term&&!normalize([t.code,t.name,t.category,t.purpose,t.law,t.notes,t.electrical?.level,t.electrical?.family,t.electrical?.ports,t.practical?.parts.map(p=>p.name+' '+p.label).join(' ')].join(' ')).includes(term)) continue;
       const option=el('option',t.name);option.value=String(index);values.push(option.value);
       if(!groups.has(t.category)) {
         const group=document.createElement('optgroup');group.label=t.category;groups.set(t.category,group);
@@ -1057,6 +1067,20 @@ export function initMountEditor(api) {
   }
   templateSearch.oninput=buildTemplateList;
   template.onchange=showTemplate;
+  byId('mountSpice').onclick=()=>{
+    const input=el('input','');input.type='file';input.accept='.cir,.net,.txt';
+    input.onchange=async()=>{
+      const file=input.files[0];if(!file)return;
+      try{
+        if(file.size>65536)throw Error('Liste SPICE trop longue pour une fiche.');
+        const t=identifySpice(await file.text(),bank);
+        if(!electricMode())return;
+        studyFamily.value=t.category;templateSearch.value=t.code;
+        buildTemplateList();status('Fiche reconnue · '+t.name+' · Insérer le modèle pour le poser.');
+      }catch(error){status(error.message);}
+    };
+    input.click();
+  };
   function populateProfile() {
     const profile=mountProfile(domain);
     for(const [key,section] of Object.entries(physicsSections)) byId(section.button).setAttribute('aria-pressed',String(key===subject));
@@ -1085,6 +1109,7 @@ export function initMountEditor(api) {
     }
 
 
+    compact(electricMode());byId('mountSpice').hidden=studyFamily.hidden=!electricMode();
     byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountStability').hidden=byId('mountBode').hidden=byId('mountDigital').hidden=byId('mountNonlinear').hidden=byId('mountAmpNetwork').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountFourier').hidden=byId('mountGenerator').hidden=byId('mountOscilloscope').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;

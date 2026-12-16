@@ -43,7 +43,7 @@ function labelInfo(a,g,options) {
   const symbolOnly=a.el==='C'&&a.showCarbon&&options.representation!=='semi'&&!a.isotope&&!a.h;
   const hydrogen=visible&&!symbolOnly&&a.el!=='H'&&h?'H'+(h===1?'':sub(h)):'';
   const balance=neighbors.reduce((sum,z)=>sum+Math.sign(z.x-a.x),0);
-  return {visible,core,hydrogen,neighbors,side:hydrogen?(balance>0?-1:1):0,half:visible?Math.max(6,core.length*4.3):0};
+  return {visible,core,hydrogen,neighbors,side:hydrogen?(balance>0?-1:1):0,half:visible?Math.max(6,core.length*4.3):0,spacing:core==='O'&&hydrogen==='H'?4:0};
 }
 function electronNeighbors(a,g,label,options) {
   if(options.representation!=='developed') return label.neighbors;
@@ -54,7 +54,7 @@ function electronNeighbors(a,g,label,options) {
 export function electronLayout(a,g,options={}) {
   const label=labelInfo(a,g,options),adj=g.adj.get(a.id);
   const pairs=displayedLonePairs(a,adj,options.autoPairs??true),radicals=a.radical??0;
-  const width=label.half+(label.side?label.hydrogen.length*4:0),distance=options.electronDistance??0;
+  const width=label.half+(label.side?label.hydrogen.length*4+label.spacing:0),distance=options.electronDistance??0;
   if(!pairs&&!radicals) return [];
   const neighbors=electronNeighbors(a,g,label,options);
   return electronPositions(a,neighbors,label.side,pairs+radicals,width,a.pairAngles?.slice(0,pairs)).map(({angle},index)=>{
@@ -68,8 +68,8 @@ function drawAtom(a,g,options) {
   const text=(x,y,value,extra={})=>svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-weight':500,
     fill:color,stroke:options.paper,'stroke-width':3,'paint-order':'stroke',...extra},value);
   if(label.visible) {
-    group.append(text(a.x,a.y,label.core));
-    if(label.hydrogen) group.append(text(a.x+label.side*(label.half+label.hydrogen.length*4.1),a.y,label.hydrogen));
+    group.append(text(a.x,a.y,label.core,/^(OH|HO)$/.test(label.core)?{'letter-spacing':2}:{}));
+    if(label.hydrogen) group.append(text(a.x+label.side*(label.half+label.hydrogen.length*4.1+label.spacing),a.y,label.hydrogen));
   }
   if(options.folded?.has(a.id)) {
     if(options.interactive) group.prepend(svg('rect',{x:a.x-label.half-3,y:a.y-10,width:2*label.half+6,height:20,fill:'transparent','pointer-events':'all'}));
@@ -126,7 +126,7 @@ function drawBond(b,g,options) {
   const shorten=(node,direction)=>{
     const label=labelInfo(node,g,options);
     if(!label.visible) return 0;
-    const extension=label.side*direction*ux>.5?label.hydrogen.length*8.2:0;
+    const extension=label.side*direction*ux>.5?label.hydrogen.length*8.2+label.spacing:0;
     return Math.min(len*.35,Math.abs(ux)*(label.half+3+extension)+Math.abs(uy)*9);
   };
   const sa=shorten(a,1),sz=shorten(z,-1),x1=a.x+ux*sa,y1=a.y+uy*sa,x2=z.x-ux*sz,y2=z.y-uy*sz;
@@ -435,11 +435,11 @@ function drawGraphic(i,ink,options) {
   return g;
 }
 function atomClearance(a,g,options) {
-  const {visible,half,hydrogen,side}=labelInfo(a,g,options);
+  const {visible,half,hydrogen,side,spacing}=labelInfo(a,g,options);
   const gap=5,hw=visible?half+gap:7,hh=visible?11+gap:7;
   const boxes=[[a.x-hw,a.y-hh,a.x+hw,a.y+hh]];
   if(hydrogen) {
-    const center=a.x+side*(half+hydrogen.length*4.1),width=hydrogen.length*4.5+gap;
+    const center=a.x+side*(half+hydrogen.length*4.1+spacing),width=hydrogen.length*4.5+gap;
     boxes.push([center-width,a.y-hh,center+width,a.y+hh]);
   }
   if(a.charge) {

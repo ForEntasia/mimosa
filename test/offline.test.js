@@ -2480,3 +2480,28 @@ test('v78.11 · reprise v78.10, acquisition de démonstration et mesures du dess
   fields.set('ms','0');capture.click();assert.equal(plot.innerHTML,'');
   assert.deepEqual(model(ui),before);
 });
+
+test('v78.19 · reprise, famille numérique et insertion hors connexion',()=>{
+  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
+  const storage=new Map(),old=createHarness(read('78.18'),undefined,storage);
+  const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
+  old.ids.get('mountMode').click();
+  old.ids.get('mountUseTemplate').click();old.paint();
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-7819-'));
+  let html;
+  try {
+    const target=path.join(dir,'candidate.html');
+    const build=spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),target]);
+    assert.equal(build.status,0,build.stderr.toString());
+    html=fs.readFileSync(target,'utf8');
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+  const before=model(old),ui=createHarness(html,undefined,storage),id=k=>ui.ids.get(k);
+  assert.deepEqual(model(ui),before);
+  id('mountMode').click();ui.paint();
+  const family=id('studyFamily');
+  family.value='Numérique';family.onchange();
+  assert.equal(id('mountTemplate').querySelectorAll('option').length,40);
+  id('mountUseTemplate').click();ui.paint();
+  assert.ok(model(ui).nodes.length>before.nodes.length);
+  id('mountOptics').click();assert.ok(family.hidden);
+});

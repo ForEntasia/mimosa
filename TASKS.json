@@ -2779,10 +2779,11 @@
       "circuits"
     ],
     "task": "Définir identifiants, classes, difficulté, références et dédoublonnage des modèles existants.",
-    "status": "planned",
+    "status": "review",
     "requires": [
       "v78.18"
-    ]
+    ],
+    "report": "reports/v78.19/M78.19-C.md"
   },
   {
     "id": "M78.19-B",
@@ -2793,10 +2794,11 @@
       "circuits"
     ],
     "task": "Fournir par circuit un schéma éditable, principe, hypothèses, équations, exemple, courbes, erreurs classiques, simulation si prise en charge, sources et rapprochements.",
-    "status": "planned",
+    "status": "review",
     "requires": [
       "M78.19-A"
-    ]
+    ],
+    "report": "reports/v78.19/M78.19-C.md"
   },
   {
     "id": "M78.19-C",
@@ -2807,10 +2809,11 @@
       "circuits"
     ],
     "task": "Rapprocher chaque identifiant de l’inventaire et contrôler connexions, valeurs, références et indépendance des copies.",
-    "status": "planned",
+    "status": "review",
     "requires": [
       "M78.19-B"
-    ]
+    ],
+    "report": "reports/v78.19/M78.19-C.md"
   },
   {
     "id": "M78.20-A",

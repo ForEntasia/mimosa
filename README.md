@@ -1,5 +1,11 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19 · Électricité et prépa
+
+[Rapport et utilisation](reports/v78.19/M78.19-C.md) · [Inventaire](reports/v78.19/inventaire.csv)
+
+500 études électriques avec courbes et TP, cinq menus compacts, 92 fiches de chimie, espacement OH et suppression du plafond de 200 modèles. Construire le fichier autonome avec `python3 scripts/offline.py mimosa-v78.19.html`.
+
 # mimosa v78.18
 
 **[Mimosa v78.18 · autonome](mimosa-v78.18.html)** · [Mesures et contrôles](reports/v78.18/M78.18-C.md) · [PR nº 150](https://github.com/ForEntasia/mimosa/pull/150)

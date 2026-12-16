@@ -1,10 +1,10 @@
 {
   "baseline": "78.18",
   "next": "78.19",
-  "state": "ready",
+  "state": "review",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.18/M78.18-C.md",
-  "resume": "Poursuivre avec la banque de 500 circuits selon specifications/v78.19.md."
+  "lastReport": "reports/v78.19/M78.19-C.md",
+  "resume": "Vérifier la candidate v78.19 dans Chrome et Firefox avant intégration."
 }

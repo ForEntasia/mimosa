@@ -1,9 +1,10 @@
+import {prepa} from './prepa.js';
 import {pubchemData} from './pubchem.js';
 import {referenceData} from './reference.js';
 
-export const referenceSources={essential:'Les essentiels',esol:'ESOL · Delaney',nci:'NCI · RDKit',pubchem:'PubChem · ChEDL'};
+export const referenceSources={prepa:'Prépa · acides, bases, solvants et réactifs',essential:'Les essentiels',esol:'ESOL · Delaney',nci:'NCI · RDKit',pubchem:'PubChem · ChEDL'};
 const sourceOrder=Object.keys(referenceSources);
-const sources={...referenceData,pubchem:pubchemData};
+const sources={...referenceData,prepa,pubchem:pubchemData};
 const entries=[];
 const french=new Map([
   ['vanillin','vanilline'],['melatonin','mélatonine'],['serotonin','sérotonine'],

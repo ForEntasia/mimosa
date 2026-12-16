@@ -66,7 +66,7 @@ export function compareMolecules(a,b) {
 
 export function readSdfCollection(text) {
   const blocks=text.replace(/\r/g,'').split(/^\$\$\$\$\s*$/m).filter(block=>block.trim());
-  if(!blocks.length||blocks.length>200) throw Error('Cette importation accepte entre 1 et 200 entrées SDF.');
+  if(!blocks.length) throw Error('Aucune entrée SDF.');
   const entries=[],errors=[];
   for(const [index,block] of blocks.entries()) {
     try {

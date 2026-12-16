@@ -104,3 +104,5 @@
 | [mimosa v78.18](mimosa-v78.18.html) | [Électronique numérique](reports/v78.18/M78.18-C.md) · [Sources et tests](https://github.com/ForEntasia/mimosa/archive/51c05179e77e9e7a522e70d0c0082e5e3bc826e3.zip) |
 
 Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.18.
+
+[Candidate v78.19 · électricité et prépa](reports/v78.19/M78.19-C.md)
