@@ -1,10 +1,10 @@
 {
-  "baseline": "78.14",
-  "next": "78.15",
+  "baseline": "78.15",
+  "next": "78.16",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.14/M78.14-C.md",
-  "resume": "Poursuivre avec les représentations complexes et la stabilité selon specifications/v78.15.md."
+  "lastReport": "reports/v78.15/M78.15-C.md",
+  "resume": "Poursuivre avec les ALI intégrés au solveur selon specifications/v78.16.md."
 }

@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.14
+# mimosa v78.15
+
+**[Mimosa v78.15 · autonome](mimosa-v78.15.html)** · [Mesures et contrôles](reports/v78.15/M78.15-C.md) · [PR nº 144](https://github.com/ForEntasia/mimosa/pull/144)
+
+Dans **Physique → Électricité → Plans complexes et stabilité**, comparer les trois gains 4, 8 et 12 sur le modèle à trois pôles. Pour étudier un dessin, tracer un transfert tension/tension dans Bode puis choisir **Stabilité de ce transfert**.
 
 **[Mimosa v78.14 · autonome](mimosa-v78.14.html)** · [Mesures et contrôles](reports/v78.14/M78.14-C.md) · [PR nº 142](https://github.com/ForEntasia/mimosa/pull/142)
 
