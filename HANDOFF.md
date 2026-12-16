@@ -1,10 +1,15 @@
 # Passation · 16 décembre 2026
 
+**[Mimosa v78.17 · autonome](mimosa-v78.17.html)** · [Mesures et contrôles](reports/v78.17/M78.17-C.md) · [PR nº 148](https://github.com/ForEntasia/mimosa/pull/148)
+
+Dans **Physique → Électricité**, insérer « Pont de Graetz à quatre diodes », puis ouvrir **Électronique non linéaire**. À +6 V comme à −6 V, la charge de 1 kΩ reçoit environ 4,58 V. Comparer les alternances et mesurer le gain autour du point de repos.
+
+486 tests Node réussis. Suite prévue · [v78.18, électronique numérique](specifications/v78.18.md). Vérifier main et les PR avant reprise.
+
 **[Mimosa v78.16 · autonome](mimosa-v78.16.html)** · [Mesures et contrôles](reports/v78.16/M78.16-C.md) · [PR nº 146](https://github.com/ForEntasia/mimosa/pull/146)
 
 Dans **Physique → Électricité**, insérer « ALI · inverseur avec rails ±15 V », ouvrir **ALI du schéma** et passer l’entrée à 5 V pour observer la saturation. Le calcul utilise les connexions et les rails du dessin. Les essais ne modifient pas le projet.
 
-478 tests Node réussis. Suite prévue · [v78.17, électronique non linéaire](specifications/v78.17.md). Vérifier main et les PR avant reprise.
 
 **[Mimosa v78.15 · autonome](mimosa-v78.15.html)** · [Mesures et contrôles](reports/v78.15/M78.15-C.md) · [PR nº 144](https://github.com/ForEntasia/mimosa/pull/144)
 

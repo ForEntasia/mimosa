@@ -100,5 +100,6 @@
 | [mimosa v78.14](mimosa-v78.14.html) | [Fourier et échantillonnage](reports/v78.14/M78.14-C.md) · [Sources et tests](https://github.com/ForEntasia/mimosa/archive/6366d8d02d23dfdafcd5a21c4bd492dc59adebd5.zip) |
 | [mimosa v78.15](mimosa-v78.15.html) | [Plans complexes et stabilité](reports/v78.15/M78.15-C.md) · [Sources et tests](https://github.com/ForEntasia/mimosa/archive/d40b256d21a556dd122559579be2d7b76fba7670.zip) |
 | [mimosa v78.16](mimosa-v78.16.html) | [ALI intégrés au solveur](reports/v78.16/M78.16-C.md) · [Sources et tests](https://github.com/ForEntasia/mimosa/archive/4a8b9cf98acaaefbf093b8bee754dfdd2f1d6302.zip) |
+| [mimosa v78.17](mimosa-v78.17.html) | [Électronique non linéaire](reports/v78.17/M78.17-C.md) · [Sources et tests](https://github.com/ForEntasia/mimosa/archive/a40895a6be66d500c39e0a66533fd5ce2d7f2958.zip) |
 
-Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.16.
+Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes historiques. Les sources modulaires sur cette branche correspondent à la v78.17.
