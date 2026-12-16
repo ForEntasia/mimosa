@@ -2,6 +2,14 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v78.13 · Bode avancé
+
+**[Mimosa v78.13 · autonome](mimosa-v78.13.html)** · [Mesures et contrôles](reports/v78.13/M78.13-C.md) · [PR nº 140](https://github.com/ForEntasia/mimosa/pull/140)
+
+Dans **Physique → Électricité → Bode**, choisir **Mémoriser ce tracé**, modifier un composant puis cliquer sur **Tracer** pour comparer gain et phase. Les courbes s’exportent en SVG et les données en CSV.
+
+La factorisation numérique donne les pôles, les zéros et la forme canonique. Les asymptotes par facteur, les coupures à demi-puissance, la résonance, le facteur de qualité et la phase déroulée complètent le tracé selon le filtre. Aucun changement de format.
+
 ## mimosa v78.12 · GBF et instruments
 
 **[Mimosa v78.12 · autonome](mimosa-v78.12.html)** · [Mesures et contrôles](reports/v78.12/M78.12-C.md) · [PR nº 138](https://github.com/ForEntasia/mimosa/pull/138)

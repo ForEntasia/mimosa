@@ -1,10 +1,10 @@
 {
-  "baseline": "78.12",
-  "next": "78.13",
+  "baseline": "78.13",
+  "next": "78.14",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.12/M78.12-C.md",
-  "resume": "Poursuivre avec Bode avancé selon specifications/v78.13.md. Contrôle global v78.11 repris et terminé."
+  "lastReport": "reports/v78.13/M78.13-C.md",
+  "resume": "Poursuivre avec Fourier et échantillonnage selon specifications/v78.14.md."
 }

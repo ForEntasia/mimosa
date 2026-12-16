@@ -1,10 +1,15 @@
 # Passation · 16 décembre 2026
 
+**[Mimosa v78.13 · autonome](mimosa-v78.13.html)** · [Mesures et contrôles](reports/v78.13/M78.13-C.md) · [PR nº 140](https://github.com/ForEntasia/mimosa/pull/140)
+
+Dans **Physique → Électricité → Bode**, choisir **Mémoriser ce tracé**, modifier un composant puis cliquer sur **Tracer** pour comparer gain et phase. Les courbes s’exportent en SVG et les données en CSV.
+
+458 tests Node réussis. Suite prévue · [v78.14, Fourier et échantillonnage](specifications/v78.14.md). Vérifier main et les PR avant reprise.
+
 **[Mimosa v78.12 · autonome](mimosa-v78.12.html)** · [Mesures et contrôles](reports/v78.12/M78.12-C.md) · [PR nº 138](https://github.com/ForEntasia/mimosa/pull/138)
 
 Dans **Physique → Électricité → GBF et instruments**, comparer la tension à vide et sur 50 Ω, puis observer le spectre. Neuf signaux sont disponibles sur le banc. Pour mesurer un dipôle R, L ou C du dessin, choisir **Schéma · sinus** avec une seule source de tension et un décalage nul.
 
-452 tests Node réussis. Suite prévue · [v78.13, Bode avancé](specifications/v78.13.md). Vérifier main et les PR avant reprise.
 
 **[Mimosa v78.11 · autonome](mimosa-v78.11.html)** · [Mesures et contrôles](reports/v78.11/M78.11-C.md) · [PR nº 136](https://github.com/ForEntasia/mimosa/pull/136)
 
