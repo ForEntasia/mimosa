@@ -2,6 +2,14 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v78.14 · Fourier et échantillonnage
+
+**[Mimosa v78.14 · autonome](mimosa-v78.14.html)** · [Mesures et contrôles](reports/v78.14/M78.14-C.md) · [PR nº 142](https://github.com/ForEntasia/mimosa/pull/142)
+
+Dans **Physique → Électricité → Fourier et échantillonnage**, faire varier le rang de la série du carré ou choisir **Repliement** pour observer un sinus de 7 kHz échantillonné à 8 kéch/s. Depuis le GBF, **Analyser V2 avec Fourier** reprend la capture calculée.
+
+La FFT partagée avec le GBF fournit amplitude, phase et puissance. Quatre fenêtres, le contrôle de Parseval, le filtrage des raies, la reconstruction interpolée et le CSV complètent la série théorique. Le format du document reste inchangé.
+
 ## mimosa v78.13 · Bode avancé
 
 **[Mimosa v78.13 · autonome](mimosa-v78.13.html)** · [Mesures et contrôles](reports/v78.13/M78.13-C.md) · [PR nº 140](https://github.com/ForEntasia/mimosa/pull/140)

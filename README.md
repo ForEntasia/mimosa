@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.13
+# mimosa v78.14
+
+**[Mimosa v78.14 · autonome](mimosa-v78.14.html)** · [Mesures et contrôles](reports/v78.14/M78.14-C.md) · [PR nº 142](https://github.com/ForEntasia/mimosa/pull/142)
+
+Dans **Physique → Électricité → Fourier et échantillonnage**, faire varier le rang de la série du carré ou choisir **Repliement** pour observer un sinus de 7 kHz échantillonné à 8 kéch/s. Depuis le GBF, **Analyser V2 avec Fourier** reprend la capture calculée.
 
 **[Mimosa v78.13 · autonome](mimosa-v78.13.html)** · [Mesures et contrôles](reports/v78.13/M78.13-C.md) · [PR nº 140](https://github.com/ForEntasia/mimosa/pull/140)
 
