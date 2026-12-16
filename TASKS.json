@@ -2422,10 +2422,13 @@
       "circuitsolve"
     ],
     "task": "Spécifier amplitude, fréquence, phase, offset, rapport cyclique et résistance de sortie.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.11"
-    ]
+    ],
+    "issue": 137,
+    "pr": 138,
+    "report": "reports/v78.12/M78.12-C.md"
   },
   {
     "id": "M78.12-B",
@@ -2436,10 +2439,13 @@
       "circuitsolve"
     ],
     "task": "Produire sinus, carré, triangle, dent de scie, échelon, impulsion, signal arbitraire, bruit et balayage. Relier multimètre, V, A, Ω, wattmètre, fréquencemètre et analyseur de spectre.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.12-A"
-    ]
+    ],
+    "issue": 137,
+    "pr": 138,
+    "report": "reports/v78.12/M78.12-C.md"
   },
   {
     "id": "M78.12-C",
@@ -2450,10 +2456,13 @@
       "circuitsolve"
     ],
     "task": "Contrôler la tension à vide et sous charge, les unités et la répétabilité du bruit avec graine fixe.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.12-B"
-    ]
+    ],
+    "issue": 137,
+    "pr": 138,
+    "report": "reports/v78.12/M78.12-C.md"
   },
   {
     "id": "M78.13-A",

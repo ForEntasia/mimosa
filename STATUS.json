@@ -1,10 +1,10 @@
 {
-  "baseline": "78.11",
-  "next": "78.12",
+  "baseline": "78.12",
+  "next": "78.13",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.11/M78.11-C.md",
-  "resume": "v78.11 · huit tests ciblés réussis. Relancer la suite complète après déconnexion, vérifier le rendu navigateur. Puis v78.12."
+  "lastReport": "reports/v78.12/M78.12-C.md",
+  "resume": "Poursuivre avec Bode avancé selon specifications/v78.13.md. Contrôle global v78.11 repris et terminé."
 }

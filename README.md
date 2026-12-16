@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.11
+# mimosa v78.12
+
+**[Mimosa v78.12 · autonome](mimosa-v78.12.html)** · [Mesures et contrôles](reports/v78.12/M78.12-C.md) · [PR nº 138](https://github.com/ForEntasia/mimosa/pull/138)
+
+Dans **Physique → Électricité → GBF et instruments**, comparer la tension à vide et sur 50 Ω, puis observer le spectre. Neuf signaux sont disponibles sur le banc. Pour mesurer un dipôle R, L ou C du dessin, choisir **Schéma · sinus** avec une seule source de tension et un décalage nul.
 
 **[Mimosa v78.11 · autonome](mimosa-v78.11.html)** · [Mesures et contrôles](reports/v78.11/M78.11-C.md) · [PR nº 136](https://github.com/ForEntasia/mimosa/pull/136)
 

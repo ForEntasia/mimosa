@@ -1,10 +1,16 @@
-# Passation · 15 décembre 2026
+# Passation · 16 décembre 2026
+
+**[Mimosa v78.12 · autonome](mimosa-v78.12.html)** · [Mesures et contrôles](reports/v78.12/M78.12-C.md) · [PR nº 138](https://github.com/ForEntasia/mimosa/pull/138)
+
+Dans **Physique → Électricité → GBF et instruments**, comparer la tension à vide et sur 50 Ω, puis observer le spectre. Neuf signaux sont disponibles sur le banc. Pour mesurer un dipôle R, L ou C du dessin, choisir **Schéma · sinus** avec une seule source de tension et un décalage nul.
+
+452 tests Node réussis. Suite prévue · [v78.13, Bode avancé](specifications/v78.13.md). Vérifier main et les PR avant reprise.
 
 **[Mimosa v78.11 · autonome](mimosa-v78.11.html)** · [Mesures et contrôles](reports/v78.11/M78.11-C.md) · [PR nº 136](https://github.com/ForEntasia/mimosa/pull/136)
 
 Dans **Physique → Électricité → Oscilloscope virtuel**, observer les trois signaux de démonstration puis choisir **XY** pour voir le [cercle de quadrature](reports/v78.11/quadrature.svg). Pour mesurer le dessin, choisir le régime établi ou le transitoire et régler les références des voies.
 
-Huit tests ciblés réussis. Après la déconnexion du poste local, relancer la suite complète et vérifier le rendu dans Chrome et Firefox. Suite prévue · [v78.12](specifications/v78.12.md).
+Contrôle repris le 16 décembre · 445 tests Node réussis sur la v78.11. Oscilloscope et mode XY vérifiés sous Chromium hors connexion.
 
 **[Mimosa v78.10 · autonome](mimosa-v78.10.html)** · [Calculs et contrôles](reports/v78.10/M78.10-C.md) · [PR nº 134](https://github.com/ForEntasia/mimosa/pull/134)
 
