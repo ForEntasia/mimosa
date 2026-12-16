@@ -35,3 +35,14 @@ test('Filtrage et reconstruction inverse de toutes les raies',()=>{
   assert.throws(()=>analyseFourier([1,2,3],0));
   assert.throws(()=>reconstruct(r,6,2));
 });
+test('Interpolation · sinus replié entre les points et partage de Nyquist',()=>{
+  const samples=signal(64,i=>Math.sin(2*Math.PI*7*i/8)+(-1)**i);
+  const r=analyseFourier(samples,8000);
+  reconstruct(r,0,32,8).forEach((v,i)=>near(v,-Math.sin(2*Math.PI*i/64)+Math.cos(Math.PI*i/8)));
+  assert.equal(analyseFourier(signal(64,i=>waveform('sin',i/2)),8000).power,0);
+});
+test('Triangle et dent de scie · signe et décroissance des coefficients',()=>{
+  near(harmonic('triangle',1).a,-8/Math.PI**2);
+  near(harmonic('triangle',3).a/harmonic('triangle',1).a,1/9);
+  near(harmonic('saw',2).b,-1/Math.PI);
+});
