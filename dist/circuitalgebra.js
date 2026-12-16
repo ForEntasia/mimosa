@@ -188,3 +188,64 @@ export function solveRealMatrix(rows){
   }
   return x;
 }
+
+// Ascending real coefficients. Laguerre iteration with real linear or
+// conjugate quadratic deflation. Check the reconstructed polynomial before use.
+export function polynomialRoots(coefficients){
+  const addC=([x,y],[a,b])=>[x+a,y+b];
+  const mul=([x,y],[a,b])=>[x*a-y*b,x*b+y*a];
+  const scale=([x,y],k)=>[x*k,y*k];
+  const mag=z=>Math.hypot(...z);
+  const inverse=([x,y])=>[x/(x*x+y*y),-y/(x*x+y*y)];
+  const sqrt=([x,y])=>{
+    const r=Math.hypot(x,y);
+    return [Math.sqrt(Math.max(0,(r+x)/2)),(y<0?-1:1)*Math.sqrt(Math.max(0,(r-x)/2))];
+  };
+  const failed=()=>{throw Error('Factorisation numérique mal conditionnée.');};
+  const roots=[],original=coefficients.slice();
+  while(original.length>1&&!original.at(-1)) original.pop();
+  if(!original[0]&&original.length===1) return [];
+  while(!original[0]) {original.shift();roots.push({re:0,im:0});}
+  const degree=original.length-1;
+  if(!degree) return roots;
+  if(degree>16) throw Error('Factorisation limitée au degré 16.');
+  const unit=Math.exp((Math.log(Math.abs(original[0]))-Math.log(Math.abs(original.at(-1))))/degree);
+  const normalized=original.map((v,i)=>v*unit**i/original[0]);
+  if(!normalized.every(Number.isFinite)||!normalized.at(-1)) failed();
+  let c=normalized.slice(),rebuilt=[1];
+  while(c.length>1){
+    const n=c.length-1;
+    let z=[0,0];
+    for(let k=0;k<100;k++){
+      let p=[c[n],0],d=[0,0],half=[0,0],bound=Math.abs(c[n]);
+      for(let j=n-1;j>=0;j--){
+        half=addC(mul(half,z),d);d=addC(mul(d,z),p);
+        p=addC(mul(p,z),[c[j],0]);bound=bound*mag(z)+Math.abs(c[j]);
+      }
+      if(mag(p)<=2e-14*bound) break;
+      const g=mul(d,inverse(p)),g2=mul(g,g);
+      const h=addC(g2,scale(mul(half,inverse(p)),-2));
+      const delta=sqrt(scale(addC(scale(h,n),scale(g2,-1)),n-1));
+      const plus=addC(g,delta),minus=addC(g,scale(delta,-1));
+      const den=mag(plus)>mag(minus)?plus:minus;
+      z=mag(den)?addC(z,scale(inverse(den),-n)):[Math.cos(k+1),Math.sin(k+1)];
+    }
+    const [x,y]=z;
+    const pair=n>1&&Math.abs(y)>1e-8*mag(z);
+    const factor=pair?[x*x+y*y,-2*x,1]:[-x,1];
+    if(!factor[0]||!factor.every(Number.isFinite)) failed();
+    roots.push({re:x*unit,im:pair?Math.abs(y)*unit:0});
+    if(pair) roots.push({re:x*unit,im:-Math.abs(y)*unit});
+    const q=Array(n+2-factor.length).fill(0);
+    for(let i=q.length-1;i>=0;i--){
+      q[i]=c[i+factor.length-1];
+      factor.forEach((v,j)=>{c[i+j]-=q[i]*v;});
+    }
+    c=q;
+    const product=Array(rebuilt.length+factor.length-1).fill(0);
+    rebuilt.forEach((v,i)=>factor.forEach((w,j)=>{product[i+j]+=v*w;}));
+    rebuilt=product;
+  }
+  if(rebuilt.some((v,i)=>!Number.isFinite(v)||Math.abs(v*c[0]-normalized[i])>1e-6*Math.max(1,Math.abs(normalized[i])))) failed();
+  return roots;
+}

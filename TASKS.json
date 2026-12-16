@@ -2473,10 +2473,13 @@
       "circuitalgebra"
     ],
     "task": "Factoriser la fonction de transfert, identifier pôles, zéros et forme canonique.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.12"
-    ]
+    ],
+    "issue": 139,
+    "pr": 140,
+    "report": "reports/v78.13/M78.13-C.md"
   },
   {
     "id": "M78.13-B",
@@ -2487,10 +2490,13 @@
       "circuitalgebra"
     ],
     "task": "Identifier passe-bas, passe-haut, passe-bande, réjecteur, passe-tout, intégrateur et dérivateur. Tracer asymptotes par facteur, coupures, pentes, résonance, bande passante, qualité, phase déroulée, superpositions et export.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.13-A"
-    ]
+    ],
+    "issue": 139,
+    "pr": 140,
+    "report": "reports/v78.13/M78.13-C.md"
   },
   {
     "id": "M78.13-C",
@@ -2501,10 +2507,13 @@
       "circuitalgebra"
     ],
     "task": "Comparer aux résultats analytiques des ordres 1 et 2, puis contrôler les ruptures et les filtres d’ordre supérieur.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.13-B"
-    ]
+    ],
+    "issue": 139,
+    "pr": 140,
+    "report": "reports/v78.13/M78.13-C.md"
   },
   {
     "id": "M78.14-A",

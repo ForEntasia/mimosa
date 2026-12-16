@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.12
+# mimosa v78.13
+
+**[Mimosa v78.13 · autonome](mimosa-v78.13.html)** · [Mesures et contrôles](reports/v78.13/M78.13-C.md) · [PR nº 140](https://github.com/ForEntasia/mimosa/pull/140)
+
+Dans **Physique → Électricité → Bode**, choisir **Mémoriser ce tracé**, modifier un composant puis cliquer sur **Tracer** pour comparer gain et phase. Les courbes s’exportent en SVG et les données en CSV.
 
 **[Mimosa v78.12 · autonome](mimosa-v78.12.html)** · [Mesures et contrôles](reports/v78.12/M78.12-C.md) · [PR nº 138](https://github.com/ForEntasia/mimosa/pull/138)
 
