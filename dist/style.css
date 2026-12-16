@@ -938,3 +938,15 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 #stabilitySource {overflow-wrap:anywhere}
 #stabilityResult {max-height:21em;line-height:1.55}
 @media(max-width:680px){#complexPlots {grid-template-columns:100%}}
+
+.digital-panel [hidden] {display:none!important}
+.digital-panel p {margin:8px 0;line-height:1.45;overflow-wrap:anywhere}
+.digital-panel #dgInfo {padding:10px 12px;background:#edf5fb;color:#153f61;border-left:3px solid #2778aa;font-weight:600}
+#dgOutput {overflow:auto;max-height:48vh}
+.dg-pair {display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.digital-panel table {border-collapse:collapse;flex:1 1 270px;font-variant-numeric:tabular-nums}
+.digital-panel caption {font-weight:600;text-align:left;padding:8px 0}
+.digital-panel :is(th,td) {border:1px solid #cedae3;text-align:center;padding:5px 9px}
+.digital-panel th {background:#f1f5f8;color:#284257}
+.digital-panel td.high {background:#c9eee4;color:#154e41;font-weight:bold}
+.digital-panel .chosen {outline:2px solid #bc6109;outline-offset:-2px}
