@@ -1,3 +1,4 @@
+import {stabilityDialog} from './stability.js';
 import {fourierDialog} from './fourier.js';
 import {generatorDialog} from './generator.js';
 import {scopeDialog} from './oscilloscope.js';
@@ -1082,7 +1083,7 @@ export function initMountEditor(api) {
 
 
     byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
-    byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountFourier').hidden=byId('mountGenerator').hidden=byId('mountOscilloscope').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
+    byId('mountStability').hidden=byId('mountBode').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountFourier').hidden=byId('mountGenerator').hidden=byId('mountOscilloscope').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
@@ -1787,6 +1788,7 @@ export function initMountEditor(api) {
     };
     draw();
   });
+  byId('mountStability').onclick=()=>safely(()=>stabilityDialog(modal,byId));
   byId('mountBode').onclick=()=>safely(()=>bodeDialog(current(),modal,byId));
   byId('mountAmp').onclick=()=>safely(()=>amplifierDialog(modal,byId,templateLists.physics[Number(template.value)]?.name.toLowerCase()??''));
   function annotationDialog() {

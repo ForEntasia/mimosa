@@ -2575,10 +2575,13 @@
       "circuitalgebra"
     ],
     "task": "Définir boucle ouverte, boucle fermée, sens de parcours et conventions de phase.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.14"
-    ]
+    ],
+    "issue": 143,
+    "pr": 144,
+    "report": "reports/v78.15/M78.15-C.md"
   },
   {
     "id": "M78.15-B",
@@ -2589,10 +2592,13 @@
       "circuitalgebra"
     ],
     "task": "Tracer Fresnel, Nyquist, pôles, zéros et lieu des racines. Calculer marges, critères de stabilité et conditions de Barkhausen.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.15-A"
-    ]
+    ],
+    "issue": 143,
+    "pr": 144,
+    "report": "reports/v78.15/M78.15-C.md"
   },
   {
     "id": "M78.15-C",
@@ -2603,10 +2609,13 @@
       "circuitalgebra"
     ],
     "task": "Comparer un système stable, un système instable et un cas limite sans conclure sur une marge indéfinie.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.15-B"
-    ]
+    ],
+    "issue": 143,
+    "pr": 144,
+    "report": "reports/v78.15/M78.15-C.md"
   },
   {
     "id": "M78.16-A",
