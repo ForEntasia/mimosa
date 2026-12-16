@@ -2,6 +2,14 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v78.16 · ALI intégrés au solveur
+
+**[Mimosa v78.16 · autonome](mimosa-v78.16.html)** · [Mesures et contrôles](reports/v78.16/M78.16-C.md) · [PR nº 146](https://github.com/ForEntasia/mimosa/pull/146)
+
+Dans **Physique → Électricité**, insérer « ALI · inverseur avec rails ±15 V », ouvrir **ALI du schéma** et passer l’entrée à 5 V pour observer la saturation. Le calcul utilise les connexions et les rails du dessin. Les essais ne modifient pas le projet.
+
+Le solveur numérique compare les régimes de un à quatre ALI, signale les équilibres multiples ou incompatibles et calcule les seuils de Schmitt. Le modèle à un pôle utilise un gain fini et le tracé temporel limite la vitesse de balayage. Format du document inchangé.
+
 ## mimosa v78.15 · Représentations complexes et stabilité
 
 **[Mimosa v78.15 · autonome](mimosa-v78.15.html)** · [Mesures et contrôles](reports/v78.15/M78.15-C.md) · [PR nº 144](https://github.com/ForEntasia/mimosa/pull/144)

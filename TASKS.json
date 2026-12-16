@@ -2626,10 +2626,13 @@
       "circuitsolve"
     ],
     "task": "Déduire le régime de chaque ALI du câblage, des rails et des rétroactions.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "v78.15"
-    ]
+    ],
+    "issue": 145,
+    "pr": 146,
+    "report": "reports/v78.16/M78.16-C.md"
   },
   {
     "id": "M78.16-B",
@@ -2640,10 +2643,13 @@
       "circuitsolve"
     ],
     "task": "Modéliser gain fini, bande et vitesse de balayage. Traiter inverseur, non-inverseur, sommateur, soustracteur, intégrateur, dérivateur, convertisseur, différentiel, instrumentation, Schmitt, relaxation, Wien et Sallen-Key.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.16-A"
-    ]
+    ],
+    "issue": 145,
+    "pr": 146,
+    "report": "reports/v78.16/M78.16-C.md"
   },
   {
     "id": "M78.16-C",
@@ -2654,10 +2660,13 @@
       "circuitsolve"
     ],
     "task": "Vérifier écrêtage, seuils et régimes de plusieurs ALI. Signaler les solutions multiples ou incompatibles.",
-    "status": "planned",
+    "status": "integrated",
     "requires": [
       "M78.16-B"
-    ]
+    ],
+    "issue": 145,
+    "pr": 146,
+    "report": "reports/v78.16/M78.16-C.md"
   },
   {
     "id": "M78.17-A",

@@ -1,10 +1,10 @@
 {
-  "baseline": "78.15",
-  "next": "78.16",
+  "baseline": "78.16",
+  "next": "78.17",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.15/M78.15-C.md",
-  "resume": "Poursuivre avec les ALI intégrés au solveur selon specifications/v78.16.md."
+  "lastReport": "reports/v78.16/M78.16-C.md",
+  "resume": "Poursuivre avec l’électronique non linéaire selon specifications/v78.17.md."
 }

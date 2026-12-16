@@ -24,21 +24,22 @@ export function nominalValue(n){
 
 // One current unknown per component. Each row represents a terminal relation,
 // including an open circuit (I = 0) or an ideal short (U = 0).
-export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false,explain=false,phasors=false,dynamics=null}={}){
+export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false,explain=false,phasors=false,dynamics=null,stages=null}={}){
   if(!Number.isFinite(hz)||hz<0||hz>1e10||!Number.isFinite(temperature)||temperature<=-273.15||temperature>2000)
     throw Error('Fréquence de 0 à 10¹⁰ Hz et température entre −273,15 °C (exclu) et 2 000 °C.');
   const w=2*Math.PI*hz,{networks,byPin}=numberCircuit(d);
   const net=(n,port)=>byPin.get(circuitPinKey({id:n.id,port}));
   const parts=d.nodes.filter(n=>!references.has(n.key)&&net(n,0));
   if(!parts.length) throw Error('Aucun circuit électrique à calculer.');
-  const unknown=parts.find(n=>!modelFor(n.key));
+  const model=n=>stages?.has(n.id)?{type:'amp'}:modelFor(n.key);
+  const unknown=parts.find(n=>!model(n));
   if(unknown) throw Error(label(unknown)+' · modèle numérique indisponible.');
   const ground=networks.find(n=>n.number==='0')??networks.find(n=>n.number===reference)??
-    parts.map(n=>flipped.has(n.key)?net(n,0):n.key==='battery'?net(n,1):null).find(Boolean);
+    (stages?{number:'0'}:null)??parts.map(n=>flipped.has(n.key)?net(n,0):n.key==='battery'?net(n,1):null).find(Boolean);
   if(!ground) throw Error('Ajouter une masse ou choisir une référence.');
   const used=new Set([ground]),diodes=[];
   const data=parts.map(n=>{
-    const {type}=modelFor(n.key),amp=type==='amp';
+    const {type}=model(n),amp=type==='amp';
     const cfg=real&&n.realModel?cleanRealModel(n.key,n.realModel):{};
     const delta=offsets.get(n.id)??0;
     const control=controls.get(n.id);
@@ -84,6 +85,17 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
       if(type==='amp'){
         // Output current is positive when delivered to the load.
         stamp(z,i,-1);
+        const stage=stages?.get(n.id);
+        if(stage){
+          if(stage.forced!=null){stamp(i,z,1);rows[i][total]=stage.forced;}
+          else {
+            // (1/A0 + p/(2π ft)) Vs = V+ − V−. Implicit Euler in time.
+            stamp(i,y,1);stamp(i,x,-1);
+            stamp(i,z,-stage.inverse,-hz/stage.gbw);
+            rows[i][total]=-stage.history;
+          }
+          continue;
+        }
         stamp(i,y,1);stamp(i,x,-1);
         const inverse=cfg.gain?1/cfg.gain:0;
         stamp(i,z,-inverse);stamp(i,i,-rs*inverse);
@@ -94,9 +106,12 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
       stamp(x,i,1);stamp(y,i,-1);
       if(dynamics&&(type==='C'||type==='L')){
         // h=0 fixes the state during initialization and switching.
-        // For h>0 integrate i=C du/dt and u=L di/dt by the trapezoidal rule.
+        // Use backward Euler for slew-limited stages and trapezoidal integration otherwise.
         const {h,previous}=dynamics,old=previous.get(n.id),k=h/(2*v);
-        if(type==='C') series(k,0,old.u+k*old.i);
+        if(dynamics.euler){
+          if(type==='C') series(2*k,0,old.u);
+          else {stamp(i,i,1);across(-2*k);rows[i][total]=old.i;}
+        }else if(type==='C') series(k,0,old.u+k*old.i);
         else {stamp(i,i,1);across(-k);rows[i][total]=old.i+k*old.u;}
       }else if(type==='R'||type==='L'){
         // Series branch r+jx in parallel with a stray capacitor.
@@ -131,7 +146,7 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
         state=on?'passante':'bloquée';
       }
       const [su,si]=n.sense??[1,1];
-      values.push({id:n.id,label:label(n),state,
+      values.push({id:n.id,label:label(n),state,...(out&&stages?{delta:potential(b)-potential(a)}:{}),
         ...(phasors?{passive:{ur,ui,ir,ii}}:{}),
         u:hz?Math.hypot(ur,ui):su*ur,i:hz?Math.hypot(ir,ii):si*ir,
         phaseU:hz&&(ur||ui)?Math.atan2(su*ui,su*ur)*180/Math.PI:null,
