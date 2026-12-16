@@ -1,6 +1,10 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
-# mimosa v78.15
+# mimosa v78.16
+
+**[Mimosa v78.16 · autonome](mimosa-v78.16.html)** · [Mesures et contrôles](reports/v78.16/M78.16-C.md) · [PR nº 146](https://github.com/ForEntasia/mimosa/pull/146)
+
+Dans **Physique → Électricité**, insérer « ALI · inverseur avec rails ±15 V », ouvrir **ALI du schéma** et passer l’entrée à 5 V pour observer la saturation. Le calcul utilise les connexions et les rails du dessin. Les essais ne modifient pas le projet.
 
 **[Mimosa v78.15 · autonome](mimosa-v78.15.html)** · [Mesures et contrôles](reports/v78.15/M78.15-C.md) · [PR nº 144](https://github.com/ForEntasia/mimosa/pull/144)
 
