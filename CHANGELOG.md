@@ -2,6 +2,14 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## mimosa v78.18 · Électronique numérique
+
+**[Mimosa v78.18 · autonome](mimosa-v78.18.html)** · [Mesures et contrôles](reports/v78.18/M78.18-C.md) · [PR nº 150](https://github.com/ForEntasia/mimosa/pull/150)
+
+Dans **Physique → Électricité → Électronique numérique**, tester une fonction booléenne, lire les portes du dessin ou afficher le chronogramme du compteur. Pour observer une remise à zéro au sixième front, saisir `00000100` dans le champ correspondant.
+
+Les tables acceptent six entrées et les cartes de Karnaugh jusqu’à quatre. Les exemples incluent les multiplexeurs et le décodeur. Les bascules D, T et JK, le registre à décalage, le comptage et la conversion idéale CAN/CNA se règlent dans le panneau. Le retard et les états X sont visibles sur les chronogrammes. Format du document inchangé.
+
 ## mimosa v78.17 · Électronique non linéaire
 
 **[Mimosa v78.17 · autonome](mimosa-v78.17.html)** · [Mesures et contrôles](reports/v78.17/M78.17-C.md) · [PR nº 148](https://github.com/ForEntasia/mimosa/pull/148)

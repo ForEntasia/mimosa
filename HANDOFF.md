@@ -1,10 +1,15 @@
 # Passation · 16 décembre 2026
 
+**[Mimosa v78.18 · autonome](mimosa-v78.18.html)** · [Mesures et contrôles](reports/v78.18/M78.18-C.md) · [PR nº 150](https://github.com/ForEntasia/mimosa/pull/150)
+
+Dans **Physique → Électricité → Électronique numérique**, tester une fonction booléenne, lire les portes du dessin ou afficher le chronogramme du compteur. Pour observer une remise à zéro au sixième front, saisir `00000100` dans le champ correspondant.
+
+493 tests Node réussis. Suite prévue · [v78.19, banque de 500 circuits](specifications/v78.19.md). Vérifier main et les PR avant reprise.
+
 **[Mimosa v78.17 · autonome](mimosa-v78.17.html)** · [Mesures et contrôles](reports/v78.17/M78.17-C.md) · [PR nº 148](https://github.com/ForEntasia/mimosa/pull/148)
 
 Dans **Physique → Électricité**, insérer « Pont de Graetz à quatre diodes », puis ouvrir **Électronique non linéaire**. À +6 V comme à −6 V, la charge de 1 kΩ reçoit environ 4,58 V. Comparer les alternances et mesurer le gain autour du point de repos.
 
-486 tests Node réussis. Suite prévue · [v78.18, électronique numérique](specifications/v78.18.md). Vérifier main et les PR avant reprise.
 
 **[Mimosa v78.16 · autonome](mimosa-v78.16.html)** · [Mesures et contrôles](reports/v78.16/M78.16-C.md) · [PR nº 146](https://github.com/ForEntasia/mimosa/pull/146)
 

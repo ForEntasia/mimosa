@@ -1,10 +1,10 @@
 {
-  "baseline": "78.17",
-  "next": "78.18",
+  "baseline": "78.18",
+  "next": "78.19",
   "state": "ready",
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.17/M78.17-C.md",
-  "resume": "Poursuivre avec l’électronique numérique selon specifications/v78.18.md."
+  "lastReport": "reports/v78.18/M78.18-C.md",
+  "resume": "Poursuivre avec la banque de 500 circuits selon specifications/v78.19.md."
 }
