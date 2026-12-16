@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v78.18</title>
+<title>mimosa v78.19</title>
 <link rel="icon" type="image/svg+xml" href="mimosa.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -18,7 +18,7 @@
 </div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v78.18</div></div>
+    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v78.19</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -190,6 +190,7 @@
         <button id="mountSolveCircuit" hidden>Calculer U et I</button>
         <button id="mountOscilloscope" hidden>Oscilloscope virtuel…</button>
         <button id="mountGenerator" hidden>GBF et instruments…</button>
+        <button id="mountSpice" hidden title="Reconnaître un fichier .cir exporté par une fiche de TP">Ouvrir une fiche SPICE…</button>
         <button id="mountFourier" hidden>Fourier et échantillonnage…</button>
         <button id="mountSimulation" hidden>Simulation temporelle…</button>
         <button id="mountEnergy" hidden>Puissances et énergie…</button>
@@ -282,6 +283,7 @@
       </div>
     </section>
     <h2>Modèles</h2>
+    <select id="studyFamily" hidden aria-label="Famille électrique"><option value="all">Tous · 500 études + modèles</option></select>
     <input id="mountTemplateSearch" type="search" placeholder="Filtrer les montages" aria-label="Filtrer les montages">
     <label class="sr-only" for="mountTemplate">Choisir un exemple</label>
     <select id="mountTemplate" aria-label="Choisir un montage prêt à poser"></select>

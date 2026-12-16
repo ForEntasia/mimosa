@@ -8,8 +8,8 @@ export function catalogEntry(name,tags,doc) {
   return {id:uid(),name:clean,tags:labels,document:validateDoc(doc)};
 }
 export function validateCatalog(input) {
-  if(input?.format!=='orbital-library'||input.version!==1||!Array.isArray(input.entries)||input.entries.length>200) {
-    throw Error('Bibliothèque Mimosa invalide ou contenant plus de 200 modèles.');
+  if(input?.format!=='orbital-library'||input.version!==1||!Array.isArray(input.entries)) {
+    throw Error('Bibliothèque Mimosa invalide.');
   }
   const ids=new Set();
   return input.entries.map(entry=>{

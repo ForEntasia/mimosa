@@ -1,0 +1,501 @@
+ID;Famille;Nom;Entrée;Sortie;Exemple;Biais sur série identique;SPICE
+E-divider-01;Fondamentaux;Diviseur de tension · R = 1000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,818;0;E-divider-01
+E-load-01;Fondamentaux;Diviseur résistif chargé · R = 1000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,667;0;hors périmètre
+E-divider-02;Fondamentaux;Diviseur de tension · R = 2000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,667;0;E-divider-02
+E-load-02;Fondamentaux;Diviseur résistif chargé · R = 2000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,429;0;hors périmètre
+E-divider-03;Fondamentaux;Diviseur de tension · R = 3000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,538;0;E-divider-03
+E-load-03;Fondamentaux;Diviseur résistif chargé · R = 3000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,25;0;hors périmètre
+E-divider-04;Fondamentaux;Diviseur de tension · R = 4000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,429;0;E-divider-04
+E-load-04;Fondamentaux;Diviseur résistif chargé · R = 4000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,111;0;hors périmètre
+E-divider-05;Fondamentaux;Diviseur de tension · R = 5000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,333;0;E-divider-05
+E-load-05;Fondamentaux;Diviseur résistif chargé · R = 5000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1;0;hors périmètre
+E-divider-06;Fondamentaux;Diviseur de tension · R = 6000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,25;0;E-divider-06
+E-load-06;Fondamentaux;Diviseur résistif chargé · R = 6000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,9091;0;hors périmètre
+E-divider-07;Fondamentaux;Diviseur de tension · R = 7000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,176;0;E-divider-07
+E-load-07;Fondamentaux;Diviseur résistif chargé · R = 7000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,8333;0;hors périmètre
+E-divider-08;Fondamentaux;Diviseur de tension · R = 8000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,111;0;E-divider-08
+E-load-08;Fondamentaux;Diviseur résistif chargé · R = 8000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,7692;0;hors périmètre
+E-divider-09;Fondamentaux;Diviseur de tension · R = 9000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,053;0;E-divider-09
+E-load-09;Fondamentaux;Diviseur résistif chargé · R = 9000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,7143;0;hors périmètre
+E-divider-10;Fondamentaux;Diviseur de tension · R = 10000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1;0;E-divider-10
+E-load-10;Fondamentaux;Diviseur résistif chargé · R = 10000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,6667;0;hors périmètre
+E-divider-11;Fondamentaux;Diviseur de tension · R = 11000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,9524;0;E-divider-11
+E-load-11;Fondamentaux;Diviseur résistif chargé · R = 11000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,625;0;hors périmètre
+E-divider-12;Fondamentaux;Diviseur de tension · R = 12000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,9091;0;E-divider-12
+E-load-12;Fondamentaux;Diviseur résistif chargé · R = 12000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,5882;0;hors périmètre
+E-divider-13;Fondamentaux;Diviseur de tension · R = 13000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,8696;0;E-divider-13
+E-load-13;Fondamentaux;Diviseur résistif chargé · R = 13000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,5556;0;hors périmètre
+E-divider-14;Fondamentaux;Diviseur de tension · R = 14000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,8333;0;E-divider-14
+E-load-14;Fondamentaux;Diviseur résistif chargé · R = 14000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,5263;0;hors périmètre
+E-divider-15;Fondamentaux;Diviseur de tension · R = 15000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,8;0;E-divider-15
+E-load-15;Fondamentaux;Diviseur résistif chargé · R = 15000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,5;0;hors périmètre
+E-divider-16;Fondamentaux;Diviseur de tension · R = 16000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,7692;0;E-divider-16
+E-load-16;Fondamentaux;Diviseur résistif chargé · R = 16000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,4762;0;hors périmètre
+E-divider-17;Fondamentaux;Diviseur de tension · R = 17000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,7407;0;E-divider-17
+E-load-17;Fondamentaux;Diviseur résistif chargé · R = 17000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,4545;0;hors périmètre
+E-divider-18;Fondamentaux;Diviseur de tension · R = 18000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,7143;0;E-divider-18
+E-load-18;Fondamentaux;Diviseur résistif chargé · R = 18000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,4348;0;hors périmètre
+E-divider-19;Fondamentaux;Diviseur de tension · R = 19000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,6897;0;E-divider-19
+E-load-19;Fondamentaux;Diviseur résistif chargé · R = 19000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,4167;0;hors périmètre
+E-divider-20;Fondamentaux;Diviseur de tension · R = 20000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,6667;0;E-divider-20
+E-load-20;Fondamentaux;Diviseur résistif chargé · R = 20000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,4;0;hors périmètre
+E-divider-21;Fondamentaux;Diviseur de tension · R = 21000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,6452;0;E-divider-21
+E-load-21;Fondamentaux;Diviseur résistif chargé · R = 21000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,3846;0;hors périmètre
+E-divider-22;Fondamentaux;Diviseur de tension · R = 22000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,625;0;E-divider-22
+E-load-22;Fondamentaux;Diviseur résistif chargé · R = 22000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,3704;0;hors périmètre
+E-divider-23;Fondamentaux;Diviseur de tension · R = 23000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,6061;0;E-divider-23
+E-load-23;Fondamentaux;Diviseur résistif chargé · R = 23000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,3571;0;hors périmètre
+E-divider-24;Fondamentaux;Diviseur de tension · R = 24000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,5882;0;E-divider-24
+E-load-24;Fondamentaux;Diviseur résistif chargé · R = 24000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,3448;0;hors périmètre
+E-divider-25;Fondamentaux;Diviseur de tension · R = 25000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,5714;0;E-divider-25
+E-load-25;Fondamentaux;Diviseur résistif chargé · R = 25000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,3333;0;hors périmètre
+E-charge-01;Transitoires;Charge d’un condensateur par fermeture de K · R = 1000 Ω;t (ms);uC (V);t (ms) = 0,35 → uC (V) = 4,849;0;hors périmètre
+E-discharge-01;Transitoires;Décharge libre d’un condensateur · R = 1000 Ω;t (ms);uC (V);t (ms) = 0,35 → uC (V) = 0,151;0;hors périmètre
+E-rise-01;Transitoires;Courant dans un RL série · R = 1000 Ω;t (ms);i (mA);t (ms) = 0,35 → i (mA) = 4,849;0;hors périmètre
+E-decay-01;Transitoires;Décroissance du courant d’une bobine dans R · R = 1000 Ω;t (ms);i (mA);t (ms) = 0,35 → i (mA) = 0,151;0;hors périmètre
+E-charge-02;Transitoires;Charge d’un condensateur par fermeture de K · R = 2000 Ω;t (ms);uC (V);t (ms) = 0,7 → uC (V) = 4,849;0;hors périmètre
+E-discharge-02;Transitoires;Décharge libre d’un condensateur · R = 2000 Ω;t (ms);uC (V);t (ms) = 0,7 → uC (V) = 0,151;0;hors périmètre
+E-rise-02;Transitoires;Courant dans un RL série · R = 2000 Ω;t (ms);i (mA);t (ms) = 0,175 → i (mA) = 2,425;0;hors périmètre
+E-decay-02;Transitoires;Décroissance du courant d’une bobine dans R · R = 2000 Ω;t (ms);i (mA);t (ms) = 0,175 → i (mA) = 0,07549;0;hors périmètre
+E-charge-03;Transitoires;Charge d’un condensateur par fermeture de K · R = 3000 Ω;t (ms);uC (V);t (ms) = 1,05 → uC (V) = 4,849;0;hors périmètre
+E-discharge-03;Transitoires;Décharge libre d’un condensateur · R = 3000 Ω;t (ms);uC (V);t (ms) = 1,05 → uC (V) = 0,151;0;hors périmètre
+E-rise-03;Transitoires;Courant dans un RL série · R = 3000 Ω;t (ms);i (mA);t (ms) = 0,1167 → i (mA) = 1,616;0;hors périmètre
+E-decay-03;Transitoires;Décroissance du courant d’une bobine dans R · R = 3000 Ω;t (ms);i (mA);t (ms) = 0,1167 → i (mA) = 0,05033;0;hors périmètre
+E-charge-04;Transitoires;Charge d’un condensateur par fermeture de K · R = 4000 Ω;t (ms);uC (V);t (ms) = 1,4 → uC (V) = 4,849;0;hors périmètre
+E-discharge-04;Transitoires;Décharge libre d’un condensateur · R = 4000 Ω;t (ms);uC (V);t (ms) = 1,4 → uC (V) = 0,151;0;hors périmètre
+E-rise-04;Transitoires;Courant dans un RL série · R = 4000 Ω;t (ms);i (mA);t (ms) = 0,0875 → i (mA) = 1,212;0;hors périmètre
+E-decay-04;Transitoires;Décroissance du courant d’une bobine dans R · R = 4000 Ω;t (ms);i (mA);t (ms) = 0,0875 → i (mA) = 0,03775;0;hors périmètre
+E-charge-05;Transitoires;Charge d’un condensateur par fermeture de K · R = 5000 Ω;t (ms);uC (V);t (ms) = 1,75 → uC (V) = 4,849;0;hors périmètre
+E-discharge-05;Transitoires;Décharge libre d’un condensateur · R = 5000 Ω;t (ms);uC (V);t (ms) = 1,75 → uC (V) = 0,151;0;hors périmètre
+E-rise-05;Transitoires;Courant dans un RL série · R = 5000 Ω;t (ms);i (mA);t (ms) = 0,07 → i (mA) = 0,9698;0;hors périmètre
+E-decay-05;Transitoires;Décroissance du courant d’une bobine dans R · R = 5000 Ω;t (ms);i (mA);t (ms) = 0,07 → i (mA) = 0,0302;0;hors périmètre
+E-charge-06;Transitoires;Charge d’un condensateur par fermeture de K · R = 6000 Ω;t (ms);uC (V);t (ms) = 2,1 → uC (V) = 4,849;0;hors périmètre
+E-discharge-06;Transitoires;Décharge libre d’un condensateur · R = 6000 Ω;t (ms);uC (V);t (ms) = 2,1 → uC (V) = 0,151;0;hors périmètre
+E-rise-06;Transitoires;Courant dans un RL série · R = 6000 Ω;t (ms);i (mA);t (ms) = 0,05833 → i (mA) = 0,8082;0;hors périmètre
+E-decay-06;Transitoires;Décroissance du courant d’une bobine dans R · R = 6000 Ω;t (ms);i (mA);t (ms) = 0,05833 → i (mA) = 0,02516;0;hors périmètre
+E-charge-07;Transitoires;Charge d’un condensateur par fermeture de K · R = 7000 Ω;t (ms);uC (V);t (ms) = 2,45 → uC (V) = 4,849;0;hors périmètre
+E-discharge-07;Transitoires;Décharge libre d’un condensateur · R = 7000 Ω;t (ms);uC (V);t (ms) = 2,45 → uC (V) = 0,151;0;hors périmètre
+E-rise-07;Transitoires;Courant dans un RL série · R = 7000 Ω;t (ms);i (mA);t (ms) = 0,05 → i (mA) = 0,6927;0;hors périmètre
+E-decay-07;Transitoires;Décroissance du courant d’une bobine dans R · R = 7000 Ω;t (ms);i (mA);t (ms) = 0,05 → i (mA) = 0,02157;0;hors périmètre
+E-charge-08;Transitoires;Charge d’un condensateur par fermeture de K · R = 8000 Ω;t (ms);uC (V);t (ms) = 2,8 → uC (V) = 4,849;0;hors périmètre
+E-discharge-08;Transitoires;Décharge libre d’un condensateur · R = 8000 Ω;t (ms);uC (V);t (ms) = 2,8 → uC (V) = 0,151;0;hors périmètre
+E-rise-08;Transitoires;Courant dans un RL série · R = 8000 Ω;t (ms);i (mA);t (ms) = 0,04375 → i (mA) = 0,6061;0;hors périmètre
+E-decay-08;Transitoires;Décroissance du courant d’une bobine dans R · R = 8000 Ω;t (ms);i (mA);t (ms) = 0,04375 → i (mA) = 0,01887;0;hors périmètre
+E-charge-09;Transitoires;Charge d’un condensateur par fermeture de K · R = 9000 Ω;t (ms);uC (V);t (ms) = 3,15 → uC (V) = 4,849;0;hors périmètre
+E-discharge-09;Transitoires;Décharge libre d’un condensateur · R = 9000 Ω;t (ms);uC (V);t (ms) = 3,15 → uC (V) = 0,151;0;hors périmètre
+E-rise-09;Transitoires;Courant dans un RL série · R = 9000 Ω;t (ms);i (mA);t (ms) = 0,03889 → i (mA) = 0,5388;0;hors périmètre
+E-decay-09;Transitoires;Décroissance du courant d’une bobine dans R · R = 9000 Ω;t (ms);i (mA);t (ms) = 0,03889 → i (mA) = 0,01678;0;hors périmètre
+E-charge-10;Transitoires;Charge d’un condensateur par fermeture de K · R = 10000 Ω;t (ms);uC (V);t (ms) = 3,5 → uC (V) = 4,849;0;hors périmètre
+E-discharge-10;Transitoires;Décharge libre d’un condensateur · R = 10000 Ω;t (ms);uC (V);t (ms) = 3,5 → uC (V) = 0,151;0;hors périmètre
+E-rise-10;Transitoires;Courant dans un RL série · R = 10000 Ω;t (ms);i (mA);t (ms) = 0,035 → i (mA) = 0,4849;0;hors périmètre
+E-decay-10;Transitoires;Décroissance du courant d’une bobine dans R · R = 10000 Ω;t (ms);i (mA);t (ms) = 0,035 → i (mA) = 0,0151;0;hors périmètre
+E-charge-11;Transitoires;Charge d’un condensateur par fermeture de K · R = 11000 Ω;t (ms);uC (V);t (ms) = 3,85 → uC (V) = 4,849;0;hors périmètre
+E-discharge-11;Transitoires;Décharge libre d’un condensateur · R = 11000 Ω;t (ms);uC (V);t (ms) = 3,85 → uC (V) = 0,151;0;hors périmètre
+E-rise-11;Transitoires;Courant dans un RL série · R = 11000 Ω;t (ms);i (mA);t (ms) = 0,03182 → i (mA) = 0,4408;0;hors périmètre
+E-decay-11;Transitoires;Décroissance du courant d’une bobine dans R · R = 11000 Ω;t (ms);i (mA);t (ms) = 0,03182 → i (mA) = 0,01373;0;hors périmètre
+E-charge-12;Transitoires;Charge d’un condensateur par fermeture de K · R = 12000 Ω;t (ms);uC (V);t (ms) = 4,2 → uC (V) = 4,849;0;hors périmètre
+E-discharge-12;Transitoires;Décharge libre d’un condensateur · R = 12000 Ω;t (ms);uC (V);t (ms) = 4,2 → uC (V) = 0,151;0;hors périmètre
+E-rise-12;Transitoires;Courant dans un RL série · R = 12000 Ω;t (ms);i (mA);t (ms) = 0,02917 → i (mA) = 0,4041;0;hors périmètre
+E-decay-12;Transitoires;Décroissance du courant d’une bobine dans R · R = 12000 Ω;t (ms);i (mA);t (ms) = 0,02917 → i (mA) = 0,01258;0;hors périmètre
+E-charge-13;Transitoires;Charge d’un condensateur par fermeture de K · R = 13000 Ω;t (ms);uC (V);t (ms) = 4,55 → uC (V) = 4,849;0;hors périmètre
+E-discharge-13;Transitoires;Décharge libre d’un condensateur · R = 13000 Ω;t (ms);uC (V);t (ms) = 4,55 → uC (V) = 0,151;0;hors périmètre
+E-band-01;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 1000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,8247;0;E-band-01
+E-lowLC-01;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 1000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,5891;0;E-lowLC-01
+E-highLC-01;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 1000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 1,155;0;E-highLC-01
+E-band-02;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 2000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9459;0;E-band-02
+E-lowLC-02;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 2000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,3378;0;E-lowLC-02
+E-highLC-02;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 2000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,6622;0;E-highLC-02
+E-band-03;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 3000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9749;0;E-band-03
+E-lowLC-03;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 3000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,2321;0;E-lowLC-03
+E-highLC-03;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 3000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,4549;0;E-highLC-03
+E-band-04;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 4000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9856;0;E-band-04
+E-lowLC-04;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 4000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,176;0;E-lowLC-04
+E-highLC-04;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 4000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,345;0;E-highLC-04
+E-band-05;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 5000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9907;0;E-band-05
+E-lowLC-05;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 5000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,1415;0;E-lowLC-05
+E-highLC-05;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 5000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,2774;0;E-highLC-05
+E-band-06;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 6000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9935;0;E-band-06
+E-lowLC-06;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 6000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,1183;0;E-lowLC-06
+E-highLC-06;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 6000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,2318;0;E-highLC-06
+E-band-07;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 7000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9952;0;E-band-07
+E-lowLC-07;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 7000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,1016;0;E-lowLC-07
+E-highLC-07;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 7000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,199;0;E-highLC-07
+E-band-08;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 8000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9963;0;E-band-08
+E-lowLC-08;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 8000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,08896;0;E-lowLC-08
+E-highLC-08;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 8000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,1744;0;E-highLC-08
+E-band-09;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 9000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9971;0;E-band-09
+E-lowLC-09;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 9000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,07914;0;E-lowLC-09
+E-highLC-09;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 9000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,1551;0;E-highLC-09
+E-band-10;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 10000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9977;0;E-band-10
+E-lowLC-10;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 10000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,07126;0;E-lowLC-10
+E-highLC-10;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 10000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,1397;0;E-highLC-10
+E-band-11;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 11000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9981;0;E-band-11
+E-lowLC-11;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 11000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,06481;0;E-lowLC-11
+E-highLC-11;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 11000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,127;0;E-highLC-11
+E-band-12;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 12000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9984;0;E-band-12
+E-lowLC-12;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 12000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,05943;0;E-lowLC-12
+E-highLC-12;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 12000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,1165;0;E-highLC-12
+E-band-13;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 13000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9986;0;E-band-13
+E-lowLC-13;Sinusoïdal;RLC série passe-bas, sortie sur C · R = 13000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,05487;0;E-lowLC-13
+E-highLC-13;Sinusoïdal;RLC série passe-haut, sortie sur L · R = 13000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,1075;0;E-highLC-13
+E-band-14;Sinusoïdal;RLC série passe-bande, sortie sur R · R = 14000 Ω;f (Hz);|H|;f (Hz) = 2 228 → |H| = 0,9988;0;E-band-14
+E-low-01;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 1000 Ω;f (Hz);|H|;f (Hz) = 5 570 → |H| = 0,2747;0;E-low-01
+E-high-01;Filtres passifs;Filtre RC passe-haut · R = 1000 Ω;f (Hz);|H|;f (Hz) = 5 570 → |H| = 0,9615;0;E-high-01
+E-lowRL-01;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 1000 Ω;f (Hz);|H|;f (Hz) = 5 570 → |H| = 0,2747;0;E-lowRL-01
+E-highRL-01;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 1000 Ω;f (Hz);|H|;f (Hz) = 5 570 → |H| = 0,9615;0;E-highRL-01
+E-low-02;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 2000 Ω;f (Hz);|H|;f (Hz) = 2 785 → |H| = 0,2747;0;E-low-02
+E-high-02;Filtres passifs;Filtre RC passe-haut · R = 2000 Ω;f (Hz);|H|;f (Hz) = 2 785 → |H| = 0,9615;0;E-high-02
+E-lowRL-02;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 2000 Ω;f (Hz);|H|;f (Hz) = 11 140 → |H| = 0,2747;0;E-lowRL-02
+E-highRL-02;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 2000 Ω;f (Hz);|H|;f (Hz) = 11 140 → |H| = 0,9615;0;E-highRL-02
+E-low-03;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 3000 Ω;f (Hz);|H|;f (Hz) = 1 857 → |H| = 0,2747;0;E-low-03
+E-high-03;Filtres passifs;Filtre RC passe-haut · R = 3000 Ω;f (Hz);|H|;f (Hz) = 1 857 → |H| = 0,9615;0;E-high-03
+E-lowRL-03;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 3000 Ω;f (Hz);|H|;f (Hz) = 16 710 → |H| = 0,2747;0;E-lowRL-03
+E-highRL-03;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 3000 Ω;f (Hz);|H|;f (Hz) = 16 710 → |H| = 0,9615;0;E-highRL-03
+E-low-04;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 4000 Ω;f (Hz);|H|;f (Hz) = 1 393 → |H| = 0,2747;0;E-low-04
+E-high-04;Filtres passifs;Filtre RC passe-haut · R = 4000 Ω;f (Hz);|H|;f (Hz) = 1 393 → |H| = 0,9615;0;E-high-04
+E-lowRL-04;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 4000 Ω;f (Hz);|H|;f (Hz) = 22 280 → |H| = 0,2747;0;E-lowRL-04
+E-highRL-04;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 4000 Ω;f (Hz);|H|;f (Hz) = 22 280 → |H| = 0,9615;0;E-highRL-04
+E-low-05;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 5000 Ω;f (Hz);|H|;f (Hz) = 1 114 → |H| = 0,2747;0;E-low-05
+E-high-05;Filtres passifs;Filtre RC passe-haut · R = 5000 Ω;f (Hz);|H|;f (Hz) = 1 114 → |H| = 0,9615;0;E-high-05
+E-lowRL-05;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 5000 Ω;f (Hz);|H|;f (Hz) = 27 850 → |H| = 0,2747;0;E-lowRL-05
+E-highRL-05;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 5000 Ω;f (Hz);|H|;f (Hz) = 27 850 → |H| = 0,9615;0;E-highRL-05
+E-low-06;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 6000 Ω;f (Hz);|H|;f (Hz) = 928,4 → |H| = 0,2747;0;E-low-06
+E-high-06;Filtres passifs;Filtre RC passe-haut · R = 6000 Ω;f (Hz);|H|;f (Hz) = 928,4 → |H| = 0,9615;0;E-high-06
+E-lowRL-06;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 6000 Ω;f (Hz);|H|;f (Hz) = 33 420 → |H| = 0,2747;0;E-lowRL-06
+E-highRL-06;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 6000 Ω;f (Hz);|H|;f (Hz) = 33 420 → |H| = 0,9615;0;E-highRL-06
+E-low-07;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 7000 Ω;f (Hz);|H|;f (Hz) = 795,8 → |H| = 0,2747;0;E-low-07
+E-high-07;Filtres passifs;Filtre RC passe-haut · R = 7000 Ω;f (Hz);|H|;f (Hz) = 795,8 → |H| = 0,9615;0;E-high-07
+E-lowRL-07;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 7000 Ω;f (Hz);|H|;f (Hz) = 38 990 → |H| = 0,2747;0;E-lowRL-07
+E-highRL-07;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 7000 Ω;f (Hz);|H|;f (Hz) = 38 990 → |H| = 0,9615;0;E-highRL-07
+E-low-08;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 8000 Ω;f (Hz);|H|;f (Hz) = 696,3 → |H| = 0,2747;0;E-low-08
+E-high-08;Filtres passifs;Filtre RC passe-haut · R = 8000 Ω;f (Hz);|H|;f (Hz) = 696,3 → |H| = 0,9615;0;E-high-08
+E-lowRL-08;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 8000 Ω;f (Hz);|H|;f (Hz) = 44 560 → |H| = 0,2747;0;E-lowRL-08
+E-highRL-08;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 8000 Ω;f (Hz);|H|;f (Hz) = 44 560 → |H| = 0,9615;0;E-highRL-08
+E-low-09;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 9000 Ω;f (Hz);|H|;f (Hz) = 618,9 → |H| = 0,2747;0;E-low-09
+E-high-09;Filtres passifs;Filtre RC passe-haut · R = 9000 Ω;f (Hz);|H|;f (Hz) = 618,9 → |H| = 0,9615;0;E-high-09
+E-lowRL-09;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 9000 Ω;f (Hz);|H|;f (Hz) = 50 130 → |H| = 0,2747;0;E-lowRL-09
+E-highRL-09;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 9000 Ω;f (Hz);|H|;f (Hz) = 50 130 → |H| = 0,9615;0;E-highRL-09
+E-low-10;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 10000 Ω;f (Hz);|H|;f (Hz) = 557 → |H| = 0,2747;0;E-low-10
+E-high-10;Filtres passifs;Filtre RC passe-haut · R = 10000 Ω;f (Hz);|H|;f (Hz) = 557 → |H| = 0,9615;0;E-high-10
+E-lowRL-10;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 10000 Ω;f (Hz);|H|;f (Hz) = 55 700 → |H| = 0,2747;0;E-lowRL-10
+E-highRL-10;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 10000 Ω;f (Hz);|H|;f (Hz) = 55 700 → |H| = 0,9615;0;E-highRL-10
+E-low-11;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 11000 Ω;f (Hz);|H|;f (Hz) = 506,4 → |H| = 0,2747;0;E-low-11
+E-high-11;Filtres passifs;Filtre RC passe-haut · R = 11000 Ω;f (Hz);|H|;f (Hz) = 506,4 → |H| = 0,9615;0;E-high-11
+E-lowRL-11;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 11000 Ω;f (Hz);|H|;f (Hz) = 61 270 → |H| = 0,2747;0;E-lowRL-11
+E-highRL-11;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 11000 Ω;f (Hz);|H|;f (Hz) = 61 270 → |H| = 0,9615;0;E-highRL-11
+E-low-12;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 12000 Ω;f (Hz);|H|;f (Hz) = 464,2 → |H| = 0,2747;0;E-low-12
+E-high-12;Filtres passifs;Filtre RC passe-haut · R = 12000 Ω;f (Hz);|H|;f (Hz) = 464,2 → |H| = 0,9615;0;E-high-12
+E-lowRL-12;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 12000 Ω;f (Hz);|H|;f (Hz) = 66 850 → |H| = 0,2747;0;E-lowRL-12
+E-highRL-12;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 12000 Ω;f (Hz);|H|;f (Hz) = 66 850 → |H| = 0,9615;0;E-highRL-12
+E-low-13;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 13000 Ω;f (Hz);|H|;f (Hz) = 428,5 → |H| = 0,2747;0;E-low-13
+E-high-13;Filtres passifs;Filtre RC passe-haut · R = 13000 Ω;f (Hz);|H|;f (Hz) = 428,5 → |H| = 0,9615;0;E-high-13
+E-lowRL-13;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 13000 Ω;f (Hz);|H|;f (Hz) = 72 420 → |H| = 0,2747;0;E-lowRL-13
+E-highRL-13;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 13000 Ω;f (Hz);|H|;f (Hz) = 72 420 → |H| = 0,9615;0;E-highRL-13
+E-low-14;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 14000 Ω;f (Hz);|H|;f (Hz) = 397,9 → |H| = 0,2747;0;E-low-14
+E-high-14;Filtres passifs;Filtre RC passe-haut · R = 14000 Ω;f (Hz);|H|;f (Hz) = 397,9 → |H| = 0,9615;0;E-high-14
+E-lowRL-14;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 14000 Ω;f (Hz);|H|;f (Hz) = 77 990 → |H| = 0,2747;0;E-lowRL-14
+E-highRL-14;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 14000 Ω;f (Hz);|H|;f (Hz) = 77 990 → |H| = 0,9615;0;E-highRL-14
+E-low-15;Filtres passifs;Filtre RC passe-bas, sortie sur C · R = 15000 Ω;f (Hz);|H|;f (Hz) = 371,4 → |H| = 0,2747;0;E-low-15
+E-high-15;Filtres passifs;Filtre RC passe-haut · R = 15000 Ω;f (Hz);|H|;f (Hz) = 371,4 → |H| = 0,9615;0;E-high-15
+E-lowRL-15;Filtres passifs;Filtre RL passe-bas, sortie sur R · R = 15000 Ω;f (Hz);|H|;f (Hz) = 83 560 → |H| = 0,2747;0;E-lowRL-15
+E-highRL-15;Filtres passifs;Filtre RL passe-haut, sortie sur L · R = 15000 Ω;f (Hz);|H|;f (Hz) = 83 560 → |H| = 0,9615;0;E-highRL-15
+E-activeLow-01;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 1000 Ω;f (Hz);|H|;f (Hz) = 2 785 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-01;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 1000 Ω;f (Hz);|H|;f (Hz) = 5 570 → |H| = 1,923;0;hors périmètre
+E-activeLow-02;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 2000 Ω;f (Hz);|H|;f (Hz) = 1 393 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-02;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 2000 Ω;f (Hz);|H|;f (Hz) = 2 785 → |H| = 1,923;0;hors périmètre
+E-activeLow-03;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 3000 Ω;f (Hz);|H|;f (Hz) = 928,4 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-03;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 3000 Ω;f (Hz);|H|;f (Hz) = 1 857 → |H| = 1,923;0;hors périmètre
+E-activeLow-04;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 4000 Ω;f (Hz);|H|;f (Hz) = 696,3 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-04;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 4000 Ω;f (Hz);|H|;f (Hz) = 1 393 → |H| = 1,923;0;hors périmètre
+E-activeLow-05;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 5000 Ω;f (Hz);|H|;f (Hz) = 557 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-05;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 5000 Ω;f (Hz);|H|;f (Hz) = 1 114 → |H| = 1,923;0;hors périmètre
+E-activeLow-06;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 6000 Ω;f (Hz);|H|;f (Hz) = 464,2 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-06;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 6000 Ω;f (Hz);|H|;f (Hz) = 928,4 → |H| = 1,923;0;hors périmètre
+E-activeLow-07;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 7000 Ω;f (Hz);|H|;f (Hz) = 397,9 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-07;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 7000 Ω;f (Hz);|H|;f (Hz) = 795,8 → |H| = 1,923;0;hors périmètre
+E-activeLow-08;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 8000 Ω;f (Hz);|H|;f (Hz) = 348,2 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-08;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 8000 Ω;f (Hz);|H|;f (Hz) = 696,3 → |H| = 1,923;0;hors périmètre
+E-activeLow-09;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 9000 Ω;f (Hz);|H|;f (Hz) = 309,5 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-09;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 9000 Ω;f (Hz);|H|;f (Hz) = 618,9 → |H| = 1,923;0;hors périmètre
+E-activeLow-10;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 10000 Ω;f (Hz);|H|;f (Hz) = 278,5 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-10;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 10000 Ω;f (Hz);|H|;f (Hz) = 557 → |H| = 1,923;0;hors périmètre
+E-activeLow-11;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 11000 Ω;f (Hz);|H|;f (Hz) = 253,2 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-11;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 11000 Ω;f (Hz);|H|;f (Hz) = 506,4 → |H| = 1,923;0;hors périmètre
+E-activeLow-12;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 12000 Ω;f (Hz);|H|;f (Hz) = 232,1 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-12;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 12000 Ω;f (Hz);|H|;f (Hz) = 464,2 → |H| = 1,923;0;hors périmètre
+E-activeLow-13;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 13000 Ω;f (Hz);|H|;f (Hz) = 214,2 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-13;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 13000 Ω;f (Hz);|H|;f (Hz) = 428,5 → |H| = 1,923;0;hors périmètre
+E-activeLow-14;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 14000 Ω;f (Hz);|H|;f (Hz) = 198,9 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-14;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 14000 Ω;f (Hz);|H|;f (Hz) = 397,9 → |H| = 1,923;0;hors périmètre
+E-activeLow-15;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 15000 Ω;f (Hz);|H|;f (Hz) = 185,7 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-15;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 15000 Ω;f (Hz);|H|;f (Hz) = 371,4 → |H| = 1,923;0;hors périmètre
+E-activeLow-16;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 16000 Ω;f (Hz);|H|;f (Hz) = 174,1 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-16;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 16000 Ω;f (Hz);|H|;f (Hz) = 348,2 → |H| = 1,923;0;hors périmètre
+E-activeLow-17;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 17000 Ω;f (Hz);|H|;f (Hz) = 163,8 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-17;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 17000 Ω;f (Hz);|H|;f (Hz) = 327,7 → |H| = 1,923;0;hors périmètre
+E-activeLow-18;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 18000 Ω;f (Hz);|H|;f (Hz) = 154,7 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-18;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 18000 Ω;f (Hz);|H|;f (Hz) = 309,5 → |H| = 1,923;0;hors périmètre
+E-activeLow-19;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 19000 Ω;f (Hz);|H|;f (Hz) = 146,6 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-19;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 19000 Ω;f (Hz);|H|;f (Hz) = 293,2 → |H| = 1,923;0;hors périmètre
+E-activeLow-20;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 20000 Ω;f (Hz);|H|;f (Hz) = 139,3 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-20;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 20000 Ω;f (Hz);|H|;f (Hz) = 278,5 → |H| = 1,923;0;hors périmètre
+E-activeLow-21;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 21000 Ω;f (Hz);|H|;f (Hz) = 132,6 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-21;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 21000 Ω;f (Hz);|H|;f (Hz) = 265,3 → |H| = 1,923;0;hors périmètre
+E-activeLow-22;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 22000 Ω;f (Hz);|H|;f (Hz) = 126,6 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-22;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 22000 Ω;f (Hz);|H|;f (Hz) = 253,2 → |H| = 1,923;0;hors périmètre
+E-activeLow-23;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 23000 Ω;f (Hz);|H|;f (Hz) = 121,1 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-23;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 23000 Ω;f (Hz);|H|;f (Hz) = 242,2 → |H| = 1,923;0;hors périmètre
+E-activeLow-24;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 24000 Ω;f (Hz);|H|;f (Hz) = 116,1 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-24;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 24000 Ω;f (Hz);|H|;f (Hz) = 232,1 → |H| = 1,923;0;hors périmètre
+E-activeLow-25;Filtres actifs;ALI · filtre actif passe-bas du 1er ordre · R = 25000 Ω;f (Hz);|H|;f (Hz) = 111,4 → |H| = 0,5494;0;hors périmètre
+E-activeHigh-25;Filtres actifs;ALI · filtre actif passe-haut du 1er ordre · R = 25000 Ω;f (Hz);|H|;f (Hz) = 222,8 → |H| = 1,923;0;hors périmètre
+E-inv-01;ALI et amplification;ALI · inverseur · R = 1000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -4;0;hors périmètre
+E-direct-01;ALI et amplification;ALI · non-inverseur · R = 1000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 4,4;0;hors périmètre
+E-inv-02;ALI et amplification;ALI · inverseur · R = 2000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -2;0;hors périmètre
+E-direct-02;ALI et amplification;ALI · non-inverseur · R = 2000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 2,4;0;hors périmètre
+E-inv-03;ALI et amplification;ALI · inverseur · R = 3000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -1,333;0;hors périmètre
+E-direct-03;ALI et amplification;ALI · non-inverseur · R = 3000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 1,733;0;hors périmètre
+E-inv-04;ALI et amplification;ALI · inverseur · R = 4000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -1;0;hors périmètre
+E-direct-04;ALI et amplification;ALI · non-inverseur · R = 4000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 1,4;0;hors périmètre
+E-inv-05;ALI et amplification;ALI · inverseur · R = 5000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,8;0;hors périmètre
+E-direct-05;ALI et amplification;ALI · non-inverseur · R = 5000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 1,2;0;hors périmètre
+E-inv-06;ALI et amplification;ALI · inverseur · R = 6000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,6667;0;hors périmètre
+E-direct-06;ALI et amplification;ALI · non-inverseur · R = 6000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 1,067;0;hors périmètre
+E-inv-07;ALI et amplification;ALI · inverseur · R = 7000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,5714;0;hors périmètre
+E-direct-07;ALI et amplification;ALI · non-inverseur · R = 7000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,9714;0;hors périmètre
+E-inv-08;ALI et amplification;ALI · inverseur · R = 8000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,5;0;hors périmètre
+E-direct-08;ALI et amplification;ALI · non-inverseur · R = 8000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,9;0;hors périmètre
+E-inv-09;ALI et amplification;ALI · inverseur · R = 9000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,4444;0;hors périmètre
+E-direct-09;ALI et amplification;ALI · non-inverseur · R = 9000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,8444;0;hors périmètre
+E-inv-10;ALI et amplification;ALI · inverseur · R = 10000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,4;0;hors périmètre
+E-direct-10;ALI et amplification;ALI · non-inverseur · R = 10000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,8;0;hors périmètre
+E-inv-11;ALI et amplification;ALI · inverseur · R = 11000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,3636;0;hors périmètre
+E-direct-11;ALI et amplification;ALI · non-inverseur · R = 11000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,7636;0;hors périmètre
+E-inv-12;ALI et amplification;ALI · inverseur · R = 12000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,3333;0;hors périmètre
+E-direct-12;ALI et amplification;ALI · non-inverseur · R = 12000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,7333;0;hors périmètre
+E-inv-13;ALI et amplification;ALI · inverseur · R = 13000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,3077;0;hors périmètre
+E-direct-13;ALI et amplification;ALI · non-inverseur · R = 13000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,7077;0;hors périmètre
+E-inv-14;ALI et amplification;ALI · inverseur · R = 14000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,2857;0;hors périmètre
+E-direct-14;ALI et amplification;ALI · non-inverseur · R = 14000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,6857;0;hors périmètre
+E-inv-15;ALI et amplification;ALI · inverseur · R = 15000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,2667;0;hors périmètre
+E-direct-15;ALI et amplification;ALI · non-inverseur · R = 15000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,6667;0;hors périmètre
+E-inv-16;ALI et amplification;ALI · inverseur · R = 16000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,25;0;hors périmètre
+E-direct-16;ALI et amplification;ALI · non-inverseur · R = 16000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,65;0;hors périmètre
+E-inv-17;ALI et amplification;ALI · inverseur · R = 17000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,2353;0;hors périmètre
+E-direct-17;ALI et amplification;ALI · non-inverseur · R = 17000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,6353;0;hors périmètre
+E-inv-18;ALI et amplification;ALI · inverseur · R = 18000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,2222;0;hors périmètre
+E-direct-18;ALI et amplification;ALI · non-inverseur · R = 18000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,6222;0;hors périmètre
+E-inv-19;ALI et amplification;ALI · inverseur · R = 19000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,2105;0;hors périmètre
+E-direct-19;ALI et amplification;ALI · non-inverseur · R = 19000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,6105;0;hors périmètre
+E-inv-20;ALI et amplification;ALI · inverseur · R = 20000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,2;0;hors périmètre
+E-direct-20;ALI et amplification;ALI · non-inverseur · R = 20000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,6;0;hors périmètre
+E-inv-21;ALI et amplification;ALI · inverseur · R = 21000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1905;0;hors périmètre
+E-direct-21;ALI et amplification;ALI · non-inverseur · R = 21000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5905;0;hors périmètre
+E-inv-22;ALI et amplification;ALI · inverseur · R = 22000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1818;0;hors périmètre
+E-direct-22;ALI et amplification;ALI · non-inverseur · R = 22000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5818;0;hors périmètre
+E-inv-23;ALI et amplification;ALI · inverseur · R = 23000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1739;0;hors périmètre
+E-direct-23;ALI et amplification;ALI · non-inverseur · R = 23000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5739;0;hors périmètre
+E-inv-24;ALI et amplification;ALI · inverseur · R = 24000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1667;0;hors périmètre
+E-direct-24;ALI et amplification;ALI · non-inverseur · R = 24000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5667;0;hors périmètre
+E-inv-25;ALI et amplification;ALI · inverseur · R = 25000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,16;0;hors périmètre
+E-direct-25;ALI et amplification;ALI · non-inverseur · R = 25000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,56;0;hors périmètre
+E-inv-26;ALI et amplification;ALI · inverseur · R = 26000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1538;0;hors périmètre
+E-direct-26;ALI et amplification;ALI · non-inverseur · R = 26000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5538;0;hors périmètre
+E-inv-27;ALI et amplification;ALI · inverseur · R = 27000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1481;0;hors périmètre
+E-direct-27;ALI et amplification;ALI · non-inverseur · R = 27000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5481;0;hors périmètre
+E-inv-28;ALI et amplification;ALI · inverseur · R = 28000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1429;0;hors périmètre
+E-direct-28;ALI et amplification;ALI · non-inverseur · R = 28000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5429;0;hors périmètre
+E-inv-29;ALI et amplification;ALI · inverseur · R = 29000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1379;0;hors périmètre
+E-direct-29;ALI et amplification;ALI · non-inverseur · R = 29000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5379;0;hors périmètre
+E-inv-30;ALI et amplification;ALI · inverseur · R = 30000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1333;0;hors périmètre
+E-direct-30;ALI et amplification;ALI · non-inverseur · R = 30000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5333;0;hors périmètre
+E-inv-31;ALI et amplification;ALI · inverseur · R = 31000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,129;0;hors périmètre
+E-direct-31;ALI et amplification;ALI · non-inverseur · R = 31000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,529;0;hors périmètre
+E-inv-32;ALI et amplification;ALI · inverseur · R = 32000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,125;0;hors périmètre
+E-direct-32;ALI et amplification;ALI · non-inverseur · R = 32000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,525;0;hors périmètre
+E-inv-33;ALI et amplification;ALI · inverseur · R = 33000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1212;0;hors périmètre
+E-direct-33;ALI et amplification;ALI · non-inverseur · R = 33000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5212;0;hors périmètre
+E-inv-34;ALI et amplification;ALI · inverseur · R = 34000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1176;0;hors périmètre
+E-direct-34;ALI et amplification;ALI · non-inverseur · R = 34000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5176;0;hors périmètre
+E-inv-35;ALI et amplification;ALI · inverseur · R = 35000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = -0,1143;0;hors périmètre
+E-direct-35;ALI et amplification;ALI · non-inverseur · R = 35000 Ω;uₑ (V);uₛ (V);uₑ (V) = 0,4 → uₛ (V) = 0,5143;0;hors périmètre
+E-wien-01;Oscillateurs;ALI · oscillateur à pont de Wien · R = 1000 Ω;t (ms);uₛ (V);t (ms) = 0,8796 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-01;Oscillateurs;ALI · oscillateur à relaxation RC · R = 1000 Ω;t (ms);uₛ (V);t (ms) = 0,3076 → uₛ (V) = 10;0;hors périmètre
+E-wien-02;Oscillateurs;ALI · oscillateur à pont de Wien · R = 2000 Ω;t (ms);uₛ (V);t (ms) = 1,759 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-02;Oscillateurs;ALI · oscillateur à relaxation RC · R = 2000 Ω;t (ms);uₛ (V);t (ms) = 0,6152 → uₛ (V) = 10;0;hors périmètre
+E-wien-03;Oscillateurs;ALI · oscillateur à pont de Wien · R = 3000 Ω;t (ms);uₛ (V);t (ms) = 2,639 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-03;Oscillateurs;ALI · oscillateur à relaxation RC · R = 3000 Ω;t (ms);uₛ (V);t (ms) = 0,9228 → uₛ (V) = 10;0;hors périmètre
+E-wien-04;Oscillateurs;ALI · oscillateur à pont de Wien · R = 4000 Ω;t (ms);uₛ (V);t (ms) = 3,519 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-04;Oscillateurs;ALI · oscillateur à relaxation RC · R = 4000 Ω;t (ms);uₛ (V);t (ms) = 1,23 → uₛ (V) = 10;0;hors périmètre
+E-wien-05;Oscillateurs;ALI · oscillateur à pont de Wien · R = 5000 Ω;t (ms);uₛ (V);t (ms) = 4,398 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-05;Oscillateurs;ALI · oscillateur à relaxation RC · R = 5000 Ω;t (ms);uₛ (V);t (ms) = 1,538 → uₛ (V) = 10;0;hors périmètre
+E-wien-06;Oscillateurs;ALI · oscillateur à pont de Wien · R = 6000 Ω;t (ms);uₛ (V);t (ms) = 5,278 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-06;Oscillateurs;ALI · oscillateur à relaxation RC · R = 6000 Ω;t (ms);uₛ (V);t (ms) = 1,846 → uₛ (V) = 10;0;hors périmètre
+E-wien-07;Oscillateurs;ALI · oscillateur à pont de Wien · R = 7000 Ω;t (ms);uₛ (V);t (ms) = 6,158 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-07;Oscillateurs;ALI · oscillateur à relaxation RC · R = 7000 Ω;t (ms);uₛ (V);t (ms) = 2,153 → uₛ (V) = 10;0;hors périmètre
+E-wien-08;Oscillateurs;ALI · oscillateur à pont de Wien · R = 8000 Ω;t (ms);uₛ (V);t (ms) = 7,037 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-08;Oscillateurs;ALI · oscillateur à relaxation RC · R = 8000 Ω;t (ms);uₛ (V);t (ms) = 2,461 → uₛ (V) = 10;0;hors périmètre
+E-wien-09;Oscillateurs;ALI · oscillateur à pont de Wien · R = 9000 Ω;t (ms);uₛ (V);t (ms) = 7,917 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-09;Oscillateurs;ALI · oscillateur à relaxation RC · R = 9000 Ω;t (ms);uₛ (V);t (ms) = 2,769 → uₛ (V) = 10;0;hors périmètre
+E-wien-10;Oscillateurs;ALI · oscillateur à pont de Wien · R = 10000 Ω;t (ms);uₛ (V);t (ms) = 8,796 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-10;Oscillateurs;ALI · oscillateur à relaxation RC · R = 10000 Ω;t (ms);uₛ (V);t (ms) = 3,076 → uₛ (V) = 10;0;hors périmètre
+E-wien-11;Oscillateurs;ALI · oscillateur à pont de Wien · R = 11000 Ω;t (ms);uₛ (V);t (ms) = 9,676 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-11;Oscillateurs;ALI · oscillateur à relaxation RC · R = 11000 Ω;t (ms);uₛ (V);t (ms) = 3,384 → uₛ (V) = 10;0;hors périmètre
+E-wien-12;Oscillateurs;ALI · oscillateur à pont de Wien · R = 12000 Ω;t (ms);uₛ (V);t (ms) = 10,56 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-12;Oscillateurs;ALI · oscillateur à relaxation RC · R = 12000 Ω;t (ms);uₛ (V);t (ms) = 3,691 → uₛ (V) = 10;0;hors périmètre
+E-wien-13;Oscillateurs;ALI · oscillateur à pont de Wien · R = 13000 Ω;t (ms);uₛ (V);t (ms) = 11,44 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-13;Oscillateurs;ALI · oscillateur à relaxation RC · R = 13000 Ω;t (ms);uₛ (V);t (ms) = 3,999 → uₛ (V) = 10;0;hors périmètre
+E-wien-14;Oscillateurs;ALI · oscillateur à pont de Wien · R = 14000 Ω;t (ms);uₛ (V);t (ms) = 12,32 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-14;Oscillateurs;ALI · oscillateur à relaxation RC · R = 14000 Ω;t (ms);uₛ (V);t (ms) = 4,307 → uₛ (V) = 10;0;hors périmètre
+E-wien-15;Oscillateurs;ALI · oscillateur à pont de Wien · R = 15000 Ω;t (ms);uₛ (V);t (ms) = 13,19 → uₛ (V) = 0,5878;0;hors périmètre
+E-relax-15;Oscillateurs;ALI · oscillateur à relaxation RC · R = 15000 Ω;t (ms);uₛ (V);t (ms) = 4,614 → uₛ (V) = 10;0;hors périmètre
+E-half-01;Diodes et transistors;Redressement simple alternance · R = 1000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-01;Diodes et transistors;Pont de Graetz à quatre diodes · R = 1000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-01;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 0.25 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,25;0;hors périmètre
+E-lower-01;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -0.25 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-01;Diodes et transistors;Émetteur suiveur NPN · R = 1000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-half-02;Diodes et transistors;Redressement simple alternance · R = 2000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-02;Diodes et transistors;Pont de Graetz à quatre diodes · R = 2000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-02;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 0.5 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,5;0;hors périmètre
+E-lower-02;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -0.5 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-02;Diodes et transistors;Émetteur suiveur NPN · R = 2000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-half-03;Diodes et transistors;Redressement simple alternance · R = 3000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-03;Diodes et transistors;Pont de Graetz à quatre diodes · R = 3000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-03;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 0.75 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 0,75;0;hors périmètre
+E-lower-03;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -0.75 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-03;Diodes et transistors;Émetteur suiveur NPN · R = 3000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-half-04;Diodes et transistors;Redressement simple alternance · R = 4000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-04;Diodes et transistors;Pont de Graetz à quatre diodes · R = 4000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-04;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 1 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1;0;hors périmètre
+E-lower-04;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -1 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-04;Diodes et transistors;Émetteur suiveur NPN · R = 4000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-half-05;Diodes et transistors;Redressement simple alternance · R = 5000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-05;Diodes et transistors;Pont de Graetz à quatre diodes · R = 5000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-05;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 1.25 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,25;0;hors périmètre
+E-lower-05;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -1.25 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-05;Diodes et transistors;Émetteur suiveur NPN · R = 5000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-half-06;Diodes et transistors;Redressement simple alternance · R = 6000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-06;Diodes et transistors;Pont de Graetz à quatre diodes · R = 6000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-06;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 1.5 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,5;0;hors périmètre
+E-lower-06;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -1.5 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-06;Diodes et transistors;Émetteur suiveur NPN · R = 6000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-half-07;Diodes et transistors;Redressement simple alternance · R = 7000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-07;Diodes et transistors;Pont de Graetz à quatre diodes · R = 7000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-07;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 1.75 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 1,75;0;hors périmètre
+E-lower-07;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -1.75 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-07;Diodes et transistors;Émetteur suiveur NPN · R = 7000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-half-08;Diodes et transistors;Redressement simple alternance · R = 8000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-08;Diodes et transistors;Pont de Graetz à quatre diodes · R = 8000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-08;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 2 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-lower-08;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -2 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-08;Diodes et transistors;Émetteur suiveur NPN · R = 8000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-half-09;Diodes et transistors;Redressement simple alternance · R = 9000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-09;Diodes et transistors;Pont de Graetz à quatre diodes · R = 9000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-09;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 2.25 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-lower-09;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -2.25 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-09;Diodes et transistors;Émetteur suiveur NPN · R = 9000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-half-10;Diodes et transistors;Redressement simple alternance · R = 10000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-bridge-10;Diodes et transistors;Pont de Graetz à quatre diodes · R = 10000 Ω;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-upper-10;Diodes et transistors;Écrêteur supérieur à diode référencée · Vréf = 2.5 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-lower-10;Diodes et transistors;Écrêteur inférieur à diode référencée · Vréf = -2.5 V;uₑ (V);uₛ (V);uₑ (V) = 2 → uₛ (V) = 2;0;hors périmètre
+E-npn-10;Diodes et transistors;Émetteur suiveur NPN · R = 10000 Ω;uB (V);uE (V);uB (V) = 3,5 → uE (V) = 2,8;0;hors périmètre
+E-kelvin-01;Instrumentation;Mesure quatre fils (Kelvin) · R = 0.1 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 0,7;0;hors périmètre
+E-scope-01;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 1000 Ω;f (Hz);|H|;f (Hz) = 5 570 → |H| = 0,2747;0;hors périmètre
+E-kelvin-02;Instrumentation;Mesure quatre fils (Kelvin) · R = 0.2 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 1,4;0;hors périmètre
+E-scope-02;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 2000 Ω;f (Hz);|H|;f (Hz) = 2 785 → |H| = 0,2747;0;hors périmètre
+E-kelvin-03;Instrumentation;Mesure quatre fils (Kelvin) · R = 0.3 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 2,1;0;hors périmètre
+E-scope-03;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 3000 Ω;f (Hz);|H|;f (Hz) = 1 857 → |H| = 0,2747;0;hors périmètre
+E-kelvin-04;Instrumentation;Mesure quatre fils (Kelvin) · R = 0.4 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 2,8;0;hors périmètre
+E-scope-04;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 4000 Ω;f (Hz);|H|;f (Hz) = 1 393 → |H| = 0,2747;0;hors périmètre
+E-kelvin-05;Instrumentation;Mesure quatre fils (Kelvin) · R = 0.5 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 3,5;0;hors périmètre
+E-scope-05;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 5000 Ω;f (Hz);|H|;f (Hz) = 1 114 → |H| = 0,2747;0;hors périmètre
+E-kelvin-06;Instrumentation;Mesure quatre fils (Kelvin) · R = 0.6 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 4,2;0;hors périmètre
+E-scope-06;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 6000 Ω;f (Hz);|H|;f (Hz) = 928,4 → |H| = 0,2747;0;hors périmètre
+E-kelvin-07;Instrumentation;Mesure quatre fils (Kelvin) · R = 0.7 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 4,9;0;hors périmètre
+E-scope-07;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 7000 Ω;f (Hz);|H|;f (Hz) = 795,8 → |H| = 0,2747;0;hors périmètre
+E-kelvin-08;Instrumentation;Mesure quatre fils (Kelvin) · R = 0.8 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 5,6;0;hors périmètre
+E-scope-08;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 8000 Ω;f (Hz);|H|;f (Hz) = 696,3 → |H| = 0,2747;0;hors périmètre
+E-kelvin-09;Instrumentation;Mesure quatre fils (Kelvin) · R = 0.9 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 6,3;0;hors périmètre
+E-scope-09;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 9000 Ω;f (Hz);|H|;f (Hz) = 618,9 → |H| = 0,2747;0;hors périmètre
+E-kelvin-10;Instrumentation;Mesure quatre fils (Kelvin) · R = 1 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 7;0;hors périmètre
+E-scope-10;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 10000 Ω;f (Hz);|H|;f (Hz) = 557 → |H| = 0,2747;0;hors périmètre
+E-kelvin-11;Instrumentation;Mesure quatre fils (Kelvin) · R = 1.1 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 7,7;0;hors périmètre
+E-scope-11;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 11000 Ω;f (Hz);|H|;f (Hz) = 506,4 → |H| = 0,2747;0;hors périmètre
+E-kelvin-12;Instrumentation;Mesure quatre fils (Kelvin) · R = 1.2 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 8,4;0;hors périmètre
+E-scope-12;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 12000 Ω;f (Hz);|H|;f (Hz) = 464,2 → |H| = 0,2747;0;hors périmètre
+E-kelvin-13;Instrumentation;Mesure quatre fils (Kelvin) · R = 1.3 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 9,1;0;hors périmètre
+E-scope-13;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 13000 Ω;f (Hz);|H|;f (Hz) = 428,5 → |H| = 0,2747;0;hors périmètre
+E-kelvin-14;Instrumentation;Mesure quatre fils (Kelvin) · R = 1.4 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 9,8;0;hors périmètre
+E-scope-14;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 14000 Ω;f (Hz);|H|;f (Hz) = 397,9 → |H| = 0,2747;0;hors périmètre
+E-kelvin-15;Instrumentation;Mesure quatre fils (Kelvin) · R = 1.5 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 10,5;0;hors périmètre
+E-scope-15;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 15000 Ω;f (Hz);|H|;f (Hz) = 371,4 → |H| = 0,2747;0;hors périmètre
+E-kelvin-16;Instrumentation;Mesure quatre fils (Kelvin) · R = 1.6 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 11,2;0;hors périmètre
+E-scope-16;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 16000 Ω;f (Hz);|H|;f (Hz) = 348,2 → |H| = 0,2747;0;hors périmètre
+E-kelvin-17;Instrumentation;Mesure quatre fils (Kelvin) · R = 1.7 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 11,9;0;hors périmètre
+E-scope-17;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 17000 Ω;f (Hz);|H|;f (Hz) = 327,7 → |H| = 0,2747;0;hors périmètre
+E-kelvin-18;Instrumentation;Mesure quatre fils (Kelvin) · R = 1.8 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 12,6;0;hors périmètre
+E-scope-18;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 18000 Ω;f (Hz);|H|;f (Hz) = 309,5 → |H| = 0,2747;0;hors périmètre
+E-kelvin-19;Instrumentation;Mesure quatre fils (Kelvin) · R = 1.9 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 13,3;0;hors périmètre
+E-scope-19;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 19000 Ω;f (Hz);|H|;f (Hz) = 293,2 → |H| = 0,2747;0;hors périmètre
+E-kelvin-20;Instrumentation;Mesure quatre fils (Kelvin) · R = 2 Ω;I (mA);V (mV);I (mA) = 7 → V (mV) = 14;0;hors périmètre
+E-scope-20;Instrumentation;Deux voies d’oscilloscope dans un filtre RC · R = 20000 Ω;f (Hz);|H|;f (Hz) = 278,5 → |H| = 0,2747;0;hors périmètre
+E-ntc-01;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 1000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,861;0;hors périmètre
+E-ldr-01;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 1000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,861;0;hors périmètre
+E-ntc-02;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 2000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,73;0;hors périmètre
+E-ldr-02;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 2000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,73;0;hors périmètre
+E-ntc-03;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 3000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,605;0;hors périmètre
+E-ldr-03;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 3000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,605;0;hors périmètre
+E-ntc-04;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 4000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,487;0;hors périmètre
+E-ldr-04;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 4000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,487;0;hors périmètre
+E-ntc-05;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 5000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,375;0;hors périmètre
+E-ldr-05;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 5000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,375;0;hors périmètre
+E-ntc-06;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 6000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,268;0;hors périmètre
+E-ldr-06;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 6000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,268;0;hors périmètre
+E-ntc-07;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 7000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,167;0;hors périmètre
+E-ldr-07;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 7000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,167;0;hors périmètre
+E-ntc-08;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 8000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,07;0;hors périmètre
+E-ldr-08;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 8000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 4,07;0;hors périmètre
+E-ntc-09;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 9000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 3,977;0;hors périmètre
+E-ldr-09;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 9000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 3,977;0;hors périmètre
+E-ntc-10;Capteurs et acquisition;Mesure de température par thermistance CTN · R = 10000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 3,889;0;hors périmètre
+E-ldr-10;Capteurs et acquisition;Mesure lumineuse par photorésistance · R = 10000 Ω;R capteur (kΩ);uₛ (V);R capteur (kΩ) = 35 → uₛ (V) = 3,889;0;hors périmètre
+E-logic-01;Numérique;Logique · ((A&B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-02;Numérique;Logique · !(((A&B)&C));ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-03;Numérique;Logique · ((A&B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-04;Numérique;Logique · !(((A&B)|C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-05;Numérique;Logique · ((A&B)^C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-06;Numérique;Logique · !(((A&B)^C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-07;Numérique;Logique · !((A&B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-08;Numérique;Logique · !((A&B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-09;Numérique;Logique · ((A|B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-10;Numérique;Logique · !(((A|B)&C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-11;Numérique;Logique · ((A|B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-12;Numérique;Logique · !(((A|B)|C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-13;Numérique;Logique · ((A|B)^C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-14;Numérique;Logique · !(((A|B)^C));ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-15;Numérique;Logique · !((A|B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-16;Numérique;Logique · !((A|B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-17;Numérique;Logique · ((A^B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-18;Numérique;Logique · !(((A^B)&C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-19;Numérique;Logique · ((A^B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-20;Numérique;Logique · !(((A^B)|C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-21;Numérique;Logique · ((A^B)^C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-22;Numérique;Logique · !(((A^B)^C));ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-23;Numérique;Logique · !((A^B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-24;Numérique;Logique · !((A^B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-25;Numérique;Logique · (!(A&B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-26;Numérique;Logique · !((!(A&B)&C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-27;Numérique;Logique · (!(A&B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-28;Numérique;Logique · !((!(A&B)|C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-29;Numérique;Logique · (!(A&B)^C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-30;Numérique;Logique · !((!(A&B)^C));ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-31;Numérique;Logique · !(!(A&B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-32;Numérique;Logique · !(!(A&B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-33;Numérique;Logique · (!(A|B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-34;Numérique;Logique · !((!(A|B)&C));ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-35;Numérique;Logique · (!(A|B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-36;Numérique;Logique · !((!(A|B)|C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-37;Numérique;Logique · (!(A|B)^C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-38;Numérique;Logique · !((!(A|B)^C));ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
+E-logic-39;Numérique;Logique · !(!(A|B)&C);ABC (décimal);S;ABC (décimal) = 5 → S = 1;0;hors périmètre
+E-logic-40;Numérique;Logique · !(!(A|B)|C);ABC (décimal);S;ABC (décimal) = 5 → S = 0;0;hors périmètre
