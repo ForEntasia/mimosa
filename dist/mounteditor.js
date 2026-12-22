@@ -19,7 +19,7 @@ import {amplifierDialog} from './analog.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
-import {contextIds} from './contextmenu.js';
+import {contextIds,orderEntries} from './contextmenu.js';
 import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {glassware} from './glassware.js';
 import {scientificArt} from './scientificcatalog.js';
@@ -2246,11 +2246,21 @@ export function initMountEditor(api) {
     focusLabel();
     if(domain==='physics'&&!value.disabled) {value.focus();value.select?.();}
   }
-  let pressedNode=null,lastTap=null;
+  let pressedNode=null,pressedLink=null,pressedContents=false,lastTap=null;
+  const tapOf=(id,e)=>({id,x:e.clientX,y:e.clientY,time:e.timeStamp});
+  const repeated=(previous,id,e)=>previous?.id===id&&e.timeStamp-previous.time<=500&&
+    Math.hypot(previous.x-e.clientX,previous.y-e.clientY)<=5;
+  let edited=null;
+  // Le navigateur peut envoyer, ou non, son propre double-clic après le nôtre.
+  function editPressed(id,e,contents=pressedContents) {
+    edited={id,time:e.timeStamp};
+    if(contents) {selection=id;refresh();safely(editContents);}
+    else editObject(id);
+  }
   canvas.onpointerdown=e=>safely(()=>{
     const previous=lastTap;
     lastTap=null;
-    pressedNode=null;
+    pressedNode=pressedLink=null;pressedContents=false;
     if(drag&&(drag.pan||e.button===1||drag.id!==e.pointerId)||e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
     canvas.focus();
     if(e.button===1||mode==='pan') {
@@ -2284,7 +2294,11 @@ export function initMountEditor(api) {
       canvas.setPointerCapture(e.pointerId);refresh();return;
     }
     if(mode==='select'&&!handle&&!bend) {
-      if(e.shiftKey&&id) {toggleSelected(id);return;}
+      if(e.shiftKey&&id) {
+        if(repeated(previous,id,e)) selectConnected(new Set([id]));
+        else {toggleSelected(id);lastTap=tapOf(id,e);}
+        return;
+      }
       const behind=e.altKey?overlapTarget(d,e,p):null;
       if(!e.altKey) overlap=null;
       if(behind) {selectMany(groupMembers(d,[behind],insideGroup));openInspector();refresh();return;}
@@ -2426,23 +2440,46 @@ export function initMountEditor(api) {
       selection=obj.getAttribute('data-mount-node');
       if(!port&&mode==='select') pressedNode=selection;
       openInspector();
-      if(mode==='select'&&e.target.closest('[data-mount-contents]')) {
-        refresh();safely(editContents);return;
-      }
+      pressedContents=mode==='select'&&!!e.target.closest('[data-mount-contents]');
       const n=d.nodes.find(n=>n.id===selection);
       drag={id:e.pointerId,p,n,source:d};
-      if(pressedNode&&electricMode()&&!n.study&&!e.ctrlKey&&!e.metaKey&&!e.altKey) {
-        drag.tap={id:selection,x:e.clientX,y:e.clientY,time:e.timeStamp};
-        drag.repeat=previous?.id===selection&&e.timeStamp-previous.time<=500&&
-          Math.hypot(previous.x-e.clientX,previous.y-e.clientY)<=5;
+      if(pressedNode&&!e.ctrlKey&&!e.metaKey&&!e.altKey) {
+        drag.tap=tapOf(selection,e);drag.repeat=repeated(previous,selection,e);
       }
       canvas.setPointerCapture(e.pointerId);
     } else {
       selection=link?.getAttribute('data-mount-link')??null;
+      if(mode==='select') pressedLink=selection;
       if(selection) openInspector();
+      if(pressedLink) {
+        drag={id:e.pointerId,tap:tapOf(pressedLink,e),repeat:repeated(previous,pressedLink,e),source:d};
+        canvas.setPointerCapture(e.pointerId);
+      }
     }
     refresh();
   });
+  // Le double-clic et « Modifier… » partagent la même action, ou aucune si l’objet n’a pas de réglage.
+  function editTarget(id) {
+    const d=current(),guide=d.guides?.find(g=>g.id===id),link=d.links.find(l=>l.id===id),node=d.nodes.find(n=>n.id===id);
+    if(guide) return ()=>safely(()=>editGuide(guide.type,guide));
+    if(link) {
+      if(link.mechanical) return ()=>safely(()=>editMechanicalLink(d,link.a,link.b,link));
+      const kind=mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind;
+      if(hoseKinds.has(kind)) return ()=>byId('mountHose').click();
+      if(opticalMode()&&kind==='optical') return ()=>byId('mountOpticConnection').click();
+      return electricMode()&&kind==='electric'?()=>byId('mountWiring').click():null;
+    }
+    if(!node) return null;
+    if(node.key==='pendulum') return ()=>safely(editPendulum);
+    if(node.study) return ()=>safely(()=>editStudy(node));
+    if(opticalMode()&&(opticalProperties[node.key]||catalogProvenance(node.key)||opticVectors[node.key])) return ()=>safely(editOptics);
+    return focusComponent;
+  }
+  function editObject(id) {
+    const edit=editTarget(id);
+    if(!edit) return;
+    selection=id;refresh();edit();
+  }
   canvas.ondblclick=e=>{
     if(cleanView()) return;
     if(e.shiftKey&&mode==='select') {
@@ -2450,27 +2487,10 @@ export function initMountEditor(api) {
       if(id) selectConnected(new Set([id]));
       return;
     }
-    const guideId=e.target.closest('[data-mount-guide]')?.getAttribute('data-mount-guide');
-    if(guideId) {
-      const guide=current().guides?.find(g=>g.id===guideId);
-      if(guide) safely(()=>editGuide(guide.type,guide));
-      return;
-    }
-    const obj=e.target.closest('[data-mount-node]');
-    const clicked=obj?.getAttribute('data-mount-node')??(pressedNode===selection?pressedNode:null);
-    if(!clicked) {
-      const id=e.target.closest('[data-mount-link]')?.getAttribute('data-mount-link'),d=current();
-      const link=d.links.find(l=>l.id===id&&l.mechanical);
-      if(link) safely(()=>editMechanicalLink(d,link.a,link.b,link));
-      return;
-    }
     if(e.target.closest('[data-mount-port]')) return;
-    selection=clicked;refresh();
-    const node=current().nodes.find(n=>n.id===selection);
-    if(node?.key==='pendulum') safely(editPendulum);
-    else if(node?.study) safely(()=>editStudy(node));
-    else if(opticalMode()&&(opticalProperties[node?.key]||catalogProvenance(node?.key)||opticVectors[node?.key])) safely(editOptics);
-    else focusComponent();
+    const id=targetId(e.target)??(pressedNode===selection?pressedNode:null)??(pressedLink===selection?pressedLink:null);
+    if(!id||edited?.id===id&&e.timeStamp-edited.time<500) return;
+    editPressed(id,e,!!e.target.closest('[data-mount-contents]')||pressedContents&&id===selection);
   };
   canvas.onpointermove=e=>safely(()=>{
     const p=coords(e),d=current();
@@ -2637,7 +2657,7 @@ export function initMountEditor(api) {
       refresh();
       // Redrawing the SVG between presses can prevent a native dblclick.
       if(state.tap&&state.tap.id===selection&&Math.hypot(e.clientX-state.tap.x,e.clientY-state.tap.y)<=5) {
-        if(state.repeat) focusComponent();
+        if(state.repeat) editPressed(state.tap.id,e);
         else lastTap=state.tap;
       }
     }
@@ -2667,22 +2687,24 @@ export function initMountEditor(api) {
       }]);
       if(!electricMode()) entries.push(['Détacher',click('mountDetach'),
         data.links.some(l=>l.rigid&&(l.a.id===single.id||l.b.id===single.id))]);
+      if(glassware.get(single.key)?.interior) entries.push(['Contenu…',click('mountContents')]);
     } else if(link) {
       if(single.mechanical) entries.push(['Liaison mécanique…',click('mountMechanicalConnection')]);
       if(opticalMode()&&mountPort(data.nodes.find(n=>n.id===single.a.id),single.a.port).kind==='optical')
         entries.push(['Modifier le tracé…',click('mountOpticConnection')]);
     } else if(single) entries.push(['Modifier la construction…',click('mountMechanicalGuide')]);
-    if(entries.length) entries.push(null);
+    if(single&&editTarget(single.id)) entries.unshift(['Modifier…',()=>editObject(single.id)]);
     const hasNodes=copyMountSelection(data,ids).nodes.length>0;
     entries.push(['Copier',click('mountCopySelection'),hasNodes,'Ctrl+C'],
+      ['Coller',click('mountPasteSelection'),clipboard?.scope===currentScope,'Ctrl+V'],
       ['Dupliquer',click('mountOpticDuplicate'),hasNodes,'Ctrl+D'],
       ['Cadrer la sélection',click('mountFocus'),hasNodes,keyLabel('f')],
       ['Système relié',click('mountConnected'),connectedSelection(data,ids).length>0],
       ['Organiser la sélection…',click('mountArrangeSelection'),selectedNodeIds(data,ids).length>0],
-      null,['Supprimer',click('mountDelete'),!protectedRemoval(data,withoutSelection(data,ids)), 'Suppr']);
+      ['Supprimer',click('mountDelete'),!protectedRemoval(data,withoutSelection(data,ids)), 'Suppr']);
     return {
       title:node?'Pièce':link?'Liaison':single?'Construction':'Sélection · '+ids.size,
-      entries,
+      entries:orderEntries(entries),
       valid:()=>opened&&!cleanView()&&!drag&&scope()===currentScope&&current()===data,
       select:()=>{selectMany(ids);openInspector();refresh();}
     };

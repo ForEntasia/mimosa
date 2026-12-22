@@ -6,6 +6,7 @@ from pages_u02 import check_pages
 from reprise_u02 import check_resume
 from commandes_u03 import check_commands
 import barre_u06
+from gestes_u07 import check_gestures
 from contraste_u01 import measure, verify_primary_buttons
 from temoins_u01 import check_files, isolated_context
 from playwright.sync_api import sync_playwright, expect
@@ -181,6 +182,7 @@ with sync_playwright() as pw:
     check_commands(browser, Path(file).resolve().as_uri(), out)
     for name in sorted(n for n in dir(barre_u06) if n.startswith('check_')):
         getattr(barre_u06, name)(browser, Path(file).resolve().as_uri(), out)
+    check_gestures(browser, Path(file).resolve().as_uri(), out)
     browser.close()
 if errors:
     raise RuntimeError(errors)

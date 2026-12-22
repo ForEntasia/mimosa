@@ -4,6 +4,20 @@ export function contextIds(selected,target,keyboard) {
   return new Set(target?[target]:[]);
 }
 
+// Le même ordre dans tous les ateliers : modifier, réglages de l’objet, presse-papiers,
+// rangement, vue, puis Supprimer. Dans un groupe, l’ordre d’origine est conservé.
+const order=[/^(?!)/,/^(Couper|Copier|Coller|Dupliquer)/,/^(Tourner|Rotation|Pivoter|Mettre |Organiser|Aligner|Grouper|Dégrouper)/,
+  /^(Sélectionner|Système relié|Tout sélectionner|Cadrer)/,/^Supprimer/];
+export function orderEntries(entries) {
+  const groups=order.map(()=>[]);
+  for(const entry of entries.filter(Boolean)) {
+    const place=order.findIndex(pattern=>pattern.test(entry[0]));
+    groups[Math.max(0,place)].push(entry);
+  }
+  groups[0].sort((a,b)=>/^Modifier/.test(b[0])-/^Modifier/.test(a[0]));
+  return groups.filter(group=>group.length).flatMap((group,i)=>i?[null,...group]:group);
+}
+
 export function bindCanvasMenus(surfaces,onError) {
   let active=null;
   function close(restore=true) {

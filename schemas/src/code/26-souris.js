@@ -10,6 +10,26 @@ const pos = e => {
   const r = cv.getBoundingClientRect();
   return [(e.clientX - r.left - V.x) / V.k, (e.clientY - r.top - V.y) / V.k];
 };
+// « touch » : objets touchés par le rectangle ; « inside » : objets entièrement inclus. Mimosa fournit son réglage.
+let regleRect = () => 'touch';
+function touche(o, a, b, c, d) {
+  const l = [...cv.querySelectorAll(`path[data-id="${o.id}"]`)];
+  if (!l.length) return true;
+  const r = cv.getBoundingClientRect(),
+    e = Math.min(c - a, d - b) * V.k;
+  return l.some(p => {
+    const t = p.getTotalLength(),
+      m = p.getScreenCTM(),
+      n = Math.min(400, Math.max(1, Math.ceil(t / Math.max(1, Math.min(4, e / 2)))));
+    for (let i = 0; i <= n; i++) {
+      const q = p.getPointAtLength((t * i) / n).matrixTransform(m),
+        x = (q.x - r.left - V.x) / V.k,
+        y = (q.y - r.top - V.y) / V.k;
+      if (x >= a && x <= c && y >= b && y <= d) return true;
+    }
+    return false;
+  });
+}
 function magnet(p, ex = new Set()) {
   let b = null,
     m = 9 / V.k;
@@ -291,13 +311,20 @@ cv.addEventListener('pointermove', e => {
   } else if (dr.k == 'mq') {
     mq[2] = p[0];
     mq[3] = p[1];
-    sel = new Set(dr.base);
+    // Maj ajoute ou retire ; un groupe entre ou sort en entier, comme dans les autres ateliers
+    const pris = new Set(),
+      dedans = regleRect() == 'inside';
     const [a, b, c, d] = [Math.min(mq[0], mq[2]), Math.min(mq[1], mq[3]), Math.max(mq[0], mq[2]), Math.max(mq[1], mq[3])];
     for (const o of vis()) {
       if (o.lk) continue;
       const q = bb([o]);
-      if (q[0] >= a && q[1] >= b && q[2] <= c && q[3] <= d) sel.add(o.id);
+      const tout = q[0] >= a && q[1] >= b && q[2] <= c && q[3] <= d;
+      if (tout || (!dedans && q[0] <= c && q[2] >= a && q[1] <= d && q[3] >= b && touche(o, a, b, c, d))) pris.add(o.id);
     }
+    const g = new Set(doc.filter(o => o.g && pris.has(o.id)).map(o => o.g));
+    for (const o of vis()) if (g.has(o.g)) pris.add(o.id);
+    sel = new Set(dr.base);
+    for (const i of pris) sel.has(i) ? sel.delete(i) : sel.add(i);
   } else if (dr.k == 'draw') {
     let q = magnet(p);
     if (e.shiftKey) {
@@ -373,6 +400,15 @@ function up(e) {
 }
 cv.addEventListener('pointerup', up);
 cv.addEventListener('pointercancel', up);
+// Le double-clic et « Modifier… » ouvrent les réglages de l'objet
+function modifie() {
+  $('#prop').classList.add('open');
+  const i = $('#prop .f [data-k]:not([type=checkbox])');
+  if (i) {
+    i.focus();
+    i.select?.();
+  }
+}
 cv.addEventListener('dblclick', e => {
   if (mode) return;
   const tg = document.elementFromPoint(e.clientX, e.clientY)?.dataset || {};
@@ -388,12 +424,7 @@ cv.addEventListener('dblclick', e => {
     props();
     commit();
   }
-  $('#prop').classList.add('open');
-  const i = $('#prop .f [data-k]:not([type=checkbox])');
-  if (i) {
-    i.focus();
-    i.select?.();
-  }
+  modifie();
 });
 cv.addEventListener(
   'wheel',
