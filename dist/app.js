@@ -5293,8 +5293,30 @@ function refreshStudioMenus() {
 }
 function installStudioMenus() {
   const root=$('menus');
-  document.addEventListener('pointerdown',e=>{
-    if(!e.target.closest?.('#menus')) expandedMenu(root)?.click();
+  const phone=$('phoneMenu');
+  function closePhoneMenu() {
+    expandedMenu(root)?.click();
+    phone.setAttribute('aria-expanded','false');
+  }
+  phone.onclick=()=>{
+    if(phone.getAttribute('aria-expanded')==='true') {closePhoneMenu();return;}
+    phone.setAttribute('aria-expanded','true');
+    root.scrollTop=0;
+    root.querySelector('button')?.focus();
+  };
+  function outside(e) {
+    if(!e.target.closest?.('#menus,#phoneMenu')) closePhoneMenu();
+  }
+  document.addEventListener('pointerdown',outside);
+  document.addEventListener('focusin',outside);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&phone.getAttribute('aria-expanded')==='true') {
+      e.preventDefault();e.stopPropagation();closePhoneMenu();phone.focus();
+    }
+  },true);
+  root.addEventListener('click',e=>{
+    const button=e.target.closest?.('button');
+    if(button&&!button.hasAttribute('aria-expanded')) closePhoneMenu();
   });
   root.addEventListener('focusout',e=>{
     if(e.relatedTarget&&!root.contains(e.relatedTarget)) expandedMenu(root)?.click();
@@ -5312,7 +5334,7 @@ function installStudioMenus() {
       e.preventDefault();buttons[(index+delta+buttons.length)%buttons.length]?.focus();
     }
   });
-  window.addEventListener('resize',()=>expandedMenu(root)?.click());
+  window.addEventListener('resize',closePhoneMenu);
   menusInstalled=true;refreshStudioMenus();
 }
 
