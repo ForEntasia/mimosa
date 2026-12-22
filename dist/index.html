@@ -232,7 +232,8 @@
       <section class="group-inspector" id="mountGroupInspector" aria-label="Propriétés de la sélection" hidden></section>
       <div class="mount-properties" id="mountProperties">
         <label><span id="mountLabelCaption">Nom</span><input id="mountLabel" maxlength="100" placeholder="R₁, A, uₛ…" disabled></label>
-        <label id="mountValueRow">Valeur <input id="mountValue" maxlength="100" placeholder="10 kΩ, 2,5 V…" disabled></label>
+        <label id="mountValueRow">Valeur <input id="mountValue" aria-describedby="mountValueError" maxlength="100" placeholder="10 kΩ, 2,5 V…" disabled></label>
+        <span id="mountValueError" role="alert" hidden></span>
         <label id="mountPositionRow">Légende <select id="mountLabelSide" disabled><option value="auto">Auto</option><option value="haut">En haut</option><option value="droite">À droite</option><option value="bas">En bas</option><option value="gauche">À gauche</option></select></label>
         <label id="mountNoteRow">Note <input id="mountNote" maxlength="100" placeholder="Commentaire sur l’objet" disabled></label>
       </div>

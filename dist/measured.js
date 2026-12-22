@@ -244,3 +244,22 @@ export function circuitNumbers(drawing,solution){
       answer:'U = '+electricalReading(row.u,'V')+' · I = '+electricalReading(row.i,'A')};
   });
 }
+
+// Saisie de la valeur nominale d'un composant. Les textes des autres ateliers restent libres.
+export function normalizeElectricalValue(key,input){
+  const unit=modelFor(key)?.unit,raw=input.trim();
+  if(!unit||!raw||/^\p{L}[\d₀-₉]*$/u.test(raw)) return raw;
+  const example={Ω:'10 kΩ',F:'47 µF',H:'2 mH',V:'10 V',A:'5 mA'}[unit];
+  const invalid=()=>{throw Error('Valeur non reconnue. Exemple : '+example+'.');};
+  let text=raw.replace(/\s/g,'').replace('−','-').replace(/ohms?$/i,'Ω');
+  if(unit==='Ω') text=text.replace(/^(\d+)([RrkKMm])(\d+)Ω?$/,(_,a,p,b)=>a+'.'+b+(/[Rr]/.test(p)?'':p));
+  const match=text.match(/^([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][+-]?\d+)?)([pnuµμmkKMG]?)([ΩFHVA]?)$/);
+  if(!match||match[3]&&match[3]!==unit) invalid();
+  let num;
+  try {num=nominalValue({key,label:'',value:match[1]+match[2]});}catch{invalid();}
+  if(num===0&&/[1-9]/.test(match[1].split(/[eE]/)[0])) invalid();
+  const scale=num===0?0:Math.max(-4,Math.min(3,Math.floor(Math.log10(Math.abs(num))/3)));
+  const digits=Number((num/1000**scale).toPrecision(15));
+  const prefix=['p','n','µ','m','','k','M','G'][scale+4];
+  return String(digits).replace('.',',')+' '+prefix+unit;
+}

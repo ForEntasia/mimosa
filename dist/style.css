@@ -985,3 +985,6 @@ body[data-schemas=true] #mountsWorkspace,body[data-schemas=true] #selectionRule 
 .electric-readings h4 { margin:0 0 5px }
 .electric-readings strong { display:block; margin:6px 0; color:var(--accent) }
 .electric-readings button { border-color:var(--edge); background:var(--raised); white-space:normal }
+#mountValue[aria-invalid="true"] { outline:2px solid #ef754f; outline-offset:1px }
+#mountValueError { color:#ffb79c; font-weight:600 }
+:root[data-theme="light"] #mountValueError { color:#9b3012 }

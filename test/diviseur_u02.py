@@ -39,5 +39,28 @@ def check_divider(browser, url, out):
         if json.loads(save.value.path().read_bytes())['items'][0]['mount']['nodes'][2].get('callouts'):
             raise AssertionError('La légende subsiste après annulation')
         print('M2 OK · 5 V et 5 mA, légende enregistrée puis annulée')
+        resistor=g.locator('#mountScene g[data-mount-node="'+nodes[2]['id']+'"]')
+        resistor.click()
+        field=g.locator('#mountValue')
+        for raw,expected in [('1,5k','1,5 kΩ'),('4k7','4,7 kΩ'),('R','R'),('10 kohm','10 kΩ')]:
+            field.fill(raw)
+            field.press('Tab')
+            expect(field).to_have_value(expected)
+            expect(g.locator('#mountValueError')).to_be_hidden()
+        field.fill('abc')
+        field.press('Tab')
+        expect(field).to_have_attribute('aria-invalid','true')
+        expect(g.locator('#mountValueError')).to_contain_text('10 kΩ')
+        g.screenshot(path=out/'valeur-invalide.png')
+        with g.expect_download() as save:
+            g.click('#save')
+        stored=json.loads(save.value.path().read_bytes())['items'][0]['mount']['nodes'][2]['value']
+        if stored!='10 kΩ' or errors:
+            raise AssertionError((stored,errors))
+        field.fill('2k')
+        field.press('Tab')
+        expect(field).to_have_value('2 kΩ')
+        expect(field).to_have_attribute('aria-invalid','false')
+        print('M3 OK · unités normalisées, signalement, conservation et correction')
     finally:
         context.close()

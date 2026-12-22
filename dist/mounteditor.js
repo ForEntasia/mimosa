@@ -12,7 +12,7 @@ import {transientDialog} from './transient.js';
 import {lessonDialog} from './lesson.js';
 import {theoremDialog} from './theorems.js';
 import {modelFor,cleanRealModel,realFields} from './nonideal.js';
-import {compareModels,measurementText,nominalValue,circuitNumbers} from './measured.js';
+import {compareModels,measurementText,nominalValue,circuitNumbers,normalizeElectricalValue} from './measured.js';
 import {bodeDialog} from './bode.js';
 import {amplifierDialog} from './analog.js';
 import {tipFields,readTips} from './scientifictext.js';
@@ -245,6 +245,14 @@ export function initMountEditor(api) {
       mono:appearance.value==='print',controlScale:handleScale()})),
     restore:()=>{if(opened) paintWorkspace(current());},apply:commit,status
   });
+  const valueError=byId('mountValueError');
+  let invalidNode=null;
+  function showValueError(message=''){
+    invalidNode=message?selection:null;
+    value.setAttribute('aria-invalid',String(!!message));
+    valueError.textContent=message;
+    valueError.hidden=!message;
+  }
   function refresh() {
     if(!opened) return;
     const available=drawings();
@@ -301,7 +309,8 @@ export function initMountEditor(api) {
     for(const id of ['opticsStudyEdit','opticsStudyCsv','opticsStudyResult']) byId(id).disabled=!selected?.study;
     byId('mountLabelCaption').textContent=domain==='chemistry'?'Étiquette':selected?.key==='netLabel'?'Réseau':'Nom';
     for(const field of ['mountValueRow','mountNoteRow','mountPositionRow']) byId(field).hidden=domain==='chemistry';
-    if(document.activeElement!==value) value.value=selected?.value??'';
+    if(invalidNode&&invalidNode!==selected?.id) showValueError();
+    if(!invalidNode&&document.activeElement!==value) value.value=selected?.value??'';
     if(document.activeElement!==note) note.value=selected?.note??'';
     side.value=selected?.labelSide??'auto';
     const shorts=electricMode()?shortedParts(d).length:0;
@@ -2070,7 +2079,17 @@ export function initMountEditor(api) {
   byId('mountExport').onclick=()=>safely(()=>saveSvg(new XMLSerializer().serializeToString(mountSvgExport(current(),{mono:appearance.value==='print'}))));
   byId('mountTikz').onclick=()=>safely(()=>saveTikz(exportMountTikz(current(),{mono:appearance.value==='print'})));
   label.onchange=()=>safely(()=>alterNode(()=>({label:label.value.trim().slice(0,100)})));
-  value.onchange=()=>safely(()=>alterNode(()=>({value:value.value.trim()})));
+  value.oninput=()=>showValueError();
+  value.onchange=()=>{
+    const node=current().nodes.find(n=>n.id===selection);
+    if(!node) return;
+    try {
+      const next=electricMode()?normalizeElectricalValue(node.key,value.value):value.value.trim();
+      showValueError();
+      if(next!==(node.value??'')) alterNode(()=>({value:next}));
+      value.value=next;
+    } catch(error){showValueError(error.message);}
+  };
   note.onchange=()=>safely(()=>alterNode(()=>({note:note.value.trim()})));
   side.onchange=()=>safely(()=>alterNode(()=>({labelSide:side.value})));
   appearance.onchange=()=>{showTemplate();refresh();};
