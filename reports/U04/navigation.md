@@ -10,3 +10,9 @@ Base U03 f0a6186. Ce lot avance sur les commandes et les panneaux liés à la na
 - M73 — le pied des fenêtres de consultation indique Fermer. La confirmation des changements non enregistrés et les calculs à côté de la feuille restent à traiter.
 
 Le contrôle scripts/inventaire.mjs vérifie les huit titres et suit chaque entrée historique par identité de fonction et de ligne. Il reconnaît uniquement le changement de nom Sélection → Propriétés pour mountInspectTab. Les 2 085 accès historiques et nouveaux restent recensés. Les tests de parcours utilisent les nouveaux chemins. Les essais sur téléphone physique restent à effectuer.
+
+## Interface commune
+
+Les règles des boutons principaux, des alertes, du bandeau et du panneau numérique utilisent des couleurs nommées pour les deux thèmes. Les tailles en rem sont regroupées sur six niveaux et les arrondis simples sur 4, 8 et 12 px. Les dessins, les couleurs des éléments chimiques et les graphiques gardent leurs propres conventions. Les espacements ne sont pas encore tous harmonisés.
+
+Les scénarios de l’autonome courant suivent les nouveaux chemins de menu. Les anciens autonomes et leurs scénarios historiques restent intacts. Le contrôle de réduction des onglets repose sur une règle CSS afin de répondre au redimensionnement même quand le cadre de schémas de cours est actif.

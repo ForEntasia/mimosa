@@ -36,8 +36,8 @@ function destination(root,group,name) {
   }
   if(root==='Extensions') return ['Calculer','Autres accès'];
   if(root==='Outils') {
-    if(/^(Gomme|Sélection)/.test(name)) return ['Édition','Sélection'];
-    if(/^(Doublets|Charges formelles|Interaction|Flèche|Séparateur|Correspondance|Structure depuis)/.test(name)) return ['Insérer','Tracés'];
+    if(/^(Gomme|Sélection)/.test(name)) return ['Édition',group==='Réactions'?'Sélection de réaction':'Sélection'];
+    if(/^(Doublets|Notation SMILES|Charges formelles|Interaction|Flèche|Séparateur|Correspondance|Structure depuis)/.test(name)) return ['Insérer','Tracés'];
     if(/^(Aligner|Rôle|Associer des coordonnées)/.test(name)) return ['Modifier','Réactions'];
     if(/^(Tourner|Retournement)/.test(name)) return ['Modifier','Rotation et symétrie'];
     if(group==='Modes de tracé') return ['Insérer','Tracés'];
@@ -105,7 +105,7 @@ export function organizeMenus(source,simple,toggle,extras=[]) {
 export function disciplinePicker(nav) {
   if(!window.matchMedia) return ()=>{};
   const buttons=Array.from(nav.children),ids=buttons.map(b=>b.id);
-  const medium=window.matchMedia('(min-width: 700px) and (max-width: 1199px)');
+
   const key='mimosa-disciplines-v1';
   let recent=[],pinned=[];
   try {
@@ -123,10 +123,10 @@ export function disciplinePicker(nav) {
     if(active) recent=[active,...recent.filter(id=>id!==active)].slice(0,9);
     const visible=[...new Set([...pinned,...recent,...ids])].slice(0,4);
     for(const button of buttons) {
-      button.hidden=medium.matches&&!visible.includes(button.id);
+      button.classList.toggle('secondary-discipline',!visible.includes(button.id));
       button.classList.toggle('pinned',pinned.includes(button.id));
     }
-    more.hidden=!medium.matches;
+    more.className='other-disciplines';
     try {localStorage.setItem(key,JSON.stringify({recent,pinned}));} catch {}
   }
   function show() {

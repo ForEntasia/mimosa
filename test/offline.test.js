@@ -170,7 +170,7 @@ test('standalone page boots without an imported script and edits the document',(
     ui.pointer('pointerdown',node,55,195);
     ui.pointer('pointerup',node,55,195);
     assert.equal(ui.save().atoms.at(-1).lonePairs,2);
-    ui.menu('Options','Représentation','Doublets automatiques');
+    ui.menu('Affichage','Représentation','Doublets automatiques');
     assert.equal(ui.findAtom(newAtom.id).querySelectorAll('[data-electrons]').length,2);
     assert.equal(ui.findAtom(firstO.id).querySelectorAll('[data-electrons]').length,0);
 
@@ -191,7 +191,7 @@ test('standalone page boots without an imported script and edits the document',(
     ui.key('f');
     const curved=ui.ids.get('options').children.find(button=>button.textContent==='Courbe');
     curved.onclick();
-    ui.menu('Options','Représentation','Doublets automatiques');
+    ui.menu('Affichage','Représentation','Doublets automatiques');
     const pair=ui.findAtom(newAtom.id).querySelectorAll('[data-electrons]')[0];
     const target=ui.findAtom(firstO.id);
     ui.pointer('pointerdown',pair,55,195);
@@ -278,14 +278,14 @@ test('standalone page boots without an imported script and edits the document',(
     ui.ids.get('objectColors').children.find(button=>button.title==='Rouge').click();ui.paint();
     assert.equal(ui.save().atoms[0].color,'#be3044');
     const menus=ui.ids.get('menus');
-    const top=menus.children.find(frame=>frame.firstElementChild.textContent==='Outils');
+    const top=menus.children.find(frame=>frame.firstElementChild.textContent==='Insérer');
     top.firstElementChild.click();
-    const generate=top.lastElementChild.children.find(frame=>frame.firstElementChild?.textContent==='Générer');
+    const generate=top.lastElementChild.children.find(frame=>frame.firstElementChild?.textContent==='Tracés');
     generate.firstElementChild.click();
     assert.ok(generate.lastElementChild.children.some(frame=>frame.firstElementChild?.textContent==='Notation SMILES…'));
     ui.ids.get('drawMode').click();ui.paint();
     assert.equal(ui.ids.get('bondOrders').hidden,true);
-    assert.ok(menus.children.some(frame=>frame.firstElementChild.textContent==='Objets'));
+    assert.ok(menus.children.some(frame=>frame.firstElementChild.textContent==='Modifier'));
     ui.ids.get('structureMode').click();ui.paint();
     assert.equal(ui.ids.get('bondOrders').hidden,false);
 
@@ -545,7 +545,7 @@ test('the standalone lasso selects a fragment, the keyboard moves it, and duplic
       {id:'a',el:'C',x:0,y:0,charge:0},{id:'b',el:'C',x:50,y:0,charge:0},{id:'z',el:'N',x:95,y:80,charge:0}],
       bonds:[{id:'ab',a:'a',b:'b',order:2,stereo:''}],items:[]});
     const stage=ui.ids.get('stage');
-    ui.menu('Édition','Sélection au lasso');
+    ui.menu('Édition','Sélection','Sélection au lasso');
     const [tx,ty,k]=ui.ids.get('view').getAttribute('transform').match(/-?[0-9.]+/g).map(Number);
     const click=(event,x,y)=>ui.pointer(event,stage,tx+x*k,ty+y*k);
     click('pointerdown',-16,-16);
@@ -559,7 +559,7 @@ test('the standalone lasso selects a fragment, the keyboard moves it, and duplic
     const copied=ui.save();
     assert.deepEqual(copied.atoms.map(a=>a.x),[1,51,95,25,75]);
     assert.deepEqual(copied.bonds.map(b=>b.order),[2,2]);
-    ui.menu('Outils','Structures','Interaction entre deux atomes…');
+    ui.menu('Insérer','Tracés','Interaction entre deux atomes…');
     ui.submit({contact:'hydrogen'});
     const annotated=ui.save();
     assert.equal(annotated.items[0].startRef.id,annotated.atoms[3].id);
@@ -579,16 +579,16 @@ test('the standalone analysis menus compute Hückel and build the calibration ch
     const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'V17',atoms:[
       {id:'a',el:'C',x:0,y:0,charge:0},{id:'b',el:'C',x:50,y:0,charge:0}],
       bonds:[{id:'ab',a:'a',b:'b',order:2,stereo:''}],items:[]});
-    ui.menu('Outils','Conformations','Orbitales π · Hückel…');
+    ui.menu('Calculer','Conformations','Orbitales π · Hückel…');
     ui.submit({alpha:0,beta:-1});
     assert.equal(ui.ids.get('dialogTitle').textContent,'Résultats de Hückel');
     assert.match(ui.ids.get('dialogBody').querySelector('p').textContent,/Énergie π totale -2\.00000/);
     assert.equal(ui.ids.get('dialogBody').querySelectorAll('svg').length,2);
     ui.ids.get('dialog').close();
-    ui.menu('Outils','Calculer','Descripteurs topologiques…');
+    ui.menu('Calculer','Propriétés et mesures','Descripteurs topologiques…');
     assert.match(ui.ids.get('dialogBody').innerHTML,/Atomes lourds · 2/);
     ui.ids.get('dialog').close();
-    ui.menu('Outils','Analyses expérimentales','Droite d’étalonnage…');
+    ui.menu('Calculer','Courbes et ajustements','Droite d’étalonnage…');
     assert.equal(ui.ids.get('dialogTitle').textContent,'Droite d’étalonnage');
     const chart=new Element('div');
     ui.ids.set('experimentalFitResult',chart);
@@ -607,7 +607,7 @@ test('the autonomous menus insert a TLC plate and compute the peak table from pa
     assert.equal(spawnSync('python3',[bundler,file],{encoding:'utf8'}).status,0);
     const ui=createHarness(fs.readFileSync(file,'utf8'));
     ui.ids.get('drawMode').click();
-    ui.menu('Modèles','Plaque de CCM paramétrable…');
+    ui.menu('Insérer','Bibliothèque','Plaque de CCM paramétrable…');
     assert.equal(ui.ids.get('dialogTitle').textContent,'Plaque de CCM');
     ui.submit({width:'75',height:'100',start:'84',end:'14',lanes:'Référence\nMélange',marks:'1;0,5;5;4;0,8;#8045a1'});
     const saved=ui.save().items.at(-1);
@@ -627,7 +627,7 @@ test('the autonomous menus insert a TLC plate and compute the peak table from pa
     assert.ok(Math.abs(ui.save().items.at(-1).plate.marks[0].ratio-.7)<1e-8);
 
     ui.ids.get('structureMode').click();
-    ui.menu('Outils','Analyses expérimentales','Analyser un chromatogramme CSV…');
+    ui.menu('Calculer','Analyses expérimentales','Analyser un chromatogramme CSV…');
     assert.equal(ui.ids.get('dialogTitle').textContent,'Analyse chromatographique');
     ui.submit({technique:'HPLC',trace:'min;signal\n0;0\n1;0\n2;4\n3;0\n4;0',minimum:'1',baseline:'zero',deadTime:'1'});
     assert.equal(ui.ids.get('dialogTitle').textContent,'Résultats chromatographiques');
@@ -647,7 +647,7 @@ test('the offline polygon command selects a fragment and Alt-drag copies its gra
       {id:'a',el:'C',x:0,y:0,charge:0},{id:'b',el:'C',x:50,y:0,charge:0},{id:'z',el:'O',x:90,y:70,charge:0}],
       bonds:[{id:'ab',a:'a',b:'b',order:1,stereo:''}],items:[]});
     const stage=ui.ids.get('stage');
-    ui.menu('Édition','Sélection polygonale');
+    ui.menu('Édition','Sélection','Sélection polygonale');
     const [tx,ty,k]=ui.ids.get('view').getAttribute('transform').match(/-?[0-9.]+/g).map(Number);
     const event=(type,target,x,y,shift=false,alt=false)=>ui.pointer(type,target,tx+x*k,ty+y*k,shift,alt);
     for(const [x,y] of [[-15,-15],[65,-15],[65,15],[-15,15]]) {
@@ -667,7 +667,7 @@ test('the offline polygon command selects a fragment and Alt-drag copies its gra
     event('pointerdown',retained,0,0);event('pointerup',retained,0,0);
     event('pointerdown',duplicate,0,copied.atoms[3].y,true);
     event('pointerup',duplicate,0,copied.atoms[3].y,true);
-    ui.menu('Outils','Structures','Fusionner deux atomes');
+    ui.menu('Modifier','Géométrie','Fusionner deux atomes');
     const merged=ui.save();
     assert.equal(merged.atoms.length,4);
     assert.equal(merged.bonds.filter(b=>b.a==='a'||b.b==='a').length,2);
@@ -687,7 +687,7 @@ test('the offline photo workflow projects clicks and inserts a grouped image and
     const input=ui.ids.get('migrationPhoto');
     input.files=[{type:'image/png',size:68,sample:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6qQAAAAASUVORK5CYII='}];
     ui.ids.get('drawMode').click();
-    ui.menu('Modèles','Mesurer sur une photo de CCM…');
+    ui.menu('Calculer','Mesurer sur une photo de CCM…');
     await input.onchange();
     const preview=ui.ids.get('migrationPreview');
     const point=(clientX,clientY)=>{
@@ -1029,18 +1029,18 @@ test('workspace menus and inspectors follow the active tab and physical discipli
     const file=path.join(directory,'app.html');
     assert.equal(spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]).status,0);
     const ui=createHarness(fs.readFileSync(file,'utf8')),id=name=>ui.ids.get(name);
-    const roots=()=>id('menus').children.map(row=>row.firstElementChild.textContent);
+    const checkMenus=()=>assert.deepEqual(id('menus').children.map(row=>row.firstElementChild.textContent),
+      ['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide']);
     const templates=()=>id('mountTemplate').querySelectorAll('option').map(n=>n.textContent);
     const symbols=()=>id('mountSymbols').querySelectorAll('[data-mount-choice]').map(button=>button.getAttribute('data-mount-choice'));
     assert.equal(id('chemistryMode').getAttribute('aria-pressed'),'true');
     assert.equal(id('chemistryModules').hidden,false);
     assert.equal(id('mountScope').hidden,true);
     assert.ok(!id('mountGeneral'));
-    assert.ok(roots().includes('Outils'));
+    checkMenus();
     assert.equal(id('stereoTools').hidden,false);
     id('drawMode').click();ui.paint();
-    assert.ok(roots().includes('Objets'));
-    assert.ok(!roots().includes('Outils'));
+    checkMenus();
     assert.equal(id('analysis').hidden,true);
     assert.equal(id('drawInspector').hidden,false);
     assert.equal(id('stereoTools').hidden,true);
@@ -1048,8 +1048,7 @@ test('workspace menus and inspectors follow the active tab and physical discipli
     ui.key('o');ui.key('a');
     assert.equal(id('drawMode').getAttribute('aria-pressed'),'true');
     id('chemMountMode').click();ui.paint();
-    assert.ok(roots().includes('Montage'));
-    assert.ok(!roots().includes('Disciplines'));
+    checkMenus();
     assert.equal(id('commands').hidden,true);
     assert.equal(id('panel').hidden,true);
     assert.equal(id('mountScope').hidden,true);
@@ -1063,7 +1062,7 @@ test('workspace menus and inspectors follow the active tab and physical discipli
     category.value='Sources et actionneurs';category.onchange();
     assert.ok(symbols().includes('battery'));
     assert.ok(!symbols().includes('resistor'));
-    assert.ok(roots().includes('Électricité'));
+    checkMenus();
     part.value='Filtre RC passe-bas';part.oninput();
     id('mountUseTemplate').click();
     const groups=[
@@ -1089,7 +1088,7 @@ test('workspace menus and inspectors follow the active tab and physical discipli
         search.value='miroirs';search.oninput();
         assert.ok(symbols().includes('mirror'));
         assert.ok(!symbols().includes('laser'));
-        assert.ok(roots().includes('Optique'));
+        checkMenus();
         id('mountUseTemplate').click();
       }
     }
@@ -1102,7 +1101,7 @@ test('workspace menus and inspectors follow the active tab and physical discipli
     assert.equal(id('chemistryModules').hidden,false);
     assert.equal(id('mountScope').hidden,true);
     id('structureMode').click();ui.paint();
-    assert.ok(!roots().includes('Optique'));
+    checkMenus();
     assert.equal(id('analysis').hidden,false);
     assert.equal(id('drawInspector').hidden,true);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
@@ -1119,7 +1118,7 @@ test('a drawn rectangle rotates by typed angle and by dragging its circular hand
     ui.ids.get('drawMode').click();ui.paint();
     const shape=ui.findAtom('rect');
     ui.pointer('pointerdown',shape,420,310);ui.pointer('pointerup',shape,420,310);
-    ui.menu('Objets','Rotation…');ui.submit({angle:'30'});
+    ui.menu('Modifier','Rotation et symétrie','Rotation…');ui.submit({angle:'30'});
     const saved=()=>ui.save().items[0];
     assert.equal(saved().rotation,30);
     assert.ok(ui.findAtom('rect').getAttribute('transform').startsWith('rotate(30'));

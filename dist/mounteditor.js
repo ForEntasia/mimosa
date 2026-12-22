@@ -2230,7 +2230,11 @@ export function initMountEditor(api) {
     }
     selectMany(ids);openInspector();refresh();
   }
+  // Le rendu remplace le groupe SVG pendant le clic. Le navigateur peut alors
+  // envoyer le double clic au canevas qui a capturé le pointeur.
+  let pressedNode=null;
   canvas.onpointerdown=e=>safely(()=>{
+    pressedNode=null;
     if(drag&&(drag.pan||e.button===1||drag.id!==e.pointerId)||e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
     canvas.focus();
     if(e.button===1) {
@@ -2404,6 +2408,7 @@ export function initMountEditor(api) {
     }
     if(obj) {
       selection=obj.getAttribute('data-mount-node');
+      if(!port&&mode==='select') pressedNode=selection;
       openInspector();
       if(mode==='select'&&e.target.closest('[data-mount-contents]')) {
         refresh();safely(editContents);return;
@@ -2430,14 +2435,15 @@ export function initMountEditor(api) {
       return;
     }
     const obj=e.target.closest('[data-mount-node]');
-    if(!obj) {
+    const clicked=obj?.getAttribute('data-mount-node')??(pressedNode===selection?pressedNode:null);
+    if(!clicked) {
       const id=e.target.closest('[data-mount-link]')?.getAttribute('data-mount-link'),d=current();
       const link=d.links.find(l=>l.id===id&&l.mechanical);
       if(link) safely(()=>editMechanicalLink(d,link.a,link.b,link));
       return;
     }
     if(e.target.closest('[data-mount-port]')) return;
-    selection=obj.getAttribute('data-mount-node');refresh();
+    selection=clicked;refresh();
     const node=current().nodes.find(n=>n.id===selection);
     if(node?.key==='pendulum') safely(editPendulum);
     else if(node?.study) safely(()=>editStudy(node));
