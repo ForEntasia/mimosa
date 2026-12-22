@@ -26,3 +26,20 @@ def measure(page,tab,theme):
         contrast=ratio(row['couleur'],row['fond'])
         row.update(atelier=tab,theme=theme,contraste=round(contrast,3),lisible=contrast>=4.5)
     return rows
+
+def verify_primary_buttons(rows):
+    """M1 · Lisibilité à l'état actif et même palette pour les actions principales."""
+    issues = []
+    for row in rows:
+        contrast = ratio(row['couleur'], row['fond'])
+        if contrast < 4.5:
+            issues.append(f"{row['atelier']}/{row['theme']}/{row['id']} : {contrast:.3f}")
+    for theme in ('light', 'dark'):
+        buttons = {r['id']: (r['couleur'], r['fond']) for r in rows
+                   if r['atelier']=='mountOptics' and r['theme']==theme}
+        if not {'opticsStudyAdd','mountUseTemplate'} <= buttons.keys():
+            issues.append(f"Optique : boutons manquants en {theme}")
+        elif buttons['opticsStudyAdd'] != buttons['mountUseTemplate']:
+            issues.append(f"Optique : couleurs principales incohérentes en {theme}")
+    if issues:
+        raise AssertionError(' / '.join(issues))

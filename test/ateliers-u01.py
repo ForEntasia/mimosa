@@ -1,7 +1,7 @@
 """Contrôle hors ligne des ateliers et captures de référence."""
 from pathlib import Path
 import sys, json
-from contraste_u01 import measure
+from contraste_u01 import measure, verify_primary_buttons
 from temoins_u01 import check_files, isolated_context
 from playwright.sync_api import sync_playwright
 
@@ -54,3 +54,4 @@ with sync_playwright() as pw:
     browser.close()
 if errors:
     raise RuntimeError(errors)
+verify_primary_buttons(results)

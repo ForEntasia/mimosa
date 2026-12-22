@@ -112,7 +112,8 @@ dialog footer { justify-content:flex-end; margin-top:16px }
 body[data-compact="true"] .tool { height:31px }
 @media(max-width:1150px) { .tool-options:not([hidden]) ~ .canvas-badge { display:none } }
 .small-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px }
-.small-actions button { background:var(--raised); border-color:var(--edge); font-size:.78rem }
+.small-actions button { font-size:.78rem }
+.small-actions button:not(.primary) { background:var(--raised); border-color:var(--edge) }
 .form-error { color:#e7ab62; margin-top:9px; font-size:.84rem }
 #pairs[aria-pressed=true] { background:var(--active); }
 #options button { white-space:normal; }
