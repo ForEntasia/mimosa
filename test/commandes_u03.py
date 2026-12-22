@@ -83,7 +83,14 @@ def check_commands(browser, url, out):
         g.get_by_role('tab',name='Général').click()
         g.locator('.reset-preferences').click()
         expect(g.locator('[name=textScale]')).to_have_value('normal')
+        confirmations=[]
+        def accept_reset_discard(dialog):
+            confirmations.append(dialog.message)
+            dialog.accept()
+        g.once('dialog',accept_reset_discard)
         g.keyboard.press('Escape')
+        expect(g.locator('#dialog')).to_be_hidden()
+        assert len(confirmations)==1 and 'Abandonner' in confirmations[0]
         expect(g.locator('html')).to_have_attribute('data-text-scale','larger')
         g.click('#drawMode')
         g.click('#settings')

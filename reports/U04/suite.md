@@ -13,3 +13,9 @@ Le scénario test/pages_u02.py exerce les deux réponses, la restauration manuel
 Après [la protection des saisies](https://github.com/ForEntasia/mimosa/commit/8fd20eed4ce7352af9e76e361da98251b1d9fa1c), les outils de Calculs de laboratoire partagent un panneau indépendant. Dès 1 200 px une colonne leur est réservée. En dessous, le panneau occupe au plus 52 % de la hauteur et peut recouvrir une partie de la feuille. Fermer ou Échap dans le panneau conserve les saisies de chaque outil en mémoire jusqu’au rechargement. Une modification masque le résultat périmé. Les autres calculatrices spécialisées gardent leurs fenêtres.
 
 Le scénario test/ateliers-u01.py calcule une dilution, zoome sur la feuille, change de calcul, vérifie les valeurs retrouvées et traite une concentration impossible.
+
+## Étape 3 · M73 · Abandon d’une réinitialisation
+
+Le [premier passage](https://github.com/ForEntasia/mimosa/actions/runs/51172135873) valide le nouveau scénario des marges. Dans le parcours Préférences, Playwright refusait automatiquement la demande d’abandon après réinitialisation, bloquant le passage à Dessin. Le test exige maintenant une seule confirmation, l’accepte et contrôle la fermeture ainsi que le maintien des grands caractères. Aucun changement de comportement dans l’application à cette étape.
+
+[Panneau de laboratoire de l’étape 2](https://github.com/ForEntasia/mimosa/commit/6e734f00d41c6e86703bf4fdecc3c23ba8633e47).
