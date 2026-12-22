@@ -489,11 +489,11 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modifications de ce plan, distinctes des lots historiques comme M78-A. Cocher une étape après validation de son critère et des [contrôles communs](#u-controles). Consigner les résultats dans son rapport.
 
 - [ ] [U01 · Préparer sans rien casser](#u1) — M66, M69
-- [ ] [U02 · Réparer ce qui est cassé](#u2) — M1 à M9
+- [x] [U02 · Réparer ce qui est cassé](#u2) — M1 à M9
 - [ ] [U03 · Une seule liste de mots et de commandes](#u3) — M64, M11, M12, M80
 - [ ] [U04 · Un seul style](#u4) — M71 à M73, M23, M49 à M51
-- [ ] [U05 · Un seul écran](#u5) — M18, M20, M21, M17, M22
-- [ ] [U06 · Les mêmes menus et une seule recherche](#u6) — M10, M13, M14, M59, M60, M63, M24
+- [x] [U05 · Un seul écran](#u5) — M18, M20, M21, M17, M22
+- [x] [U06 · Les mêmes menus et une seule recherche](#u6) — M10, M13, M14, M59, M60, M63, M24
 - [ ] [U07 · Les mêmes gestes](#u7) — M74, M79, M19, M26 à M28, M30, M31, M29, M48
 - [ ] [U08 · Un seul projet et un seul historique](#u8) — M76, M16, M75, M32, M54, M57, M58
 - [ ] [U09 · Une seule bibliothèque](#u9) — M77, M25
@@ -502,6 +502,15 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - [ ] [U12 · Accueillir et aider](#u12) — M15, M61, M62, M68, M70
 - [ ] [U13 · Ajouter les outils pour la classe](#u13) — M42 à M46, M47
 - [ ] [U14 · Nettoyer et publier](#u14) — M65, M67
+
+**Avancement au 22 décembre 2026, sur la branche de travail** · 27 modifications terminées sur 80 : M1 à M14, M17, M18, M20 à M24, M49, M50, M59, M60, M63, M66. Six sont commencées : M64, M65, M71, M72, M73, M80.
+
+- U01 attend seulement M69, le choix de la licence, qui revient aux auteurs.
+- U03 attend la fin de M64 et de M80.
+- U04 attend M51 et la fin de M71, M72 et M73.
+- U07 à U14 ne sont pas commencées, sauf une partie de M65.
+
+Preuves · [U02](reports/U02/), [U03](reports/U03/commandes.md), [U04](reports/U04/), [U06](reports/U06/outils-bulles-raccourcis.md). Safari réel et un téléphone physique restent à essayer. L’intégration dans main reste à faire.
 
 **Découpage des versions** · Commencer M65 dès U03 et le terminer en U14. Réserver U08 à la migration autour de M76. En U10, livrer chaque atelier séparément, y compris ceux regroupés dans M39 et M40. Après M41, consacrer une version distincte à M78. Comparer les essais des cinq élèves après U02 et U10.
 

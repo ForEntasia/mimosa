@@ -1,5 +1,11 @@
 # Passation · 16 décembre 2026
 
+## Unification · Étapes U02 à U06
+
+[Rapport U06](reports/U06/outils-bulles-raccourcis.md) · [Avancement](ROADMAP.md#unification)
+
+Mêmes huit menus dans les douze ateliers, recherche commune, une seule ligne d’outils pour les montages, une bulle sur chaque bouton et des raccourcis modifiables. Aucune commande retirée.
+
 ## Mimosa v78.19.1 · Schémas de cours dans Physique
 
 [Rapport et utilisation](reports/v78.19.1/schemas-de-cours.md)

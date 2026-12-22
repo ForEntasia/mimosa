@@ -5,6 +5,6 @@
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.19.1/schemas-de-cours.md",
-  "resume": "Vérifier la candidate v78.19.1 dans Firefox et Safari avant intégration."
+  "lastReport": "reports/U06/outils-bulles-raccourcis.md",
+  "resume": "Lire les contrôles Firefox et WebKit, essayer Safari et un téléphone, intégrer U02 à U06, puis commencer U07. Restent aussi M69, M64, M80, M51 et la fin de M71 à M73."
 }
