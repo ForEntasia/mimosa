@@ -1728,7 +1728,29 @@ export function initMountEditor(api) {
   byId('mountFourier').onclick=()=>safely(()=>fourierDialog(modal,byId));
   byId('mountGenerator').onclick=()=>safely(()=>generatorDialog(current(),modal,byId,safeText));
   byId('mountOscilloscope').onclick=()=>safely(()=>scopeDialog(current(),modal,byId,el,safeText));
-  byId('mountSimulation').onclick=()=>safely(()=>simulationDialog(current(),modal,byId,el,safeText));
+  byId('mountSimulation').onclick=()=>safely(()=>{
+    const d=current();
+    if(d.nodes.some(n=>['C','L'].includes(modelFor(n.key)?.type))) {
+      simulationDialog(d,modal,byId,el,safeText);
+      return;
+    }
+    modal('Simulation temporelle','<p>Il manque un condensateur ou une bobine. Relie ce composant au circuit pour observer son évolution.</p>'+
+      '<p>L’exemple simule trois cellules RC sans modifier ton dessin.</p>',null);
+    const add=el('button','Ajouter un condensateur'),example=el('button','Voir un exemple');
+    add.type=example.type='button';
+    add.disabled=cleanView();
+    add.onclick=()=>safely(()=>{
+      byId('dialog').close();
+      insertSymbol('capacitor',{x:camera.x+camera.w/2,y:camera.y+camera.h/2},false);
+      status('Condensateur ajouté. Relie ses deux bornes, puis relance la simulation.');
+    });
+    example.onclick=()=>safely(()=>{
+      const sample=templateLists.physics.find(t=>t.name==='Trois cellules RC en cascade');
+      simulationDialog(instantiateMount(sample,newId,'physics'),modal,byId,el,safeText);
+      byId('dialogTitle').textContent='Exemple · Trois cellules RC en cascade';
+    });
+    byId('dialogBody').append(add,example);
+  });
   byId('mountEnergy').onclick=()=>safely(()=>energyDialog(current(),modal,byId,el,safeText));
   byId('mountTransient').onclick=()=>safely(()=>transientDialog(current(),modal,byId,el));
   byId('mountLesson').onclick=()=>safely(()=>lessonDialog(current(),selection,modal,byId,el,safeText,saveTikz));

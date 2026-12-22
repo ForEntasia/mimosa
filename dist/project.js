@@ -72,19 +72,42 @@ export function projectStorage(storage,key) {
     get original() { return raw; },
     hasBackup() { return storage.getItem(backup)!==null; },
     recover() { return validateProject(JSON.parse(storage.getItem(backup))); },
-    save(current,replaceDamaged=false) {
+    get conflict() { return storage.getItem(key)!==raw; },
+    save(current,replaceDamaged=false,requireBackup=false) {
       if(blocked&&!replaceDamaged) throw Error('Sauvegarde illisible conservée.');
       if(storage.getItem(key)!==raw) throw Error('Projet modifié dans une autre fenêtre.');
       const next=JSON.stringify(current);
       if(next===raw) return;
       // Écrire en priorité le projet courant. Un quota serré peut empêcher
       // la copie secondaire sans invalider la sauvegarde principale.
+      if(requireBackup&&raw!==null) {
+        storage.setItem(backup,raw);
+        if(storage.getItem(key)!==raw) throw Error('Projet modifié dans une autre fenêtre.');
+      }
       storage.setItem(key,next);
-      if(raw!==null&&!blocked) {
+      if(raw!==null&&!blocked&&!requireBackup) {
         try { storage.setItem(backup,raw); } catch {}
       }
       raw=next;
       blocked=false;
     }
   };
+}
+
+// L’historique reste dans l’onglet et ne voyage pas avec le fichier partagé.
+export function saveUndo(storage,key,document,history) {
+  storage.removeItem(key);
+  const recent=history.slice(-20);
+  while(recent.length) {
+    try {storage.setItem(key,JSON.stringify({document,history:recent}));return;}
+    catch {recent.shift();}
+  }
+}
+export function loadUndo(storage,key,document) {
+  try {
+    const saved=JSON.parse(storage.getItem(key));
+    if(saved&&Array.isArray(saved.history)&&JSON.stringify(validateDoc(saved.document))===JSON.stringify(validateDoc(document)))
+      return saved.history.slice(-20).map(state=>validateDoc(state));
+  } catch {}
+  return [];
 }

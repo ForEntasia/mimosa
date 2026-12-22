@@ -36,7 +36,7 @@ import {functionalGroups,detailedAnalysis,geometryValues,cutBond,tautomerAlterna
 import {electronProduct,mechanismBalance,recordStep,openStep} from './mechanism.js';
 import {alignReaction,balanceMatrix,balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
 import {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} from './anchors.js';
-import {newProject,newPage,trashPage,restorePage,validateProject,pageSize,projectStorage} from './project.js';
+import {newProject,newPage,trashPage,restorePage,validateProject,pageSize,projectStorage,saveUndo,loadUndo} from './project.js';
 import {attachXyz,fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
 import {catalogEntry,validateCatalog,matchGraph,substructureSelection} from './catalog.js';
 import {vseprModels,vseprModel} from './spatial.js';
@@ -66,10 +66,18 @@ const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerW
   representation:'topological',chargeStyle:'circle',electronStyle:'line',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
 let preferences={...defaults},doc=aspirin(),project=null,catalog=[];
-let localProject=null;
+let localProject=null,storageKey=projectKey;
+try {
+  const copy=sessionStorage.getItem('mimosa-copy');
+  if(copy?.startsWith(projectKey+'-copy-')&&localStorage.getItem(copy)!==null) storageKey=copy;
+} catch {}
 function storageWarning(message) {
   $('saved').textContent='Sauvegarde suspendue';
   $('storageReason').textContent=message+' Télécharge ton travail avant de fermer.';
+  let conflict=false;
+  try {conflict=!!localProject?.conflict;} catch {}
+  $('rescueCopy').hidden=$('rescueHere').hidden=!conflict;
+  if(conflict) $('storageReason').textContent='Mimosa est déjà ouvert ailleurs. L’autre fenêtre garde la sauvegarde. Tes changements restent ici.';
   $('storageWarning').hidden=false;
   $('rescueOriginal').hidden=$('rescueResume').hidden=!localProject?.blocked;
   try { $('rescueOpen').hidden=!localProject?.hasBackup(); }
@@ -78,7 +86,7 @@ function storageWarning(message) {
 try { preferences={...defaults,...JSON.parse(localStorage.getItem(preferencesKey)??'{}')}; }
 catch {}
 try {
-  localProject=projectStorage(localStorage,projectKey);
+  localProject=projectStorage(localStorage,storageKey);
   project=localProject.project;
   if(localProject.blocked) storageWarning('Sauvegarde illisible conservée.');
   else if(!project) {
@@ -199,16 +207,19 @@ function openSchemas(subject) {
   refreshWorkspace();
 }
 // Pose une image du schéma de cours au centre de la page Dessin.
+function placePicture(picture) {
+  setWorkMode('draw');
+  const scale=Math.min(1,640/picture.w,800/picture.h),w=picture.w*scale,h=picture.h*scale;
+  const p=world({x:stage.clientWidth/2,y:stage.clientHeight/2});
+  const image=item('shape',p.x-w/2,p.y-h/2,{style:'image',image:picture.data,x2:p.x+w/2,y2:p.y+h/2});
+  commit(()=>{doc.items.push(image);selection=new Set([image.id]);});
+  setTool('select');
+}
 async function placeSchema() {
   try {
     const picture=await schemas.image();
     if(!safeImage(picture.data)) throw Error('Ce schéma est trop lourd pour la page Dessin. Exporte-le en SVG ou en PDF.');
-    setWorkMode('draw');
-    const scale=Math.min(1,640/picture.w,800/picture.h),w=picture.w*scale,h=picture.h*scale;
-    const p=world({x:stage.clientWidth/2,y:stage.clientHeight/2});
-    const image=item('shape',p.x-w/2,p.y-h/2,{style:'image',image:picture.data,x2:p.x+w/2,y2:p.y+h/2});
-    commit(()=>{doc.items.push(image);selection=new Set([image.id]);});
-    setTool('select');
+    placePicture(picture);
     setStatus('Schéma posé sur la page Dessin. L’original reste modifiable dans Schémas de cours.');
   } catch(error) {showError(error);}
 }
@@ -975,7 +986,7 @@ function autosave(replaceDamaged=false) {
     if(!localProject) throw Error('Stockage indisponible.');
     // pagehide transmet un événement, jamais une confirmation de remplacement.
     localProject.save(project,replaceDamaged===true);
-    $('saved').innerHTML='<i></i> Sauvegarde locale';
+    $('saved').innerHTML=storageKey===projectKey?'<i></i> Sauvegarde locale':'<i></i> Copie locale';
     $('storageWarning').hidden=true;
     return true;
   } catch(error) {
@@ -1896,6 +1907,16 @@ $('fileInput').onchange=async e=>{
   if(!file) return;
   try {
     const ext=file.name.split('.').pop().toLowerCase(),openDocument=ext==='odt'||ext==='odg';
+    const imageType=({png:'png',jpg:'jpeg',jpeg:'jpeg',webp:'webp',gif:'gif'})[ext];
+    if(file.type?.startsWith('image/')||imageType) {
+      const picture=await decodeLocalRaster(!file.type&&imageType?file.slice(0,file.size,'image/'+imageType):file);
+      modal('Ouvrir une image','<p>Poser cette image sur la page Dessin en conservant le contenu actuel ?</p>',()=>{
+        placePicture(picture);setStatus('Image ajoutée à la page Dessin.');
+      },'Poser sur la page');
+      return;
+    }
+    if(['pdf','doc','docx','docm'].includes(ext)||/pdf|msword|wordprocessingml/.test(file.type??''))
+      throw Error('Mimosa ne lit pas directement les fichiers Word ou PDF. Ouvre un fichier Mimosa (.orbital, .orbproj), une image PNG ou JPEG, un fichier MOL, SDF, SMILES ou un ODT ou ODG exporté par Mimosa.');
     const limit=openDocument||ext==='orbproj'?32:8;
     if(file.size>limit*1e6) throw Error(`Le fichier dépasse ${limit} Mo.`);
     const append=$('dialogBody').querySelector('[name=append]')?.checked??false;
@@ -1906,6 +1927,7 @@ $('fileInput').onchange=async e=>{
     }
     const contents=await file.text();
     const native=contents.trimStart().startsWith('{')?JSON.parse(contents):null;
+    if(ext==='orbproj'&&native?.format!=='orbital-project') throw Error('Projet Mimosa invalide.');
     if(native?.format==='orbital-project') importProject(validateProject(native),append);
     else if(native?.format==='orbital-library') importCatalog(native);
     else {
@@ -1915,8 +1937,12 @@ $('fileInput').onchange=async e=>{
     $('dialog').close();
   } catch(error) {
     modal('Import impossible','<p id="importError"></p>',null);
-    $('importError').textContent=error.message;
-    setStatus(error.message);
+    const damaged=/[.]orbproj$/i.test(file.name);
+    const message=damaged?'Projet illisible ou incomplet. Vérifie le fichier .orbproj et sa taille (32 Mo maximum).':
+      error.constructor===Error&&/^(Mimosa |Le fichier |Choisis |Lecture de |Image |Document Mimosa |Projet Mimosa |L’ajout |Ce fichier |Format |Fichier )/.test(error.message)
+      ?error.message:'Ce fichier est illisible. Vérifie son contenu et son format.';
+    $('importError').textContent=message+' Ton travail actuel n’a pas changé.';
+    setStatus(message);
   }
 };
 function equationExportDialog() {
@@ -2267,7 +2293,49 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{if(e.key===' ') {space=false;if(tool!=='pan')stage.style.cursor=tool==='select'?'default':'crosshair';}});
 window.addEventListener('blur',()=>{space=false;});
-window.addEventListener('pagehide',autosave);
+function currentSession() {
+  return {history,future,view:pendingFit?null:{...view},bounds:oldBounds,activeMountIds,mountViews,
+    mode:schemas?.active?'schemas':workspaceMode(),subject:mountEditor?.scope()};
+}
+function saveSessions() {
+  if(!autosave()) return;
+  const sessions=[];
+  for(const page of project.pages) {
+    const state=page===activePage()?currentSession():pageSessions.get(page.id);
+    if(!state) continue;
+    const {mode,subject,view,bounds,activeMountIds,mountViews,history}=state;
+    sessions.push({id:page.id,mode,subject,view,bounds,ids:[...activeMountIds],views:[...mountViews]});
+    try {saveUndo(sessionStorage,storageKey+'-undo-'+page.id,page.document,history);} catch {}
+  }
+  try {localStorage.setItem(storageKey+'-views',JSON.stringify(sessions));} catch {}
+}
+function readSessions() {
+  try {
+    const sessions=JSON.parse(localStorage.getItem(storageKey+'-views'));
+    if(!Array.isArray(sessions)) return;
+    for(const state of sessions.slice(0,40)) {
+      const page=project.pages.find(p=>p.id===state?.id);
+      if(!page) continue;
+      const {mode,subject,view,bounds,ids,views}=state;
+      const validView=view&&bounds&&[view.x,view.y,view.k,bounds.w,bounds.h].every(Number.isFinite)&&view.k>=.08&&view.k<=8;
+      const mountViews=new Map(views.filter(([,v])=>v&&[v.x,v.y,v.w,v.h].every(Number.isFinite)&&v.w>0&&v.h>0));
+      let history=[];
+      try {history=loadUndo(sessionStorage,storageKey+'-undo-'+page.id,page.document);} catch {}
+      pageSessions.set(page.id,{mode,subject,view:validView?view:null,bounds,mountViews,activeMountIds:new Map(ids),history});
+    }
+  } catch {}
+}
+function returnToWorkshop(session) {
+  if(!session) return;
+  if(session.mode==='schemas') openSchemas();
+  else if(session.mode==='mounts') {
+    schemas?.hide();
+    openMountMode('physics',session.subject);
+    refreshWorkspace();
+  }
+  else if(['draw','structure','chemistryMounts'].includes(session.mode)) setWorkMode(session.mode);
+}
+window.addEventListener('pagehide',saveSessions);
 function renderPageTabs() {
   const tabs=$('pageTabs');
   const buttons=project.pages.map(page=>{
@@ -2294,14 +2362,14 @@ function changePage(id,force=false) {
   if(id===project.active&&!force) return;
   if(!force) {
     activePage().document=doc;
-    pageSessions.set(project.active,{history,future,view:pendingFit?null:{...view},bounds:oldBounds,activeMountIds,mountViews});
+    pageSessions.set(project.active,currentSession());
   }
   project.active=id;
   const session=pageSessions.get(id);
   history=session?.history??[];future=session?.future??[];
   activeMountIds=session?.activeMountIds??new Map();
   mountViews=session?.mountViews??new Map();
-  doc=activePage().document;mountEditor?.page();schemas?.page();
+  doc=activePage().document;returnToWorkshop(session);mountEditor?.page();schemas?.page();
   selection=new Set();measurement=[];mappingStart=null;continuousAtom=null;drag=null;draftPath=[];draftEnd=null;
   changed();
   pendingFit=!session?.view;
@@ -2398,6 +2466,29 @@ function recoverProject() {
       setStatus('Copie précédente ouverte');
     },'Récupérer');
 }
+$('rescueCopy').onclick=()=>{
+  const key=projectKey+'-copy-'+uid();
+  try {
+    schemas?.flush();activePage().document=doc;
+    const copy=projectStorage(localStorage,key);
+    copy.save(project);
+    sessionStorage.setItem('mimosa-copy',key);
+    storageKey=key;localProject=copy;
+    autosave();
+    setStatus('Copie indépendante dans cet onglet. Télécharge-la avant de fermer.');
+  } catch {setStatus('Copie impossible. Télécharge ton projet avant de fermer.');}
+};
+$('rescueHere').onclick=()=>{
+  try {
+    const latest=projectStorage(localStorage,storageKey);
+    modal('Continuer ici','<p>Cette fenêtre remplacera la sauvegarde de l’autre fenêtre. Une copie de secours sera conservée. L’autre fenêtre ne pourra plus écraser tes changements.</p>',()=>{
+      schemas?.flush();activePage().document=doc;
+      try {latest.save(project,false,true);}
+      catch {throw Error('Reprise impossible. La sauvegarde a changé ou l’espace manque. Télécharge le projet et réessaie.');}
+      localProject=latest;autosave();setStatus('Cette fenêtre garde la sauvegarde.');
+    },'Continuer ici');
+  } catch {setStatus('Sauvegarde inaccessible. Télécharge le projet.');}
+};
 $('rescueSave').onclick=saveFile;
 $('rescueOriginal').onclick=()=>download(localProject.original,'orbproj','application/json');
 $('rescueOpen').onclick=recoverProject;
@@ -5218,6 +5309,8 @@ function openSharedSchema() {
   globalThis.history?.replaceState(null,'',location.href.split('#')[0]);
   openSchemas();schemas.link(code);
 }
+readSessions();
+if(pageSessions.has(project.active)) changePage(project.active,true);
 window.addEventListener('hashchange',openSharedSchema);
 openSharedSchema();
 refreshWorkspace();
