@@ -53,3 +53,89 @@ def check_bar(browser, url, out):
     ctx.close()
     assert not errors, errors
     print('M18 OK · une ligne et au moins 50 % de feuille dans', len(TABS), 'ateliers', flush=True)
+
+SANS_BULLE = """()=>[...document.querySelectorAll('button,select')].filter(b=>!b.title&&
+  !b.closest('#menus,#dialog,#labPanel,.mount-symbols,#disciplineList')&&!b.classList.contains('bar-menu'))
+  .map(b=>b.id||b.textContent.trim().slice(0,40))"""
+
+def check_tips(browser, url, out):
+    ctx = isolated_context(browser, viewport={'width':1366,'height':768})
+    g = ctx.new_page()
+    g.goto(url)
+    for i, tab in enumerate(['structureMode','drawMode']+TABS+['mountSchemas']):
+        if i == 3:
+            g.click('#mountMode')
+        g.click('#'+tab)
+        missing = g.evaluate(SANS_BULLE)
+        assert not missing, (tab, missing)
+    g.click('#mountElectrical')
+    g.click('#mountSelect')
+    expect(g.locator('#keyTip')).to_be_hidden()
+    g.keyboard.press('Tab')
+    g.keyboard.press('Tab')
+    expect(g.locator('#mountConnect')).to_be_focused()
+    expect(g.locator('#keyTip')).to_have_text('Relier : relier deux bornes (W)')
+    box = g.locator('#keyTip').bounding_box()
+    assert box['x'] >= 0 and box['x']+box['width'] <= 1366
+    g.screenshot(path=out/'bulle.png')
+    g.keyboard.press('Escape')
+    expect(g.locator('#keyTip')).to_be_hidden()
+    ctx.close()
+    print('M59 OK · une bulle sur chaque bouton des douze ateliers, souris et clavier', flush=True)
+
+def check_shortcuts(browser, url, out):
+    ctx = isolated_context(browser, viewport={'width':1366,'height':768})
+    g = ctx.new_page()
+    errors = []
+    g.on('pageerror', lambda e: errors.append(str(e)))
+    g.goto(url)
+    g.click('#mountMode')
+    g.click('#mountElectrical')
+    tool = lambda name: expect(g.locator('#mountStage')).to_have_attribute('data-tool', name)
+    # Le focus reste sur un bouton : la lettre agit quand même.
+    g.click('#mountSelect')
+    for key, name in [('w','link'),('h','pan'),('t','callout'),('v','select')]:
+        g.keyboard.press(key)
+        tool(name)
+    g.click('#help') if g.locator('#help').is_visible() else open_help(g)
+    expect(g.locator('#shortcutList')).to_contain_text('Insérer une jonction')
+    g.screenshot(path=out/'aide.png')
+    g.click('#editShortcuts')
+    fields = g.locator('.shortcut-fields input')
+    link = g.locator('.shortcut-fields label', has_text='Relier').locator('input')
+    link.fill('r')
+    g.click('#confirm')
+    expect(g.locator('#dialogBody .form-error')).to_contain_text('La touche R est déjà prise par « Relier »')
+    g.screenshot(path=out/'raccourcis.png')
+    link.fill('x')
+    g.click('#confirm')
+    expect(g.locator('#dialog')).to_be_hidden()
+    g.focus('#mountStage')
+    g.keyboard.press('w')
+    tool('select')
+    g.keyboard.press('x')
+    tool('link')
+    expect(g.locator('#mountConnect')).to_have_attribute('title', 'Relier : relier deux bornes (X)')
+    g.reload()
+    if g.locator('#mountMode').get_attribute('aria-pressed') != 'true':
+        g.click('#mountMode')
+    g.click('#mountOptics')
+    g.focus('#mountStage')
+    g.keyboard.press('x')
+    tool('link')
+    open_help(g)
+    expect(g.locator('#shortcutList')).not_to_contain_text('jonction')
+    expect(g.locator('#shortcutList')).to_contain_text('RelierX')
+    g.keyboard.press('Escape')
+    # Structure garde ses propres lettres.
+    g.click('#chemistryMode')
+    g.click('#structureMode')
+    g.keyboard.press('w')
+    expect(g.locator('#tools [data-tool=stereo]')).to_have_attribute('aria-pressed', 'true')
+    ctx.close()
+    assert not errors, errors
+    print('M60 OK · lettres communes, aide de l’atelier, conflit signalé et choix conservé', flush=True)
+
+def open_help(g):
+    g.locator('#menus > div > button', has_text='Aide').click()
+    g.get_by_text('Outils et raccourcis…', exact=True).click()

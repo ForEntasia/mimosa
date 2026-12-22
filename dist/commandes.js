@@ -14,6 +14,8 @@ const vocabulary=[
   ['Banque de réactions',['Formulaire et OpenStax']],
   ['Exemples organiques',['Bibliothèque de réactions organiques']]
 ];
+// L’hôte remplace cette fonction pour afficher les lettres choisies.
+export const keyLabel={of:key=>key};
 const names=new Map();
 for(const entry of vocabulary) for(const key of [entry[0],...entry[1]]) names.set(key,entry);
 
@@ -45,7 +47,7 @@ export function menuRecords(groups,atelier,skip) {
       if(!entry) continue;
       const [name,action,key]=entry;
       if(Array.isArray(action)) walk(action,[...path,name]);
-      else if(action!==skip) rows.push(commandRecord(name,atelier,path.join(' › '),action,key));
+      else if(action!==skip) rows.push(commandRecord(name,atelier,path.join(' › '),action,key&&keyLabel.of(key,atelier)));
     }
   }
   walk(groups,[]);
@@ -81,7 +83,7 @@ export function renderMenus(root,expandedMenu,studioMenuGroups,showError) {
     button.type='button';button.textContent=Array.isArray(action)?label:commandName(label);frame.append(button);
     if(!Array.isArray(action)) {
       if(shortcut) {
-        const hint=document.createElement('kbd');hint.textContent=shortcut;button.append(hint);
+        const hint=document.createElement('kbd');hint.textContent=keyLabel.of(shortcut);button.append(hint);
       }
       button.onclick=()=>{close();try {action();}catch(error) {showError(error);}};
       return frame;

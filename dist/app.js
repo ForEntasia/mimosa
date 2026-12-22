@@ -9,7 +9,9 @@ import {bindCanvasMenus,contextIds} from './contextmenu.js';
 import {selectionArea,bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
-import {commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
+import {installTips} from './bulles.js';
+import {createShortcuts,mountKeys} from './raccourcis.js';
+import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
 import {foldSymbol} from './symbolindex.js';
 import {barGroups} from './barre.js';
 import {modelsFor,initSchemas} from './schemas.js';
@@ -165,6 +167,34 @@ for(const entry of toolDefs) {
   button.onclick=()=>setTool(id);
   $('tools').append(button);
 }
+const usable=drawing=>toolDefs.filter(t=>t?.[3]&&(sharedTools.has(t[0])||drawTools.has(t[0])===drawing)).map(t=>[t[3].toLowerCase(),t[2]]);
+const shortcuts=createShortcuts(localStorage,{
+  structure:[...usable(false),['c','Élément C'],['n','Élément N'],['o','Élément O'],['s','Élément S'],['i','Élément I'],
+    ['1','Liaison simple'],['2','Liaison double'],['3','Liaison triple']],
+  draw:usable(true),mount:mountKeys
+});
+const shortcutScope=()=>mountMode?'mount':workMode;
+keyLabel.of=(key,atelier)=>{
+  if(key.length!==1||atelier==='Schémas de cours'||!atelier&&schemas?.active) return key;
+  return shortcuts.label(atelier==='Structure'?'structure':atelier==='Dessin'?'draw':atelier?'mount':shortcutScope(),key);
+};
+installTips($);
+// Les infobulles suivent la lettre en vigueur dans l’atelier où se trouve le bouton.
+function labelShortcuts() {
+  const mark=(button,scope,key)=>{if(button) button.title=(button.title??'').replace(/ \([A-Z0-9]\)$/,'')+' ('+shortcuts.label(scope,key)+')';};
+  const scope=workMode==='draw'?'draw':'structure';
+  for(const button of $('tools').querySelectorAll('button')) {
+    const key=toolDefs.find(t=>t?.[0]===button.dataset.tool)?.[3];
+    if(key) mark(button,scope,key);
+  }
+  for(const button of $('bondOrders').querySelectorAll('button')) {
+    const key=button.getAttribute('data-bond-order');
+    if(key.length===1) mark(button,'structure',key);
+  }
+  mark($('structureText'),'structure','t');
+  for(const [id,key] of Object.entries({mountSelect:'v',mountPan:'h',mountCallout:'t',mountFocus:'f',mountConnect:'w',mountRotate:'r',mountJunction:'j'})) mark($(id),'mount',key);
+}
+labelShortcuts();
 function setStatus(message) { $('statusText').textContent=message; }
 // Les panneaux sont des préférences locales, indépendantes du document et de son historique.
 const mountPanels=[
@@ -384,6 +414,7 @@ function setTool(next) {
     button.classList.toggle('active',type===tool);
     button.setAttribute('aria-pressed',String(button.dataset.tool===tool));
   }
+  labelShortcuts();
   $('hint').textContent=tool==='shape'&&['polyline','polygon'].includes(shapeStyle)?
     'Clique pour ajouter des sommets · Entrée termine · Échap annule':instructions[tool];
   stage.style.cursor=tool==='pan'||space?'grab':tool==='select'?'default':'crosshair';
@@ -738,7 +769,7 @@ function renderDetails() {
     ...a.composition.map(e=>metric(e.el,`${e.n} · ${e.massPercent.toFixed(2)} % m/m`)),
     ...a.groupsFound.map(e=>metric(e.name,String(e.ids.length))));
   for(const name of ['Organomagnésien','Ester','Anhydride']) if(a.groupsFound.some(e=>e.name===name)){
-    const link=document.createElement('button');link.textContent='Banque de réactions · '+name;
+    const link=document.createElement('button');link.textContent='Banque de réactions · '+name;link.title='Ouvrir la banque de réactions sur '+name;
     link.onclick=()=>organicDialog(name);$('composition').append(link);
   }
   $('compositionDetails').hidden=!has;
@@ -812,7 +843,7 @@ function renderSpectrum(a) {
   $('spectrum').replaceChildren(scope,p);
   if(peaks.size) {
     const save=document.createElement('button');
-    save.type='button';save.textContent='Exporter la RMN estimée';
+    save.type='button';save.textContent='Exporter la RMN estimée';save.title='Télécharger les déplacements estimés';
     save.onclick=()=>download([['Provenance','Noyau','Déplacement (ppm)','Nombre de noyaux'],
       ...Array.from(peaks,([ppm,count])=>['Estimation RMN',h?'¹H':'¹³C',ppm,count])]
       .map(row=>row.join(';')).join('\n'),'csv','text/csv;charset=utf-8');
@@ -2224,40 +2255,59 @@ $('grid').onclick=()=>{if(schemas?.active) {schemas.command('grid');$('grid').se
 $('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('fit').onclick=()=>schemas?.active?schemas.command('ajuste'):mountMode?mountEditor.fit():fit();
 $('minus').onclick=()=>zoom(1/1.2);$('plus').onclick=()=>zoom(1.2);
 $('zoomLevel').onclick=()=>zoom(1/view.k);$('settings').onclick=settings;
+const plainHtml=text=>String(text).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function shortcutRows(scope,fixed) {
+  const subject=scope==='mount'?mountEditor.scope():'',line=(name,key)=>`<div class="metric"><span>${plainHtml(name)}</span><b>${plainHtml(key)}</b></div>`;
+  return '<div class="side-section" id="shortcutList"><h3>Raccourcis de cet atelier</h3>'+
+    shortcuts.rows(scope,subject).map(row=>line(row.name,row.letter)).join('')+fixed.map(row=>line(...row)).join('')+
+    '</div><button type="button" id="editShortcuts">Changer les lettres…</button>';
+}
+const commonKeys=[['Tout sélectionner','Ctrl+A'],['Copier / coller','Ctrl+C / Ctrl+V'],['Supprimer','Suppr'],['Annuler / rétablir','Ctrl+Z / Ctrl+Maj+Z'],
+  ['Ouvrir','Ctrl+O'],['Enregistrer','Ctrl+S'],['Rechercher une commande','Ctrl+K'],['Annuler le geste','Échap']];
+function shortcutsDialog(scope) {
+  const rows=shortcuts.rows(scope);
+  modal('Changer les lettres','<p>Une lettre ou un chiffre par commande. Mimosa prévient si la touche est déjà prise.</p><div class="shortcut-fields">'+
+    rows.map((row,i)=>`<label>${plainHtml(row.name)}<input name="key${i}" value="${row.letter}" maxlength="1" autocomplete="off" required></label>`).join('')+
+    '</div><button type="button" id="resetShortcuts">Remettre comme au début</button>',data=>{
+    const kept=shortcuts.save(scope,Object.fromEntries(rows.map((row,i)=>[row.key,data.get('key'+i)])));
+    labelShortcuts();
+    setStatus(kept?'Raccourcis enregistrés.':'Raccourcis changés pour cette séance. Le navigateur refuse de les garder.');
+  },'Enregistrer');
+  $('resetShortcuts').onclick=()=>rows.forEach((row,i)=>{$('dialogForm').elements['key'+i].value=row.key.toUpperCase();});
+}
+function showHelp(title,text,scope,fixed=[]) {
+  modal(title,text+shortcutRows(scope,[...fixed,...commonKeys]),null);
+  const edit=$('dialogBody').querySelector('#editShortcuts');
+  if(edit) edit.onclick=()=>shortcutsDialog(scope);
+}
 function workspaceHelp() {
   const mode=workspaceMode();
   if(mode==='draw') {
-    modal('Outils du dessin',
-      '<p>Trace les formes depuis la barre de gauche. Clique sur un tracé pour choisir ses pointes. Double-clique sur un texte pour le modifier.</p>'+
-      '<p>V sélectionne, H déplace la vue, T pose un texte. Ctrl+Z annule la dernière modification.</p>',null);
+    showHelp('Outils du dessin',
+      '<p>Trace les formes depuis la barre de gauche. Clique sur un tracé pour choisir ses pointes. Double-clique sur un texte pour le modifier.</p>','draw',
+      [['Déplacer le plan temporairement','Espace + glisser'],['Zoom avant / arrière','+ / −']]);
     return;
   }
   if(schemas?.active) {schemas.command('aid');return;}
   if(mountMode) {
-    modal('Outils · '+workspaceNames[mode],
-      '<p>Choisis un symbole dans la bibliothèque ou insère un modèle. Utilise Relier (W) pour raccorder deux éléments, et Légende fléchée pour annoter un point précis.</p>'+
-      '<p>Maj + double-clic sélectionne les objets reliés. F les cadre. Ctrl+D duplique le groupe avec ses raccords.</p>'+
+    const key=letter=>shortcuts.label('mount',letter);
+    showHelp('Outils · '+workspaceNames[mode],
+      `<p>Choisis un symbole dans la bibliothèque ou insère un modèle. Utilise Relier (${key('w')}) pour raccorder deux éléments, et Légende fléchée (${key('t')}) pour annoter un point précis.</p>`+
+      '<p>Maj + double-clic sélectionne les objets reliés. Ctrl+D duplique le groupe avec ses raccords.</p>'+
       '<p>Pour changer de borne, sélectionne la liaison et glisse une poignée carrée. Échap annule le geste.</p>'+
-      '<p>R tourne l’élément sélectionné. Les réglages propres à la discipline se trouvent dans son menu et dans la barre du montage.</p>',null);
+      '<p>Les commandes sont rangées dans Sélection, Insérer, Modifier, Calculer et Exporter, au-dessus de la feuille.</p>','mount',
+      [['Déplacer la sélection','Flèches'],['Dupliquer','Ctrl+D']]);
     return;
   }
-  modal('Outils et raccourcis',`<p class="muted">Glisse pour poser une liaison ou une flèche. Double-clique sur une molécule pour la sélectionner, ou sur une étiquette pour la modifier.</p>
-  <div class="side-section">${toolDefs.filter(t=>t?.[3]).map(t=>`<div class="metric"><span>${t[2]}</span><b>${t[3]}</b></div>`).join('')}
-  <div class="metric"><span>Élément rapide</span><b>C / N / O / S / I</b></div>
-  <div class="metric"><span>Liaison d’ordre donné</span><b>1 / 2 / 3</b></div>
-  <div class="metric"><span>Longueur et angle libres</span><b>Alt + glisser</b></div>
-  <div class="metric"><span>Déplacer le plan temporairement</span><b>Espace + glisser</b></div>
-  <div class="metric"><span>Charge sur un atome sélectionné</span><b>+ / −</b></div>
-  <div class="metric"><span>Tout sélectionner / supprimer</span><b>Ctrl+A / Suppr</b></div>
-  <div class="metric"><span>Copier / coller les objets</span><b>Ctrl+C / Ctrl+V</b></div>
-  <div class="metric"><span>Annuler / rétablir</span><b>Ctrl+Z / Ctrl+Maj+Z</b></div>
-  ${menuRecords(studioMenuGroups(),'Structure').filter(r=>['Ctrl+O','Ctrl+K','Ctrl+S'].includes(r.shortcut)).map(r=>`<div class="metric"><span>${r.name}</span><b>${r.shortcut}</b></div>`).join('')}</div>`,null);
+  showHelp('Outils et raccourcis','<p class="muted">Glisse pour poser une liaison ou une flèche. Double-clique sur une molécule pour la sélectionner, ou sur une étiquette pour la modifier.</p>','structure',
+    [['Longueur et angle libres','Alt + glisser'],['Déplacer le plan temporairement','Espace + glisser'],['Charge sur un atome sélectionné','+ / −']]);
 }
-$('help').onclick=workspaceHelp;
+$('help').onclick=()=>workspaceHelp();
 
 document.addEventListener('keydown',e=>{
   if($('dialog').open || e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')) return;
-  const char=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  const mod=e.ctrlKey||e.metaKey,typed=e.key.toLowerCase();
+  const char=mod||mountMode?typed:shortcuts.canonical(workMode,typed);
   if(mod) {
     // Ces gestes concernent la feuille de l’éditeur, qui gère son propre clavier.
     if(schemas?.active&&['a','c','v','d'].includes(char)) return;
@@ -2274,6 +2324,8 @@ document.addEventListener('keydown',e=>{
     if(action) {e.preventDefault();action();}
     return;
   }
+  // Une lettre agit aussi quand un bouton de la barre garde le focus.
+  if(mountMode&&!e.altKey&&!schemas?.active&&/^[a-z0-9]$/.test(typed)) mountEditor.key(e);
   if(e.altKey||mountMode) return;
   if(e.key==='Escape'&&drag) {cancelGesture();e.preventDefault();return;}
   if(e.key==='Escape'&&pathArrowTarget) {closePathArrows();e.preventDefault();return;}
@@ -4463,7 +4515,7 @@ function installDrawMode() {
     button.type='button';button.textContent=shortcuts[i];button.title=name;button.onclick=action;bar.append(button);
   });
   const arrange=document.createElement('button');
-  arrange.type='button';arrange.textContent='Aligner et répartir';arrange.onclick=()=>modal('Aligner et répartir',
+  arrange.type='button';arrange.textContent='Aligner et répartir';arrange.title='Aligner et répartir les objets sélectionnés';arrange.onclick=()=>modal('Aligner et répartir',
     `<label>Action<select name="action">${drawArrangement.map((key,i)=>`<option value="${key}">${arrangeLabels[i]}</option>`).join('')}</select></label>`,
     data=>arrangeGraphics(data.get('action')),'Appliquer');
   bar.append(arrange);
@@ -5417,7 +5469,7 @@ function resizeDrawing() {
 }
 new ResizeObserver(resizeDrawing).observe(stage);
 
-mountEditor=initMountEditor({documentContext,views:()=>mountViews,byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
+mountEditor=initMountEditor({letter:key=>shortcuts.canonical('mount',key),keyLabel:key=>shortcuts.label('mount',key),documentContext,views:()=>mountViews,byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
   drawings:()=>mountDrawings().map((item,index)=>({
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,

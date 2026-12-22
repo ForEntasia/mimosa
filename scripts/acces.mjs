@@ -27,7 +27,7 @@ export function clavier(source,ateliers,add){
         shortcuts(atelier,{'1':'Liaison simple','2':'Liaison double','3':'Liaison triple','+':'Augmenter la charge','-':'Diminuer la charge'});
       }
     }else{
-      const names={rotateStep:'Tourner de 30°',focusLabel:'Modifier la légende',link:'Relier',chooseJunction:'Jonction',focusSelection:'Cadrer la sélection',duplicate:'Dupliquer'};
+      const names={rotateStep:'Tourner de 30°',focusLabel:'Modifier la légende',link:'Relier',chooseJunction:'Jonction',focusSelection:'Cadrer la sélection',duplicate:'Dupliquer',select:'Sélectionner',pan:'Déplacer la feuille',callout:'Légende fléchée'};
       for(const [,key,action] of mounts.matchAll(/e.key.toLowerCase\(\)==='(\w)'(?:&&electricMode\(\))?\?(?:\(\)=>pick\(')?(\w+)/g)){
         assert.ok(names[action],action);
         if(action!=='chooseJunction'||id==='mountElectrical')shortcuts(atelier,{[key.toUpperCase()]:names[action]});

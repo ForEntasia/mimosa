@@ -38,7 +38,7 @@ import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} fro
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
 
 export function initMountEditor(api) {
-  const {byId,svg,read,write,status,saveSvg,saveTikz,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView}=api;
+  const {byId,svg,read,write,status,saveSvg,saveTikz,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView,letter=key=>key,keyLabel=key=>key.toUpperCase()}=api;
   const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
   const appearance=byId('mountAppearance'),value=byId('mountValue'),note=byId('mountNote'),side=byId('mountLabelSide');
@@ -2658,8 +2658,8 @@ export function initMountEditor(api) {
     const click=id=>()=>byId(id).click();
     const entries=[];
     if(node) {
-      entries.push(['Tourner de 30°',click('mountRotate'),true,'R'],['Rotation par angle…',click('mountAngle')],
-        ['Modifier la légende',focusLabel,true,'E']);
+      entries.push(['Tourner de 30°',click('mountRotate'),true,keyLabel('r')],['Rotation par angle…',click('mountAngle')],
+        ['Modifier la légende',focusLabel,true,keyLabel('e')]);
       if(electricMode()&&single.key==='junction') entries.push(['Décaler le nom du nœud…',()=>{
         const [x,y]=single.netOffset??[0,0];
         modal('Décalage du nom automatique',['X','Y'].map((k,i)=>'<label>'+k+'<input type="number" min="-150" max="150" name="'+k+'" value="'+[x,y][i]+'"></label>').join(''),
@@ -2676,7 +2676,7 @@ export function initMountEditor(api) {
     const hasNodes=copyMountSelection(data,ids).nodes.length>0;
     entries.push(['Copier',click('mountCopySelection'),hasNodes,'Ctrl+C'],
       ['Dupliquer',click('mountOpticDuplicate'),hasNodes,'Ctrl+D'],
-      ['Cadrer la sélection',click('mountFocus'),hasNodes,'F'],
+      ['Cadrer la sélection',click('mountFocus'),hasNodes,keyLabel('f')],
       ['Système relié',click('mountConnected'),connectedSelection(data,ids).length>0],
       ['Organiser la sélection…',click('mountArrangeSelection'),selectedNodeIds(data,ids).length>0],
       null,['Supprimer',click('mountDelete'),!protectedRemoval(data,withoutSelection(data,ids)), 'Suppr']);
@@ -2687,11 +2687,18 @@ export function initMountEditor(api) {
       select:()=>{selectMany(ids);openInspector();refresh();}
     };
   }
+  // Présenter au clavier de la feuille la lettre d’origine de la commande.
+  function translated(e) {
+    if(e.ctrlKey||e.metaKey||e.altKey||!/^[a-z0-9]$/i.test(e.key)) return e;
+    const key=letter(e.key.toLowerCase());
+    return key===e.key.toLowerCase()?e:{key,shiftKey:e.shiftKey,preventDefault:()=>e.preventDefault(),stopPropagation:()=>e.stopPropagation()};
+  }
   canvas.onkeydown=e=>{
+    e=translated(e);
     if(e.key==='Escape'&&drag?.rewire) {
       e.preventDefault();e.stopPropagation();drag=null;cancelLink();refresh();return;
     }
-    if(drag&&e.key!=='Escape'&&(e.ctrlKey||e.metaKey||['Delete','Backspace','r','w','d','j','f','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))) {e.preventDefault();e.stopPropagation();return;}
+    if(drag&&e.key!=='Escape'&&(e.ctrlKey||e.metaKey||['Delete','Backspace','r','w','d','j','f','v','h','t','e','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key.length===1?e.key.toLowerCase():e.key))) {e.preventDefault();e.stopPropagation();return;}
     if(!cleanView()&&(e.ctrlKey||e.metaKey)&&!e.altKey) {
       const command=e.key.toLowerCase(),action={a:selectAll,c:copySelection,v:()=>pasteSelection(),d:duplicate}[command];
       if(action) {e.preventDefault();e.stopPropagation();safely(action);return;}
@@ -2705,6 +2712,7 @@ export function initMountEditor(api) {
         drag=null;pick('select');
       }:
       e.key.toLowerCase()==='e'?focusLabel:e.key.toLowerCase()==='w'?()=>pick('link'):
+      e.key.toLowerCase()==='v'?()=>pick('select'):e.key.toLowerCase()==='h'?()=>pick('pan'):e.key.toLowerCase()==='t'?()=>pick('callout'):
       e.key.toLowerCase()==='j'&&electricMode()?chooseJunction:e.key.toLowerCase()==='f'?focusSelection:e.key.toLowerCase()==='d'?duplicate:moves[e.key]?()=>mechanicalMode()||multi.size?nudgeSelection(...moves[e.key]):alterNode(n=>({x:n.x+moves[e.key][0],y:n.y+moves[e.key][1]})):null;
     if(action) {e.preventDefault();e.stopPropagation();safely(action);}
   };
@@ -2717,7 +2725,7 @@ export function initMountEditor(api) {
       populateProfile();buildPalette();restoreView();pick('select');
     },
     hide() {opened=false;groupInspector.clear();panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
-    refresh,fit,selectAll,catalogEntries,
+    refresh,fit,selectAll,catalogEntries,key:e=>canvas.onkeydown(e),
     scope,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},
