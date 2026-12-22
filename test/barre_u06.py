@@ -21,7 +21,7 @@ def check_bar(browser, url, out):
           const u=[...document.querySelectorAll('.utility-bar > :not([hidden])')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect());
           return {part:f.width*f.height/innerWidth/innerHeight,haut:b.clientHeight,depasse:b.scrollWidth-b.clientWidth,
             lignes:Math.max(...tops.map(t=>t.top))-Math.min(...tops.map(t=>t.bottom)),
-            recouvre:u.some((x,i)=>i&&x.left<u[i-1].right-1)}}""")
+            recouvre:u.some((x,i)=>i&&x.left<u[i-1].right-1)||u.at(-1).right>innerWidth}}""")
         assert size['part'] >= .5, (tab, size)
         assert size['haut'] < 44 and size['lignes'] < 0 and size['depasse'] <= 0, (tab, size)
         assert not size['recouvre'], (tab, size)

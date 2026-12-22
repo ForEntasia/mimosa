@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Unification · Étapes U02 à U06
+
+[Rapport U06](reports/U06/outils-bulles-raccourcis.md) · [Avancement](ROADMAP.md#unification)
+
+Mêmes huit menus dans les douze ateliers, recherche commune, une seule ligne d’outils pour les montages, une bulle sur chaque bouton et des raccourcis modifiables. Aucune commande retirée.
+
 ## Mimosa v78.19.1 · Schémas de cours dans Physique
 
 [Rapport et utilisation](reports/v78.19.1/schemas-de-cours.md)
