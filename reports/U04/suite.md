@@ -19,3 +19,9 @@ Le scénario test/ateliers-u01.py calcule une dilution, zoome sur la feuille, ch
 Le [premier passage](https://github.com/ForEntasia/mimosa/actions/runs/51172135873) valide le nouveau scénario des marges. Dans le parcours Préférences, Playwright refusait automatiquement la demande d’abandon après réinitialisation, bloquant le passage à Dessin. Le test exige maintenant une seule confirmation, l’accepte et contrôle la fermeture ainsi que le maintien des grands caractères. Aucun changement de comportement dans l’application à cette étape.
 
 [Panneau de laboratoire de l’étape 2](https://github.com/ForEntasia/mimosa/commit/6e734f00d41c6e86703bf4fdecc3c23ba8633e47).
+
+## Étape 4 · M23 · Icônes des commandes
+
+Après [le scénario des préférences](https://github.com/ForEntasia/mimosa/commit/c43d0af999db55edb0151e1d0a48deed20bd549c), la barre HTML reprend dès le départ les icônes déjà appliquées au lancement pour Préférences, Transformer et Rechercher. Huit nouveaux dessins distinguent Physique, Symboles, Tableau périodique, Ajouter une page, Pages, Insérer un modèle, Relier et TikZ. Les actions équivalentes entre ateliers, comme le zoom, gardent la même image.
+
+Le test de non-régression M23 trouvait sept images sur seize commandes dans le HTML initial avant correction. Il en vérifie maintenant seize, avant et après initialisation. Les 22 tests locaux du lot passent sur cette révision. Ce contrôle porte sur les commandes énumérées dans test/navigation-u04.test.js.

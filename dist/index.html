@@ -28,7 +28,7 @@
   <div class="workspace-navigation">
   <nav id="workspaces" class="workspace-tabs" aria-label="Domaines">
     <button id="chemistryMode" type="button" aria-pressed="true" data-icon="hex">Chimie</button>
-    <button id="mountMode" type="button" aria-pressed="false" data-icon="grid">Physique</button>
+    <button id="mountMode" type="button" aria-pressed="false" data-icon="physics">Physique</button>
   </nav>
   <nav id="chemistryModules" class="workspace-tabs workspace-children" aria-label="Modules de chimie">
     <button id="structureMode" type="button" aria-pressed="true">Structure</button>
@@ -63,13 +63,13 @@
       <option value="touch">Objets touchés</option>
       <option value="inside">Entièrement inclus</option>
     </select>
-    <button id="commands" class="icon" data-icon="sliders" aria-label="Transformer la structure" title="Transformer la structure"></button>
+    <button id="commands" class="icon" data-icon="transform" aria-label="Transformer la structure" title="Transformer la structure"></button>
     <button id="grid" class="icon" data-icon="grid" aria-label="Grille" aria-pressed="true" title="Afficher la grille"></button>
-    <button id="toggleSymbols" aria-controls="symbolPanel" aria-expanded="true" title="Afficher ou masquer la bibliothèque de symboles" data-icon="grid" hidden>Symboles</button>
+    <button id="toggleSymbols" aria-controls="symbolPanel" aria-expanded="true" title="Afficher ou masquer la bibliothèque de symboles" data-icon="symbols" hidden>Symboles</button>
     <button id="toggleModels" aria-controls="modelPanel" aria-expanded="true" title="Afficher ou masquer les modèles et les propriétés" data-icon="panel" hidden>Modèles</button>
     <button id="panel" aria-controls="inspector" class="icon" data-icon="panel" aria-label="Inspecteur" title="Afficher ou masquer l’inspecteur"></button>
-    <button id="settings" class="icon" data-icon="sliders" aria-label="Préférences" title="Préférences"></button>
-    <button id="palette" class="icon" data-icon="scan" aria-label="Palette de commandes" title="Rechercher une commande (Ctrl+K)"></button>
+    <button id="settings" class="icon" data-icon="gear" aria-label="Préférences" title="Préférences"></button>
+    <button id="palette" class="icon" data-icon="magnifier" aria-label="Palette de commandes" title="Rechercher une commande (Ctrl+K)"></button>
   </div>
   <div class="drawing-tools" aria-label="Barre d’outils de dessin">
     <div id="tools"></div>
@@ -92,7 +92,7 @@
 </header>
 <main id="workspace">
   <aside class="atom-rail" aria-label="Palette des atomes">
-    <button type="button" id="periodicButton" data-icon="grid" aria-label="Tableau périodique" title="Tableau périodique" aria-haspopup="dialog"></button>
+    <button type="button" id="periodicButton" data-icon="periodic" aria-label="Tableau périodique" title="Tableau périodique" aria-haspopup="dialog"></button>
     <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
     <div id="structureTextTools" role="group" aria-label="Texte et symboles d’atomes">
       <button type="button" id="structureText" aria-pressed="false" aria-label="Ajouter du texte (T)" title="Texte libre (T)">T</button>
@@ -160,7 +160,7 @@
         <button id="mountSelect" aria-pressed="true" data-icon="select">Sélection</button>
         <button id="mountRectangleSelect" aria-pressed="false" title="Sélection par rectangle" data-icon="selectRectangle">Rectangle</button>
         <button id="mountLassoSelect" aria-pressed="false" title="Sélection au lasso libre" data-icon="selectLasso">Lasso</button>
-        <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
+        <button id="mountConnect" aria-pressed="false" data-icon="connect">Relier</button>
         <select id="mountQuickLink" hidden aria-label="Type de liaison à tracer"></select>
         <button id="mountJunction" title="Relier les deux fils au croisement ou créer une dérivation (J)" hidden>Jonction</button>
         <button id="mountAxis" aria-pressed="false" hidden>Axe optique</button>
@@ -222,7 +222,7 @@
         <button id="mountFit" class="icon" title="Cadrer le document" aria-label="Cadrer le document" data-icon="fit"></button>
         <select id="mountAppearance" aria-label="Style du schéma"><option value="color">Couleurs</option><option value="print">Impression noir et blanc</option></select>
         <button id="mountExport" data-icon="download" disabled>SVG</button>
-        <button id="mountTikz" data-icon="download" hidden disabled>TikZ</button>
+        <button id="mountTikz" data-icon="tikz" hidden disabled>TikZ</button>
       </div>
     </div>
     <svg id="mountStage" xmlns="http://www.w3.org/2000/svg" aria-label="Grille de montage" tabindex="0" viewBox="0 0 960 600">
@@ -296,7 +296,7 @@
     <input id="mountTemplateSearch" type="search" placeholder="Filtrer les montages" aria-label="Filtrer les montages">
     <label class="sr-only" for="mountTemplate">Choisir un exemple</label>
     <select id="mountTemplate" aria-label="Choisir un montage prêt à poser"></select>
-    <button id="mountUseTemplate" class="primary" data-icon="plus">Insérer le modèle</button>
+    <button id="mountUseTemplate" class="primary" data-icon="insertModel">Insérer le modèle</button>
     <section id="mountTemplateDetails" class="mount-template-details" aria-label="Explication du montage"></section>
     <section id="courseModels" class="course-models" aria-labelledby="courseHeading" hidden>
       <h2 id="courseHeading">Schémas de cours</h2>
@@ -319,8 +319,8 @@
 <div id="objectColors" class="object-colors" role="group" aria-label="Couleur des objets sélectionnés"></div>
 <div class="pagebar">
   <div id="pageTabs" role="group" aria-label="Pages du projet"></div>
-  <button id="addPage" data-icon="plus" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
-  <button id="pageSettings" data-icon="file" title="Gérer les pages">Pages</button>
+  <button id="addPage" data-icon="addPage" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
+  <button id="pageSettings" data-icon="pages" title="Gérer les pages">Pages</button>
 </div>
 <footer class="status"><div><span class="live"></span><span id="statusText" role="status">Prêt</span></div><div id="counts"></div></footer>
 <aside id="labPanel" aria-labelledby="labHeading" hidden>

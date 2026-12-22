@@ -1,4 +1,12 @@
 const paths={
+  physics:'<ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  symbols:'<circle cx="6" cy="6" r="3"/><path d="M13 9l4-7 4 7zM3 14h6v6H3zm11 3h7m-3.5-3.5v7"/>',
+  periodic:'<path d="M2 4h4v8h8V8h4V4h4v13H2zM2 8h4m-4 4h20m-16 0v5m4-5v5m4-5v5m4-9v9M7 20h11"/>',
+  addPage:'<path d="M14 21H4V3h10l5 5v4m-5-9v5h5m-4 10h7m-3.5-3.5v7"/>',
+  pages:'<path d="M7 3h13v15H7zM4 6v15h13M10 8h7m-7 4h7"/>',
+  insertModel:'<rect x="3" y="3" width="13" height="13" rx="2"/><path d="M6 12l3-4 4 5m1 5h8m-4-4v8"/>',
+  connect:'<circle cx="4" cy="17" r="2"/><circle cx="20" cy="7" r="2"/><path d="M6 17h6V7h6"/>',
+  tikz:'<path d="M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/>',
   gear:'<path d="M10 2h4l.6 2.7 2 .9 2.4-1.3 2 3.5-2 1.8.2 2.3 2.5 1.2-1 3.8-2.8-.1-1.6 1.6.1 2.6-3.8 1-1.3-2.4-2.3-.4-1.8 2-3.4-2 1.1-2.6-1-2.1L2 14v-4l2.7-.7 1-2-1.1-2.2 3.2-2 1.6 1.6Z"/><circle cx="12" cy="12" r="3.5"/>',
   magnifier:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
   transform:'<path d="M3 11a9 9 0 0 1 16-5l2 3m0-5v5h-5M21 13a9 9 0 0 1-16 5l-2-3m0 5v-5h5"/><rect x="9" y="9" width="6" height="6"/>',
