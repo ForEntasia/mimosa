@@ -1,0 +1,339 @@
+{
+  "format": "orbital-project",
+  "version": 1,
+  "active": "64655cfd-5b8c-401a-9fcd-536d81b43a57",
+  "pages": [
+    {
+      "id": "a8d7268a-af25-4c46-8098-87c494170fbf",
+      "paper": "A4",
+      "orientation": "portrait",
+      "margin": 12,
+      "document": {
+        "version": 1,
+        "title": "Acide acétylsalicylique",
+        "atoms": [
+          {
+            "id": "324cf670-f2ed-4c78-b3d8-a423603d8663",
+            "x": 42,
+            "y": 20,
+            "el": "C",
+            "charge": 0,
+            "aromatic": false
+          },
+          {
+            "id": "38ca0ad4-47ac-49bc-ae1a-c67be85ee5ba",
+            "x": 21.000000000000004,
+            "y": 56.373066958946424,
+            "el": "C",
+            "charge": 0,
+            "aromatic": false
+          },
+          {
+            "id": "823b3d86-b43f-447f-bcfd-5a243db5ef70",
+            "x": -20.99999999999999,
+            "y": 56.373066958946424,
+            "el": "C",
+            "charge": 0,
+            "aromatic": false
+          },
+          {
+            "id": "27bde76c-956e-40a7-8750-222f6ca31d6d",
+            "x": -42,
+            "y": 20.000000000000004,
+            "el": "C",
+            "charge": 0,
+            "aromatic": false
+          },
+          {
+            "id": "03da5235-c880-46bd-91ce-9bc688251d03",
+            "x": -21.000000000000018,
+            "y": -16.373066958946417,
+            "el": "C",
+            "charge": 0,
+            "aromatic": false
+          },
+          {
+            "id": "0f02a957-1556-424f-9544-22122834fd05",
+            "x": 21.000000000000004,
+            "y": -16.373066958946424,
+            "el": "C",
+            "charge": 0,
+            "aromatic": false
+          },
+          {
+            "id": "41453db4-af71-4a71-9222-171fc96ff113",
+            "x": 84,
+            "y": 20,
+            "el": "C",
+            "charge": 0
+          },
+          {
+            "id": "35038e4a-a6a2-4d55-969b-7bfc043faa0a",
+            "x": 105,
+            "y": -16.373066958946424,
+            "el": "O",
+            "charge": 0
+          },
+          {
+            "id": "aca5da21-341c-4619-b905-389edcf373ad",
+            "x": 105,
+            "y": 56.373066958946424,
+            "el": "O",
+            "charge": 0
+          },
+          {
+            "id": "94ce0de7-9e77-45d9-858c-174e713d98d0",
+            "x": 42.00000000000001,
+            "y": -52.74613391789285,
+            "el": "O",
+            "charge": 0
+          },
+          {
+            "id": "0a01c3e5-d719-4686-9a70-b8ae5f6fa273",
+            "x": 21.000000000000018,
+            "y": -89.11920087683927,
+            "el": "C",
+            "charge": 0
+          },
+          {
+            "id": "bbeebdc9-ade1-4615-84f6-b29ca55ee4d5",
+            "x": 42.00000000000002,
+            "y": -125.4922678357857,
+            "el": "O",
+            "charge": 0
+          },
+          {
+            "id": "cc2e63be-c2b1-4c1e-aee7-8f0925c4efb3",
+            "x": -20.999999999999982,
+            "y": -89.11920087683927,
+            "el": "C",
+            "charge": 0
+          }
+        ],
+        "bonds": [
+          {
+            "id": "4382a1d1-05a7-4ffa-bbdd-120733cb974c",
+            "a": "324cf670-f2ed-4c78-b3d8-a423603d8663",
+            "b": "38ca0ad4-47ac-49bc-ae1a-c67be85ee5ba",
+            "order": 2,
+            "stereo": ""
+          },
+          {
+            "id": "3ae74eb9-6537-48ee-a45b-2cb74ca1c7af",
+            "a": "38ca0ad4-47ac-49bc-ae1a-c67be85ee5ba",
+            "b": "823b3d86-b43f-447f-bcfd-5a243db5ef70",
+            "order": 1,
+            "stereo": ""
+          },
+          {
+            "id": "acc9e3d8-b4ae-44d2-ad21-905cc285e5c6",
+            "a": "823b3d86-b43f-447f-bcfd-5a243db5ef70",
+            "b": "27bde76c-956e-40a7-8750-222f6ca31d6d",
+            "order": 2,
+            "stereo": ""
+          },
+          {
+            "id": "69103848-2009-491d-ae33-68aed6396c31",
+            "a": "27bde76c-956e-40a7-8750-222f6ca31d6d",
+            "b": "03da5235-c880-46bd-91ce-9bc688251d03",
+            "order": 1,
+            "stereo": ""
+          },
+          {
+            "id": "af58bd19-a6f0-4828-ae81-31e5cdda579a",
+            "a": "03da5235-c880-46bd-91ce-9bc688251d03",
+            "b": "0f02a957-1556-424f-9544-22122834fd05",
+            "order": 2,
+            "stereo": ""
+          },
+          {
+            "id": "03ae5726-127f-4b0a-bf89-cdc99eb0ccad",
+            "a": "0f02a957-1556-424f-9544-22122834fd05",
+            "b": "324cf670-f2ed-4c78-b3d8-a423603d8663",
+            "order": 1,
+            "stereo": ""
+          },
+          {
+            "id": "586395c1-8838-434a-81c6-45e8fe6e528b",
+            "a": "324cf670-f2ed-4c78-b3d8-a423603d8663",
+            "b": "41453db4-af71-4a71-9222-171fc96ff113",
+            "order": 1,
+            "stereo": ""
+          },
+          {
+            "id": "fa2b404e-3ef2-415c-bbf1-f171224828f4",
+            "a": "41453db4-af71-4a71-9222-171fc96ff113",
+            "b": "35038e4a-a6a2-4d55-969b-7bfc043faa0a",
+            "order": 2,
+            "stereo": ""
+          },
+          {
+            "id": "96b39a5e-e105-4063-8cdd-c604781fcb75",
+            "a": "41453db4-af71-4a71-9222-171fc96ff113",
+            "b": "aca5da21-341c-4619-b905-389edcf373ad",
+            "order": 1,
+            "stereo": ""
+          },
+          {
+            "id": "b0f4741b-75dd-4e5c-828f-1738c7766c9d",
+            "a": "0f02a957-1556-424f-9544-22122834fd05",
+            "b": "94ce0de7-9e77-45d9-858c-174e713d98d0",
+            "order": 1,
+            "stereo": ""
+          },
+          {
+            "id": "fb5f1329-e5aa-4730-b446-712944bf9322",
+            "a": "94ce0de7-9e77-45d9-858c-174e713d98d0",
+            "b": "0a01c3e5-d719-4686-9a70-b8ae5f6fa273",
+            "order": 1,
+            "stereo": ""
+          },
+          {
+            "id": "675c49dd-ecdf-4f30-b9af-f731a701ddd7",
+            "a": "0a01c3e5-d719-4686-9a70-b8ae5f6fa273",
+            "b": "bbeebdc9-ade1-4615-84f6-b29ca55ee4d5",
+            "order": 2,
+            "stereo": ""
+          },
+          {
+            "id": "315ff88e-c900-4959-9881-5ccaa7d23bd0",
+            "a": "0a01c3e5-d719-4686-9a70-b8ae5f6fa273",
+            "b": "cc2e63be-c2b1-4c1e-aee7-8f0925c4efb3",
+            "order": 1,
+            "stereo": ""
+          }
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "64655cfd-5b8c-401a-9fcd-536d81b43a57",
+      "paper": "A4",
+      "orientation": "portrait",
+      "margin": 12,
+      "document": {
+        "version": 1,
+        "title": "Diviseur de tension",
+        "atoms": [],
+        "bonds": [],
+        "items": [
+          {
+            "id": "9e639a00-be85-4194-9226-691731f0db2c",
+            "type": "shape",
+            "x": 0,
+            "y": 0,
+            "style": "physics",
+            "x2": 307.4,
+            "y2": 254,
+            "mount": {
+              "nodes": [
+                {
+                  "id": "aeda93bd-133e-40d0-82c3-0e28632edbc5",
+                  "key": "dc",
+                  "x": 192,
+                  "y": 180,
+                  "turn": 3,
+                  "label": "E"
+                },
+                {
+                  "id": "45392a90-121e-43fd-8647-883fdbc16f85",
+                  "key": "resistor",
+                  "x": 312,
+                  "y": 108,
+                  "turn": 0,
+                  "label": "R₁"
+                },
+                {
+                  "id": "bad42b88-036b-44c4-b20a-aa1629054165",
+                  "key": "resistor",
+                  "x": 432,
+                  "y": 180,
+                  "turn": 1,
+                  "label": "R₂"
+                },
+                {
+                  "id": "98870699-8230-4bc8-bd9b-f0abef7e09ad",
+                  "key": "earth",
+                  "x": 312,
+                  "y": 300,
+                  "turn": 0,
+                  "label": ""
+                }
+              ],
+              "links": [
+                {
+                  "id": "41cf94d4-2d39-4679-8596-cdf3ffef5a0d",
+                  "a": {
+                    "id": "aeda93bd-133e-40d0-82c3-0e28632edbc5",
+                    "port": 1
+                  },
+                  "b": {
+                    "id": "45392a90-121e-43fd-8647-883fdbc16f85",
+                    "port": 0
+                  }
+                },
+                {
+                  "id": "2a498077-e08b-4411-acf7-07ec684ec1cc",
+                  "a": {
+                    "id": "45392a90-121e-43fd-8647-883fdbc16f85",
+                    "port": 1
+                  },
+                  "b": {
+                    "id": "bad42b88-036b-44c4-b20a-aa1629054165",
+                    "port": 0
+                  }
+                },
+                {
+                  "id": "f9da75b8-a238-4804-85da-940af337fc60",
+                  "a": {
+                    "id": "bad42b88-036b-44c4-b20a-aa1629054165",
+                    "port": 1
+                  },
+                  "b": {
+                    "id": "98870699-8230-4bc8-bd9b-f0abef7e09ad",
+                    "port": 0
+                  }
+                },
+                {
+                  "id": "47ec4776-3b57-4d16-afca-086a4cc815d0",
+                  "a": {
+                    "id": "aeda93bd-133e-40d0-82c3-0e28632edbc5",
+                    "port": 0
+                  },
+                  "b": {
+                    "id": "98870699-8230-4bc8-bd9b-f0abef7e09ad",
+                    "port": 0
+                  }
+                }
+              ],
+              "subject": "electric"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "2950f603-e74e-49a6-8a6e-d4efceafcf80",
+      "paper": "A4",
+      "orientation": "portrait",
+      "margin": 12,
+      "document": {
+        "version": 1,
+        "title": "Dessin",
+        "atoms": [],
+        "bonds": [],
+        "items": [
+          {
+            "id": "a58ee17a-5595-4079-94b0-d39fcee7e98f",
+            "type": "shape",
+            "x": 10,
+            "y": 10,
+            "style": "rectangle",
+            "x2": 110,
+            "y2": 85
+          }
+        ]
+      }
+    }
+  ]
+}

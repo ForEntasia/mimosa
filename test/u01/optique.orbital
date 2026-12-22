@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "title": "Banc avec lentille",
+  "atoms": [],
+  "bonds": [],
+  "items": [
+    {
+      "id": "bdf8e72a-71cd-4125-a71a-b11e9e178d99",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "x2": 497,
+      "y2": 96.5,
+      "style": "physics",
+      "mount": {
+        "nodes": [
+          {
+            "id": "98fb94be-f581-4f21-a1c6-71988ea4e973",
+            "key": "laser",
+            "x": 144,
+            "y": 192,
+            "turn": 0,
+            "label": ""
+          },
+          {
+            "id": "35abfabd-0a95-4a6c-981c-d49ee4dd9e45",
+            "key": "slit",
+            "x": 264,
+            "y": 192,
+            "turn": 0,
+            "label": "Fente"
+          },
+          {
+            "id": "e5ed0b12-068b-446d-853d-b3244d0c681b",
+            "key": "converge",
+            "x": 408,
+            "y": 192,
+            "turn": 0,
+            "label": "L"
+          },
+          {
+            "id": "112184dd-47b9-4e0b-92c2-fb73764d6155",
+            "key": "screen",
+            "x": 552,
+            "y": 192,
+            "turn": 0,
+            "label": "Écran"
+          }
+        ],
+        "links": [
+          {
+            "id": "f9e5d845-1f37-4a5c-a556-5362d8e2ac5f",
+            "a": {
+              "id": "98fb94be-f581-4f21-a1c6-71988ea4e973",
+              "port": 0
+            },
+            "b": {
+              "id": "35abfabd-0a95-4a6c-981c-d49ee4dd9e45",
+              "port": 0
+            }
+          },
+          {
+            "id": "1ebc8b1d-d58c-4435-9597-27ce90bf696d",
+            "a": {
+              "id": "35abfabd-0a95-4a6c-981c-d49ee4dd9e45",
+              "port": 1
+            },
+            "b": {
+              "id": "e5ed0b12-068b-446d-853d-b3244d0c681b",
+              "port": 0
+            }
+          },
+          {
+            "id": "7d6161ad-03d9-40fc-8771-1e1357f44ba4",
+            "a": {
+              "id": "e5ed0b12-068b-446d-853d-b3244d0c681b",
+              "port": 1
+            },
+            "b": {
+              "id": "112184dd-47b9-4e0b-92c2-fb73764d6155",
+              "port": 0
+            }
+          }
+        ],
+        "subject": "optics"
+      }
+    }
+  ]
+}

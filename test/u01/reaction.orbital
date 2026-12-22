@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "title": "Hydrogénation homogène de l’éthène",
+  "atoms": [
+    {
+      "id": "0b0e0843-6b5b-44e3-8be9-b761e7e99900",
+      "x": -182.37306695894642,
+      "y": 10.5,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "93e4d99b-bd4e-45c9-bbcd-c61d27ebcd3d",
+      "x": -146,
+      "y": -10.499999999999996,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "81e45302-f5e0-41b7-84ce-60a1ee0dff04",
+      "x": 146,
+      "y": 10.5,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "f19a66df-c6c4-468d-ab3e-90de8e89e549",
+      "x": 182.37306695894642,
+      "y": -10.499999999999996,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    }
+  ],
+  "bonds": [
+    {
+      "id": "cc76205d-cd60-47ac-9666-1f4ae427229b",
+      "a": "0b0e0843-6b5b-44e3-8be9-b761e7e99900",
+      "b": "93e4d99b-bd4e-45c9-bbcd-c61d27ebcd3d",
+      "order": 2,
+      "stereo": "",
+      "ezUnspecified": true
+    },
+    {
+      "id": "adb76fe6-d703-4662-a4d2-39f0513852f3",
+      "a": "81e45302-f5e0-41b7-84ce-60a1ee0dff04",
+      "b": "f19a66df-c6c4-468d-ab3e-90de8e89e549",
+      "order": 1,
+      "stereo": ""
+    }
+  ],
+  "items": [
+    {
+      "id": "18582b39-fc63-4c7b-b1dc-1a55f3159b7a",
+      "type": "arrow",
+      "x": -90,
+      "y": 0,
+      "x2": 90,
+      "y2": 0,
+      "style": "forward"
+    },
+    {
+      "id": "e4b0b0ff-6ba8-42e6-b8ee-3b4ff268b38c",
+      "type": "text",
+      "x": 0,
+      "y": -24,
+      "text": "RhCl(PPh₃)₃",
+      "textSize": 13,
+      "align": "middle"
+    },
+    {
+      "id": "8880acb5-7485-42c3-aa35-9cf60a556747",
+      "type": "text",
+      "x": 0,
+      "y": 68.5,
+      "text": "Hydrogénation homogène de l’éthène · illustration partielle",
+      "textSize": 13,
+      "align": "middle"
+    }
+  ]
+}
