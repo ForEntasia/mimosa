@@ -12,7 +12,7 @@ import {transientDialog} from './transient.js';
 import {lessonDialog} from './lesson.js';
 import {theoremDialog} from './theorems.js';
 import {modelFor,cleanRealModel,realFields} from './nonideal.js';
-import {compareModels,measurementText,nominalValue} from './measured.js';
+import {compareModels,measurementText,nominalValue,circuitNumbers} from './measured.js';
 import {bodeDialog} from './bode.js';
 import {amplifierDialog} from './analog.js';
 import {tipFields,readTips} from './scientifictext.js';
@@ -1734,15 +1734,52 @@ export function initMountEditor(api) {
     const reference=networks.some(net=>net.number==='0')?'<p>Masse du schéma · 0 V</p>':
       '<label>Référence (0 V)<select name="reference"><option value="">Automatique</option>'+
       networks.map(net=>'<option>'+net.number+'</option>').join('')+'</select></label>';
+    const readings=el('section','');
+    readings.className='electric-readings';
+    readings.setAttribute('aria-live','polite');
+    function writeReading(row){
+      const drawing=current(),node=drawing.nodes.find(n=>n.id===row.id);
+      if(!node) throw Error('Ce composant ne figure plus sur le schéma.');
+      const notes=node.callouts??[];
+      if(notes.length>=16) throw Error('Cet objet a déjà 16 légendes.');
+      const note={x:0,y:0,text:row.answer,side:'right',offset:-28-22*notes.length};
+      commit({...drawing,nodes:drawing.nodes.map(n=>n===node?{...n,callouts:[...notes,note]}:n)});
+      byId('dialog').close();
+      status('Résultat ajouté comme légende modifiable.');
+    }
     function show(regime,reference) {
-      try {result.textContent=circuitSolutionText(solveCircuit(d,{regime,reference}));}
-      catch(error) {result.textContent=error.message;}
+      readings.replaceChildren();
+      let solution;
+      try {
+        solution=solveCircuit(d,{regime,reference});
+        result.textContent=circuitSolutionText(solution);
+      }catch(error){result.textContent=error.message;return;}
+      if(solution.singular||solution.formal) return;
+      try {
+        const rows=circuitNumbers(d,solution);
+        readings.append(el('h3','Application numérique · valeurs en unités SI'));
+        for(const row of rows){
+          const block=el('article',''),button=el('button','Écrire sur le schéma');
+          button.type='button';
+          button.setAttribute('data-result-node',row.id);
+          button.setAttribute('aria-label','Écrire sur le schéma · '+row.name);
+          button.onclick=()=>safely(()=>writeReading(row));
+          block.append(el('h4',row.name),el('div','U = '+row.u),el('div','U = '+row.subU),
+            el('div','I = '+row.i),el('div','I = '+row.subI),el('strong',row.answer),button);
+          readings.append(block);
+        }
+      }catch(error){readings.append(el('p',error.message));}
     }
     modal('Calcul symbolique du circuit','<label>Régime<select name="regime"><option value="laplace">Laplace / sinusoïdal</option>'+
       '<option value="dc">Continu établi</option></select></label>'+reference,data=>{
       show(data.get('regime'),data.get('reference'));return false;
     },'Calculer');
-    byId('dialogBody').append(result);show('laplace');
+    byId('dialogBody').append(readings,result);
+    for(const input of byId('dialogBody').querySelectorAll('select')) input.onchange=()=>{
+      const values=new FormData(byId('dialogForm'));
+      show(values.get('regime'),values.get('reference'));
+    };
+    show('laplace');
   }
   function calloutDialog(node,point,index) {
     const old=node.callouts?.[index];

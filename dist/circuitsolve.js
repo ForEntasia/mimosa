@@ -186,7 +186,7 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
         return total;
       };
       const evaluated=(coefficients,extra)=>fractionText(numerator(coefficients,extra),denominator,symbols);
-      transfer={denominator,parameterNodes,symbols,outputs:results.map(row=>({name:row.name,id:row.id,numerator:numerator(row.voltage)}))};
+      transfer={denominator,parameterNodes,symbols,outputs:results.map(row=>({name:row.name,id:row.id,numerator:numerator(row.voltage),currentNumerator:numerator(row.current,row.currentConstant)}))};
       nodes=networks.map(net=>[net.number,net===ground?'0':evaluated(sparse([voltages.get(net),one]))]);
       values=measurements(evaluated);
     }

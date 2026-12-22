@@ -1,6 +1,7 @@
 """Contrôle hors ligne des ateliers et captures de référence."""
 from pathlib import Path
 import sys, json
+from diviseur_u02 import check_divider
 from contraste_u01 import measure, verify_primary_buttons
 from temoins_u01 import check_files, isolated_context
 from playwright.sync_api import sync_playwright
@@ -51,6 +52,7 @@ with sync_playwright() as pw:
             print("Contraste",row,flush=True)
     ctx.close()
     check_files(browser, Path(file).resolve().as_uri())
+    check_divider(browser, Path(file).resolve().as_uri(), out)
     browser.close()
 if errors:
     raise RuntimeError(errors)

@@ -980,3 +980,8 @@ body[data-schemas=true] #mountsWorkspace,body[data-schemas=true] #selectionRule 
 .course-models h2 { margin-bottom:2px }
 .course-models button { width:100%; margin-top:6px; white-space:normal }
 .course-models button:not(.primary) { border-color:var(--edge); background:var(--raised) }
+
+.electric-readings article { border-top:1px solid var(--edge); padding:10px 0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.electric-readings h4 { margin:0 0 5px }
+.electric-readings strong { display:block; margin:6px 0; color:var(--accent) }
+.electric-readings button { border-color:var(--edge); background:var(--raised); white-space:normal }

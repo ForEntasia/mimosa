@@ -1,5 +1,5 @@
 import {modelFor,cleanRealModel} from './nonideal.js';
-import {solveRealMatrix} from './circuitalgebra.js';
+import {solveRealMatrix,fractionText} from './circuitalgebra.js';
 import {numberCircuit,circuitPinKey} from './electric.js';
 import {mountSymbols} from './mounts.js';
 import {readSI} from './bode.js';
@@ -205,4 +205,42 @@ export function measurementText(report){
     if(count) lines.push('U observée de '+fmt(r.min)+' à '+fmt(r.max)+' V');
   });
   return lines.join('\n');
+}
+
+
+// Écrire les valeurs dans les fractions d'origine sans interpréter les étiquettes comme du code.
+const decimalSI=value=>String(Number(value.toPrecision(9))).replace('.',',').replace(/^-/, '−');
+function electricalReading(value,unit){
+  if(!Number.isFinite(value)) throw Error('Résultat hors plage numérique.');
+  const scale=value===0?0:Math.max(-4,Math.min(3,Math.floor(Math.log10(Math.abs(value))/3)));
+  return decimalSI(value/1000**scale)+' '+['p','n','µ','m','','k','M','G'][scale+4]+unit;
+}
+export function circuitNumbers(drawing,solution){
+  const {transfer,ground,dc,values}=solution;
+  if(!transfer) throw Error('Le calcul numérique nécessite une solution déterminée.');
+  const symbols=[...transfer.symbols],missing=[];
+  for(const [index,nodes] of transfer.parameterNodes){
+    if(!dc&&nodes.some(n=>['C','L'].includes(modelFor(n.key)?.type)))
+      throw Error('Pour ce circuit, choisis « Continu établi » ou utilise l’analyse en fréquence.');
+    const numbers=[];
+    for(const node of nodes){
+      try{
+        const value=nominalValue(node);
+        if(value===null) throw Error(symbols[index]+' · modèle numérique indisponible.');
+        numbers.push(value);
+      }catch(error){missing.push(error.message);}
+    }
+    if(new Set(numbers).size>1) throw Error(symbols[index]+' désigne des valeurs différentes. Donne un nom distinct à chaque composant.');
+    if(numbers.length) symbols[index]=numbers[0]<0?'('+decimalSI(numbers[0])+')':decimalSI(numbers[0]);
+  }
+  if(missing.length) throw Error([...new Set(missing)].join(' '));
+  const measured=solveMeasured(drawing,{reference:ground});
+  const byId=new Map(measured.values.map(row=>[row.id,row]));
+  return transfer.outputs.map(({id,numerator,currentNumerator},index)=>{
+    const row=byId.get(id);
+    if(!row) throw Error('Mesure indisponible pour '+values[index].name+'.');
+    return {...values[index],subU:fractionText(numerator,transfer.denominator,symbols),
+      subI:fractionText(currentNumerator,transfer.denominator,symbols),
+      answer:'U = '+electricalReading(row.u,'V')+' · I = '+electricalReading(row.i,'A')};
+  });
 }
