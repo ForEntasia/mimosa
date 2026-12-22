@@ -259,6 +259,7 @@ export function initMountEditor(api) {
   }
   function refresh() {
     if(!opened) return;
+    api.refreshed?.();
     const available=drawings();
     byId('mountDrawingRow').hidden=available.length<2;
     const options=JSON.stringify(available);
@@ -287,8 +288,9 @@ export function initMountEditor(api) {
     byId('mountZoom').textContent=Math.round(96000/camera.w)+' %';
     canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);
     grid.style.display=showGrid&&!cleanView()?'':'none';
-    grid.setAttribute('x',camera.x);grid.setAttribute('y',camera.y);
-    grid.setAttribute('width',camera.w);grid.setAttribute('height',camera.h);
+    // La grille déborde du cadre : une feuille plus haute ou plus large reste quadrillée partout.
+    grid.setAttribute('x',camera.x-camera.w);grid.setAttribute('y',camera.y-camera.h);
+    grid.setAttribute('width',3*camera.w);grid.setAttribute('height',3*camera.h);
     paintWorkspace(d);
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
@@ -714,6 +716,16 @@ export function initMountEditor(api) {
     spec.ports.forEach(([x,y],i)=>surface.append(svg('text',{x:x+Math.sign(x)*12,y:y+2,'text-anchor':'middle','font-size':7,fill:'#16568c'},'P'+(i+1))));
     byId('componentPreview').append(surface);
   }
+  function symbolThumb(key) {
+    const s=mountSymbols.get(key),thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
+    if(s.component?.name){
+      const h=mountExtent({key,turn:0})[1]+4;
+      if(h>37) thumb.setAttribute('viewBox',[-38,-h,76,2*h].join(' '));
+    }
+    thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,mechanic:mechanicalMode(),thumbnail:true}));
+    if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
+    return thumb;
+  }
   function buildPalette() {
     const groups=[];
     function makeChoice(key) {
@@ -730,13 +742,7 @@ export function initMountEditor(api) {
         e.dataTransfer.setData('application/x-orbital-symbol',key);
       };
       button.ondragend=()=>{paletteDrag=null;if(ghost) {ghost=null;refresh();}};
-      const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
-      if(s.component?.name){
-        const h=mountExtent({key,turn:0})[1]+4;
-        if(h>37) thumb.setAttribute('viewBox',[-38,-h,76,2*h].join(' '));
-      }
-      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,mechanic:mechanicalMode(),thumbnail:true}));
-      if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
+      const thumb=symbolThumb(key);
       button.append(thumb,el('span',s.name));
       button.onclick=()=>{if(key==='opticStudy') {editStudy();return;}if(key==='opticImported') {importOpticSvg();return;}chosen=key;pick('place');canvas.focus();};
       button.onkeydown=e=>navigateSymbols(e,button);
@@ -1117,7 +1123,7 @@ export function initMountEditor(api) {
       const library=symbolIndex(subject,groupsFor(subject));
       for(const key of library.find('')) {
         const {name,text}=library.get(key);
-        rows.push({subject,name,text,kind:'Symboles',run(){
+        rows.push({subject,name,text,kind:'Symboles',draw:()=>symbolThumb(key),run(){
           family.value=modelFilter.value='all';search.value=name;buildPalette();
           const button=palette.querySelector('[data-mount-choice="'+key+'"]');
           button?.scrollIntoView?.({block:'nearest'});button?.click();
@@ -1126,7 +1132,8 @@ export function initMountEditor(api) {
     }
     for(const [area,list] of Object.entries(templateLists)) list.forEach((t,i)=>{
       const subject=area==='chemistry'?'chemistry':t.code?'electric':physicsSectionFor(t);
-      rows.push({subject,name:t.name,text:[t.code,t.category].join(' '),kind:'Modèles',run(){
+      rows.push({subject,name:t.name,text:[t.code,t.category,t.purpose].join(' '),kind:'Modèles',code:t.code,
+        draw:()=>{let n=0;return mountSvgExport(instantiateMount(t,()=>String(++n),area),{});},run(){
         studyFamily.value='all';templateSearch.value=t.code||t.name;
         buildTemplateList();template.value=String(i);showTemplate();template.focus();
       }});
@@ -2747,7 +2754,7 @@ export function initMountEditor(api) {
       populateProfile();buildPalette();restoreView();pick('select');
     },
     hide() {opened=false;groupInspector.clear();panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
-    refresh,fit,selectAll,catalogEntries,key:e=>canvas.onkeydown(e),
+    refresh,fit,selectAll,catalogEntries,selected:()=>selectedIds().size,key:e=>canvas.onkeydown(e),
     scope,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},

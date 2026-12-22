@@ -23,6 +23,27 @@
   go = suit(go);
   feuille = suit(feuille);
   renomme = suit(renomme);
+  const change = setMode;
+  setMode = m => {
+    change(m);
+    hote?.mode?.();
+  };
+  const montre = props;
+  props = () => {
+    montre();
+    // Affichés tout de suite, pour que le double-clic puisse y placer le curseur
+    if (sel.size && document.body.dataset.ecran == 'true') document.body.dataset.reglages = 'true';
+    hote?.mode?.();
+  };
+  // « Choisir un modèle » ouvre la bibliothèque de Mimosa quand elle remplace celle de cette page.
+  $('#empty').addEventListener(
+    'click',
+    e => {
+      if (e.target.dataset.v != 'modeles' || !hote?.modeles?.()) return;
+      e.stopImmediatePropagation();
+    },
+    true
+  );
   const pose = l => {
     MD['\u0000'] = () => l;
     try {
@@ -123,8 +144,45 @@
       for (const [k, v] of Object.entries(couleurs)) r.style.setProperty('--m-' + k, v);
       r.dataset.theme = sombre ? 'dark' : 'light';
     },
-    affiche({ objets, reglages, propre }) {
+    // Contenu proposé dans la bibliothèque commune de Mimosa
+    catalogue: () => [
+      ...Object.values(T)
+        .filter(t => !t.hid)
+        .map(t => ({ t: t.k, nom: t.n, mots: [t.syn, MOTS[t.mim || t.k], t.cat].filter(Boolean).join(' '), domaine: domObj(t.cat) })),
+      ...Object.keys(MD).map(m => ({ m, nom: m, mots: mgrp(m), domaine: domMod(mgrp(m)) })),
+      ...BANQ.map((q, i) => ({ b: i, nom: q.n, mots: (q.syn || '') + ' ' + q.c, domaine: domMod(q.c) })),
+    ],
+    prend(o) {
+      const c = o.t || o.m || o.b;
+      choose({ dataset: { t: o.t, m: o.m, b: o.b == null ? undefined : String(o.b) } });
+      cv.focus({ preventScroll: true });
+      return c;
+    },
+    vignette(o) {
+      if (o.t) return thumb(o.t);
+      const garde = doc,
+        v = VARS;
+      try {
+        doc = o.m ? MD[o.m]() : modele(BANK[o.b]);
+        applyVars();
+        return '<svg aria-hidden="true">' + doc.map(q => svgOf(q)).join('') + '</svg>';
+      } finally {
+        doc = garde;
+        VARS = v;
+      }
+    },
+    outil: () => mode || '',
+    prendOutil(r) {
+      document.querySelector('#rapide [data-r="' + r + '"]').click();
+      cv.focus({ preventScroll: true });
+    },
+    choisit: () => sel.size,
+    images() {
+      vaOnglet('img');
+    },
+    affiche({ objets, reglages, propre, ecran }) {
       const d = document.body.dataset;
+      d.ecran = !!ecran;
       d.objets = objets;
       d.reglages = reglages;
       d.propre = propre;

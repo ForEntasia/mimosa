@@ -1060,3 +1060,7 @@ kbd {
   flex: 1;
   min-width: 0;
 }
+
+/* Écran simplifié de Mimosa : ses outils et sa bibliothèque remplacent ceux de cette page. */
+body[data-ecran=true] header>:not(#nom,#nal,.sp){display:none!important}
+body[data-ecran=true] #rapide{display:none!important}

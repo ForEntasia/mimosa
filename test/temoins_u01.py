@@ -3,9 +3,11 @@ import json, re
 from pathlib import Path
 from playwright.sync_api import expect
 
-def isolated_context(browser, **options):
+def isolated_context(browser, ecran=False, **options):
     # WebKit refuse même file:// avec offline=True. Bloquer les accès réseau dès le départ.
     ctx = browser.new_context(service_workers="block", **options)
+    # Les contrôles antérieurs à l’écran simplifié gardent l’écran complet, toujours disponible.
+    if not ecran: ctx.add_init_script("try{if(!localStorage.getItem('mimosa-ecran'))localStorage.setItem('mimosa-ecran','complet')}catch{}")
     ctx.route(re.compile(r"^https?://", re.I), lambda route: route.abort())
     return ctx
 

@@ -24,9 +24,10 @@ export function modelsFor(subject,search='') {
 
 export function initSchemas(api) {
   const {byId,page,subject,change,place,save,open,palette,status,appearance}=api;
-  let active=false,frame=null,editor=null,loaded=null,dirty=null,waiting=[];
+  let active=false,pictures=false,frame=null,editor=null,loaded=null,dirty=null,waiting=[];
   const host={
     change() {dirty=loaded;change();},
+    mode:()=>api.ready?.(),modeles:()=>api.models?.(),
     regle:()=>api.selectionRule?.()??'touch',
     placer:()=>place(),enregistrer:()=>save(),importer:()=>open(),commandes:()=>palette()
   };
@@ -49,9 +50,9 @@ export function initSchemas(api) {
   }
   function appear() {
     if(!editor) return;
-    const {colors,dark,symbols,models,clean}=appearance();
+    const {colors,dark,symbols,models,clean,simple}=appearance();
     editor.habille(colors,dark);
-    editor.affiche({objets:symbols,reglages:models,propre:clean});
+    editor.affiche({objets:simple?pictures:symbols,reglages:models,propre:clean,ecran:simple});
   }
   function start() {
     if(frame) return;
@@ -65,7 +66,7 @@ export function initSchemas(api) {
       byId('schemasWait').hidden=true;
       appear();load();
       for(const action of waiting.splice(0)) safely(action);
-      change(false);
+      change(false);api.ready?.();
     });
     frame.srcdoc=schemasPage;
     byId('schemasWorkspace').append(frame);
@@ -109,8 +110,17 @@ export function initSchemas(api) {
     zoom:factor=>later(()=>editor.zoom(factor)),
     model:name=>later(()=>editor.modele(name)),
     mount:data=>later(()=>editor.montage(data)),
+    // Prépare l’éditeur sans l’afficher, pour montrer ses objets et ses modèles.
+    prepare:start,
+    catalogue:()=>editor?.catalogue()??null,
+    image:()=>editor?editor.image():Promise.reject(Error('L’éditeur se charge encore.')),
+    thumbnail:entry=>editor.vignette(entry),
+    take:entry=>later(()=>editor.prend(entry)),
+    tool:()=>editor?.outil()??'',
+    selected:()=>editor?.choisit()??0,
+    pick:tool=>later(()=>editor.prendOutil(tool)),
+    pictures() {pictures=!pictures;appear();if(pictures) later(()=>editor.images());},
     link:code=>later(()=>editor.lien(code)),
-    domain:key=>later(()=>editor.domaine(domains[key]??'')),
-    image:()=>editor?editor.image():Promise.reject(Error('L’éditeur se charge encore.'))
+    domain:key=>later(()=>editor.domaine(domains[key]??''))
   };
 }

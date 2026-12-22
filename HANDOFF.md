@@ -1,4 +1,10 @@
-# Passation · 16 décembre 2026
+# Passation · 22 décembre 2026
+
+## Unification · Écran simplifié et bibliothèque unique
+
+[Rapport U09](reports/U09/ecran-simplifie.md)
+
+Une barre, les outils à gauche, une seule bibliothèque où chaque modèle n’a qu’une fiche, des réglages qui s’ouvrent avec l’objet choisi. Aucune commande retirée. L’ancien écran reste dans Affichage.
 
 ## Unification · U07 commencée, M74
 

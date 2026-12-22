@@ -5,6 +5,6 @@
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/U07/selection.md",
-  "resume": "Lire les contrôles Firefox et WebKit, essayer Safari et un téléphone, intégrer U02 à U06, puis continuer U07 avec M79. Restent aussi M69, M64, M80, M51 et la fin de M71 à M73."
+  "lastReport": "reports/U09/ecran-simplifie.md",
+  "resume": "Essayer l’écran simplifié sous Firefox, Safari et un téléphone. Lire les contrôles Firefox et WebKit, essayer Safari et un téléphone, intégrer U02 à U06, puis continuer U07 avec M79. Restent aussi M69, M64, M80, M51 et la fin de M71 à M73."
 }
