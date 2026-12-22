@@ -7,7 +7,10 @@ import {bindCanvasMenus,contextIds} from './contextmenu.js';
 import {selectionArea,bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
-import {initSchemas} from './schemas.js';
+import {commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
+import {foldSymbol} from './symbolindex.js';
+import {electricGroups} from './studies.js';
+import {modelsFor,initSchemas} from './schemas.js';
 import {blankMount,mountBounds} from './mounts.js';
 import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
 import {rectifyPlate,migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
@@ -62,7 +65,7 @@ try {
 const abbreviationFor=key=>abbreviationByKey.get(key)??personalAbbreviations.get(key);
 const quickFragments={...fragmentNames,...Object.fromEntries(magnesiumKeys.map(key=>[key,key]))};
 const allAbbreviations=()=>[...abbreviationGroups,...personalAbbreviations.values()];
-const defaults={theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,symbols:innerWidth>480,models:innerWidth>850,snap:false,autoPairs:true,
+const defaults={textScale:'normal',theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,symbols:innerWidth>480,models:innerWidth>850,snap:false,autoPairs:true,
   representation:'topological',chargeStyle:'circle',electronStyle:'line',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
 let preferences={...defaults},doc=aspirin(),project=null,catalog=[];
@@ -129,24 +132,25 @@ const instructions={
   contour:'Clique pour placer les sommets · Entrée termine · Maj ajoute ou retire',
   box:'Glisse pour tracer un rectangle · Maj ajoute ou retire',
   lasso:'Glisse pour entourer les objets · Maj ajoute ou retire',
-  select:'Cliquer pour sélectionner · Glisser la poignée d’une flèche pour régler sa courbure',pan:'Glisser pour déplacer le plan de travail',
-  atom:'Clic sur C avec C actif pour prolonger la chaîne · Un autre élément remplace l’atome',bond:'Glisser pour tracer · Cliquer sur une liaison pour parcourir simple, double et triple',
-  fragment:'Cliquer dans le vide ou sur un atome pour attacher le groupement',
-  measure:'Cliquer sur les atomes dans l’ordre de mesure',
-  map:'Cliquer sur un atome, puis sur son correspondant dans le produit',
-  chain:'Glisser pour tracer une chaîne en zigzag de longueur réglable',
+  select:'Clique pour sélectionner · Glisse la poignée d’une flèche pour régler sa courbure',pan:'Glisse pour déplacer le plan de travail',
+  atom:'Clique sur C avec C actif pour prolonger la chaîne · Un autre élément remplace l’atome',bond:'Glisse pour tracer · Clique sur une liaison pour parcourir simple, double et triple',
+  fragment:'Clique dans le vide ou sur un atome pour attacher le groupement',
+  measure:'Clique sur les atomes dans l’ordre de mesure',
+  map:'Clique sur un atome, puis sur son correspondant dans le produit',
+  chain:'Glisse pour tracer une chaîne en zigzag de longueur réglable',
   pairs:'Clique sur un atome pour ajouter un doublet. Après six, le cycle repart de zéro. Retrouver la valeur de départ rétablit le mode automatique.',
-  charge:'Cliquer sur un atome pour modifier sa charge formelle',
-  stereo:'Glisser du sommet étroit vers l’extrémité large · Cliquer sur une liaison pour la modifier',
-  ring:'Cliquer à vide ou sur un atome · Cliquer sur une liaison pour fusionner un cycle',
-  shape:'Glisser pour tracer la forme choisie',nodes:'Sélectionne un objet, puis déplace ses nœuds ou ses poignées',
-  arrow:'Glisser de l’origine à la pointe de la flèche',text:'Clique pour placer du texte ou sur un texte existant pour le modifier',
+  charge:'Clique sur un atome pour modifier sa charge formelle',
+  stereo:'Glisse du sommet étroit vers l’extrémité large · Clique sur une liaison pour la modifier',
+  ring:'Clique à vide ou sur un atome · Clique sur une liaison pour fusionner un cycle',
+  shape:'Glisse pour tracer la forme choisie',nodes:'Sélectionne un objet, puis déplace ses nœuds ou ses poignées',
+  arrow:'Glisse de l’origine à la pointe de la flèche',text:'Clique pour placer du texte ou sur un texte existant pour le modifier',
   atomLabel:'Clique sur un atome pour modifier son symbole affiché',
-  node:'Cliquer pour placer un métabolite ou une étape',plus:'Cliquer pour placer un séparateur',
-  erase:'Cliquer sur un objet pour le supprimer',template:'Cliquer pour insérer le modèle sélectionné'
+  node:'Clique pour placer un métabolite ou une étape',plus:'Clique pour placer un séparateur',
+  erase:'Clique sur un objet pour le supprimer',template:'Clique pour insérer le modèle sélectionné'
 };
 const names={forward:'Directe',equilibrium:'Équilibre',reverse:'Inverse',retro:'Rétrosynthèse',curved:'Courbe',fishhook:'Demi-flèche',resonance:'Mésomérie ↔'};
 
+labelToolbar($);
 for(const el of document.querySelectorAll('[data-icon]')) el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));
 for(const entry of toolDefs) {
   if(!entry) { const divider=document.createElement('div'); divider.className='tool-separator'; $('tools').append(divider); continue; }
@@ -182,6 +186,7 @@ function focusMountSearch(symbols) {
 }
 function applyPreferences() {
   syncPanels();
+  document.documentElement.dataset.textScale=preferences.textScale;
   document.documentElement.dataset.theme=preferences.theme;
   document.documentElement.dataset.paper=preferences.paper;
   document.body.dataset.compact=preferences.compact;
@@ -830,7 +835,7 @@ $('templateSearch').addEventListener('input',renderCards);
 function modal(title,body,action,confirm='Valider') {
   const dialog=$('dialog');
   dialog.classList.remove('periodic-dialog','stereo-dialog','chemistry-dialog');
-  $('dialogTitle').textContent=title; $('dialogBody').innerHTML=body;
+  $('dialogTitle').textContent=commandName(title); $('dialogBody').innerHTML=body;
   $('confirm').textContent=confirm; $('confirm').hidden=!action;
   $('dialogForm').onsubmit=e=>{
     if(e.submitter?.value!=='ok') return;
@@ -1284,12 +1289,12 @@ function renderOverlay() {
         f.append(drawLine(x,y,mx,my,{stroke,'stroke-width':1/view.k,'stroke-dasharray':`${2/view.k} ${3/view.k}`}));
         const handle=svg('circle',{cx:mx,cy:my,r:6/view.k,class:'curve-handle',fill:'var(--canvas-control)',stroke,
           'stroke-width':2/view.k,'data-curve-id':i.id,'pointer-events':'all'});
-        handle.append(svg('title',{},'Glisser pour modifier la courbure'));
+        handle.append(svg('title',{},'Glisse pour modifier la courbure'));
         f.append(handle);
         for(const [end,cx,cy,ref] of [['start',arrow.x,arrow.y,i.startRef],['end',arrow.x2,arrow.y2,i.endRef]]) {
           const endpoint=svg('circle',{cx,cy,r:4.5/view.k,fill:ref?stroke:'var(--canvas-control)',stroke,
             'stroke-width':1.5/view.k,'data-arrow-end':end,'data-arrow-item':i.id,'pointer-events':'all',style:'cursor:crosshair'});
-          endpoint.append(svg('title',{},'Glisser pour déplacer '+(end==='start'?'le départ':'l’arrivée')+' · Alt libère l’ancre'));
+          endpoint.append(svg('title',{},'Glisse pour déplacer '+(end==='start'?'le départ':'l’arrivée')+' · Alt libère l’ancre'));
           f.append(endpoint);
         }
       } else {
@@ -1353,7 +1358,7 @@ function renderOverlay() {
       f.append(drawLine(center.x,center.y,x,y,{stroke,'stroke-width':1/view.k,'stroke-dasharray':`${4/view.k} ${3/view.k}`}));
       const grip=svg('circle',{cx:x,cy:y,r:6/view.k,fill:'var(--canvas-control)',stroke,'stroke-width':1.5/view.k,
         'data-rotation-handle':'true','pointer-events':'all',style:'cursor:grab'});
-      grip.append(svg('title',{},'Glisser pour faire pivoter · pas de 30°'));
+      grip.append(svg('title',{},'Glisse pour faire pivoter · pas de 30°'));
       f.append(grip);
     }
   }
@@ -2111,16 +2116,17 @@ function applyStructureCommand(action,scoped) {
   });
   setStatus('Modification appliquée');
 }
+const textScaleField='<label>Taille du texte de l’interface<select name="textScale"><option value="normal">Normal</option><option value="large">Grand</option><option value="larger">Très grand</option></select></label>';
 function localWorkspaceSettings() {
   const panel=!mountMode;
   modal('Préférences · '+workspaceNames[workspaceMode()],
-    '<label>Thème de l’interface<select name="theme"><option value="light">Clair</option><option value="dark">Sombre</option></select></label>'+
+    textScaleField+'<label>Thème de l’interface<select name="theme"><option value="light">Clair</option><option value="dark">Sombre</option></select></label>'+
     (panel?'<label>Couleur du plan<select name="paper"><option value="light">Claire</option><option value="dark">Sombre</option></select></label>'+
       '<label class="toggle"><input type="checkbox" name="grid"> Afficher la grille</label>'+
       '<label class="toggle"><input type="checkbox" name="snap"> Accrocher à la grille</label>'+
       '<label class="toggle"><input type="checkbox" name="panel"> Afficher l’inspecteur d’objets</label>':'')+
     '<label class="toggle"><input type="checkbox" name="compact"> Barre d’outils compacte</label>',data=>{
-      preferences={...preferences,theme:data.get('theme'),compact:data.has('compact'),
+      preferences={...preferences,textScale:data.get('textScale')||'normal',theme:data.get('theme'),compact:data.has('compact'),
         ...(panel?{paper:data.get('paper'),grid:data.has('grid'),snap:data.has('snap'),panel:data.has('panel')}:{})};
       applyPreferences();
     },'Appliquer');
@@ -2131,7 +2137,7 @@ function localWorkspaceSettings() {
 }
 function settings() {
   if(workspaceMode()!=='structure') {localWorkspaceSettings();return;}
-  modal('Préférences du plan de travail',`<label>Thème de l’interface<select name="theme"><option value="dark">Sombre</option><option value="light">Clair</option></select></label>
+  modal('Préférences du plan de travail',`${textScaleField}<label>Thème de l’interface<select name="theme"><option value="dark">Sombre</option><option value="light">Clair</option></select></label>
     <label>Couleur du plan<select name="paper"><option value="light">Claire</option><option value="dark">Sombre</option></select></label>
     <label class="toggle"><input type="checkbox" name="grid"> Afficher la grille</label>
     <label>Représentation<select name="representation"><option value="lewis">Lewis</option><option value="topological">Topologique</option><option value="developed">Développée</option><option value="semi">Semi-développée</option></select></label>
@@ -2145,7 +2151,7 @@ function settings() {
     <label class="toggle"><input type="checkbox" name="snap"> Aligner sur la grille (pas de 12 unités)</label>
     <label class="toggle"><input type="checkbox" name="compact"> Barre d’outils compacte</label>
     <label class="toggle"><input type="checkbox" name="panel"> Afficher l’inspecteur</label>`,data=>{
-    preferences={...preferences,theme:data.get('theme'),paper:data.get('paper'),grid:data.has('grid'),snap:data.has('snap'),compact:data.has('compact'),panel:data.has('panel'),autoPairs:data.has('autoPairs'),
+    preferences={...preferences,textScale:data.get('textScale')||'normal',theme:data.get('theme'),paper:data.get('paper'),grid:data.has('grid'),snap:data.has('snap'),compact:data.has('compact'),panel:data.has('panel'),autoPairs:data.has('autoPairs'),
       representation:data.get('representation'),chargeStyle:data.get('chargeStyle'),electronStyle:'line',
       electronSize:Number(data.get('electronSize')),electronGap:Number(data.get('electronGap')),
       electronDistance:Number(data.get('electronDistance')),stereoLabels:data.has('stereoLabels'),monochrome:data.has('monochrome')};
@@ -2232,7 +2238,7 @@ function workspaceHelp() {
   <div class="metric"><span>Tout sélectionner / supprimer</span><b>Ctrl+A / Suppr</b></div>
   <div class="metric"><span>Copier / coller les objets</span><b>Ctrl+C / Ctrl+V</b></div>
   <div class="metric"><span>Annuler / rétablir</span><b>Ctrl+Z / Ctrl+Maj+Z</b></div>
-  <div class="metric"><span>Enregistrer</span><b>Ctrl+S</b></div></div>`,null);
+  ${menuRecords(studioMenuGroups(),'Structure').filter(r=>['Ctrl+O','Ctrl+K','Ctrl+S'].includes(r.shortcut)).map(r=>`<div class="metric"><span>${r.name}</span><b>${r.shortcut}</b></div>`).join('')}</div>`,null);
 }
 $('help').onclick=workspaceHelp;
 
@@ -3862,14 +3868,8 @@ function huckelDialog() {
   },'Calculer');
 }
 
-function commandPalette() {
-  const mode=workspaceMode();
-  const fromMenu=(entries,group)=>entries.flatMap(entry=>{
-    if(!entry||entry[1]===commandPalette) return [];
-    return Array.isArray(entry[1])?fromMenu(entry[1],group+' › '+entry[0]):[[entry[0],group,entry[1]]];
-  });
-  const commands=mode!=='structure'?studioMenuGroups().flatMap(([name,entries])=>fromMenu(entries,name)):[
-
+function structureShortcuts() {
+  return [
     ['Sélection polygonale','Structure',()=>setTool('contour')],['Sélection par sous-structure','Structure',selectSubstructureDialog],
     ['Fusionner deux atomes','Structure',()=>fusionCommand('atoms')],['Fusion par superposition','Structure',()=>fusionCommand('overlap')],
     ['Sélection au lasso','Structure',()=>setTool('lasso')],['Sélection chimique','Structure',chemicalSelectionDialog],
@@ -3914,24 +3914,73 @@ function commandPalette() {
     ['Enregistrer un modèle','Bibliothèque',saveCatalogDialog],['Copier sous un format chimique','Édition',copyAsDialog],
     ['Inverser la sélection','Édition',()=>selectAll(true)]
   ];
-  modal('Chercher une commande','<input id="commandSearch" type="search" placeholder="Rechercher dans cet espace" aria-label="Chercher une commande"><div class="command-list" id="commandList"></div>',null);
+}
+function commandPalette() {
+  const commands=workspaceMode()==='structure'?structureShortcuts():
+    menuRecords(studioMenuGroups(),'',commandPalette).map(row=>[row.label,row.path,row.action]);
+  modal('Chercher une commande','<input id="commandSearch" type="search" placeholder="Commande, symbole ou modèle dans les 12 ateliers" aria-label="Rechercher une commande"><div class="command-list" id="commandList"></div>',null);
   const input=$('commandSearch'),list=$('commandList');
-  let items=[];
-  const execute=action=>{ $('dialog').close();try {action();}catch(error) {showError(error);} };
-  const normalize=value=>value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
-  const redraw=()=>{
-    const scope=normalize(input.value);
-    items=commands.filter(([label,group])=>normalize(label+' '+group).includes(scope));
-    list.replaceChildren(...items.map(([label,group,action])=>{
-      const button=document.createElement('button'),type=document.createElement('small');
-      button.type='button';button.textContent=label;type.textContent=group;button.append(type);
-      button.onclick=()=>execute(action);return button;
-    }));
-    if(!items.length) list.textContent='Aucune commande trouvée.';
+  const current=schemas?.active?'course':mountMode?mountEditor.scope():workMode;
+  const labels={structure:'Structure',draw:'Dessin',chemistry:'Montages de chimie',course:'Schémas de cours',
+    ...Object.fromEntries(Object.entries(physicsSections).map(([id,p])=>[id,p.name]))};
+  const rows=[],seen=new Set();
+  function add(id,row) {
+    const key=JSON.stringify([id,row.aliases.length?'':row.path,row.name]);
+    if(seen.has(key)) return;
+    seen.add(key);
+    rows.push({...row,id,atelier:labels[id]});
+  }
+  for(const id of new Set([current,...Object.keys(labels)])) {
+    const mode=id==='chemistry'?'chemistryMounts':physicsSections[id]||id==='course'?'mounts':id;
+    const groups=id===current?studioMenuGroups():menusFor(mode,id,id==='course');
+    for(const row of menuRecords(groups,labels[id],commandPalette)) add(id,row);
+    const extras=id===current?commands:id==='structure'?structureShortcuts():[];
+    for(const [name,path,action] of extras) add(id,commandRecord(name,labels[id],path,action));
+  }
+  for(const [path,ids] of electricGroups) for(const key of ids.split(' ')) {
+    const button=$('mount'+key);
+    const name=button.getAttribute('aria-label')||button.title||button.textContent;
+    if(name) add('electric',commandRecord(name,'Électricité',path,()=>button.click(),'',key,()=>true));
+  }
+  for(const {subject,name,text,kind,run} of mountEditor.catalogEntries()) {
+    add(subject,commandRecord(name,labels[subject],kind,()=>{focusMountSearch(kind==='Symboles');run();},'',text));
+  }
+  for(const subject of Object.keys(physicsSections)) for(const [name,category] of modelsFor(subject)) {
+    add('course',commandRecord(name,labels.course,'Modèles › '+category,()=>schemas.model(name)));
+  }
+  const execute=row=>{
+    $('dialog').close();
+    try {
+      if(row.id!==current) {
+        if(row.id==='course') openSchemas();
+        else if(physicsSections[row.id]) {
+          schemas.hide();openMountMode('physics',row.id);refreshWorkspace();
+        } else setWorkMode(row.id==='chemistry'?'chemistryMounts':row.id);
+      }
+      row.action();
+    } catch(error) {showError(error);}
   };
-  input.oninput=redraw;
-  input.onkeydown=e=>{if(e.key==='Enter'&&items.length) {e.preventDefault();execute(items[0][2]);}};
-  input.focus();redraw();
+  let items=[];
+  function render(start=0) {
+    if(!start) list.replaceChildren();
+    for(const row of items.slice(start,start+60)) {
+      const button=document.createElement('button'),type=document.createElement('small');
+      button.type='button';button.textContent=row.name;
+      type.textContent=(row.id===current?'':'Trouvé en ')+row.atelier+' › '+row.path+(row.shortcut?' · '+row.shortcut:'');
+      button.append(type);button.onclick=()=>execute(row);list.append(button);
+    }
+    if(items.length>start+60) {
+      const more=document.createElement('button');more.type='button';more.textContent='Afficher la suite';
+      more.onclick=()=>{more.remove();render(start+60);};list.append(more);
+    }
+    if(!items.length) list.textContent='Aucun résultat. Essaie un autre mot.';
+  }
+  input.oninput=()=>{items=searchCommands(rows,input.value);render();};
+  input.onkeydown=e=>{
+    if(e.key==='Enter'&&items.length) {e.preventDefault();execute(items[0]);}
+    if(e.key==='Escape') {e.preventDefault();e.stopPropagation();$('dialog').close();}
+  };
+  input.focus();input.oninput();
 }
 function copyAsDialog(initial='orbital') {
   modal('Copier une représentation',`<label>Format<select name="format" id="copyFormat">
@@ -4696,14 +4745,42 @@ function insertAnalysisResults(source,rows) {
   });
   setTool('select');
 }
+const reactionSearch='<label>Rechercher dans les deux banques<input id="orgSearch" type="search" placeholder="NaBH4, Lindlar, acétone…" autofocus></label>';
+function reactionTabs(legacy,query,filter) {
+  const tabs=document.createElement('div'),input=$('orgSearch');
+  tabs.className='reaction-tabs';
+  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Banques de réactions');
+  input.value=typeof query==='string'?query:'';
+  const count=()=> {
+    const term=input.value;
+    tabs.children[0].textContent='Formulaire et OpenStax ('+findReactions(term,{},null).length+')';
+    tabs.children[1].textContent='Exemples organiques ('+matchingExamples(term).length+')';
+  };
+  for(const [i,open] of [organicDialog,legacyOrganicDialog].entries()) {
+    const button=document.createElement('button');
+    button.type='button';button.setAttribute('aria-pressed',String(Boolean(i)===legacy));
+    button.onclick=()=>{if(Boolean(i)!==legacy) open(input.value);};
+    tabs.append(button);
+  }
+  $('dialogBody').insertBefore(tabs,$('dialogBody').children[1]??null);
+  input.oninput=()=>{count();filter();};
+  count();filter();
+}
+function matchingExamples(query,rows=examples) {
+  const terms=foldSymbol(query).split(' ');
+  return rows.filter(row=>{
+    const text=foldSymbol(Object.values(row).join(' '));
+    return terms.every(t=>text.includes(t));
+  });
+}
 function organicDialog(query='') {
   const source=activeMolecule();
   const fields={domain:'Domaine',family:'Fonction ou famille',mechanism:'Mécanisme'};
   const selectors=Object.entries(fields).map(([k,title])=>
     `<label>${title}<select id="org-${k}"><option value="">Tous</option></select></label>`).join('');
   let drawing,matches=[];
-  modal('Banque de réactions',`
-    <label>Nom, espèce, conditions ou page<input id="orgSearch" type="search" placeholder="NaBH4 cétone, Lindlar, 317…" autofocus></label>
+  modal('Réactions',`
+    ${reactionSearch}
     <div class="organic-filters">${selectors}
       <label>Collection<select id="orgCollection"><option value="">Toutes</option><option>Formulaire</option><option>OpenStax</option></select></label>
     </div>
@@ -4722,7 +4799,7 @@ function organicDialog(query='') {
     $('confirm').hidden=!e;
     $('orgModeLabel').hidden=!(e?.start&&e.equation);
     details.replaceChildren();
-    if(!e) {details.textContent='Aucun résultat. Élargir les filtres ou désactiver la recherche par substrat.';return;}
+    if(!e) {details.textContent='Aucun résultat. Élargis les filtres ou désactive la recherche par substrat.';return;}
     const illustrated=e.start&&(!e.equation||mode.value==='structure');
     drawing=reactionDrawing(e,illustrated);
     if(illustrated){
@@ -4757,20 +4834,18 @@ function organicDialog(query='') {
     for(const value of [...new Set(bank.map(e=>e[k]))].sort((a,b)=>a.localeCompare(b,'fr'))) select.add(new Option(value));
     select.onchange=filter;
   }
-  if(typeof query==='string') $('orgSearch').value=query;
-  $('orgSearch').oninput=filter;
   $('orgExact').onchange=$('orgCollection').onchange=filter;
   list.onchange=mode.onchange=show;
-  filter();
+  reactionTabs(false,query,filter);
 }
-function legacyOrganicDialog() {
+function legacyOrganicDialog(query='') {
   const source=activeMolecule();
   const selectors=Object.entries(criteria).map(([k,title])=>
     `<label>${title}<select id="org-${k}"><option value="">Tous</option>${[...new Set(examples.map(e=>e[k]))].map(v=>`<option>${v}</option>`).join('')}</select></label>`).join('');
   let drawing;
-  modal('Bibliothèque de réactions organiques',`
+  modal('Réactions',`${reactionSearch}
     <div class="organic-filters">${selectors}</div>
-    <label class="org-exact"><input type="checkbox" id="orgExact" ${source.atoms.length?'checked':''}> Substrat identique au dessin ou à la sélection</label>
+    <label class="org-exact"><input type="checkbox" id="orgExact" ${source.atoms.length?'':'disabled'}> Substrat identique au dessin ou à la sélection</label>
     <label>Exemple documenté<select id="orgList"></select></label>
     <div id="orgDetails" aria-live="polite"></div>`,()=>{
       if(!drawing) return false;
@@ -4782,7 +4857,7 @@ function legacyOrganicDialog() {
   function show() {
     const e=matches[list.selectedIndex];
     drawing=null;$('confirm').hidden=!e;
-    if(!e) {details.textContent='Produit inconnu pour cette combinaison. Élargir les filtres pour consulter d’autres exemples.';return;}
+    if(!e) {details.textContent='Produit inconnu pour cette combinaison. Élargis les filtres pour consulter d’autres exemples.';return;}
     drawing=organicDrawing(e);
     const preview=moleculePreview(drawing);
     preview.setAttribute('height',145);
@@ -4793,12 +4868,12 @@ function legacyOrganicDialog() {
   }
   function filter() {
     const filters=Object.fromEntries(Object.keys(criteria).map(k=>[k,$('org-'+k).value]));
-    matches=organicMatches(filters,$('orgExact').checked?source:null);
+    matches=matchingExamples($('orgSearch').value,organicMatches(filters,$('orgExact').checked?source:null));
     list.replaceChildren(...matches.map(e=>new Option(e.start+' · '+e.change+' · '+e.selectivity+' · '+e.conditions)));
     list.disabled=!matches.length;show();
   }
   for(const k of Object.keys(criteria)) $('org-'+k).onchange=filter;
-  $('orgExact').onchange=filter;list.onchange=show;filter();
+  $('orgExact').onchange=filter;list.onchange=show;reactionTabs(true,query,filter);
 }
 function insertDiagram(drawing) {
   for(const key of ['atoms','bonds','items']) if(doc[key].length+drawing[key].length>50000)
@@ -4931,10 +5006,9 @@ function allResonanceDialog(simple=false) {
   $('switchResonance').onclick=()=>allResonanceDialog(!simple);
   if(simple) $('insertAllAnalysis').textContent='Insérer les formes retenues';
 }
-function localWorkspaceMenus(mode,open,use,transform,pref,pageList) {
-  const course=Boolean(schemas?.active);
+function localWorkspaceMenus(mode,open,use,transform,pref,pageList,subject,course) {
   const draw=mode==='draw',chem=mode==='chemistryMounts';
-  const profile=draw||chem?null:physicsSections[mountEditor.scope()];
+  const profile=draw||chem?null:physicsSections[subject];
   const file=['Fichier',[
     ['Nouveau…',newDialog],['Ouvrir / Importer…',openDialog,'Ctrl+O'],['Enregistrer',saveFile,'Ctrl+S'],null,
     ...(!draw&&!course?[['Exporter le montage en SVG',open('mountExport')]]:[]),
@@ -5023,6 +5097,9 @@ function courseMenus(file,pages,help) {
 }
 
 function studioMenuGroups() {
+  return menusFor(workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active));
+}
+function menusFor(mode,subject,course=false) {
   const open=id=>()=>$(id).click();
   const use=id=>()=>setTool(id);
   const transform=id=>()=>applyStructureCommand(id,selection.size>0);
@@ -5030,8 +5107,7 @@ function studioMenuGroups() {
   const pageList=()=>project.pages.map((page,index)=>[
     `${index+1}. ${page.document.title}`,()=>changePage(page.id)
   ]);
-  const mode=workspaceMode();
-  if(mode!=='structure') return localWorkspaceMenus(mode,open,use,transform,pref,pageList);
+  if(mode!=='structure') return localWorkspaceMenus(mode,open,use,transform,pref,pageList,subject,course);
   return [
     ['Fichier',[
       ['Nouveau…',newDialog],['Ouvrir / Importer…',openDialog,'Ctrl+O'],
@@ -5149,58 +5225,7 @@ function expandedMenu(root) {
 function refreshStudioMenus() {
   if(!menusInstalled) return;
   const root=$('menus');
-  const close=()=>expandedMenu(root)?.click();
-  function menuButton(label,action,top=false,shortcut='') {
-    const frame=document.createElement('div'),button=document.createElement('button');
-    button.type='button';button.textContent=label;frame.append(button);
-    if(!Array.isArray(action)) {
-      if(shortcut) {
-        const hint=document.createElement('kbd');hint.textContent=shortcut;button.append(hint);
-      }
-      button.onclick=()=>{close();try {action();}catch(error) {showError(error);}};
-      return frame;
-    }
-    frame.className=top?'menu-root':'menu-branch';
-    button.setAttribute('aria-expanded','false');
-    const panel=document.createElement('div');
-    panel.className='menu-panel';panel.hidden=true;
-    button.onclick=()=>{
-      const open=panel.hidden;
-      for(const sibling of frame.parentElement.children) {
-        if(sibling===frame) continue;
-        const trigger=sibling.firstElementChild,sub=sibling.lastElementChild;
-        if(trigger?.getAttribute('aria-expanded')==='true') {
-          trigger.setAttribute('aria-expanded','false');sub.hidden=true;
-        }
-      }
-      panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
-      if(open) {
-        const entries=top?studioMenuGroups().find(([name])=>name===label)?.[1]??[]:action;
-        panel.replaceChildren(...entries.map(entry=>{
-          if(entry) return menuButton(entry[0],entry[1],false,entry[2]);
-          return document.createElement('hr');
-        }));
-        if(top) {
-          const rect=button.getBoundingClientRect();
-          panel.style.top=rect.bottom+'px';
-          panel.style.left=Math.max(4,Math.min(rect.left,innerWidth-panel.offsetWidth-5))+'px';
-          panel.style.maxHeight=Math.max(100,window.innerHeight-rect.bottom-8)+'px';
-        } else {
-          button.scrollIntoView?.({block:'nearest'});
-        }
-      }
-    };
-    button.onkeydown=e=>{
-      if(e.key==='ArrowDown'||e.key==='ArrowRight'&&!top) {
-        e.preventDefault();e.stopPropagation();
-        if(panel.hidden) button.click();
-        panel.querySelector('button')?.focus();
-      }
-    };
-    frame.append(panel);
-    return frame;
-  }
-  root.replaceChildren(...studioMenuGroups().map(([label,entries])=>menuButton(label,entries,true)));
+  renderMenus(root,expandedMenu,studioMenuGroups,showError);
 }
 function installStudioMenus() {
   const root=$('menus');

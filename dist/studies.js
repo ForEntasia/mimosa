@@ -263,16 +263,17 @@ export function studyPanel(t){
   box.append(controls);return box;
 }
 
-export function compactTools(byId){
-  const toolbar=byId('mountSelect').parentElement;
-  if(!toolbar||!document.createElement('div').showPopover)return ()=>{};
-  const menus=[
+export const electricGroups=[
     ['Édition','RectangleSelect LassoSelect Connected Focus Snap Groups LeaveGroup Layers OpticDuplicate Rotate Angle'],
     ['Schéma','Wiring NumberNodes Annotations Sense Callout ElectricStyle ComponentSheet ScientificStyle'],
     ['Analyse','Lesson Theorems Transient Energy Simulation Bode Stability Measured'],
     ['Instruments','Oscilloscope Generator Fourier Spice'],
     ['Électronique','Amp AmpNetwork Nonlinear Digital']
-  ].map(([label,ids],i)=>{
+  ];
+export function compactTools(byId){
+  const toolbar=byId('mountSelect').parentElement;
+  if(!toolbar||!document.createElement('div').showPopover)return ()=>{};
+  const menus=electricGroups.map(([label,ids],i)=>{
     const toggle=document.createElement('button'),menu=document.createElement('div');
     toggle.textContent=label+' ▾';toggle.title=label;toggle.hidden=true;
     menu.id='electricMenu'+i;menu.className='electric-menu';menu.popover='auto';

@@ -606,7 +606,7 @@ export function initMountEditor(api) {
         const {x,y}=mountPort(node,ref.port),size=10*handleScale();
         const handle=svg('rect',{x:x-size/2,y:y-size/2,width:size,height:size,rx:size/5,fill:'#fff',
           stroke:'#076dd0','stroke-width':1.8*handleScale(),style:'cursor:crosshair','data-rewire':side});
-        handle.append(svg('title',{},'Glisser pour déplacer cette extrémité'));
+        handle.append(svg('title',{},'Glisse pour déplacer cette extrémité'));
         scene.append(handle);
       }
     }
@@ -1090,6 +1090,33 @@ export function initMountEditor(api) {
     };
     input.click();
   };
+  function groupsFor(subject) {
+    return subject!=='chemistry'?physicsSymbolGroups(subject):mountProfile('chemistry').families.map((name,index)=>[
+      name,[...mountSymbols].filter(([key,spec])=>!isLooseEnd(key)&&spec.domain==='chemistry'&&spec.family===index).map(([key])=>key)
+    ]).filter(([,keys])=>keys.length);
+  }
+  function catalogEntries() {
+    const rows=[];
+    for(const subject of ['chemistry',...Object.keys(physicsSections)]) {
+      const library=symbolIndex(subject,groupsFor(subject));
+      for(const key of library.find('')) {
+        const {name,text}=library.get(key);
+        rows.push({subject,name,text,kind:'Symboles',run(){
+          family.value=modelFilter.value='all';search.value=name;buildPalette();
+          const button=palette.querySelector('[data-mount-choice="'+key+'"]');
+          button?.scrollIntoView?.({block:'nearest'});button?.click();
+        }});
+      }
+    }
+    for(const [area,list] of Object.entries(templateLists)) list.forEach((t,i)=>{
+      const subject=area==='chemistry'?'chemistry':t.code?'electric':physicsSectionFor(t);
+      rows.push({subject,name:t.name,text:[t.code,t.category].join(' '),kind:'Modèles',run(){
+        studyFamily.value='all';templateSearch.value=t.code||t.name;
+        buildTemplateList();template.value=String(i);showTemplate();template.focus();
+      }});
+    });
+    return rows;
+  }
   function populateProfile() {
     const profile=mountProfile(domain);
     for(const [key,section] of Object.entries(physicsSections)) byId(section.button).setAttribute('aria-pressed',String(key===subject));
@@ -1124,9 +1151,7 @@ export function initMountEditor(api) {
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
-    libraryGroups=sections?physicsSymbolGroups(subject):profile.families.map((name,index)=>[
-      name,[...mountSymbols].filter(([key,spec])=>!isLooseEnd(key)&&spec.domain===domain&&spec.family===index).map(([key])=>key)
-    ]).filter(([,keys])=>keys.length);
+    libraryGroups=groupsFor(scope());
     modelFilter.hidden=!electricMode();modelFilter.value='all';
     index=symbolIndex(scope(),libraryGroups);
     starKey=opticalMode()?'orbital-optics-favorites':'mimosa-'+scope()+'-favorites';
@@ -2647,7 +2672,7 @@ export function initMountEditor(api) {
       populateProfile();buildPalette();restoreView();pick('select');
     },
     hide() {opened=false;groupInspector.clear();panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
-    refresh,fit,selectAll,
+    refresh,fit,selectAll,catalogEntries,
     scope,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},
