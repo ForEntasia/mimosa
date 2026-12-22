@@ -11,7 +11,7 @@ import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
 import {commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
 import {foldSymbol} from './symbolindex.js';
-import {electricGroups} from './studies.js';
+import {barGroups} from './barre.js';
 import {modelsFor,initSchemas} from './schemas.js';
 import {blankMount,mountBounds,mountSymbols} from './mounts.js';
 import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
@@ -3985,8 +3985,9 @@ function commandPalette() {
     const extras=id==='structure'?(id===current?commands:structureShortcuts()):[];
     for(const [name,path,action] of extras) add(id,commandRecord(name,labels[id],path,action));
   }
-  for(const [path,ids] of electricGroups) for(const key of ids.split(' ')) {
-    const button=$('mount'+key);
+  for(const [menu,groups] of barGroups) for(const [group,ids] of groups) for(const key of ids.split(' ')) {
+    if(key==='Appearance') continue;
+    const button=$('mount'+key),path=group?menu+' › '+group:menu;
     const name=button.getAttribute('aria-label')||button.title||button.textContent;
     if(name) add('electric',commandRecord(name,'Électricité',path,()=>button.click(),'',key,()=>true));
   }
@@ -5054,6 +5055,7 @@ function allResonanceDialog(simple=false) {
   $('switchResonance').onclick=()=>allResonanceDialog(!simple);
   if(simple) $('insertAllAnalysis').textContent='Insérer les formes retenues';
 }
+function mountAppearance(value) {$('mountAppearance').value=value;$('mountAppearance').onchange();}
 function localWorkspaceMenus(mode,open,use,transform,pref,pageList,subject,course) {
   const draw=mode==='draw',chem=mode==='chemistryMounts';
   const profile=draw||chem?null:physicsSections[subject];
@@ -5086,6 +5088,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList,subject,cours
   const options=['Affichage',[
     ['Grille',open('grid')],['Cadrer',open('fit')],...(draw?[['Cadrer la sélection',fitSelection]]:[]),['Zoom avant',open(draw?'plus':'mountPlus')],['Zoom arrière',open(draw?'minus':'mountMinus')],
     ...(draw?[['Inspecteur d’objets',open('panel')],['Accrochage à la grille',pref('snap')],['Guide de mise en page',pref('pageGuide')]]:[]),
+    ...(draw?[]:[['Couleurs du schéma',[['En couleurs',()=>mountAppearance('color')],['En noir et blanc',()=>mountAppearance('print')]]]]),
     ['Thème clair / sombre',open('theme')],['Préférences…',settings]
   ]];
   const help=['Aide',[
