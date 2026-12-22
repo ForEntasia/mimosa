@@ -1717,13 +1717,14 @@ function startDrawing(e) {
   if(drag||e.button>1) return;
   if(e.button===1) e.preventDefault();
   stage.focus({preventScroll:true});
-  const p=stagePoint(e),w=world(p),t=hit(e.target);
+  const target=freshTarget(e);
+  const p=stagePoint(e),w=world(p),t=hit(target);
   if(!arrowableHit(t)) closePathArrows();
-  const curveId=e.target.closest?.('[data-curve-id]')?.getAttribute('data-curve-id');
-  const handle=e.target.closest?.('[data-draw-handle]');
-  const arrowEnd=e.target.closest?.('[data-arrow-end]');
-  const rotation=e.target.closest?.('[data-rotation-handle]');
-  const plateControl=['select','nodes'].includes(tool)&&!e.shiftKey?e.target.closest?.('[data-plate-control]'):null;
+  const curveId=target.closest?.('[data-curve-id]')?.getAttribute('data-curve-id');
+  const handle=target.closest?.('[data-draw-handle]');
+  const arrowEnd=target.closest?.('[data-arrow-end]');
+  const rotation=target.closest?.('[data-rotation-handle]');
+  const plateControl=['select','nodes'].includes(tool)&&!e.shiftKey?target.closest?.('[data-plate-control]'):null;
   const mode=space||tool==='pan'||e.button===1?'pan':arrowEnd?'arrowEnd':rotation?'rotate':handle?'drawHandle':plateControl?'plateControl':
     tool==='select'?(curveId?'curve':t?'move':'box'):tool==='nodes'?(t?.kind==='item'?'nodeSelect':'box'):tool;
 
@@ -1782,6 +1783,17 @@ function startDrawing(e) {
   if(mode==='arrow'&&['curved','fishhook'].includes(arrow)&&!e.altKey) drag.startRef=arrowAnchor(t,w);
   if(e.pointerType!=='touch') stage.setPointerCapture(e.pointerId);
 }
+// Un clic très rapide peut précéder le prochain affichage : dessiner d’abord, puis viser l’image à jour.
+function freshTarget(e) {
+  if(!stalePress) return e.target;
+  stalePress=false;
+  return document.elementFromPoint(e.clientX,e.clientY)??e.target;
+}
+let stalePress=false;
+for(const type of ['pointerdown','contextmenu','dblclick']) stage.addEventListener(type,()=>{
+  stalePress=Boolean(frame);
+  if(frame) {cancelAnimationFrame(frame);render();}
+},true);
 stage.addEventListener('pointerdown',startDrawing);
 stage.addEventListener('pointerleave',()=>{placementCursor=null;schedule();});
 stage.addEventListener('pointermove',e=>{
@@ -5712,7 +5724,8 @@ function setupScreen() {
       workMode==='draw'?{type:'Modèles',subject:'draw',query:''}:{type:'Molécules',subject:'chemistry',query:''},
     makeLibrary:(root,parts,close)=>createLibrary({root,subjects:librarySubjects,entries:libraryEntries,status:setStatus,close,
       commands:query=>commandTree(screen.entries('Insérer'),screen.run,query),
-      personal:()=>[['Enregistrer la sélection…',saveCatalogDialog],['Rechercher / gérer…',catalogDialog]].map(([name,action])=>{
+      shortcuts:type=>(type==='Mes modèles'?[['Enregistrer la sélection…',saveCatalogDialog],['Rechercher / gérer…',catalogDialog]]:
+        type==='Réactions'?[['Banque de réactions…',()=>organicDialog()],['Exemples organiques…',()=>legacyOrganicDialog()]]:[]).map(([name,action])=>{
         const button=document.createElement('button');button.type='button';button.textContent=name;button.onclick=action;return button;
       }),
       native:{...parts,

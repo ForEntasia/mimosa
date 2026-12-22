@@ -14,7 +14,8 @@ export const libraryTypes=['Tout','Symboles','Modèles','Molécules','Réactions
 export function mergeEntries(entries) {
   const cards=[],byName=new Map();
   for(const entry of entries) {
-    const name=fold(entry.name),key=cousins.get(name)??name;
+    // Une réaction garde sa propre fiche, même si une molécule porte le même nom.
+    const name=fold(entry.name),key=(entry.type==='Réactions'?'réaction|':'')+(cousins.get(name)??name);
     const same=(byName.get(key)??[]).find(card=>!card.variants.some(v=>v.kind===entry.kind)&&card.type!=='Symboles'&&entry.type!=='Symboles');
     if(same) {
       same.variants.push(entry);same.search+=' '+fold(entry.name+' '+(entry.words??''));
@@ -37,7 +38,7 @@ export function findCards(cards,{query='',type='Tout',subject=''}={}) {
   return found.map((card,i)=>[rank(card),i,card]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(row=>row[2]);
 }
 
-export function createLibrary({root,subjects,entries,commands,personal,native,status,close}) {
+export function createLibrary({root,subjects,entries,commands,shortcuts,native,status,close}) {
   const el=(tag,text='')=>{const node=document.createElement(tag);node.textContent=text;return node;};
   let type='Tout',subject='',cards=null,limit=60,open=null,symbols=false;
   const head=el('div');head.className='library-head';
@@ -113,7 +114,7 @@ export function createLibrary({root,subjects,entries,commands,personal,native,st
       pick.hidden=true;return;
     }
     pick.hidden=false;
-    if(type==='Mes modèles') extra.append(...personal());
+    extra.append(...shortcuts(type));
     cards??=mergeEntries(entries());
     const found=findCards(cards,{query:search.value,type,subject});
     count.textContent=found.length.toLocaleString('fr-FR')+(found.length>1?' résultats':' résultat');
@@ -129,7 +130,15 @@ export function createLibrary({root,subjects,entries,commands,personal,native,st
   }
   for(const name of libraryTypes) {
     const button=el('button',name);button.type='button';
-    button.onclick=()=>{type=name;limit=60;open=null;list.scrollTop=0;render();};tabs.append(button);
+    button.onclick=()=>{
+      type=name;limit=60;open=null;list.scrollTop=0;
+      // Rien de ce type dans la matière affichée, par exemple les réactions depuis l’optique : montrer toutes les matières.
+      if(subject&&name!=='Tracés'&&!native.available(subject)||['Molécules','Réactions','Mes modèles'].includes(name)) {
+        cards??=mergeEntries(entries());
+        if(!findCards(cards,{type,subject}).length) subject='';
+      }
+      render();
+    };tabs.append(button);
   }
   search.oninput=()=>{limit=60;open=null;list.scrollTop=0;render();};
   pick.onchange=()=>{subject=pick.value;limit=60;list.scrollTop=0;native.subject(subject);render();};

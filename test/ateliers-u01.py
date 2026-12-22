@@ -6,7 +6,7 @@ from pages_u02 import check_pages
 from reprise_u02 import check_resume
 from commandes_u03 import check_commands
 import barre_u06
-from gestes_u07 import check_gestures
+from gestes_u07 import check_gestures, check_fast_clicks
 from ecran_u09 import check_places, check_library
 from contraste_u01 import measure, verify_primary_buttons
 from temoins_u01 import check_files, isolated_context
@@ -185,6 +185,7 @@ with sync_playwright() as pw:
         getattr(barre_u06, name)(browser, Path(file).resolve().as_uri(), out)
     check_gestures(browser, Path(file).resolve().as_uri(), out)
     check_gestures(browser, Path(file).resolve().as_uri(), out, ecran=True)
+    check_fast_clicks(browser, Path(file).resolve().as_uri())
     check_places(browser, Path(file).resolve().as_uri())
     check_library(browser, Path(file).resolve().as_uri(), out)
     browser.close()

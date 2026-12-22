@@ -31,3 +31,8 @@ test('une commande rangée ailleurs quitte le menu, les autres restent',()=>{
   assert.deepEqual(kept.map(([name])=>name),['Copier','Sélection']);
   assert.deepEqual(kept[1][1].map(([name])=>name),['Tout inverser']);
 });
+
+test('une réaction ne se mélange pas à la molécule du même nom',()=>{
+  const cards=mergeEntries([row('Acide benzoïque','Molécule',{type:'Molécules'}),row('Acide benzoïque','Réaction',{type:'Réactions'})]);
+  assert.deepEqual(cards.map(c=>c.type),['Molécules','Réactions']);
+});

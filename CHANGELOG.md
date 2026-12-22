@@ -8,6 +8,8 @@ Les versions sont numérotées à partir des instantanés conservés. Les invent
 
 Une barre, les outils à gauche, une seule bibliothèque où chaque modèle n’a qu’une fiche, des réglages qui s’ouvrent avec l’objet choisi. Aucune commande retirée. L’ancien écran reste dans Affichage.
 
+Les clics plus rapides que l’affichage visent les tracés à jour, et la barre des montages garde sa hauteur sous Safari.
+
 ## Unification · U07 commencée, M74
 
 [Rapport U07](reports/U07/selection.md)

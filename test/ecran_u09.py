@@ -104,6 +104,15 @@ def check_library(browser, url, out):
     expect(g.locator('#screenAtelier')).to_contain_text('Schémas de cours')
     frame = next(f for f in g.frames if f.parent_frame)
     frame.wait_for_function('doc.length>3')
+    # Les réactions s’ouvrent aussi depuis la physique, sans se mêler aux molécules
+    g.select_option('#librarySubject', 'optics')
+    g.fill('#librarySearch', '')
+    g.click('.library-types >> text="Réactions"')
+    expect(g.locator('.library-count')).to_have_text('206 résultats')
+    assert g.locator('.library-list').get_by_text('Molécule', exact=False).count() == 0
+    g.click('.library-extra >> text="Banque de réactions…"')
+    expect(g.locator('#dialog')).to_be_visible()
+    g.keyboard.press('Escape')
     # Molécule depuis un autre atelier
     cards(g, 'éthanol', 'Molécules', 'chemistry')
     g.locator('.library-card button').first.click()
