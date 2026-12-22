@@ -16,7 +16,7 @@ export function validateProject(input) {
     throw Error('Projet Mimosa invalide ou contenant plus de 40 pages.');
   }
   const ids=new Set();
-  const pages=input.pages.map(page=>{
+  function checkPage(page) {
     if(!page||typeof page.id!=='string'||!page.id||page.id.length>96||ids.has(page.id)||!Object.hasOwn(paperSizes,page.paper)||
       !['portrait','landscape'].includes(page.orientation)||!Number.isFinite(page.margin)||page.margin<0||page.margin>45) {
       throw Error('Mise en page Mimosa invalide.');
@@ -26,8 +26,36 @@ export function validateProject(input) {
     }
     ids.add(page.id);
     return {...page,document:validateDoc(page.document)};
-  });
-  return {format:input.format,version:1,pages,active:ids.has(input.active)?input.active:pages[0].id};
+  }
+  const pages=input.pages.map(checkPage);
+  const project={format:input.format,version:1,pages,active:ids.has(input.active)?input.active:pages[0].id};
+  if(input.trash!==undefined) {
+    if(!Array.isArray(input.trash)||input.trash.length>10) throw Error('Corbeille de projet invalide.');
+    if(input.trash.length) project.trash=input.trash.map(entry=>{
+      if(!Number.isInteger(entry?.index)||entry.index<0||entry.index>=40) throw Error('Position de page invalide.');
+      return {index:entry.index,page:checkPage(entry.page)};
+    });
+  }
+  return project;
+}
+
+export function trashPage(project) {
+  const index=project.pages.findIndex(page=>page.id===project.active);
+  if(index<0||project.pages.length<2) throw Error('Le projet doit garder au moins une page.');
+  const [page]=project.pages.splice(index,1);
+  project.trash=[{page,index},...(project.trash??[])].slice(0,10);
+  project.active=project.pages[Math.max(0,index-1)].id;
+}
+
+// L’appelant active la page après avoir sauvegardé la session courante.
+export function restorePage(project,id) {
+  const entry=project.trash?.find(item=>item.page.id===id);
+  if(!entry) throw Error('Cette page ne figure plus dans la corbeille.');
+  if(project.pages.length>=40) throw Error('Limite de 40 pages atteinte.');
+  project.pages.splice(Math.min(entry.index,project.pages.length),0,entry.page);
+  project.trash.splice(project.trash.indexOf(entry),1);
+  if(!project.trash.length) delete project.trash;
+  return id;
 }
 
 // Une seule copie précédente, indépendante des versions nommées par l’utilisateur.

@@ -36,7 +36,7 @@ import {functionalGroups,detailedAnalysis,geometryValues,cutBond,tautomerAlterna
 import {electronProduct,mechanismBalance,recordStep,openStep} from './mechanism.js';
 import {alignReaction,balanceMatrix,balance,textReaction,reactionFromDrawing,splitReactionDrawing,reactionTable,redoxHalf,redoxCombine,mappedReactionChanges} from './reactions.js';
 import {anchoredGraph,anchoredItem,pointForAnchor,syncAnchors} from './anchors.js';
-import {newProject,newPage,validateProject,pageSize,projectStorage} from './project.js';
+import {newProject,newPage,trashPage,restorePage,validateProject,pageSize,projectStorage} from './project.js';
 import {attachXyz,fromXyz,toXyz,fromCml,toCml,propertyCsv,csv} from './extras.js';
 import {catalogEntry,validateCatalog,matchGraph,substructureSelection} from './catalog.js';
 import {vseprModels,vseprModel} from './spatial.js';
@@ -1866,9 +1866,9 @@ function download(data,ext,mime) {
 function saveFile() {
   autosave();
   // Le format d’une page seule ne contient pas les schémas de cours.
-  const many=project.pages.length>1||Boolean(activePage().schema);
+  const many=project.pages.length>1||Boolean(activePage().schema||project.trash?.length);
   download(JSON.stringify(many?project:doc,null,2),many?'orbproj':'orbital','application/json');
-  setStatus(many?(project.pages.length>1?'Projet multipage téléchargé':'Projet téléchargé avec son schéma de cours'):'Document Mimosa téléchargé');
+  setStatus(project.trash?.length?'Projet téléchargé avec sa corbeille':many?(project.pages.length>1?'Projet multipage téléchargé':'Projet téléchargé avec son schéma de cours'):'Document Mimosa téléchargé');
 }
 function openDialog() {
   if(workspaceMode()!=='structure') {
@@ -2405,6 +2405,10 @@ $('rescueResume').onclick=()=>modal('Réactiver la sauvegarde',
   '<p>Le projet ouvert remplacera les données locales illisibles. Télécharge ces données avant de les remplacer si tu souhaites les conserver.</p>',()=>{
     if(!autosave(true)) throw Error('Écriture impossible. Télécharge le projet.');
   },'Remplacer les données illisibles');
+function recoverPage(id) {
+  changePage(restorePage(project,id));
+  setStatus('Page remise · '+doc.title);
+}
 function pageDialog() {
   const current=activePage(),number=project.pages.indexOf(current)+1;
   modal('Pages du projet',`<label>Format<select name="paper"><option>A4</option><option>A3</option><option>Letter</option></select></label>
@@ -2439,10 +2443,45 @@ function pageDialog() {
     [pages[index],pages[dest]]=[pages[dest],pages[index]];renderPageTabs();autosave();pageDialog();
   };
   $('pageEarlier').onclick=()=>reorder(-1);$('pageLater').onclick=()=>reorder(1);
-  $('dropPage').onclick=()=>modal('Supprimer cette page','<p>Cette action retire la page et son historique du projet actif.</p>',()=>{
-    const index=project.pages.indexOf(current),next=project.pages[index===0?1:index-1].id;
-    project.pages.splice(index,1);pageSessions.delete(current.id);changePage(next,true);
-  },'Supprimer');
+  if(project.trash?.length) {
+    const section=document.createElement('section'),heading=document.createElement('h3');
+    heading.textContent='Corbeille · '+project.trash.length+' / 10';
+    section.append(heading);
+    if(project.pages.length>=40) {
+      const note=document.createElement('p');
+      note.textContent='Limite de 40 pages atteinte. Libère une place pour remettre une page.';
+      section.append(note);
+    }
+    for(const {page,index} of project.trash) {
+      const row=document.createElement('p'),button=document.createElement('button');
+      button.type='button';
+      button.textContent='Remettre';
+      button.disabled=project.pages.length>=40;
+      button.setAttribute('aria-label','Remettre '+page.document.title);
+      button.onclick=()=>{
+        $('dialog').close();
+        recoverPage(page.id);
+      };
+      row.append(button,document.createTextNode(' '+page.document.title+' · ancienne page '+(index+1)));
+      section.append(row);
+    }
+    $('dialogBody').append(section);
+  }
+  $('dropPage').onclick=()=>modal('Supprimer cette page',
+    '<p>La corbeille garde les 10 dernières pages supprimées sans leur historique. Elle est incluse dans le fichier projet (.orbproj).</p>'+
+    (project.trash?.length===10?'<p>La page la plus ancienne de la corbeille sera définitivement effacée.</p>':''),()=>{
+      schemas?.flush();
+      current.document=doc;
+      trashPage(project);
+      pageSessions.delete(current.id);
+      changePage(project.active,true);
+      setStatus('Page supprimée — ');
+      const undo=document.createElement('button');
+      undo.type='button';
+      undo.textContent='Annuler';
+      undo.onclick=()=>recoverPage(current.id);
+      $('statusText').append(undo);
+    },'Supprimer');
   if($('previousProject')) $('previousProject').onclick=()=>{
     const old=previousProject;previousProject=project;project=old;pageSessions.clear();changePage(project.active,true);$('dialog').close();
   };

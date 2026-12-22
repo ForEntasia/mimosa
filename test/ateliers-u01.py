@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys, json
 from diviseur_u02 import check_divider
+from pages_u02 import check_pages
 from contraste_u01 import measure, verify_primary_buttons
 from temoins_u01 import check_files, isolated_context
 from playwright.sync_api import sync_playwright
@@ -53,6 +54,7 @@ with sync_playwright() as pw:
     ctx.close()
     check_files(browser, Path(file).resolve().as_uri())
     check_divider(browser, Path(file).resolve().as_uri(), out)
+    check_pages(browser, Path(file).resolve().as_uri(), out)
     browser.close()
 if errors:
     raise RuntimeError(errors)
