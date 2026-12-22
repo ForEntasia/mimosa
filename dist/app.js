@@ -838,6 +838,23 @@ function renderCards() {
   if(skipped) setStatus(`${skipped} modèle(s) hors limites pour cette recherche.`);
 }
 $('templateSearch').addEventListener('input',renderCards);
+function guardDraft(dialog,form,editable) {
+  // Callers prefill fields synchronously after opening the dialog.
+  const snapshot=()=>JSON.stringify(Array.from(form.querySelectorAll('input,textarea,select'),field=>{
+    if(field.type==='checkbox'||field.type==='radio') return [field.name,field.checked];
+    if(field.multiple&&field.options) return [field.name,Array.from(field.selectedOptions,o=>o.value)];
+    return [field.name,field.value,field.validity?.badInput];
+  }));
+  let initial;
+  const guard=event=>{
+    if(initial!==undefined&&snapshot()!==initial&&!window.confirm('Abandonner les modifications non validées ?')) event.preventDefault();
+  };
+  dialog.oncancel=guard;
+  if(editable) Promise.resolve().then(()=>{
+    if(dialog.open&&dialog.oncancel===guard) initial=snapshot();
+  });
+  return guard;
+}
 function modal(title,body,action,confirm='Valider') {
   const dialog=$('dialog');
   dialog.classList.remove('periodic-dialog','stereo-dialog','chemistry-dialog');
@@ -845,8 +862,9 @@ function modal(title,body,action,confirm='Valider') {
   const cancel=$('dialogForm').querySelector('footer button[value=cancel]');
   if(cancel) cancel.textContent=action?'Annuler':'Fermer';
   $('confirm').textContent=confirm; $('confirm').hidden=!action;
+  const guard=guardDraft(dialog,$('dialogForm'),action);
   $('dialogForm').onsubmit=e=>{
-    if(e.submitter?.value!=='ok') return;
+    if(e.submitter?.value!=='ok') {guard(e);return;}
     e.preventDefault();
     try {
       $('dialogBody').querySelector('.form-error')?.remove();

@@ -11,6 +11,41 @@ def check_pages(browser, url, out):
         errors = []
         g.on('pageerror', lambda error: errors.append(str(error)))
         g.goto(url)
+        prompts = []
+        def discard(dialog):
+            prompts.append(dialog.message)
+            if len(prompts) == 1:
+                dialog.dismiss()
+            else:
+                dialog.accept()
+        g.on('dialog', discard)
+        g.click('#pageSettings')
+        margin = g.locator('#dialogBody [name=margin]')
+        original = margin.input_value()
+        changed = '12' if original != '12' else '13'
+        margin.fill(changed)
+        g.keyboard.press('Escape')
+        expect(g.locator('#dialog')).to_be_visible()
+        expect(margin).to_have_value(changed)
+        margin.fill(original)
+        g.click('#dialog footer [value=cancel]')
+        expect(g.locator('#dialog')).to_be_hidden()
+        assert len(prompts) == 1
+        g.click('#pageSettings')
+        margin.fill(changed)
+        g.click('#dialog .dialog-head [value=cancel]')
+        expect(g.locator('#dialog')).to_be_hidden()
+        g.click('#pageSettings')
+        expect(margin).to_have_value(original)
+        margin.fill(changed)
+        g.click('#confirm')
+        g.click('#pageSettings')
+        expect(margin).to_have_value(changed)
+        g.keyboard.press('Escape')
+        expect(g.locator('#dialog')).to_be_hidden()
+        assert len(prompts) == 2 and all('Abandonner' in msg for msg in prompts)
+        g.remove_listener('dialog', discard)
+        print('M73 OK · conserver, rétablir, abandonner et appliquer', flush=True)
         g.click('#addPage')
         tabs = g.locator('#pageTabs button')
         expect(tabs).to_have_count(2)
