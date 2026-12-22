@@ -45,6 +45,10 @@ with sync_playwright() as pw:
             page.click('#theme')
         page.wait_for_selector('html[data-theme='+theme+']')
         page.screenshot(path=out/f'mobile-{theme}.png',animations='disabled')
+    print("Vues capturées", len(list(out.glob("*.png"))), flush=True)
+    for row in results:
+        if not row["lisible"] or row["atelier"]=="mountOptics":
+            print("Contraste",row,flush=True)
     ctx.close()
     check_files(browser, Path(file).resolve().as_uri())
     browser.close()
