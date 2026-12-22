@@ -27,7 +27,7 @@ import {exportMountTikz} from './tikz.js';
 import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
-import {supportsCircuitModel,solveCircuit,circuitSolutionText} from './circuitsolve.js';
+import {diagnoseCircuit,supportsCircuitModel,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
@@ -1756,8 +1756,36 @@ export function initMountEditor(api) {
       byId('dialog').close();
       status('Résultat ajouté comme légende modifiable.');
     }
+    const technical=el('section','');
+    function locate(fault) {
+      const node=current().nodes.find(n=>n.id===fault.id);
+      if(!node) return;
+      byId('dialog').close();
+      pick('select');
+      selectMany([node.id]);
+      focusSelection();
+      for(const port of fault.ports) {
+        const {x,y}=mountPort(node,port),scale=handleScale();
+        scene.append(svg('circle',{cx:x,cy:y,r:12*scale,fill:'none',stroke:'#e04419',
+          'stroke-width':4*scale,'pointer-events':'none','data-fault-port':port}));
+      }
+      status(fault.message);
+    }
     function show(regime,reference) {
       readings.replaceChildren();
+      const faults=diagnoseCircuit(d,regime);
+      for(const fault of faults) {
+        const block=el('article',''),button=el('button','Me montrer');
+        button.type='button';
+        button.onclick=()=>safely(()=>locate(fault));
+        block.append(el('strong',fault.message),button);
+        readings.append(block);
+      }
+      if(faults.length) {
+        const details=el('details','');
+        details.append(el('summary','Détails'),result);
+        technical.replaceChildren(details);
+      } else technical.replaceChildren(result);
       let solution;
       try {
         solution=solveCircuit(d,{regime,reference});
@@ -1783,7 +1811,7 @@ export function initMountEditor(api) {
       '<option value="dc">Continu établi</option></select></label>'+reference,data=>{
       show(data.get('regime'),data.get('reference'));return false;
     },'Calculer');
-    byId('dialogBody').append(readings,result);
+    byId('dialogBody').append(readings,technical);
     for(const input of byId('dialogBody').querySelectorAll('select')) input.onchange=()=>{
       const values=new FormData(byId('dialogForm'));
       show(values.get('regime'),values.get('reference'));

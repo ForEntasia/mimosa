@@ -221,3 +221,51 @@ export function circuitSolutionText(result) {
     ...values.map(({name,u,i,amp,power,note:tip})=>name+'   '+(amp?'U sortie = '+u+'   I sortie = '+i+'   I+ = I− = 0':'U = '+u+'   I = '+i)+(power?'   P reçue = '+power:'')+(tip?'\n  '+tip:'')),
     '','PARAMÈTRES',...descriptions,'','ÉQUATIONS','Ordre des inconnues · '+unknowns.join(', '),...equations].filter(v=>v!==undefined).join('\n');
 }
+
+// Les fils et les étiquettes communes sont déjà réunis par numberCircuit.
+// Un chemin de retour ne doit jamais emprunter la source examinée.
+export function diagnoseCircuit(drawing,regime='laplace') {
+  const {byPin}=numberCircuit(drawing),edges=new Map(),parts=[],faults=[];
+  const name=n=>n.label||mountSymbols.get(n.key).name;
+  const dc=regime==='dc';
+  let complete=true;
+  for(const node of drawing.nodes) {
+    const k=node.key;
+    if(junctions.has(k)) continue;
+    const at=port=>byPin.get(circuitPinKey({id:node.id,port}));
+    const a=at(0),b=at(1);
+    if(!a) continue;
+    if(!allowed.has(k)||amps.has(k)||!b) {complete=false;continue;}
+    parts.push({node,a,b});
+    if(openCircuit.has(k)||(dc&&capacitors.has(k))) continue;
+    const wire=idealWire.has(k)||k==='switcher'||(dc&&windings.has(k));
+    for(const [from,to] of [[a,b],[b,a]]) {
+      if(!edges.has(from)) edges.set(from,[]);
+      edges.get(from).push({to,node,wire});
+    }
+  }
+  function reaches(start,end,skip,wiresOnly) {
+    const seen=new Set([start]);
+    for(const net of seen) {
+      if(net===end) return true;
+      for(const edge of edges.get(net)??[]) {
+        if(edge.node!==skip&&(!wiresOnly||edge.wire)) seen.add(edge.to);
+      }
+    }
+    return false;
+  }
+  for(const {node,a,b} of parts) {
+    if(voltageSources.has(node.key)&&reaches(a,b,node,true))
+      faults.push({id:node.id,ports:[0,1],message:'Court-circuit sur '+name(node)+' : les deux bornes sont reliées sans résistance. Vérifie le câblage.'});
+  }
+  for(const {node,a,b} of parts) {
+    if(openCircuit.has(node.key)) continue;
+    for(const [port,net] of [a,b].entries()) {
+      if(net.pins.length===1&&!net.names.length)
+        faults.push({id:node.id,ports:[port],message:'Borne en l’air sur '+name(node)+' : vérifie la borne '+(port+1)+'.'});
+    }
+    if(complete&&(voltageSources.has(node.key)||node.key==='current')&&!reaches(a,b,node,false))
+      faults.push({id:node.id,ports:[0,1],message:'Circuit ouvert autour de '+name(node)+' : aucun chemin de retour dans ce régime. Vérifie les fils et les interrupteurs.'});
+  }
+  return faults;
+}
