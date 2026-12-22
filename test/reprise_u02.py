@@ -69,6 +69,8 @@ def check_resume(browser, url, out):
         title.fill('Original')
         title.press('Tab')
         g.evaluate("window.dispatchEvent(new Event('pagehide'))")
+        # WebKit transmet la sauvegarde à l’autre fenêtre avec un léger retard.
+        other.wait_for_function("localStorage.getItem('mimosa-project-v3').includes('Original')")
         other.locator('#title').fill('Copie')
         other.locator('#title').press('Tab')
         expect(other.locator('#storageReason')).to_contain_text('Mimosa est déjà ouvert ailleurs')

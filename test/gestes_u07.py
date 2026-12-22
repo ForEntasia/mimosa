@@ -148,3 +148,27 @@ def check_gestures(browser, url, out, ecran=False):
     ctx.close()
     assert not errors, errors
     print('M74 OK · '+('écran simplifié · ' if ecran else '')+'choisir, ajouter, encadrer, déplacer, modifier et clic droit dans douze ateliers', flush=True)
+
+def check_fast_clicks(browser, url):
+    """Des clics plus rapides que l’affichage visent quand même les tracés à jour."""
+    ctx = isolated_context(browser, viewport={'width':1366,'height':768})
+    ctx.add_init_script("""const ask=requestAnimationFrame.bind(window),jobs=new Map();let n=0;
+      window.requestAnimationFrame=f=>{const id=++n;jobs.set(id,setTimeout(()=>{jobs.delete(id);ask(f);},200));return id;};
+      window.cancelAnimationFrame=id=>{clearTimeout(jobs.get(id));jobs.delete(id);};""")
+    g = ctx.new_page()
+    g.goto(url)
+    g.click('#drawMode')
+    box = g.locator('#stage').bounding_box()
+    at = lambda x, y: (box['x']+x, box['y']+y)
+    g.click('#addPage')
+    g.click('#drawRail [data-draw-shape=line]')
+    drag(g, at(200,200), at(320,200))
+    drag(g, at(200,300), at(320,300))
+    g.keyboard.press('Escape')
+    g.keyboard.press('v')
+    g.mouse.click(*at(240,200))
+    g.keyboard.down('Shift'); g.mouse.click(*at(240,300)); g.keyboard.up('Shift')
+    g.mouse.click(*at(240,300), button='right')
+    expect(g.locator('.context-title')).to_have_text('Sélection · 2')
+    ctx.close()
+    print('Clics rapides OK · la sélection suit même quand l’affichage est en retard', flush=True)
