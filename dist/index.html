@@ -156,7 +156,7 @@
     <div id="mountSymbols" class="mount-symbols"></div>
   </aside>
   <section class="mount-work">
-    <div class="mount-toolbar" aria-label="Outils du montage">
+    <div id="mountToolsBar" class="mount-toolbar" aria-label="Outils du montage">
       <div class="mount-actions">
         <button id="mountSelect" aria-pressed="true" data-icon="select">Sélection</button>
         <button id="mountRectangleSelect" aria-pressed="false" title="Sélection par rectangle" data-icon="selectRectangle">Rectangle</button>
@@ -232,7 +232,7 @@
       <g id="mountOpticGridLines" pointer-events="none"></g>
       <g id="mountScene"></g>
     </svg>
-    <div class="mount-bottom">
+    <div id="mountToolsInfo" class="mount-bottom">
       <output id="mountOpticalStatus" class="optical-status" hidden></output>
       <span id="mountHint" aria-live="polite"></span>
       <label id="mountPortTypeRow" hidden>Type de borne <select id="mountPortType" aria-label="Type de borne du bloc"></select></label>
@@ -247,6 +247,12 @@
       <pre id="mountCircuitReport" hidden aria-live="polite"></pre>
     </div>
   </section>
+  <nav id="phoneDock" aria-label="Panneaux du montage">
+    <button id="phoneSymbols" aria-controls="symbolPanel">Symboles</button>
+    <button id="phoneTools" aria-controls="mountToolsBar mountToolsInfo" aria-expanded="false">Outils</button>
+    <button id="phoneModels" aria-controls="modelPanel">Modèles</button>
+    <button id="phoneProps" aria-controls="modelPanel">Propriétés</button>
+  </nav>
   <aside id="modelPanel" class="mount-models" aria-label="Propriétés et modèles">
     <div id="mountMechanicsTabs" class="mechanics-tabs" hidden aria-label="Contenu du panneau de droite">
       <button id="mountInspectTab" type="button" aria-pressed="false">Propriétés</button>

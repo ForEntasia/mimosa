@@ -171,13 +171,34 @@ const mountPanels=[
   ['toggleSymbols','symbolPanel','symbols'],
   ['toggleModels','modelPanel','models']
 ];
+// Do not persist the temporary phone drawers as desktop preferences.
+const phoneWidth=window.matchMedia?.('(max-width:699px)');
+let drawer='';
+function showDrawer(next) {
+  drawer=next;
+  if(next==='models'||next==='inspect') $(next==='models'?'mountModelsTab':'mountInspectTab').click();
+  syncPanels();
+}
+phoneWidth?.addEventListener('change',()=>showDrawer(''));
+for(const [id,key] of [['phoneSymbols','symbols'],['phoneTools','tools'],['phoneModels','models'],['phoneProps','inspect']]) {
+  $(id).onclick=()=>showDrawer($(id).getAttribute('aria-expanded')==='true'?'':key);
+}
 function syncPanels() {
+  const mobile=phoneWidth?.matches&&!schemas?.active;
+  const inspect=$('mountInspectTab').getAttribute('aria-pressed')==='true';
+  const right=drawer==='models'||drawer==='inspect';
+  $('mountsWorkspace').dataset.tools=String(drawer==='tools');
+  $('phoneSymbols').setAttribute('aria-expanded',String(drawer==='symbols'));
+  $('phoneTools').setAttribute('aria-expanded',String(drawer==='tools'));
+  $('phoneModels').setAttribute('aria-expanded',String(right&&!inspect));
+  $('phoneProps').setAttribute('aria-expanded',String(right&&inspect));
   $('panel').setAttribute('aria-expanded',String(preferences.panel));
   for(const [button,panel,key] of mountPanels) {
     $(button).hidden=!mountMode;
-    $(button).setAttribute('aria-expanded',String(preferences[key]));
-    $(panel).hidden=!preferences[key];
-    $('mountsWorkspace').dataset[key]=String(preferences[key]);
+    const visible=mobile?(key==='symbols'?drawer==='symbols':right):preferences[key];
+    $(button).setAttribute('aria-expanded',String(visible));
+    $(panel).hidden=!visible;
+    $('mountsWorkspace').dataset[key]=String(visible);
   }
 }
 function focusMountSearch(symbols) {
@@ -2178,6 +2199,10 @@ for(const [button,,key] of mountPanels) {
   $(button).onclick=()=>{
     // En fenêtre étroite, les panneaux des schémas de cours s’ouvrent par-dessus la feuille.
     if(schemas?.active&&innerWidth<=900) {schemas.command(key==='symbols'?'bLib':'bProp');return;}
+    if(phoneWidth?.matches) {
+      drawer=$(button).getAttribute('aria-expanded')==='true'?'':key;
+      syncPanels();return;
+    }
     preferences[key]=!preferences[key];
     applyPreferences();
   };
@@ -5293,6 +5318,9 @@ function refreshStudioMenus() {
 }
 function installStudioMenus() {
   const root=$('menus');
+  if(phoneWidth) {
+    new MutationObserver(()=>{if(phoneWidth.matches&&drawer) syncPanels();}).observe($('mountInspectTab'),{attributes:true,attributeFilter:['aria-pressed']});
+  }
   const phone=$('phoneMenu');
   function closePhoneMenu() {
     expandedMenu(root)?.click();
@@ -5309,7 +5337,7 @@ function installStudioMenus() {
   }
   document.addEventListener('pointerdown',outside);
   document.addEventListener('focusin',outside);
-  document.addEventListener('keydown',e=>{
+  if(phoneWidth) document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&phone.getAttribute('aria-expanded')==='true') {
       e.preventDefault();e.stopPropagation();closePhoneMenu();phone.focus();
     }

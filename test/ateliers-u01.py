@@ -126,6 +126,26 @@ with sync_playwright() as pw:
             page.click('#theme')
         page.wait_for_selector('html[data-theme='+theme+']')
         page.screenshot(path=out/f'mobile-{theme}.png',animations='disabled')
+    page.click('#mountElectrical')
+    dock=page.locator('#phoneDock')
+    expect(dock).to_be_visible()
+    expect(page.locator('#symbolPanel')).to_be_hidden()
+    expect(page.locator('#modelPanel')).to_be_hidden()
+    box=page.locator('#mountStage').bounding_box()
+    print('M22 feuille',box,flush=True)
+    assert box['width']>=380 and box['height']>=480
+    for button,panel in [('phoneSymbols','symbolPanel'),('phoneTools','mountToolsBar'),
+                         ('phoneModels','mountUseTemplate'),('phoneProps','mountPropsPane')]:
+        page.click('#'+button)
+        expect(page.locator('#'+panel)).to_be_visible()
+        assert page.locator('#'+button).bounding_box()['height']>=44
+    page.click('#phoneProps')
+    expect(page.locator('#modelPanel')).to_be_hidden()
+    page.screenshot(path=out/'montage-mobile.png')
+    page.set_viewport_size({'width':1366,'height':768})
+    expect(dock).to_be_hidden()
+    expect(page.locator('#mountToolsBar')).to_be_visible()
+    print('M22 OK · quatre panneaux et feuille de montage',flush=True)
     print("Vues capturées", len(list(out.glob("*.png"))), flush=True)
     for row in results:
         if not row["lisible"] or row["atelier"]=="mountOptics":
