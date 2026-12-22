@@ -24,9 +24,11 @@ def ordered(names, where):
 def drag(g, a, b):
     g.mouse.move(*a); g.mouse.down(); g.mouse.move((a[0]+b[0])/2, (a[1]+b[1])/2); g.mouse.move(*b); g.mouse.up()
 
-def check_gestures(browser, url, out):
-    ctx = isolated_context(browser, viewport={'width':1366,'height':768})
+def check_gestures(browser, url, out, ecran=False):
+    ctx = isolated_context(browser, ecran=ecran, viewport={'width':1366,'height':768})
     g = ctx.new_page()
+    # Dans l’écran simplifié, les boutons d’origine sont rangés ailleurs mais répondent toujours.
+    press = (lambda s: g.locator(s).first.evaluate('e=>e.click()')) if ecran else g.click
     errors = []
     g.on('pageerror', lambda e: errors.append(str(e)))
     g.goto(url)
@@ -49,11 +51,11 @@ def check_gestures(browser, url, out):
     g.keyboard.press('Escape')
 
     # Dessin : Maj + clic garde le premier tracé
-    g.click('#drawMode')
+    press('#drawMode')
     box = g.locator('#stage').bounding_box()
     at = lambda x, y: (box['x']+x, box['y']+y)
-    g.click('#addPage')
-    g.click('#drawRail [data-draw-shape=line]')
+    press('#addPage')
+    press('#drawRail [data-draw-shape=line]')
     drag(g, at(200,200), at(320,200))
     drag(g, at(200,300), at(320,300))
     g.keyboard.press('Escape')
@@ -73,14 +75,14 @@ def check_gestures(browser, url, out):
 
     # Neuf ateliers de montage
     for i, tab in enumerate(TABS):
-        g.click('#chemistryMode' if i == 0 else '#mountMode')
-        g.click('#'+tab)
-        g.click('#mountMenuSelection'); g.click('#mountRectangleSelect'); g.click('#mountSelect')
+        press('#chemistryMode' if i == 0 else '#mountMode')
+        press('#'+tab)
+        press('#mountMenuSelection'); press('#mountRectangleSelect'); press('#mountSelect')
         stage = g.locator('#mountStage').bounding_box()
         spot = lambda x, y: (stage['x']+x, stage['y']+y)
         nodes = g.locator('#mountScene g[data-mount-node]')
         for x in (250, 550):
-            g.locator('#mountSymbols [data-mount-choice]').nth(1).click()
+            g.locator('#mountSymbols [data-mount-choice]').nth(1).evaluate('e=>e.click()')
             g.mouse.click(*spot(x, 280))
             g.keyboard.press('Escape')
         ids = list(dict.fromkeys(nodes.evaluate_all("l=>l.map(n=>n.getAttribute('data-mount-node'))")))
@@ -109,12 +111,13 @@ def check_gestures(browser, url, out):
             g.keyboard.press('Escape')
 
     # Schémas de cours
-    g.click('#mountSchemas')
+    press('#mountSchemas')
     g.wait_for_selector('#schemasWait', state='hidden')
     frame = next(f for f in g.frames if f.parent_frame)
     ev = frame.evaluate
     ev("doc.push(mk('texte',{x:0,y:0,l:'a'}),mk('fil',{x:200,y:0,x2:400,y2:200})),sel.clear(),commit(),render()")
-    expect(g.locator('#selectionRule')).to_be_visible()
+    if not ecran: expect(g.locator('#selectionRule')).to_be_visible()
+    rule = lambda v: g.locator('#selectionRule').evaluate('(e,v)=>{e.value=v}', v)
     origin = lambda: ev("(()=>{const r=cv.getBoundingClientRect();return [r.left+V.x,r.top+V.y,V.k]})()")
     f = g.locator('#schemasFrame').bounding_box()
     def pt(x, y):
@@ -125,10 +128,10 @@ def check_gestures(browser, url, out):
     count_touch = size()
     drag(g, pt(230, 60), pt(330, 150))
     assert count_touch == 1 and size() == 0, (count_touch, size())
-    g.select_option('#selectionRule', 'inside')
+    rule('inside')
     drag(g, pt(260, -60), pt(330, 40))
     assert size() == 0
-    g.select_option('#selectionRule', 'touch')
+    rule('touch')
     drag(g, pt(260, -60), pt(330, 40))
     g.keyboard.down('Shift'); drag(g, pt(260, -60), pt(330, 40)); g.keyboard.up('Shift')
     assert size() == 0
@@ -144,4 +147,4 @@ def check_gestures(browser, url, out):
     g.screenshot(path=out/'gestes.png')
     ctx.close()
     assert not errors, errors
-    print('M74 OK · choisir, ajouter, encadrer, déplacer, modifier et clic droit dans douze ateliers', flush=True)
+    print('M74 OK · '+('écran simplifié · ' if ecran else '')+'choisir, ajouter, encadrer, déplacer, modifier et clic droit dans douze ateliers', flush=True)

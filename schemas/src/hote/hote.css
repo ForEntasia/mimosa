@@ -232,3 +232,33 @@ body[data-propre='true'] :is(#bg, #ov, #rapide, #bub, #nal, #hint) {
     justify-content: space-between;
   }
 }
+/* Écran simplifié : les réglages passent par-dessus la feuille, qui garde sa taille */
+body[data-ecran='true'],
+body[data-ecran='true'][data-objets='false'][data-reglages] {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+body[data-ecran='true'][data-objets='true'] {
+  grid-template-columns: clamp(214px, 19vw, 268px) minmax(0, 1fr);
+}
+body[data-ecran='true'] #stage {
+  grid-column: 2;
+}
+body[data-ecran='true'][data-objets='true'] #lib {
+  display: block;
+  position: static;
+  width: auto;
+}
+body[data-ecran='true'][data-reglages='true'] #prop {
+  display: block;
+  position: fixed;
+  z-index: 5;
+  inset: 41px 0 0 auto;
+  width: 270px;
+  max-height: none;
+  border-top: 0;
+  border-left: 1px solid var(--line);
+}
+body[data-ecran='true'][data-reglages='false'] #prop,
+body[data-ecran='true'][data-objets='false'] #lib {
+  display: none;
+}

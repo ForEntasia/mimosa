@@ -509,7 +509,8 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - U03 attend la fin de M64 et de M80.
 - U04 attend M51 et la fin de M71, M72 et M73.
 - U07 est commencée avec M74. La suite est M79.
-- U08 à U14 ne sont pas commencées, sauf une partie de M65.
+- U09 est commencée : bibliothèque unique et écran simplifié, [rapport](reports/U09/ecran-simplifie.md). L’ancien écran reste disponible.
+- U08 et U10 à U14 ne sont pas commencées, sauf une partie de M65.
 
 Preuves · [U02](reports/U02/), [U03](reports/U03/commandes.md), [U04](reports/U04/), [U06](reports/U06/outils-bulles-raccourcis.md), [U07](reports/U07/selection.md). Safari réel et un téléphone physique restent à essayer. L’intégration dans main reste à faire.
 

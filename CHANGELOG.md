@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Unification · Écran simplifié et bibliothèque unique
+
+[Rapport U09](reports/U09/ecran-simplifie.md)
+
+Une barre, les outils à gauche, une seule bibliothèque où chaque modèle n’a qu’une fiche, des réglages qui s’ouvrent avec l’objet choisi. Aucune commande retirée. L’ancien écran reste dans Affichage.
+
 ## Unification · U07 commencée, M74
 
 [Rapport U07](reports/U07/selection.md)

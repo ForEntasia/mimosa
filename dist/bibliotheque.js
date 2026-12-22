@@ -1,0 +1,155 @@
+// Une seule bibliothèque pour tous les ateliers. Chaque nom n’a qu’une fiche :
+// deux versions différentes du même modèle deviennent deux boutons de cette fiche.
+const fold=text=>String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9αβγδλμω]+/g,' ').trim();
+// Mêmes sujets, titres différents dans les montages et les schémas de cours.
+const cousins=new Map([
+  ['polarisation loi de malus','polariseurs et loi de malus'],
+  ['champ d un solenoide','champ magnetique d un solenoide'],
+  ['levier en equilibre','pour un levier en equilibre'],
+  ['minimum de deviation du prisme','prisme proche du minimum de deviation'],
+  ['polarisation lame quart d onde','lame quart d onde et polarisation circulaire']
+]);
+export const libraryTypes=['Tout','Symboles','Modèles','Molécules','Réactions','Mes modèles','Tracés'];
+
+export function mergeEntries(entries) {
+  const cards=[],byName=new Map();
+  for(const entry of entries) {
+    const name=fold(entry.name),key=cousins.get(name)??name;
+    const same=(byName.get(key)??[]).find(card=>!card.variants.some(v=>v.kind===entry.kind)&&card.type!=='Symboles'&&entry.type!=='Symboles');
+    if(same) {
+      same.variants.push(entry);same.search+=' '+fold(entry.name+' '+(entry.words??''));
+      same.types.add(entry.type);for(const id of [entry.subject,entry.also]) if(id) same.subjects.add(id);
+      continue;
+    }
+    const card={name:entry.name,type:entry.type,types:new Set([entry.type]),subjects:new Set([entry.subject,entry.also].filter(Boolean)),
+      label:name,search:fold(entry.name+' '+(entry.words??'')),variants:[entry]};
+    cards.push(card);
+    if(!byName.has(key)) byName.set(key,[]);
+    byName.get(key).push(card);
+  }
+  return cards;
+}
+export function findCards(cards,{query='',type='Tout',subject=''}={}) {
+  const words=fold(query).split(' ').filter(Boolean),text=words.join(' ');
+  const found=cards.filter(card=>(type==='Tout'||card.types.has(type))&&(!subject||card.subjects.has(subject))&&words.every(w=>card.search.includes(w)));
+  if(!text) return found;
+  const rank=card=>card.label===text?0:card.label.startsWith(text)?1:words.every(w=>card.label.includes(w))?2:3;
+  return found.map((card,i)=>[rank(card),i,card]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(row=>row[2]);
+}
+
+export function createLibrary({root,subjects,entries,commands,personal,native,status,close}) {
+  const el=(tag,text='')=>{const node=document.createElement(tag);node.textContent=text;return node;};
+  let type='Tout',subject='',cards=null,limit=60,open=null,symbols=false;
+  const head=el('div');head.className='library-head';
+  const title=el('h2','Bibliothèque'),shut=el('button','Fermer');shut.type='button';shut.id='libraryClose';shut.onclick=close;
+  head.append(title,shut);
+  const search=el('input');search.type='search';search.id='librarySearch';search.placeholder='Chercher dans la bibliothèque';
+  search.setAttribute('aria-label','Chercher dans la bibliothèque');
+  const tabs=el('div');tabs.className='library-types';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Type');
+  const pick=el('select');pick.id='librarySubject';pick.setAttribute('aria-label','Matière');
+  pick.append(new Option('Toutes les matières',''),...Object.entries(subjects).map(([id,name])=>new Option(name,id)));
+  const count=el('p');count.className='library-count';count.setAttribute('role','status');
+  const list=el('div');list.className='library-list';list.id='libraryList';
+  const extra=el('div');extra.className='library-extra';
+  root.append(head,search,tabs,pick,count,extra,native.panel,native.detail,list);
+
+  const watcher=typeof IntersectionObserver==='function'?new IntersectionObserver(rows=>{
+    for(const row of rows) if(row.isIntersecting) {watcher.unobserve(row.target);draw(row.target);}
+  },{root:list,rootMargin:'200px'}):null;
+  function draw(slot) {
+    try {
+      const image=slot.draw?.();
+      if(image) {
+        image.setAttribute('aria-hidden','true');image.removeAttribute('role');image.removeAttribute('aria-label');
+        for(const node of [image,...image.querySelectorAll('[id]')]) node.removeAttribute('id');
+        slot.replaceChildren(image);slot.fit?.(image);return;
+      }
+    } catch {}
+    slot.textContent=slot.dataset.letter;
+  }
+  function run(entry) {
+    try {entry.run();} catch(error) {status(error.message);}
+  }
+  function cardNode(card) {
+    const node=el('div');node.className='library-card';
+    const main=el('button'),slot=el('span'),name=el('b',card.name),kinds=[...new Set(card.variants.map(v=>v.kind))];
+    main.type='button';slot.className='library-image';slot.dataset.letter=card.name.trim().slice(0,1).toUpperCase();
+    const pictured=card.variants.find(v=>v.draw)??card.variants[0];
+    slot.draw=pictured.draw;slot.fit=pictured.fit;
+    const where=subjects[card.variants[0].subject]??'';
+    const note=el('small',kinds.join(' ou ')+(where?' · '+where:'')+(card.variants[0].note?' · '+card.variants[0].note:''));
+    main.append(slot,name,note);
+    main.title=card.name;
+    node.append(main);
+    if(card.variants.length===1) main.onclick=()=>run(card.variants[0]);
+    else {
+      main.setAttribute('aria-expanded',String(open===card));
+      main.onclick=()=>{open=open===card?null:card;const keep=list.scrollTop;render();list.scrollTop=keep;
+        list.querySelector('.library-choice button')?.focus();};
+      if(open===card) {
+        const choice=el('div');choice.className='library-choice';
+        for(const variant of card.variants) {
+          const button=el('button',variant.kind);button.type='button';button.onclick=()=>run(variant);choice.append(button);
+        }
+        node.append(choice);
+      }
+    }
+    for(const action of card.variants.flatMap(v=>v.actions??[])) {
+      const button=el('button',action.name);button.type='button';button.className='library-second';
+      button.onclick=()=>run(action);node.append(button);
+    }
+    watcher?watcher.observe(slot):draw(slot);
+    return node;
+  }
+  function render() {
+    for(const button of tabs.children) button.setAttribute('aria-pressed',String(button.textContent===type));
+    symbols=type==='Symboles'&&native.available(subject);
+    native.panel.hidden=!symbols;native.detail.hidden=true;pick.value=subject;
+    list.hidden=symbols;count.hidden=symbols;
+    extra.replaceChildren();
+    if(symbols) {native.search(search.value);return;}
+    if(type==='Tracés') {
+      list.replaceChildren(commands(search.value));count.textContent='';
+      pick.hidden=true;return;
+    }
+    pick.hidden=false;
+    if(type==='Mes modèles') extra.append(...personal());
+    cards??=mergeEntries(entries());
+    const found=findCards(cards,{query:search.value,type,subject});
+    count.textContent=found.length.toLocaleString('fr-FR')+(found.length>1?' résultats':' résultat');
+    list.replaceChildren(...found.slice(0,limit).map(cardNode));
+    if(found.length>limit) {
+      const more=el('button','Afficher la suite');more.type='button';more.className='library-more';
+      more.onclick=()=>{const at=list.scrollTop;limit+=60;render();list.scrollTop=at;};list.append(more);
+    }
+    if(!found.length) {
+      const empty=el('p',type==='Mes modèles'&&!search.value?'Choisis un objet, puis « Enregistrer la sélection… » pour le retrouver ici.':'Aucun résultat. Essaie un autre mot, un autre type ou « Toutes les matières ».');
+      empty.className='library-empty';list.append(empty);
+    }
+  }
+  for(const name of libraryTypes) {
+    const button=el('button',name);button.type='button';
+    button.onclick=()=>{type=name;limit=60;open=null;list.scrollTop=0;render();};tabs.append(button);
+  }
+  search.oninput=()=>{limit=60;open=null;list.scrollTop=0;render();};
+  pick.onchange=()=>{subject=pick.value;limit=60;list.scrollTop=0;native.subject(subject);render();};
+  search.onkeydown=e=>{
+    if(e.key!=='ArrowDown'&&e.key!=='Enter') return;
+    e.preventDefault();(list.hidden?native.panel.querySelector('[data-mount-choice]'):list.querySelector('button'))?.focus();
+  };
+  return {
+    show(next={}) {
+      if(next.type) type=next.type;
+      if(next.subject!==undefined) subject=next.subject;
+      if(next.query!==undefined) search.value=next.query;
+      limit=60;open=null;render();
+    },
+    detail() {
+      symbols=false;native.panel.hidden=true;list.hidden=true;count.hidden=true;native.detail.hidden=false;
+      extra.replaceChildren();
+      const back=el('button','‹ Retour à la liste');back.type='button';back.onclick=()=>{render();search.focus();};extra.append(back);
+    },
+    changed() {cards=null;if(!root.hidden) render();},
+    get native() {return symbols;},search
+  };
+}

@@ -15,6 +15,8 @@ def ok(name, value, detail=''):
 with sync_playwright() as p:
     browser = getattr(p, engine).launch()
     context = browser.new_context(viewport={'width': 1366, 'height': 768}, accept_downloads=True)
+    # Ces contrôles portent sur l’écran complet ; l’écran simplifié a les siens (ecran_u09.py).
+    context.add_init_script("try{localStorage.setItem('mimosa-ecran','complet')}catch{}")
     asked = []
     context.on('request', lambda r: asked.append(r.url) if r.url.startswith('http') else None)
     g = context.new_page(); g.set_default_timeout(8000)
