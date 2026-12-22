@@ -2749,22 +2749,55 @@ function fillReactionResults(sides,coefficients) {
   actions.append(solve,save);results.replaceChildren(view,detail,table,actions,result);
 }
 function labDialog() {
-  modal('Calculs de laboratoire',`<label>Calcul<select name="tool" id="labTool">${Object.entries(labTools).map(([k,v])=>`<option value="${k}">${v.title}</option>`).join('')}</select></label>
-    <div id="labFields"></div><div id="labResult" class="equation-display" hidden></div>`,data=>{
-    const [label,value]=labResult(data.get('tool'),Object.fromEntries(data));
-    if(!Number.isFinite(value)) throw Error('Résultat hors plage.');
-    const tool=labTools[data.get('tool')];
-    $('labResult').textContent=label+' · '+shortNumber(value)+' — '+tool.title+' · '+tool.fields.map(([k,name])=>name+' = '+data.get(k)).join(' · ')+
-      (['buffer','weakAcid','amphiprotic'].includes(data.get('tool'))?' · Solution idéale, activités approchées par les concentrations réduites.':'');$('labResult').hidden=false;
-    return false;
-  },'Calculer');
-  const select=$('labTool');
-  select.onchange=()=>{
-    $('labFields').innerHTML=labTools[select.value].fields.map(([name,label])=>
-      `<label>${label}<input name="${name}" inputmode="decimal" required></label>`).join('');
-    $('labResult').hidden=true;
+  const panel=$('labPanel'),form=$('labForm'),select=$('labTool'),fields=$('labFields');
+  const result=$('labResult'),error=$('labError'),origin=document.activeElement;
+  const close=()=>{
+    panel.hidden=true;
+    document.body.classList.remove('lab-open');
+    if(origin?.isConnected&&origin.getClientRects().length) origin.focus();
+    else $('palette').focus();
   };
-  select.onchange();
+  $('labClose').onclick=close;
+  panel.onkeydown=e=>{
+    if(e.key==='Escape') {e.preventDefault();close();}
+    e.stopPropagation();
+  };
+  panel.hidden=false;
+  document.body.classList.add('lab-open');
+  if(!select.options.length) {
+    const drafts=new Map();
+    const clear=()=>{result.hidden=true;error.textContent='';};
+    for(const [key,tool] of Object.entries(labTools)) select.add(new Option(tool.title,key));
+    select.onchange=()=>{
+      clear();
+      const tool=select.value;
+      if(!drafts.has(tool)) {
+        const group=document.createElement('div');
+        for(const [name,title] of labTools[tool].fields) {
+          const label=document.createElement('label'),input=document.createElement('input');
+          input.name=name;input.inputMode='decimal';input.required=true;
+          label.append(title,input);group.append(label);
+        }
+        drafts.set(tool,group);
+      }
+      fields.replaceChildren(drafts.get(tool));
+    };
+    fields.oninput=clear;
+    select.onchange();
+    form.onsubmit=e=>{
+      e.preventDefault();clear();
+      try {
+        const data=new FormData(form),key=select.value,tool=labTools[key];
+        const [label,value]=labResult(key,Object.fromEntries(data));
+        if(!Number.isFinite(value)) throw Error('Résultat hors plage.');
+        result.textContent=label+' · '+shortNumber(value)+' — '+tool.title+' · '+
+          tool.fields.map(([k,name])=>name+' = '+data.get(k)).join(' · ')+
+          (['buffer','weakAcid','amphiprotic'].includes(key)?' · Solution idéale, activités approchées par les concentrations réduites.':'');
+        result.hidden=false;result.scrollIntoView({block:'nearest'});
+      } catch(err) {error.textContent=err.message;error.scrollIntoView({block:'nearest'});}
+    };
+  }
+  select.focus();
 }
 function ionicStrengthDialog() {
   modal('Force ionique','<label>Charge entière et concentration (mol/L)<textarea name="ions" rows="6" placeholder="1;0,10&#10;-1;0,10" required></textarea></label><p class="muted">Une espèce par ligne, deux colonnes séparées par un point-virgule. Utilise les concentrations finales des ions et inclus les contre-ions.</p>',data=>{

@@ -1068,3 +1068,21 @@ button { min-width:24px; min-height:24px }
   .digital-panel .chosen { outline:2px solid currentColor }
   .digital-panel td.high { text-decoration:underline }
 }
+
+/* Calculs indépendants du formulaire modal et du document actif. */
+#labPanel {
+  position:fixed; z-index:12; right:0; bottom:0; width:304px; max-height:100dvh;
+  overflow:auto; padding:16px; background:var(--panel); border:1px solid var(--edge);
+  overflow-wrap:anywhere; overscroll-behavior:contain;
+}
+#labPanel h2 { margin:0 }
+#labPanel label { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; margin:16px 0 }
+#labPanel footer { display:flex; justify-content:flex-end; margin-top:16px }
+#labResult { display:block; white-space:normal }
+@media screen and (min-width:1200px) {
+  body.lab-open { padding-right:304px }
+  #labPanel { top:0 }
+}
+@media screen and (max-width:1199px) {
+  #labPanel { width:min(100%,360px); max-height:52dvh; border-radius:12px 0 0 0 }
+}

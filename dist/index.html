@@ -323,6 +323,16 @@
   <button id="pageSettings" data-icon="file" title="Gérer les pages">Pages</button>
 </div>
 <footer class="status"><div><span class="live"></span><span id="statusText" role="status">Prêt</span></div><div id="counts"></div></footer>
+<aside id="labPanel" aria-labelledby="labHeading" hidden>
+  <div class="dialog-head"><h2 id="labHeading">Calculs de laboratoire</h2><button id="labClose" type="button" aria-label="Fermer les calculs">Fermer</button></div>
+  <form id="labForm">
+    <label>Calcul<select name="tool" id="labTool"></select></label>
+    <div id="labFields"></div>
+    <div id="labError" class="form-error" role="alert"></div>
+    <output id="labResult" class="equation-display" hidden></output>
+    <footer><button type="submit" class="primary">Calculer</button></footer>
+  </form>
+</aside>
 <dialog id="dialog"><form method="dialog" id="dialogForm"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon" data-icon="close" value="cancel" aria-label="Fermer" formnovalidate></button></div><div id="dialogBody"></div><footer><button value="cancel" formnovalidate>Annuler</button><button id="confirm" class="primary" value="ok">Valider</button></footer></form></dialog>
 <input id="drawImageInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
 <input id="fileInput" type="file" accept=".orbital,.json,.mol,.sdf,.smi,.smiles,.txt,.rxn,.cdxml,.orbproj,.orbcat,.xyz,.cml,.odt,.odg,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.pdf" hidden>
