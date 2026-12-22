@@ -1644,7 +1644,7 @@ function drawingContext(target,keyboard) {
       objects.every(o=>doc.atoms.includes(o)||doc.bonds.includes(o)||doc.items.includes(o))};
 }
 
-stage.addEventListener('pointerdown',e=>{
+function startDrawing(e) {
   if(drag||e.button>1) return;
   if(e.button===1) e.preventDefault();
   stage.focus({preventScroll:true});
@@ -1711,8 +1711,9 @@ stage.addEventListener('pointerdown',e=>{
   }
   if(['bond','stereo','chain','atom'].includes(mode)) drag.startAtom=t?.kind==='atom'?itemByHit(t):!t&&!e.altKey?nearbyAtom(w):null;
   if(mode==='arrow'&&['curved','fishhook'].includes(arrow)&&!e.altKey) drag.startRef=arrowAnchor(t,w);
-  stage.setPointerCapture(e.pointerId);
-});
+  if(e.pointerType!=='touch') stage.setPointerCapture(e.pointerId);
+}
+stage.addEventListener('pointerdown',startDrawing);
 stage.addEventListener('pointerleave',()=>{placementCursor=null;schedule();});
 stage.addEventListener('pointermove',e=>{
   if(!drag) {
@@ -1914,6 +1915,7 @@ stage.addEventListener('dblclick',e=>{
   if(component) select(new Set([...component.atoms,...component.bonds].map(a=>a.id)));
 });
 bindCanvasZoom(stage,{
+  press:startDrawing,cancel:cancelGesture,
   zoom:(factor,event)=>{if(!drag) zoom(factor,Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?stagePoint(event):undefined);},
   pan:delta=>{if(!drag&&delta) {view.x-=delta;schedule();}}
 });

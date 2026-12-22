@@ -19,3 +19,9 @@ Le premier passage GitHub a aussi révélé neuf échecs clavier dans le simulat
 ## Étape 3 · Accès aux quatre boutons
 
 [Le premier essai des panneaux](https://github.com/ForEntasia/mimosa/actions/runs/51175417170) a mesuré environ 390 × 561 px de feuille dans Chromium. La liste des symboles recouvrait Outils. La limite inférieure des panneaux est maintenant la fin de la première ligne de la grille, et la barre reste au premier plan. Le scénario conserve les clics successifs sans fermeture intermédiaire.
+
+## Étape 4 · Pinçage et appuis tactiles
+
+Après [la correction de superposition](https://github.com/ForEntasia/mimosa/commit/0d903d9881834210fb5c285900f8da5499be9b4e), les deux canevas de dessin et de montage utilisent le même suivi de deux contacts. Le premier appui attend un mouvement ou un relâchement avant d’engager l’édition. Le deuxième annule le déplacement et active le zoom autour du milieu des doigts. Les événements restants sont ignorés jusqu’au dernier relâchement.
+
+Deux tests Node simulent le pincement, le rapprochement, les contacts confondus, l’annulation et la reprise. Un contexte Playwright tactile à 390 × 800 vérifie la séparation de l’étoile de 44 px et la pose d’une seule résistance. Le geste à deux doigts n’est pas encore vérifié sur matériel physique. Le canevas intégré de Schémas de cours n’est pas modifié.

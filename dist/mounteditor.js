@@ -841,6 +841,7 @@ export function initMountEditor(api) {
     camera={x:center.x+(camera.x-center.x)*ratio,y:center.y+(camera.y-center.y)*ratio,w,h};refresh();
   }
   bindCanvasZoom(canvas,{
+    press:event=>canvas.onpointerdown(event),cancel:()=>canvas.onpointercancel(),
     zoom:(factor,event)=>{if(!drag) zoom(factor,Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?coords(event):undefined);},
     pan:delta=>{if(!drag&&delta) {
       const box=canvas.getBoundingClientRect(),scale=Math.min(box.width/camera.w,box.height/camera.h)||1;
