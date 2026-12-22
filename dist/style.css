@@ -1112,12 +1112,12 @@ button { min-width:24px; min-height:24px }
   #mountsWorkspace[data-symbols] { position:relative; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto }
   #mountsWorkspace .mount-work { grid-area:1/1; position:relative; grid-template-rows:minmax(0,1fr) }
   #mountStage { grid-area:1/1 }
-  #phoneDock { grid-area:2/1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--edge) }
+  #phoneDock { grid-area:2/1; position:relative; z-index:3; background:var(--panel); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--edge) }
   #phoneDock button { min-height:44px; padding:4px; white-space:normal; overflow-wrap:anywhere; font-size:.8rem }
   #phoneDock button[aria-expanded=true] { color:var(--accent); background:var(--active); box-shadow:inset 0 3px currentColor }
   #mountsWorkspace[data-tools=false] :is(#mountToolsBar,#mountToolsInfo) { display:none }
   #mountToolsBar,#mountToolsInfo,#symbolPanel,#modelPanel {
-    position:absolute; grid-area:1/1; inset:auto 0 0; width:100%; max-height:72%; overflow:auto;
+    position:absolute; grid-area:1/1/2/2; inset:auto 0 0; width:100%; max-height:72%; overflow:auto;
     z-index:2; background:var(--panel); border-top:1px solid var(--edge);
   }
   #mountToolsBar { top:0; bottom:auto; max-height:48% }

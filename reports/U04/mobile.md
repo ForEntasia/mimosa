@@ -15,3 +15,7 @@ Après [les menus](https://github.com/ForEntasia/mimosa/commit/3e0e88b1cc84b1fee
 À 390 × 800, le scénario vérifie une grille électrique de 380 × 480 au minimum, les quatre commandes de 44 px de haut, la fermeture et le retour au bureau. Les 22 tests locaux du lot passent. Le zoom à deux doigts reste ouvert.
 
 Le premier passage GitHub a aussi révélé neuf échecs clavier dans le simulateur hors ligne, qui ne garde qu’un gestionnaire par événement. Le gestionnaire Échap du menu mobile est désormais installé uniquement lorsque les requêtes de média du navigateur sont disponibles.
+
+## Étape 3 · Accès aux quatre boutons
+
+[Le premier essai des panneaux](https://github.com/ForEntasia/mimosa/actions/runs/51175417170) a mesuré environ 390 × 561 px de feuille dans Chromium. La liste des symboles recouvrait Outils. La limite inférieure des panneaux est maintenant la fin de la première ligne de la grille, et la barre reste au premier plan. Le scénario conserve les clics successifs sans fermeture intermédiaire.
