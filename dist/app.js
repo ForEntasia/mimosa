@@ -5,7 +5,7 @@ import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {defaultTips} from './mechanics.js';
 import {inspectorPanel} from './inspectorpanel.js';
-import {bindCanvasMenus,contextIds} from './contextmenu.js';
+import {bindCanvasMenus,contextIds,orderEntries} from './contextmenu.js';
 import {selectionArea,bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
@@ -1596,8 +1596,11 @@ function openPathArrows(target,p) {
   };
   area.replaceChildren(...buttons,custom);area.hidden=false;
   const width=area.offsetWidth||260,height=area.offsetHeight||220;
-  area.style.left=Math.max(15,Math.min(p.x+12,stage.clientWidth-width-4))+'px';
-  area.style.top=Math.max(16,Math.min(p.y+14,stage.clientHeight-height-4))+'px';
+  // Les règles décalent la feuille dans son cadre : le menu doit rester à côté du pointeur.
+  const sheet=stage.getBoundingClientRect(),frame=area.offsetParent?.getBoundingClientRect()??sheet;
+  const left=(sheet.left-frame.left)||0,top=(sheet.top-frame.top)||0;
+  area.style.left=Math.max(15,left+Math.min(p.x+12,stage.clientWidth-width-4))+'px';
+  area.style.top=Math.max(16,top+Math.min(p.y+14,stage.clientHeight-height-4))+'px';
 }
 
 function documentContext(paste,canPaste) {
@@ -1621,15 +1624,38 @@ function documentContext(paste,canPaste) {
 function reverseBond(b) {
   commit(()=>{[b.a,b.b]=[b.b,b.a];});
 }
+const canPaste=()=>!!clipboard||typeof navigator!=='undefined'&&!!navigator.clipboard?.readText;
 function atomField(field) {
   if(!preferences.panel) $('panel').click();
   switchTab('analysis');
   requestAnimationFrame(()=>$(field)?.focus());
 }
+// Le double-clic et « Modifier… » ouvrent la même fenêtre.
+function objectEditor(value) {
+  if(doc.atoms.includes(value)) {
+    if(value.abbreviation) return ()=>{commit(()=>{delete value.abbreviation;});setStatus('Groupe déplié');};
+    return ()=>openPeriodic(value.el,(symbol,isotope)=>{
+      if(symbol!==value.el||isotope!==(value.isotope??null)) commit(()=>replaceElement(value,symbol,isotope));
+    });
+  }
+  if(doc.bonds.includes(value)) return ()=>bondStyleDialog(value);
+  if(['node','text'].includes(value.type)) return ()=>editLabels(value,value.type);
+  if(value.type==='arrow') return ()=>editArrow(value);
+  if(value.type!=='shape') return null;
+  if(['textbox','callout','table'].includes(value.style)) return ()=>editGraphicContent(value);
+  if(value.style==='laneplate') return ()=>lanePlateDialog(value.plate.kind,value);
+  if(value.style==='physics') return ()=>activateMount(value);
+  return graphicStyle;
+}
+function selectMolecule(value) {
+  const id=doc.atoms.includes(value)?value.id:value.a;
+  const component=compiledParts().find(p=>p.atoms.some(a=>a.id===id));
+  if(component) select(new Set([...component.atoms,...component.bonds].map(a=>a.id)));
+}
 function drawingContext(target,keyboard) {
   if(mountMode||cleanView||drag||draftPath.length||contour.length||continuousAtom||mappingStart) return null;
   const ids=contextIds(selection,hit(target)?.id,keyboard);
-  if(!ids.size) return documentContext(pasteFromMenu,!!clipboard||!!navigator.clipboard?.readText);
+  if(!ids.size) return documentContext(pasteFromMenu,canPaste());
   const page=activePage(),mode=workspaceMode(),snapshot=doc;
   const objects=[...doc.atoms,...doc.bonds,...doc.items].filter(o=>ids.has(o.id));
   if(objects.length!==ids.size) return null;
@@ -1667,10 +1693,15 @@ function drawingContext(target,keyboard) {
     if(carbon.isotope) entries.unshift(['Isotope · symbole conservé',null,false]);
     if(carbon.displayLabel) entries.unshift(['Retirer l’alias · conserver le carbone et son isotope',()=>commit(()=>{delete carbon.displayLabel;})]);
   }
-  if(entries.length) entries.push(null);
-  entries.push(['Copier',()=>copySelection(),true,'Ctrl+C'],['Dupliquer',duplicateOffset],
-    ['Cadrer la sélection',fitSelection],null,['Supprimer',removeSelection,true,'Suppr']);
-  return {title,entries,select:()=>select(ids),
+  if(single&&!/^(Modifier|Ouvrir)/.test(entries[0]?.[0]??'')) {
+    const edit=objectEditor(single);
+    if(edit) entries.unshift(['Modifier…',edit]);
+  }
+  if(single&&(doc.atoms.includes(single)||doc.bonds.includes(single))) entries.push(['Sélectionner la molécule',()=>selectMolecule(single)]);
+  entries.push(['Copier',()=>copySelection(),true,'Ctrl+C'],['Coller',pasteFromMenu,canPaste(),'Ctrl+V'],
+    ['Dupliquer',duplicateOffset],['Tourner de 30°',()=>applyStructureCommand('rotate',true),!!selectionRotation()],
+    ['Cadrer la sélection',fitSelection],['Supprimer',removeSelection,true,'Suppr']);
+  return {title,entries:orderEntries(entries),select:()=>select(ids),
     valid:()=>snapshot===doc&&page===activePage()&&mode===workspaceMode()&&!cleanView&&!drag&&!$('dialog').open&&
       objects.every(o=>doc.atoms.includes(o)||doc.bonds.includes(o)||doc.items.includes(o))};
 }
@@ -1753,7 +1784,7 @@ stage.addEventListener('pointermove',e=>{
     const target=arrowableHit(hit(e.target)),id=target?.id??null;
     if(pathArrowHover!==id) {
       clearTimeout(pathArrowTimer);pathArrowHover=id;
-      if(target) pathArrowTimer=setTimeout(()=>openPathArrows(target,stagePoint(e)),220);
+      if(target&&!e.shiftKey) pathArrowTimer=setTimeout(()=>openPathArrows(target,stagePoint(e)),220);
     }
   } else if(pathArrowTarget) closePathArrows();
   if(draftPath.length||contour.length) {draftEnd=tool==='contour'?world(stagePoint(e)):snap(world(stagePoint(e)));schedule();}
@@ -1835,7 +1866,7 @@ stage.addEventListener('pointerup',e=>{
   if(drag.mode==='plateControl'&&drag.moved) movePlateControl(drag,world(stagePoint(e)));
   const d=drag; drag=null;
   const p=snap(world(stagePoint(e)));
-  const traced=!d.moved&&['move','nodeSelect','shape'].includes(d.mode)&&arrowableHit(d.hit);
+  const traced=!d.moved&&!d.shift&&['move','nodeSelect','shape'].includes(d.mode)&&arrowableHit(d.hit);
   if(traced) {
     clearTimeout(pathArrowTimer);
     select(new Set([traced.id]));openPathArrows(traced,stagePoint(e));return;
@@ -1930,20 +1961,10 @@ stage.addEventListener('dblclick',e=>{
   if(!['select','nodes'].includes(tool)) return;
   const t=mouseHit(e),value=itemByHit(t);
   if(!value) return;
-  if(t.kind==='item') {
-    if(value.type==='shape'&&['textbox','callout','table'].includes(value.style)) editGraphicContent(value);
-    if(value.type==='shape'&&value.style==='laneplate') lanePlateDialog(value.plate.kind,value);
-    if(value.type==='shape'&&value.style==='physics') activateMount(value);
-    if(['node','text'].includes(value.type)) editLabels(value,value.type);
-    if(value.type==='arrow') editArrow(value);
-    return;
-  }
-  if(t.kind==='atom'&&value.abbreviation) {
-    commit(()=>{delete value.abbreviation;});setStatus('Groupe déplié');return;
-  }
-  const id=t.kind==='atom'?value.id:value.a;
-  const component=compiledParts().find(p=>p.atoms.some(a=>a.id===id));
-  if(component) select(new Set([...component.atoms,...component.bonds].map(a=>a.id)));
+  // Maj + double-clic étend la sélection, comme dans les montages.
+  if(e.shiftKey&&t.kind!=='item') {selectMolecule(value);return;}
+  closePathArrows();
+  objectEditor(value)?.();
 });
 bindCanvasZoom(stage,{
   press:startDrawing,cancel:cancelGesture,
@@ -2275,8 +2296,12 @@ function shortcutsDialog(scope) {
   },'Enregistrer');
   $('resetShortcuts').onclick=()=>rows.forEach((row,i)=>{$('dialogForm').elements['key'+i].value=row.key.toUpperCase();});
 }
+const commonGestures='<div class="side-section"><h3>Les mêmes gestes partout</h3>'+[
+  ['Choisir','Clic'],['Ajouter ou retirer','Maj + clic'],['Choisir plusieurs objets','Glisser dans le vide'],['Déplacer','Glisser un objet'],
+  ['Modifier','Double-clic'],['Molécule entière ou système relié','Maj + double-clic'],['Commandes de l’objet','Clic droit']
+].map(([name,key])=>`<div class="metric"><span>${name}</span><b>${key}</b></div>`).join('')+'<p class="muted">Avec l’outil Sélection.</p></div>';
 function showHelp(title,text,scope,fixed=[]) {
-  modal(title,text+shortcutRows(scope,[...fixed,...commonKeys]),null);
+  modal(title,text+commonGestures+shortcutRows(scope,[...fixed,...commonKeys]),null);
   const edit=$('dialogBody').querySelector('#editShortcuts');
   if(edit) edit.onclick=()=>shortcutsDialog(scope);
 }
@@ -2299,7 +2324,7 @@ function workspaceHelp() {
       [['Déplacer la sélection','Flèches'],['Dupliquer','Ctrl+D']]);
     return;
   }
-  showHelp('Outils et raccourcis','<p class="muted">Glisse pour poser une liaison ou une flèche. Double-clique sur une molécule pour la sélectionner, ou sur une étiquette pour la modifier.</p>','structure',
+  showHelp('Outils et raccourcis','<p class="muted">Glisse pour poser une liaison ou une flèche. Avec l’outil Sélection, double-clique sur un atome, une liaison ou une étiquette pour les modifier.</p>','structure',
     [['Longueur et angle libres','Alt + glisser'],['Déplacer le plan temporairement','Espace + glisser'],['Charge sur un atome sélectionné','+ / −']]);
 }
 $('help').onclick=()=>workspaceHelp();
@@ -2327,6 +2352,8 @@ document.addEventListener('keydown',e=>{
   // Une lettre agit aussi quand un bouton de la barre garde le focus.
   if(mountMode&&!e.altKey&&!schemas?.active&&/^[a-z0-9]$/.test(typed)) mountEditor.key(e);
   if(e.altKey||mountMode) return;
+  // Maj prépare un ajout à la sélection : les pointes ne doivent pas couvrir l’objet voisin.
+  if(e.key==='Shift') {clearTimeout(pathArrowTimer);closePathArrows();return;}
   if(e.key==='Escape'&&drag) {cancelGesture();e.preventDefault();return;}
   if(e.key==='Escape'&&pathArrowTarget) {closePathArrows();e.preventDefault();return;}
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
@@ -5485,6 +5512,7 @@ schemas=initSchemas({
     else refreshWorkspace();
     schedule(false,true);
   },
+  selectionRule:()=>$('selectionRule').value,
   appearance() {
     const style=getComputedStyle(document.documentElement);
     return {dark:preferences.theme==='dark',symbols:preferences.symbols,models:preferences.models,clean:cleanView,

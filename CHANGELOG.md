@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Unification · U07 commencée, M74
+
+[Rapport U07](reports/U07/selection.md)
+
+Choisir, ajouter, encadrer, déplacer, modifier et clic droit se font pareil dans les douze ateliers. La molécule entière se choisit avec Maj + double-clic.
+
 ## Unification · Étapes U02 à U06
 
 [Rapport U06](reports/U06/outils-bulles-raccourcis.md) · [Avancement](ROADMAP.md#unification)

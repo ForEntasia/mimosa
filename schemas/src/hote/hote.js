@@ -37,6 +37,7 @@
   window.Atelier = {
     relie(h) {
       hote = h;
+      regleRect = () => hote.regle();
       $('#ins').textContent = 'Placer dans Dessin';
       $('#ins').title = 'Poser une image de ce schéma sur la page Dessin de Mimosa';
       $('#ins').hidden = false;

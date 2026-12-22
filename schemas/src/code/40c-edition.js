@@ -6,11 +6,11 @@ const deux = () => sel.size > 1,
     ['Annuler', 'Ctrl+Z', () => hi > 0, () => go(hi - 1), 1],
     ['Rétablir', 'Ctrl+Y', () => hi < hist.length - 1, () => go(hi + 1), 1],
     null,
+    ['Modifier…', '', un, modifie],
+    null,
     ['Copier', 'Ctrl+C', un, () => A.copy()],
     ['Coller', 'Ctrl+V', () => !!clip, () => A.paste()],
     ['Dupliquer', 'Ctrl+D', un, () => A.dup()],
-    ['Supprimer', 'Suppr', un, () => A.del()],
-    ['Tout sélectionner', 'Ctrl+A', () => doc.length > 0, toutChoisir],
     null,
     ['Pivoter de 90°', 'R', un, () => A.rot(90)],
     ['Mettre devant', '', un, () => A.front()],
@@ -20,6 +20,10 @@ const deux = () => sel.size > 1,
     ['Dégrouper', 'Ctrl+Maj+G', () => SEL().some(o => o.g), () => A.ungroup()],
     ['Aligner verticalement', '', deux, () => A.al('x')],
     ['Aligner horizontalement', '', deux, () => A.al('y')],
+    null,
+    ['Tout sélectionner', 'Ctrl+A', () => doc.length > 0, toutChoisir],
+    null,
+    ['Supprimer', 'Suppr', un, () => A.del()],
   ];
 function toutChoisir() {
   sel = new Set(vis().map(o => o.id));
@@ -32,7 +36,7 @@ function remplitEdition(d) {
   d.innerHTML = EDIT.map((a, i) =>
     !a
       ? '<hr>'
-      : barre || (!a[4] && a[2]())
+      : barre || ((!a[4] || !sel.size) && a[2]())
         ? `<button role="menuitem" data-ed="${i}"${a[2]() ? '' : ' disabled'}>${a[0]}${a[1] ? `<kbd>${a[1]}</kbd>` : ''}</button>`
         : '',
   )
@@ -64,8 +68,9 @@ cv.addEventListener('contextmenu', e => {
   const souris = e.button == 2 || e.pointerType == 'mouse';
   if (souris) {
     const id = +document.elementFromPoint(e.clientX, e.clientY)?.dataset.id;
-    if (id && !sel.has(id)) {
-      pick(id);
+    if (id ? !sel.has(id) : sel.size) {
+      if (id) pick(id);
+      else sel.clear();
       props();
       render();
     }

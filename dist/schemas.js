@@ -27,6 +27,7 @@ export function initSchemas(api) {
   let active=false,frame=null,editor=null,loaded=null,dirty=null,waiting=[];
   const host={
     change() {dirty=loaded;change();},
+    regle:()=>api.selectionRule?.()??'touch',
     placer:()=>place(),enregistrer:()=>save(),importer:()=>open(),commandes:()=>palette()
   };
   function safely(action) {

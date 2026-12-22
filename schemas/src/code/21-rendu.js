@@ -308,7 +308,7 @@ function paint() {
       }
   }
   if (mq)
-    v += `<rect x="${Math.min(mq[0], mq[2])}" y="${Math.min(mq[1], mq[3])}" width="${Math.abs(mq[2] - mq[0])}" height="${Math.abs(mq[3] - mq[1])}" fill="#1d4fc4" fill-opacity=".08" stroke="#1d4fc4" stroke-width="${1 / V.k}"/>`;
+    v += `<rect x="${Math.min(mq[0], mq[2])}" y="${Math.min(mq[1], mq[3])}" width="${Math.abs(mq[2] - mq[0])}" height="${Math.abs(mq[3] - mq[1])}" pointer-events="none" fill="#1d4fc4" fill-opacity=".08" stroke="#1d4fc4" stroke-width="${1 / V.k}"/>`;
   for (const q of guides)
     v += `<path d="M${q[0]} ${q[1]}L${q[2]} ${q[3]}" stroke="#c2187a" stroke-width="${1 / V.k}" stroke-dasharray="${5 / V.k} ${3 / V.k}"/>`;
   AL = [...alertes(), ...(assist ? VERR : []), ...(assist && !dr ? chev() : [])];

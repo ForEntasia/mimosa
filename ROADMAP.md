@@ -503,14 +503,15 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - [ ] [U13 · Ajouter les outils pour la classe](#u13) — M42 à M46, M47
 - [ ] [U14 · Nettoyer et publier](#u14) — M65, M67
 
-**Avancement au 22 décembre 2026, sur la branche de travail** · 27 modifications terminées sur 80 : M1 à M14, M17, M18, M20 à M24, M49, M50, M59, M60, M63, M66. Six sont commencées : M64, M65, M71, M72, M73, M80.
+**Avancement au 22 décembre 2026, sur la branche de travail** · 28 modifications terminées sur 80 : M1 à M14, M17, M18, M20 à M24, M49, M50, M59, M60, M63, M66, M74. Six sont commencées : M64, M65, M71, M72, M73, M80.
 
 - U01 attend seulement M69, le choix de la licence, qui revient aux auteurs.
 - U03 attend la fin de M64 et de M80.
 - U04 attend M51 et la fin de M71, M72 et M73.
-- U07 à U14 ne sont pas commencées, sauf une partie de M65.
+- U07 est commencée avec M74. La suite est M79.
+- U08 à U14 ne sont pas commencées, sauf une partie de M65.
 
-Preuves · [U02](reports/U02/), [U03](reports/U03/commandes.md), [U04](reports/U04/), [U06](reports/U06/outils-bulles-raccourcis.md). Safari réel et un téléphone physique restent à essayer. L’intégration dans main reste à faire.
+Preuves · [U02](reports/U02/), [U03](reports/U03/commandes.md), [U04](reports/U04/), [U06](reports/U06/outils-bulles-raccourcis.md), [U07](reports/U07/selection.md). Safari réel et un téléphone physique restent à essayer. L’intégration dans main reste à faire.
 
 **Découpage des versions** · Commencer M65 dès U03 et le terminer en U14. Réserver U08 à la migration autour de M76. En U10, livrer chaque atelier séparément, y compris ceux regroupés dans M39 et M40. Après M41, consacrer une version distincte à M78. Comparer les essais des cinq élèves après U02 et U10.
 
