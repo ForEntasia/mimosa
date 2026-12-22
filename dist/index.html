@@ -123,7 +123,11 @@
     </div>
     <section class="group-inspector" id="drawingGroupInspector" aria-label="Propriétés de la sélection" hidden></section>
     <div class="inspector-body" id="analysis">
-      <h2>Structure</h2><div class="analysis-actions"><button id="workbench" type="button" title="Structure, spectres et calculs de l’atelier">Atelier</button><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="spatial" title="Aperçu spatial et modèles VSEPR">3D</button><button id="calculators" title="Calculs de laboratoire">Calculs</button><button id="polarity" type="button" title="Charges partielles, moment dipolaire et polarité">Polarité</button><button id="oxidation" type="button" title="Calculer les nombres d’oxydation de la molécule">Nombres d’oxydation</button><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button><button id="allResonance" type="button">Mésomérie</button><button id="simpleResonance" type="button" title="Afficher les formes principales et les transitions nécessaires">Mésomérie simplifiée</button></div><div id="summary"></div>
+      <h2>Structure</h2><div id="structureFacts"></div><div id="summary"></div>
+      <details class="analysis-drawer"><summary>Forme et 3D</summary><div class="analysis-actions"><button id="spatial" title="Aperçu spatial et modèles VSEPR">3D</button><button id="workbench" type="button" title="Structure, spectres et calculs de l’atelier">Atelier</button></div></details>
+      <details class="analysis-drawer"><summary>Électrons</summary><div class="analysis-actions"><button id="polarity" type="button" title="Charges partielles, moment dipolaire et polarité">Polarité</button><button id="oxidation" type="button" title="Calculer les nombres d’oxydation de la molécule">Nombres d’oxydation</button><button id="allResonance" type="button">Mésomérie</button><button id="simpleResonance" type="button" title="Afficher les formes principales et les transitions nécessaires">Mésomérie simplifiée</button></div></details>
+      <details class="analysis-drawer"><summary>Réactions</summary><div class="analysis-actions"><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="calculators" title="Calculs de laboratoire">Calculs</button></div></details>
+      <details class="analysis-drawer"><summary>Spectres</summary><div class="analysis-actions"><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button></div></details>
       <section class="side-section"><h3>Propriétés <span>ESTIMATIONS</span></h3><div id="properties"></div><details id="compositionDetails"><summary>Composition et fonctions</summary><div id="composition"></div></details></section>
       <section class="side-section"><h3>RMN <span>INDICATIVE</span></h3><div class="segmented" aria-label="Noyau RMN"><button data-nmr="H" class="active">¹H</button><button data-nmr="C">¹³C</button></div><div id="spectrum"></div></section>
       <section id="carbonBatch" class="side-section" hidden>
@@ -243,11 +247,12 @@
     </div>
   </section>
   <aside id="modelPanel" class="mount-models" aria-label="Propriétés et modèles">
-    <div id="mountMechanicsTabs" class="mechanics-tabs" hidden aria-label="Panneau de mécanique">
-      <button id="mountInspectTab" type="button" aria-pressed="false">Sélection</button>
+    <div id="mountMechanicsTabs" class="mechanics-tabs" hidden aria-label="Contenu du panneau de droite">
+      <button id="mountInspectTab" type="button" aria-pressed="false">Propriétés</button>
       <button id="mountModelsTab" type="button" aria-pressed="true">Modèles</button>
       <button id="mountLayersTab" type="button" aria-pressed="false">Calques</button>
     </div>
+    <section id="mountPropsPane" hidden><p id="mountPropsHelp"></p></section>
     <section id="mountMechanicsInspector" class="mechanics-inspector" hidden aria-label="Propriétés de la sélection">
       <h2 id="mountInspectTitle">Sélection</h2>
       <p id="mountInspectHelp">Sélectionne un objet, une liaison ou une construction sur la feuille.</p>

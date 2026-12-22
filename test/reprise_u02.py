@@ -48,7 +48,7 @@ def check_resume(browser, url, out):
         print('M7 OK · atelier, zoom et annulation après rechargement',flush=True)
 
         def simulate():
-            g.locator('#menus > div > button',has_text='Électricité').click()
+            g.locator('#menus > div > button',has_text='Calculer').click()
             g.locator('#menus .menu-panel button',has_text='Simulation temporelle').click()
         simulate()
         expect(g.locator('#dialogBody')).to_contain_text('condensateur ou une bobine')

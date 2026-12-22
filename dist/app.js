@@ -1,3 +1,4 @@
+import {organizeMenus,disciplinePicker} from './navigation.js';
 import {preferencesDialog} from './preferences.js';
 import {bankStatus,bank,findReactions,reactionDrawing} from './reactionbank.js';
 import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
@@ -12,7 +13,7 @@ import {commandName,labelToolbar,commandRecord,menuRecords,searchCommands,render
 import {foldSymbol} from './symbolindex.js';
 import {electricGroups} from './studies.js';
 import {modelsFor,initSchemas} from './schemas.js';
-import {blankMount,mountBounds} from './mounts.js';
+import {blankMount,mountBounds,mountSymbols} from './mounts.js';
 import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
 import {rectifyPlate,migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
 import {selectChemical,transformPrecisely,alignBond,topologicalDescriptors} from './editorplus.js';
@@ -66,7 +67,7 @@ try {
 const abbreviationFor=key=>abbreviationByKey.get(key)??personalAbbreviations.get(key);
 const quickFragments={...fragmentNames,...Object.fromEntries(magnesiumKeys.map(key=>[key,key]))};
 const allAbbreviations=()=>[...abbreviationGroups,...personalAbbreviations.values()];
-const defaults={textScale:'normal',theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,symbols:innerWidth>480,models:innerWidth>850,snap:false,autoPairs:true,
+const defaults={simpleMenus:false,textScale:'normal',theme:'light',paper:'light',grid:true,compact:false,panel:innerWidth>680,symbols:innerWidth>480,models:innerWidth>850,snap:false,autoPairs:true,
   representation:'topological',chargeStyle:'circle',electronStyle:'line',electronSize:1.55,electronGap:2.5,
   electronDistance:0,stereoLabels:false,monochrome:false,pageGuide:false};
 let preferences={...defaults},doc=aspirin(),project=null,catalog=[];
@@ -182,7 +183,7 @@ function syncPanels() {
 function focusMountSearch(symbols) {
   const panel=symbols?'symbolPanel':'modelPanel';
   if($(panel).hidden) $(symbols?'toggleSymbols':'toggleModels').click();
-  if(!symbols&&mountEditor.scope()==='mechanics') $('mountModelsTab').click();
+  if(!symbols) $('mountModelsTab').click();
   $(symbols?'mountSearch':'mountTemplateSearch').focus();
 }
 function applyPreferences() {
@@ -204,6 +205,7 @@ function applyPreferences() {
   schedule(true,true);
 }
 let chemistryModule='structure',cleanView=false;
+const refreshDisciplines=disciplinePicker($('mountScope'));
 const workspaceNames={structure:'Structure',draw:'Dessin',chemistryMounts:'Montages de chimie',mounts:'Physique'};
 function workspaceMode() {return mountMode?(mountDomain==='chemistry'?'chemistryMounts':'mounts'):workMode;}
 function openSchemas(subject) {
@@ -255,6 +257,7 @@ function refreshWorkspace() {
   $('mountSchemas').setAttribute('aria-pressed',String(course));
   if(mountMode) $('grid').setAttribute('aria-pressed',String(course?schemas.state.grille:mountEditor.gridVisible()));
   if(course) for(const {button} of Object.values(physicsSections)) $(button).setAttribute('aria-pressed','false');
+  if(physics) refreshDisciplines();
   $('courseModels').hidden=!physics;
   if(physics) schemas?.listModels();
   const menu=$('menus'),profile=course?'schemas':mountMode?mountEditor.scope():'';
@@ -701,13 +704,15 @@ function renderDetails() {
   check.append(checkText);
   $('summary').replaceChildren(check);
   const formula=a.formula.replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]);
-  $('properties').replaceChildren(...[
+  $('structureFacts').replaceChildren(...[
     ['Formule brute',formula||'—'],['Masse molaire',has?a.mass.toLocaleString('fr-FR',{minimumFractionDigits:4,maximumFractionDigits:4})+' g·mol⁻¹':'—'],
+  ].map(([label,value])=>metric(label,value)));
+  $('properties').replaceChildren(...[
     ['Base de masse',a.massNote],['Masse monoisotopique',has&&a.exactMass!=null?a.exactMass.toFixed(5)+' Da':'—'],
     ['Indice d’insaturation',a.dbe??'—'],['Charge formelle',has?(a.charge>0?'+':'')+a.charge:'—'],['Cycles indépendants',has?a.cycles:'—'],
     ['Composants moléculaires',has?a.groups:'—']
   ].map(([label,value])=>metric(label,value)));
-  if(selected) $('properties').prepend(metric('Portée','Sélection'));
+  if(selected) $('structureFacts').prepend(metric('Portée','Sélection'));
   $('composition').replaceChildren(
     ...a.composition.map(e=>metric(e.el,`${e.n} · ${e.massPercent.toFixed(2)} % m/m`)),
     ...a.groupsFound.map(e=>metric(e.name,String(e.ids.length))));
@@ -837,6 +842,8 @@ function modal(title,body,action,confirm='Valider') {
   const dialog=$('dialog');
   dialog.classList.remove('periodic-dialog','stereo-dialog','chemistry-dialog');
   $('dialogTitle').textContent=commandName(title); $('dialogBody').innerHTML=body;
+  const cancel=$('dialogForm').querySelector('footer button[value=cancel]');
+  if(cancel) cancel.textContent=action?'Annuler':'Fermer';
   $('confirm').textContent=confirm; $('confirm').hidden=!action;
   $('dialogForm').onsubmit=e=>{
     if(e.submitter?.value!=='ok') return;
@@ -2503,6 +2510,7 @@ function pageDialog() {
   $('pageEarlier').onclick=()=>reorder(-1);$('pageLater').onclick=()=>reorder(1);
   if(project.trash?.length) {
     const section=document.createElement('section'),heading=document.createElement('h3');
+    section.className='page-trash';
     heading.textContent='Corbeille · '+project.trash.length+' / 10';
     section.append(heading);
     if(project.pages.length>=40) {
@@ -2540,6 +2548,7 @@ function pageDialog() {
       undo.onclick=()=>recoverPage(current.id);
       $('statusText').append(undo);
     },'Supprimer');
+  if(!project.trash?.length) {const empty=document.createElement('p');empty.className='page-trash';empty.textContent='La corbeille est vide.';$('dialogBody').append(empty);}
   if($('previousProject')) $('previousProject').onclick=()=>{
     const old=previousProject;previousProject=project;project=old;pageSessions.clear();changePage(project.active,true);$('dialog').close();
   };
@@ -3894,8 +3903,8 @@ function commandPalette() {
   for(const id of new Set([current,...Object.keys(labels)])) {
     const mode=id==='chemistry'?'chemistryMounts':physicsSections[id]||id==='course'?'mounts':id;
     const groups=id===current?studioMenuGroups():menusFor(mode,id,id==='course');
-    for(const row of menuRecords(groups,labels[id],commandPalette)) add(id,row);
-    const extras=id===current?commands:id==='structure'?structureShortcuts():[];
+    for(const row of menuRecords(navigation(groups,mode,id,id==='course',false),labels[id],commandPalette)) add(id,row);
+    const extras=id==='structure'?(id===current?commands:structureShortcuts()):[];
     for(const [name,path,action] of extras) add(id,commandRecord(name,labels[id],path,action));
   }
   for(const [path,ids] of electricGroups) for(const key of ids.split(' ')) {
@@ -5057,6 +5066,49 @@ function courseMenus(file,pages,help) {
   ]],['Aide',[['Aide des schémas de cours…',run('aid')],...help[1].slice(1)]]];
 }
 
+function mountInventory() {
+  const d=currentMount()?.mount??blankMount(mountDomain),counts=new Map();
+  for(const node of d.nodes) {
+    const name=mountSymbols.get(node.key).name;
+    counts.set(name,(counts.get(name)??0)+1);
+  }
+  modal('Inventaire du montage','<p>'+d.nodes.length+' objets · '+d.links.length+' liaisons</p>',null);
+  for(const [name,count] of counts) $('dialogBody').append(metric(name,count));
+}
+function toggleMenus() {
+  preferences.simpleMenus=!preferences.simpleMenus;
+  applyPreferences();refreshStudioMenus();
+  setStatus(preferences.simpleMenus?'Mode simple · Ctrl+K donne accès à toutes les commandes.':'Mode complet · Toutes les commandes sont visibles.');
+}
+function navigation(groups,mode,subject,course,simple) {
+  const extra=[],add=(menu,name,action,group)=>extra.push([menu,group,[name,action]]);
+  const click=id=>()=>$(id).click();
+  if(course) add('Édition','Rechercher une commande…',commandPalette);
+  if(mode!=='structure') add('Fichier','Imprimer le projet…',()=>printPages(project.pages));
+  add('Pages','Renommer la page',()=>{$('title').focus();$('title').select();});
+  add('Pages','Corbeille…',()=>{pageDialog();$('dialogBody').querySelector('.page-trash')?.scrollIntoView?.({block:'start'});});
+  if(!course&&['mounts','chemistryMounts'].includes(mode)) {
+    add('Calculer','Inventaire du montage',mountInventory);
+    add('Modifier','Calques…',click('mountLayers'));
+    add('Affichage','Panneau des symboles',click('toggleSymbols'));
+    add('Affichage','Panneau des modèles et propriétés',click('toggleModels'));
+    if(subject==='mechanics') {
+      add('Fichier','Exporter en TikZ',click('mountTikz'));
+      add('Insérer','Construction mécanique…',click('mountMechanicalGuide'));
+    }
+    if(subject==='electric') {
+      for(const [name,id] of [['Bode et échelon…','Bode'],['Stabilité…','Stability'],['Fourier et échantillonnage…','Fourier'],['Générateur…','Generator']])
+        add('Calculer',name,click('mount'+id),'Fréquence et signaux');
+      for(const [name,id] of [['Étudier un ALI…','Amp'],['ALI du schéma…','AmpNetwork'],['Électronique non linéaire…','Nonlinear'],['Électronique numérique…','Digital']])
+        add('Calculer',name,click('mount'+id),'Électronique');
+    }
+  }
+  if(mode==='draw') add('Calculer','Mesure dans le plan',()=>setTool('measure'));
+  return organizeMenus(groups,simple,toggleMenus,extra);
+}
+function visibleMenus() {
+  return navigation(studioMenuGroups(),workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active),preferences.simpleMenus);
+}
 function studioMenuGroups() {
   return menusFor(workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active));
 }
@@ -5186,7 +5238,7 @@ function expandedMenu(root) {
 function refreshStudioMenus() {
   if(!menusInstalled) return;
   const root=$('menus');
-  renderMenus(root,expandedMenu,studioMenuGroups,showError);
+  renderMenus(root,expandedMenu,visibleMenus,showError);
 }
 function installStudioMenus() {
   const root=$('menus');

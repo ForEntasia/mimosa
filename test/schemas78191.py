@@ -30,6 +30,8 @@ with sync_playwright() as p:
     def names(): return ev('doc.length')
     def menu(top, entry):
         g.locator('#menus > div > button', has_text=re.compile('^' + top + '$')).click()
+        if top == 'Fichier' and entry.startswith(('Partager','Intégrer')):
+            g.locator('#menus .menu-panel button', has_text='Schémas de cours').first.click()
         g.locator('#menus .menu-panel button', has_text=entry).first.click()
     url = page_file.as_uri()
     g.goto(url); g.click('#mountMode')
@@ -76,7 +78,7 @@ with sync_playwright() as p:
     g.click('#mountMagnetism'); g.select_option('#courseModel', 'Haut-parleur électrodynamique'); g.click('#courseOpen')
     first = names(); g.click('#addPage'); g.wait_for_timeout(100)
     ok('nouvelle page vide', names() == 0)
-    menu('Schéma', 'Mes schémas'); ok('« Mes schémas » disponible', frame().locator('.carte').count() >= 1)
+    menu('Insérer', 'Mes schémas'); ok('« Mes schémas » disponible', frame().locator('.carte').count() >= 1)
     frame().locator('#dlg [data-x]').click()
     ev("Atelier.modele('Loupe')") if ev("!!MD['Loupe']") else ev('Atelier.modele(Object.keys(MD)[3])')
     second = names()
@@ -102,7 +104,7 @@ with sync_playwright() as p:
     # Menus : toutes les commandes de l'éditeur
     g.click('#export'); ok('exporter le schéma', frame().locator('#dlg').is_visible()); frame().locator('#dlg').evaluate('d=>d.close()')
     for entry in ['Partager par un lien', 'Intégrer dans une page', 'Mesurer et calculer']:
-        menu('Schéma', entry); g.wait_for_timeout(200)
+        menu('Calculer' if entry.startswith('Mesurer') else 'Fichier', entry); g.wait_for_timeout(200)
         ok(entry, ev("document.querySelector('dialog[open]')!==null")); ev("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
     menu('Aide', 'Aide des schémas'); ok('aide', ev("dlg.open")); ev('dlg.close()')
     grid = ev('grid'); menu('Affichage', 'Grille'); ok('grille', ev('grid') != grid); g.click('#grid')

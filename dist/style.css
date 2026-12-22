@@ -1020,3 +1020,45 @@ button { min-width:24px; min-height:24px }
 .preference-tabs [aria-selected=true] { color:var(--accent); background:var(--active); box-shadow:inset 0 -3px currentColor }
 .reset-preferences { margin-top:16px; border-color:var(--edge); white-space:normal }
 .preference-message:empty { display:none }
+
+/* Navigation et panneaux communs */
+:root {
+  --ui-card:var(--raised); --ui-line:var(--edge); --ui-selected:var(--active);
+  --ui-action:var(--accent); --ui-corner:8px; --ui-gap:8px;
+}
+#menus .menu-root>button[aria-expanded=true], .workspace-tabs button[aria-pressed=true],
+.mechanics-tabs button[aria-pressed=true], #disciplineList button[aria-pressed=true] {
+  box-shadow:inset 0 -3px var(--ui-action); background:var(--ui-selected); color:var(--ui-action)
+}
+#menus .menu-root>button { padding-inline:8px }
+#menus .menu-panel button { min-height:32px; border-radius:4px }
+#menus .menu-panel { border-radius:var(--ui-corner) }
+#mountScope .pinned::before { content:'★'; color:var(--ui-action) }
+#disciplineList {
+  position:fixed; z-index:20; width:min(320px,96vw); padding:8px; max-height:70dvh; overflow:auto;
+  display:grid; grid-template-columns:1fr auto; gap:4px; background:var(--panel);
+  border:1px solid var(--ui-line); border-radius:var(--ui-corner); box-shadow:0 6px 24px #0003
+}
+#disciplineList button { justify-content:flex-start; white-space:normal; text-align:left }
+#disciplineList small { grid-column:1/-1; padding:8px; color:var(--muted); font-size:.8rem }
+#modelPanel .mechanics-tabs { display:flex; flex-wrap:wrap; gap:4px }
+#modelPanel .mechanics-tabs button { flex:1 1 auto; padding:6px; white-space:normal }
+#mountPropsPane .mount-properties { display:grid; gap:var(--ui-gap) }
+#mountPropsPane label { display:grid; gap:4px; font-size:.84rem; min-width:0 }
+#mountPropsPane input,#mountPropsPane select {
+  width:100%; min-width:0; margin:0; padding:8px; border:1px solid var(--ui-line);
+  border-radius:4px; background:var(--ui-card)
+}
+#mountPropsHelp { font-weight:600; overflow-wrap:anywhere }
+.analysis-drawer { border-bottom:1px solid var(--ui-line); padding:8px 0 }
+.analysis-drawer summary { cursor:pointer; font-weight:600; font-size:.9rem; padding:4px }
+.analysis-drawer[open] summary { color:var(--ui-action) }
+#structureFacts { padding:8px; background:var(--ui-card); border-radius:var(--ui-corner); overflow-wrap:anywhere }
+@media(min-width:700px) and (max-width:1199px) {
+  #mountScope { flex-wrap:wrap; overflow:visible }
+  #mountScope button { white-space:normal; flex:1 1 auto; padding:4px; overflow-wrap:anywhere }
+}
+@media(max-width:699px) {
+  #menus { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin }
+  #menus .menu-root { flex:none }
+}

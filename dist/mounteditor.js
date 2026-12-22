@@ -335,7 +335,16 @@ export function initMountEditor(api) {
     byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
     byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
     if(mechanicalMode()) renderMechanicsInspector(d,selected,link,guide);
-    else props.hidden=multi.size>1;
+    else {
+      const active=mechanicsTab==='inspect';
+      byId('mountPropsPane').hidden=!active;
+      byId('mountModelsPane').hidden=active;
+      byId('mountInspectTab').setAttribute('aria-pressed',String(active));
+      byId('mountModelsTab').setAttribute('aria-pressed',String(!active));
+      byId('mountPropsHelp').textContent=selected?mountSymbols.get(selected.key).name:
+        link?'Liaison sélectionnée.':multi.size?'Sélection multiple.':'Sélectionne un objet sur la feuille.';
+      props.hidden=!selected;
+    }
     groupInspector.refresh();
     updateHint();
   }
@@ -577,14 +586,13 @@ export function initMountEditor(api) {
   byId('mountArrangeSelection').onclick=()=>safely(arrangeSelection);
   function focusLabel() {
     if(label.disabled) return;
-    if(mechanicalMode()) {
-      if(byId('modelPanel').hidden) byId('toggleModels').click();
-      openInspector();
-      refresh();
-    }
-    label.focus();
+    if(byId('modelPanel').hidden) byId('toggleModels').click();
+    openInspector();refresh();label.focus();
   }
-  function openInspector() {if(mechanicalMode()) mechanicsTab='inspect';}
+  function openInspector() {
+    mechanicsTab='inspect';
+    if(byId('modelPanel').hidden&&innerWidth>850) byId('toggleModels').click();
+  }
   byId('mountInspectTab').onclick=()=>{mechanicsTab='inspect';refresh();};
   byId('mountModelsTab').onclick=()=>{mechanicsTab='models';refresh();};
   for(const [key,input] of Object.entries(inspectFields)) input.onchange=()=>safely(()=>{
@@ -1128,9 +1136,11 @@ export function initMountEditor(api) {
     byId('mountMechanicalGrid').hidden=byId('mountTikz').hidden=!mechanicalMode();
     byId('mountMechanicalGuide').hidden=!mechanicalMode();
     panel.setAttribute('data-subject',mechanicalMode()?'mechanics':subject);
-    for(const id of ['mountMechanicsTabs','mountQuickLink']) byId(id).hidden=!mechanicalMode();
+    byId('mountMechanicsTabs').hidden=false;
+    byId('mountPropsPane').hidden=true;
+    byId('mountLayersTab').hidden=byId('mountQuickLink').hidden=!mechanicalMode();
     byId('mountKindsHelp').hidden=mechanicalMode();
-    mechanicsTab=current().nodes.length?'inspect':'models';
+    mechanicsTab='models';
     inspectSignature='';
     if(mechanicalMode()) {
       if(props.parentElement!==inspector) inspector.append(props);
@@ -1140,8 +1150,8 @@ export function initMountEditor(api) {
       quickLink.value='';
     } else {
       byId('mountModelsPane').hidden=false;byId('mountLayersPane').hidden=true;inspector.hidden=true;props.hidden=false;
-      const bottom=byId('mountHint').parentElement;
-      if(bottom&&props.parentElement!==bottom) bottom.append(props);
+      const pane=byId('mountPropsPane');
+      if(props.parentElement!==pane) pane.append(props);
     }
 
 
@@ -2432,7 +2442,10 @@ export function initMountEditor(api) {
     if(node?.key==='pendulum') safely(editPendulum);
     else if(node?.study) safely(()=>editStudy(node));
     else if(opticalMode()&&(opticalProperties[node?.key]||catalogProvenance(node?.key)||opticVectors[node?.key])) safely(editOptics);
-    else focusLabel();
+    else {
+      focusLabel();
+      if(domain==='physics'&&!value.disabled) {value.focus();value.select?.();}
+    }
   };
   canvas.onpointermove=e=>safely(()=>{
     const p=coords(e),d=current();

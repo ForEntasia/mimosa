@@ -7,7 +7,7 @@ from reprise_u02 import check_resume
 from commandes_u03 import check_commands
 from contraste_u01 import measure, verify_primary_buttons
 from temoins_u01 import check_files, isolated_context
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 engine, file = sys.argv[1:]
 out = Path('reports/U01') / engine
@@ -28,6 +28,8 @@ with sync_playwright() as pw:
             page.click('#mountMode')
         page.click('#'+tab)
         page.wait_for_selector('#'+tab+'[aria-pressed=true]')
+        expect(page.locator('#menus > div > button')).to_have_text(
+            ['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide'])
         if tab == 'mountSchemas':
             page.wait_for_selector('#schemasWait', state='hidden')
         for theme in ['light','dark']:
@@ -43,6 +45,39 @@ with sync_playwright() as pw:
             page.keyboard.press('Control+k')
             page.wait_for_selector('#commandSearch')
             page.keyboard.press('Escape')
+    print('M10 OK · huit menus dans douze ateliers',flush=True)
+    page.set_viewport_size({'width':1000,'height':768})
+    expect(page.locator('#mountScope > button:visible')).to_have_count(5)
+    page.get_by_role('button',name='Autres',exact=True).click()
+    page.locator('#disciplineList [aria-label="Épingler Optique"]').click()
+    page.locator('#disciplineList').get_by_text('Fluides',exact=True).click()
+    expect(page.locator('#mountFluids')).to_have_attribute('aria-pressed','true')
+    expect(page.locator('#mountOptics')).to_be_visible()
+    page.screenshot(path=out/'disciplines.png')
+    print('M17 OK · quatre disciplines, Autres et épingle',flush=True)
+    page.set_viewport_size({'width':1366,'height':768})
+    page.click('#chemistryMode')
+    page.click('#structureMode')
+    expect(page.locator('#structureFacts')).to_contain_text('Masse molaire')
+    expect(page.locator('.analysis-drawer')).to_have_count(4)
+    expect(page.locator('.analysis-drawer button')).to_have_count(10)
+    page.locator('.analysis-drawer summary',has_text='Réactions').click()
+    expect(page.locator('#reaction')).to_be_visible()
+    print('M21 OK · formule, masse, quatre tiroirs et dix boutons',flush=True)
+    page.locator('#menus > div > button',has_text='Affichage').click()
+    page.get_by_text('Mode simple',exact=True).click()
+    page.keyboard.press('Control+k')
+    page.locator('#commandSearch').fill('Bode')
+    expect(page.locator('#commandList button').first).to_contain_text('Bode et échelon')
+    page.keyboard.press('Escape')
+    page.locator('#menus > div > button',has_text='Calculer').click()
+    page.get_by_text('Voir tous les outils',exact=True).click()
+    page.locator('#menus > div > button',has_text='Affichage').click()
+    expect(page.get_by_text('Mode simple',exact=True)).to_be_visible()
+    page.keyboard.press('Escape')
+    print('M24 OK · recherche complète en mode simple',flush=True)
+    page.click('#mountMode')
+    page.click('#mountSchemas')
     page.set_viewport_size({'width':390,'height':800})
     for theme in ['dark','light']:
         if page.locator('html').get_attribute('data-theme') != theme:
