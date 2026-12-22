@@ -120,7 +120,7 @@
   <aside class="reference-rail" id="referenceTools" aria-label="Cycles et groupements usuels"></aside>
   <aside class="inspector" id="inspector" aria-label="Inspecteur">
     <div class="tabs" role="group" aria-label="Panneaux">
-      <button id="analysisTab" data-tab="analysis" class="active" data-icon="scan">Analyse</button><button id="drawInspectorTab" data-tab="drawInspector" data-icon="shape" hidden>Objets</button><button data-tab="templates" data-icon="layers">Modèles</button>
+      <button id="analysisTab" data-tab="analysis" class="active" data-icon="scan">Analyse</button><button id="drawInspectorTab" data-tab="drawInspector" data-icon="shape" hidden>Objets</button><button data-tab="templates" title="Modèles : molécules, groupements et exemples prêts à poser" data-icon="layers">Modèles</button>
     </div>
     <section class="group-inspector" id="drawingGroupInspector" aria-label="Propriétés de la sélection" hidden></section>
     <div class="inspector-body" id="analysis">
@@ -130,7 +130,7 @@
       <details class="analysis-drawer"><summary>Réactions</summary><div class="analysis-actions"><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="calculators" title="Calculs de laboratoire">Calculs</button></div></details>
       <details class="analysis-drawer"><summary>Spectres</summary><div class="analysis-actions"><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button></div></details>
       <section class="side-section"><h3>Propriétés <span>ESTIMATIONS</span></h3><div id="properties"></div><details id="compositionDetails"><summary>Composition et fonctions</summary><div id="composition"></div></details></section>
-      <section class="side-section"><h3>RMN <span>INDICATIVE</span></h3><div class="segmented" aria-label="Noyau RMN"><button data-nmr="H" class="active">¹H</button><button data-nmr="C">¹³C</button></div><div id="spectrum"></div></section>
+      <section class="side-section"><h3>RMN <span>INDICATIVE</span></h3><div class="segmented" aria-label="Noyau RMN"><button data-nmr="H" title="¹H : spectre des protons" class="active">¹H</button><button data-nmr="C" title="¹³C : spectre des carbones">¹³C</button></div><div id="spectrum"></div></section>
       <section id="carbonBatch" class="side-section" hidden>
         <label>Carbones liés sélectionnés<select id="carbonMode"><option value="mixed" disabled>Mixte</option><option value="auto">Automatique</option><option value="show">Afficher</option><option value="hide">Masquer</option></select></label>
       </section>

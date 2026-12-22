@@ -126,7 +126,7 @@ export function disciplinePicker(nav) {
       button.classList.toggle('secondary-discipline',!visible.includes(button.id));
       button.classList.toggle('pinned',pinned.includes(button.id));
     }
-    more.className='other-disciplines';
+    more.className='other-disciplines';more.title='Autres : les autres disciplines et leurs favoris';
     try {localStorage.setItem(key,JSON.stringify({recent,pinned}));} catch {}
   }
   function show() {
