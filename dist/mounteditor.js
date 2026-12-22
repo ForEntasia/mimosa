@@ -1,4 +1,5 @@
-import {studies,studyPanel,compactTools,identifySpice} from './studies.js';
+import {studies,studyPanel,identifySpice} from './studies.js';
+import {mountToolbar} from './barre.js';
 import {digitalDialog} from './digital.js';
 import {nonlinearDialog} from './nonlinear.js';
 import {ampNetworkDialog} from './ampnetwork.js';
@@ -156,7 +157,7 @@ export function initMountEditor(api) {
   function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
   const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const templateLists={physics:explainedMountTemplates('physics'),chemistry:explainedMountTemplates('chemistry')};
-  const compact=compactTools(byId),studyFamily=byId('studyFamily');
+  const arrangeBar=mountToolbar(byId),studyFamily=byId('studyFamily');
   const bank=studies(templateLists.physics);
   templateLists.physics.push(...bank);
   for(const name of new Set(bank.map(t=>t.category))) studyFamily.append(el('option',name));
@@ -208,11 +209,14 @@ export function initMountEditor(api) {
     byId('mountAxis').setAttribute('aria-pressed',String(mode==='axis'));
     byId('mountBeam').setAttribute('aria-pressed',String(mode==='beam'));
     byId('mountRay').setAttribute('aria-pressed',String(mode==='ray'));
+    byId('mountPan').setAttribute('aria-pressed',String(mode==='pan'));
+    byId('mountForce').setAttribute('aria-pressed',String(mode==='link'&&quickLink.value==='force'));
     for(const button of palette.querySelectorAll('[data-mount-choice]')) button.setAttribute('aria-pressed',String(button.getAttribute('data-mount-choice')===chosen));
     refresh();
   }
   function updateHint() {
-    if(mode==='rectangle'||mode==='lasso') hint.textContent='Glisse pour sélectionner · Maj ajoute ou retire · Échap annule.';
+    if(mode==='pan') hint.textContent='Glisse pour déplacer la feuille · Échap revient à la sélection.';
+    else if(mode==='rectangle'||mode==='lasso') hint.textContent='Glisse pour sélectionner · Maj ajoute ou retire · Échap annule.';
     else if(linkTarget?.blocked) hint.textContent='Borne incompatible, déjà utilisée ou déjà reliée.';
     else if(linkTarget?.wireId) hint.textContent='Relâche ou clique pour créer une jonction sur le fil.';
     else if(linkTarget) hint.textContent=(drag?.linkFrom?'Relâche':'Clique')+' pour confirmer · '+mountKinds[linkTarget.end.kind];
@@ -346,6 +350,7 @@ export function initMountEditor(api) {
       props.hidden=!selected;
     }
     groupInspector.refresh();
+    arrangeBar(scope());
     updateHint();
   }
   function renderMechanicsInspector(d,node,link,guide) {
@@ -604,6 +609,8 @@ export function initMountEditor(api) {
     commit({...d,links:d.links.map(l=>l.id===selection&&l.mechanical?{...l,mechanical:{...l.mechanical,label}}:l)});
   });
   quickLink.onchange=()=>pick('link');
+  byId('mountForce').onclick=()=>{quickLink.value='force';pick('link');};
+  byId('mountPan').onclick=()=>{pick('pan');canvas.focus();};
   function renderMountInteraction(drawing) {
     if(mode==='select'&&!anchor&&selection) {
       const link=drawing.links.find(l=>l.id===selection&&!l.rigid);
@@ -1156,7 +1163,9 @@ export function initMountEditor(api) {
     }
 
 
-    compact(electricMode());byId('mountSpice').hidden=studyFamily.hidden=!electricMode();
+    byId('mountForce').hidden=!mechanicalMode();
+    byId('mountConnectLabel').textContent=({electric:'Relier · fil',fluids:'Relier · tuyau'})[scope()]??'Relier';
+    byId('mountSpice').hidden=studyFamily.hidden=!electricMode();
     byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountStability').hidden=byId('mountBode').hidden=byId('mountDigital').hidden=byId('mountNonlinear').hidden=byId('mountAmpNetwork').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountFourier').hidden=byId('mountGenerator').hidden=byId('mountOscilloscope').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
@@ -2244,7 +2253,7 @@ export function initMountEditor(api) {
     pressedNode=null;
     if(drag&&(drag.pan||e.button===1||drag.id!==e.pointerId)||e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
     canvas.focus();
-    if(e.button===1) {
+    if(e.button===1||mode==='pan') {
       e.preventDefault();drag={pan:{...camera},p:coords(e),screen:{x:e.clientX,y:e.clientY},id:e.pointerId};
       canvas.setPointerCapture(e.pointerId);return;
     }

@@ -949,9 +949,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .digital-panel td.high {background:var(--active);color:var(--accent);font-weight:bold}
 .digital-panel .chosen {outline:2px solid var(--warning);outline-offset:-2px}
 
-.electric-compact.mount-toolbar { gap:4px; padding:4px 6px }
-.electric-compact .mount-actions { gap:2px }
-.electric-compact .mount-actions > button { padding:3px 5px; font-size:12px }
 .electric-menu { margin:0; width:min(248px,95vw); max-height:50dvh; overflow:auto; padding:5px; border:1px solid var(--edge); border-radius:8px; background:var(--panel); color:var(--text); box-shadow:0 6px 24px #0003 }
 .electric-menu:popover-open { display:grid; gap:2px }
 .electric-menu button { justify-content:flex-start; text-align:left; border-color:transparent }
@@ -1127,4 +1124,59 @@ button { min-width:24px; min-height:24px }
 @media screen and (max-width:699px) {
   #symbolPanel .mount-symbol-card .mount-symbol-star { min-height:44px }
   #symbolPanel .mount-symbol-grid { grid-template-columns:repeat(auto-fit,minmax(100px,1fr)) }
+}
+
+/* Montages : une ligne d’outils, le reste dans quatre menus. */
+.mount-work { position:relative }
+@media screen and (min-width:700px) {
+  #mountToolsBar { grid-area:1/1 }
+  #mountStage { grid-area:2/1 }
+  #mountToolsInfo { grid-area:3/1 }
+}
+#mountOpticalStatus {
+  grid-area:2/1; align-self:start; justify-self:start; z-index:1; margin:10px; max-width:calc(100% - 20px);
+  padding:4px 9px; border:1px solid var(--edge); border-radius:8px; background:var(--panel); font-size:.8rem; pointer-events:none
+}
+.one-line.mount-toolbar { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; gap:4px; padding:3px 6px }
+.one-line > .mount-actions { flex-wrap:nowrap; gap:2px; flex:none }
+.one-line > .mount-actions > * { white-space:nowrap; flex:none }
+.one-line .bar-menu[data-active=true] { color:var(--accent); background:var(--active); box-shadow:inset 0 -2px var(--accent) }
+.electric-menu select { width:100%; max-width:none }
+.bar-section { display:grid; gap:2px }
+.bar-section[hidden] { display:none }
+.bar-section + .bar-section:not([hidden]) { border-top:1px solid var(--edge); padding-top:4px }
+.bar-section small { color:var(--muted); font-size:.8rem; font-weight:600; padding:3px 7px }
+.mount-zoom {
+  grid-area:2/1; align-self:end; justify-self:end; z-index:1; margin:0 12px 12px 0; display:flex; align-items:center;
+  padding:2px; border:1px solid var(--edge); border-radius:8px; background:var(--panel); color:var(--text)
+}
+.mount-zoom button { min-height:28px; border-radius:4px; padding:4px 6px; font-size:.8rem }
+#mountHint {
+  grid-area:2/1; align-self:end; justify-self:start; z-index:1; margin:0 0 12px 12px; max-width:calc(100% - 210px);
+  padding:5px 9px; border:1px solid var(--edge); border-radius:8px; background:var(--panel); font-size:.8rem; pointer-events:none
+}
+#mountHint:empty { display:none }
+#mountToolsInfo:not(:has(> :not([hidden]))) { display:none }
+#mountStage[data-tool="pan"] { cursor:grab }
+.page-line { flex:none }
+@media screen and (min-width:1200px) {
+  .studio-header { display:flex; flex-wrap:wrap }
+  .studio-header > * { flex:1 1 100% }
+  .studio-header > #menus { flex:0 0 auto; border-bottom:1px solid var(--edge); padding-block:2px }
+  .studio-header > #menus .menu-root > button { padding-inline:6px }
+  .studio-header > .utility-bar { flex:1 1 560px; min-width:0; padding-inline:4px }
+  .studio-header > .utility-bar > * { flex:none }
+  .studio-header > .utility-bar > .file-actions { margin-left:auto }
+  .studio-header #selectionRule { max-width:122px }
+  .page-line { display:flex; background:var(--panel); border-top:1px solid var(--edge) }
+  .page-line > .pagebar { flex:1 1 0; min-width:0; min-height:32px; overflow-x:auto; border:0; padding-block:1px }
+  .page-line > .status { flex:0 1 auto; height:auto; border:0; gap:16px; max-width:60% }
+  #mountsWorkspace[data-subject="mechanics"] { --models-width:clamp(220px,17.5vw,285px) }
+}
+@media screen and (max-width:699px) {
+  .mount-zoom,#mountHint,#mountOpticalStatus { grid-area:1/1 }
+  #mountOpticalStatus { margin-top:56px }
+  #mountHint { align-self:start; margin:8px; max-width:calc(100% - 16px) }
+  .one-line.mount-toolbar { flex-wrap:wrap; overflow:auto }
+  .one-line > .mount-actions { flex-wrap:wrap; flex:0 1 auto }
 }

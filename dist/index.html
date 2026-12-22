@@ -161,8 +161,10 @@
         <button id="mountSelect" aria-pressed="true" data-icon="select">Sélection</button>
         <button id="mountRectangleSelect" aria-pressed="false" title="Sélection par rectangle" data-icon="selectRectangle">Rectangle</button>
         <button id="mountLassoSelect" aria-pressed="false" title="Sélection au lasso libre" data-icon="selectLasso">Lasso</button>
-        <button id="mountConnect" aria-pressed="false" data-icon="connect">Relier</button>
+        <button id="mountPan" aria-pressed="false" title="Glisser pour déplacer la feuille" data-icon="hand">Déplacer la feuille</button>
+        <button id="mountConnect" aria-pressed="false" data-icon="connect"><span id="mountConnectLabel">Relier</span></button>
         <select id="mountQuickLink" hidden aria-label="Type de liaison à tracer"></select>
+        <button id="mountForce" type="button" aria-pressed="false" title="Tracer une force entre deux points" hidden>Force</button>
         <button id="mountJunction" title="Relier les deux fils au croisement ou créer une dérivation (J)" hidden>Jonction</button>
         <button id="mountAxis" aria-pressed="false" hidden>Axe optique</button>
         <button id="mountBeam" aria-pressed="false" hidden>Faisceau parallèle</button>
@@ -217,10 +219,6 @@
         <button id="mountDelete" title="Supprimer l’objet sélectionné" disabled>Supprimer</button>
       </div>
       <div class="mount-actions">
-        <button id="mountMinus" class="icon" title="Zoom arrière" aria-label="Zoom arrière" data-icon="minus"></button>
-        <button id="mountZoom" title="Réinitialiser le zoom">100 %</button>
-        <button id="mountPlus" class="icon" title="Zoom avant" aria-label="Zoom avant" data-icon="plus"></button>
-        <button id="mountFit" class="icon" title="Cadrer le document" aria-label="Cadrer le document" data-icon="fit"></button>
         <select id="mountAppearance" aria-label="Style du schéma"><option value="color">Couleurs</option><option value="print">Impression noir et blanc</option></select>
         <button id="mountExport" data-icon="download" disabled>SVG</button>
         <button id="mountTikz" data-icon="tikz" hidden disabled>TikZ</button>
@@ -232,9 +230,15 @@
       <g id="mountOpticGridLines" pointer-events="none"></g>
       <g id="mountScene"></g>
     </svg>
+    <div class="mount-zoom" role="group" aria-label="Zoom de la feuille">
+      <button id="mountMinus" class="icon" title="Zoom arrière" aria-label="Zoom arrière" data-icon="minus"></button>
+      <button id="mountZoom" title="Réinitialiser le zoom">100 %</button>
+      <button id="mountPlus" class="icon" title="Zoom avant" aria-label="Zoom avant" data-icon="plus"></button>
+      <button id="mountFit" class="icon" title="Cadrer le document" aria-label="Cadrer le document" data-icon="fit"></button>
+    </div>
+    <span id="mountHint" aria-live="polite"></span>
+    <output id="mountOpticalStatus" class="optical-status" hidden></output>
     <div id="mountToolsInfo" class="mount-bottom">
-      <output id="mountOpticalStatus" class="optical-status" hidden></output>
-      <span id="mountHint" aria-live="polite"></span>
       <label id="mountPortTypeRow" hidden>Type de borne <select id="mountPortType" aria-label="Type de borne du bloc"></select></label>
       <section class="group-inspector" id="mountGroupInspector" aria-label="Propriétés de la sélection" hidden></section>
       <div class="mount-properties" id="mountProperties">
@@ -324,12 +328,14 @@
   <p id="schemasWait" class="muted" role="status">Ouverture de l’éditeur de schémas…</p>
 </main>
 <div id="objectColors" class="object-colors" role="group" aria-label="Couleur des objets sélectionnés"></div>
+<div class="page-line">
 <div class="pagebar">
   <div id="pageTabs" role="group" aria-label="Pages du projet"></div>
   <button id="addPage" data-icon="addPage" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
   <button id="pageSettings" data-icon="pages" title="Gérer les pages">Pages</button>
 </div>
 <footer class="status"><div><span class="live"></span><span id="statusText" role="status">Prêt</span></div><div id="counts"></div></footer>
+</div>
 <aside id="labPanel" aria-labelledby="labHeading" hidden>
   <div class="dialog-head"><h2 id="labHeading">Calculs de laboratoire</h2><button id="labClose" type="button" aria-label="Fermer les calculs">Fermer</button></div>
   <form id="labForm">

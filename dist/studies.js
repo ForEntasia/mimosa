@@ -270,34 +270,3 @@ export const electricGroups=[
     ['Instruments','Oscilloscope Generator Fourier Spice'],
     ['Électronique','Amp AmpNetwork Nonlinear Digital']
   ];
-export function compactTools(byId){
-  const toolbar=byId('mountSelect').parentElement;
-  if(!toolbar||!document.createElement('div').showPopover)return ()=>{};
-  const menus=electricGroups.map(([label,ids],i)=>{
-    const toggle=document.createElement('button'),menu=document.createElement('div');
-    toggle.textContent=label+' ▾';toggle.title=label;toggle.hidden=true;
-    menu.id='electricMenu'+i;menu.className='electric-menu';menu.popover='auto';
-    toggle.popoverTargetElement=menu;
-    menu.addEventListener('beforetoggle',e=>{
-      if(e.newState!=='open')return;
-      const rect=toggle.getBoundingClientRect();
-      menu.style.left=Math.max(4,Math.min(rect.left,innerWidth-258))+'px';
-      menu.style.top=Math.min(rect.bottom+4,innerHeight*.45)+'px';
-    });
-    menu.addEventListener('click',e=>{if(e.target.closest('button'))menu.hidePopover();},true);
-    toolbar.insertBefore(toggle,byId('mountDelete'));toolbar.append(menu);
-    const items=ids.split(' ').map(id=>{
-      const button=byId('mount'+id),marker=document.createComment(id);
-      button.before(marker);return {button,marker};
-    });
-    return {toggle,menu,items};
-  });
-  return active=>{
-    toolbar.parentElement.classList.toggle('electric-compact',active);
-    for(const {menu,toggle,items} of menus){
-      toggle.hidden=!active;
-      if(!active&&menu.matches(':popover-open'))menu.hidePopover();
-      for(const {button,marker} of items) if(active)menu.append(button);else marker.after(button);
-    }
-  };
-}
