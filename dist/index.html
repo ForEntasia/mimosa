@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v78.19</title>
+<title>mimosa v78.19.1</title>
 <link rel="icon" type="image/svg+xml" href="mimosa.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -18,7 +18,7 @@
 </div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v78.19</div></div>
+    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v78.19.1</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -42,6 +42,7 @@
     <button id="mountWaves" aria-pressed="false">Ondes et acoustique</button>
     <button id="mountMagnetism" aria-pressed="false">Électromagnétisme</button>
     <button id="mountMeasurements" aria-pressed="false">Capteurs et mesures</button>
+    <button id="mountSchemas" type="button" aria-pressed="false" title="Éditeur de schémas de cours pour la prépa">Schémas de cours</button>
   </nav>
   </div>
   <nav id="menus" aria-label="Menus de Structure"></nav>
@@ -289,6 +290,13 @@
     <select id="mountTemplate" aria-label="Choisir un montage prêt à poser"></select>
     <button id="mountUseTemplate" class="primary" data-icon="plus">Insérer le modèle</button>
     <section id="mountTemplateDetails" class="mount-template-details" aria-label="Explication du montage"></section>
+    <section id="courseModels" class="course-models" aria-labelledby="courseHeading" hidden>
+      <h2 id="courseHeading">Schémas de cours</h2>
+      <p id="courseCount" class="muted" role="status"></p>
+      <select id="courseModel" aria-label="Choisir un schéma de cours"></select>
+      <button id="courseOpen" type="button" class="primary">Ouvrir le schéma</button>
+      <button id="courseMount" type="button" title="Copier le montage de cette page dans les schémas de cours">Reprendre ce montage</button>
+    </section>
     </div>
     <section class="mount-guide" id="mountKindsHelp">
       <h3>Bornes compatibles</h3>
@@ -296,6 +304,9 @@
       <p>Les rodages et attaches mécaniques s’emboîtent. Les tuyaux, fils et rayons restent des tracés. Alt désactive l’aimant pendant la pose.</p>
     </section>
   </aside>
+</main>
+<main id="schemasWorkspace" aria-label="Schémas de cours" hidden>
+  <p id="schemasWait" class="muted" role="status">Ouverture de l’éditeur de schémas…</p>
 </main>
 <div id="objectColors" class="object-colors" role="group" aria-label="Couleur des objets sélectionnés"></div>
 <div class="pagebar">

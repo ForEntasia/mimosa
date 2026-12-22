@@ -1,0 +1,154 @@
+/* ---------- Liaison avec l'atelier Physique de Mimosa ---------- */
+// Ce fichier n'est ajouté qu'à la page affichée dans Mimosa. Mimosa règle les couleurs, la barre et l'enregistrement.
+{
+  let silence = false,
+    hote = null;
+  const neuf = () => Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36),
+    signale = () => !silence && hote?.change(),
+    // une feuille ouverte par Mimosa entre dans « Mes schémas » dès qu'elle contient quelque chose
+    inscrit = () => {
+      if (!doc.length || noms.some(q => q.id == ici)) return;
+      lireListe();
+      noms.unshift({ id: ici, nom: '', maj: Date.now() });
+      ecrireListe();
+    },
+    suit = f =>
+      function (...a) {
+        const r = f(...a);
+        inscrit();
+        signale();
+        return r;
+      };
+  commit = suit(commit);
+  go = suit(go);
+  feuille = suit(feuille);
+  renomme = suit(renomme);
+  const pose = l => {
+    MD['\u0000'] = () => l;
+    try {
+      choose({ dataset: { m: '\u0000' } });
+    } finally {
+      delete MD['\u0000'];
+    }
+  };
+  // Grille à points, comme les autres montages
+  for (const a of ['x', 'y']) $('#g1').setAttribute(a, -5);
+  $('#g1').innerHTML = '<circle cx="5" cy="5" r=".7" fill="#8197ad"/>';
+  window.Atelier = {
+    relie(h) {
+      hote = h;
+      $('#ins').textContent = 'Placer dans Dessin';
+      $('#ins').title = 'Poser une image de ce schéma sur la page Dessin de Mimosa';
+      $('#ins').hidden = false;
+      $('#ins').onclick = () => hote.placer();
+    },
+    // La feuille telle que Mimosa la garde dans son projet
+    etat: () => ({ id: ici, ...getJSON() }),
+    ouvre(p) {
+      silence = true;
+      try {
+        if (!p?.objets) {
+          if (doc.length || monNom()) ici = neuf();
+          return feuille([]);
+        }
+        for (const [k, v] of Object.entries(p.images || {})) if (!IMG.has(k) && /^\w{1,40}$/.test(k) && okImg(v)) keepImg(v, k);
+        const l = convertir(p),
+          texte = JSON.stringify(l.map(({ id, ...o }) => o));
+        let id = /^\w{0,24}$/.test(p.id ?? '?') ? p.id : neuf(),
+          s = null;
+        try {
+          s = localStorage.getItem(clef(id));
+          // Une autre version existe dans ce navigateur : on garde les deux.
+          if (s && JSON.stringify(convertir(deballe(s)).map(({ id, ...o }) => o)) != texte) id = neuf();
+        } catch (_) {
+          if (s) id = neuf();
+        }
+        ici = id;
+        feuille(l);
+        if (p.titre) renomme(String(p.titre));
+        sauve(dump());
+      } finally {
+        silence = false;
+      }
+    },
+    lien: ouvreLien,
+    modele: n => choose({ dataset: { m: n } }),
+    // Un montage de Mimosa devient des objets modifiables, posés sur la feuille
+    montage(m) {
+      const j = deMimosa({ mount: structuredClone(m) }),
+        l = j?.objets ? convertir(j) : [];
+      if (!l.length) throw Error('Ce montage ne contient aucun objet de physique à reprendre.');
+      pose(l);
+    },
+    commande: id => $('#' + id).click(),
+    reglages: () => ({
+      objets: doc.length,
+      annuler: hi > 0,
+      retablir: hi < hist.length - 1,
+      vide: !doc.length,
+      grille: grid,
+      corrige: showSol,
+      alertes: assist,
+    }),
+    edition: () =>
+      EDIT.map(
+        a => a && { nom: a[0], touche: a[1], possible: !!a[2](), faire: () => (a[3](), cv.focus({ preventScroll: true })) },
+      ),
+    zoom,
+    domaine(d) {
+      setMode(null);
+      $('#q').value = '';
+      rendRes();
+      vaOnglet(onglet == 'img' ? 'mod' : onglet, d);
+    },
+    async image() {
+      if (!doc.length) throw Error('La feuille est vide.');
+      const w = +/ width="([\d.]+)"/.exec(getSVG({ fond: true }))[1];
+      for (const scale of [3, 2, 1.5, 1]) {
+        const b = await getPNG({ fond: true, scale });
+        if (b.size > 1.9e6 && scale > 1) continue;
+        const data = await new Promise((ok, ko) => {
+            const f = new FileReader();
+            f.onload = () => ok(f.result);
+            f.onerror = () => ko(Error('Image impossible'));
+            f.readAsDataURL(b);
+          }),
+          i = await createImageBitmap(b);
+        return { data, w, h: (w * i.height) / i.width };
+      }
+    },
+    habille(couleurs, sombre) {
+      const r = document.documentElement;
+      for (const [k, v] of Object.entries(couleurs)) r.style.setProperty('--m-' + k, v);
+      r.dataset.theme = sombre ? 'dark' : 'light';
+    },
+    affiche({ objets, reglages, propre }) {
+      const d = document.body.dataset;
+      d.objets = objets;
+      d.reglages = reglages;
+      d.propre = propre;
+      if (propre) {
+        sel.clear();
+        setMode(null);
+        props();
+        render();
+      }
+      fitThumbs();
+    },
+  };
+  // La dernière feuille est relue : Mimosa peut ouvrir la sienne.
+  PRET.then(() => parent.postMessage({ type: 'atelier:pret' }, '*'));
+  // Ces raccourcis agissent sur tout le projet
+  addEventListener(
+    'keydown',
+    e => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
+      const f = { s: 'enregistrer', o: 'importer', k: 'commandes' }[e.key.toLowerCase()];
+      if (!f || !hote) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      hote[f]();
+    },
+    true,
+  );
+}

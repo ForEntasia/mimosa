@@ -28,6 +28,7 @@ Dans app.js, refreshWorkspace sépare les outils actifs et syncPanels applique l
 | Circuits | electric, circuits, circuitalgebra, circuitsolve | electric |
 | Banc optique | optics, opticsview, opticassets, opticcatalog | optics |
 | Construction géométrique | mechanics, mounts, mountview | mechanics, mounts |
+| Schémas de cours, sources dans schemas/ | schemas, schemaspage et schemascatalog (produits par scripts/schemas.mjs) | schemas78191 |
 | Formats et publication | formats, project, opendocument, reporting, tikz | opendocument, integration, offline |
 
 Les noms de tests sont à compléter par .test.js. Exemple ciblé : `node --test test/mounts.test.js test/offline.test.js`.

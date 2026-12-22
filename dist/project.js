@@ -21,6 +21,9 @@ export function validateProject(input) {
       !['portrait','landscape'].includes(page.orientation)||!Number.isFinite(page.margin)||page.margin<0||page.margin>45) {
       throw Error('Mise en page Mimosa invalide.');
     }
+    if(page.schema!=null&&(typeof page.schema!=='object'||!Array.isArray(page.schema.objets)||page.schema.objets.length>50000)) {
+      throw Error('Schéma de cours illisible dans ce projet.');
+    }
     ids.add(page.id);
     return {...page,document:validateDoc(page.document)};
   });

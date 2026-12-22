@@ -1,0 +1,234 @@
+/* Charte de Mimosa. Les variables --m-… viennent de la page de Mimosa, thème clair ou sombre. */
+:root {
+  --ink: var(--m-text, #19293b);
+  --mut: var(--m-muted, #4a6078);
+  --line: var(--m-edge, #d0dae6);
+  --ui: var(--m-panel, #f8fafc);
+  --acc: var(--m-accent, #17589a);
+  --accbg: var(--m-active, #ddeafa);
+  --carte: var(--m-bg, #edf1f6);
+  --bord: var(--m-edge, #d0dae6);
+  --pri: #235e9c;
+}
+:root[data-theme='dark'] {
+  --plein: #102e21;
+  --pri: #9ae9bf;
+  --averti: #3a2c17;
+  --averti-t: #f3d3a4;
+  --alerte: #e7ab62;
+  --erreur: #ff9d94;
+  color-scheme: dark;
+}
+body {
+  font:
+    15px/1.45 system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+button {
+  border-color: transparent;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 5px 9px;
+}
+button:hover {
+  background: var(--m-raised, #e8eef5);
+  border-color: transparent;
+}
+button.on {
+  border-color: var(--line);
+}
+button.pri,
+button.pri:hover {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--plein);
+}
+:focus-visible {
+  outline-offset: 2px;
+}
+input[type='text'],
+input[type='search'],
+input[type='number'],
+select,
+textarea {
+  background: var(--m-raised, #e8eef5);
+  font-size: 0.84rem;
+}
+/* Barre : Fichier, Édition, Affichage, annuler et rétablir sont dans les menus et la barre de Mimosa */
+header {
+  background: var(--ui);
+  padding: 4px 11px;
+  min-height: 40px;
+}
+header > .menu,
+#undo,
+#redo {
+  display: none;
+}
+#nom {
+  background: none;
+}
+.row button,
+.mods button,
+.keys button,
+.sw button,
+#dialogBody button,
+.liste button,
+.carte > button,
+.pic {
+  border-color: var(--line);
+  background: var(--m-raised, #e8eef5);
+}
+#dialogBody button.pri,
+.row button.pri {
+  background: var(--pri);
+}
+.sw button[data-c],
+.sw button[style] {
+  background-clip: border-box;
+}
+/* Bibliothèque */
+#lib,
+#prop {
+  scrollbar-width: thin;
+}
+#onglets {
+  gap: 0;
+}
+#onglets button:hover {
+  background: none;
+  color: var(--acc);
+}
+.tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tile {
+  border-color: var(--line);
+  background: var(--carte);
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-height: 67px;
+}
+.tile svg {
+  width: 66px;
+  height: 40px;
+  padding: 1px 4px;
+  background: #fff;
+  border-radius: 4px;
+}
+.tile:hover,
+.tile.on,
+.mods button:hover,
+.liste button:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+  background: var(--accbg);
+}
+.mods button {
+  font-weight: 500;
+}
+.carte svg,
+.pic img,
+#dialogBody svg {
+  background: #fff;
+  color: #21354e;
+  border-radius: 4px;
+}
+/* Feuille : points de Mimosa, toujours blanche comme les autres montages */
+#g2 path {
+  display: none;
+}
+#hint {
+  background: var(--accbg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+#hint button {
+  color: var(--acc);
+}
+#rapide,
+#bub,
+#zoom {
+  background: var(--ui);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px #18352b1a;
+}
+#zoom {
+  padding: 2px;
+}
+#rapide button:hover {
+  border-color: transparent;
+}
+#rapide [aria-pressed='true'],
+#vue [aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--acc);
+}
+#empty div {
+  background: var(--ui);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+/* Fenêtres et menus */
+dialog,
+[role='menu'] {
+  background: var(--ui);
+  border-color: var(--line);
+  color: var(--ink);
+}
+dialog {
+  border-radius: 14px;
+  box-shadow: 0 22px 65px #0006;
+}
+dialog::backdrop {
+  background: #070e0bc0;
+}
+dialog h2 {
+  font-size: 1.06rem;
+}
+#ctx button {
+  font-weight: 500;
+}
+pre {
+  background: var(--carte);
+}
+/* Panneaux ouverts ou fermés depuis la barre de Mimosa */
+@media (min-width: 901px) {
+  body {
+    grid-template-columns: clamp(214px, 19vw, 268px) minmax(0, 1fr) clamp(220px, 20vw, 285px);
+  }
+  body[data-objets='false'] #lib,
+  body[data-reglages='false'] #prop {
+    display: none;
+  }
+  #stage {
+    grid-column: 2;
+  }
+  #prop {
+    grid-column: 3;
+  }
+  body[data-objets='false'] {
+    grid-template-columns: 0 minmax(0, 1fr) clamp(220px, 20vw, 285px);
+  }
+  body[data-reglages='false'] {
+    grid-template-columns: clamp(214px, 19vw, 268px) minmax(0, 1fr) 0;
+  }
+  body[data-objets='false'][data-reglages='false'] {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+  }
+}
+/* Vue propre */
+body[data-propre='true'] :is(#bg, #ov, #rapide, #bub, #nal, #hint) {
+  display: none;
+}
+@media (max-width: 640px) {
+  header {
+    justify-content: space-between;
+  }
+}

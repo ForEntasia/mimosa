@@ -5,6 +5,6 @@
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/v78.19/M78.19-C.md",
-  "resume": "Vérifier la candidate v78.19 dans Chrome et Firefox avant intégration."
+  "lastReport": "reports/v78.19.1/schemas-de-cours.md",
+  "resume": "Vérifier la candidate v78.19.1 dans Firefox et Safari avant intégration."
 }
