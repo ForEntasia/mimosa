@@ -19,3 +19,5 @@ M13 et M14 — la recherche réunit les menus, les raccourcis de Structure, les 
 M23, M49 et M50 — nouvelles icônes de transformation, recherche et préférences. Trois tailles de lecture, plancher de 12 px pour les petits textes de l’interface principale, favoris séparés et cibles tactiles élargies. Les contrôles sur téléphone physique et l’examen de chaque libellé aux trois tailles restent à faire.
 
 Tests dans test/commandes-u03.test.js et test/commandes_u03.py. Le contrôle historique recense 2 085 accès, y compris les raccourcis et les accès multiples à une même action. Il est distinct du nombre de résultats de recherche. Aucun changement de version officielle.
+
+M63 — les préférences générales et celles des ateliers sont accessibles dans une seule fenêtre. La remise aux valeurs initiales attend la confirmation par Appliquer. La taille des points accepte désormais la valeur initiale de 1,55. Le pas précédent de 0,1 bloquait la validation du formulaire de Structure.

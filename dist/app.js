@@ -1,3 +1,4 @@
+import {preferencesDialog} from './preferences.js';
 import {bankStatus,bank,findReactions,reactionDrawing} from './reactionbank.js';
 import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
 import {tipFields,readTips} from './scientifictext.js';
@@ -2116,51 +2117,11 @@ function applyStructureCommand(action,scoped) {
   });
   setStatus('Modification appliquée');
 }
-const textScaleField='<label>Taille du texte de l’interface<select name="textScale"><option value="normal">Normal</option><option value="large">Grand</option><option value="larger">Très grand</option></select></label>';
-function localWorkspaceSettings() {
-  const panel=!mountMode;
-  modal('Préférences · '+workspaceNames[workspaceMode()],
-    textScaleField+'<label>Thème de l’interface<select name="theme"><option value="light">Clair</option><option value="dark">Sombre</option></select></label>'+
-    (panel?'<label>Couleur du plan<select name="paper"><option value="light">Claire</option><option value="dark">Sombre</option></select></label>'+
-      '<label class="toggle"><input type="checkbox" name="grid"> Afficher la grille</label>'+
-      '<label class="toggle"><input type="checkbox" name="snap"> Accrocher à la grille</label>'+
-      '<label class="toggle"><input type="checkbox" name="panel"> Afficher l’inspecteur d’objets</label>':'')+
-    '<label class="toggle"><input type="checkbox" name="compact"> Barre d’outils compacte</label>',data=>{
-      preferences={...preferences,textScale:data.get('textScale')||'normal',theme:data.get('theme'),compact:data.has('compact'),
-        ...(panel?{paper:data.get('paper'),grid:data.has('grid'),snap:data.has('snap'),panel:data.has('panel')}:{})};
-      applyPreferences();
-    },'Appliquer');
-  for(const input of $('dialogBody').querySelectorAll('input,select')) {
-    if(input.type==='checkbox') input.checked=preferences[input.name];
-    else input.value=preferences[input.name];
-  }
-}
 function settings() {
-  if(workspaceMode()!=='structure') {localWorkspaceSettings();return;}
-  modal('Préférences du plan de travail',`${textScaleField}<label>Thème de l’interface<select name="theme"><option value="dark">Sombre</option><option value="light">Clair</option></select></label>
-    <label>Couleur du plan<select name="paper"><option value="light">Claire</option><option value="dark">Sombre</option></select></label>
-    <label class="toggle"><input type="checkbox" name="grid"> Afficher la grille</label>
-    <label>Représentation<select name="representation"><option value="lewis">Lewis</option><option value="topological">Topologique</option><option value="developed">Développée</option><option value="semi">Semi-développée</option></select></label>
-    <label>Charges<select name="chargeStyle"><option value="circle">Cerclées</option><option value="superscript">En exposant</option></select></label>
-    <label>Taille des points<input type="number" step=".1" min="1" max="3" name="electronSize" required></label>
-    <label>Écart entre les points (demi-distance)<input type="number" step=".1" min="1.5" max="5" name="electronGap" required></label>
-    <label>Recul additionnel des doublets<input type="number" step="1" min="0" max="14" name="electronDistance" required></label>
-    <label class="toggle"><input type="checkbox" name="autoPairs"> Afficher les doublets calculés en Structure</label>
-    <label class="toggle"><input type="checkbox" name="stereoLabels"> Afficher les descripteurs stéréo déductibles</label>
-    <label class="toggle"><input type="checkbox" name="monochrome"> Dessiner en monochrome</label>
-    <label class="toggle"><input type="checkbox" name="snap"> Aligner sur la grille (pas de 12 unités)</label>
-    <label class="toggle"><input type="checkbox" name="compact"> Barre d’outils compacte</label>
-    <label class="toggle"><input type="checkbox" name="panel"> Afficher l’inspecteur</label>`,data=>{
-    preferences={...preferences,textScale:data.get('textScale')||'normal',theme:data.get('theme'),paper:data.get('paper'),grid:data.has('grid'),snap:data.has('snap'),compact:data.has('compact'),panel:data.has('panel'),autoPairs:data.has('autoPairs'),
-      representation:data.get('representation'),chargeStyle:data.get('chargeStyle'),electronStyle:'line',
-      electronSize:Number(data.get('electronSize')),electronGap:Number(data.get('electronGap')),
-      electronDistance:Number(data.get('electronDistance')),stereoLabels:data.has('stereoLabels'),monochrome:data.has('monochrome')};
-    applyPreferences();renderCards();schedule(false,true);
-  },'Appliquer');
-  for(const input of $('dialogBody').querySelectorAll('input,select')) {
-    if(input.type==='checkbox') input.checked=preferences[input.name];
-    else input.value=preferences[input.name];
-  }
+  preferencesDialog(modal,$('dialogBody'),workspaceMode(),preferences,defaults,next=>{
+    preferences=next;
+    applyPreferences();renderCards();schedule(true,true);
+  });
 }
 function newDialog() {
   const structure=workspaceMode()==='structure';
