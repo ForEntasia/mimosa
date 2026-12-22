@@ -16,17 +16,17 @@ jobs:
       - run: node scripts/inventaire.mjs mimosa-controle.html
   navigateurs:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.60.0-noble
+      options: --shm-size=1g
     strategy:
       fail-fast: false
       matrix:
         moteur: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
       - run: python -m pip install playwright==1.60.0
-      - run: python -m playwright install --with-deps ${{ matrix.moteur }}
       - run: python scripts/offline.py mimosa-controle.html
       - run: python test/ateliers-u01.py ${{ matrix.moteur }} mimosa-controle.html
       - if: success() || failure()
