@@ -1,7 +1,13 @@
 """Tester les fichiers réels avec l'import et le téléchargement de Mimosa."""
-import json
+import json, re
 from pathlib import Path
 from playwright.sync_api import expect
+
+def isolated_context(browser, **options):
+    # WebKit refuse même file:// avec offline=True. Bloquer les accès réseau dès le départ.
+    ctx = browser.new_context(service_workers="block", **options)
+    ctx.route(re.compile(r"^https?://", re.I), lambda route: route.abort())
+    return ctx
 
 def reference(path):
     data=json.loads(path.read_text(encoding="utf-8"))
@@ -21,11 +27,12 @@ def check_files(browser,url):
         expected=reference(path)
         payload=path.read_bytes()
         for attempt in (1,2):
-            context=browser.new_context(offline=True,accept_downloads=True)
+            context=isolated_context(browser,accept_downloads=True)
             try:
                 page=context.new_page()
                 errors=[]
                 page.on('pageerror',lambda e: errors.append(str(e)))
+                page.on('request',lambda r: errors.append(r.url) if r.url.startswith(('http:', 'https:')) else None)
                 page.goto(url)
                 page.set_input_files('#fileInput',{'name':path.name,'mimeType':'application/json','buffer':payload})
                 status='Projet importé' if 'pages' in expected else 'Import terminé'

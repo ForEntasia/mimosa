@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys, json
 from contraste_u01 import measure
-from temoins_u01 import check_files
+from temoins_u01 import check_files, isolated_context
 from playwright.sync_api import sync_playwright
 
 engine, file = sys.argv[1:]
@@ -14,7 +14,7 @@ errors = []
 results = []
 with sync_playwright() as pw:
     browser = getattr(pw, engine).launch()
-    ctx = browser.new_context(viewport={'width':1366,'height':768}, offline=True)
+    ctx = isolated_context(browser,viewport={'width':1366,'height':768})
     page = ctx.new_page()
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('request', lambda r: errors.append(r.url) if r.url.startswith(('http:', 'https:')) else None)
