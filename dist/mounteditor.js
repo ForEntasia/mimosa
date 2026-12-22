@@ -2232,8 +2232,14 @@ export function initMountEditor(api) {
   }
   // Le rendu remplace le groupe SVG pendant le clic. Le navigateur peut alors
   // envoyer le double clic au canevas qui a capturé le pointeur.
-  let pressedNode=null;
+  function focusComponent() {
+    focusLabel();
+    if(domain==='physics'&&!value.disabled) {value.focus();value.select?.();}
+  }
+  let pressedNode=null,lastTap=null;
   canvas.onpointerdown=e=>safely(()=>{
+    const previous=lastTap;
+    lastTap=null;
     pressedNode=null;
     if(drag&&(drag.pan||e.button===1||drag.id!==e.pointerId)||e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
     canvas.focus();
@@ -2414,7 +2420,13 @@ export function initMountEditor(api) {
         refresh();safely(editContents);return;
       }
       const n=d.nodes.find(n=>n.id===selection);
-      drag={id:e.pointerId,p,n,source:d};canvas.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,p,n,source:d};
+      if(pressedNode&&electricMode()&&!n.study&&!e.ctrlKey&&!e.metaKey&&!e.altKey) {
+        drag.tap={id:selection,x:e.clientX,y:e.clientY,time:e.timeStamp};
+        drag.repeat=previous?.id===selection&&e.timeStamp-previous.time<=500&&
+          Math.hypot(previous.x-e.clientX,previous.y-e.clientY)<=5;
+      }
+      canvas.setPointerCapture(e.pointerId);
     } else {
       selection=link?.getAttribute('data-mount-link')??null;
       if(selection) openInspector();
@@ -2448,10 +2460,7 @@ export function initMountEditor(api) {
     if(node?.key==='pendulum') safely(editPendulum);
     else if(node?.study) safely(()=>editStudy(node));
     else if(opticalMode()&&(opticalProperties[node?.key]||catalogProvenance(node?.key)||opticVectors[node?.key])) safely(editOptics);
-    else {
-      focusLabel();
-      if(domain==='physics'&&!value.disabled) {value.focus();value.select?.();}
-    }
+    else focusComponent();
   };
   canvas.onpointermove=e=>safely(()=>{
     const p=coords(e),d=current();
@@ -2614,7 +2623,14 @@ export function initMountEditor(api) {
       if(state.group||state.wire||state.curve||state.guide||state.endpoint||state.rotating||state.resizing) {commit(state.preview);return;}
       const {a,b}=state.plan;
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
-    } else refresh();
+    } else {
+      refresh();
+      // Redrawing the SVG between presses can prevent a native dblclick.
+      if(state.tap&&state.tap.id===selection&&Math.hypot(e.clientX-state.tap.x,e.clientY-state.tap.y)<=5) {
+        if(state.repeat) focusComponent();
+        else lastTap=state.tap;
+      }
+    }
   });
   canvas.onpointercancel=e=>{if(e&&drag&&drag.id!==e.pointerId) return;if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
   canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;linkTarget=null;refresh();}};
