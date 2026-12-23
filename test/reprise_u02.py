@@ -1,6 +1,22 @@
 """Parcours hors ligne M6 à M9."""
-from playwright.sync_api import expect
+from playwright.sync_api import TimeoutError, expect
 from temoins_u01 import isolated_context
+
+
+def linked_window(ctx, g, url):
+    # Le Chromium de contrôle sépare parfois le stockage de deux fenêtres file://, même sans Mimosa.
+    for attempt in range(12):
+        other=ctx.new_page()
+        other.goto(url)
+        mark=f'essai-{attempt}'
+        g.evaluate("v=>localStorage.setItem('controle-fenetres',v)",mark)
+        try:
+            other.wait_for_function("v=>localStorage.getItem('controle-fenetres')===v",arg=mark,timeout=1500)
+            return other
+        except TimeoutError:
+            other.close()
+            if attempt%2: g.reload()
+    raise AssertionError('Le navigateur ne partage pas le stockage entre deux fenêtres.')
 
 
 def check_resume(browser, url, out):
@@ -64,8 +80,7 @@ def check_resume(browser, url, out):
         print('M8 OK · exemple autonome et ajout du condensateur',flush=True)
 
         g.evaluate("window.dispatchEvent(new Event('pagehide'))")
-        other=ctx.new_page()
-        other.goto(url)
+        other=linked_window(ctx,g,url)
         title.fill('Original')
         title.press('Tab')
         g.evaluate("window.dispatchEvent(new Event('pagehide'))")

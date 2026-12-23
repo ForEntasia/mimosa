@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {harness} from './harness.mjs';
 
-const html=fs.readFileSync(process.argv[2]||'mimosa-v78.19.1.html','utf8');
+const html=fs.readFileSync(process.argv[2]||'mimosa-v78.19.2.html','utf8');
 const files=fs.readdirSync('test/u01').filter(n=>/\.orb(ital|proj)$/.test(n));
 assert.equal(files.length,10);
 async function reopen(name,raw) {

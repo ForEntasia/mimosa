@@ -108,3 +108,5 @@ Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes
 [Candidate v78.19 · électricité et prépa](reports/v78.19/M78.19-C.md)
 
 [Candidate v78.19.1 · schémas de cours dans Physique](reports/v78.19.1/schemas-de-cours.md)
+
+[Version v78.19.2 · écran simplifié et réactions types](reports/U09/ecran-simplifie.md)
