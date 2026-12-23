@@ -12,6 +12,8 @@ La bibliothèque contient 174 réactions types de PCSI, PC et PC*, dessinées en
 
 Ouvrir une seconde fenêtre sans rien changer ne réécrit plus la sauvegarde. Sous Safari, cela pouvait écraser la première fenêtre.
 
+Le dessin est centré avant le premier affichage : il ne saute plus à l’ouverture.
+
 Les clics plus rapides que l’affichage visent les tracés à jour, et la barre des montages garde sa hauteur sous Safari.
 
 ## Unification · U07 commencée, M74
