@@ -147,6 +147,9 @@ def check_gestures(browser, url, out, ecran=False):
     assert size() == 0 and 'Annuler' in names() and 'Copier' not in names(), names()
     g.keyboard.press('Escape')
     g.mouse.dblclick(*pt(300, 0))
+    for _ in range(50):
+        if ev("document.activeElement.closest('#prop')!==null"): break
+        g.wait_for_timeout(100)
     assert ev("document.activeElement.closest('#prop')!==null")
     g.screenshot(path=out/'gestes.png')
     ctx.close()

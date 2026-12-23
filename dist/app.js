@@ -1,3 +1,4 @@
+import {keepTabCopy} from './filet.js';
 import {organizeMenus,disciplinePicker} from './navigation.js';
 import {preferencesDialog} from './preferences.js';
 import {bankStatus,bank,findReactions,reactionDrawing} from './reactionbank.js';
@@ -2457,7 +2458,11 @@ function returnToWorkshop(session) {
   }
   else if(['draw','structure','chemistryMounts'].includes(session.mode)) setWorkMode(session.mode);
 }
-window.addEventListener('pagehide',saveSessions);
+window.addEventListener('pagehide',()=>{
+  saveSessions();
+  // Ce navigateur peut perdre les dernières données au rechargement.
+  try {keepTabCopy(localStorage,sessionStorage);} catch {}
+});
 function renderPageTabs() {
   const tabs=$('pageTabs');
   const buttons=project.pages.map(page=>{

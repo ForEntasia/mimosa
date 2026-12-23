@@ -35,13 +35,14 @@ Insérer › Réactions montre 174 réactions classées en 16 chapitres et par n
 
 - `test/fenetres-u09.test.js` : une seconde fenêtre ouverte sans changement n’écrit rien.
 
-Résultats sous Chromium : 543 tests Node, `ateliers-u01.py` et `schemas78191.py`. Firefox et WebKit sont contrôlés sur GitHub.
+Résultats sous Chromium : 547 tests Node, `ateliers-u01.py` et `schemas78191.py`. Firefox et WebKit sont contrôlés sur GitHub.
 
 ## Limites
 
 - Un vrai Safari et un vrai téléphone n’ont pas été essayés avec cet écran.
 - Deux modèles proches dont les noms diffèrent gardent chacun leur fiche.
-- Le Chromium de contrôle perd parfois le stockage local au rechargement, même sur une page vide sans Mimosa (4 fois sur 40). `schemas78191.py` peut donc échouer sur « schéma retrouvé après rechargement ».
+- Le Chromium de contrôle perd parfois le stockage local d’un fichier `file://` au rechargement, même sur une page de 100 caractères sans Mimosa (9 à 26 % des essais). `dist/filet.js` garde une copie dans l’onglet et remet ce qui manque ; elle était présente dans 35 pertes sur 35. Contrôle : `test/filet-u09.test.js`.
+- Ce même navigateur sépare parfois le stockage de deux fenêtres (15 à 33 % des essais sans Mimosa). L’avertissement « déjà ouvert ailleurs » ne peut alors pas paraître. Non vérifié dans un Chrome ordinaire.
 
 ## Suite
 
