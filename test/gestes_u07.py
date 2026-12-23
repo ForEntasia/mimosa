@@ -37,7 +37,11 @@ def check_gestures(browser, url, out, ecran=False):
     # Structure : atome, liaison, molécule
     g.keyboard.press('v')
     atom = lambda n: g.evaluate("""n=>{const r=document.querySelectorAll('#scene [data-kind=atom]')[n].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}""", n)
+    # Le dessin est à sa place dès l’ouverture, sans saut
     here = atom(0)
+    g.wait_for_timeout(300)
+    after = atom(0)
+    assert abs(here[0]-after[0]) < 1.5 and abs(here[1]-after[1]) < 1.5, (here, after)
     g.mouse.dblclick(*here)
     expect(g.locator('#dialogTitle')).to_have_text('Tableau périodique')
     g.keyboard.press('Escape')

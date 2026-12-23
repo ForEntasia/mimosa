@@ -5742,3 +5742,6 @@ function setupScreen() {
   screen.start?.();
 }
 setupScreen();
+// Centrer avant le premier affichage : un clic immédiat vise le dessin à sa place définitive.
+resizeDrawing();
+if(frame) render();
