@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.2 · Écran simplifié et réactions types
+
+Fichier autonome : [mimosa-v78.19.2.html](mimosa-v78.19.2.html). Réunit les étapes U02 à U06, le début de U07 et de U09, décrites ci-dessous.
+
+Chaque onglet garde une copie du travail en se rechargeant. Si le navigateur perd les données locales, Mimosa remet ce qui manque, sans remplacer une donnée présente.
+
 ## Unification · Écran simplifié et bibliothèque unique
 
 [Rapport U09](reports/U09/ecran-simplifie.md)
