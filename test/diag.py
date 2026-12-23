@@ -13,3 +13,8 @@ with sync_playwright() as p:
                 g.evaluate("window.L=[];for(const t of ['pointerdown','click','dblclick'])addEventListener(t,e=>L.push(t+':'+(e.target.dataset?.kind||e.target.closest?.('[data-kind]')?.dataset.kind||e.target.id||e.target.tagName)),true);0")
                 g.keyboard.press('v');a=g.evaluate(P);g.mouse.dblclick(a[0],a[1]);m=g.evaluate(P);g.wait_for_timeout(500)
                 print('R',ecran,wait,g.locator('#dialogTitle').inner_text() if g.locator('#dialog').is_visible() else 'RIEN',a,m,g.evaluate(P),g.evaluate('L'),flush=True);c.close()
+from gestes_u07 import check_gestures
+with sync_playwright() as p:
+    b=p.webkit.launch();check_gestures(b,url,Path('.'),ecran=True);check_gestures(b,url,Path('.'))
+    import gestes_u07,ecran_u09
+    gestes_u07.check_fast_clicks(b,url);ecran_u09.check_places(b,url);ecran_u09.check_library(b,url,Path('.'));print('R fin OK')
