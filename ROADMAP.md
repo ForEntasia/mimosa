@@ -512,7 +512,7 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - U09 est commencée : bibliothèque unique et écran simplifié, [rapport](reports/U09/ecran-simplifie.md). L’ancien écran reste disponible.
 - U08 et U10 à U14 ne sont pas commencées, sauf une partie de M65.
 
-Preuves · [U02](reports/U02/), [U03](reports/U03/commandes.md), [U04](reports/U04/), [U06](reports/U06/outils-bulles-raccourcis.md), [U07](reports/U07/selection.md). Safari réel et un téléphone physique restent à essayer. L’intégration dans main reste à faire.
+Preuves · [U02](reports/U02/), [U03](reports/U03/commandes.md), [U04](reports/U04/), [U06](reports/U06/outils-bulles-raccourcis.md), [U07](reports/U07/selection.md). Safari réel et un téléphone physique restent à essayer. Intégré dans main le 23 décembre 2026 par la [PR nº 154](https://github.com/ForEntasia/mimosa/pull/154) et publié en [v78.19.2](mimosa-v78.19.2.html).
 
 **Découpage des versions** · Commencer M65 dès U03 et le terminer en U14. Réserver U08 à la migration autour de M76. En U10, livrer chaque atelier séparément, y compris ceux regroupés dans M39 et M40. Après M41, consacrer une version distincte à M78. Comparer les essais des cinq élèves après U02 et U10.
 

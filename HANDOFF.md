@@ -1,4 +1,10 @@
-# Passation · 22 décembre 2026
+# Passation · 23 décembre 2026
+
+## Mimosa v78.19.2 publiée
+
+**[Mimosa v78.19.2 · autonome](mimosa-v78.19.2.html)** · [Rapport et utilisation](reports/U09/ecran-simplifie.md) · [PR nº 154](https://github.com/ForEntasia/mimosa/pull/154)
+
+U02 à U06, M74, l’écran simplifié et les réactions types sont dans main. Prochaine action : M79. Restent M69 (licence, par les auteurs), un essai dans un vrai Safari et sur un téléphone.
 
 ## Unification · Écran simplifié et bibliothèque unique
 

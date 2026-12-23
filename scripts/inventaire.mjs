@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {harness} from './harness.mjs';
 import {physicsSections} from '../dist/mountlibrary.js';
-const source=fs.readFileSync(process.argv[2]||'mimosa-v78.19.1.html','utf8');
+const source=fs.readFileSync(process.argv[2]||'mimosa-v78.19.2.html','utf8');
 const read=p=>fs.readFileSync(p,'utf8');
 const edition=[...read('schemas/src/code/40c-edition.js').split('function toutChoisir')[0].matchAll(/\['([^']+)', '([^']*)',/g)].map(([,nom,touche])=>({nom,touche}));
 assert.ok(edition.length>=14);
