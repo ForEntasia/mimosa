@@ -1276,6 +1276,13 @@ button { min-width:24px; min-height:24px }
 .ecran #mountsWorkspace:not([data-subject=mechanics]) #mountMechanicsTabs,.ecran .analysis-drawer,.ecran .screen-twin { display:none }
 .ecran #mountsWorkspace:has(> #modelPanel:not([hidden])) .mount-zoom,.ecran #workspace:not(.expanded) .zoom { margin-right:302px }
 .library-image { flex:none }
+.library-wide { grid-column:1/-1 }
+.library-wide .library-image { height:92px;padding:2px 6px }
+.library-wide .library-image svg { height:88px }
+.library-chapter { grid-column:1/-1;margin:8px 0 0;font-size:.95rem }
+.library-filters { display:grid;grid-template-columns:2fr 1fr;gap:6px }
+.library-filters[hidden] { display:none }
+.library-filters select { min-width:0;min-height:36px;padding:6px 8px;border:1px solid var(--edge);border-radius:8px;background:var(--raised) }
 #screenActions { padding:12px; border-top:1px solid var(--edge) }
 #screenActions h2 { margin:0 0 6px; font-size:1rem }
 #screenActions .object-colors { display:flex; flex-wrap:wrap; padding:0; border:0; background:none }

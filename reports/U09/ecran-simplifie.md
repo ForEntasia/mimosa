@@ -12,6 +12,16 @@
 
 L’ancien écran reste disponible : Menu › Affichage › Revenir à l’ancien écran. Dans l’ancien écran : Affichage › Écran simplifié. Le choix est conservé. Sous 700 px de large, la présentation pour téléphone ne change pas.
 
+## Réactions types
+
+Insérer › Réactions montre 174 réactions classées en 16 chapitres et par niveau (PCSI, PC · PC*, Complément). Un clic pose la réaction entière : molécules, conditions, flèche. « Poser sans le produit » laisse un point d’interrogation, pour un exercice.
+
+- La liste suit les programmes de 2021 de [PCSI](https://www.upsti.fr/static/public/espace-etudiants/programmes/2021/PCSI/PCSI_Chimie.pdf) et de [PC](https://www.upsti.fr/static/public/espace-etudiants/programmes/2021/PC/PC_Chimie.pdf). « Complément » réunit des réactions classiques hors capacités exigibles : Wittig, métathèse, Suzuki, ozonolyse, etc.
+- `→` et `⇌` désignent une équation ajustée, contrôlée en éléments et en charge. `⇒`, dans `dist/reactiontypes.js`, désigne un schéma de synthèse dont les sous-produits ne sont pas dessinés.
+- Les 194 fiches précédentes sont inchangées : elles paraissent dans la recherche, ou en choisissant leur collection dans la liste des chapitres.
+- `test/reactions-u09.test.js` contrôle les équations, les configurations R/S et Z/E, et l’absence d’atomes superposés.
+- Le relief endo de l’adduit de Diels-Alder ponté n’est pas dessiné. Les conditions et remarques n’ont pas été relues par un enseignant.
+
 ## Fichiers
 
 `dist/ecran.js` place les commandes, `dist/bibliotheque.js` réunit les fiches. Les boutons d’origine gardent leur identifiant et sont déplacés, puis remis en place au retour à l’ancien écran. Une commande déplacée hors d’un menu est décrite dans la table `elsewhere`.
@@ -23,11 +33,13 @@ L’ancien écran reste disponible : Menu › Affichage › Revenir à l’ancie
 - `test/gestes_u07.py` est rejoué dans les deux écrans.
 - Les contrôles antérieurs portent sur l’écran complet.
 
-Résultats sous Chromium : 536 tests Node, `ateliers-u01.py` et `schemas78191.py` sans échec, 2 206 entrées à l’inventaire.
+- `test/fenetres-u09.test.js` : une seconde fenêtre ouverte sans changement n’écrit rien.
+
+Résultats sous Chromium : 543 tests Node, `ateliers-u01.py` et `schemas78191.py`. Firefox et WebKit sont contrôlés sur GitHub.
 
 ## Limites
 
-- Firefox, Safari et un vrai téléphone n’ont pas été essayés avec cet écran.
+- Un vrai Safari et un vrai téléphone n’ont pas été essayés avec cet écran.
 - Deux modèles proches dont les noms diffèrent gardent chacun leur fiche.
 - Le Chromium de contrôle perd parfois le stockage local au rechargement, même sur une page vide sans Mimosa (4 fois sur 40). `schemas78191.py` peut donc échouer sur « schéma retrouvé après rechargement ».
 

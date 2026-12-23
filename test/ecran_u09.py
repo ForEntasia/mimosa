@@ -19,7 +19,7 @@ ELSEWHERE = {
     'zoom de la feuille': {'Zoom avant','Zoom arrière','Avant','Arrière','100 %'},
     'réglages': {'Dupliquer','Dupliquer avec décalage','Supprimer','Supprimer la sélection','Supprimer l’élément sélectionné','Modifier…','Réglages'},
     'bibliothèque': {'Bibliothèque de modèles','Bibliothèque de dessins','Rechercher / gérer…','Enregistrer la sélection…','Rechercher un symbole','Rechercher un montage',
-        'Insérer le modèle sélectionné','Ouvrir cette discipline','Ouvrir le schéma choisi','Banque de réactions…','Exemples organiques…','Objets et modèles',
+        'Insérer le modèle sélectionné','Ouvrir cette discipline','Ouvrir le schéma choisi','Banque de réactions…','Exemples organiques…','Fiches du formulaire…','Objets et modèles',
         'Panneau des symboles','Panneau des modèles et propriétés'},
     'études d’optique': {'Paramétrer une étude…','Résultats et hypothèses…','Exporter les données (CSV)'},
     'remplacé': {'Mode simple','Mode complet','Inspecteur','Inspecteur d’objets','Écran simplifié'},
@@ -108,11 +108,40 @@ def check_library(browser, url, out):
     g.select_option('#librarySubject', 'optics')
     g.fill('#librarySearch', '')
     g.click('.library-types >> text="Réactions"')
-    expect(g.locator('.library-count')).to_have_text('206 résultats')
+    expect(g.locator('.library-count')).to_have_text('174 résultats')
     assert g.locator('.library-list').get_by_text('Molécule', exact=False).count() == 0
-    g.click('.library-extra >> text="Banque de réactions…"')
+    g.click('.library-extra >> text="Fiches du formulaire…"')
     expect(g.locator('#dialog')).to_be_visible()
     g.keyboard.press('Escape')
+    # Un clic pose la réaction entière sur la feuille, puis Annuler la retire
+    g.fill('#librarySearch', 'Lindlar')
+    g.locator('.library-card button').first.click()
+    expect(g.locator('#screenAtelier')).to_contain_text('Structure')
+    expect(g.locator('#dialog')).to_be_hidden()
+    g.fill('#librarySearch', '')
+    g.click('#addPage')
+    g.fill('#librarySearch', 'saponification')
+    assert g.locator('.library-card b').first.inner_text() == 'Saponification'
+    g.locator('.library-card button').first.click()
+    expect(g.locator('#counts')).to_contain_text('13 atomes')
+    g.click('#screenUndo')
+    expect(g.locator('#counts')).to_contain_text('0 atome')
+    g.click('.library-card >> text="Poser sans le produit"')
+    expect(g.locator('#counts')).to_contain_text('6 atomes')
+    # Chapitres, niveaux, et anciennes fiches toujours présentes
+    g.fill('#librarySearch', '')
+    g.select_option('#libraryChapter', 'Diels-Alder')
+    expect(g.locator('.library-count')).to_have_text('8 résultats')
+    g.select_option('#libraryLevel', 'PCSI')
+    expect(g.locator('.library-count')).to_have_text('0 résultat')
+    g.select_option('#libraryLevel', '')
+    old = 0
+    for name in g.locator('#libraryChapter option').all_inner_texts():
+        if name.startswith('Formulaire ·') or name == 'Exemples commentés':
+            g.select_option('#libraryChapter', name)
+            old += int(g.inner_text('.library-count').split()[0])
+    assert old == 194, old
+    g.select_option('#libraryChapter', '')
     # Molécule depuis un autre atelier
     cards(g, 'éthanol', 'Molécules', 'chemistry')
     g.locator('.library-card button').first.click()

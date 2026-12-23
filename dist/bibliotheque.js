@@ -15,7 +15,7 @@ export function mergeEntries(entries) {
   const cards=[],byName=new Map();
   for(const entry of entries) {
     // Une réaction garde sa propre fiche, même si une molécule porte le même nom.
-    const name=fold(entry.name),key=(entry.type==='Réactions'?'réaction|':'')+(cousins.get(name)??name);
+    const name=fold(entry.name),key=(entry.type==='Réactions'?(entry.aside?'fiche|':'réaction|'):'')+(cousins.get(name)??name);
     const same=(byName.get(key)??[]).find(card=>!card.variants.some(v=>v.kind===entry.kind)&&card.type!=='Symboles'&&entry.type!=='Symboles');
     if(same) {
       same.variants.push(entry);same.search+=' '+fold(entry.name+' '+(entry.words??''));
@@ -30,17 +30,18 @@ export function mergeEntries(entries) {
   }
   return cards;
 }
-export function findCards(cards,{query='',type='Tout',subject=''}={}) {
+export function findCards(cards,{query='',type='Tout',subject='',chapter='',level=''}={}) {
   const words=fold(query).split(' ').filter(Boolean),text=words.join(' ');
-  const found=cards.filter(card=>(type==='Tout'||card.types.has(type))&&(!subject||card.subjects.has(subject))&&words.every(w=>card.search.includes(w)));
+  // Les anciennes fiches ne paraissent que si on les demande, par une recherche ou par leur collection.
+  const found=cards.filter(card=>(!level||card.variants[0].level===level)&&(chapter?card.variants[0].chapter===chapter:!card.variants[0].aside||text)&&(type==='Tout'||card.types.has(type))&&(!subject||card.subjects.has(subject))&&words.every(w=>card.search.includes(w)));
   if(!text) return found;
-  const rank=card=>card.label===text?0:card.label.startsWith(text)?1:words.every(w=>card.label.includes(w))?2:3;
+  const rank=card=>card.variants[0].aside?4:card.label===text?0:card.label.startsWith(text)?1:words.every(w=>card.label.includes(w))?2:3;
   return found.map((card,i)=>[rank(card),i,card]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(row=>row[2]);
 }
 
-export function createLibrary({root,subjects,entries,commands,shortcuts,native,status,close}) {
+export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[],native,status,close}) {
   const el=(tag,text='')=>{const node=document.createElement(tag);node.textContent=text;return node;};
-  let type='Tout',subject='',cards=null,limit=60,open=null,symbols=false;
+  let type='Tout',subject='',chapter='',level='',cards=null,limit=60,open=null,symbols=false;
   const head=el('div');head.className='library-head';
   const title=el('h2','Bibliothèque'),shut=el('button','Fermer');shut.type='button';shut.id='libraryClose';shut.onclick=close;
   head.append(title,shut);
@@ -49,10 +50,13 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,native,s
   const tabs=el('div');tabs.className='library-types';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Type');
   const pick=el('select');pick.id='librarySubject';pick.setAttribute('aria-label','Matière');
   pick.append(new Option('Toutes les matières',''),...Object.entries(subjects).map(([id,name])=>new Option(name,id)));
+  const filters=el('div'),part=el('select'),year=el('select');filters.className='library-filters';filters.hidden=true;
+  part.id='libraryChapter';part.setAttribute('aria-label','Chapitre');year.id='libraryLevel';year.setAttribute('aria-label','Niveau');
+  year.append(new Option('Tous niveaux',''),...levels.map(name=>new Option(name)));filters.append(part,year);
   const count=el('p');count.className='library-count';count.setAttribute('role','status');
   const list=el('div');list.className='library-list';list.id='libraryList';
   const extra=el('div');extra.className='library-extra';
-  root.append(head,search,tabs,pick,count,extra,native.panel,native.detail,list);
+  root.append(head,search,tabs,pick,filters,count,extra,native.panel,native.detail,list);
 
   const watcher=typeof IntersectionObserver==='function'?new IntersectionObserver(rows=>{
     for(const row of rows) if(row.isIntersecting) {watcher.unobserve(row.target);draw(row.target);}
@@ -73,12 +77,13 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,native,s
   }
   function cardNode(card) {
     const node=el('div');node.className='library-card';
+    if(card.type==='Réactions') node.classList.add('library-wide');
     const main=el('button'),slot=el('span'),name=el('b',card.name),kinds=[...new Set(card.variants.map(v=>v.kind))];
     main.type='button';slot.className='library-image';slot.dataset.letter=card.name.trim().slice(0,1).toUpperCase();
     const pictured=card.variants.find(v=>v.draw)??card.variants[0];
     slot.draw=pictured.draw;slot.fit=pictured.fit;
     const where=subjects[card.variants[0].subject]??'';
-    const note=el('small',kinds.join(' ou ')+(where?' · '+where:'')+(card.variants[0].note?' · '+card.variants[0].note:''));
+    const note=el('small',card.variants[0].caption??kinds.join(' ou ')+(where?' · '+where:'')+(card.variants[0].note?' · '+card.variants[0].note:''));
     main.append(slot,name,note);
     main.title=card.name;
     node.append(main);
@@ -108,17 +113,29 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,native,s
     native.panel.hidden=!symbols;native.detail.hidden=true;pick.value=subject;
     list.hidden=symbols;count.hidden=symbols;
     extra.replaceChildren();
-    if(symbols) {native.search(search.value);return;}
+    if(symbols||type==='Tracés') filters.hidden=true;
+    if(symbols) {pick.hidden=false;native.search(search.value);return;}
     if(type==='Tracés') {
       list.replaceChildren(commands(search.value));count.textContent='';
       pick.hidden=true;return;
     }
-    pick.hidden=false;
+    pick.hidden=type==='Réactions';filters.hidden=!pick.hidden;
     extra.append(...shortcuts(type));
     cards??=mergeEntries(entries());
-    const found=findCards(cards,{query:search.value,type,subject});
+    const bank=type==='Réactions';
+    if(bank) {
+      const names=[...new Set(cards.filter(c=>c.type===type).map(c=>c.variants[0].chapter))];
+      if(part.options.length!==names.length+1) part.replaceChildren(new Option('Toutes les réactions types',''),...names.map(n=>new Option(n)));
+      part.value=chapter;year.value=level;
+    }
+    const found=findCards(cards,{query:search.value,type,subject:bank?'':subject,chapter:bank?chapter:'',level:bank?level:''});
     count.textContent=found.length.toLocaleString('fr-FR')+(found.length>1?' résultats':' résultat');
-    list.replaceChildren(...found.slice(0,limit).map(cardNode));
+    let title='';
+    list.replaceChildren(...found.slice(0,limit).flatMap(card=>{
+      const head=card.variants[0].aside?'Autres fiches':card.variants[0].chapter,node=cardNode(card);
+      if(!bank||chapter||search.value&&head!=='Autres fiches'||head===title) return [node];
+      title=head;const h=el('h3',head);h.className='library-chapter';return [h,node];
+    }));
     if(found.length>limit) {
       const more=el('button','Afficher la suite');more.type='button';more.className='library-more';
       more.onclick=()=>{const at=list.scrollTop;limit+=60;render();list.scrollTop=at;};list.append(more);
@@ -140,6 +157,7 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,native,s
       render();
     };tabs.append(button);
   }
+  part.onchange=year.onchange=()=>{chapter=part.value;level=year.value;limit=60;open=null;list.scrollTop=0;render();};
   search.oninput=()=>{limit=60;open=null;list.scrollTop=0;render();};
   pick.onchange=()=>{subject=pick.value;limit=60;list.scrollTop=0;native.subject(subject);render();};
   search.onkeydown=e=>{

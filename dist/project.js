@@ -66,6 +66,8 @@ export function projectStorage(storage,key) {
     try { project=validateProject(JSON.parse(raw)); }
     catch { blocked=true; }
   }
+  // Le même projet relu peut ranger ses champs autrement : ce n’est pas un changement.
+  let clean=project&&JSON.stringify(project);
   return {
     project,
     get blocked() { return blocked; },
@@ -77,7 +79,7 @@ export function projectStorage(storage,key) {
       if(blocked&&!replaceDamaged) throw Error('Sauvegarde illisible conservée.');
       if(storage.getItem(key)!==raw) throw Error('Projet modifié dans une autre fenêtre.');
       const next=JSON.stringify(current);
-      if(next===raw) return;
+      if(next===raw||next===clean&&!requireBackup) return;
       // Écrire en priorité le projet courant. Un quota serré peut empêcher
       // la copie secondaire sans invalider la sauvegarde principale.
       if(requireBackup&&raw!==null) {
@@ -88,7 +90,7 @@ export function projectStorage(storage,key) {
       if(raw!==null&&!blocked&&!requireBackup) {
         try { storage.setItem(backup,raw); } catch {}
       }
-      raw=next;
+      raw=clean=next;
       blocked=false;
     }
   };
