@@ -20,7 +20,7 @@ Insérer › Réactions montre 174 réactions classées en 16 chapitres et par n
 - `→` et `⇌` désignent une équation ajustée, contrôlée en éléments et en charge. `⇒`, dans `dist/reactiontypes.js`, désigne un schéma de synthèse dont les sous-produits ne sont pas dessinés.
 - Les 194 fiches précédentes sont inchangées : elles paraissent dans la recherche, ou en choisissant leur collection dans la liste des chapitres.
 - `test/reactions-u09.test.js` contrôle les équations, les configurations R/S et Z/E, et l’absence d’atomes superposés.
-- Le relief endo de l’adduit de Diels-Alder ponté n’est pas dessiné. Les conditions et remarques n’ont pas été relues par un enseignant.
+- Le relief endo de l’adduit de Diels-Alder ponté est dessiné depuis [la suite](contenu-prepa.md). Les conditions et remarques n’ont pas été relues par un enseignant.
 
 ## Fichiers
 

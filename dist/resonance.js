@@ -40,11 +40,11 @@ function pointOnSegment(p,a,b) {
   const t=d?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/d)):0;
   return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);
 }
-function curveSample(arrow,{cx,cy},t) {
+export function curveSample(arrow,{cx,cy},t) {
   const u=1-t;
   return {x:u*u*arrow.x+2*u*t*cx+t*t*arrow.x2,y:u*u*arrow.y+2*u*t*cy+t*t*arrow.y2};
 }
-function routeArrow(doc,g,edges,from,to,previous) {
+export function routeArrow(doc,g,edges,from,to,previous) {
   const point=ref=>{
     if(ref.kind!=='bond') return g.atoms.get(ref.id);
     const b=edges.get(ref.id),a=g.atoms.get(b.a),z=g.atoms.get(b.b);

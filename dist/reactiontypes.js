@@ -1,4 +1,4 @@
-import {blank,merge,getBounds,item,graph} from './model.js';
+import {blank,merge,getBounds,item,graph,atom,bond} from './model.js';
 import {fromSmiles} from './formats.js';
 import {stereoDescriptors} from './stereo.js';
 
@@ -120,7 +120,7 @@ Ester en aldéhyde|CCC(=O)OC ⇒ CCC=O + CO|1) DIBAL-H · –78 °C|2) H₃O⁺|
 chapter('Diels-Alder','PC · PC*',`
 Diels-Alder · butadiène et éthène|C=CC=C + C=C → C1=CCCCC1|Δ · pression||Cycloaddition [4+2] concertée, suprafaciale.|cyclohexène
 Diels-Alder · anhydride maléique|C=CC=C + O=C1OC(=O)C=C1 → O=C1OC(=O)C2CC=CCC12|toluène|Δ|Diénophile appauvri : réaction rapide, jonction de cycle cis.|règle d’Alder cycloaddition
-Diels-Alder · approche endo|C1=CCC=C1 + O=C1OC(=O)C=C1 → C1=CC2CC1C1C2C(=O)OC1=O|20 °C||Sous contrôle cinétique, l’adduit endo est majoritaire (relief à ajouter).|cyclopentadiène norbornène cycloaddition
+Diels-Alder · approche endo|C1=CCC=C1 + O=C1OC(=O)C=C1 → C1=CC2CC1C1C2C(=O)OC1=O|20 °C||Sous contrôle cinétique, l’adduit endo est majoritaire : l’anhydride se place sous la double liaison.|cyclopentadiène norbornène cycloaddition
 Diels-Alder · diénophile Z|C=CC=C + COC(=O)/C=C\\C(=O)OC → COC(=O)[C@H]1CC=CC[C@H]1C(=O)OC|Δ||Stéréospécifique : les groupes cis restent cis.|maléate cycloaddition
 Diels-Alder · diénophile E|C=CC=C + COC(=O)/C=C/C(=O)OC → COC(=O)[C@@H]1CC=CC[C@H]1C(=O)OC|Δ||Stéréospécifique : les groupes trans restent trans, racémique.|fumarate cycloaddition
 Diels-Alder · orientation « para »|C=C(C)C=C + C=CC(=O)OC → CC1=CCC(CC1)C(=O)OC|Δ||Les plus gros coefficients orbitalaires se lient.|isoprène régiosélectivité acrylate 1,4
@@ -280,6 +280,12 @@ export function arrange(doc,chain=null) {
     const p=at.get(id),near=adj.get(id).filter(o=>at.has(o)).map(o=>at.get(o));
     return Math.atan2(near.reduce((s,q)=>s+p.y-q.y,0),near.reduce((s,q)=>s+p.x-q.x,0)||1e-9);
   };
+  // Milieu du plus grand angle libre autour d’un atome déjà bien entouré.
+  const opening=id=>{
+    const p=at.get(id),turns=adj.get(id).filter(o=>at.has(o)).map(o=>Math.atan2(at.get(o).y-p.y,at.get(o).x-p.x)).sort((a,b)=>a-b);
+    const gaps=turns.map((t,i)=>[(turns[i+1]??turns[0]+2*Math.PI)-t,t]).sort((a,b)=>b[0]-a[0])[0];
+    return gaps[1]+gaps[0]/2;
+  };
   function placeRing(ring) {
     done.add(ring);
     const n=ring.length,radius=span/2/Math.sin(Math.PI/n),known=ring.filter(id=>at.has(id));
@@ -310,7 +316,7 @@ export function arrange(doc,chain=null) {
     const id=[...at.keys()].find(k=>adj.get(k).some(o=>!at.has(o)));
     if(!id) {const lost=doc.atoms.find(a=>!at.has(a.id));at.set(lost.id,{x:Math.max(...[...at.values()].map(p=>p.x))+80,y:0});continue;}
     const p=at.get(id),todo=adj.get(id).filter(o=>!at.has(o)),placed=adj.get(id).length-todo.length;
-    const out=placed?heading(id):-Math.PI/6,straight=orders.get(id).includes(3)||orders.get(id).filter(o=>o===2).length===2;
+    const out=placed>2?opening(id):placed?heading(id):-Math.PI/6,straight=adj.get(id).length===2&&(orders.get(id).includes(3)||orders.get(id).filter(o=>o===2).length===2);
     const spread=ringed.has(id)?(todo.length>1?[-.6,.6]:[0]):straight?[0]:placed+todo.length===4?[0,-Math.PI/2,Math.PI/2]:[(bends.get(id)??1)*Math.PI/3,-(bends.get(id)??1)*Math.PI/3];
     // Le voisin le plus ramifié prend la direction qui prolonge le zigzag.
     todo.sort((a,b)=>chain?steps.get(a)-steps.get(b):adj.get(b).length-adj.get(a).length);
@@ -345,15 +351,84 @@ function clearWedges(doc) {
   }
   return doc;
 }
-export function speciesDrawing(smiles) {
+// Adduit endo en perspective : pont en haut, double liaison derrière, anhydride replié dessous.
+const reliefs={'C1=CC2CC1C1C2C(=O)OC1=O':{at:[[30,22],[92,22],[128,-4],[64,-62],[0,-4],[8,50],[86,50],[96,100],[124,122],[56,122],[18,100],[-14,122]],front:[5,6],hydrogens:[[5,-30,40],[6,124,40]]}};
+export function speciesDrawing(smiles,shaped=false) {
+  const relief=shaped&&reliefs[smiles];
+  if(relief) {
+    const d=fromSmiles(smiles),atoms=[...d.atoms];
+    atoms.forEach((a,i)=>{[a.x,a.y]=relief.at[i];});
+    const front=d.bonds.find(b=>relief.front.every(i=>[b.a,b.b].includes(atoms[i].id)));
+    front.appearance={width:4.5,spacing:5,wedge:7,hatches:7,side:'auto',stroke:'solid',opacity:1};
+    for(const [i,x,y] of relief.hydrogens) {const h=atom(x,y,'H',{h:0});d.atoms.push(h);d.bonds.push(bond(atoms[i],h));}
+    return d;
+  }
   const d=fromSmiles(smiles),g=graph(d);
   if(d.bonds.length-d.atoms.length>=1&&!/[@/\\]/.test(smiles)) arrange(d);
   return smiles.includes('@')?clearWedges(d):d;
 }
 
+// Chaînes linéaires CH₃(CH₂)ₙ₋₁– au bout de la molécule, celles qu’on peut écrire R.
+function endChains(d) {
+  const g=graph(d),found=[];
+  for(const end of d.atoms) {
+    const plain=a=>a.el==='C'&&!a.charge&&g.adj.get(a.id).every(({b})=>b.order===1);
+    if(!plain(end)||g.adj.get(end.id).length!==1) continue;
+    const chain=[end];let last=null,here=end;
+    while(true) {
+      const next=g.adj.get(here.id).map(({other})=>g.atoms.get(other)).find(a=>a!==last);
+      if(!next||!plain(next)||g.adj.get(next.id).length!==2) {if(next) found.push({chain,root:next.id});break;}
+      last=here;here=next;chain.push(here);
+    }
+  }
+  return found;
+}
+// Choix des chaînes à remplacer. Il faut autant de R de chaque sorte des deux côtés, sinon la chaîne participe à la réaction.
+const plans=new WeakMap();
+export function generalPlan(entry) {
+  if(plans.has(entry)) return plans.get(entry);
+  // Une synthèse désignée par son produit garde ses vraies chaînes.
+  if(/aspirine|paracétamol|Monsanto|Wurtz|céto|peptidique|silylé/i.test(entry.name)) {plans.set(entry,null);return null;}
+  let best=null;
+  const sides=['left','right'].map(key=>entry[key].map(({count,species})=>/^[~{]/.test(species)||/[@/\\]/.test(species)?{count,ends:[]}:{count,ends:endChains(speciesDrawing(species))}));
+  const lengths=[...new Set(sides[0].flatMap(s=>s.ends.map(e=>e.chain.length)))].slice(0,4);
+  for(let mask=1;mask<2**lengths.length;mask++) {
+    const used=lengths.filter((_,i)=>mask>>i&1).sort((a,b)=>b-a);
+    const cut=sides.map(list=>list.map(s=>s.ends.map(e=>({ids:e.chain.map(a=>a.id),n:used.find(n=>n<=e.chain.length),root:e.root})).filter(c=>c.n)));
+    const total=i=>used.map(n=>sides[i].reduce((sum,s,k)=>sum+s.count*cut[i][k].filter(c=>c.n===n).length,0));
+    let [a,b]=[total(0),total(1)];
+    // Deux chaînes identiques sur le même atome sont équivalentes : une seule peut devenir R.
+    used.forEach((n,k)=>{for(const list of cut[1]) while(b[k]>a[k]) {
+      const twin=list.findIndex((c,i)=>c.n===n&&list.some((o,j)=>j<i&&o.n===n&&o.root===c.root));
+      if(twin<0) break;
+      list.splice(twin,1);b=total(1);
+    }});
+    if(a.some((v,k)=>!v||v!==b[k])) continue;
+    const size=used.reduce((sum,n,k)=>sum+n*a[k],0);
+    if(!best||size>best.size) best={size,used,left:cut[0].map(list=>list.map(c=>c.n)),right:cut[1].map(list=>list.map(c=>c.n)),kept:cut};
+  }
+  if(best) {
+    const order=best.left.flat().filter((n,i,all)=>all.indexOf(n)===i);
+    // Rang de chaque chaîne dans la molécule : le dessin est refait à l’identique, seuls les identifiants changent.
+    const ranks=(key,i)=>best.kept[i].map((list,k)=>list.map(c=>({n:c.n,rank:sides[i][k].ends.findIndex(e=>e.chain.some(a=>a.id===c.ids[0]))})));
+    best={left:ranks('left',0),right:ranks('right',1),names:new Map(order.map((n,i)=>[n,'R'+'′'.repeat(i)]))};
+  }
+  plans.set(entry,best);return best;
+}
+function collapseChains(d,cuts,names) {
+  const ends=endChains(d),gone=new Set();
+  for(const {n,rank} of cuts) {
+    const chain=ends[rank].chain;
+    chain.slice(0,n-1).forEach(a=>gone.add(a.id));
+    Object.assign(chain[n-1],{displayLabel:names.get(n),h:null});
+  }
+  d.atoms=d.atoms.filter(a=>!gone.has(a.id));d.bonds=d.bonds.filter(b=>!gone.has(b.a)&&!gone.has(b.b));
+  return d;
+}
+
 // Dessin complet, prêt à poser : espèces, signes plus, flèche et conditions.
-export function typeDrawing(entry,{product=true}={}) {
-  const d=blank(entry.name);
+export function typeDrawing(entry,{product=true,general=false,reagent=true}={}) {
+  const d=blank(entry.name),plan=general?generalPlan(entry):null;
   let x=0;
   const word=(text,size=18)=>{
     const t=item('text',x,0,{text,textSize:size});
@@ -364,14 +439,14 @@ export function typeDrawing(entry,{product=true}={}) {
     const b=getBounds(source,0);
     x+=extra;merge(d,source,x+b.w/2,0);x+=b.w+extra;
   };
-  const side=list=>list.forEach(({count,species},i)=>{
+  const side=(list,key)=>list.forEach(({count,species},i)=>{
     // « n » se place devant le monomère, sans signe plus.
     const factor=i&&list[i-1].species==='~n';
     if(i&&!factor) {x+=14;d.items.push(item('plus',x,0));x+=20;}
     if(count>1) word(String(count));
     if(species.startsWith('~')) word(species.slice(1));
     else if(species.startsWith('{')) polymer(species.slice(1,-1));
-    else picture(speciesDrawing(species));
+    else picture(plan?collapseChains(speciesDrawing(species),plan[key][i],plan.names):speciesDrawing(species,entry.name.includes('endo')));
   });
   function polymer(smiles) {
     // Le premier et le dernier atome représentent les liaisons vers les motifs voisins.
@@ -384,12 +459,13 @@ export function typeDrawing(entry,{product=true}={}) {
     unit.items.push(item('text',middle(last)+5,bottom,{text:'n',textSize:15,italic:true}));
     picture(unit);
   }
-  side(entry.left);
-  const width=Math.max(80,Math.max(entry.above.length,entry.below.length)*7.4+22);
+  side(entry.left,'left');
+  const above=reagent?entry.above:'?',below=reagent?entry.below:'';
+  const width=Math.max(80,Math.max(above.length,below.length)*7.4+22);
   x+=14;
   d.items.push(item('arrow',x,0,{style:entry.sign==='⇌'?'equilibrium':'forward',x2:x+width,y2:0,
-    ...(entry.above?{text:entry.above}:{}),...(entry.below?{textBelow:entry.below}:{})}));
+    ...(above?{text:above}:{}),...(below?{textBelow:below}:{})}));
   x+=width+16;
-  if(product) side(entry.right);else word('?',24);
+  if(product) side(entry.right,'right');else word('?',24);
   return d;
 }

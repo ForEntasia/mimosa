@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Prépa · 84 schémas types, réactions enchaînées et téléphone
+
+[Rapport](reports/U09/contenu-prepa.md)
+
+La bibliothèque contient 84 schémas types de prépa (mécanismes, profils, conformations, orbitales, cristaux, binaires, potentiel-pH, Ellingham, i-E, cycles, chute, focométrie, catalyse). « Transformer ma molécule… » enchaîne les étapes d’une synthèse, « Version R » généralise une réaction et « Cartes de révision… » interroge. La recherche corrige les fautes et propose aussi les outils. Sur téléphone, la feuille prend toute la largeur. Rien n’est retiré.
+
 ## Mimosa v78.19.2 · Écran simplifié et réactions types
 
 Fichier autonome : [mimosa-v78.19.2.html](mimosa-v78.19.2.html). Réunit les étapes U02 à U06, le début de U07 et de U09, décrites ci-dessous.

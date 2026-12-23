@@ -1219,7 +1219,7 @@ button { min-width:24px; min-height:24px }
 .library-head h2 { margin:0; font-size:1.05rem }
 #librarySearch,#librarySubject { width:100%; margin:0; min-height:36px; padding:6px 10px; border:1px solid var(--edge); border-radius:8px; background:var(--raised) }
 .library-types { display:flex; flex-wrap:wrap; gap:4px }
-.library-types button { min-height:30px; padding:3px 9px; background:var(--raised); font-size:.87rem }
+.library-types button { min-height:32px; padding:3px 9px; background:var(--raised); font-size:.87rem }
 .library-types button[aria-pressed=true] { background:var(--primary); color:var(--primary-text) }
 .library-count { margin:0; color:var(--muted); font-size:.8rem }
 .library-extra { display:flex; flex-wrap:wrap; gap:6px }
@@ -1236,7 +1236,7 @@ button { min-width:24px; min-height:24px }
 .library-image svg { width:100%; height:62px }
 .library-choice { display:grid; gap:4px; padding:0 6px 6px }
 .library-choice button { background:var(--active); color:var(--accent); white-space:normal }
-.library-second { font-size:.8rem; padding:4px; border-top:1px solid var(--edge); border-radius:0 0 8px 8px }
+.library-second { min-height:32px; font-size:.8rem; padding:4px; border-top:1px solid var(--edge); border-radius:0 0 8px 8px }
 #libraryDetail { overflow:auto; min-height:0; flex:1; padding-bottom:12px }
 #libraryDetail #mountUseTemplate { width:100% }
 .ecran #screenLibrary #symbolPanel { flex:1; min-height:0; width:100%; padding:0 0 12px; border:0; overflow:auto }
@@ -1252,7 +1252,7 @@ button { min-width:24px; min-height:24px }
 #screenStrip > * { flex:none }
 #screenStrip .strip-off { display:none !important }
 #screenStrip :is(#atomPalette,#drawRail,#bondOrders) { display:flex; flex-flow:row wrap; justify-content:center; flex:0 1 auto; min-width:0; align-items:center; gap:2px }
-#screenStrip button { width:auto; min-width:30px; height:32px; min-height:32px; padding:4px 7px }
+#screenStrip button { width:auto; min-width:32px; height:32px; min-height:32px; padding:4px 7px }
 #screenStrip #bondOrders > span,#screenStrip #drawRail > button:not([data-draw-shape]) { display:none }
 .screen-pop { position:fixed; z-index:20; top:54px; padding:10px; max-height:calc(100dvh - 66px); overflow:auto; background:var(--panel); border:1px solid var(--edge); border-radius:12px; box-shadow:0 10px 32px #0003 }
 #screenAteliers { left:10px; display:grid; grid-template-columns:auto auto; gap:4px 16px }
@@ -1291,3 +1291,56 @@ button { min-width:24px; min-height:24px }
   #screenSide { position:relative; z-index:4 }
 }
 @media print { #screenTop,#screenRail,#screenSide,#screenStrip,.screen-pop { display:none !important } }
+
+.library-filters.one { grid-template-columns:1fr }
+.library-tool .library-image { display:none }
+.library-others { flex:1;white-space:normal;color:var(--accent) }
+.transform-now { display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:12px;align-items:center }
+#transformMolecule { height:120px;background:#fff;border:1px solid var(--edge);border-radius:8px;overflow:hidden }
+#transformMolecule svg { width:100%;height:116px }
+.transform-now label { display:grid;gap:4px;margin:6px 0 }
+.transform-filters input { width:100%;margin:10px 0;min-height:36px }
+.transform-list { display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:46dvh;overflow:auto }
+.transform-list h3 { grid-column:1/-1;margin:6px 0 0;font-size:.95rem }
+.transform-list button { display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px;border:1px solid var(--edge);border-radius:8px;text-align:left;white-space:normal }
+.transform-list svg { width:100%;height:80px;background:#fff;border-radius:4px }
+.transform-list small { color:var(--muted);font-weight:400 }
+.revision-filters { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px }
+.revision-filters label { display:grid;gap:4px }
+.revision-card { min-height:220px;padding:14px;border:1px solid var(--edge);border-radius:12px;background:#fff;color:#1c302a;display:grid;align-content:center;text-align:center }
+.revision-card h3 { margin:0 0 8px }
+.revision-card svg { width:100%;height:130px }
+.revision-reagent { font-size:1.5rem;font-weight:650 }
+.revision-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:12px }
+.revision-actions button { border-color:var(--edge) }
+@media(max-width:520px) { .transform-now { grid-template-columns:1fr } }
+
+/* Petites cibles : au moins 32 px partout. */
+.ecran .page-line button { min-height:32px }
+.ecran .page-line #addPage { min-width:32px }
+
+/* Téléphone : la feuille prend toute la largeur, les deux palettes tiennent sur une ligne qui défile. */
+#phoneLibrary { display:none }
+#phoneLibraryPanel { position:fixed; inset:0; z-index:14; display:flex; flex-direction:column; gap:8px; padding:10px 12px 0; background:var(--panel) }
+#phoneLibraryPanel[hidden] { display:none }
+@media screen and (max-width:699px) {
+  html,body { overflow-x:hidden }
+  #phoneLibrary { display:inline-flex; position:absolute; left:84px; z-index:1; height:48px; min-height:48px; padding:4px 8px; background:var(--panel); color:var(--accent) }
+  .studio-header .utility-bar { margin-left:190px }
+  #workspace,#workspace.expanded,#workspace[data-mode=draw] { position:relative; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) }
+  #workspace > .atom-rail { grid-area:1/1 }
+  #workspace > .reference-rail { grid-area:1/2 }
+  #workspace:not(:has(> .reference-rail)) > .atom-rail,#workspace[data-mode=draw] > .atom-rail { grid-area:1/1/2/3 }
+  #workspace[data-mode=draw] > .reference-rail { display:none }
+  #workspace > .drawing { grid-area:2/1/3/3; grid-template-columns:0 minmax(0,1fr); grid-template-rows:0 minmax(0,1fr) }
+  #workspace > .drawing > :is(.ruler,.ruler-unit) { display:none }
+  #workspace > .drawing > #stage { grid-area:2/2 }
+  #workspace > :is(.atom-rail,.reference-rail) { flex-direction:row; align-items:center; overflow:auto hidden; border:0; border-bottom:1px solid var(--edge); min-width:0 }
+  #workspace > .reference-rail { border-left:1px solid var(--edge) }
+  #workspace > .atom-rail > div:not([hidden]) { display:flex; flex-direction:row; flex:none; width:auto; gap:3px }
+  #workspace > :is(.atom-rail,.reference-rail) button { flex:none; width:auto; min-width:44px; height:44px; min-height:44px; margin:0; padding:2px 8px }
+  #workspace > .inspector { grid-area:1/1/3/3 }
+  #objectColors.idle { display:none }
+  #objectColors { overflow-x:auto }
+  #objectColors button { flex:none }
+}

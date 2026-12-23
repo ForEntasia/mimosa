@@ -45,7 +45,12 @@ export function electronProduct(doc,ids) {
     record.delta+=change;edits.set(label,record);
   };
   for(const arrow of arrows) {
-    const source=arrow.startRef,target=arrow.endRef;
+    const source=arrow.startRef;let target=arrow.endRef;
+    // Un doublet qui se rabat sur une liaison voisine la renforce : c’est l’autre atome qui le reçoit.
+    if(source.kind==='pair'&&target.kind==='bond'&&oldEdges.has(target.id)) {
+      const b=oldEdges.get(target.id);
+      if([b.a,b.b].includes(source.id)) target={kind:'atom',id:b.a===source.id?b.b:b.a};
+    }
     if(source.kind==='pair'&&target.kind==='atom'&&old.atoms.has(source.id)&&old.atoms.has(target.id)&&source.id!==target.id) {
       const a=old.atoms.get(source.id),adj=old.adj.get(a.id),pairs=automaticLonePairs(a,adj);
       const indices=donors.get(a.id)??new Set();

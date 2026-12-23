@@ -8,6 +8,7 @@ from commandes_u03 import check_commands
 import barre_u06
 from gestes_u07 import check_gestures, check_fast_clicks
 from ecran_u09 import check_places, check_library
+from prepa_u09 import check_prepa, check_phone, check_course_double
 from contraste_u01 import measure, verify_primary_buttons
 from temoins_u01 import check_files, isolated_context
 from playwright.sync_api import sync_playwright, expect
@@ -188,6 +189,9 @@ with sync_playwright() as pw:
     check_fast_clicks(browser, Path(file).resolve().as_uri())
     check_places(browser, Path(file).resolve().as_uri())
     check_library(browser, Path(file).resolve().as_uri(), out)
+    check_prepa(browser, Path(file).resolve().as_uri(), out)
+    check_phone(browser, Path(file).resolve().as_uri(), out)
+    check_course_double(browser, Path(file).resolve().as_uri())
     browser.close()
 if errors:
     raise RuntimeError(errors)
