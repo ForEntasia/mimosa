@@ -1,5 +1,11 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.1 · Schémas de cours dans Physique
+
+**[Mimosa v78.19.1 · autonome](mimosa-v78.19.1.html)** · [Rapport et utilisation](reports/v78.19.1/schemas-de-cours.md)
+
+« Schémas de physique » rejoint l’onglet Physique : éditeur complet, 229 schémas types répartis dans les huit bibliothèques, charte et menus de Mimosa, enregistrement dans le projet. Aucune commande retirée. Construire avec `node scripts/schemas.mjs` puis `python3 scripts/offline.py mimosa-v78.19.1.html`.
+
 # Mimosa v78.19 · Électricité et prépa
 
 [Rapport et utilisation](reports/v78.19/M78.19-C.md) · [Inventaire](reports/v78.19/inventaire.csv)

@@ -26,7 +26,7 @@ const aliases={
   chemBalance:'weighing scale',chemPhMeter:'pH meter',chemStirrer:'magnetic stirrer',
   chemGoggles:'safety glasses',chemGloves:'protective gloves',chemStopper:'rubber stopper',
   resistor:'resistance resistor ohm',pot:'potentiometer',variable:'variable resistor rheostat',
-  capacitor:'capacitor capacity',polarcap:'polarized capacitor',inductor:'coil inductor inductance',
+  capacitor:'capacitor capacity condo',bulb:'ampoule lamp lightbulb',polarcap:'polarized capacitor',inductor:'coil inductor inductance self',
   earth:'ground earth gnd',open:'open switch',closed:'closed switch',led:'del light emitting diode',
   dc:'direct current voltage source',ac:'alternating current voltage source',battery:'battery pile',
   converge:'converging convex lens',diverge:'diverging concave lens',grating:'diffraction grating',

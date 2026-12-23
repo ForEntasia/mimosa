@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "title": "Acide acétylsalicylique",
+  "atoms": [
+    {
+      "id": "fb91caa2-bade-4141-9791-ec9b433db223",
+      "x": 42,
+      "y": 20,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "fae69778-ade7-43c2-8e36-273840c14d00",
+      "x": 21.000000000000004,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "8089abf8-0836-4e74-b6f1-43f754712237",
+      "x": -20.99999999999999,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "a1ff710b-b20f-4769-9203-db15a3ee1d94",
+      "x": -42,
+      "y": 20.000000000000004,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "b1c87248-0b5b-4eda-ab43-c6607bbf0f8e",
+      "x": -21.000000000000018,
+      "y": -16.373066958946417,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "4f292298-5527-4c47-8356-6ffc847d12a0",
+      "x": 21.000000000000004,
+      "y": -16.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "0f45a8f5-c66e-4f4b-84de-755d8b61d643",
+      "x": 84,
+      "y": 20,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "d92091b2-1c42-4ca3-8355-c9140a31b4d8",
+      "x": 105,
+      "y": -16.373066958946424,
+      "el": "O",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "7dd474bf-c756-4e2e-a68e-25f1221ca441",
+      "x": 105,
+      "y": 56.373066958946424,
+      "el": "O",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "4ffdf791-417b-4200-a444-0b9686ec8a33",
+      "x": 42.00000000000001,
+      "y": -52.74613391789285,
+      "el": "O",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "bee655e6-287b-4b01-907a-fda6cf56863a",
+      "x": 21.000000000000018,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "bf89c38c-2c0b-4973-9a41-71f13339dc47",
+      "x": 42.00000000000002,
+      "y": -125.4922678357857,
+      "el": "O",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "f30a4502-c86e-40b5-9dc7-c7f018e5f94b",
+      "x": -20.999999999999982,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    }
+  ],
+  "bonds": [
+    {
+      "id": "6ae7e531-64ae-49f9-8c27-e894bc4c98c2",
+      "a": "fb91caa2-bade-4141-9791-ec9b433db223",
+      "b": "fae69778-ade7-43c2-8e36-273840c14d00",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "c6a425bf-d943-46a7-b088-0ec513771ea5",
+      "a": "fae69778-ade7-43c2-8e36-273840c14d00",
+      "b": "8089abf8-0836-4e74-b6f1-43f754712237",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "a5032c55-3e0f-4569-ae71-64afaa3e624e",
+      "a": "8089abf8-0836-4e74-b6f1-43f754712237",
+      "b": "a1ff710b-b20f-4769-9203-db15a3ee1d94",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "db9d1c93-73bc-4e39-8bd2-32e89c43145f",
+      "a": "a1ff710b-b20f-4769-9203-db15a3ee1d94",
+      "b": "b1c87248-0b5b-4eda-ab43-c6607bbf0f8e",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "78ded3c5-3c78-4a10-9e98-59039f2338c4",
+      "a": "b1c87248-0b5b-4eda-ab43-c6607bbf0f8e",
+      "b": "4f292298-5527-4c47-8356-6ffc847d12a0",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "7c55573d-e301-44c4-9ff3-d20a210e179f",
+      "a": "4f292298-5527-4c47-8356-6ffc847d12a0",
+      "b": "fb91caa2-bade-4141-9791-ec9b433db223",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "9c7d7eee-3c2d-49b6-b46e-368345af5851",
+      "a": "fb91caa2-bade-4141-9791-ec9b433db223",
+      "b": "0f45a8f5-c66e-4f4b-84de-755d8b61d643",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "5f9a0a3b-f283-42a2-964e-bc24640248c1",
+      "a": "0f45a8f5-c66e-4f4b-84de-755d8b61d643",
+      "b": "d92091b2-1c42-4ca3-8355-c9140a31b4d8",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "8eb95169-a158-4e65-b1d0-8565d1320ae9",
+      "a": "0f45a8f5-c66e-4f4b-84de-755d8b61d643",
+      "b": "7dd474bf-c756-4e2e-a68e-25f1221ca441",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "e08e434a-16d3-445c-a87c-f5db8c6c2e33",
+      "a": "4f292298-5527-4c47-8356-6ffc847d12a0",
+      "b": "4ffdf791-417b-4200-a444-0b9686ec8a33",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "1e7769f8-0769-4e92-b42c-406dc18b57ea",
+      "a": "4ffdf791-417b-4200-a444-0b9686ec8a33",
+      "b": "bee655e6-287b-4b01-907a-fda6cf56863a",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "24e912e3-346b-4138-9f0d-28065aa6adfb",
+      "a": "bee655e6-287b-4b01-907a-fda6cf56863a",
+      "b": "bf89c38c-2c0b-4973-9a41-71f13339dc47",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "1d90310a-c737-4dfa-9fc9-b6781e6bc019",
+      "a": "bee655e6-287b-4b01-907a-fda6cf56863a",
+      "b": "f30a4502-c86e-40b5-9dc7-c7f018e5f94b",
+      "order": 1,
+      "stereo": ""
+    }
+  ],
+  "items": []
+}

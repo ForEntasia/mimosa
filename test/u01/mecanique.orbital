@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "title": "Masse–ressort–amortisseur",
+  "atoms": [],
+  "bonds": [],
+  "items": [
+    {
+      "id": "949e7ed3-35d5-42af-964f-f0060967381f",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "x2": 369.92,
+      "y2": 183,
+      "style": "physics",
+      "mount": {
+        "nodes": [
+          {
+            "id": "5df3a9da-dbda-4427-a0c1-d9de8c282cd8",
+            "key": "spring",
+            "x": 240,
+            "y": 132,
+            "turn": 0,
+            "label": "k"
+          },
+          {
+            "id": "7bef9eac-5ba2-4096-b5fb-be586a1be846",
+            "key": "damper",
+            "x": 240,
+            "y": 252,
+            "turn": 0,
+            "label": "α"
+          },
+          {
+            "id": "508ee7b6-df28-4843-bfae-0f5f0f83cebb",
+            "key": "block",
+            "x": 408,
+            "y": 192,
+            "turn": 0,
+            "label": "m"
+          },
+          {
+            "id": "bbefdebd-c1c8-497c-8661-50d56f1df0c2",
+            "key": "fulcrum",
+            "x": 132,
+            "y": 192,
+            "turn": 0,
+            "label": ""
+          }
+        ],
+        "links": [
+          {
+            "id": "9fb10f79-4ab7-4940-903d-b05e36c1ab9d",
+            "a": {
+              "id": "bbefdebd-c1c8-497c-8661-50d56f1df0c2",
+              "port": 2
+            },
+            "b": {
+              "id": "5df3a9da-dbda-4427-a0c1-d9de8c282cd8",
+              "port": 0
+            }
+          },
+          {
+            "id": "5e018355-b4b5-42ee-afbd-f46bccf6c92a",
+            "a": {
+              "id": "bbefdebd-c1c8-497c-8661-50d56f1df0c2",
+              "port": 3
+            },
+            "b": {
+              "id": "7bef9eac-5ba2-4096-b5fb-be586a1be846",
+              "port": 0
+            }
+          },
+          {
+            "id": "5d04ff31-66c9-4770-8481-5efc5bc94949",
+            "a": {
+              "id": "5df3a9da-dbda-4427-a0c1-d9de8c282cd8",
+              "port": 1
+            },
+            "b": {
+              "id": "508ee7b6-df28-4843-bfae-0f5f0f83cebb",
+              "port": 0
+            }
+          },
+          {
+            "id": "e6411c61-0c01-417c-83f0-96fec659dedd",
+            "a": {
+              "id": "7bef9eac-5ba2-4096-b5fb-be586a1be846",
+              "port": 1
+            },
+            "b": {
+              "id": "508ee7b6-df28-4843-bfae-0f5f0f83cebb",
+              "port": 0
+            }
+          }
+        ],
+        "subject": "mechanics"
+      }
+    }
+  ]
+}

@@ -17,3 +17,7 @@ Pour toute évolution ajouter une entrée datée avec motif, alternatives, compa
 ## D10 · 16 décembre 2026 · [Études numériques, PR nº 150](https://github.com/ForEntasia/mimosa/pull/150)
 
 Les expressions saisies et les réseaux de portes partagent un évaluateur booléen. La simulation séquentielle conserve des stimuli temporaires dans le panneau. Enregistrer ces scénarios dans les projets demanderait de définir une migration et les règles d’annulation. Le format v78.17 reste inchangé et les anciens dessins se rouvrent directement.
+
+## D11 · 22 décembre 2026 · Schémas de cours dans Physique
+
+L’éditeur « Schémas de physique » s’exécute dans un cadre séparé, à l’intérieur de l’autonome. Ses noms, ses raccourcis et ses styles entreraient sinon en conflit avec ceux des montages. Réécrire ses objets dans le format des montages aurait retiré des réglages. La liaison passe par `schemas/src/hote/hote.js`. Le champ facultatif `page.schema` n’impose aucune migration.

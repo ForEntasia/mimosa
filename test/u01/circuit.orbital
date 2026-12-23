@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "title": "Diviseur de tension",
+  "atoms": [],
+  "bonds": [],
+  "items": [
+    {
+      "id": "01b79338-ff09-4008-8e80-3ea26e7ad3c1",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "x2": 307.4,
+      "y2": 254,
+      "style": "physics",
+      "mount": {
+        "nodes": [
+          {
+            "id": "4bcd0c0f-3615-4115-8b08-05873604100d",
+            "key": "dc",
+            "x": 192,
+            "y": 180,
+            "turn": 3,
+            "label": "E"
+          },
+          {
+            "id": "e5315267-a2fa-4127-a199-bb24eff07a6e",
+            "key": "resistor",
+            "x": 312,
+            "y": 108,
+            "turn": 0,
+            "label": "R₁"
+          },
+          {
+            "id": "a0e7e6f3-382d-4614-b915-735b2f697e99",
+            "key": "resistor",
+            "x": 432,
+            "y": 180,
+            "turn": 1,
+            "label": "R₂"
+          },
+          {
+            "id": "3dc44f4b-d39b-432a-bed9-52aa007c4f21",
+            "key": "earth",
+            "x": 312,
+            "y": 300,
+            "turn": 0,
+            "label": ""
+          }
+        ],
+        "links": [
+          {
+            "id": "3396e40e-9529-4097-8c23-efb1750e3548",
+            "a": {
+              "id": "4bcd0c0f-3615-4115-8b08-05873604100d",
+              "port": 1
+            },
+            "b": {
+              "id": "e5315267-a2fa-4127-a199-bb24eff07a6e",
+              "port": 0
+            }
+          },
+          {
+            "id": "3cdd18d8-ba4f-451a-9bf8-26d8bb30cd48",
+            "a": {
+              "id": "e5315267-a2fa-4127-a199-bb24eff07a6e",
+              "port": 1
+            },
+            "b": {
+              "id": "a0e7e6f3-382d-4614-b915-735b2f697e99",
+              "port": 0
+            }
+          },
+          {
+            "id": "4b275aa2-5c84-475a-a496-a851059fd5d0",
+            "a": {
+              "id": "a0e7e6f3-382d-4614-b915-735b2f697e99",
+              "port": 1
+            },
+            "b": {
+              "id": "3dc44f4b-d39b-432a-bed9-52aa007c4f21",
+              "port": 0
+            }
+          },
+          {
+            "id": "6a33c896-64bf-4aec-a542-37b12b90fdb1",
+            "a": {
+              "id": "4bcd0c0f-3615-4115-8b08-05873604100d",
+              "port": 0
+            },
+            "b": {
+              "id": "3dc44f4b-d39b-432a-bed9-52aa007c4f21",
+              "port": 0
+            }
+          }
+        ],
+        "subject": "electric"
+      }
+    }
+  ]
+}

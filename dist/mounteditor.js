@@ -1,4 +1,5 @@
-import {studies,studyPanel,compactTools,identifySpice} from './studies.js';
+import {studies,studyPanel,identifySpice} from './studies.js';
+import {mountToolbar} from './barre.js';
 import {digitalDialog} from './digital.js';
 import {nonlinearDialog} from './nonlinear.js';
 import {ampNetworkDialog} from './ampnetwork.js';
@@ -12,13 +13,13 @@ import {transientDialog} from './transient.js';
 import {lessonDialog} from './lesson.js';
 import {theoremDialog} from './theorems.js';
 import {modelFor,cleanRealModel,realFields} from './nonideal.js';
-import {compareModels,measurementText,nominalValue} from './measured.js';
+import {compareModels,measurementText,nominalValue,circuitNumbers,normalizeElectricalValue} from './measured.js';
 import {bodeDialog} from './bode.js';
 import {amplifierDialog} from './analog.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
-import {contextIds} from './contextmenu.js';
+import {contextIds,orderEntries} from './contextmenu.js';
 import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {glassware} from './glassware.js';
 import {scientificArt} from './scientificcatalog.js';
@@ -27,7 +28,7 @@ import {exportMountTikz} from './tikz.js';
 import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
-import {supportsCircuitModel,solveCircuit,circuitSolutionText} from './circuitsolve.js';
+import {diagnoseCircuit,supportsCircuitModel,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
@@ -37,7 +38,7 @@ import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} fro
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
 
 export function initMountEditor(api) {
-  const {byId,svg,read,write,status,saveSvg,saveTikz,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView}=api;
+  const {byId,svg,read,write,status,saveSvg,saveTikz,newId,modal,onScopeChange,drawings,activeDrawing,chooseDrawing,saveCsv,cleanView,letter=key=>key,keyLabel=key=>key.toUpperCase()}=api;
   const panel=byId('mountsWorkspace'),canvas=byId('mountStage'),scene=byId('mountScene');
   const label=byId('mountLabel'),palette=byId('mountSymbols'),search=byId('mountSearch'),family=byId('mountFamily');
   const appearance=byId('mountAppearance'),value=byId('mountValue'),note=byId('mountNote'),side=byId('mountLabelSide');
@@ -156,7 +157,7 @@ export function initMountEditor(api) {
   function el(tag,name) {const node=document.createElement(tag);node.textContent=name;return node;}
   const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const templateLists={physics:explainedMountTemplates('physics'),chemistry:explainedMountTemplates('chemistry')};
-  const compact=compactTools(byId),studyFamily=byId('studyFamily');
+  const arrangeBar=mountToolbar(byId),studyFamily=byId('studyFamily');
   const bank=studies(templateLists.physics);
   templateLists.physics.push(...bank);
   for(const name of new Set(bank.map(t=>t.category))) studyFamily.append(el('option',name));
@@ -208,11 +209,14 @@ export function initMountEditor(api) {
     byId('mountAxis').setAttribute('aria-pressed',String(mode==='axis'));
     byId('mountBeam').setAttribute('aria-pressed',String(mode==='beam'));
     byId('mountRay').setAttribute('aria-pressed',String(mode==='ray'));
+    byId('mountPan').setAttribute('aria-pressed',String(mode==='pan'));
+    byId('mountForce').setAttribute('aria-pressed',String(mode==='link'&&quickLink.value==='force'));
     for(const button of palette.querySelectorAll('[data-mount-choice]')) button.setAttribute('aria-pressed',String(button.getAttribute('data-mount-choice')===chosen));
     refresh();
   }
   function updateHint() {
-    if(mode==='rectangle'||mode==='lasso') hint.textContent='Glisse pour sélectionner · Maj ajoute ou retire · Échap annule.';
+    if(mode==='pan') hint.textContent='Glisse pour déplacer la feuille · Échap revient à la sélection.';
+    else if(mode==='rectangle'||mode==='lasso') hint.textContent='Glisse pour sélectionner · Maj ajoute ou retire · Échap annule.';
     else if(linkTarget?.blocked) hint.textContent='Borne incompatible, déjà utilisée ou déjà reliée.';
     else if(linkTarget?.wireId) hint.textContent='Relâche ou clique pour créer une jonction sur le fil.';
     else if(linkTarget) hint.textContent=(drag?.linkFrom?'Relâche':'Clique')+' pour confirmer · '+mountKinds[linkTarget.end.kind];
@@ -245,8 +249,17 @@ export function initMountEditor(api) {
       mono:appearance.value==='print',controlScale:handleScale()})),
     restore:()=>{if(opened) paintWorkspace(current());},apply:commit,status
   });
+  const valueError=byId('mountValueError');
+  let invalidNode=null;
+  function showValueError(message=''){
+    invalidNode=message?selection:null;
+    value.setAttribute('aria-invalid',String(!!message));
+    valueError.textContent=message;
+    valueError.hidden=!message;
+  }
   function refresh() {
     if(!opened) return;
+    api.refreshed?.();
     const available=drawings();
     byId('mountDrawingRow').hidden=available.length<2;
     const options=JSON.stringify(available);
@@ -275,8 +288,9 @@ export function initMountEditor(api) {
     byId('mountZoom').textContent=Math.round(96000/camera.w)+' %';
     canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);
     grid.style.display=showGrid&&!cleanView()?'':'none';
-    grid.setAttribute('x',camera.x);grid.setAttribute('y',camera.y);
-    grid.setAttribute('width',camera.w);grid.setAttribute('height',camera.h);
+    // La grille déborde du cadre : une feuille plus haute ou plus large reste quadrillée partout.
+    grid.setAttribute('x',camera.x-camera.w);grid.setAttribute('y',camera.y-camera.h);
+    grid.setAttribute('width',3*camera.w);grid.setAttribute('height',3*camera.h);
     paintWorkspace(d);
     if(opticalMode()||mechanicalMode()) renderGrid();
     const selected=d.nodes.find(n=>n.id===selection);
@@ -301,7 +315,8 @@ export function initMountEditor(api) {
     for(const id of ['opticsStudyEdit','opticsStudyCsv','opticsStudyResult']) byId(id).disabled=!selected?.study;
     byId('mountLabelCaption').textContent=domain==='chemistry'?'Étiquette':selected?.key==='netLabel'?'Réseau':'Nom';
     for(const field of ['mountValueRow','mountNoteRow','mountPositionRow']) byId(field).hidden=domain==='chemistry';
-    if(document.activeElement!==value) value.value=selected?.value??'';
+    if(invalidNode&&invalidNode!==selected?.id) showValueError();
+    if(!invalidNode&&document.activeElement!==value) value.value=selected?.value??'';
     if(document.activeElement!==note) note.value=selected?.note??'';
     side.value=selected?.labelSide??'auto';
     const shorts=electricMode()?shortedParts(d).length:0;
@@ -326,8 +341,18 @@ export function initMountEditor(api) {
     byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
     byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
     if(mechanicalMode()) renderMechanicsInspector(d,selected,link,guide);
-    else props.hidden=multi.size>1;
+    else {
+      const active=mechanicsTab==='inspect';
+      byId('mountPropsPane').hidden=!active;
+      byId('mountModelsPane').hidden=active;
+      byId('mountInspectTab').setAttribute('aria-pressed',String(active));
+      byId('mountModelsTab').setAttribute('aria-pressed',String(!active));
+      byId('mountPropsHelp').textContent=selected?mountSymbols.get(selected.key).name:
+        link?'Liaison sélectionnée.':multi.size?'Sélection multiple.':'Sélectionne un objet sur la feuille.';
+      props.hidden=!selected;
+    }
     groupInspector.refresh();
+    arrangeBar(scope());
     updateHint();
   }
   function renderMechanicsInspector(d,node,link,guide) {
@@ -568,14 +593,13 @@ export function initMountEditor(api) {
   byId('mountArrangeSelection').onclick=()=>safely(arrangeSelection);
   function focusLabel() {
     if(label.disabled) return;
-    if(mechanicalMode()) {
-      if(byId('modelPanel').hidden) byId('toggleModels').click();
-      openInspector();
-      refresh();
-    }
-    label.focus();
+    if(byId('modelPanel').hidden) byId('toggleModels').click();
+    openInspector();refresh();label.focus();
   }
-  function openInspector() {if(mechanicalMode()) mechanicsTab='inspect';}
+  function openInspector() {
+    mechanicsTab='inspect';
+    if(byId('modelPanel').hidden&&innerWidth>850) byId('toggleModels').click();
+  }
   byId('mountInspectTab').onclick=()=>{mechanicsTab='inspect';refresh();};
   byId('mountModelsTab').onclick=()=>{mechanicsTab='models';refresh();};
   for(const [key,input] of Object.entries(inspectFields)) input.onchange=()=>safely(()=>{
@@ -587,6 +611,8 @@ export function initMountEditor(api) {
     commit({...d,links:d.links.map(l=>l.id===selection&&l.mechanical?{...l,mechanical:{...l.mechanical,label}}:l)});
   });
   quickLink.onchange=()=>pick('link');
+  byId('mountForce').onclick=()=>{quickLink.value='force';pick('link');};
+  byId('mountPan').onclick=()=>{pick('pan');canvas.focus();};
   function renderMountInteraction(drawing) {
     if(mode==='select'&&!anchor&&selection) {
       const link=drawing.links.find(l=>l.id===selection&&!l.rigid);
@@ -597,7 +623,7 @@ export function initMountEditor(api) {
         const {x,y}=mountPort(node,ref.port),size=10*handleScale();
         const handle=svg('rect',{x:x-size/2,y:y-size/2,width:size,height:size,rx:size/5,fill:'#fff',
           stroke:'#076dd0','stroke-width':1.8*handleScale(),style:'cursor:crosshair','data-rewire':side});
-        handle.append(svg('title',{},'Glisser pour déplacer cette extrémité'));
+        handle.append(svg('title',{},'Glisse pour déplacer cette extrémité'));
         scene.append(handle);
       }
     }
@@ -690,6 +716,16 @@ export function initMountEditor(api) {
     spec.ports.forEach(([x,y],i)=>surface.append(svg('text',{x:x+Math.sign(x)*12,y:y+2,'text-anchor':'middle','font-size':7,fill:'#16568c'},'P'+(i+1))));
     byId('componentPreview').append(surface);
   }
+  function symbolThumb(key) {
+    const s=mountSymbols.get(key),thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
+    if(s.component?.name){
+      const h=mountExtent({key,turn:0})[1]+4;
+      if(h>37) thumb.setAttribute('viewBox',[-38,-h,76,2*h].join(' '));
+    }
+    thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,mechanic:mechanicalMode(),thumbnail:true}));
+    if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
+    return thumb;
+  }
   function buildPalette() {
     const groups=[];
     function makeChoice(key) {
@@ -706,13 +742,7 @@ export function initMountEditor(api) {
         e.dataTransfer.setData('application/x-orbital-symbol',key);
       };
       button.ondragend=()=>{paletteDrag=null;if(ghost) {ghost=null;refresh();}};
-      const thumb=svg('svg',{viewBox:'-38 -37 76 74',width:36,height:31,'aria-hidden':'true'});
-      if(s.component?.name){
-        const h=mountExtent({key,turn:0})[1]+4;
-        if(h>37) thumb.setAttribute('viewBox',[-38,-h,76,2*h].join(' '));
-      }
-      thumb.append(mountSymbolSvg({id:'thumb',key,x:0,y:0,turn:0,label:''},{label:false,mechanic:mechanicalMode(),thumbnail:true}));
-      if(['annotation','chemNote'].includes(key)) thumb.append(svg('text',{x:0,y:8,'text-anchor':'middle',fill:'currentColor','font-size':23},'T'));
+      const thumb=symbolThumb(key);
       button.append(thumb,el('span',s.name));
       button.onclick=()=>{if(key==='opticStudy') {editStudy();return;}if(key==='opticImported') {importOpticSvg();return;}chosen=key;pick('place');canvas.focus();};
       button.onkeydown=e=>navigateSymbols(e,button);
@@ -824,6 +854,7 @@ export function initMountEditor(api) {
     camera={x:center.x+(camera.x-center.x)*ratio,y:center.y+(camera.y-center.y)*ratio,w,h};refresh();
   }
   bindCanvasZoom(canvas,{
+    press:event=>canvas.onpointerdown(event),cancel:()=>canvas.onpointercancel(),
     zoom:(factor,event)=>{if(!drag) zoom(factor,Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?coords(event):undefined);},
     pan:delta=>{if(!drag&&delta) {
       const box=canvas.getBoundingClientRect(),scale=Math.min(box.width/camera.w,box.height/camera.h)||1;
@@ -1081,6 +1112,34 @@ export function initMountEditor(api) {
     };
     input.click();
   };
+  function groupsFor(subject) {
+    return subject!=='chemistry'?physicsSymbolGroups(subject):mountProfile('chemistry').families.map((name,index)=>[
+      name,[...mountSymbols].filter(([key,spec])=>!isLooseEnd(key)&&spec.domain==='chemistry'&&spec.family===index).map(([key])=>key)
+    ]).filter(([,keys])=>keys.length);
+  }
+  function catalogEntries() {
+    const rows=[];
+    for(const subject of ['chemistry',...Object.keys(physicsSections)]) {
+      const library=symbolIndex(subject,groupsFor(subject));
+      for(const key of library.find('')) {
+        const {name,text}=library.get(key);
+        rows.push({subject,name,text,kind:'Symboles',draw:()=>symbolThumb(key),run(){
+          family.value=modelFilter.value='all';search.value=name;buildPalette();
+          const button=palette.querySelector('[data-mount-choice="'+key+'"]');
+          button?.scrollIntoView?.({block:'nearest'});button?.click();
+        }});
+      }
+    }
+    for(const [area,list] of Object.entries(templateLists)) list.forEach((t,i)=>{
+      const subject=area==='chemistry'?'chemistry':t.code?'electric':physicsSectionFor(t);
+      rows.push({subject,name:t.name,text:[t.code,t.category,t.purpose].join(' '),kind:'Modèles',code:t.code,
+        draw:()=>{let n=0;return mountSvgExport(instantiateMount(t,()=>String(++n),area),{});},run(){
+        studyFamily.value='all';templateSearch.value=t.code||t.name;
+        buildTemplateList();template.value=String(i);showTemplate();template.focus();
+      }});
+    });
+    return rows;
+  }
   function populateProfile() {
     const profile=mountProfile(domain);
     for(const [key,section] of Object.entries(physicsSections)) byId(section.button).setAttribute('aria-pressed',String(key===subject));
@@ -1092,9 +1151,11 @@ export function initMountEditor(api) {
     byId('mountMechanicalGrid').hidden=byId('mountTikz').hidden=!mechanicalMode();
     byId('mountMechanicalGuide').hidden=!mechanicalMode();
     panel.setAttribute('data-subject',mechanicalMode()?'mechanics':subject);
-    for(const id of ['mountMechanicsTabs','mountQuickLink']) byId(id).hidden=!mechanicalMode();
+    byId('mountMechanicsTabs').hidden=false;
+    byId('mountPropsPane').hidden=true;
+    byId('mountLayersTab').hidden=byId('mountQuickLink').hidden=!mechanicalMode();
     byId('mountKindsHelp').hidden=mechanicalMode();
-    mechanicsTab=current().nodes.length?'inspect':'models';
+    mechanicsTab='models';
     inspectSignature='';
     if(mechanicalMode()) {
       if(props.parentElement!==inspector) inspector.append(props);
@@ -1104,20 +1165,20 @@ export function initMountEditor(api) {
       quickLink.value='';
     } else {
       byId('mountModelsPane').hidden=false;byId('mountLayersPane').hidden=true;inspector.hidden=true;props.hidden=false;
-      const bottom=byId('mountHint').parentElement;
-      if(bottom&&props.parentElement!==bottom) bottom.append(props);
+      const pane=byId('mountPropsPane');
+      if(props.parentElement!==pane) pane.append(props);
     }
 
 
-    compact(electricMode());byId('mountSpice').hidden=studyFamily.hidden=!electricMode();
+    byId('mountForce').hidden=!mechanicalMode();
+    byId('mountConnectLabel').textContent=({electric:'Relier · fil',fluids:'Relier · tuyau'})[scope()]??'Relier';
+    byId('mountSpice').hidden=studyFamily.hidden=!electricMode();
     byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
     byId('mountStability').hidden=byId('mountBode').hidden=byId('mountDigital').hidden=byId('mountNonlinear').hidden=byId('mountAmpNetwork').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountFourier').hidden=byId('mountGenerator').hidden=byId('mountOscilloscope').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
-    libraryGroups=sections?physicsSymbolGroups(subject):profile.families.map((name,index)=>[
-      name,[...mountSymbols].filter(([key,spec])=>!isLooseEnd(key)&&spec.domain===domain&&spec.family===index).map(([key])=>key)
-    ]).filter(([,keys])=>keys.length);
+    libraryGroups=groupsFor(scope());
     modelFilter.hidden=!electricMode();modelFilter.value='all';
     index=symbolIndex(scope(),libraryGroups);
     starKey=opticalMode()?'orbital-optics-favorites':'mimosa-'+scope()+'-favorites';
@@ -1719,7 +1780,29 @@ export function initMountEditor(api) {
   byId('mountFourier').onclick=()=>safely(()=>fourierDialog(modal,byId));
   byId('mountGenerator').onclick=()=>safely(()=>generatorDialog(current(),modal,byId,safeText));
   byId('mountOscilloscope').onclick=()=>safely(()=>scopeDialog(current(),modal,byId,el,safeText));
-  byId('mountSimulation').onclick=()=>safely(()=>simulationDialog(current(),modal,byId,el,safeText));
+  byId('mountSimulation').onclick=()=>safely(()=>{
+    const d=current();
+    if(d.nodes.some(n=>['C','L'].includes(modelFor(n.key)?.type))) {
+      simulationDialog(d,modal,byId,el,safeText);
+      return;
+    }
+    modal('Simulation temporelle','<p>Il manque un condensateur ou une bobine. Relie ce composant au circuit pour observer son évolution.</p>'+
+      '<p>L’exemple simule trois cellules RC sans modifier ton dessin.</p>',null);
+    const add=el('button','Ajouter un condensateur'),example=el('button','Voir un exemple');
+    add.type=example.type='button';
+    add.disabled=cleanView();
+    add.onclick=()=>safely(()=>{
+      byId('dialog').close();
+      insertSymbol('capacitor',{x:camera.x+camera.w/2,y:camera.y+camera.h/2},false);
+      status('Condensateur ajouté. Relie ses deux bornes, puis relance la simulation.');
+    });
+    example.onclick=()=>safely(()=>{
+      const sample=templateLists.physics.find(t=>t.name==='Trois cellules RC en cascade');
+      simulationDialog(instantiateMount(sample,newId,'physics'),modal,byId,el,safeText);
+      byId('dialogTitle').textContent='Exemple · Trois cellules RC en cascade';
+    });
+    byId('dialogBody').append(add,example);
+  });
   byId('mountEnergy').onclick=()=>safely(()=>energyDialog(current(),modal,byId,el,safeText));
   byId('mountTransient').onclick=()=>safely(()=>transientDialog(current(),modal,byId,el));
   byId('mountLesson').onclick=()=>safely(()=>lessonDialog(current(),selection,modal,byId,el,safeText,saveTikz));
@@ -1734,15 +1817,80 @@ export function initMountEditor(api) {
     const reference=networks.some(net=>net.number==='0')?'<p>Masse du schéma · 0 V</p>':
       '<label>Référence (0 V)<select name="reference"><option value="">Automatique</option>'+
       networks.map(net=>'<option>'+net.number+'</option>').join('')+'</select></label>';
+    const readings=el('section','');
+    readings.className='electric-readings';
+    readings.setAttribute('aria-live','polite');
+    function writeReading(row){
+      const drawing=current(),node=drawing.nodes.find(n=>n.id===row.id);
+      if(!node) throw Error('Ce composant ne figure plus sur le schéma.');
+      const notes=node.callouts??[];
+      if(notes.length>=16) throw Error('Cet objet a déjà 16 légendes.');
+      const note={x:0,y:0,text:row.answer,side:'right',offset:-28-22*notes.length};
+      commit({...drawing,nodes:drawing.nodes.map(n=>n===node?{...n,callouts:[...notes,note]}:n)});
+      byId('dialog').close();
+      status('Résultat ajouté comme légende modifiable.');
+    }
+    const technical=el('section','');
+    function locate(fault) {
+      const node=current().nodes.find(n=>n.id===fault.id);
+      if(!node) return;
+      byId('dialog').close();
+      pick('select');
+      selectMany([node.id]);
+      focusSelection();
+      for(const port of fault.ports) {
+        const {x,y}=mountPort(node,port),scale=handleScale();
+        scene.append(svg('circle',{cx:x,cy:y,r:12*scale,fill:'none',stroke:'#e04419',
+          'stroke-width':4*scale,'pointer-events':'none','data-fault-port':port}));
+      }
+      status(fault.message);
+    }
     function show(regime,reference) {
-      try {result.textContent=circuitSolutionText(solveCircuit(d,{regime,reference}));}
-      catch(error) {result.textContent=error.message;}
+      readings.replaceChildren();
+      const faults=diagnoseCircuit(d,regime);
+      for(const fault of faults) {
+        const block=el('article',''),button=el('button','Me montrer');
+        button.type='button';
+        button.onclick=()=>safely(()=>locate(fault));
+        block.append(el('strong',fault.message),button);
+        readings.append(block);
+      }
+      if(faults.length) {
+        const details=el('details','');
+        details.append(el('summary','Détails'),result);
+        technical.replaceChildren(details);
+      } else technical.replaceChildren(result);
+      let solution;
+      try {
+        solution=solveCircuit(d,{regime,reference});
+        result.textContent=circuitSolutionText(solution);
+      }catch(error){result.textContent=error.message;return;}
+      if(solution.singular||solution.formal) return;
+      try {
+        const rows=circuitNumbers(d,solution);
+        readings.append(el('h3','Application numérique · valeurs en unités SI'));
+        for(const row of rows){
+          const block=el('article',''),button=el('button','Écrire sur le schéma');
+          button.type='button';
+          button.setAttribute('data-result-node',row.id);
+          button.setAttribute('aria-label','Écrire sur le schéma · '+row.name);
+          button.onclick=()=>safely(()=>writeReading(row));
+          block.append(el('h4',row.name),el('div','U = '+row.u),el('div','U = '+row.subU),
+            el('div','I = '+row.i),el('div','I = '+row.subI),el('strong',row.answer),button);
+          readings.append(block);
+        }
+      }catch(error){readings.append(el('p',error.message));}
     }
     modal('Calcul symbolique du circuit','<label>Régime<select name="regime"><option value="laplace">Laplace / sinusoïdal</option>'+
       '<option value="dc">Continu établi</option></select></label>'+reference,data=>{
       show(data.get('regime'),data.get('reference'));return false;
     },'Calculer');
-    byId('dialogBody').append(result);show('laplace');
+    byId('dialogBody').append(readings,technical);
+    for(const input of byId('dialogBody').querySelectorAll('select')) input.onchange=()=>{
+      const values=new FormData(byId('dialogForm'));
+      show(values.get('regime'),values.get('reference'));
+    };
+    show('laplace');
   }
   function calloutDialog(node,point,index) {
     const old=node.callouts?.[index];
@@ -2033,7 +2181,17 @@ export function initMountEditor(api) {
   byId('mountExport').onclick=()=>safely(()=>saveSvg(new XMLSerializer().serializeToString(mountSvgExport(current(),{mono:appearance.value==='print'}))));
   byId('mountTikz').onclick=()=>safely(()=>saveTikz(exportMountTikz(current(),{mono:appearance.value==='print'})));
   label.onchange=()=>safely(()=>alterNode(()=>({label:label.value.trim().slice(0,100)})));
-  value.onchange=()=>safely(()=>alterNode(()=>({value:value.value.trim()})));
+  value.oninput=()=>showValueError();
+  value.onchange=()=>{
+    const node=current().nodes.find(n=>n.id===selection);
+    if(!node) return;
+    try {
+      const next=electricMode()?normalizeElectricalValue(node.key,value.value):value.value.trim();
+      showValueError();
+      if(next!==(node.value??'')) alterNode(()=>({value:next}));
+      value.value=next;
+    } catch(error){showValueError(error.message);}
+  };
   note.onchange=()=>safely(()=>alterNode(()=>({note:note.value.trim()})));
   side.onchange=()=>safely(()=>alterNode(()=>({labelSide:side.value})));
   appearance.onchange=()=>{showTemplate();refresh();};
@@ -2089,10 +2247,30 @@ export function initMountEditor(api) {
     }
     selectMany(ids);openInspector();refresh();
   }
+  // Le rendu remplace le groupe SVG pendant le clic. Le navigateur peut alors
+  // envoyer le double clic au canevas qui a capturé le pointeur.
+  function focusComponent() {
+    focusLabel();
+    if(domain==='physics'&&!value.disabled) {value.focus();value.select?.();}
+  }
+  let pressedNode=null,pressedLink=null,pressedContents=false,lastTap=null;
+  const tapOf=(id,e)=>({id,x:e.clientX,y:e.clientY,time:e.timeStamp});
+  const repeated=(previous,id,e)=>previous?.id===id&&e.timeStamp-previous.time<=500&&
+    Math.hypot(previous.x-e.clientX,previous.y-e.clientY)<=5;
+  let edited=null;
+  // Le navigateur peut envoyer, ou non, son propre double-clic après le nôtre.
+  function editPressed(id,e,contents=pressedContents) {
+    edited={id,time:e.timeStamp};
+    if(contents) {selection=id;refresh();safely(editContents);}
+    else editObject(id);
+  }
   canvas.onpointerdown=e=>safely(()=>{
+    const previous=lastTap;
+    lastTap=null;
+    pressedNode=pressedLink=null;pressedContents=false;
     if(drag&&(drag.pan||e.button===1||drag.id!==e.pointerId)||e.button!==0&&e.button!==1||cleanView()&&e.button===0) return;
     canvas.focus();
-    if(e.button===1) {
+    if(e.button===1||mode==='pan') {
       e.preventDefault();drag={pan:{...camera},p:coords(e),screen:{x:e.clientX,y:e.clientY},id:e.pointerId};
       canvas.setPointerCapture(e.pointerId);return;
     }
@@ -2123,7 +2301,11 @@ export function initMountEditor(api) {
       canvas.setPointerCapture(e.pointerId);refresh();return;
     }
     if(mode==='select'&&!handle&&!bend) {
-      if(e.shiftKey&&id) {toggleSelected(id);return;}
+      if(e.shiftKey&&id) {
+        if(repeated(previous,id,e)) selectConnected(new Set([id]));
+        else {toggleSelected(id);lastTap=tapOf(id,e);}
+        return;
+      }
       const behind=e.altKey?overlapTarget(d,e,p):null;
       if(!e.altKey) overlap=null;
       if(behind) {selectMany(groupMembers(d,[behind],insideGroup));openInspector();refresh();return;}
@@ -2263,18 +2445,48 @@ export function initMountEditor(api) {
     }
     if(obj) {
       selection=obj.getAttribute('data-mount-node');
+      if(!port&&mode==='select') pressedNode=selection;
       openInspector();
-      if(mode==='select'&&e.target.closest('[data-mount-contents]')) {
-        refresh();safely(editContents);return;
-      }
+      pressedContents=mode==='select'&&!!e.target.closest('[data-mount-contents]');
       const n=d.nodes.find(n=>n.id===selection);
-      drag={id:e.pointerId,p,n,source:d};canvas.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,p,n,source:d};
+      if(pressedNode&&!e.ctrlKey&&!e.metaKey&&!e.altKey) {
+        drag.tap=tapOf(selection,e);drag.repeat=repeated(previous,selection,e);
+      }
+      canvas.setPointerCapture(e.pointerId);
     } else {
       selection=link?.getAttribute('data-mount-link')??null;
+      if(mode==='select') pressedLink=selection;
       if(selection) openInspector();
+      if(pressedLink) {
+        drag={id:e.pointerId,tap:tapOf(pressedLink,e),repeat:repeated(previous,pressedLink,e),source:d};
+        canvas.setPointerCapture(e.pointerId);
+      }
     }
     refresh();
   });
+  // Le double-clic et « Modifier… » partagent la même action, ou aucune si l’objet n’a pas de réglage.
+  function editTarget(id) {
+    const d=current(),guide=d.guides?.find(g=>g.id===id),link=d.links.find(l=>l.id===id),node=d.nodes.find(n=>n.id===id);
+    if(guide) return ()=>safely(()=>editGuide(guide.type,guide));
+    if(link) {
+      if(link.mechanical) return ()=>safely(()=>editMechanicalLink(d,link.a,link.b,link));
+      const kind=mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind;
+      if(hoseKinds.has(kind)) return ()=>byId('mountHose').click();
+      if(opticalMode()&&kind==='optical') return ()=>byId('mountOpticConnection').click();
+      return electricMode()&&kind==='electric'?()=>byId('mountWiring').click():null;
+    }
+    if(!node) return null;
+    if(node.key==='pendulum') return ()=>safely(editPendulum);
+    if(node.study) return ()=>safely(()=>editStudy(node));
+    if(opticalMode()&&(opticalProperties[node.key]||catalogProvenance(node.key)||opticVectors[node.key])) return ()=>safely(editOptics);
+    return focusComponent;
+  }
+  function editObject(id) {
+    const edit=editTarget(id);
+    if(!edit) return;
+    selection=id;refresh();edit();
+  }
   canvas.ondblclick=e=>{
     if(cleanView()) return;
     if(e.shiftKey&&mode==='select') {
@@ -2282,26 +2494,10 @@ export function initMountEditor(api) {
       if(id) selectConnected(new Set([id]));
       return;
     }
-    const guideId=e.target.closest('[data-mount-guide]')?.getAttribute('data-mount-guide');
-    if(guideId) {
-      const guide=current().guides?.find(g=>g.id===guideId);
-      if(guide) safely(()=>editGuide(guide.type,guide));
-      return;
-    }
-    const obj=e.target.closest('[data-mount-node]');
-    if(!obj) {
-      const id=e.target.closest('[data-mount-link]')?.getAttribute('data-mount-link'),d=current();
-      const link=d.links.find(l=>l.id===id&&l.mechanical);
-      if(link) safely(()=>editMechanicalLink(d,link.a,link.b,link));
-      return;
-    }
     if(e.target.closest('[data-mount-port]')) return;
-    selection=obj.getAttribute('data-mount-node');refresh();
-    const node=current().nodes.find(n=>n.id===selection);
-    if(node?.key==='pendulum') safely(editPendulum);
-    else if(node?.study) safely(()=>editStudy(node));
-    else if(opticalMode()&&(opticalProperties[node?.key]||catalogProvenance(node?.key)||opticVectors[node?.key])) safely(editOptics);
-    else focusLabel();
+    const id=targetId(e.target)??(pressedNode===selection?pressedNode:null)??(pressedLink===selection?pressedLink:null);
+    if(!id||edited?.id===id&&e.timeStamp-edited.time<500) return;
+    editPressed(id,e,!!e.target.closest('[data-mount-contents]')||pressedContents&&id===selection);
   };
   canvas.onpointermove=e=>safely(()=>{
     const p=coords(e),d=current();
@@ -2464,7 +2660,14 @@ export function initMountEditor(api) {
       if(state.group||state.wire||state.curve||state.guide||state.endpoint||state.rotating||state.resizing) {commit(state.preview);return;}
       const {a,b}=state.plan;
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
-    } else refresh();
+    } else {
+      refresh();
+      // Redrawing the SVG between presses can prevent a native dblclick.
+      if(state.tap&&state.tap.id===selection&&Math.hypot(e.clientX-state.tap.x,e.clientY-state.tap.y)<=5) {
+        if(state.repeat) editPressed(state.tap.id,e);
+        else lastTap=state.tap;
+      }
+    }
   });
   canvas.onpointercancel=e=>{if(e&&drag&&drag.id!==e.pointerId) return;if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
   canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;linkTarget=null;refresh();}};
@@ -2482,8 +2685,8 @@ export function initMountEditor(api) {
     const click=id=>()=>byId(id).click();
     const entries=[];
     if(node) {
-      entries.push(['Tourner de 30°',click('mountRotate'),true,'R'],['Rotation par angle…',click('mountAngle')],
-        ['Modifier la légende',focusLabel,true,'E']);
+      entries.push(['Tourner de 30°',click('mountRotate'),true,keyLabel('r')],['Rotation par angle…',click('mountAngle')],
+        ['Modifier la légende',focusLabel,true,keyLabel('e')]);
       if(electricMode()&&single.key==='junction') entries.push(['Décaler le nom du nœud…',()=>{
         const [x,y]=single.netOffset??[0,0];
         modal('Décalage du nom automatique',['X','Y'].map((k,i)=>'<label>'+k+'<input type="number" min="-150" max="150" name="'+k+'" value="'+[x,y][i]+'"></label>').join(''),
@@ -2491,31 +2694,40 @@ export function initMountEditor(api) {
       }]);
       if(!electricMode()) entries.push(['Détacher',click('mountDetach'),
         data.links.some(l=>l.rigid&&(l.a.id===single.id||l.b.id===single.id))]);
+      if(glassware.get(single.key)?.interior) entries.push(['Contenu…',click('mountContents')]);
     } else if(link) {
       if(single.mechanical) entries.push(['Liaison mécanique…',click('mountMechanicalConnection')]);
       if(opticalMode()&&mountPort(data.nodes.find(n=>n.id===single.a.id),single.a.port).kind==='optical')
         entries.push(['Modifier le tracé…',click('mountOpticConnection')]);
     } else if(single) entries.push(['Modifier la construction…',click('mountMechanicalGuide')]);
-    if(entries.length) entries.push(null);
+    if(single&&editTarget(single.id)) entries.unshift(['Modifier…',()=>editObject(single.id)]);
     const hasNodes=copyMountSelection(data,ids).nodes.length>0;
     entries.push(['Copier',click('mountCopySelection'),hasNodes,'Ctrl+C'],
+      ['Coller',click('mountPasteSelection'),clipboard?.scope===currentScope,'Ctrl+V'],
       ['Dupliquer',click('mountOpticDuplicate'),hasNodes,'Ctrl+D'],
-      ['Cadrer la sélection',click('mountFocus'),hasNodes,'F'],
+      ['Cadrer la sélection',click('mountFocus'),hasNodes,keyLabel('f')],
       ['Système relié',click('mountConnected'),connectedSelection(data,ids).length>0],
       ['Organiser la sélection…',click('mountArrangeSelection'),selectedNodeIds(data,ids).length>0],
-      null,['Supprimer',click('mountDelete'),!protectedRemoval(data,withoutSelection(data,ids)), 'Suppr']);
+      ['Supprimer',click('mountDelete'),!protectedRemoval(data,withoutSelection(data,ids)), 'Suppr']);
     return {
       title:node?'Pièce':link?'Liaison':single?'Construction':'Sélection · '+ids.size,
-      entries,
+      entries:orderEntries(entries),
       valid:()=>opened&&!cleanView()&&!drag&&scope()===currentScope&&current()===data,
       select:()=>{selectMany(ids);openInspector();refresh();}
     };
   }
+  // Présenter au clavier de la feuille la lettre d’origine de la commande.
+  function translated(e) {
+    if(e.ctrlKey||e.metaKey||e.altKey||!/^[a-z0-9]$/i.test(e.key)) return e;
+    const key=letter(e.key.toLowerCase());
+    return key===e.key.toLowerCase()?e:{key,shiftKey:e.shiftKey,preventDefault:()=>e.preventDefault(),stopPropagation:()=>e.stopPropagation()};
+  }
   canvas.onkeydown=e=>{
+    e=translated(e);
     if(e.key==='Escape'&&drag?.rewire) {
       e.preventDefault();e.stopPropagation();drag=null;cancelLink();refresh();return;
     }
-    if(drag&&e.key!=='Escape'&&(e.ctrlKey||e.metaKey||['Delete','Backspace','r','w','d','j','f','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))) {e.preventDefault();e.stopPropagation();return;}
+    if(drag&&e.key!=='Escape'&&(e.ctrlKey||e.metaKey||['Delete','Backspace','r','w','d','j','f','v','h','t','e','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key.length===1?e.key.toLowerCase():e.key))) {e.preventDefault();e.stopPropagation();return;}
     if(!cleanView()&&(e.ctrlKey||e.metaKey)&&!e.altKey) {
       const command=e.key.toLowerCase(),action={a:selectAll,c:copySelection,v:()=>pasteSelection(),d:duplicate}[command];
       if(action) {e.preventDefault();e.stopPropagation();safely(action);return;}
@@ -2529,6 +2741,7 @@ export function initMountEditor(api) {
         drag=null;pick('select');
       }:
       e.key.toLowerCase()==='e'?focusLabel:e.key.toLowerCase()==='w'?()=>pick('link'):
+      e.key.toLowerCase()==='v'?()=>pick('select'):e.key.toLowerCase()==='h'?()=>pick('pan'):e.key.toLowerCase()==='t'?()=>pick('callout'):
       e.key.toLowerCase()==='j'&&electricMode()?chooseJunction:e.key.toLowerCase()==='f'?focusSelection:e.key.toLowerCase()==='d'?duplicate:moves[e.key]?()=>mechanicalMode()||multi.size?nudgeSelection(...moves[e.key]):alterNode(n=>({x:n.x+moves[e.key][0],y:n.y+moves[e.key][1]})):null;
     if(action) {e.preventDefault();e.stopPropagation();safely(action);}
   };
@@ -2541,7 +2754,7 @@ export function initMountEditor(api) {
       populateProfile();buildPalette();restoreView();pick('select');
     },
     hide() {opened=false;groupInspector.clear();panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
-    refresh,fit,selectAll,
+    refresh,fit,selectAll,catalogEntries,selected:()=>selectedIds().size,key:e=>canvas.onkeydown(e),
     scope,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},

@@ -1,0 +1,38 @@
+{
+  "format": "orbital-project",
+  "version": 1,
+  "active": "7c43c76b-602a-4d6a-96ab-d45853266681",
+  "pages": [
+    {
+      "id": "7c43c76b-602a-4d6a-96ab-d45853266681",
+      "paper": "A4",
+      "orientation": "portrait",
+      "margin": 12,
+      "document": {
+        "version": 1,
+        "title": "Solide",
+        "atoms": [],
+        "bonds": [],
+        "items": []
+      },
+      "schema": {
+        "id": "cours",
+        "format": "schemas-physique",
+        "version": 3,
+        "objets": [
+          {
+            "id": 1,
+            "t": "masse",
+            "x": 100,
+            "y": 100,
+            "w2": 60,
+            "h": 40,
+            "lab": "m",
+            "mu": "",
+            "a": 0
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,4 +1,28 @@
-# Passation · 16 décembre 2026
+# Passation · 22 décembre 2026
+
+## Unification · Écran simplifié et bibliothèque unique
+
+[Rapport U09](reports/U09/ecran-simplifie.md)
+
+Une barre, les outils à gauche, une seule bibliothèque où chaque modèle n’a qu’une fiche, des réglages qui s’ouvrent avec l’objet choisi. Aucune commande retirée. L’ancien écran reste dans Affichage.
+
+## Unification · U07 commencée, M74
+
+[Rapport U07](reports/U07/selection.md)
+
+Choisir, ajouter, encadrer, déplacer, modifier et clic droit se font pareil dans les douze ateliers. La molécule entière se choisit avec Maj + double-clic.
+
+## Unification · Étapes U02 à U06
+
+[Rapport U06](reports/U06/outils-bulles-raccourcis.md) · [Avancement](ROADMAP.md#unification)
+
+Mêmes huit menus dans les douze ateliers, recherche commune, une seule ligne d’outils pour les montages, une bulle sur chaque bouton et des raccourcis modifiables. Aucune commande retirée.
+
+## Mimosa v78.19.1 · Schémas de cours dans Physique
+
+[Rapport et utilisation](reports/v78.19.1/schemas-de-cours.md)
+
+« Schémas de physique » rejoint l’onglet Physique : éditeur complet, 229 schémas types répartis dans les huit bibliothèques, charte et menus de Mimosa, enregistrement dans le projet. Aucune commande retirée. Construire avec `node scripts/schemas.mjs` puis `python3 scripts/offline.py mimosa-v78.19.1.html`.
 
 ## Mimosa v78.19 · Électricité et prépa
 

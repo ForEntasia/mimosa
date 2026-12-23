@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "title": "Acide acétylsalicylique",
+  "atoms": [
+    {
+      "id": "mxz1zn7f5kn9ycre23",
+      "x": 42,
+      "y": 20,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+    },
+    {
+      "id": "mxz1zn7fxv3gmpx700g",
+      "x": 21.000000000000004,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+    },
+    {
+      "id": "mxz1zn7fad9u5c3bx17",
+      "x": -20.99999999999999,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+    },
+    {
+      "id": "mxz1zn7f9h1licjuy2p",
+      "x": -42,
+      "y": 20.000000000000004,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+    },
+    {
+      "id": "mxz1zn7fzeqcwf7sq5g",
+      "x": -21.000000000000018,
+      "y": -16.373066958946417,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+    },
+    {
+      "id": "mxz1zn7fuiczdos5sfs",
+      "x": 21.000000000000004,
+      "y": -16.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+    },
+    {
+      "id": "mxz1zn7fs7nnzji102",
+      "x": 84,
+      "y": 20,
+      "el": "C",
+      "charge": 0
+    },
+    {
+      "id": "mxz1zn7fcgbfkcein8n",
+      "x": 105,
+      "y": -16.373066958946424,
+      "el": "O",
+      "charge": 0
+    },
+    {
+      "id": "mxz1zn7fvuhcxn6k0gs",
+      "x": 105,
+      "y": 56.373066958946424,
+      "el": "O",
+      "charge": 0
+    },
+    {
+      "id": "mxz1zn7f1i6rygwjbhe",
+      "x": 42.00000000000001,
+      "y": -52.74613391789285,
+      "el": "O",
+      "charge": 0
+    },
+    {
+      "id": "mxz1zn7f6skbrkxpx8m",
+      "x": 21.000000000000018,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0
+    },
+    {
+      "id": "mxz1zn7fahv0ilgaujd",
+      "x": 42.00000000000002,
+      "y": -125.4922678357857,
+      "el": "O",
+      "charge": 0
+    },
+    {
+      "id": "mxz1zn7fojwvemtkau",
+      "x": -20.999999999999982,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0
+    },
+    {
+      "id": "mxz1zna11nfnepa7kb7",
+      "x": -150.94444444444443,
+      "y": -141.04108191990113,
+      "el": "C",
+      "charge": 0
+    }
+  ],
+  "bonds": [
+    {
+      "id": "mxz1zn7fqt6vrqkb9g",
+      "a": "mxz1zn7f5kn9ycre23",
+      "b": "mxz1zn7fxv3gmpx700g",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7f6ezxprylsvk",
+      "a": "mxz1zn7fxv3gmpx700g",
+      "b": "mxz1zn7fad9u5c3bx17",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7fhj46i9vel7w",
+      "a": "mxz1zn7fad9u5c3bx17",
+      "b": "mxz1zn7f9h1licjuy2p",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7fb7mb081wii9",
+      "a": "mxz1zn7f9h1licjuy2p",
+      "b": "mxz1zn7fzeqcwf7sq5g",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7f43t4oy0k6dc",
+      "a": "mxz1zn7fzeqcwf7sq5g",
+      "b": "mxz1zn7fuiczdos5sfs",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7f1c4f0heoeqci",
+      "a": "mxz1zn7fuiczdos5sfs",
+      "b": "mxz1zn7f5kn9ycre23",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7fo5cd0zaif0e",
+      "a": "mxz1zn7f5kn9ycre23",
+      "b": "mxz1zn7fs7nnzji102",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7fskgckbhgjwa",
+      "a": "mxz1zn7fs7nnzji102",
+      "b": "mxz1zn7fcgbfkcein8n",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7fc5t4uvi381",
+      "a": "mxz1zn7fs7nnzji102",
+      "b": "mxz1zn7fvuhcxn6k0gs",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7fdgrbsdxbxsd",
+      "a": "mxz1zn7fuiczdos5sfs",
+      "b": "mxz1zn7f1i6rygwjbhe",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7fla0dhrl9hk9",
+      "a": "mxz1zn7f1i6rygwjbhe",
+      "b": "mxz1zn7f6skbrkxpx8m",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7f7ufe7r6oxl",
+      "a": "mxz1zn7f6skbrkxpx8m",
+      "b": "mxz1zn7fahv0ilgaujd",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "mxz1zn7fzpciwp2mkoe",
+      "a": "mxz1zn7f6skbrkxpx8m",
+      "b": "mxz1zn7fojwvemtkau",
+      "order": 1,
+      "stereo": ""
+    }
+  ],
+  "items": []
+}

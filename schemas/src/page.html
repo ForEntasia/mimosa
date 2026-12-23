@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Sites autorisés à intégrer l’éditeur, séparés par des espaces : https://exemple.fr https://autre.fr ; * = tous -->
+<meta name="sites-autorises" content="*">
+<title>Schéma physique</title>
+<style>
+@@STYLE@@
+</style></head><body>
+<a class="saut" href="#cv">Aller à la feuille</a>
+<header>
+<button class="mob" id="bLib">Objets</button>
+<div class="menu"><button aria-haspopup="menu" aria-expanded="false" aria-controls="mFichier">Fichier</button><div id="mFichier" role="menu" aria-label="Fichier" hidden>
+<button role="menuitem" id="miens">Mes schémas…</button><button role="menuitem" id="new">Nouveau schéma</button><hr>
+<button role="menuitem" id="open">Ouvrir un fichier…</button><button role="menuitem" id="save">Enregistrer un fichier</button><button role="menuitem" id="part">Partager par un lien…</button><hr>
+<button role="menuitem" class="mob" data-vers="exp">Exporter…</button><button role="menuitem" class="mob" data-vers="outils">Mesurer et calculer…</button><button role="menuitem" class="mob" data-vers="aid">Aide</button>
+<button role="menuitem" id="integ">Intégrer dans une page web…</button></div></div>
+<div class="menu large"><button aria-haspopup="menu" aria-expanded="false" aria-controls="mEdit">Édition</button><div id="mEdit" role="menu" aria-label="Édition" hidden></div></div>
+<div class="menu"><button aria-haspopup="menu" aria-expanded="false" aria-controls="mVue">Affichage</button><div id="mVue" role="menu" aria-label="Affichage" hidden>
+<button role="menuitem" class="mob" id="bProp">Réglages et explications</button>
+<button role="menuitemcheckbox" aria-checked="true" id="grid">Grille<span>Les objets s’alignent sur les carreaux.</span></button>
+<button role="menuitemcheckbox" aria-checked="true" id="sol">Corrigé<span>Montre les éléments marqués « corrigé seulement ».</span></button>
+<button role="menuitemcheckbox" aria-checked="true" id="ass">Alertes<span>Signale les incohérences physiques.</span></button><hr>
+<button role="menuitem" id="ajuste">Ajuster à la fenêtre</button><button role="menuitem" id="ecarte">Écarter les étiquettes</button></div></div>
+<input type="text" id="nom" placeholder="Schéma sans titre" aria-label="Nom du schéma" maxlength="80">
+<button id="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button><button id="redo" title="Rétablir (Ctrl+Y)" aria-label="Rétablir">↷</button>
+<button id="nal" hidden></button>
+<span class="sp"></span>
+<button id="outils" aria-haspopup="dialog">Mesurer et calculer</button>
+<button id="aid" aria-haspopup="dialog">Aide</button>
+<button id="exp" class="pri" aria-haspopup="dialog">Exporter</button><button id="ins" class="pri" hidden>Insérer dans l’application</button>
+<input type="file" id="file" accept=".json" hidden></header>
+<nav id="lib" aria-label="Objets"><div id="srch"><input type="search" id="q" placeholder="Chercher…" aria-label="Chercher un objet ou un modèle"><span id="rn" role="status" class="lu"></span></div><div id="onglets" role="group" aria-label="Contenu du panneau"><button data-ong="obj">Objets</button><button data-ong="mod">Modèles</button><button data-ong="img">Images</button></div><div id="res" hidden></div><details id="filtre"><summary></summary><div id="vue" role="group" aria-label="Objets affichés" hidden></div><div id="fclasse"><label for="classe">Classe</label><select id="classe"><option value="">Toutes</option><option>MPSI</option><option>PCSI</option><option>MP</option><option>PC</option><option>PSI</option><option>TSI</option></select></div></details><div id="cats"></div><div id="web" hidden><div id="pics" class="pics"></div><p class="note" id="picn">Tapez un mot dans la recherche ci-dessus (3 lettres au moins). Il est envoyé à Wikimedia Commons.</p><div class="mods"><button id="imp">Importer une image de l’appareil</button></div></div><input type="file" id="ifile" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" hidden></nav>
+<main id="stage"><svg id="cv" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="application" aria-label="Feuille de dessin" aria-describedby="desc"><defs>
+<pattern id="g1" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#f6e3d6" stroke-width=".6"/></pattern>
+<pattern id="g2" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#g1)"/><path d="M50 0H0V50" fill="none" stroke="#edcdb8" stroke-width=".8"/></pattern></defs>
+<g id="vp"><rect id="bg" x="-20000" y="-20000" width="40000" height="40000" fill="url(#g2)"/><g id="ct"></g><g id="hit"></g><g id="ov"></g></g></svg>
+<div id="rapide" role="toolbar" aria-label="Outils de dessin"><button data-r="" title="Choisir et déplacer (Échap)">Sélection</button><button data-r="fil" title="Tracer un fil (F)">Fil</button><button data-r="vec" title="Tracer un vecteur (V)">Vecteur</button><button data-r="trait" title="Tracer un trait">Trait</button><button data-r="texte" title="Poser un texte (T)">Texte</button></div><div id="desc" class="lu"></div><div id="dit" class="lu" role="status"></div><div id="empty"><div>Cliquez sur un objet à gauche pour le poser,<br>ou partez d’un modèle.<p class="row"><button data-v="modeles" class="pri">Choisir un modèle</button><button data-v="guide">Suivre un exemple guidé</button><button data-v="aide">Voir l’aide</button></p></div></div><div id="guide" role="status" hidden></div><div id="hint" role="status"></div><div id="bandeau" role="alert" hidden></div><div id="bub"><button data-b="rot" title="Pivoter de 90°">Pivoter</button><button data-b="dup">Dupliquer</button><button data-b="del">Supprimer</button><button class="mob" data-b="reg">Réglages</button><button data-b="plus" aria-haspopup="menu">Plus…</button></div><div id="ctx" role="menu" aria-label="Actions sur la sélection" hidden></div>
+<div id="zoom"><button id="zo" aria-label="Dézoomer">−</button><button id="zf">Ajuster</button><button id="zi" aria-label="Zoomer">+</button></div></main>
+<aside id="prop" aria-label="Réglages"></aside>
+<dialog id="mdlg"><form method="dialog" id="dialogForm"><div class="tete"><h2 id="dialogTitle"></h2><button value="cancel" formnovalidate>Fermer</button></div><div id="dialogBody"></div><footer><button id="confirm" class="pri" value="ok">Valider</button></footer></form></dialog>
+<dialog id="dlg"></dialog>
+<script>
+@@MIMOSA@@
+</script>
+<script>
+@@CODE@@
+</script>
+<!--
+@@LICENCES@@
+-->
+</body></html>
