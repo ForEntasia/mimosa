@@ -22,12 +22,14 @@ export function scientificRuns(line) {
   return runs;
 }
 
+// Largeur approchée d’un texte en Arial, en fraction du corps : les indices se collent à leur lettre.
+export const glyphs=text=>[...text].reduce((w,c)=>w+(/[₀-₎⁰-⁾¹²³]/u.test(c)?.4:/[()[\]\sIijlt.,'’:;|/]/.test(c)?.3:/[mwMW%]/.test(c)?.85:/[A-ZΔΩΨ+=<>−]/.test(c)?.68:.55),0);
 // SVG and OpenDocument both consume independent text nodes at explicit baselines.
 export function scientificText(create,attrs,text) {
   const runs=scientificRuns(text);
   if(!runs.some(run=>run.script)) return create('text',attrs,runs[0]?.text??'');
   const group=create('g'),size=Number(attrs['font-size']??12),anchor=attrs['text-anchor'];
-  const widths=runs.map(run=>Array.from(run.text).length*(run.script?5:7)*size/12);
+  const widths=runs.map(run=>glyphs(run.text)*size*(run.script&&!/[₀-₎⁰-⁾]/u.test(run.text)?.75:run.script?.75*1.05:1)+(run.script?1:0));
   let x=attrs.x-widths.reduce((a,b)=>a+b,0)*(anchor==='middle'?.5:anchor==='end'?1:0);
   runs.forEach(({text,script},i)=>{
     group.append(create('text',{...attrs,x,y:attrs.y-script*size/3,'text-anchor':'start',

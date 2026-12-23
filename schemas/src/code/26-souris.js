@@ -409,8 +409,30 @@ function modifie() {
     i.select?.();
   }
 }
+// Le dessin est refait entre les deux clics : certains navigateurs perdent alors l'événement
+// « dblclick ». Deux relâchements rapprochés au même endroit suffisent donc.
+let clic = null,
+  doubleA = -1e9;
+cv.addEventListener('pointerdown', e => {
+  clic = { ...clic, x0: e.clientX, y0: e.clientY, seul: e.isPrimary && !e.button };
+});
+cv.addEventListener('pointerup', e => {
+  if (!clic?.seul) return;
+  const pres = (x, y) => Math.hypot(e.clientX - x, e.clientY - y) < 7;
+  if (!pres(clic.x0, clic.y0)) {
+    clic = null;
+    return;
+  }
+  const deux = e.timeStamp - (clic.t ?? -1e9) < 450 && pres(clic.x, clic.y);
+  clic = deux ? null : { x: e.clientX, y: e.clientY, t: e.timeStamp };
+  if (deux) doubleClic(e);
+});
 cv.addEventListener('dblclick', e => {
+  if (e.timeStamp - doubleA > 600) doubleClic(e);
+});
+function doubleClic(e) {
   if (mode) return;
+  doubleA = e.timeStamp;
   const tg = document.elementFromPoint(e.clientX, e.clientY)?.dataset || {};
   if (tg.id && !sel.has(+tg.id)) {
     pick(+tg.id);
@@ -425,7 +447,7 @@ cv.addEventListener('dblclick', e => {
     commit();
   }
   modifie();
-});
+}
 cv.addEventListener(
   'wheel',
   e => {

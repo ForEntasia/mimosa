@@ -2,7 +2,9 @@ import {keepTabCopy} from './filet.js';
 import {organizeMenus,disciplinePicker} from './navigation.js';
 import {preferencesDialog} from './preferences.js';
 import {bankStatus,bank,findReactions,reactionDrawing} from './reactionbank.js';
-import {reactionTypes,reactionLevels,typeDrawing} from './reactiontypes.js';
+import {reactionTypes,reactionLevels,typeDrawing,generalPlan,speciesDrawing} from './reactiontypes.js';
+import {prepaSchemas} from './prepaschemas.js';
+import {transform,nextStep} from './transformations.js';
 import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {defaultTips} from './mechanics.js';
@@ -694,6 +696,7 @@ function render() {
     dirtyScene=false;
   }
   renderOverlay();
+  $('objectColors').classList.toggle('idle',!selection.size);
   renderRulers();
   if(dirtyDetails) { renderDetails(); dirtyDetails=false; }
   screen?.update();
@@ -5365,7 +5368,7 @@ function menusFor(mode,subject,course=false) {
         ['Sélectionner les produits',()=>selectReactionSide(1)],
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
         ['Correspondance atomique',use('map')],['Comparer réactifs et produits…',reactionChangesDialog],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],['Rendement cumulé…',yieldDialog],
-        ['Prédire une réaction et son mécanisme…',predictionDialog],['Banque de réactions…',organicDialog],['Bibliothèque de réactions organiques…',legacyOrganicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
+        ['Transformer une molécule…',()=>transformDialog()],['Cartes de révision…',revisionDialog],['Prédire une réaction et son mécanisme…',predictionDialog],['Banque de réactions…',organicDialog],['Bibliothèque de réactions organiques…',legacyOrganicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Conformations',[
         ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
@@ -5595,6 +5598,169 @@ function openPhysics(id) {
     screen.hold=true;schemas.hide();openMountMode('physics',id);refreshWorkspace();
   }
 }
+const toolWords={
+  'Projection de Newman':'conformation décalée éclipsée anti gauche','Conformères par rotation 3D':'dièdre éclipsée décalée énergie','Chaises du cyclohexane':'chaise axial équatorial conformation',
+  'Orbitales frontières de Diels–Alder':'HO BV HOMO LUMO','Orbitales atomiques et moléculaires':'OM diagramme liante antiliante','Orbitales π · Hückel':'OM énergie benzène butadiène',
+  'Potentiel de Nernst':'électrochimie pile électrode rédox','Courbe de titrage':'dosage pH-métrie conductimétrie équivalence','Isothermes du gaz parfait':'thermodynamique pression volume Clapeyron',
+  'Mécanisme par étapes':'flèches courbes','Prédire une réaction et son mécanisme':'SN1 SN2 E1 E2 flèches courbes produit'
+};
+// La molécule à transformer : la sélection, sinon la dernière espèce organique de la feuille, en bas à droite.
+function moleculeToTransform() {
+  if(selection.size) {
+    const part=activeMolecule();
+    if(part!==doc&&part.atoms.length) return {...part,items:[]};
+  }
+  const organic=components(doc).filter(p=>p.atoms.some(a=>a.el==='C')).map(p=>({p,b:getBounds(p,0)}));
+  if(!organic.length) return null;
+  const low=Math.max(...organic.map(({b})=>b.y+b.h/2));
+  return {...organic.filter(({b})=>low-b.y-b.h/2<90).sort((x,y)=>y.b.x+y.b.w-x.b.x-x.b.w)[0].p,items:[]};
+}
+function transformDialog(start='') {
+  if(schemas.active||mountMode||workMode!=='structure') {screen.hold=true;setWorkMode('structure');}
+  let molecule=moleculeToTransform(),count=0;
+  modal('Transformer une molécule',`<p class="muted">Choisis une réaction : la flèche et le produit se posent à droite. Le produit devient aussitôt le réactif de l’étape suivante.</p>
+    <div class="transform-now"><div id="transformMolecule"></div><div><p id="transformStatus" role="status"></p>
+    <label>Partir d’une autre molécule (nom ou SMILES)<input id="transformText" maxlength="300" placeholder="Ex. butan-2-ol ou CCC(C)O"></label><button type="button" id="transformUse">Poser et utiliser cette molécule</button></div></div>
+    <div class="transform-filters"><input id="transformSearch" type="search" placeholder="Filtrer : alcool, Grignard, NaBH₄…" aria-label="Filtrer les réactions"></div>
+    <div id="transformList" class="transform-list"></div>`,null);
+  $('dialog').classList.add('chemistry-dialog');
+  const list=$('transformList'),status=$('transformStatus'),search=$('transformSearch');search.value=start;
+  function render() {
+    $('transformMolecule').replaceChildren(...(molecule?[moleculeThumb(molecule)]:[]));list.replaceChildren();
+    if(!molecule) {status.textContent='La feuille est vide : écris une molécule ci-dessous.';return;}
+    let found=[];
+    try {found=transform(molecule,{query:search.value});} catch(error) {status.textContent=error.message;return;}
+    status.textContent=(count?'Étape '+count+' posée. ':'')+(found.length?found.length+(found.length>1?' réactions possibles':' réaction possible')+' pour cette molécule.':search.value?'Aucune réaction avec ce mot.':'Aucune réaction de la banque ne s’applique à cette molécule.');
+    let title='';
+    for(const result of found) {
+      if(result.rule.family!==title) {title=result.rule.family;const h=document.createElement('h3');h.textContent=title;list.append(h);}
+      const card=document.createElement('button'),name=document.createElement('b'),note=document.createElement('small');card.type='button';
+      name.textContent=result.rule.name;note.textContent=[result.rule.above,result.rule.below].filter(Boolean).join(' · ')+(result.minor?' · produit minoritaire':'');
+      card.append(moleculeThumb(result.product),name,note);
+      card.onclick=()=>{
+        try {molecule=placeStep(molecule,result);count++;search.value='';render();list.scrollTop=0;search.focus();} catch(error) {status.textContent=error.message;}
+      };
+      list.append(card);
+    }
+  }
+  $('transformUse').onclick=()=>{
+    const text=$('transformText').value.trim();
+    if(!text) return;
+    try {
+      const known=searchReference(text).find(e=>foldReference(e.name)===foldReference(text))??searchReference(text)[0];
+      let smiles=text;
+      if(!/^[A-Za-z0-9@+\-[\]()=#/\\.%]+$/.test(text)||known&&foldReference(known.name)===foldReference(text)) {
+        if(!known) throw Error('Nom inconnu. Essaie un SMILES, par exemple CCO.');
+        smiles=known.smiles;
+      }
+      const part=speciesDrawing(smiles);
+      if(!part.atoms.some(a=>a.el==='C')) throw Error('Écris une molécule contenant du carbone.');
+      insertDiagram(part);molecule=moleculeToTransform();count=0;render();
+    } catch(error) {status.textContent=error.message;}
+  };
+  search.oninput=render;render();
+}
+// Pose l’étape à droite de la molécule ; si la place est prise, recopie la molécule sur une nouvelle ligne.
+function placeStep(molecule,result) {
+  const box=getBounds(molecule,0);let step=nextStep(result,box);
+  const own=new Set(molecule.atoms.map(a=>a.id)),room=getBounds(step,0);
+  const rest={...doc,atoms:doc.atoms.filter(a=>!own.has(a.id)),bonds:doc.bonds.filter(b=>!own.has(b.a))};
+  const busy=[...components({...rest,items:[]}).map(p=>getBounds(p,0)),...rest.items.map(i=>getBounds({...blank(),items:[i]},0))]
+    .some(b=>b.x<room.x+room.w&&b.x+b.w>room.x&&b.y<room.y+room.h&&b.y+b.h>room.y);
+  if(busy) {
+    const all=getBounds(doc,0),left=blank();merge(left,molecule,all.x+box.w/2,all.y+all.h+50+box.h/2);
+    step=nextStep(result,getBounds(left,0));step.atoms.push(...left.atoms);step.bonds.push(...left.bonds);
+  }
+  const b=getBounds(step,0),made=components({...step,items:[]}).sort((p,q)=>getBounds(q,0).x-getBounds(p,0).x).filter(p=>p.atoms.some(a=>a.el==='C'))[0],index=step.atoms.indexOf(made.atoms[0]);
+  let product;
+  commit(()=>{
+    const before=doc.atoms.length;
+    merge(doc,step,b.x+b.w/2,b.y+b.h/2);
+    const seed=doc.atoms[before+index];
+    product=components(doc).find(p=>p.atoms.some(a=>a.id===seed.id));
+    selection.clear();
+  });
+  setTool('select');fit();
+  return {...product,items:[]};
+}
+// Cartes de révision : une question, on retourne, on dit si on savait. Les cartes ratées reviennent.
+function revisionDialog() {
+  const store='mimosa-revision';let known={};
+  try {known=JSON.parse(localStorage.getItem(store))??{};} catch {}
+  const chapters=[...new Set(reactionTypes.map(e=>e.chapter))];
+  modal('Cartes de révision',`<div class="revision-filters">
+    <label>Je cherche<select id="revisionKind"><option value="product">le produit</option><option value="reagent">le réactif</option><option value="name">la réaction de ce réactif</option></select></label>
+    <label>Chapitre<select id="revisionChapter"><option value="">Tous les chapitres</option>${chapters.map(c=>`<option>${c}</option>`).join('')}</select></label>
+    <label>Niveau<select id="revisionLevel"><option value="">Tous niveaux</option>${reactionLevels.map(c=>`<option>${c}</option>`).join('')}</select></label></div>
+    <p id="revisionCount" role="status"></p><div id="revisionCard" class="revision-card"></div>
+    <div class="revision-actions"><button type="button" class="primary" id="revisionTurn">Retourner la carte</button><button type="button" id="revisionYes">Je savais</button><button type="button" id="revisionNo">À revoir</button><button type="button" id="revisionReset">Tout recommencer</button></div>`,null);
+  $('dialog').classList.add('chemistry-dialog');
+  let queue=[],card=null,turned=false;
+  const kind=()=>$('revisionKind').value,id=entry=>kind()+'|'+entry.name;
+  // Une question n’a de sens que si le réactif est écrit au-dessus de la flèche.
+  const pool=()=>reactionTypes.filter(e=>(!$('revisionChapter').value||e.chapter===$('revisionChapter').value)&&(!$('revisionLevel').value||e.level===$('revisionLevel').value)&&(kind()==='product'||e.above));
+  function start() {
+    queue=pool().filter(e=>known[id(e)]!==1).map(e=>[Math.random(),e]).sort((a,b)=>a[0]-b[0]).map(r=>r[1]);next();
+  }
+  function next() {card=queue.shift()??null;turned=false;show();}
+  function show() {
+    const all=pool(),box=$('revisionCard');
+    $('revisionCount').textContent=all.filter(e=>known[id(e)]===1).length+' sue(s) sur '+all.length+' · '+(queue.length+(card?1:0))+' à voir';
+    $('revisionTurn').hidden=!card||turned;$('revisionYes').hidden=$('revisionNo').hidden=!card||!turned;
+    box.replaceChildren();
+    if(!card) {const done=document.createElement('p');done.textContent=all.length?'Toutes les cartes de ce choix sont sues.':'Aucune carte pour ce choix.';box.append(done);return;}
+    const title=document.createElement('h3'),text=document.createElement('p');
+    if(turned) {
+      title.textContent=card.name;text.textContent=[card.chapter,card.level,card.note].filter(Boolean).join(' · ');box.append(title,moleculeThumb(typeDrawing(card)),text);
+    } else {
+      title.textContent=kind()==='product'?'Que donne cette réaction ?':kind()==='reagent'?'Quel réactif au-dessus de la flèche ?':'À quoi sert ce réactif ?';
+      if(kind()==='name') {text.className='revision-reagent';text.textContent=[card.above,card.below].filter(Boolean).join(' · ');box.append(title,text);}
+      else box.append(title,moleculeThumb(typeDrawing(card,kind()==='product'?{product:false}:{reagent:false})));
+    }
+  }
+  function answer(ok) {
+    known[id(card)]=ok?1:0;
+    try {localStorage.setItem(store,JSON.stringify(known));} catch {}
+    if(!ok) queue.splice(Math.min(queue.length,4),0,card);
+    next();$('revisionTurn').focus();
+  }
+  $('revisionTurn').onclick=()=>{turned=true;show();$('revisionYes').focus();};
+  $('revisionYes').onclick=()=>answer(true);$('revisionNo').onclick=()=>answer(false);
+  $('revisionReset').onclick=()=>{for(const e of pool()) delete known[id(e)];try {localStorage.setItem(store,JSON.stringify(known));} catch {}start();};
+  for(const key of ['revisionKind','revisionChapter','revisionLevel']) $(key).onchange=start;
+  start();
+}
+// Les outils des menus, présentés aussi dans la bibliothèque : on les trouve en cherchant leur sujet.
+function libraryTools() {
+  const rows=[],seen=new Set();
+  const add=(subject,name,path,open)=>{
+    const title=name.replace(/…$/,''),same=title.split(' : ')[0].toLowerCase();
+    if(seen.has(same)) return;
+    seen.add(same);
+    rows.push({name:title,words:path+' outil '+(toolWords[title]??''),caption:path,type:'Outils',kind:'Outil',subject,run:open});
+  };
+  for(const [mode,subject] of [['structure','chemistry'],['draw','draw'],['mounts','electric'],['mounts','optics'],['mounts','mechanics']]) {
+    const physics=mode==='mounts',scope=physics?subject:undefined;
+    const walk=(list,path)=>{
+      for(const entry of list) {
+        if(!entry) continue;
+        const [name,action]=entry;
+        if(Array.isArray(action)) walk(action,[...path,name]);
+        else if(name.endsWith('…')&&action!==commandPalette&&/^(Calculer|Insérer)$/.test(path[0])&&path[1]!=='Autres accès'&&!/^(Enregistrer|Rechercher|Atelier)/.test(name)) add(subject,name,path.join(' › '),()=>{
+          if(physics) openPhysics(subject);
+          else if(mountMode||workMode!==mode) {screen.hold=true;setWorkMode(mode);}
+          action();
+        });
+      }
+    };
+    walk(navigation(menusFor(mode,scope),mode,scope,false,false),[]);
+  }
+  for(const [menu,groups] of barGroups) if(menu==='Calculer') for(const [group,ids] of groups) for(const key of ids.split(' ')) {
+    const button=$('mount'+key),name=button&&(button.getAttribute('aria-label')||button.title||button.textContent).trim();
+    if(name) add('electric',name,'Électricité › '+(group||menu),()=>{openPhysics('electric');button.click();});
+  }
+  return rows;
+}
 function libraryEntries() {
   const rows=[],drawn=sample=>!sample.atoms.length&&!sample.items.some(i=>i.type==='node');
   const placeTemplate=(name,create,mode)=>()=>{
@@ -5616,7 +5782,7 @@ function libraryEntries() {
         if(schemas.active||!mountMode||mountDomain!=='chemistry') {screen.hold=true;openMountMode('chemistry');}
       } else openPhysics(subject);
       run();
-      if(model) screen.library.detail();
+      if(model&&screen.active) screen.library.detail();
     }});
   }
   const course=schemas.catalogue();
@@ -5649,7 +5815,17 @@ function libraryEntries() {
   const place=(entry,options)=>inStructure(()=>{insertDiagram(typeDrawing(entry,options));selection.clear();schedule(true,true);setStatus(entry.name+' · posée sur la feuille');});
   for(const entry of reactionTypes) rows.push({name:entry.name,words:[entry.chapter,entry.words,entry.above,entry.below,entry.note].join(' '),
     caption:[entry.level,entry.note].join(' · '),chapter:entry.chapter,level:entry.level,type:'Réactions',kind:'Réaction type',subject:'chemistry',
-    draw:()=>moleculeThumb(typeDrawing(entry)),run:place(entry),actions:[{name:'Poser sans le produit',run:place(entry,{product:false})}]});
+    draw:()=>moleculeThumb(typeDrawing(entry)),run:place(entry),actions:[{name:'Poser sans le produit',run:place(entry,{product:false})},...(generalPlan(entry)?[{name:'Version R',run:place(entry,{general:true})}]:[])]});
+  for(const entry of prepaSchemas) {
+    const graphic=entry.create().atoms.length===0;
+    rows.push({name:entry.name,words:[entry.chapter,entry.words,entry.note].join(' '),caption:[entry.level,entry.note].join(' · '),chapter:entry.chapter,level:entry.level,type:'Modèles',kind:'Schéma type',subject:entry.subject,also:graphic?'draw':undefined,
+      draw:()=>drawingThumb(entry.create()),run() {
+        const mode=graphic?'draw':'structure';
+        if(schemas.active||mountMode||workMode!==mode) {screen.hold=true;setWorkMode(mode);}
+        insertDiagram(entry.create());selection.clear();schedule(true,true);setStatus(entry.name+' · posé sur la feuille');
+      }});
+  }
+  rows.push(...libraryTools());
   // Les fiches antérieures restent consultables : par leur collection ou par une recherche.
   for(const entry of bank) rows.push({aside:true,chapter:entry.id.startsWith('legacy-')?'Exemples commentés':'Formulaire · '+entry.domain,name:entry.name,words:[entry.domain,entry.family,entry.mechanism,entry.equation,entry.conditions].filter(Boolean).join(' '),note:entry.conditions,
     type:'Réactions',kind:'Fiche',subject:'chemistry',draw:()=>moleculeThumb(reactionDrawing(entry)),
@@ -5735,7 +5911,7 @@ function setupScreen() {
     makeLibrary:(root,parts,close)=>createLibrary({root,subjects:librarySubjects,levels:reactionLevels,entries:libraryEntries,status:setStatus,close,
       commands:query=>commandTree(screen.entries('Insérer'),screen.run,query),
       shortcuts:type=>(type==='Mes modèles'?[['Enregistrer la sélection…',saveCatalogDialog],['Rechercher / gérer…',catalogDialog]]:
-        type==='Réactions'?[['Fiches du formulaire…',()=>organicDialog()]]:[]).map(([name,action])=>{
+        type==='Réactions'?[['Transformer ma molécule…',()=>transformDialog()],['Cartes de révision…',revisionDialog],['Fiches du formulaire…',()=>organicDialog()]]:[]).map(([name,action])=>{
         const button=document.createElement('button');button.type='button';button.textContent=name;button.onclick=action;return button;
       }),
       native:{...parts,
@@ -5746,7 +5922,26 @@ function setupScreen() {
   });
   screen.start?.();
 }
+// Sur téléphone, la même bibliothèque s’ouvre en plein écran et se referme quand le modèle est posé.
+function setupPhoneLibrary() {
+  const panel=$('phoneLibraryPanel'),opener=$('phoneLibrary');let library=null;
+  const close=()=>{if(panel.hidden) return;panel.hidden=true;opener.focus();};
+  opener.onclick=()=>{
+    const blankPart=()=>{const node=document.createElement('div');node.hidden=true;return node;};
+    library??=createLibrary({root:panel,subjects:librarySubjects,levels:reactionLevels,entries:libraryEntries,status:setStatus,close,placed:close,
+      commands:query=>commandTree(navigation(studioMenuGroups(),workspaceMode(),mountEditor.scope(),Boolean(schemas.active),false).find(([name])=>name==='Insérer')?.[1]??[],action=>{close();action();},query),
+      shortcuts:type=>type==='Réactions'?[['Transformer ma molécule…',()=>transformDialog()],['Cartes de révision…',revisionDialog]].map(([name,action])=>{
+        const button=document.createElement('button');button.type='button';button.textContent=name;button.onclick=()=>{close();action();};return button;
+      }):[],
+      native:{panel:blankPart(),detail:blankPart(),available:()=>false,search() {},subject() {}}});
+    panel.hidden=false;library.changed();library.show({type:'Tout',subject:schemas.active?'course':mountMode?(mountDomain==='chemistry'?'chemistry':mountEditor.scope()):workMode==='draw'?'draw':'chemistry',query:''});
+    panel.querySelector('#libraryClose').focus();
+  };
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape') {e.preventDefault();e.stopPropagation();close();}});
+  window.matchMedia?.('(min-width:700px)').addEventListener?.('change',e=>{if(e.matches) {panel.hidden=true;panel.replaceChildren();library=null;}});
+}
 setupScreen();
+setupPhoneLibrary();
 // Centrer avant le premier affichage : un clic immédiat vise le dessin à sa place définitive.
 resizeDrawing();
 if(frame) render();

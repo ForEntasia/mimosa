@@ -1,5 +1,11 @@
 # Passation · 23 décembre 2026
 
+## Prépa · 84 schémas types, réactions enchaînées et téléphone
+
+[Rapport](reports/U09/contenu-prepa.md)
+
+La bibliothèque contient 84 schémas types de prépa (mécanismes, profils, conformations, orbitales, cristaux, binaires, potentiel-pH, Ellingham, i-E, cycles, chute, focométrie, catalyse). « Transformer ma molécule… » enchaîne les étapes d’une synthèse, « Version R » généralise une réaction et « Cartes de révision… » interroge. La recherche corrige les fautes et propose aussi les outils. Sur téléphone, la feuille prend toute la largeur. Rien n’est retiré. Branche `ia/u09/contenu-prepa`, à publier.
+
 ## Mimosa v78.19.2 publiée
 
 **[Mimosa v78.19.2 · autonome](mimosa-v78.19.2.html)** · [Rapport et utilisation](reports/U09/ecran-simplifie.md) · [PR nº 154](https://github.com/ForEntasia/mimosa/pull/154)
