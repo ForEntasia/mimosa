@@ -8,6 +8,10 @@ Les versions sont numérotées à partir des instantanés conservés. Les invent
 
 Une barre, les outils à gauche, une seule bibliothèque où chaque modèle n’a qu’une fiche, des réglages qui s’ouvrent avec l’objet choisi. Aucune commande retirée. L’ancien écran reste dans Affichage.
 
+La bibliothèque contient 174 réactions types de PCSI, PC et PC*, dessinées en entier et posées en un clic. Les 194 fiches précédentes restent accessibles par la recherche et par leur collection.
+
+Ouvrir une seconde fenêtre sans rien changer ne réécrit plus la sauvegarde. Sous Safari, cela pouvait écraser la première fenêtre.
+
 Les clics plus rapides que l’affichage visent les tracés à jour, et la barre des montages garde sa hauteur sous Safari.
 
 ## Unification · U07 commencée, M74

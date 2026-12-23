@@ -1,6 +1,7 @@
 import {organizeMenus,disciplinePicker} from './navigation.js';
 import {preferencesDialog} from './preferences.js';
 import {bankStatus,bank,findReactions,reactionDrawing} from './reactionbank.js';
+import {reactionTypes,reactionLevels,typeDrawing} from './reactiontypes.js';
 import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {defaultTips} from './mechanics.js';
@@ -5640,10 +5641,14 @@ function libraryEntries() {
       draw:()=>moleculeThumb(fromSmiles(entry.smiles)),run:placeTemplate(entry.name,()=>fromSmiles(entry.smiles),'structure')});
   }
   const inStructure=action=>()=>{if(mountMode||workMode!=='structure') {screen.hold=true;setWorkMode('structure');}action();};
-  for(const entry of bank) rows.push({name:entry.name,words:[entry.domain,entry.family,entry.mechanism,entry.equation,entry.conditions].filter(Boolean).join(' '),note:entry.conditions,
-    type:'Réactions',kind:'Réaction',subject:'chemistry',draw:entry.start?()=>moleculeThumb(reactionDrawing(entry,true)):undefined,run:inStructure(()=>organicDialog(entry.name))});
-  for(const entry of examples) rows.push({name:entry.change+' · '+entry.family,words:Object.values(entry).join(' '),note:entry.selectivity,type:'Réactions',kind:'Exemple commenté',subject:'chemistry',
-    draw:()=>moleculeThumb(organicDrawing(entry)),run:inStructure(()=>legacyOrganicDialog(entry.selectivity))});
+  const place=(entry,options)=>inStructure(()=>{insertDiagram(typeDrawing(entry,options));selection.clear();schedule(true,true);setStatus(entry.name+' · posée sur la feuille');});
+  for(const entry of reactionTypes) rows.push({name:entry.name,words:[entry.chapter,entry.words,entry.above,entry.below,entry.note].join(' '),
+    caption:[entry.level,entry.note].join(' · '),chapter:entry.chapter,level:entry.level,type:'Réactions',kind:'Réaction type',subject:'chemistry',
+    draw:()=>moleculeThumb(typeDrawing(entry)),run:place(entry),actions:[{name:'Poser sans le produit',run:place(entry,{product:false})}]});
+  // Les fiches antérieures restent consultables : par leur collection ou par une recherche.
+  for(const entry of bank) rows.push({aside:true,chapter:entry.id.startsWith('legacy-')?'Exemples commentés':'Formulaire · '+entry.domain,name:entry.name,words:[entry.domain,entry.family,entry.mechanism,entry.equation,entry.conditions].filter(Boolean).join(' '),note:entry.conditions,
+    type:'Réactions',kind:'Fiche',subject:'chemistry',draw:()=>moleculeThumb(reactionDrawing(entry)),
+    run:inStructure(()=>entry.id.startsWith('legacy-')?legacyOrganicDialog(entry.start+' '+entry.conditions):organicDialog(entry.name))});
   return rows;
 }
 function setupScreen() {
@@ -5722,10 +5727,10 @@ function setupScreen() {
     warm:()=>schemas.prepare(),
     libraryStart:()=>schemas.active?{type:'Symboles',subject:'course',query:''}:mountMode?{type:'Symboles',subject:mountDomain==='chemistry'?'chemistry':mountEditor.scope(),query:''}:
       workMode==='draw'?{type:'Modèles',subject:'draw',query:''}:{type:'Molécules',subject:'chemistry',query:''},
-    makeLibrary:(root,parts,close)=>createLibrary({root,subjects:librarySubjects,entries:libraryEntries,status:setStatus,close,
+    makeLibrary:(root,parts,close)=>createLibrary({root,subjects:librarySubjects,levels:reactionLevels,entries:libraryEntries,status:setStatus,close,
       commands:query=>commandTree(screen.entries('Insérer'),screen.run,query),
       shortcuts:type=>(type==='Mes modèles'?[['Enregistrer la sélection…',saveCatalogDialog],['Rechercher / gérer…',catalogDialog]]:
-        type==='Réactions'?[['Banque de réactions…',()=>organicDialog()],['Exemples organiques…',()=>legacyOrganicDialog()]]:[]).map(([name,action])=>{
+        type==='Réactions'?[['Fiches du formulaire…',()=>organicDialog()]]:[]).map(([name,action])=>{
         const button=document.createElement('button');button.type='button';button.textContent=name;button.onclick=action;return button;
       }),
       native:{...parts,
