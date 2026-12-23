@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v78.19</title>
+<title>mimosa v78.19.1</title>
 <link rel="icon" type="image/svg+xml" href="mimosa.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -12,13 +12,15 @@
 <div id="storageWarning" role="alert" hidden>
   <span id="storageReason"></span>
   <button id="rescueSave" type="button">Télécharger le projet</button>
+  <button id="rescueCopy" type="button" hidden>Travailler sur une copie</button>
+  <button id="rescueHere" type="button" hidden>Continuer ici</button>
   <button id="rescueOriginal" type="button" hidden>Télécharger les données illisibles</button>
   <button id="rescueOpen" type="button" hidden>Récupérer la copie précédente</button>
   <button id="rescueResume" type="button" hidden>Réactiver la sauvegarde</button>
 </div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v78.19</div></div>
+    <div class="brand"><img class="mark" src="mimosa.svg" width="27" height="27" alt=""><div>mimosa v78.19.1</div></div>
     <div class="doc"><input id="title" aria-label="Nom du document" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -26,7 +28,7 @@
   <div class="workspace-navigation">
   <nav id="workspaces" class="workspace-tabs" aria-label="Domaines">
     <button id="chemistryMode" type="button" aria-pressed="true" data-icon="hex">Chimie</button>
-    <button id="mountMode" type="button" aria-pressed="false" data-icon="grid">Physique</button>
+    <button id="mountMode" type="button" aria-pressed="false" data-icon="physics">Physique</button>
   </nav>
   <nav id="chemistryModules" class="workspace-tabs workspace-children" aria-label="Modules de chimie">
     <button id="structureMode" type="button" aria-pressed="true">Structure</button>
@@ -42,8 +44,10 @@
     <button id="mountWaves" aria-pressed="false">Ondes et acoustique</button>
     <button id="mountMagnetism" aria-pressed="false">Électromagnétisme</button>
     <button id="mountMeasurements" aria-pressed="false">Capteurs et mesures</button>
+    <button id="mountSchemas" type="button" aria-pressed="false" title="Éditeur de schémas de cours pour la prépa">Schémas de cours</button>
   </nav>
   </div>
+  <button type="button" id="phoneMenu" aria-expanded="false" aria-controls="menus"><span aria-hidden="true">☰</span> Menu</button>
   <nav id="menus" aria-label="Menus de Structure"></nav>
   <div class="utility-bar" aria-label="Commandes générales">
     <div class="file-actions" role="group" aria-label="Fichier">
@@ -60,13 +64,13 @@
       <option value="touch">Objets touchés</option>
       <option value="inside">Entièrement inclus</option>
     </select>
-    <button id="commands" class="icon" data-icon="sliders" aria-label="Transformer la structure" title="Transformer la structure"></button>
+    <button id="commands" class="icon" data-icon="transform" aria-label="Transformer la structure" title="Transformer la structure"></button>
     <button id="grid" class="icon" data-icon="grid" aria-label="Grille" aria-pressed="true" title="Afficher la grille"></button>
-    <button id="toggleSymbols" aria-controls="symbolPanel" aria-expanded="true" title="Afficher ou masquer la bibliothèque de symboles" data-icon="grid" hidden>Symboles</button>
+    <button id="toggleSymbols" aria-controls="symbolPanel" aria-expanded="true" title="Afficher ou masquer la bibliothèque de symboles" data-icon="symbols" hidden>Symboles</button>
     <button id="toggleModels" aria-controls="modelPanel" aria-expanded="true" title="Afficher ou masquer les modèles et les propriétés" data-icon="panel" hidden>Modèles</button>
     <button id="panel" aria-controls="inspector" class="icon" data-icon="panel" aria-label="Inspecteur" title="Afficher ou masquer l’inspecteur"></button>
-    <button id="settings" class="icon" data-icon="sliders" aria-label="Préférences" title="Préférences"></button>
-    <button id="palette" class="icon" data-icon="scan" aria-label="Palette de commandes" title="Rechercher une commande (Ctrl+K)"></button>
+    <button id="settings" class="icon" data-icon="gear" aria-label="Préférences" title="Préférences"></button>
+    <button id="palette" class="icon" data-icon="magnifier" aria-label="Palette de commandes" title="Rechercher une commande (Ctrl+K)"></button>
   </div>
   <div class="drawing-tools" aria-label="Barre d’outils de dessin">
     <div id="tools"></div>
@@ -89,7 +93,7 @@
 </header>
 <main id="workspace">
   <aside class="atom-rail" aria-label="Palette des atomes">
-    <button type="button" id="periodicButton" data-icon="grid" aria-label="Tableau périodique" title="Tableau périodique" aria-haspopup="dialog"></button>
+    <button type="button" id="periodicButton" data-icon="periodic" aria-label="Tableau périodique" title="Tableau périodique" aria-haspopup="dialog"></button>
     <div id="atomPalette" role="group" aria-label="Atomes usuels"></div>
     <div id="structureTextTools" role="group" aria-label="Texte et symboles d’atomes">
       <button type="button" id="structureText" aria-pressed="false" aria-label="Ajouter du texte (T)" title="Texte libre (T)">T</button>
@@ -116,13 +120,17 @@
   <aside class="reference-rail" id="referenceTools" aria-label="Cycles et groupements usuels"></aside>
   <aside class="inspector" id="inspector" aria-label="Inspecteur">
     <div class="tabs" role="group" aria-label="Panneaux">
-      <button id="analysisTab" data-tab="analysis" class="active" data-icon="scan">Analyse</button><button id="drawInspectorTab" data-tab="drawInspector" data-icon="shape" hidden>Objets</button><button data-tab="templates" data-icon="layers">Modèles</button>
+      <button id="analysisTab" data-tab="analysis" class="active" data-icon="scan">Analyse</button><button id="drawInspectorTab" data-tab="drawInspector" data-icon="shape" hidden>Objets</button><button data-tab="templates" title="Modèles : molécules, groupements et exemples prêts à poser" data-icon="layers">Modèles</button>
     </div>
     <section class="group-inspector" id="drawingGroupInspector" aria-label="Propriétés de la sélection" hidden></section>
     <div class="inspector-body" id="analysis">
-      <h2>Structure</h2><div class="analysis-actions"><button id="workbench" type="button" title="Structure, spectres et calculs de l’atelier">Atelier</button><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="spatial" title="Aperçu spatial et modèles VSEPR">3D</button><button id="calculators" title="Calculs de laboratoire">Calculs</button><button id="polarity" type="button" title="Charges partielles, moment dipolaire et polarité">Polarité</button><button id="oxidation" type="button" title="Calculer les nombres d’oxydation de la molécule">Nombres d’oxydation</button><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button><button id="allResonance" type="button">Mésomérie</button><button id="simpleResonance" type="button" title="Afficher les formes principales et les transitions nécessaires">Mésomérie simplifiée</button></div><div id="summary"></div>
+      <h2>Structure</h2><div id="structureFacts"></div><div id="summary"></div>
+      <details class="analysis-drawer"><summary>Forme et 3D</summary><div class="analysis-actions"><button id="spatial" title="Aperçu spatial et modèles VSEPR">3D</button><button id="workbench" type="button" title="Structure, spectres et calculs de l’atelier">Atelier</button></div></details>
+      <details class="analysis-drawer"><summary>Électrons</summary><div class="analysis-actions"><button id="polarity" type="button" title="Charges partielles, moment dipolaire et polarité">Polarité</button><button id="oxidation" type="button" title="Calculer les nombres d’oxydation de la molécule">Nombres d’oxydation</button><button id="allResonance" type="button">Mésomérie</button><button id="simpleResonance" type="button" title="Afficher les formes principales et les transitions nécessaires">Mésomérie simplifiée</button></div></details>
+      <details class="analysis-drawer"><summary>Réactions</summary><div class="analysis-actions"><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="calculators" title="Calculs de laboratoire">Calculs</button></div></details>
+      <details class="analysis-drawer"><summary>Spectres</summary><div class="analysis-actions"><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button></div></details>
       <section class="side-section"><h3>Propriétés <span>ESTIMATIONS</span></h3><div id="properties"></div><details id="compositionDetails"><summary>Composition et fonctions</summary><div id="composition"></div></details></section>
-      <section class="side-section"><h3>RMN <span>INDICATIVE</span></h3><div class="segmented" aria-label="Noyau RMN"><button data-nmr="H" class="active">¹H</button><button data-nmr="C">¹³C</button></div><div id="spectrum"></div></section>
+      <section class="side-section"><h3>RMN <span>INDICATIVE</span></h3><div class="segmented" aria-label="Noyau RMN"><button data-nmr="H" title="¹H : spectre des protons" class="active">¹H</button><button data-nmr="C" title="¹³C : spectre des carbones">¹³C</button></div><div id="spectrum"></div></section>
       <section id="carbonBatch" class="side-section" hidden>
         <label>Carbones liés sélectionnés<select id="carbonMode"><option value="mixed" disabled>Mixte</option><option value="auto">Automatique</option><option value="show">Afficher</option><option value="hide">Masquer</option></select></label>
       </section>
@@ -148,13 +156,15 @@
     <div id="mountSymbols" class="mount-symbols"></div>
   </aside>
   <section class="mount-work">
-    <div class="mount-toolbar" aria-label="Outils du montage">
+    <div id="mountToolsBar" class="mount-toolbar" aria-label="Outils du montage">
       <div class="mount-actions">
         <button id="mountSelect" aria-pressed="true" data-icon="select">Sélection</button>
         <button id="mountRectangleSelect" aria-pressed="false" title="Sélection par rectangle" data-icon="selectRectangle">Rectangle</button>
         <button id="mountLassoSelect" aria-pressed="false" title="Sélection au lasso libre" data-icon="selectLasso">Lasso</button>
-        <button id="mountConnect" aria-pressed="false" data-icon="bond">Relier</button>
+        <button id="mountPan" aria-pressed="false" title="Glisser pour déplacer la feuille" data-icon="hand">Déplacer la feuille</button>
+        <button id="mountConnect" aria-pressed="false" data-icon="connect"><span id="mountConnectLabel">Relier</span></button>
         <select id="mountQuickLink" hidden aria-label="Type de liaison à tracer"></select>
+        <button id="mountForce" type="button" aria-pressed="false" title="Tracer une force entre deux points" hidden>Force</button>
         <button id="mountJunction" title="Relier les deux fils au croisement ou créer une dérivation (J)" hidden>Jonction</button>
         <button id="mountAxis" aria-pressed="false" hidden>Axe optique</button>
         <button id="mountBeam" aria-pressed="false" hidden>Faisceau parallèle</button>
@@ -209,13 +219,9 @@
         <button id="mountDelete" title="Supprimer l’objet sélectionné" disabled>Supprimer</button>
       </div>
       <div class="mount-actions">
-        <button id="mountMinus" class="icon" title="Zoom arrière" aria-label="Zoom arrière" data-icon="minus"></button>
-        <button id="mountZoom" title="Réinitialiser le zoom">100 %</button>
-        <button id="mountPlus" class="icon" title="Zoom avant" aria-label="Zoom avant" data-icon="plus"></button>
-        <button id="mountFit" class="icon" title="Cadrer le document" aria-label="Cadrer le document" data-icon="fit"></button>
         <select id="mountAppearance" aria-label="Style du schéma"><option value="color">Couleurs</option><option value="print">Impression noir et blanc</option></select>
         <button id="mountExport" data-icon="download" disabled>SVG</button>
-        <button id="mountTikz" data-icon="download" hidden disabled>TikZ</button>
+        <button id="mountTikz" data-icon="tikz" hidden disabled>TikZ</button>
       </div>
     </div>
     <svg id="mountStage" xmlns="http://www.w3.org/2000/svg" aria-label="Grille de montage" tabindex="0" viewBox="0 0 960 600">
@@ -224,26 +230,40 @@
       <g id="mountOpticGridLines" pointer-events="none"></g>
       <g id="mountScene"></g>
     </svg>
-    <div class="mount-bottom">
-      <output id="mountOpticalStatus" class="optical-status" hidden></output>
-      <span id="mountHint" aria-live="polite"></span>
+    <div class="mount-zoom" role="group" aria-label="Zoom de la feuille">
+      <button id="mountMinus" class="icon" title="Zoom arrière" aria-label="Zoom arrière" data-icon="minus"></button>
+      <button id="mountZoom" title="Réinitialiser le zoom">100 %</button>
+      <button id="mountPlus" class="icon" title="Zoom avant" aria-label="Zoom avant" data-icon="plus"></button>
+      <button id="mountFit" class="icon" title="Cadrer le document" aria-label="Cadrer le document" data-icon="fit"></button>
+    </div>
+    <span id="mountHint" aria-live="polite"></span>
+    <output id="mountOpticalStatus" class="optical-status" hidden></output>
+    <div id="mountToolsInfo" class="mount-bottom">
       <label id="mountPortTypeRow" hidden>Type de borne <select id="mountPortType" aria-label="Type de borne du bloc"></select></label>
       <section class="group-inspector" id="mountGroupInspector" aria-label="Propriétés de la sélection" hidden></section>
       <div class="mount-properties" id="mountProperties">
         <label><span id="mountLabelCaption">Nom</span><input id="mountLabel" maxlength="100" placeholder="R₁, A, uₛ…" disabled></label>
-        <label id="mountValueRow">Valeur <input id="mountValue" maxlength="100" placeholder="10 kΩ, 2,5 V…" disabled></label>
+        <label id="mountValueRow">Valeur <input id="mountValue" aria-describedby="mountValueError" maxlength="100" placeholder="10 kΩ, 2,5 V…" disabled></label>
+        <span id="mountValueError" role="alert" hidden></span>
         <label id="mountPositionRow">Légende <select id="mountLabelSide" disabled><option value="auto">Auto</option><option value="haut">En haut</option><option value="droite">À droite</option><option value="bas">En bas</option><option value="gauche">À gauche</option></select></label>
         <label id="mountNoteRow">Note <input id="mountNote" maxlength="100" placeholder="Commentaire sur l’objet" disabled></label>
       </div>
       <pre id="mountCircuitReport" hidden aria-live="polite"></pre>
     </div>
   </section>
+  <nav id="phoneDock" aria-label="Panneaux du montage">
+    <button id="phoneSymbols" aria-controls="symbolPanel">Symboles</button>
+    <button id="phoneTools" aria-controls="mountToolsBar mountToolsInfo" aria-expanded="false">Outils</button>
+    <button id="phoneModels" aria-controls="modelPanel">Modèles</button>
+    <button id="phoneProps" aria-controls="modelPanel">Propriétés</button>
+  </nav>
   <aside id="modelPanel" class="mount-models" aria-label="Propriétés et modèles">
-    <div id="mountMechanicsTabs" class="mechanics-tabs" hidden aria-label="Panneau de mécanique">
-      <button id="mountInspectTab" type="button" aria-pressed="false">Sélection</button>
+    <div id="mountMechanicsTabs" class="mechanics-tabs" hidden aria-label="Contenu du panneau de droite">
+      <button id="mountInspectTab" type="button" aria-pressed="false">Propriétés</button>
       <button id="mountModelsTab" type="button" aria-pressed="true">Modèles</button>
       <button id="mountLayersTab" type="button" aria-pressed="false">Calques</button>
     </div>
+    <section id="mountPropsPane" hidden><p id="mountPropsHelp"></p></section>
     <section id="mountMechanicsInspector" class="mechanics-inspector" hidden aria-label="Propriétés de la sélection">
       <h2 id="mountInspectTitle">Sélection</h2>
       <p id="mountInspectHelp">Sélectionne un objet, une liaison ou une construction sur la feuille.</p>
@@ -287,8 +307,15 @@
     <input id="mountTemplateSearch" type="search" placeholder="Filtrer les montages" aria-label="Filtrer les montages">
     <label class="sr-only" for="mountTemplate">Choisir un exemple</label>
     <select id="mountTemplate" aria-label="Choisir un montage prêt à poser"></select>
-    <button id="mountUseTemplate" class="primary" data-icon="plus">Insérer le modèle</button>
+    <button id="mountUseTemplate" class="primary" data-icon="insertModel">Insérer le modèle</button>
     <section id="mountTemplateDetails" class="mount-template-details" aria-label="Explication du montage"></section>
+    <section id="courseModels" class="course-models" aria-labelledby="courseHeading" hidden>
+      <h2 id="courseHeading">Schémas de cours</h2>
+      <p id="courseCount" class="muted" role="status"></p>
+      <select id="courseModel" aria-label="Choisir un schéma de cours"></select>
+      <button id="courseOpen" type="button" class="primary">Ouvrir le schéma</button>
+      <button id="courseMount" type="button" title="Copier le montage de cette page dans les schémas de cours">Reprendre ce montage</button>
+    </section>
     </div>
     <section class="mount-guide" id="mountKindsHelp">
       <h3>Bornes compatibles</h3>
@@ -297,14 +324,29 @@
     </section>
   </aside>
 </main>
+<main id="schemasWorkspace" aria-label="Schémas de cours" hidden>
+  <p id="schemasWait" class="muted" role="status">Ouverture de l’éditeur de schémas…</p>
+</main>
 <div id="objectColors" class="object-colors" role="group" aria-label="Couleur des objets sélectionnés"></div>
+<div class="page-line">
 <div class="pagebar">
   <div id="pageTabs" role="group" aria-label="Pages du projet"></div>
-  <button id="addPage" data-icon="plus" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
-  <button id="pageSettings" data-icon="file" title="Gérer les pages">Pages</button>
+  <button id="addPage" data-icon="addPage" class="icon" title="Ajouter une page" aria-label="Ajouter une page"></button>
+  <button id="pageSettings" data-icon="pages" title="Gérer les pages">Pages</button>
 </div>
 <footer class="status"><div><span class="live"></span><span id="statusText" role="status">Prêt</span></div><div id="counts"></div></footer>
+</div>
+<aside id="labPanel" aria-labelledby="labHeading" hidden>
+  <div class="dialog-head"><h2 id="labHeading">Calculs de laboratoire</h2><button id="labClose" type="button" aria-label="Fermer les calculs">Fermer</button></div>
+  <form id="labForm">
+    <label>Calcul<select name="tool" id="labTool"></select></label>
+    <div id="labFields"></div>
+    <div id="labError" class="form-error" role="alert"></div>
+    <output id="labResult" class="equation-display" hidden></output>
+    <footer><button type="submit" class="primary">Calculer</button></footer>
+  </form>
+</aside>
 <dialog id="dialog"><form method="dialog" id="dialogForm"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon" data-icon="close" value="cancel" aria-label="Fermer" formnovalidate></button></div><div id="dialogBody"></div><footer><button value="cancel" formnovalidate>Annuler</button><button id="confirm" class="primary" value="ok">Valider</button></footer></form></dialog>
 <input id="drawImageInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
-<input id="fileInput" type="file" accept=".orbital,.json,.mol,.sdf,.smi,.smiles,.txt,.rxn,.cdxml,.orbproj,.orbcat,.xyz,.cml,.odt,.odg" hidden>
+<input id="fileInput" type="file" accept=".orbital,.json,.mol,.sdf,.smi,.smiles,.txt,.rxn,.cdxml,.orbproj,.orbcat,.xyz,.cml,.odt,.odg,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.pdf" hidden>
 </body></html>

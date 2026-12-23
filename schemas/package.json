@@ -1,0 +1,15 @@
+{
+  "name": "schema-physique",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Schémas de physique pour la prépa, en un seul fichier HTML",
+  "scripts": {
+    "construire": "node outils/construire.mjs",
+    "mimosa": "node outils/mimosa.mjs",
+    "ranger": "prettier --write src/code src/style.css outils",
+    "tests": "node outils/construire.mjs && python3 tests/editeur.py && python3 tests/fusion.py"
+  },
+  "devDependencies": { "esbuild": "^0.28.2", "prettier": "^3.4.0" },
+  "prettier": { "printWidth": 130, "singleQuote": true, "arrowParens": "avoid" }
+}

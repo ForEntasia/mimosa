@@ -16,15 +16,46 @@ export function validateProject(input) {
     throw Error('Projet Mimosa invalide ou contenant plus de 40 pages.');
   }
   const ids=new Set();
-  const pages=input.pages.map(page=>{
+  function checkPage(page) {
     if(!page||typeof page.id!=='string'||!page.id||page.id.length>96||ids.has(page.id)||!Object.hasOwn(paperSizes,page.paper)||
       !['portrait','landscape'].includes(page.orientation)||!Number.isFinite(page.margin)||page.margin<0||page.margin>45) {
       throw Error('Mise en page Mimosa invalide.');
     }
+    if(page.schema!=null&&(typeof page.schema!=='object'||!Array.isArray(page.schema.objets)||page.schema.objets.length>50000)) {
+      throw Error('Schéma de cours illisible dans ce projet.');
+    }
     ids.add(page.id);
     return {...page,document:validateDoc(page.document)};
-  });
-  return {format:input.format,version:1,pages,active:ids.has(input.active)?input.active:pages[0].id};
+  }
+  const pages=input.pages.map(checkPage);
+  const project={format:input.format,version:1,pages,active:ids.has(input.active)?input.active:pages[0].id};
+  if(input.trash!==undefined) {
+    if(!Array.isArray(input.trash)||input.trash.length>10) throw Error('Corbeille de projet invalide.');
+    if(input.trash.length) project.trash=input.trash.map(entry=>{
+      if(!Number.isInteger(entry?.index)||entry.index<0||entry.index>=40) throw Error('Position de page invalide.');
+      return {index:entry.index,page:checkPage(entry.page)};
+    });
+  }
+  return project;
+}
+
+export function trashPage(project) {
+  const index=project.pages.findIndex(page=>page.id===project.active);
+  if(index<0||project.pages.length<2) throw Error('Le projet doit garder au moins une page.');
+  const [page]=project.pages.splice(index,1);
+  project.trash=[{page,index},...(project.trash??[])].slice(0,10);
+  project.active=project.pages[Math.max(0,index-1)].id;
+}
+
+// L’appelant active la page après avoir sauvegardé la session courante.
+export function restorePage(project,id) {
+  const entry=project.trash?.find(item=>item.page.id===id);
+  if(!entry) throw Error('Cette page ne figure plus dans la corbeille.');
+  if(project.pages.length>=40) throw Error('Limite de 40 pages atteinte.');
+  project.pages.splice(Math.min(entry.index,project.pages.length),0,entry.page);
+  project.trash.splice(project.trash.indexOf(entry),1);
+  if(!project.trash.length) delete project.trash;
+  return id;
 }
 
 // Une seule copie précédente, indépendante des versions nommées par l’utilisateur.
@@ -35,25 +66,50 @@ export function projectStorage(storage,key) {
     try { project=validateProject(JSON.parse(raw)); }
     catch { blocked=true; }
   }
+  // Le même projet relu peut ranger ses champs autrement : ce n’est pas un changement.
+  let clean=project&&JSON.stringify(project);
   return {
     project,
     get blocked() { return blocked; },
     get original() { return raw; },
     hasBackup() { return storage.getItem(backup)!==null; },
     recover() { return validateProject(JSON.parse(storage.getItem(backup))); },
-    save(current,replaceDamaged=false) {
+    get conflict() { return storage.getItem(key)!==raw; },
+    save(current,replaceDamaged=false,requireBackup=false) {
       if(blocked&&!replaceDamaged) throw Error('Sauvegarde illisible conservée.');
       if(storage.getItem(key)!==raw) throw Error('Projet modifié dans une autre fenêtre.');
       const next=JSON.stringify(current);
-      if(next===raw) return;
+      if(next===raw||next===clean&&!requireBackup) return;
       // Écrire en priorité le projet courant. Un quota serré peut empêcher
       // la copie secondaire sans invalider la sauvegarde principale.
+      if(requireBackup&&raw!==null) {
+        storage.setItem(backup,raw);
+        if(storage.getItem(key)!==raw) throw Error('Projet modifié dans une autre fenêtre.');
+      }
       storage.setItem(key,next);
-      if(raw!==null&&!blocked) {
+      if(raw!==null&&!blocked&&!requireBackup) {
         try { storage.setItem(backup,raw); } catch {}
       }
-      raw=next;
+      raw=clean=next;
       blocked=false;
     }
   };
+}
+
+// L’historique reste dans l’onglet et ne voyage pas avec le fichier partagé.
+export function saveUndo(storage,key,document,history) {
+  storage.removeItem(key);
+  const recent=history.slice(-20);
+  while(recent.length) {
+    try {storage.setItem(key,JSON.stringify({document,history:recent}));return;}
+    catch {recent.shift();}
+  }
+}
+export function loadUndo(storage,key,document) {
+  try {
+    const saved=JSON.parse(storage.getItem(key));
+    if(saved&&Array.isArray(saved.history)&&JSON.stringify(validateDoc(saved.document))===JSON.stringify(validateDoc(document)))
+      return saved.history.slice(-20).map(state=>validateDoc(state));
+  } catch {}
+  return [];
 }

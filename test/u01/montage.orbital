@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "title": "Titrage à la burette",
+  "atoms": [],
+  "bonds": [],
+  "items": [
+    {
+      "id": "f18a9ea9-72b0-4cfa-9f32-95eb33378faa",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "x2": 351.2,
+      "y2": 392,
+      "style": "physics",
+      "mount": {
+        "domain": "chemistry",
+        "nodes": [
+          {
+            "id": "75e6870f-01bc-48bb-8f29-189f7fddcb66",
+            "key": "chemBenchStand",
+            "x": 118,
+            "y": 290,
+            "turn": 0,
+            "label": ""
+          },
+          {
+            "id": "67f2f407-5d55-4b08-9f46-ef583eea77df",
+            "key": "chemBenchClamp",
+            "x": 190,
+            "y": 144,
+            "turn": 0,
+            "label": ""
+          },
+          {
+            "id": "aa79a754-0dcf-40d9-89fa-98728a69afd3",
+            "key": "chemLongBurette",
+            "x": 264,
+            "y": 152,
+            "turn": 0,
+            "label": "Burette : titrant"
+          },
+          {
+            "id": "330cdfb8-8204-44e2-8833-9400571d97d0",
+            "key": "chemDrops",
+            "x": 264,
+            "y": 244,
+            "turn": 0,
+            "label": ""
+          },
+          {
+            "id": "888d542f-8efc-43cd-abf0-d1e365b8cce2",
+            "key": "chemSampleFlask",
+            "x": 264,
+            "y": 286,
+            "turn": 0,
+            "label": "Solution titrée"
+          },
+          {
+            "id": "966e4129-9487-4db6-9216-7d5303483035",
+            "key": "chemFlatStirrer",
+            "x": 264,
+            "y": 329,
+            "turn": 0,
+            "label": "Agitateur magnétique"
+          }
+        ],
+        "links": []
+      }
+    }
+  ]
+}

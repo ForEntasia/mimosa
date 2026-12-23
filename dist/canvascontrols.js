@@ -12,14 +12,60 @@ export function boundedZoom(value,factor,min,max) {
   return Number.isFinite(factor)&&factor>0?Math.max(min,Math.min(max,value*factor)):value;
 }
 
-export function bindCanvasZoom(canvas,{zoom,pan}) {
+// Wait for motion or release before starting a one-finger edit. A second
+// contact can then zoom without first placing an object under the first finger.
+export function bindCanvasZoom(canvas,{zoom,pan,press,cancel}) {
+  const fingers=new Map();
+  let pending=null,pinching=false,distance=0;
+  const reset=()=>{fingers.clear();pending=null;pinching=false;distance=0;};
+  function begin() {
+    const event=pending;pending=null;
+    if(event) press(event);
+  }
+  function touch(e) {
+    if(e.pointerType!=='touch') return;
+    if(e.type==='pointerdown') {
+      if(ignored(e)) return;
+      canvas.setPointerCapture(e.pointerId);
+      fingers.set(e.pointerId,e);
+      if(fingers.size===1) pending=e;
+      else {
+        if(!pinching&&!pending) cancel();
+        pinching=true;pending=null;distance=0;
+      }
+    } else if(!fingers.has(e.pointerId)) return;
+    else if(e.type==='pointermove') {
+      fingers.set(e.pointerId,e);
+      if(pending&&Math.hypot(e.clientX-pending.clientX,e.clientY-pending.clientY)>6) begin();
+    } else {
+      fingers.delete(e.pointerId);
+      if(!pinching) {
+        if(e.type==='pointerup') begin();
+        pending=null;return;
+      }
+      distance=0;
+    }
+    if(pinching&&fingers.size===2) {
+      const [a,b]=fingers.values(),next=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+      if(distance>0&&next>0&&next!==distance) zoom(next/distance,{
+        clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2
+      });
+      distance=next;
+    }
+    if(pending||pinching) {e.preventDefault();e.stopImmediatePropagation();}
+    if(!fingers.size) reset();
+  }
+  if(press&&canvas.ownerDocument?.defaultView?.PointerEvent) {
+    for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])
+      canvas.addEventListener(type,touch,{capture:true,passive:false});
+  }
   let previousScale=null;
   const ignored=event=>event.defaultPrevented||event.target?.closest?.(
     'input,textarea,select,dialog,[role="dialog"],[contenteditable]:not([contenteditable="false"])'
   )||canvas.ownerDocument?.querySelector?.('dialog[open]');
-  canvas.ownerDocument?.defaultView?.addEventListener('blur',()=>{previousScale=null;});
+  canvas.ownerDocument?.defaultView?.addEventListener('blur',()=>{previousScale=null;reset();});
   canvas.addEventListener('wheel',event=>{
-    if(ignored(event)) return;
+    if(pinching||ignored(event)) return;
     event.preventDefault();
     if(previousScale!==null) return;
     const unit=event.deltaMode===1?16:event.deltaMode===2?canvas.clientHeight:1;
@@ -37,12 +83,12 @@ export function bindCanvasZoom(canvas,{zoom,pan}) {
   // Safari can report trackpad pinches as gesture events instead of wheel events.
 
   canvas.addEventListener('gesturestart',event=>{
-    if(ignored(event)) return;
+    if(pinching||ignored(event)) return;
     event.preventDefault();
     previousScale=event.scale>0&&Number.isFinite(event.scale)?event.scale:1;
   },{passive:false});
   canvas.addEventListener('gesturechange',event=>{
-    if(previousScale===null||ignored(event)) return;
+    if(pinching||previousScale===null||ignored(event)) return;
     event.preventDefault();
     if(!(Number.isFinite(event.scale)&&event.scale>0)) return;
     if(event.scale!==previousScale) zoom(event.scale/previousScale,event);
