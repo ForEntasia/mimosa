@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 engine = sys.argv[1] if len(sys.argv) > 1 else 'chromium'
-page_file = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else root / 'mimosa-v78.19.1.html'
+page_file = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else root / 'mimosa-v78.19.2.html'
 failed = []
 
 def ok(name, value, detail=''):

@@ -1,5 +1,13 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.2 · Écran simplifié et réactions types
+
+**[Mimosa v78.19.2 · autonome](mimosa-v78.19.2.html)** · [Rapport et utilisation](reports/U09/ecran-simplifie.md)
+
+Écran simplifié, une seule bibliothèque pour tous les modèles et 174 réactions types de PCSI, PC et PC*, posées en un clic. Mêmes menus, recherche et gestes dans les douze ateliers. Une seconde fenêtre n’écrase plus la sauvegarde. Aucune commande retirée : l’ancien écran reste dans Menu › Affichage.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.2.html`.
+
 # Mimosa v78.19.1 · Schémas de cours dans Physique
 
 **[Mimosa v78.19.1 · autonome](mimosa-v78.19.1.html)** · [Rapport et utilisation](reports/v78.19.1/schemas-de-cours.md)
