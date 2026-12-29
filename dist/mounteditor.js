@@ -32,7 +32,7 @@ import {diagnoseCircuit,supportsCircuitModel,solveCircuit,circuitSolutionText} f
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
-import {jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
+import {jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,paintable,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
@@ -2482,6 +2482,57 @@ export function initMountEditor(api) {
     if(opticalMode()&&(opticalProperties[node.key]||catalogProvenance(node.key)||opticVectors[node.key])) return ()=>safely(editOptics);
     return focusComponent;
   }
+  // Relit le montage à chaque clic : la barre peut rester affichée après une annulation.
+  function reverseLink() {
+    const d=current(),link=d.links.find(l=>l.id===selection);
+    if(!link) return;
+    const next={...link,a:link.b,b:link.a};
+    if(link.mechanical) {
+      const m=next.mechanical={...link.mechanical};
+      if(['arc','trajectory','dimension'].includes(m.style)&&m.curve) m.curve*=-1;
+      if(m.style==='dimension'&&m.offset) m.offset*=-1;
+    }
+    if(link.bends) next.bends=[...link.bends].reverse();
+    const guides=d.guides?.map(g=>g.type==='frenet'&&g.refs[0]===link.id?{...g,t:1-g.t}:g);
+    commit({...d,links:d.links.map(l=>l===link?next:l),...(guides?{guides}:{})});status('Sens inversé.');
+  }
+  function paintSelection(color) {
+    const d=current(),ids=selectedIds();
+    commit({...d,nodes:d.nodes.map(n=>{
+      if(!ids.has(n.id)||!paintable(n.key)) return n;
+      const plain={weight:1,opacity:1,scale:1,...n.paint,color};
+      if(color) return {...n,paint:plain};
+      const {paint,...rest}=n;
+      return rest;
+    })});
+  }
+  function quickAlign(operation) {commit(arrangeUnits(current(),selectedIds(),insideGroup,operation));}
+  function quickGroup() {
+    const d=current();
+    commit(groupSelection(d,selectedIds(),insideGroup,newId(),'Groupe '+((d.groups??[]).length+1)));pick('select');
+  }
+  // Actions de la petite barre. null quand aucun objet n’est choisi avec l’outil Sélection.
+  function quickActions(colors) {
+    if(!opened||cleanView()||drag||anchor||staged||mode!=='select') return null;
+    const d=current(),ids=selectedIds();
+    if(!ids.size) return null;
+    const nodes=d.nodes.filter(n=>ids.has(n.id)),links=d.links.filter(l=>ids.has(l.id)&&!l.rigid),units=selectedNodeIds(d,ids).length;
+    const go=run=>()=>safely(run),actions=[];
+    const single=ids.size===1&&links.length===1?links[0]:null;
+    if(single) {
+      if(editTarget(single.id)) actions.push(['Style…',go(()=>editObject(selection))]);
+      // Un fil n’a pas de sens. Un vecteur, un rayon ou une corde en a un.
+      if((single.mechanical&&!single.mechanical.follow&&!single.mechanical.pulley)||single.opticStyle||single.ray) actions.push(['Inverser',go(reverseLink)]);
+    } else {
+      if(units) actions.push(['Tourner',go(()=>rotateStep()),{title:'Tourner de 30° ('+keyLabel('r')+')'}]);
+      if(units>1) actions.push(['Aligner',[['À gauche','left'],['Au centre','centerX'],['À droite','right'],['En haut','top'],['Au milieu','centerY'],['En bas','bottom']].map(([name,key])=>[name,go(()=>quickAlign(key))])]);
+      if(units>1&&!(d.groups??[]).some(g=>[...ids].every(id=>{const o=mountItems(d).find(item=>item.id===id);return o?.group===g.id;}))) actions.push(['Grouper',go(quickGroup)]);
+      if(nodes.length) actions.push(['Dupliquer',go(duplicate),{title:'Dupliquer (Ctrl+D)'}]);
+      if(nodes.some(n=>paintable(n.key))) actions.push(['Couleur',colors.map(([name,color])=>[name,go(()=>paintSelection(color)),{color}])]);
+    }
+    actions.push(['Supprimer',go(remove),{title:'Supprimer (Suppr)'}]);
+    return {ids,actions};
+  }
   function editObject(id) {
     const edit=editTarget(id);
     if(!edit) return;
@@ -2746,7 +2797,7 @@ export function initMountEditor(api) {
     if(action) {e.preventDefault();e.stopPropagation();safely(action);}
   };
   return {
-    mountContext,
+    mountContext,quickActions,
     show(nextDomain='physics',nextSubject) {
       domain=nextDomain;
       if(nextSubject&&Object.hasOwn(physicsSections,nextSubject)) subject=nextSubject;

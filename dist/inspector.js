@@ -1,5 +1,4 @@
-import {mountLayerState,opticalProperties} from './mounts.js';
-import {scientificArt} from './scientificcatalog.js';
+import {mountLayerState,paintable} from './mounts.js';
 
 // Les unités électriques indiquent la grandeur. La valeur reste un libellé libre.
 const electricalUnits={resistor:'Ω',capacitor:'F',inductor:'H',dc:'V',ac:'V'};
@@ -16,7 +15,7 @@ const fields={
 function properties(group,row,doc,connected) {
   if(group==='nodes') {
     const keys=[];
-    if(opticalProperties[row.key]||scientificArt.get(row.key)?.usage==='object') keys.push('color');
+    if(paintable(row.key)) keys.push('color');
     keys.push('label');
     // La mise à l'échelle d'un raccord exige un recalcul des ancrages.
     if(!connected.has(row.id)) keys.push('scale');

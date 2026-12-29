@@ -112,3 +112,5 @@ Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes
 [Version v78.19.2 · écran simplifié et réactions types](reports/U09/ecran-simplifie.md)
 
 [Version v78.19.3 · contenu de prépa et clavier sûr](reports/U09/contenu-prepa.md)
+
+[Version v78.19.4 · une petite barre près de l’objet](reports/U07/petite-barre.md)

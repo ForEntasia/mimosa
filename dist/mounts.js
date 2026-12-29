@@ -339,6 +339,8 @@ export function mountLayerState(data) {
   for(const guide of data.guides??[]) record(guide,guide.refs);
   return item=>states.get(item.id)??layers.get(mountLayerFor(item))??{};
 }
+// Tout symbole dessiné peut changer de couleur. Les points d’attache et les études n’ont pas de trait propre.
+export const paintable=key=>!['opticStudy','mechanicalEnd','opticalRayPoint','opticalAxisPoint','looseEnd','chemLooseEnd'].includes(key);
 export function validateMount(data) {
   function assert(test) {if(!test) throw Error('Montage invalide.');}
   assert(Array.isArray(data?.nodes)&&Array.isArray(data?.links)&&data.nodes.length<=400&&data.links.length<=900);
@@ -398,7 +400,7 @@ export function validateMount(data) {
     const spec=mountSymbols.get(n.key);
     const glasswarePart=spec.domain==='chemistry'&&spec.family<=1;
     const paint=n.paint;
-    assert(paint===undefined||(opticalProperties[n.key]||glasswarePart||scientificArt.get(n.key)?.usage==='object')&&paint&&
+    assert(paint===undefined||paintable(n.key)&&paint&&
       /^[#][0-9a-f]{6}$/i.test(paint.color)&&Number.isFinite(paint.opacity)&&paint.opacity>=.05&&paint.opacity<=1&&
       Number.isFinite(paint.scale)&&paint.scale>=.25&&paint.scale<=4&&Number.isFinite(paint.weight)&&paint.weight>=.4&&paint.weight<=5);
     assert(n.scale==null||Number.isFinite(n.scale)&&n.scale>=.25&&n.scale<=4);
