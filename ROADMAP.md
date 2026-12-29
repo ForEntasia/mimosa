@@ -508,7 +508,7 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - U01 attend seulement M69, le choix de la licence, qui revient aux auteurs.
 - U03 attend la fin de M64 et de M80.
 - U04 attend M51 et la fin de M71, M72 et M73.
-- U07 : ses dix modifications sont faites. Rapports : [M74](reports/U07/selection.md), [M79](reports/U07/clavier.md), [M19](reports/U07/petite-barre.md), [M26 et M27](reports/U07/poser.md), [M28, M30 et M31](reports/U07/relier-copier-aligner.md), [M29 et M48](reports/U07/messages-et-clavier.md). Avant de la cocher : essayer un vrai Safari et un téléphone, et décider si R doit aussi tourner en Structure.
+- U07 : ses dix modifications sont faites. Rapports : [M74](reports/U07/selection.md), [M79](reports/U07/clavier.md), [M19](reports/U07/petite-barre.md), [M26 et M27](reports/U07/poser.md), [M28, M30 et M31](reports/U07/relier-copier-aligner.md), [M29 et M48](reports/U07/messages-et-clavier.md). Avant de la cocher : essayer un vrai Safari et un téléphone.
 - U09 est commencée : bibliothèque unique et écran simplifié, [rapport](reports/U09/ecran-simplifie.md). L’ancien écran reste disponible.
 - Contenu de prépa : 84 schémas types, transformations, version R et cartes de révision, [rapport](reports/U09/contenu-prepa.md).
 - La suite est U08, avec M76. U08 et U10 à U14 ne sont pas commencées, sauf une partie de M65.

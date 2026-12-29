@@ -11,6 +11,14 @@ def check_copy(browser, url, out=None):
     def doc():
         project = saved(g)
         return next(p for p in project['pages'] if p['id'] == project['active'])['document']
+    # Structure : R tourne plusieurs atomes, mais reste l’outil Cycle pour un atome seul ou sans sélection
+    places = lambda: [(round(a['x'], 2), round(a['y'], 2)) for a in doc()['atoms']]
+    ring = lambda: g.locator('[data-tool=ring]').get_attribute('aria-pressed')
+    g.keyboard.press('Control+a'); g.keyboard.press('r'); turned = places(); assert ring() == 'false'
+    g.keyboard.press('Control+z'); was = places(); assert was != turned
+    g.keyboard.press('v'); g.keyboard.press('Escape'); g.keyboard.press('r'); assert places() == was and ring() == 'true'
+    g.keyboard.press('v'); p = g.evaluate("()=>{const r=document.querySelector('#scene [data-kind=atom]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
+    g.mouse.click(*p); g.keyboard.press('r'); assert places() == was and ring() == 'true'
     # Dessin : guide d’alignement, puis couper et coller sous la souris
     go('drawMode')
     g.keyboard.press('Control+a'); g.keyboard.press('Delete')
