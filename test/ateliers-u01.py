@@ -9,6 +9,7 @@ import barre_u06
 from gestes_u07 import check_gestures, check_fast_clicks
 from clavier_u07 import check_keyboard
 from barrette_u07 import check_object_bar
+from pose_u07 import check_place
 from ecran_u09 import check_places, check_library
 from prepa_u09 import check_prepa, check_phone, check_course_double
 from contraste_u01 import measure, verify_primary_buttons
@@ -191,6 +192,7 @@ with sync_playwright() as pw:
     check_fast_clicks(browser, Path(file).resolve().as_uri())
     check_keyboard(browser, Path(file).resolve().as_uri())
     check_object_bar(browser, Path(file).resolve().as_uri())
+    check_place(browser, Path(file).resolve().as_uri())
     check_places(browser, Path(file).resolve().as_uri())
     check_library(browser, Path(file).resolve().as_uri(), out)
     check_prepa(browser, Path(file).resolve().as_uri(), out)

@@ -1,5 +1,13 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.5 · Poser facilement
+
+**[Mimosa v78.19.5 · autonome](mimosa-v78.19.5.html)** · [Rapport et utilisation](reports/U07/poser.md)
+
+Maj garde le symbole en main : trois résistances se posent en trois clics. R le tourne avant de poser, Échap le range. Posé sur un fil, un dipôle se branche en série sans fenêtre. Favoris, récents et huit symboles courants s’affichent en premier. Le dépôt sur un fil par glisser ne s’annule plus.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.5.html`.
+
 # Mimosa v78.19.4 · Une petite barre près de l’objet
 
 **[Mimosa v78.19.4 · autonome](mimosa-v78.19.4.html)** · [Rapport et utilisation](reports/U07/petite-barre.md)
