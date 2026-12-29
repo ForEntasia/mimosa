@@ -176,6 +176,23 @@ function hs(o) {
   }
   return l;
 }
+// La barre se pose près de l'objet sans le couvrir. Faute de place, elle reste dans son coin.
+function pres(bu, b) {
+  const [w, h] = [bu.offsetWidth, bu.offsetHeight],
+    [W, H] = [cv.clientWidth, cv.clientHeight],
+    [g, d] = [V.x + b[0] * V.k, V.x + b[2] * V.k],
+    [t, f] = [V.y + b[1] * V.k - 34, V.y + b[3] * V.k + 6],
+    dans = (v, m) => Math.max(4, Math.min(v, m)),
+    mx = dans((g + d - w) / 2, W - w - 4),
+    my = dans((t + f - h) / 2, H - h - 64);
+  const p = [
+    [mx, t - h - 6],
+    [mx, f + 6],
+    [d + 14, my],
+    [g - w - 14, my],
+  ].find(([x, y]) => x >= 4 && y >= 60 && x + w <= W - 4 && y + h <= H - 60);
+  Object.assign(bu.style, p ? { left: p[0] + 'px', top: p[1] + 'px', bottom: 'auto' } : { left: '', top: '', bottom: '' });
+}
 function render() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(paint);
@@ -334,6 +351,7 @@ function paint() {
   const bu = $('#bub');
   if (S1.length && !dr && !mode) {
     bu.style.display = 'flex';
+    pres(bu, bb(S1));
   } else bu.style.display = 'none';
   $('#ov').innerHTML = v;
   $('#empty').hidden = doc.length > 0;

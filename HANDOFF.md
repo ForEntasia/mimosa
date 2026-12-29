@@ -1,5 +1,13 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.4 publiée
+
+**[Mimosa v78.19.4 · autonome](mimosa-v78.19.4.html)** · [Rapport et utilisation](reports/U07/petite-barre.md)
+
+Une petite barre suit l’objet choisi : Tourner, Dupliquer, Couleur, Supprimer. Plusieurs objets s’alignent et se groupent d’un clic, un vecteur ou une flèche change de style ou de sens. Elle ne couvre jamais l’objet. Tous les symboles de montage peuvent changer de couleur.
+
+Prochaine action : M26 et M27, poser facilement.
+
 ## Mimosa v78.19.3 publiée
 
 **[Mimosa v78.19.3 · autonome](mimosa-v78.19.3.html)** · [Rapport et utilisation](reports/U09/contenu-prepa.md)

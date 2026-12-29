@@ -137,7 +137,8 @@ def check_gestures(browser, url, out, ecran=False):
     assert size() == 0
     rule('touch')
     drag(g, pt(260, -60), pt(330, 40))
-    g.keyboard.down('Shift'); drag(g, pt(260, -60), pt(330, 40)); g.keyboard.up('Shift')
+    # Le geste part d’un point libre : la petite barre se tient maintenant au-dessus de l’objet choisi
+    g.keyboard.down('Shift'); drag(g, pt(330, 40), pt(260, -60)); g.keyboard.up('Shift')
     assert size() == 0
     names = lambda: ev("[...document.querySelectorAll('#ctx button')].map(b=>b.firstChild.textContent)")
     g.mouse.click(*pt(300, 0), button='right')

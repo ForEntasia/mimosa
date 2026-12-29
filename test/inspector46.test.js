@@ -33,8 +33,12 @@ test('Les champs dépendent du type et des capacités communes',()=>{
   doc.nodes[1]={id:'r1',key:'earth',label:'',turn:0,x:100,y:20};
   const view=inspectSelection(doc,ids);
   assert.ok(field(view,'label'));
-  assert.ok(!field(view,'color')&&!field(view,'value'));
-  assert.throws(()=>previewField(view,doc,ids,'color','#aa3311'));
+  assert.ok(!field(view,'value'));
+  assert.throws(()=>previewField(view,doc,ids,'value','3'));
+  // M19 : la couleur vaut pour tout symbole dessiné, pas pour un point d’attache.
+  assert.ok(field(view,'color'));
+  doc.nodes[1]={id:'r1',key:'looseEnd',portType:'electric',label:'',turn:0,x:100,y:20};
+  assert.ok(!field(inspectSelection(doc,ids),'color'));
   assert.deepEqual(inspectSelection(doc,[]).fields,[]);
 });
 

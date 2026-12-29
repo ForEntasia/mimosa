@@ -16,6 +16,7 @@ import {initMountEditor} from './mounteditor.js';
 import {installTips} from './bulles.js';
 import {createShortcuts,mountKeys} from './raccourcis.js';
 import {keyboard} from './clavier.js';
+import {createObjectBar} from './barrette.js';
 import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
 import {foldSymbol} from './symbolindex.js';
 import {barGroups} from './barre.js';
@@ -700,7 +701,7 @@ function render() {
   $('objectColors').classList.toggle('idle',!selection.size);
   renderRulers();
   if(dirtyDetails) { renderDetails(); dirtyDetails=false; }
-  screen?.update();
+  screen?.update();objectBar.update();
 }
 
 let analysisCache;
@@ -4238,24 +4239,62 @@ function showTemplates() {
   if(screen?.openLibrary({type:'Modèles',subject:workMode==='draw'?'draw':'chemistry'})) return;
   preferences.panel=true;applyPreferences();switchTab('templates');
 }
+const objectPalette=[['Couleur automatique',null],['Ardoise','#233a48'],['Rouge','#be3044'],['Orange','#b85b18'],
+  ['Vert','#007657'],['Bleu','#175ca8'],['Violet','#773c9e'],['Brun','#81533d'],['Gris','#52606b']];
+function colorSelection(label,color) {
+  if(!selection.size) {setStatus('Sélectionne les objets à colorer.');return;}
+  commit(()=>{
+    for(const entry of [...doc.atoms,...doc.bonds,...doc.items]) {
+      if(!selection.has(entry.id)) continue;
+      if(color) entry.color=color;else delete entry.color;
+    }
+  });
+  setStatus(label+' appliqué à la sélection');
+}
+// Actions de la petite barre en Structure et en Dessin.
+function drawingActions() {
+  if(!selection.size||drag||cleanView||draftPath.length||contour.length||!['select','nodes'].includes(tool)) return null;
+  const chosen=[...doc.atoms,...doc.bonds,...doc.items].filter(o=>selection.has(o.id));
+  const only=chosen.length===1?chosen[0]:null,again=run=>()=>{const now=[...doc.atoms,...doc.bonds,...doc.items].find(o=>o.id===only.id);if(now) run(now);};
+  const actions=[],colors=['Couleur',objectPalette.map(([name,color])=>[name,()=>colorSelection(name,color),{color}])];
+  if(only&&doc.bonds.includes(only)) actions.push(['Style…',again(bondStyleDialog)],['Inverser',again(reverseBond)],colors);
+  else if(only?.type==='arrow') actions.push(['Style',arrowStyles.map(style=>[names[style],again(i=>commit(()=>{i.style=style;}))])],
+    ['Inverser',again(i=>graphicItemCommands(i).find(([name])=>name==='Inverser le sens')[1]())],['Dupliquer',duplicateOffset],colors);
+  else {
+    const graphics=graphicSelection(),alone=!chosen.some(o=>!o.type),units=new Set(graphics.map(i=>i.group??i.id)).size;
+    if(only?.el===undefined) actions.push(['Tourner',()=>applyStructureCommand('rotate',true),{title:'Tourner de 30°'}]);
+    if(alone&&units>1) actions.push(['Aligner',drawArrangement.slice(0,6).map((key,i)=>[['À gauche','Au centre','À droite','En haut','Au milieu','En bas'][i],()=>arrangeGraphics(key)])],
+      ['Grouper',()=>changeGroup(true)]);
+    actions.push(['Dupliquer',duplicateOffset],colors);
+  }
+  actions.push(['Supprimer',removeSelection,{title:'Supprimer (Suppr)'}]);
+  return {ids:selection,actions};
+}
+const objectBar=createObjectBar({
+  run(action) {try {action();}catch(error) {showError(error);}},
+  panels:()=>['inspector','modelPanel','screenSide','screenStrip','pathArrows','labPanel','mountHint'].map($).concat([...document.querySelectorAll('.mount-zoom,.canvas-badge')]).filter(Boolean),
+  read() {
+    if(schemas?.active||!mountEditor) return null;
+    const found=mountMode?mountEditor.quickActions(objectPalette):drawingActions();
+    if(!found) return null;
+    const stageNow=mountMode?$('mountStage'):stage,area=$(mountMode?'mountScene':'scene');
+    const attributes=mountMode?['data-mount-node','data-mount-link','data-mount-guide']:['data-id'];
+    const id=node=>attributes.map(name=>node.getAttribute(name)).find(Boolean);
+    const nodes=[...area.querySelectorAll(attributes.map(name=>'['+name+']').join(','))];
+    // Au-delà, mesurer chaque objet ralentirait la feuille : le panneau de droite garde les mêmes commandes.
+    if(nodes.length>600) return null;
+    const handles=[...stageNow.querySelectorAll('[data-rotation-handle],[data-mount-rotate],[data-mount-resize],[data-rewire],[data-draw-handle],[data-arrow-end],[data-curve-id]')];
+    return {...found,stage:stageNow,nodes,id,handles};
+  }
+});
 function renderColorPalette() {
   const palette=$('objectColors');
-  for(const [label,color] of [['Couleur automatique',null],['Ardoise','#233a48'],['Rouge','#be3044'],['Orange','#b85b18'],
-    ['Vert','#007657'],['Bleu','#175ca8'],['Violet','#773c9e'],['Brun','#81533d'],['Gris','#52606b']]) {
+  for(const [label,color] of objectPalette) {
     const button=document.createElement('button');
     button.type='button';button.title=label;button.setAttribute('aria-label',label);
     if(color) {button.className='swatch';button.style.backgroundColor=color;}
     else button.textContent='Auto';
-    button.onclick=()=>{
-      if(!selection.size) {setStatus('Sélectionne les objets à colorer.');return;}
-      commit(()=>{
-        for(const entry of [...doc.atoms,...doc.bonds,...doc.items]) {
-          if(!selection.has(entry.id)) continue;
-          if(color) entry.color=color;else delete entry.color;
-        }
-      });
-      setStatus(label+' appliqué à la sélection');
-    };
+    button.onclick=()=>colorSelection(label,color);
     palette.append(button);
   }
 }
@@ -5534,7 +5573,7 @@ mountEditor=initMountEditor({letter:key=>shortcuts.canonical('mount',key),keyLab
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,
   chooseDrawing:id=>{const selected=mountDrawings().find(item=>item.id===id);if(selected) activateMount(selected);},
-  status:setStatus,modal,cleanView:()=>cleanView,refreshed:()=>screen?.update(),onScopeChange:()=>{schemas?.hide();refreshWorkspace();},saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),saveTikz:text=>download(text,'tex','application/x-tex;charset=utf-8'),newId:uid});
+  status:setStatus,modal,cleanView:()=>cleanView,refreshed:()=>{screen?.update();objectBar.update();},onScopeChange:()=>{schemas?.hide();refreshWorkspace();},saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),saveTikz:text=>download(text,'tex','application/x-tex;charset=utf-8'),newId:uid});
 bindCanvasMenus([[stage,drawingContext],[$('mountStage'),mountEditor.mountContext]],showError);
 $('chemistryMode').onclick=()=>{if(workspaceMode()==='mounts') setWorkMode(chemistryModule);};
 $('mountMode').onclick=()=>openMountMode('physics');
