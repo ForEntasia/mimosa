@@ -17,6 +17,8 @@ import {installTips} from './bulles.js';
 import {createShortcuts,mountKeys} from './raccourcis.js';
 import {keyboard} from './clavier.js';
 import {createObjectBar} from './barrette.js';
+import {alignMove} from './alignement.js';
+import {mountSvgExport} from './mountview.js';
 import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
 import {foldSymbol} from './symbolindex.js';
 import {barGroups} from './barre.js';
@@ -1399,6 +1401,7 @@ function renderOverlay() {
     const points=[...contour,...(draftEnd?[draftEnd]:[])].map(p=>p.x+','+p.y).join(' ');
     f.append(svg('polygon',{points,fill:stroke,'fill-opacity':.14,stroke,'stroke-width':1/view.k,'stroke-dasharray':'4 3'}));
   }
+  for(const {axis,at,from,to} of drag?.guides??[]) f.append(drawLine(...(axis==='x'?[at,from,at,to]:[from,at,to,at]),{stroke:'#087d88','stroke-width':1.2/view.k,'stroke-dasharray':`${5/view.k} ${3/view.k}`,'data-snap-axis':axis}));
   if(drag?.moved&&drag.mode==='lasso') {
     f.append(svg('polygon',{points:[...drag.polygon,drag.end].map(p=>p.x+','+p.y).join(' '),
       fill:stroke,'fill-opacity':.14,stroke,'stroke-width':1/view.k,'stroke-dasharray':'4 3'}));
@@ -1638,7 +1641,7 @@ function documentContext(paste,canPaste) {
 function reverseBond(b) {
   commit(()=>{[b.a,b.b]=[b.b,b.a];});
 }
-const canPaste=()=>!!clipboard||typeof navigator!=='undefined'&&!!navigator.clipboard?.readText;
+const canPaste=()=>!!clipboard||!!shared||typeof navigator!=='undefined'&&!!navigator.clipboard?.readText;
 function atomField(field) {
   if(!preferences.panel) $('panel').click();
   switchTab('analysis');
@@ -1669,7 +1672,8 @@ function selectMolecule(value) {
 function drawingContext(target,keyboard) {
   if(mountMode||cleanView||drag||draftPath.length||contour.length||continuousAtom||mappingStart) return null;
   const ids=contextIds(selection,hit(target)?.id,keyboard);
-  if(!ids.size) return documentContext(pasteFromMenu,canPaste());
+  const at=keyboard?null:stageContext;
+  if(!ids.size) return documentContext(()=>pasteFromMenu(at),canPaste());
   const page=activePage(),mode=workspaceMode(),snapshot=doc;
   const objects=[...doc.atoms,...doc.bonds,...doc.items].filter(o=>ids.has(o.id));
   if(objects.length!==ids.size) return null;
@@ -1712,8 +1716,8 @@ function drawingContext(target,keyboard) {
     if(edit) entries.unshift(['Modifier…',edit]);
   }
   if(single&&(doc.atoms.includes(single)||doc.bonds.includes(single))) entries.push(['Sélectionner la molécule',()=>selectMolecule(single)]);
-  entries.push(['Copier',()=>copySelection(),true,'Ctrl+C'],['Coller',pasteFromMenu,canPaste(),'Ctrl+V'],
-    ['Dupliquer',duplicateOffset],['Tourner de 30°',()=>applyStructureCommand('rotate',true),!!selectionRotation()],
+  entries.push(['Couper',()=>copySelection(true),true,'Ctrl+X'],['Copier',()=>copySelection(),true,'Ctrl+C'],['Coller',()=>pasteFromMenu(at),canPaste(),'Ctrl+V'],
+    ['Dupliquer',duplicateOffset,true,'Ctrl+D'],['Tourner de 30°',()=>applyStructureCommand('rotate',true),!!selectionRotation()],
     ['Cadrer la sélection',fitSelection],['Supprimer',removeSelection,true,'Suppr']);
   return {title,entries:orderEntries(entries),select:()=>select(ids),
     valid:()=>snapshot===doc&&page===activePage()&&mode===workspaceMode()&&!cleanView&&!drag&&!$('dialog').open&&
@@ -1802,8 +1806,10 @@ for(const type of ['pointerdown','contextmenu','dblclick']) stage.addEventListen
   if(frame) {cancelAnimationFrame(frame);render();}
 },true);
 stage.addEventListener('pointerdown',startDrawing);
-stage.addEventListener('pointerleave',()=>{placementCursor=null;schedule();});
+stage.addEventListener('contextmenu',e=>{stageContext=stagePoint(e);},true);
+stage.addEventListener('pointerleave',()=>{placementCursor=stagePointer=null;schedule();});
 stage.addEventListener('pointermove',e=>{
+  stagePointer=stagePoint(e);
   if(!drag) {
     placementCursor={p:snap(world(stagePoint(e))),target:hit(e.target)};
     if(['atom','continuous','ring','fragment','template','shape','arrow','plus','text'].includes(tool)) schedule();
@@ -1865,9 +1871,24 @@ stage.addEventListener('pointermove',e=>{
       }
       const moving=subset();
       drag.positions=[...moving.atoms,...moving.items].map(x=>[x,x.x,x.y,x.x2,x.y2,x.points]);
+      // Pour les guides : ce qui bouge, et ce qui reste.
+      const boxes=part=>[...part.atoms.map(a=>({x:a.x,y:a.y,w:0,h:0})),...part.items.filter(i=>!i.startRef&&!i.endRef).map(i=>getBounds({atoms:[],items:[i]},0))];
+      const moved=new Set([...moving.atoms,...moving.items].map(o=>o.id));
+      drag.own=boxes(moving);drag.others=boxes({atoms:doc.atoms.filter(a=>!moved.has(a.id)),items:doc.items.filter(i=>!moved.has(i.id))});
+      if(drag.own.length>1&&!moving.items.length) {const b=getBounds({atoms:moving.atoms,items:[]},0);drag.own.push({x:b.x+b.w/2,y:b.y+b.h/2,w:0,h:0});}
+      if(drag.own.length*drag.others.length>20000) drag.others=[];
     }
     const offset=snap({x:dx/view.k,y:dy/view.k});
-    if(e.shiftKey&&!drag.shift) offset[Math.abs(dx)>Math.abs(dy)?'y':'x']=0;
+    drag.guides=[];
+    if(!e.altKey) {
+      const found=alignMove(drag.own,drag.others,{dx:dx/view.k,dy:dy/view.k,radius:6/view.k});
+      for(const guide of found.guides) offset[guide.axis]=guide.axis==='x'?found.dx:found.dy;
+      drag.guides=found.guides;
+    }
+    if(e.shiftKey&&!drag.shift) {
+      const held=Math.abs(dx)>Math.abs(dy)?'y':'x';
+      offset[held]=0;drag.guides=drag.guides.filter(guide=>guide.axis!==held);
+    }
     for(const [a,x,y,x2,y2,points] of drag.positions) {
       a.x=x+offset.x;a.y=y+offset.y;
       if(a.type==='arrow'||a.type==='shape') { a.x2=x2+offset.x;a.y2=y2+offset.y; }
@@ -2369,13 +2390,17 @@ function sheetShortcut(e,mod) {
   if(mountMode) mountKey(e,mod);
   else if(!mod) drawingKey(e);
   else if(e.key.toLowerCase()==='a') {e.preventDefault();selectAll();}
+  // Safari n’envoie pas toujours l’évènement « paste » hors d’un champ : la dernière copie de Mimosa prend alors le relais.
+  else if(e.key.toLowerCase()==='v') {clearTimeout(pasteWait);pasteWait=setTimeout(()=>pasteFromMenu(stagePointer),150);}
+  else if(e.key.toLowerCase()==='d') {e.preventDefault();if(selection.size) duplicateOffset();else setStatus('Choisis un objet, puis Ctrl+D pour le dupliquer.');}
 }
 function mountKey(e,mod) {
   const typed=e.key.toLowerCase();
   if(mod) {
     if(typed==='a') {e.preventDefault();mountEditor.selectAll();}
-    const command={c:'mountCopySelection',v:'mountPasteSelection',d:'mountOpticDuplicate'}[typed];
+    const command={c:'mountCopySelection',x:'mountCutSelection',d:'mountOpticDuplicate'}[typed];
     if(command) {e.preventDefault();$(command).click();}
+    if(typed==='v') {e.preventDefault();mountEditor.paste();}
     return;
   }
   // La feuille a déjà répondu si elle a le focus. Sinon, un bouton l’a gardé : la touche vaut quand même.
@@ -4170,8 +4195,8 @@ function insertNamedTemplate(name) {
   template=entry[2];setTool('template');setStatus(name+' prêt à insérer');
 }
 function openDrawClipboard(e,cut=false) {
-  if($('dialog').open||e.target.closest?.('input,textarea,select,[contenteditable]')||!selection.size) return;
-  clipboard=exportSubset();
+  if(mountMode||$('dialog').open||e.target.closest?.('input,textarea,select,[contenteditable]')||!selection.size) return;
+  clipboard=exportSubset();shareCopy({kind:'drawing',data:clipboard,from:workMode==='draw'?'Dessin':'Structure'});
   if(e.clipboardData) {
     e.clipboardData.setData('text/plain',JSON.stringify(clipboard));
     e.preventDefault();
@@ -4180,10 +4205,16 @@ function openDrawClipboard(e,cut=false) {
 }
 document.addEventListener('copy',e=>openDrawClipboard(e));
 document.addEventListener('cut',e=>openDrawClipboard(e,true));
+let pasteWait=0;
 document.addEventListener('paste',e=>{
+  clearTimeout(pasteWait);
   if(mountMode||$('dialog').open||e.target.closest?.('input,textarea,select,[contenteditable]')) return;
   const text=e.clipboardData?.getData('text/plain')?.trim()??'';
-  try { if(pasteDrawing(text)) e.preventDefault(); }
+  try {
+    const copy=foreignCopy({kind:'drawing'});
+    if(copy&&(copy.synced?text===copyMark(copy.id):!text||!clipboard||text.startsWith('{')||text.startsWith('Mimosa · copie'))) {e.preventDefault();offerPicture(copy);return;}
+    if(pasteDrawing(text,stagePointer)) e.preventDefault();
+  }
   catch(error) { setStatus('Collage impossible · '+error.message); }
 });
 function renderReferences() {
@@ -4310,29 +4341,90 @@ function shiftPage(direction) {
   const index=project.pages.indexOf(activePage())+direction;
   if(project.pages[index]) changePage(project.pages[index].id);
 }
+// Dernière copie, quel que soit l’atelier. Son identifiant va aussi dans le presse-papiers du système :
+// au moment de coller, un texte copié ailleurs entre-temps garde la priorité.
+let shared=null;
+const copyMark=id=>'Mimosa · copie '+id;
+function shareCopy(copy) {
+  shared={...copy,id:uid(),synced:false};
+  const own=shared;
+  if(copy.kind!=='drawing'&&typeof navigator!=='undefined') navigator.clipboard?.writeText?.(copyMark(own.id)).then(()=>{own.synced=true;},()=>{});
+}
+const foreignCopy=here=>shared&&(shared.kind!==here.kind||shared.scope!==here.scope)?shared:null;
+const mountHere=()=>({kind:'mount',scope:mountEditor?.scope()});
+async function copyPicture(copy) {
+  if(copy.kind==='course') return schemas.copyImage();
+  const image=copy.kind==='drawing'?imageSvg(copy.data,true,paintOpts()):(()=>{
+    const root=mountSvgExport(copy.data);
+    return {svg:new XMLSerializer().serializeToString(root),width:Number(root.getAttribute('width')),height:Number(root.getAttribute('height'))};
+  })();
+  const url=URL.createObjectURL(new Blob([image.svg],{type:'image/svg+xml;charset=utf-8'}));
+  try {
+    const picture=new Image();picture.src=url;await picture.decode();
+    for(const wanted of [3,2,1]) {
+      const scale=Math.min(wanted,6000/Math.max(image.width,image.height)),canvas=document.createElement('canvas');
+      canvas.width=Math.ceil(image.width*scale);canvas.height=Math.ceil(image.height*scale);
+      canvas.getContext('2d').drawImage(picture,0,0,canvas.width,canvas.height);
+      const data=canvas.toDataURL('image/png');
+      if(safeImage(data)) return {data,w:image.width,h:image.height};
+    }
+  } finally {URL.revokeObjectURL(url);}
+  throw Error('Cette sélection est trop lourde pour devenir une image. Choisis moins d’objets.');
+}
+function offerPicture(copy) {
+  modal('Coller en image','<p>Ces objets viennent de « '+copy.from+' » et ne sont pas modifiables ici.</p>'+
+    '<p>Mimosa peut les poser en image sur la feuille Dessin. L’original reste modifiable dans son atelier.</p>',()=>{
+      copyPicture(copy).then(picture=>{placePicture(picture);setStatus('Image posée sur la feuille Dessin.');},showError);
+    },'Poser l’image');
+}
+// Rend vrai si la dernière copie vient d’un autre atelier et a été prise en charge.
+function pasteForeign(here) {
+  const copy=foreignCopy(here);
+  if(!copy) return false;
+  // Un montage de physique peut continuer sa vie dans Schémas de cours.
+  if(here.kind==='course'&&copy.kind==='mount'&&copy.scope!=='chemistry') {schemas.mount(structuredClone(copy.data));setStatus('Montage repris en objets modifiables.');}
+  else offerPicture(copy);
+  return true;
+}
 function copySelection(cut=false) {
   if(!selection.size) {setStatus('Sélectionne d’abord les objets à copier.');return;}
-  clipboard=exportSubset();
+  clipboard=exportSubset();shareCopy({kind:'drawing',data:clipboard,from:workMode==='draw'?'Dessin':'Structure'});
   navigator.clipboard?.writeText(JSON.stringify(clipboard)).catch(()=>{});
   if(cut) removeSelection();
   setStatus(cut?'Sélection coupée':'Sélection copiée');
 }
-function pasteDrawing(text='') {
+// Point visé par un collage : sous la souris si elle est sur la feuille, sinon près du centre.
+let stagePointer=null,stageContext=null,pasteRow={x:NaN,y:NaN,count:0};
+function pasteSpot(point,source) {
+  if(!point) return world({x:stage.clientWidth/2+18,y:stage.clientHeight/2+18});
+  const b=getBounds(source,0),q=world(point),kept=new Set([...doc.atoms,...doc.items].map(o=>o.id)),place=[b.x,b.y,b.w,b.h].join();
+  // La souris encore sur l’original : la copie se pose à côté.
+  if(q.x>=b.x-12&&q.x<=b.x+b.w+12&&q.y>=b.y-12&&q.y<=b.y+b.h+12&&[...source.atoms,...source.items].some(o=>kept.has(o.id))) {
+    pasteRow={x:NaN,y:NaN,count:pasteRow.beside===place?pasteRow.count+1:1,beside:place};
+    return {x:b.x+b.w/2+24*pasteRow.count,y:b.y+b.h/2+24*pasteRow.count};
+  }
+  const same=Math.hypot(point.x-pasteRow.x,point.y-pasteRow.y)<2;
+  pasteRow={...point,count:same?pasteRow.count+1:0};
+  const p=snap(world(point));
+  return {x:p.x+24*pasteRow.count,y:p.y+24*pasteRow.count};
+}
+function pasteDrawing(text='',point=null) {
   if(text.length>8e6) throw Error('Le contenu collé dépasse 8 Mo.');
   const source=text.startsWith('{')?validateDoc(JSON.parse(text)):text?importText(text):clipboard;
   if(!source) return false;
-  const p=world({x:stage.clientWidth/2+18,y:stage.clientHeight/2+18});
+  const p=pasteSpot(point,text?source:clipboard);
   commit(()=>{selection=merge(doc,source,p.x,p.y);});
   setTool('select');setStatus('Dessin collé');
   return true;
 }
-async function pasteFromMenu() {
+async function pasteFromMenu(point=null) {
   try {
+    if(pasteForeign({kind:'drawing'})) return;
     let text='';
     if(!clipboard&&navigator.clipboard?.readText) {
       try { text=(await navigator.clipboard.readText()).trim(); } catch {}
     }
-    if(!pasteDrawing(text)) setStatus('Utilise Ctrl+V pour coller depuis le presse-papiers du système.');
+    if(!pasteDrawing(text,point)) setStatus('Utilise Ctrl+V pour coller depuis le presse-papiers du système.');
   } catch(error) { showError(error); }
 }
 function stereoReportDialog() {
@@ -5225,11 +5317,11 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList,subject,cours
   const edit=['Édition',[
     ['Annuler',()=>undo(),'Ctrl+Z'],['Rétablir',()=>undo(true),'Ctrl+Maj+Z'],null,
     ...(draw?[
-      ['Couper',()=>copySelection(true)],['Copier',()=>copySelection()],['Coller',pasteFromMenu],
+      ['Couper',()=>copySelection(true),'Ctrl+X'],['Copier',()=>copySelection(),'Ctrl+C'],['Coller',()=>pasteFromMenu(),'Ctrl+V'],
       ['Tout sélectionner',()=>selectAll(),'Ctrl+A'],['Sélection par rectangle',use('box')],['Sélection au lasso',use('lasso')],['Sélection polygonale',use('contour')],
-      ['Dupliquer avec décalage',duplicateOffset],['Supprimer la sélection',removeSelection,'Suppr']
+      ['Dupliquer avec décalage',duplicateOffset,'Ctrl+D'],['Supprimer la sélection',removeSelection,'Suppr']
     ]:[
-      ['Copier',open('mountCopySelection'),'Ctrl+C'],['Coller',open('mountPasteSelection'),'Ctrl+V'],
+      ['Couper',open('mountCutSelection'),'Ctrl+X'],['Copier',open('mountCopySelection'),'Ctrl+C'],['Coller',open('mountPasteSelection'),'Ctrl+V'],
       ['Dupliquer',open('mountOpticDuplicate'),'Ctrl+D'],['Organiser la sélection…',open('mountArrangeSelection')],
       ['Sélectionner le système relié',open('mountConnected')],['Cadrer la sélection',open('mountFocus'),'F'],null,
       ['Sélectionner un élément',open('mountSelect')],['Tout sélectionner',()=>mountEditor.selectAll(),'Ctrl+A'],
@@ -5369,7 +5461,7 @@ function menusFor(mode,subject,course=false) {
     ['Édition',[
       ['Annuler',()=>undo(),'Ctrl+Z'],['Rétablir',()=>undo(true),'Ctrl+Maj+Z'],null,
       ['Couper',()=>copySelection(true),'Ctrl+X'],['Copier',()=>copySelection(),'Ctrl+C'],
-      ['Coller',pasteFromMenu,'Ctrl+V'],['Copier dans un format chimique…',copyAsDialog],null,
+      ['Coller',()=>pasteFromMenu(),'Ctrl+V'],['Copier dans un format chimique…',copyAsDialog],null,
       ['Tout sélectionner',()=>selectAll(),'Ctrl+A'],['Inverser la sélection',()=>selectAll(true)],
       ['Sélection par rectangle',use('box')],['Sélection au lasso',use('lasso')],['Sélection polygonale',use('contour')],['Sélection par sous-structure…',selectSubstructureDialog],
       ['Sélectionner les objets similaires',pickSimilar],['Sélection chimique…',chemicalSelectionDialog],['Dupliquer avec décalage',duplicateOffset],
@@ -5573,7 +5665,7 @@ mountEditor=initMountEditor({letter:key=>shortcuts.canonical('mount',key),keyLab
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,
   chooseDrawing:id=>{const selected=mountDrawings().find(item=>item.id===id);if(selected) activateMount(selected);},
-  status:setStatus,modal,cleanView:()=>cleanView,refreshed:()=>{screen?.update();objectBar.update();},onScopeChange:()=>{schemas?.hide();refreshWorkspace();},saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),saveTikz:text=>download(text,'tex','application/x-tex;charset=utf-8'),newId:uid});
+  status:setStatus,modal,cleanView:()=>cleanView,copied:(data,scope)=>shareCopy({kind:'mount',scope,data,from:scope==='chemistry'?'Montages de chimie':physicsSections[scope].name}),foreignCopy:()=>foreignCopy(mountHere()),pasteForeign:()=>pasteForeign(mountHere()),refreshed:()=>{screen?.update();objectBar.update();},onScopeChange:()=>{schemas?.hide();refreshWorkspace();},saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),saveTikz:text=>download(text,'tex','application/x-tex;charset=utf-8'),newId:uid});
 bindCanvasMenus([[stage,drawingContext],[$('mountStage'),mountEditor.mountContext]],showError);
 $('chemistryMode').onclick=()=>{if(workspaceMode()==='mounts') setWorkMode(chemistryModule);};
 $('mountMode').onclick=()=>openMountMode('physics');
@@ -5589,6 +5681,7 @@ schemas=initSchemas({
     if(!screen?.active) return false;
     screen.openLibrary({type:'Modèles',subject:'course'});return true;
   },
+  copied:()=>shareCopy({kind:'course',from:'Schémas de cours'}),pasteForeign:()=>pasteForeign({kind:'course'}),foreignCopy:()=>foreignCopy({kind:'course'}),
   selectionRule:()=>$('selectionRule').value,
   appearance() {
     const style=getComputedStyle(document.documentElement);
@@ -5908,7 +6001,7 @@ function setupScreen() {
         ...(mountDomain==='chemistry'?[]:['Detach'])].flatMap(extraButton);
       return [];
     },
-    quick:()=>mounts()?[['Dupliquer',press('mountOpticDuplicate'),'Ctrl+D'],['Supprimer',press('mountDelete'),'Suppr']]:[['Dupliquer',duplicateOffset],['Supprimer',removeSelection,'Suppr']],
+    quick:()=>mounts()?[['Dupliquer',press('mountOpticDuplicate'),'Ctrl+D'],['Supprimer',press('mountDelete'),'Suppr']]:[['Dupliquer',duplicateOffset,'Ctrl+D'],['Supprimer',removeSelection,'Suppr']],
     tools() {
       if(schemas.active) {
         const current=schemas.tool();

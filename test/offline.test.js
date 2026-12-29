@@ -1793,7 +1793,9 @@ test('mount editing reconnects one endpoint, selects only the connected network 
     const before=canvas.getAttribute('viewBox');
     key('f');assert.notEqual(canvas.getAttribute('viewBox'),before);
     id('chemMountMode').click();
-    assert.equal(id('mountPasteSelection').disabled,true);
+    // M30 : une copie venue d’un autre atelier se colle en image
+    assert.equal(id('mountPasteSelection').disabled,false);
+    id('mountPasteSelection').click();assert.equal(id('dialogTitle').textContent,'Coller en image');id('dialog').close();
     const search=id('mountTemplateSearch');search.value='Ballon bicol et deux embouts';search.oninput();
     id('mountUseTemplate').click();
     const lab=()=>ui.save().items.find(i=>i.mount?.domain==='chemistry').mount;

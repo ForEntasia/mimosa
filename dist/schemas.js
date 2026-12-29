@@ -29,6 +29,7 @@ export function initSchemas(api) {
     change() {dirty=loaded;change();},
     mode:()=>api.ready?.(),modeles:()=>api.models?.(),
     regle:()=>api.selectionRule?.()??'touch',
+    copie:()=>api.copied?.(),colle:()=>api.pasteForeign?.()??false,collable:()=>Boolean(api.foreignCopy?.()),
     placer:()=>place(),enregistrer:()=>save(),importer:()=>open(),commandes:()=>palette()
   };
   function safely(action) {
@@ -114,6 +115,7 @@ export function initSchemas(api) {
     prepare:start,
     catalogue:()=>editor?.catalogue()??null,
     image:()=>editor?editor.image():Promise.reject(Error('L’éditeur se charge encore.')),
+    copyImage:()=>editor.imageCopie(),
     thumbnail:entry=>editor.vignette(entry),
     take:entry=>later(()=>editor.prend(entry)),
     tool:()=>editor?.outil()??'',

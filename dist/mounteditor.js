@@ -20,6 +20,7 @@ import {tipFields,readTips} from './scientifictext.js';
 import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
 import {contextIds,orderEntries} from './contextmenu.js';
+import {alignMove} from './alignement.js';
 import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {glassware} from './glassware.js';
 import {scientificArt} from './scientificcatalog.js';
@@ -175,6 +176,7 @@ export function initMountEditor(api) {
     return plan.a?connectMount(draft,plan.a,plan.b,newId()):draft;
   }
   function commit(data,{layerChange=false}={}) {
+    const before0=current();
     const next=validateMount(data);
     if(!layerChange) {
       const currentData=current(),layer=mountLayerState(currentData),nextLayer=mountLayerState(next);
@@ -187,7 +189,10 @@ export function initMountEditor(api) {
         refresh();throw Error('Le calque est verrouillé. Déverrouille-le pour modifier ses éléments.');
       }
     }
+    const shorted=electricMode()&&next.links.length>before0.links.length?newShorts(before0,next):'';
     write(next);refresh();
+    // Après le message de la commande elle-même.
+    if(shorted) Promise.resolve().then(()=>status('Court-circuit aux bornes de '+shorted+'. Annule avec Ctrl+Z, ou supprime le fil.'));
   }
   function handleScale() {
     const box=canvas.getBoundingClientRect();
@@ -336,8 +341,8 @@ export function initMountEditor(api) {
     byId('mountRotate').disabled=byId('mountAngle').disabled=!selected&&!(multi.size&&selectedNodeIds(d,multi).length);
     byId('mountFocus').disabled=byId('mountOpticDuplicate').disabled=!selection&&!multi.size;
     byId('mountConnected').disabled=!multi.size&&!selected&&!link;
-    byId('mountCopySelection').disabled=!selection&&!multi.size;
-    byId('mountPasteSelection').disabled=clipboard?.scope!==scope();
+    byId('mountCopySelection').disabled=byId('mountCutSelection').disabled=!selection&&!multi.size;
+    byId('mountPasteSelection').disabled=!pasteReady();
     byId('mountArrangeSelection').disabled=!selectedNodeIds(d,selectedIds()).length;
     byId('mountDetach').disabled=!selected||!d.links.some(l=>l.rigid&&(l.a.id===selected.id||l.b.id===selected.id));
     byId('mountDelete').disabled=!selection&&!multi.size;
@@ -550,21 +555,36 @@ export function initMountEditor(api) {
   function copySelection() {
     const d=current(),sample=copyMountSelection(d,selectedIds());
     if(!sample.nodes.length) {status('Sélectionne des objets ou des tracés à copier.');return;}
-    clipboard={sample:structuredClone(sample),scope:scope()};pasting=0;refresh();status('Sélection copiée.');
+    clipboard={sample:structuredClone(sample),scope:scope()};pasting=0;api.copied?.(sample,scope());refresh();status('Sélection copiée.');
+    return true;
   }
-  function pasteSelection(sample=null) {
+  function cutSelection() {
+    const d=current(),ids=selectedIds();
+    if(protectedRemoval(d,withoutSelection(d,ids))) {status('La suppression toucherait un calque masqué ou verrouillé.');return;}
+    if(copySelection()) {remove();status('Sélection coupée.');}
+  }
+  // Un autre atelier peut avoir copié en dernier : l’hôte propose alors une image.
+  const pasteReady=()=>Boolean(api.foreignCopy?.())||clipboard?.scope===scope();
+  // at : point de la feuille où centrer la copie. Sinon elle se décale de l’original.
+  function pasteSelection(sample=null,at=null) {
     const duplicate=!!sample;
     if(!duplicate) {
+      if(api.pasteForeign?.()) return;
       if(clipboard?.scope!==scope()) {status('Copie d’abord une sélection dans cet atelier.');return;}
       sample=clipboard.sample;
     }
     if(!sample.nodes.length) return;
     const d=current(),count=duplicate?1:pasting+1;
     const step=sample.nodes.some(n=>n.study)?384:24;
-    const next=pasteMountSelection(d,sample,newId,{x:step*count,y:24*count});
+    // La souris encore sur l’original : la copie se décale à côté, comme sans souris.
+    const bounds=at&&!duplicate?mountBounds(sample):null;
+    const over=bounds&&sample.nodes.some(n=>d.nodes.some(o=>o.id===n.id))&&at.x>=bounds.x&&at.x<=bounds.x+bounds.w&&at.y>=bounds.y&&at.y<=bounds.y+bounds.h;
+    const box=over?null:bounds,again=box&&lastPaste&&Math.hypot(at.x-lastPaste.x,at.y-lastPaste.y)<2?lastPaste.again+1:0;
+    if(box) lastPaste={...at,again};
+    const next=pasteMountSelection(d,sample,newId,box?{x:gridCoordinate(at.x-box.x-box.w/2)+24*again,y:gridCoordinate(at.y-box.y-box.h/2)+24*again}:{x:step*count,y:24*count});
     if(electricMode()) renewCircuitReferences(d.nodes,next.data.nodes.slice(d.nodes.length));
     commit(next.data);
-    if(!duplicate) pasting=count;
+    if(!duplicate&&!box) pasting=count;
     selectMany(next.ids);openInspector();pick('select');canvas.focus();
   }
   function nudgeSelection(dx,dy) {
@@ -593,6 +613,7 @@ export function initMountEditor(api) {
     });
   }
   byId('mountCopySelection').onclick=()=>safely(copySelection);
+  byId('mountCutSelection').onclick=()=>safely(cutSelection);
   byId('mountPasteSelection').onclick=()=>safely(()=>pasteSelection());
   byId('mountArrangeSelection').onclick=()=>safely(arrangeSelection);
   function focusLabel() {
@@ -641,7 +662,10 @@ export function initMountEditor(api) {
       if(first) {
         const a=mountPort(first,anchor.port),target=linkTarget;
         const b=target?.end??{...hover,dx:0,dy:0};
-        const color=target?.blocked?'#c44238':target?'#078868':'#2677bd';
+        const shorted=target&&!target.blocked?shortedBy(drawing,anchor,target):'';
+        const color=target?.blocked?'#c44238':shorted?'#b85b18':target?'#078868':'#2677bd';
+        if(shorted) scene.append(svg('text',{x:b.x+12*handleScale(),y:b.y-12*handleScale(),fill:color,stroke:'white','stroke-width':3*handleScale(),
+          'paint-order':'stroke','font-size':13*handleScale(),'pointer-events':'none','data-short-preview':'true'},'Court-circuit · '+shorted));
         if(target) scene.append(svg('circle',{cx:b.x,cy:b.y,r:8*handleScale(),fill:'none',stroke:color,
           'stroke-width':2*handleScale(),'pointer-events':'none','data-mount-link-target':target.blocked?'blocked':'ready'}));
         if(target&&!target.blocked&&(a.kind==='joint'||a.kind==='support'&&!mechanicalMode())) {
@@ -676,6 +700,8 @@ export function initMountEditor(api) {
   function paintHeld() {
     held?.remove?.();
     const plan=drag?.plan??ghost,layer=svg('g',{'pointer-events':'none'});
+    for(const {axis,at,from,to} of drag?.guides??[]) layer.append(svg('line',{...(axis==='x'?{x1:at,x2:at,y1:from,y2:to}:{x1:from,x2:to,y1:at,y2:at}),stroke:'#087d88',
+      'stroke-width':1.2*handleScale(),'stroke-dasharray':'5 3','pointer-events':'none','data-snap-axis':axis}));
     for(const guide of plan?.guides??[]) {
       const {x,y}=plan.node;
       layer.append(svg('line',{x1:x,y1:y,x2:guide.x,y2:guide.y,stroke:'#087d88',
@@ -1045,6 +1071,24 @@ export function initMountEditor(api) {
     return mountConnectionTarget(data,from,p,12*handleScale(),{
       flexibleSupport:mechanicalMode(),wireId:hit?.getAttribute('data-mount-link')
     });
+  }
+  // Nom du composant que cette liaison mettrait en court-circuit, ou texte vide.
+  let shortCheck={};
+  function shortedBy(data,from,target) {
+    if(!electricMode()||drag?.rewire) return '';
+    const key=JSON.stringify([from,target.wireId??[target.end.id,target.end.port]]);
+    if(shortCheck.data===data&&shortCheck.key===key) return shortCheck.name;
+    let name='';
+    try {
+      const {data:base,ref}=target.wireId?splitElectricWire(data,target.wireId,lastPointer,newId):{data,ref:target.end};
+      name=newShorts(data,connectMount(base,from,ref,'essai'));
+    } catch {}
+    shortCheck={data,key,name};
+    return name;
+  }
+  function newShorts(before,after) {
+    const known=new Set(shortedParts(before).map(n=>n.id));
+    return shortedParts(after).filter(n=>!known.has(n.id)).map(n=>n.label||mountSymbols.get(n.key).name).join(', ');
   }
   function finishLinkTarget(data,from,target,p) {
     if(target.wireId) {
@@ -2594,7 +2638,7 @@ export function initMountEditor(api) {
   };
   canvas.onpointermove=e=>safely(()=>{
     const p=coords(e),d=current();
-    lastPointer=p;if(opticalMode()) opticalStatus();
+    lastPointer=p;pointerInside=true;if(opticalMode()) opticalStatus();
     if(opticalTool()&&opticalStart&&!drag) {hover=opticalPoint(d,p,e.target?.closest?.('[data-mount-port]'),e);refresh();return;}
     if(drag?.area&&drag.id===e.pointerId) {
       if(drag.area==='rectangle') drag.path[1]=[p.x,p.y];
@@ -2608,7 +2652,7 @@ export function initMountEditor(api) {
       const {source,p:start,group}=drag;
       let dx=p.x-start.x,dy=p.y-start.y;
       if(Math.hypot(dx,dy)<3*handleScale()&&!drag.preview) return;
-      const grid=mechanicalMode()?mechanicalGrid:opticalMode()?opticalGrid:null;
+      const grid=mechanicalMode()?mechanicalGrid:opticalMode()?opticalGrid:null,free={dx,dy};
       if(!e.altKey&&snapPrefs.enabled&&(!grid||grid.snap&&grid.type!=='none')) {
         const step=grid?.step??12;
         dx=Math.round(dx/step)*step;
@@ -2619,6 +2663,21 @@ export function initMountEditor(api) {
         else dx=0;
       }
       const ids=new Set(selectedNodeIds(source,new Set(group)));
+      // Aligner les centres du groupe sur ceux des autres pièces. Maj garde l’axe choisi, Alt désactive l’aide.
+      drag.guides=[];
+      if(!e.altKey&&snapPrefs.enabled) {
+        const layer=mountLayerState(source),point=n=>({x:n.x,y:n.y,w:0,h:0});
+        const seen=source.nodes.filter(n=>!freeEndpoints.has(n.key)&&!layer(n).hidden);
+        const own=seen.filter(n=>ids.has(n.id)),others=seen.filter(n=>!ids.has(n.id));
+        if(own.length*others.length<=20000) {
+          const aligned=alignMove(own.map(point),others.map(point),{...free,radius:snapPrefs.radius*handleScale()});
+          for(const guide of aligned.guides) {
+            if(e.shiftKey&&(guide.axis==='x'?dx===0:dy===0)) continue;
+            if(guide.axis==='x') dx=aligned.dx;else dy=aligned.dy;
+            drag.guides.push(guide);
+          }
+        }
+      }
       const targets=new Map(source.nodes.filter(n=>ids.has(n.id)).map(n=>[n.id,{x:n.x+dx,y:n.y+dy}]));
       drag.preview=transformMountSelection(source,targets);refresh();return;
     }
@@ -2772,13 +2831,13 @@ export function initMountEditor(api) {
     }
   });
   canvas.onpointercancel=e=>{if(e&&drag&&drag.id!==e.pointerId) return;if(drag?.linkFrom) cancelLink();if(drag?.pan) camera=drag.pan;drag=null;hover=null;linkTarget=null;refresh();};
-  canvas.onpointerleave=()=>{if(!drag&&(ghost||hover)) {ghost=null;hover=null;linkTarget=null;refresh();}};
+  canvas.onpointerleave=()=>{pointerInside=false;if(!drag&&(ghost||hover)) {ghost=null;hover=null;linkTarget=null;refresh();}};
   function mountContext(target,keyboard) {
     if(!opened||cleanView()||drag||anchor||staged||bodyFrom||opticalStart) return null;
     const owner=target?.closest('[data-callout-node]')?.getAttribute('data-callout-node');
     const ids=new Set(groupMembers(current(),contextIds(selectedIds(),owner||(target&&targetId(target)),keyboard),insideGroup));
     const currentScope=scope();
-    if(!ids.size) return api.documentContext(()=>safely(()=>pasteSelection()),clipboard?.scope===currentScope);
+    if(!ids.size) {const at=keyboard?null:contextPoint;return api.documentContext(()=>safely(()=>pasteSelection(null,at)),pasteReady());}
     const data=current(),layer=mountLayerState(data);
     const items=mountItems(data).filter(o=>ids.has(o.id));
     if(items.length!==ids.size||items.some(o=>layer(o).hidden||layer(o).locked)) return null;
@@ -2804,8 +2863,9 @@ export function initMountEditor(api) {
     } else if(single) entries.push(['Modifier la construction…',click('mountMechanicalGuide')]);
     if(single&&editTarget(single.id)) entries.unshift(['Modifier…',()=>editObject(single.id)]);
     const hasNodes=copyMountSelection(data,ids).nodes.length>0;
-    entries.push(['Copier',click('mountCopySelection'),hasNodes,'Ctrl+C'],
-      ['Coller',click('mountPasteSelection'),clipboard?.scope===currentScope,'Ctrl+V'],
+    const at=keyboard?null:contextPoint;
+    entries.push(['Couper',click('mountCutSelection'),hasNodes,'Ctrl+X'],['Copier',click('mountCopySelection'),hasNodes,'Ctrl+C'],
+      ['Coller',()=>safely(()=>pasteSelection(null,at)),pasteReady(),'Ctrl+V'],
       ['Dupliquer',click('mountOpticDuplicate'),hasNodes,'Ctrl+D'],
       ['Cadrer la sélection',click('mountFocus'),hasNodes,keyLabel('f')],
       ['Système relié',click('mountConnected'),connectedSelection(data,ids).length>0],
@@ -2824,6 +2884,9 @@ export function initMountEditor(api) {
     const key=letter(e.key.toLowerCase());
     return key===e.key.toLowerCase()?e:{key,shiftKey:e.shiftKey,preventDefault:()=>e.preventDefault(),stopPropagation:()=>e.stopPropagation()};
   }
+  let pointerInside=false,contextPoint=null,lastPaste=null;
+  const pointerAt=()=>pointerInside?lastPointer:null;
+  canvas.addEventListener('contextmenu',e=>{contextPoint=e.button===2||e.clientX?coords(e):null;},true);
   canvas.onkeydown=e=>{
     e=translated(e);
     if(e.key==='Escape'&&drag?.rewire) {
@@ -2831,7 +2894,7 @@ export function initMountEditor(api) {
     }
     if(drag&&e.key!=='Escape'&&(e.ctrlKey||e.metaKey||['Delete','Backspace','r','w','d','j','f','v','h','t','e','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key.length===1?e.key.toLowerCase():e.key))) {e.preventDefault();e.stopPropagation();return;}
     if(!cleanView()&&(e.ctrlKey||e.metaKey)&&!e.altKey) {
-      const command=e.key.toLowerCase(),action={a:selectAll,c:copySelection,v:()=>pasteSelection(),d:duplicate}[command];
+      const command=e.key.toLowerCase(),action={a:selectAll,c:copySelection,x:cutSelection,v:()=>pasteSelection(null,pointerAt()),d:duplicate}[command];
       if(action) {e.preventDefault();e.stopPropagation();safely(action);return;}
     }
     if(e.ctrlKey||e.metaKey||e.altKey||cleanView()) return;
@@ -2848,7 +2911,7 @@ export function initMountEditor(api) {
     if(action) {e.preventDefault();e.stopPropagation();safely(action);}
   };
   return {
-    mountContext,quickActions,
+    mountContext,quickActions,paste:()=>safely(()=>pasteSelection(null,pointerAt())),pasteReady,
     show(nextDomain='physics',nextSubject) {
       domain=nextDomain;
       if(nextSubject&&Object.hasOwn(physicsSections,nextSubject)) subject=nextSubject;

@@ -42,7 +42,7 @@ const texts={
   mountTikz:'Télécharger le montage pour LaTeX',mountPortType:'Choisir ce qui passe par la borne',mountLabelSide:'Placer le nom autour de l’objet',
   phoneSymbols:'Ouvrir la bibliothèque de symboles',phoneTools:'Ouvrir la barre d’outils',phoneModels:'Ouvrir les modèles prêts à poser',phoneProps:'Régler l’objet choisi',
   mountInspectTab:'Régler l’objet choisi',mountModelsTab:'Choisir un montage prêt à poser',mountLayersTab:'Organiser les calques',
-  mountSelectionLayer:'Changer le calque des objets choisis',mountCopySelection:'Copier la sélection (Ctrl+C)',mountPasteSelection:'Coller la sélection (Ctrl+V)',
+  mountSelectionLayer:'Changer le calque des objets choisis',mountCopySelection:'Copier la sélection (Ctrl+C)',mountCutSelection:'Couper la sélection (Ctrl+X)',mountPasteSelection:'Coller la sélection (Ctrl+V)',
   mountArrangeSelection:'Aligner, répartir ou grouper la sélection',mountNewLayer:'Ajouter un calque vide',
   opticsStudyType:'Choisir l’étude optique',opticsStudyAdd:'Donner les valeurs et ajouter l’étude',opticsStudyEdit:'Changer les valeurs de l’étude choisie',
   opticsStudyCsv:'Télécharger les valeurs dans un tableau',opticsStudyResult:'Lire les résultats et les hypothèses',

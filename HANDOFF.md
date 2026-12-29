@@ -1,5 +1,13 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.6 publiée
+
+**[Mimosa v78.19.6 · autonome](mimosa-v78.19.6.html)** · [Rapport et utilisation](reports/U07/relier-copier-aligner.md)
+
+Couper, copier, coller et dupliquer marchent pareil dans les douze ateliers, et la copie se pose sous la souris. Entre deux ateliers incompatibles, Mimosa propose une image. Un clic sur une borne ne crée plus de fil, et un court-circuit est signalé avant de relâcher. Des guides alignent les objets en Structure et en Dessin.
+
+Prochaine action : M29 et M48, pour terminer U07.
+
 ## Mimosa v78.19.5 publiée
 
 **[Mimosa v78.19.5 · autonome](mimosa-v78.19.5.html)** · [Rapport et utilisation](reports/U07/poser.md)
