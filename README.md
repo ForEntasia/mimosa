@@ -1,5 +1,13 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.8 · Licence MIT et rotation en Structure
+
+**[Mimosa v78.19.8 · autonome](mimosa-v78.19.8.html)** · [Rapport et utilisation](LICENCES-TIERS.md)
+
+Mimosa est sous licence MIT : chacun peut l’utiliser, le modifier et le partager en gardant la notice. Les ressources intégrées gardent leur licence. En Structure, R tourne la sélection quand plusieurs atomes sont choisis, et reste l’outil Cycle sinon.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.8.html`.
+
 # Mimosa v78.19.7 · Messages visibles et tout au clavier
 
 **[Mimosa v78.19.7 · autonome](mimosa-v78.19.7.html)** · [Rapport et utilisation](reports/U07/messages-et-clavier.md)

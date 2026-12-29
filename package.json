@@ -1,7 +1,8 @@
 {
   "name": "mimosa",
-  "version": "78.19.7",
+  "version": "78.19.8",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js"

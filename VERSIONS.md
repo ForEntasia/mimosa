@@ -120,3 +120,5 @@ Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes
 [Version v78.19.6 · relier, copier et aligner](reports/U07/relier-copier-aligner.md)
 
 [Version v78.19.7 · messages visibles et tout au clavier](reports/U07/messages-et-clavier.md)
+
+[Version v78.19.8 · licence MIT et rotation en Structure](LICENCES-TIERS.md)
