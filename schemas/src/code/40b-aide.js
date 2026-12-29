@@ -13,7 +13,7 @@ const TOUCHES = [
   ['Clic droit', 'ouvrir les commandes de l’objet ou de la feuille'],
   ['Maj', 'en traçant : angles de 15° ; en cliquant : choisir plusieurs objets'],
   ['Ctrl + Z, Ctrl + Y', 'annuler, rétablir'],
-  ['Ctrl + C, Ctrl + V', 'copier, coller'],
+  ['Ctrl + X, Ctrl + C, Ctrl + V', 'couper, copier, coller'],
   ['Ctrl + D', 'dupliquer'],
   ['Ctrl + G', 'grouper ; avec Maj, dégrouper'],
   ['Ctrl + A', 'tout choisir'],

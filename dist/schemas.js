@@ -30,6 +30,7 @@ export function initSchemas(api) {
     mode:()=>api.ready?.(),modeles:()=>api.models?.(),
     regle:()=>api.selectionRule?.()??'touch',
     copie:()=>api.copied?.(),colle:()=>api.pasteForeign?.()??false,collable:()=>Boolean(api.foreignCopy?.()),
+    zone:back=>api.zone?.(back),
     placer:()=>place(),enregistrer:()=>save(),importer:()=>open(),commandes:()=>palette()
   };
   function safely(action) {

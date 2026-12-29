@@ -34,6 +34,9 @@ def check_copy(browser, url, out=None):
     g.mouse.move(*grab); g.mouse.down(); g.keyboard.down('Alt'); g.mouse.move(grab[0], grab[1]+18, steps=3); g.mouse.move(grab[0], grab[1]+3, steps=3)
     expect(g.locator('#overlay [data-snap-axis]')).to_have_count(0); g.mouse.up(); g.keyboard.up('Alt')
     g.keyboard.press('Control+z')
+    # R tourne le tracé choisi, comme dans les montages
+    g.keyboard.press('Control+a'); g.keyboard.press('r'); assert all(i.get('rotation') or i.get('points') for i in doc()['items']), doc()['items']
+    g.keyboard.press('Control+z')
     # Ctrl+D partout
     g.keyboard.press('Control+a'); g.keyboard.press('Control+d'); assert len(doc()['items']) == 4
     g.keyboard.press('Control+z')

@@ -1,3 +1,4 @@
+import {singleStop,step,visibleItems} from './parcours.js';
 // Une seule bibliothèque pour tous les ateliers. Chaque nom n’a qu’une fiche :
 // deux versions différentes du même modèle deviennent deux boutons de cette fiche.
 const fold=text=>String(text).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9αβγδλμω]+/g,' ').trim();
@@ -150,7 +151,15 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     watcher?watcher.observe(slot):draw(slot);
     return node;
   }
-  function render() {
+  const items=()=>visibleItems(list,'button,summary'),stopOnce=singleStop(list,items);
+  list.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey) return;
+    const next=step(e,items(),e.target);
+    if(next) {e.preventDefault();e.stopPropagation();next.focus();}
+  });
+  list.addEventListener('toggle',()=>stopOnce(),true);
+  function render() {draw0();if(!symbols) stopOnce();}
+  function draw0() {
     for(const button of tabs.children) button.setAttribute('aria-pressed',String(button.textContent===type));
     symbols=type==='Symboles'&&native.available(subject);
     native.panel.hidden=!symbols;native.detail.hidden=true;pick.value=subject;

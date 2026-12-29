@@ -16,8 +16,10 @@ import {initMountEditor} from './mounteditor.js';
 import {installTips} from './bulles.js';
 import {createShortcuts,mountKeys} from './raccourcis.js';
 import {keyboard} from './clavier.js';
-import {createObjectBar} from './barrette.js';
+import {createObjectBar,freeArea} from './barrette.js';
 import {alignMove} from './alignement.js';
+import {createMessages,errorText,messageKind} from './messages.js';
+import {createZones} from './parcours.js';
 import {mountSvgExport} from './mountview.js';
 import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
 import {foldSymbol} from './symbolindex.js';
@@ -205,7 +207,11 @@ function labelShortcuts() {
   for(const [id,key] of Object.entries({mountSelect:'v',mountPan:'h',mountCallout:'t',mountFocus:'f',mountConnect:'w',mountRotate:'r',mountJunction:'j'})) mark($(id),'mount',key);
 }
 labelShortcuts();
-function setStatus(message) { $('statusText').textContent=message; }
+const messages=createMessages(()=>{
+  const sheet=schemas?.active?$('schemasWorkspace'):mountMode?$('mountStage'):$('stage'),box=node=>{const r=node.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};};
+  return sheet.getBoundingClientRect?freeArea(box(sheet),['inspector','modelPanel'].map($).filter(node=>node.getBoundingClientRect).map(box)):null;
+});
+function setStatus(message,kind) { $('statusText').textContent=message;messages.show(message,kind); }
 // Les panneaux sont des préférences locales, indépendantes du document et de son historique.
 const mountPanels=[
   ['toggleSymbols','symbolPanel','symbols'],
@@ -294,10 +300,14 @@ async function placeSchema() {
     setStatus('Schéma posé sur la page Dessin. L’original reste modifiable dans Schémas de cours.');
   } catch(error) {showError(error);}
 }
+let messagePlace='';
 function refreshWorkspace() {
   const mode=workspaceMode(),structure=mode==='structure',draw=mode==='draw';
   const physics=mode==='mounts';
   if(!physics) chemistryModule=mode;
+  // Les messages appartiennent à l’atelier quitté.
+  const place=mode+(physics?mountEditor?.scope():'')+Boolean(schemas?.active);
+  if(place!==messagePlace) {if(messagePlace) messages.clear();messagePlace=place;}
   $('chemistryModules').hidden=physics;
   $('mountScope').hidden=!physics;
   $('chemistryMode').setAttribute('aria-pressed',String(!physics));
@@ -2334,7 +2344,7 @@ function shortcutRows(scope,fixed) {
     shortcuts.rows(scope,subject).map(row=>line(row.name,row.letter)).join('')+fixed.map(row=>line(...row)).join('')+
     '</div><button type="button" id="editShortcuts">Changer les lettres…</button>';
 }
-const commonKeys=[['Tout sélectionner','Ctrl+A'],['Copier / coller','Ctrl+C / Ctrl+V'],['Supprimer','Suppr'],['Annuler / rétablir','Ctrl+Z / Ctrl+Maj+Z'],
+const commonKeys=[['Tout sélectionner','Ctrl+A'],['Couper / copier / coller','Ctrl+X / Ctrl+C / Ctrl+V'],['Dupliquer','Ctrl+D'],['Changer de zone','F6 / Maj+F6'],['Supprimer','Suppr'],['Annuler / rétablir','Ctrl+Z / Ctrl+Maj+Z'],
   ['Ouvrir','Ctrl+O'],['Enregistrer','Ctrl+S'],['Rechercher une commande','Ctrl+K'],['Annuler le geste','Échap']];
 function shortcutsDialog(scope) {
   const rows=shortcuts.rows(scope);
@@ -2369,10 +2379,11 @@ function workspaceHelp() {
     const key=letter=>shortcuts.label('mount',letter);
     showHelp('Outils · '+workspaceNames[mode],
       `<p>Choisis un symbole dans la bibliothèque ou insère un modèle. Utilise Relier (${key('w')}) pour raccorder deux éléments, et Légende fléchée (${key('t')}) pour annoter un point précis.</p>`+
+      '<p>Dans la liste des symboles, les flèches passent d’une carte à l’autre, Entrée pose le symbole, * l’ajoute aux favoris et ? ouvre sa fiche.</p>'+
       '<p>Maj + double-clic sélectionne les objets reliés. Ctrl+D duplique le groupe avec ses raccords.</p>'+
       '<p>Pour changer de borne, sélectionne la liaison et glisse une poignée carrée. Échap annule le geste.</p>'+
       '<p>Les commandes sont rangées dans Sélection, Insérer, Modifier, Calculer et Exporter, au-dessus de la feuille.</p>','mount',
-      [['Déplacer la sélection','Flèches'],['Dupliquer','Ctrl+D']]);
+      [['Déplacer la sélection','Flèches']]);
     return;
   }
   showHelp('Outils et raccourcis','<p class="muted">Glisse pour poser une liaison ou une flèche. Avec l’outil Sélection, double-clique sur un atome, une liaison ou une étiquette pour les modifier.</p>','structure',
@@ -2418,6 +2429,8 @@ function drawingKey(e) {
     const [x,y]=arrows[e.key],distance=e.shiftKey?10:1;
     e.preventDefault();commit(()=>transformPrecisely(subset(),{dx:x*distance,dy:y*distance}));return;
   }
+  // En Structure, R reste l’outil Cycle. En Dessin, la lettre est libre : elle tourne comme dans les montages.
+  if(workMode==='draw'&&char==='r'&&selection.size) {e.preventDefault();applyStructureCommand('rotate',true);return;}
   const quickElements={c:'C',n:'N',o:'O',s:'S',i:'I'};
   if(workMode==='structure'&&quickElements[char]) {
     e.preventDefault();element=quickElements[char];elementIsotope=null;
@@ -2446,6 +2459,17 @@ function drawingKey(e) {
   if(char==='+'||char==='=') zoom(1.2);
   if(char==='-') zoom(1/1.2);
 }
+// Zones de l’écran, dans l’ordre de lecture. F6 passe à la suivante.
+const sheetNow=()=>schemas?.active?$('schemasFrame')??$('schemasWorkspace'):mountMode?$('mountStage'):stage;
+const moveZone=createZones(()=>[
+  ['Barre du haut',screen?.active?$('screenTop'):document.querySelector('.studio-header')],['Outils',screen?.active?$('screenRail'):mountMode?$('mountToolsBar'):$('tools')],
+  ['Bibliothèque',screen?.active?$('screenSide'):$('symbolPanel')],['Feuille',sheetNow()],['Message',$('sheetMessage')],['Actions sur la sélection',$('objectBar')],
+  ['Réglages',mountMode?$('modelPanel'):$('inspector')],['Pages',document.querySelector('.page-line')]
+].filter(([,node])=>node));
+const changeZone=back=>{const name=moveZone(back);if(name) $('statusText').textContent='Zone : '+name;};
+keyboard.always('F6',e=>changeZone(e.shiftKey));
+$('skipSheet').onclick=()=>sheetNow().focus({preventScroll:true});
+window.addEventListener('resize',()=>{if(messages.kind) messages.place();});
 keyboard.window({open:()=>$('dialog').open});
 document.addEventListener('keydown',e=>keyboard.before(e),true);
 document.addEventListener('keydown',e=>keyboard.press(e,{project:projectShortcut,sheet:sheetShortcut}));
@@ -2783,7 +2807,12 @@ function mapAt(id) {
   setStatus('Correspondance '+n+' enregistrée');
 }
 function shortNumber(n) { return Number(n.toPrecision(6)).toLocaleString('fr-FR',{maximumFractionDigits:9}); }
-function showError(error) { setStatus(error.message); }
+function showError(error) {
+  const text=errorText(error);
+  if(text!==error?.message) console.error(error);
+  // Un conseil (« Sélectionne… ») s’efface seul. Une vraie erreur reste jusqu’à sa fermeture.
+  setStatus(text,messageKind(text)==='hint'?'hint':'error');
+}
 function reactionChangesDialog() {
   const arrowId=doc.items.find(i=>selection.has(i.id)&&i.type==='arrow')?.id;
   const report=mappedReactionChanges(doc,arrowId);
@@ -4303,7 +4332,7 @@ function drawingActions() {
 }
 const objectBar=createObjectBar({
   run(action) {try {action();}catch(error) {showError(error);}},
-  panels:()=>['inspector','modelPanel','screenSide','screenStrip','pathArrows','labPanel','mountHint'].map($).concat([...document.querySelectorAll('.mount-zoom,.canvas-badge')]).filter(Boolean),
+  panels:()=>['inspector','modelPanel','screenSide','screenStrip','pathArrows','labPanel','mountHint','sheetMessage'].map($).concat([...document.querySelectorAll('.mount-zoom,.canvas-badge')]).filter(Boolean),
   read() {
     if(schemas?.active||!mountEditor) return null;
     const found=mountMode?mountEditor.quickActions(objectPalette):drawingActions();
@@ -5665,7 +5694,7 @@ mountEditor=initMountEditor({letter:key=>shortcuts.canonical('mount',key),keyLab
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,
   chooseDrawing:id=>{const selected=mountDrawings().find(item=>item.id===id);if(selected) activateMount(selected);},
-  status:setStatus,modal,cleanView:()=>cleanView,copied:(data,scope)=>shareCopy({kind:'mount',scope,data,from:scope==='chemistry'?'Montages de chimie':physicsSections[scope].name}),foreignCopy:()=>foreignCopy(mountHere()),pasteForeign:()=>pasteForeign(mountHere()),refreshed:()=>{screen?.update();objectBar.update();},onScopeChange:()=>{schemas?.hide();refreshWorkspace();},saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),saveTikz:text=>download(text,'tex','application/x-tex;charset=utf-8'),newId:uid});
+  status:setStatus,modal,cleanView:()=>cleanView,fail:showError,copied:(data,scope)=>shareCopy({kind:'mount',scope,data,from:scope==='chemistry'?'Montages de chimie':physicsSections[scope].name}),foreignCopy:()=>foreignCopy(mountHere()),pasteForeign:()=>pasteForeign(mountHere()),refreshed:()=>{screen?.update();objectBar.update();},onScopeChange:()=>{schemas?.hide();refreshWorkspace();},saveCsv:text=>download(text,'csv','text/csv;charset=utf-8'),saveSvg:text=>download(text,'svg','image/svg+xml;charset=utf-8'),saveTikz:text=>download(text,'tex','application/x-tex;charset=utf-8'),newId:uid});
 bindCanvasMenus([[stage,drawingContext],[$('mountStage'),mountEditor.mountContext]],showError);
 $('chemistryMode').onclick=()=>{if(workspaceMode()==='mounts') setWorkMode(chemistryModule);};
 $('mountMode').onclick=()=>openMountMode('physics');
@@ -5682,7 +5711,7 @@ schemas=initSchemas({
     screen.openLibrary({type:'Modèles',subject:'course'});return true;
   },
   copied:()=>shareCopy({kind:'course',from:'Schémas de cours'}),pasteForeign:()=>pasteForeign({kind:'course'}),foreignCopy:()=>foreignCopy({kind:'course'}),
-  selectionRule:()=>$('selectionRule').value,
+  zone:changeZone,selectionRule:()=>$('selectionRule').value,
   appearance() {
     const style=getComputedStyle(document.documentElement);
     return {dark:preferences.theme==='dark',symbols:preferences.symbols,models:screen?.active?screen.right:preferences.models,clean:cleanView,simple:Boolean(screen?.active),

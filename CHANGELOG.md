@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.7 · Messages visibles et tout au clavier
+
+Fichier autonome : [mimosa-v78.19.7.html](mimosa-v78.19.7.html). [Rapport](reports/U07/messages-et-clavier.md)
+
+Un clic sans effet s’explique près de la feuille, et une erreur reste affichée jusqu’à sa fermeture. La feuille s’atteint en deux appuis, une liste de symboles ne compte que pour un seul Tab, les flèches passent d’une carte à l’autre et F6 change de zone. En Dessin, R tourne l’objet choisi.
+
 ## Mimosa v78.19.6 · Relier, copier et aligner
 
 Fichier autonome : [mimosa-v78.19.6.html](mimosa-v78.19.6.html). [Rapport](reports/U07/relier-copier-aligner.md)
