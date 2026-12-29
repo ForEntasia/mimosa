@@ -230,6 +230,12 @@
   addEventListener(
     'keydown',
     e => {
+      // F6 passe à la zone suivante de Mimosa
+      if (e.key == 'F6' && hote && !document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return hote.zone(e.shiftKey);
+      }
       if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
       const f = { s: 'enregistrer', o: 'importer', k: 'commandes' }[e.key.toLowerCase()];
       if (!f || !hote) return;

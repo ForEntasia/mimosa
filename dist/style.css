@@ -1364,3 +1364,14 @@ button { min-width:24px; min-height:24px }
 /* Borne survolée : plus grande et pleine, pour ne pas manquer le départ d’une liaison */
 #mountScene [data-mount-port] { transition:stroke-width .08s; cursor:crosshair }
 #mountScene [data-mount-port]:hover { stroke-width:6px; stroke-opacity:.75 }
+
+/* Message près de la feuille */
+#sheetMessage { position:fixed; z-index:6; transform:translateX(-50%); width:max-content; display:flex; align-items:center; gap:10px; padding:5px 6px 5px 14px; background:var(--text); color:var(--panel); border-radius:10px; box-shadow:0 4px 18px #0004; font-size:.88rem; line-height:1.35 }
+#sheetMessage[hidden] { display:none }
+#sheetMessage[data-kind=error] { background:#8c1f33; color:#fff }
+#sheetMessage button { flex:none; min-height:32px; padding:3px 10px; background:none; color:inherit; border-color:currentColor; font-size:.8rem }
+#sheetMessage:not([data-kind=error]) button { border-color:transparent; text-decoration:underline }
+/* Premier arrêt de tabulation */
+#skipSheet { position:fixed; z-index:40; left:8px; top:-60px; padding:8px 14px; background:var(--accent); color:var(--panel); border-radius:0 0 8px 8px }
+#skipSheet:focus { top:0 }
+@media print { #sheetMessage,#skipSheet { display:none } }

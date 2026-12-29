@@ -1,5 +1,13 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.7 · Messages visibles et tout au clavier
+
+**[Mimosa v78.19.7 · autonome](mimosa-v78.19.7.html)** · [Rapport et utilisation](reports/U07/messages-et-clavier.md)
+
+Un clic sans effet s’explique près de la feuille, et une erreur reste affichée jusqu’à sa fermeture. La feuille s’atteint en deux appuis, une liste de symboles ne compte que pour un seul Tab, les flèches passent d’une carte à l’autre et F6 change de zone. En Dessin, R tourne l’objet choisi.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.7.html`.
+
 # Mimosa v78.19.6 · Relier, copier et aligner
 
 **[Mimosa v78.19.6 · autonome](mimosa-v78.19.6.html)** · [Rapport et utilisation](reports/U07/relier-copier-aligner.md)

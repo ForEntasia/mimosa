@@ -21,6 +21,7 @@ import {symbolIndex} from './symbolindex.js';
 import {inspectorPanel} from './inspectorpanel.js';
 import {contextIds,orderEntries} from './contextmenu.js';
 import {alignMove} from './alignement.js';
+import {singleStop,step} from './parcours.js';
 import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {glassware} from './glassware.js';
 import {scientificArt} from './scientificcatalog.js';
@@ -167,7 +168,7 @@ export function initMountEditor(api) {
   for(const name of new Set(bank.map(t=>t.category))) studyFamily.append(el('option',name));
   studyFamily.onchange=()=>{templateSearch.value='';buildTemplateList();};
 
-  function safely(action) {try {action();}catch(e){status(e.message);}}
+  function safely(action) {try {action();}catch(e){if(api.fail) api.fail(e);else status(e.message);}}
   function current() {return read()??blankMount(domain);}
   function place(data,node,magnet=true) {
     const plan=mountPlan(data,node,magnet);
@@ -865,9 +866,10 @@ export function initMountEditor(api) {
       const buttons=(first?keys.filter(key=>matches.includes(key)):matches).map(makeChoice);
       const section=el('details',''),drawer=scope()+'·'+name;section.className='mount-symbol-group'+(first?' first-drawer':'');
       section.open=!resting||(openDrawers.get(drawer)??first);
-      if(resting) section.ontoggle=()=>openDrawers.set(drawer,section.open);
+      section.ontoggle=()=>{if(resting) openDrawers.set(drawer,section.open);stopOnce();};
       const grid=el('div','');grid.className='mount-symbol-grid';grid.append(...buttons);
-      section.append(el('summary',name),grid);
+      const head=el('summary',name);head.onkeydown=paletteKeys;
+      section.append(head,grid);
       groups.push(section);
     }
     palette.classList.add('categorized');
@@ -881,6 +883,15 @@ export function initMountEditor(api) {
       empty.append(reset);groups.push(empty);
     }
     palette.replaceChildren(...groups);
+    stopOnce();
+  }
+  // Un seul arrêt de tabulation pour toute la liste. Au repos, les titres des tiroirs en font partie.
+  const paletteItems=()=>[...palette.querySelectorAll('[data-mount-choice],.mount-symbol-group>summary,.symbol-empty button')].filter(node=>node.tagName==='SUMMARY'||!node.closest('details:not([open])'));
+  const stopOnce=singleStop(palette,paletteItems);
+  function paletteKeys(e) {
+    if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey) return;
+    const next=step(e,paletteItems(),e.target);
+    if(next) {e.preventDefault();e.stopPropagation();next.focus();}
   }
   function navigateSymbols(e,button=null) {
     if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey) return;
@@ -890,6 +901,17 @@ export function initMountEditor(api) {
       e.preventDefault();e.stopPropagation();search.value='';buildPalette();search.focus();return;
     }
     if(!choices.length) return;
+    if(button&&['*','?'].includes(e.key)) {
+      e.preventDefault();e.stopPropagation();
+      const key=button.getAttribute('data-mount-choice'),card=button.parentElement;
+      if(e.key==='*') {
+        card.querySelector('[data-mount-favorite]').click();
+        paletteItems().find(node=>node.getAttribute('data-mount-choice')===key)?.focus();
+      } else if(card.querySelector('[data-component-sheet]')) card.querySelector('[data-component-sheet]').click();
+      else {const more=card.querySelector('.symbol-source');more.open=!more.open;}
+      return;
+    }
+    if(button&&['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {paletteKeys(e);return;}
     if(e.key==='Enter') {
       e.preventDefault();e.stopPropagation();
       if(e.repeat) return;
@@ -970,7 +992,7 @@ export function initMountEditor(api) {
     const ids=selectedIds();
     if(!ids.size) return;
     const d=current(),next=withoutSelection(d,ids);
-    if(protectedRemoval(d,next)) {status('La suppression toucherait un calque masqué ou verrouillé.');return;}
+    if(protectedRemoval(d,next)) {status('La suppression toucherait un calque masqué ou verrouillé. Ouvre Calques pour le libérer.');return;}
     selectMany([]);anchor=null;staged=null;bends=[];
     commit(next);
   }
@@ -1112,7 +1134,7 @@ export function initMountEditor(api) {
     const next=attachWire(d,ref);
     anchor=null;bends=[];staged=null;
     if(next!==d) {commit(next);status(next.links.at(-1)?.rigid?'Pièces emboîtées.':'Liaison créée.');}
-    else {refresh();status('Ces bornes sont déjà reliées.');}
+    else {refresh();status('Ces bornes sont déjà reliées. Choisis une autre borne.');}
   }
   function newTemplate() {
     if(template.value==='') return;
@@ -2496,7 +2518,7 @@ export function initMountEditor(api) {
       if(anchor) {
         const candidate=aimLink(d,anchor,p,e);
         if(candidate&&!candidate.blocked) {finishLinkTarget(d,anchor,candidate,p);return;}
-        if(candidate?.blocked&&!nodeId) {status('Cette borne ne peut pas recevoir la liaison.');return;}
+        if(candidate?.blocked&&!nodeId) {status('Cette borne ne peut pas recevoir la liaison. Vise une borne de même couleur.');return;}
       }
       if(nodeId) {
         const ref={id:nodeId};
@@ -2814,7 +2836,7 @@ export function initMountEditor(api) {
         const point=snapGrid(p,!e.altKey,false,mechanicalGrid);
         const node={id:newId(),key:'mechanicalEnd',...point,turn:0,label:''};
         connectTargets({...source,nodes:[...source.nodes,node]},from,{id:node.id,port:0});
-      } else status(target?'Cette borne ne peut pas recevoir la liaison.':'Liaison annulée. Vise une borne pour raccorder.');
+      } else status(target?'Cette borne ne peut pas recevoir la liaison. Vise une borne de même couleur.':'Liaison annulée. Vise une borne pour raccorder.');
       return;
     }
     if(state.preview) {
