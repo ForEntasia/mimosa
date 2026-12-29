@@ -32,7 +32,7 @@ html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}
 html = html.replace('<script type="module" src="app.js"></script>', "")
 html = html.replace("</body>", f"{bootstrap}\n</body>")
 data = dist.parent / "data"
-notices = "\n\n".join((data / name).read_text() for name in ["SOURCES.md", "LICENSE-RDKIT.txt", "LICENSE-DEEPCHEM.txt", "LICENSE-CHEMICALS.txt", "optics/LICENSE-APACHE.txt","optics/photonics/LICENSE","scientific/LICENSE-SCHEMDRAW.txt","scientific/LICENSE-DIAGRAMS.txt"])
+notices = (dist.parent / "LICENSE").read_text() + "\n\n" + (dist.parent / "LICENCES-TIERS.md").read_text() + "\n\n" + "\n\n".join((data / name).read_text() for name in ["SOURCES.md", "LICENSE-RDKIT.txt", "LICENSE-DEEPCHEM.txt", "LICENSE-CHEMICALS.txt", "optics/LICENSE-APACHE.txt","optics/photonics/LICENSE","scientific/LICENSE-SCHEMDRAW.txt","scientific/LICENSE-DIAGRAMS.txt"])
 notice = notices.replace("--", "—")
 html = html.replace("</body>", f"<!-- Catalogue et attributions\n{notice}\n-->\n</body>")
 output.write_text(html)

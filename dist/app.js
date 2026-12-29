@@ -2387,7 +2387,7 @@ function workspaceHelp() {
     return;
   }
   showHelp('Outils et raccourcis','<p class="muted">Glisse pour poser une liaison ou une flèche. Avec l’outil Sélection, double-clique sur un atome, une liaison ou une étiquette pour les modifier.</p>','structure',
-    [['Longueur et angle libres','Alt + glisser'],['Déplacer le plan temporairement','Espace + glisser'],['Charge sur un atome sélectionné','+ / −']]);
+    [['Longueur et angle libres','Alt + glisser'],['Déplacer le plan temporairement','Espace + glisser'],['Charge sur un atome sélectionné','+ / −'],['Tourner plusieurs atomes sélectionnés de 30°',shortcuts.label('structure','r')]]);
 }
 $('help').onclick=()=>workspaceHelp();
 
@@ -2429,8 +2429,10 @@ function drawingKey(e) {
     const [x,y]=arrows[e.key],distance=e.shiftKey?10:1;
     e.preventDefault();commit(()=>transformPrecisely(subset(),{dx:x*distance,dy:y*distance}));return;
   }
-  // En Structure, R reste l’outil Cycle. En Dessin, la lettre est libre : elle tourne comme dans les montages.
-  if(workMode==='draw'&&char==='r'&&selection.size) {e.preventDefault();applyStructureCommand('rotate',true);return;}
+  // R tourne la sélection, comme dans les montages. En Structure, un atome ou une liaison seuls laissent R à l’outil Cycle.
+  const turns=workMode==='draw'?selection.size>0:['select','box','lasso'].includes(tool)&&
+    (doc.atoms.filter(a=>selection.has(a.id)).length>1||doc.items.some(i=>selection.has(i.id)));
+  if(char==='r'&&turns) {e.preventDefault();applyStructureCommand('rotate',true);return;}
   const quickElements={c:'C',n:'N',o:'O',s:'S',i:'I'};
   if(workMode==='structure'&&quickElements[char]) {
     e.preventDefault();element=quickElements[char];elementIsotope=null;

@@ -488,7 +488,7 @@ Les suffixes sont des numéros successifs. Les objectifs de catalogue se compten
 
 Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modifications de ce plan, distinctes des lots historiques comme M78-A. Cocher une étape après validation de son critère et des [contrôles communs](#u-controles). Consigner les résultats dans son rapport.
 
-- [ ] [U01 · Préparer sans rien casser](#u1) — M66, M69
+- [x] [U01 · Préparer sans rien casser](#u1) — M66, M69
 - [x] [U02 · Réparer ce qui est cassé](#u2) — M1 à M9
 - [ ] [U03 · Une seule liste de mots et de commandes](#u3) — M64, M11, M12, M80
 - [ ] [U04 · Un seul style](#u4) — M71 à M73, M23, M49 à M51
@@ -503,12 +503,12 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - [ ] [U13 · Ajouter les outils pour la classe](#u13) — M42 à M46, M47
 - [ ] [U14 · Nettoyer et publier](#u14) — M65, M67
 
-**Avancement au 30 décembre 2026** · 37 modifications terminées sur 80 : M1 à M14, M17 à M24, M26 à M31, M48 à M50, M59, M60, M63, M66, M74, M79. Six sont commencées : M64, M65, M71, M72, M73, M80.
+**Avancement au 30 décembre 2026** · 38 modifications terminées sur 80 : M1 à M14, M17 à M24, M26 à M31, M48 à M50, M59, M60, M63, M66, M69, M74, M79. Six sont commencées : M64, M65, M71, M72, M73, M80.
 
-- U01 attend seulement M69, le choix de la licence, qui revient aux auteurs.
+- U01 est terminée : [licence MIT](LICENSE) choisie par l’auteur, [ressources intégrées](LICENCES-TIERS.md) recensées. Deux ensembles de fiches restent à éclaircir.
 - U03 attend la fin de M64 et de M80.
 - U04 attend M51 et la fin de M71, M72 et M73.
-- U07 : ses dix modifications sont faites. Rapports : [M74](reports/U07/selection.md), [M79](reports/U07/clavier.md), [M19](reports/U07/petite-barre.md), [M26 et M27](reports/U07/poser.md), [M28, M30 et M31](reports/U07/relier-copier-aligner.md), [M29 et M48](reports/U07/messages-et-clavier.md). Avant de la cocher : essayer un vrai Safari et un téléphone, et décider si R doit aussi tourner en Structure.
+- U07 : ses dix modifications sont faites. Rapports : [M74](reports/U07/selection.md), [M79](reports/U07/clavier.md), [M19](reports/U07/petite-barre.md), [M26 et M27](reports/U07/poser.md), [M28, M30 et M31](reports/U07/relier-copier-aligner.md), [M29 et M48](reports/U07/messages-et-clavier.md). Avant de la cocher : essayer un vrai Safari et un téléphone.
 - U09 est commencée : bibliothèque unique et écran simplifié, [rapport](reports/U09/ecran-simplifie.md). L’ancien écran reste disponible.
 - Contenu de prépa : 84 schémas types, transformations, version R et cartes de révision, [rapport](reports/U09/contenu-prepa.md).
 - La suite est U08, avec M76. U08 et U10 à U14 ne sont pas commencées, sauf une partie de M65.

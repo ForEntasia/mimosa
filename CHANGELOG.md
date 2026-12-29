@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.8 · Licence MIT et rotation en Structure
+
+Fichier autonome : [mimosa-v78.19.8.html](mimosa-v78.19.8.html). [Rapport](LICENCES-TIERS.md)
+
+Mimosa est sous licence MIT : chacun peut l’utiliser, le modifier et le partager en gardant la notice. Les ressources intégrées gardent leur licence. En Structure, R tourne la sélection quand plusieurs atomes sont choisis, et reste l’outil Cycle sinon.
+
 ## Mimosa v78.19.7 · Messages visibles et tout au clavier
 
 Fichier autonome : [mimosa-v78.19.7.html](mimosa-v78.19.7.html). [Rapport](reports/U07/messages-et-clavier.md)

@@ -1,5 +1,13 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.8 publiée
+
+**[Mimosa v78.19.8 · autonome](mimosa-v78.19.8.html)** · [Rapport et utilisation](LICENCES-TIERS.md)
+
+Mimosa est sous licence MIT : chacun peut l’utiliser, le modifier et le partager en gardant la notice. Les ressources intégrées gardent leur licence. En Structure, R tourne la sélection quand plusieurs atomes sont choisis, et reste l’outil Cycle sinon.
+
+Prochaine action : U08, un seul projet et un seul historique.
+
 ## Mimosa v78.19.7 publiée
 
 **[Mimosa v78.19.7 · autonome](mimosa-v78.19.7.html)** · [Rapport et utilisation](reports/U07/messages-et-clavier.md)

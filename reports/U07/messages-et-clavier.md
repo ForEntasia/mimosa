@@ -30,5 +30,5 @@ Changer d’atelier efface les messages. Une erreur interne du programme n’aff
 
 - Le choix des messages à montrer se fait d’après leur début de phrase. Un nouveau message doit suivre le même ton pour paraître.
 - Dans les montages, on ne passe pas encore d’un objet à l’autre avec Tab. Schémas de cours le permet déjà.
-- En Structure, R reste l’outil Cycle : la rotation passe par la petite barre.
+- Après la v78.19.7 : en Structure, R tourne de 30° quand plusieurs atomes sont choisis. Pour un atome seul, une liaison seule ou sans sélection, R reste l’outil Cycle.
 - Aucun lecteur d’écran, vrai Safari ni vrai téléphone n’a été essayé.
