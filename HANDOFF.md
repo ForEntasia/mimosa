@@ -1,5 +1,11 @@
 # Passation · 23 décembre 2026
 
+## Unification · Un seul gardien du clavier, M79
+
+[Rapport U07](reports/U07/clavier.md)
+
+Une touche ne lance plus jamais deux actions. Quand un menu ou la bibliothèque du téléphone est ouvert, Suppr et les lettres n’atteignent plus la feuille cachée derrière. Échap ferme une seule chose à la fois. Dans les montages, Suppr et Échap agissent même si un bouton a gardé le focus. AltGr ne déclenche plus de raccourci. Branche `ia/u07/gardien-clavier`, à partir de `ia/u09/contenu-prepa`. Prochaine action : M19, la petite barre près de l’objet.
+
 ## Prépa · 84 schémas types, réactions enchaînées et téléphone
 
 [Rapport](reports/U09/contenu-prepa.md)

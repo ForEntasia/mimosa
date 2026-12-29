@@ -15,6 +15,7 @@ import {mountSubject,physicsSections} from './mountlibrary.js';
 import {initMountEditor} from './mounteditor.js';
 import {installTips} from './bulles.js';
 import {createShortcuts,mountKeys} from './raccourcis.js';
+import {keyboard} from './clavier.js';
 import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
 import {foldSymbol} from './symbolindex.js';
 import {barGroups} from './barre.js';
@@ -2357,29 +2358,31 @@ function workspaceHelp() {
 }
 $('help').onclick=()=>workspaceHelp();
 
-document.addEventListener('keydown',e=>{
-  if($('dialog').open || e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')) return;
-  const mod=e.ctrlKey||e.metaKey,typed=e.key.toLowerCase();
-  const char=mod||mountMode?typed:shortcuts.canonical(workMode,typed);
+// Les raccourcis du projet valent partout. Ceux de la feuille dépendent de l’atelier actif.
+const projectShortcut=e=>({
+  s:saveFile,o:openDialog,k:commandPalette,z:()=>undo(e.shiftKey),y:()=>undo(true)
+})[e.key.toLowerCase()];
+function sheetShortcut(e,mod) {
+  // L’éditeur de schémas de cours gère son propre clavier dans son cadre.
+  if(schemas?.active) return;
+  if(mountMode) mountKey(e,mod);
+  else if(!mod) drawingKey(e);
+  else if(e.key.toLowerCase()==='a') {e.preventDefault();selectAll();}
+}
+function mountKey(e,mod) {
+  const typed=e.key.toLowerCase();
   if(mod) {
-    // Ces gestes concernent la feuille de l’éditeur, qui gère son propre clavier.
-    if(schemas?.active&&['a','c','v','d'].includes(char)) return;
-    if(mountMode&&['c','v','d'].includes(char)) {
-      e.preventDefault();
-      $({c:'mountCopySelection',v:'mountPasteSelection',d:'mountOpticDuplicate'}[char]).click();
-      return;
-    }
-    const action={
-      s:saveFile,o:openDialog,k:commandPalette,z:()=>undo(e.shiftKey),y:()=>undo(true),
-      a:()=>mountMode?mountEditor.selectAll():selectAll()
-
-    }[char];
-    if(action) {e.preventDefault();action();}
+    if(typed==='a') {e.preventDefault();mountEditor.selectAll();}
+    const command={c:'mountCopySelection',v:'mountPasteSelection',d:'mountOpticDuplicate'}[typed];
+    if(command) {e.preventDefault();$(command).click();}
     return;
   }
-  // Une lettre agit aussi quand un bouton de la barre garde le focus.
-  if(mountMode&&!e.altKey&&!schemas?.active&&/^[a-z0-9]$/.test(typed)) mountEditor.key(e);
-  if(e.altKey||mountMode) return;
+  // La feuille a déjà répondu si elle a le focus. Sinon, un bouton l’a gardé : la touche vaut quand même.
+  if(e.target!==$('mountStage')&&(/^[a-z0-9]$/.test(typed)||['delete','backspace','escape'].includes(typed))) mountEditor.key(e);
+}
+function drawingKey(e) {
+  const char=shortcuts.canonical(workMode,e.key.toLowerCase());
+  if(e.altKey) return;
   // Maj prépare un ajout à la sélection : les pointes ne doivent pas couvrir l’objet voisin.
   if(e.key==='Shift') {clearTimeout(pathArrowTimer);closePathArrows();return;}
   if(e.key==='Escape'&&drag) {cancelGesture();e.preventDefault();return;}
@@ -2416,7 +2419,10 @@ document.addEventListener('keydown',e=>{
   }
   if(char==='+'||char==='=') zoom(1.2);
   if(char==='-') zoom(1/1.2);
-});
+}
+keyboard.window({open:()=>$('dialog').open});
+document.addEventListener('keydown',e=>keyboard.before(e),true);
+document.addEventListener('keydown',e=>keyboard.press(e,{project:projectShortcut,sheet:sheetShortcut}));
 document.addEventListener('keyup',e=>{if(e.key===' ') {space=false;if(tool!=='pan')stage.style.cursor=tool==='select'?'default':'crosshair';}});
 window.addEventListener('blur',()=>{space=false;});
 function currentSession() {
@@ -5455,11 +5461,8 @@ function installStudioMenus() {
   }
   document.addEventListener('pointerdown',outside);
   document.addEventListener('focusin',outside);
-  if(phoneWidth) document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&phone.getAttribute('aria-expanded')==='true') {
-      e.preventDefault();e.stopPropagation();closePhoneMenu();phone.focus();
-    }
-  },true);
+  if(phoneWidth) keyboard.window({project:true,open:()=>phone.getAttribute('aria-expanded')==='true',close() {closePhoneMenu();phone.focus();}});
+  keyboard.window({project:true,open:()=>expandedMenu(root),close() {const trigger=expandedMenu(root);trigger.click();trigger.focus();}});
   root.addEventListener('click',e=>{
     const button=e.target.closest?.('button');
     if(button&&!button.hasAttribute('aria-expanded')) closePhoneMenu();
@@ -5468,11 +5471,7 @@ function installStudioMenus() {
     if(e.relatedTarget&&!root.contains(e.relatedTarget)) expandedMenu(root)?.click();
   });
   root.addEventListener('keydown',e=>{
-    if(e.key==='Escape') {
-      e.preventDefault();e.stopPropagation();
-      const trigger=expandedMenu(root);
-      trigger?.click();trigger?.focus();
-    } else if(['ArrowDown','ArrowUp'].includes(e.key)) {
+    if(['ArrowDown','ArrowUp'].includes(e.key)) {
       const row=e.target.parentElement,panel=row?.parentElement;
       if(!panel?.classList.contains('menu-panel')) return;
       const buttons=Array.from(panel.children).map(child=>child.firstElementChild).filter(Boolean);
@@ -5937,7 +5936,7 @@ function setupPhoneLibrary() {
     panel.hidden=false;library.changed();library.show({type:'Tout',subject:schemas.active?'course':mountMode?(mountDomain==='chemistry'?'chemistry':mountEditor.scope()):workMode==='draw'?'draw':'chemistry',query:''});
     panel.querySelector('#libraryClose').focus();
   };
-  panel.addEventListener('keydown',e=>{if(e.key==='Escape') {e.preventDefault();e.stopPropagation();close();}});
+  keyboard.window({open:()=>panel.hidden===false,close});
   window.matchMedia?.('(min-width:700px)').addEventListener?.('change',e=>{if(e.matches) {panel.hidden=true;panel.replaceChildren();library=null;}});
 }
 setupScreen();

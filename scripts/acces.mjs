@@ -5,7 +5,7 @@ export function clavier(source,ateliers,add){
   const shortcuts=(atelier,table)=>{
     for(const [key,name] of Object.entries(table))add(atelier,name,'Feuille','',key,'Clavier');
   };
-  const host=source.slice(source.indexOf("document.addEventListener('keydown',e=>{\n  if($('dialog').open"),source.indexOf("document.addEventListener('keyup',e=>{if(e.key===' ')"));
+  const host=source.slice(source.indexOf('const projectShortcut=e=>({'),source.indexOf("document.addEventListener('keyup',e=>{if(e.key===' ')"));
   assert.ok(host.includes('quickElements')&&host.includes('saveFile'));
   const mounts=source.slice(source.indexOf('canvas.onkeydown=e=>{'),source.indexOf('mountContext,\n    show(nextDomain'));
   const tools=source.match(/const toolDefs=\[([\s\S]*?)\n\];/)[1];

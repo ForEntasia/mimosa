@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Unification · Un seul gardien du clavier, M79
+
+[Rapport U07](reports/U07/clavier.md)
+
+Une touche ne lance plus jamais deux actions. Quand un menu ou la bibliothèque du téléphone est ouvert, Suppr et les lettres n’atteignent plus la feuille cachée derrière. Échap ferme une seule chose à la fois. Dans les montages, Suppr et Échap agissent même si un bouton a gardé le focus. AltGr ne déclenche plus de raccourci.
+
 ## Prépa · 84 schémas types, réactions enchaînées et téléphone
 
 [Rapport](reports/U09/contenu-prepa.md)
