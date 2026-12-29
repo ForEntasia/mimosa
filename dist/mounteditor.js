@@ -2437,8 +2437,8 @@ export function initMountEditor(api) {
     if(port&&['select','link'].includes(mode)) {
       const id=port.getAttribute('data-mount-node'),index=Number(port.getAttribute('data-mount-port'));
       if(!anchor&&!bodyFrom) {
-        anchor={id,port:index};
-        drag={id:e.pointerId,linkFrom:anchor,source:d,p};
+        anchor={id,port:index};if(mode==='select') pressedNode=id;
+        drag={id:e.pointerId,linkFrom:anchor,source:d,p,tap:tapOf(id,e),repeat:repeated(previous,id,e)};
         canvas.setPointerCapture(e.pointerId);refresh();return;
       }
       portClick(id,index);return;
@@ -2586,7 +2586,8 @@ export function initMountEditor(api) {
       if(id) selectConnected(new Set([id]));
       return;
     }
-    if(e.target.closest('[data-mount-port]')) return;
+    // Une borne peut occuper le centre d’une pièce, comme celui d’une lentille : le double-clic modifie la pièce.
+    if(e.target.closest('[data-mount-port]')) {if(mode!=='select') return;cancelLink();}
     const id=targetId(e.target)??(pressedNode===selection?pressedNode:null)??(pressedLink===selection?pressedLink:null);
     if(!id||edited?.id===id&&e.timeStamp-edited.time<500) return;
     editPressed(id,e,!!e.target.closest('[data-mount-contents]')||pressedContents&&id===selection);
@@ -2735,7 +2736,16 @@ export function initMountEditor(api) {
     }
     if(state.linkFrom) {
       const p=coords(e);
-      if(Math.hypot(p.x-state.p.x,p.y-state.p.y)<4*handleScale()) {refresh();return;}
+      // Distance à l’écran : l’ouverture d’un panneau peut déplacer la feuille entre l’appui et le relâchement.
+      if(Math.hypot(e.clientX-state.tap.x,e.clientY-state.tap.y)<4) {
+        // Avec Sélection, un simple clic sur une borne choisit la pièce. Il ne commence pas de liaison.
+        if(mode==='select') {
+          cancelLink();selection=state.linkFrom.id;openInspector();refresh();
+          if(state.repeat) editPressed(selection,e,false);else lastTap=state.tap;
+          return;
+        }
+        refresh();return;
+      }
       const target=aimLink(state.source,state.linkFrom,p,e);
       const from=state.linkFrom,source=state.source;
       const origin=source.nodes.find(n=>n.id===from.id);

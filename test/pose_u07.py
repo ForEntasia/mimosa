@@ -52,6 +52,12 @@ def check_place(browser, url, out=None):
     assert drawers()[0] == 'Favoris', drawers()
     g.locator('#mountSymbols summary', has_text='Capacités').click(); g.locator('#mountSymbols details[open] [data-mount-favorite="polarcap"]').first.click()
     assert 'Capacités' in drawers(), drawers()
+    # Une borne au centre d’une lentille : un clic choisit la pièce, un double-clic l’ouvre, aucun lien ne part
+    go('mountOptics'); pick('converge'); stage.click(position={'x':300,'y':300}); g.wait_for_timeout(700)
+    x, y = g.locator('#mountScene [data-mount-port="2"]').evaluate('n=>{const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}')
+    g.keyboard.press('Escape'); g.mouse.click(x, y); g.wait_for_timeout(700); g.mouse.click(x, y); g.wait_for_timeout(700)
+    assert 'borne compatible' not in g.locator('#mountHint').inner_text(), g.locator('#mountHint').inner_text()
+    g.mouse.dblclick(x, y); expect(g.locator('#dialog')).to_be_visible()
     ctx.close()
     assert not errors, errors
     print('M26 M27 OK · pose en série, rotation en main, insertion sur un fil, huit symboles courants', flush=True)
