@@ -2390,6 +2390,8 @@ function sheetShortcut(e,mod) {
   if(mountMode) mountKey(e,mod);
   else if(!mod) drawingKey(e);
   else if(e.key.toLowerCase()==='a') {e.preventDefault();selectAll();}
+  // Safari n’envoie pas toujours l’évènement « paste » hors d’un champ : la dernière copie de Mimosa prend alors le relais.
+  else if(e.key.toLowerCase()==='v') {clearTimeout(pasteWait);pasteWait=setTimeout(()=>pasteFromMenu(stagePointer),150);}
   else if(e.key.toLowerCase()==='d') {e.preventDefault();if(selection.size) duplicateOffset();else setStatus('Choisis un objet, puis Ctrl+D pour le dupliquer.');}
 }
 function mountKey(e,mod) {
@@ -4203,7 +4205,9 @@ function openDrawClipboard(e,cut=false) {
 }
 document.addEventListener('copy',e=>openDrawClipboard(e));
 document.addEventListener('cut',e=>openDrawClipboard(e,true));
+let pasteWait=0;
 document.addEventListener('paste',e=>{
+  clearTimeout(pasteWait);
   if(mountMode||$('dialog').open||e.target.closest?.('input,textarea,select,[contenteditable]')) return;
   const text=e.clipboardData?.getData('text/plain')?.trim()??'';
   try {

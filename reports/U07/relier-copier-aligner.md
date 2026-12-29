@@ -27,6 +27,7 @@
 
 ## Limites
 
+- Safari n’envoie pas toujours l’évènement de collage hors d’un champ. Mimosa colle alors sa dernière copie interne.
 - L’image d’une copie n’est plus modifiable. Une sélection trop lourde est refusée avec un message.
 - Si le navigateur refuse l’accès au presse-papiers, Mimosa se fie à sa dernière copie interne.
 - Le court-circuit est cherché sur les dipôles à deux bornes, comme dans « Réseaux ».
