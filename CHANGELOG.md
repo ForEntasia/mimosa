@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.3 · Contenu de prépa et clavier sûr
+
+Fichier autonome : [mimosa-v78.19.3.html](mimosa-v78.19.3.html). [Rapport](reports/U09/contenu-prepa.md)
+
+84 schémas types de prépa, réactions enchaînées, version R et cartes de révision rejoignent la bibliothèque. Une touche ne lance plus jamais deux actions, et rien n’atteint la feuille derrière un menu ouvert. Sur téléphone, la feuille prend toute la largeur. Aucune commande retirée.
+
 ## Unification · Un seul gardien du clavier, M79
 
 [Rapport U07](reports/U07/clavier.md)

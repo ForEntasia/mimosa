@@ -1,5 +1,13 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.3 · Contenu de prépa et clavier sûr
+
+**[Mimosa v78.19.3 · autonome](mimosa-v78.19.3.html)** · [Rapport et utilisation](reports/U09/contenu-prepa.md)
+
+84 schémas types de prépa, réactions enchaînées, version R et cartes de révision rejoignent la bibliothèque. Une touche ne lance plus jamais deux actions, et rien n’atteint la feuille derrière un menu ouvert. Sur téléphone, la feuille prend toute la largeur. Aucune commande retirée.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.3.html`.
+
 # Mimosa v78.19.2 · Écran simplifié et réactions types
 
 **[Mimosa v78.19.2 · autonome](mimosa-v78.19.2.html)** · [Rapport et utilisation](reports/U09/ecran-simplifie.md)
