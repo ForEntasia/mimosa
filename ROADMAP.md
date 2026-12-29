@@ -503,13 +503,14 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - [ ] [U13 · Ajouter les outils pour la classe](#u13) — M42 à M46, M47
 - [ ] [U14 · Nettoyer et publier](#u14) — M65, M67
 
-**Avancement au 22 décembre 2026, sur la branche de travail** · 28 modifications terminées sur 80 : M1 à M14, M17, M18, M20 à M24, M49, M50, M59, M60, M63, M66, M74. Six sont commencées : M64, M65, M71, M72, M73, M80.
+**Avancement au 29 décembre 2026, sur la branche de travail** · 29 modifications terminées sur 80 : M1 à M14, M17, M18, M20 à M24, M49, M50, M59, M60, M63, M66, M74, M79. Six sont commencées : M64, M65, M71, M72, M73, M80.
 
 - U01 attend seulement M69, le choix de la licence, qui revient aux auteurs.
 - U03 attend la fin de M64 et de M80.
 - U04 attend M51 et la fin de M71, M72 et M73.
-- U07 est commencée avec M74. La suite est M79.
+- U07 est commencée avec M74 et [M79](reports/U07/clavier.md). La suite est M19.
 - U09 est commencée : bibliothèque unique et écran simplifié, [rapport](reports/U09/ecran-simplifie.md). L’ancien écran reste disponible.
+- Contenu de prépa : 84 schémas types, transformations, version R et cartes de révision, [rapport](reports/U09/contenu-prepa.md).
 - U08 et U10 à U14 ne sont pas commencées, sauf une partie de M65.
 
 Preuves · [U02](reports/U02/), [U03](reports/U03/commandes.md), [U04](reports/U04/), [U06](reports/U06/outils-bulles-raccourcis.md), [U07](reports/U07/selection.md). Safari réel et un téléphone physique restent à essayer. Intégré dans main le 23 décembre 2026 par la [PR nº 154](https://github.com/ForEntasia/mimosa/pull/154) et publié en [v78.19.2](mimosa-v78.19.2.html).

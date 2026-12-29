@@ -1,4 +1,5 @@
 import {electricGroups} from './studies.js';
+import {keyboard} from './clavier.js';
 
 // Une seule organisation pour les montages : le bouton garde son identifiant,
 // seul son emplacement change. Un groupe vide ne laisse ni titre ni menu.
@@ -37,6 +38,8 @@ export function mountToolbar(byId) {
       menu.style.maxHeight=Math.max(160,innerHeight-Math.min(rect.bottom+4,innerHeight*.45)-8)+'px';
     });
     menu.addEventListener('click',e=>{if(e.target.closest('button')) menu.hidePopover();},true);
+    // Le navigateur ferme lui-même ce menu sur Échap.
+    if(menu.showPopover) keyboard.window({project:true,open:()=>menu.matches(':popover-open')});
     toggle.addEventListener('keydown',e=>{
       if(e.key!=='ArrowDown') return;
       e.preventDefault();if(!menu.matches(':popover-open')) menu.showPopover();

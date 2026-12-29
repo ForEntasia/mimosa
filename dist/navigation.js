@@ -1,3 +1,4 @@
+import {keyboard} from './clavier.js';
 const titles=['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide'];
 
 // Chaque feuille conserve sa fonction et son raccourci. Les titres de pages
@@ -153,7 +154,7 @@ export function disciplinePicker(nav) {
     panel.append(note);panel.hidden=false;more.setAttribute('aria-expanded','true');
   }
   more.onclick=()=>{if(panel.hidden){show();panel.firstElementChild.focus();}else close();};
-  document.addEventListener('keydown',e=>{if(!panel.hidden&&e.key==='Escape'){close();more.focus();}});
+  keyboard.window({project:true,open:()=>panel.hidden===false,close() {close();more.focus();}});
   document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&e.target!==more) close();});
   document.addEventListener('focusin',e=>{if(!panel.contains(e.target)&&e.target!==more) close();});
   window.addEventListener('resize',()=>{close();update();});

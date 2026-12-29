@@ -1,4 +1,24 @@
-# Passation · 23 décembre 2026
+# Passation · 30 décembre 2026
+
+## Mimosa v78.19.3 publiée
+
+**[Mimosa v78.19.3 · autonome](mimosa-v78.19.3.html)** · [Rapport et utilisation](reports/U09/contenu-prepa.md)
+
+84 schémas types de prépa, réactions enchaînées, version R et cartes de révision rejoignent la bibliothèque. Une touche ne lance plus jamais deux actions, et rien n’atteint la feuille derrière un menu ouvert. Sur téléphone, la feuille prend toute la largeur. Aucune commande retirée.
+
+Prochaine action : M19, la petite barre près de l’objet.
+
+## Unification · Un seul gardien du clavier, M79
+
+[Rapport U07](reports/U07/clavier.md)
+
+Une touche ne lance plus jamais deux actions. Quand un menu ou la bibliothèque du téléphone est ouvert, Suppr et les lettres n’atteignent plus la feuille cachée derrière. Échap ferme une seule chose à la fois. Dans les montages, Suppr et Échap agissent même si un bouton a gardé le focus. AltGr ne déclenche plus de raccourci.
+
+## Prépa · 84 schémas types, réactions enchaînées et téléphone
+
+[Rapport](reports/U09/contenu-prepa.md)
+
+La bibliothèque contient 84 schémas types de prépa (mécanismes, profils, conformations, orbitales, cristaux, binaires, potentiel-pH, Ellingham, i-E, cycles, chute, focométrie, catalyse). « Transformer ma molécule… » enchaîne les étapes d’une synthèse, « Version R » généralise une réaction et « Cartes de révision… » interroge. La recherche corrige les fautes et propose aussi les outils. Sur téléphone, la feuille prend toute la largeur. Rien n’est retiré.
 
 ## Mimosa v78.19.2 publiée
 

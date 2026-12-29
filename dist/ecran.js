@@ -1,5 +1,6 @@
 import {icon} from './icons.js';
 import {commandName,keyLabel} from './commandes.js';
+import {keyboard} from './clavier.js';
 
 // L’écran simplifié : une barre en haut, les outils à gauche, une bibliothèque, les réglages à droite.
 // Les commandes d’origine gardent leur identifiant. Chacune n’est montrée qu’à un seul endroit.
@@ -218,12 +219,9 @@ export function createScreen(api) {
     if(screen.active&&!e.target.closest?.('.screen-pop,#screenAtelier,#screenMenu,[data-id=more]')) closePops();
   },true);
   window.addEventListener('blur',()=>{if(screen.active&&document.activeElement?.tagName==='IFRAME') closePops();});
-  document.addEventListener('keydown',e=>{
-    if(!screen.active||e.key!=='Escape') return;
-    const open=!ateliers.hidden?atelier:!menus.hidden?menu:!more.hidden?rail.querySelector('[data-id=more]'):null;
-    if(open) {e.preventDefault();e.stopPropagation();closePops();open.focus();return;}
-    if(side.contains(e.target)&&!$('dialog').open) {e.preventDefault();e.stopPropagation();screen.openSide('');rail.firstElementChild.focus();}
-  },true);
+  const popped=()=>!screen.active?null:!ateliers.hidden?atelier:!menus.hidden?menu:!more.hidden?rail.querySelector('[data-id=more]'):null;
+  keyboard.window({project:true,open:popped,close() {const trigger=popped();closePops();trigger.focus();}});
+  keyboard.window({sheet:true,open:e=>screen.active&&side.contains(e.target),close() {screen.openSide('');rail.firstElementChild.focus();}});
   screen.start=apply;
   return screen;
 }

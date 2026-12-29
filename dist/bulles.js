@@ -1,3 +1,4 @@
+import {keyboard} from './clavier.js';
 // Nom, usage et raccourci éventuel. L’infobulle du navigateur sert à la souris ;
 // la même phrase s’affiche au clavier, où title seul reste invisible.
 const texts={
@@ -75,5 +76,5 @@ function keyboardTips() {
     tip.style.top=(box.bottom+size.height+6>innerHeight?box.top-size.height-6:box.bottom+6)+'px';
   });
   for(const name of ['focusout','pointerdown','scroll']) document.addEventListener(name,hide,true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape') hide();},true);
+  keyboard.onEscape(hide);
 }
