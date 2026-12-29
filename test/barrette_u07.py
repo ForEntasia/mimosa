@@ -3,6 +3,8 @@ import json
 from playwright.sync_api import expect
 from temoins_u01 import isolated_context
 
+# La barre suit l’affichage : attendre l’image suivante avant de la lire
+NEXT_FRAME = "()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,30))))"
 NAMES = "l=>l.map(b=>b.textContent||b.getAttribute('aria-label'))"
 COVER = """sel=>{const b=document.querySelector('#objectBar').getBoundingClientRect();
   return [...document.querySelectorAll(sel)].some(n=>{const r=n.getBoundingClientRect();return r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom})}"""
@@ -21,7 +23,7 @@ def check_object_bar(browser, url, out=None):
     for ecran in (True, False):
         ctx = isolated_context(browser, ecran=ecran, viewport={'width':1366,'height':768}); g = ctx.new_page()
         g.on('pageerror', lambda e: errors.append(str(e))); g.goto(url)
-        bar = g.locator('#objectBar'); names = lambda: g.locator('#objectBar .object-row button').evaluate_all(NAMES)
+        bar = g.locator('#objectBar'); names = lambda: g.evaluate(NEXT_FRAME) or g.locator('#objectBar .object-row button').evaluate_all(NAMES)
         go = lambda i: g.locator('#'+i).evaluate('e=>e.click()')
         press = lambda name: g.locator('#objectBar .object-row button', has_text=name).click()
         # Structure : atome puis liaison
