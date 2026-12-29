@@ -1,3 +1,4 @@
+import {unknownFields} from './objets.js';
 import {blank,uid,validateDoc} from './model.js';
 export const paperSizes={A4:[210,297],A3:[297,420],Letter:[215.9,279.4]};
 export function newPage(document=blank()) {
@@ -28,7 +29,7 @@ export function validateProject(input) {
     return {...page,document:validateDoc(page.document)};
   }
   const pages=input.pages.map(checkPage);
-  const project={format:input.format,version:1,pages,active:ids.has(input.active)?input.active:pages[0].id};
+  const project={...unknownFields(input,'project'),format:input.format,version:1,pages,active:ids.has(input.active)?input.active:pages[0].id};
   if(input.trash!==undefined) {
     if(!Array.isArray(input.trash)||input.trash.length>10) throw Error('Corbeille de projet invalide.');
     if(input.trash.length) project.trash=input.trash.map(entry=>{

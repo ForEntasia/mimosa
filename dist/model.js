@@ -1,3 +1,4 @@
+import {unknownFields} from './objets.js';
 import {validTips} from './mechanics.js';
 import {validateMount} from './mounts.js';
 import {validateLanePlate} from './chromatography.js';
@@ -138,7 +139,7 @@ export function bondAppearance(b) {
 export function validateDoc(input) {
   function assert(value) { if(!value) throw Error('Document Mimosa invalide ou version non prise en charge.'); }
   assert(input?.version===1 && typeof input.title==='string');
-  const doc=blank(input.title.slice(0,96));
+  const doc={...unknownFields(input,'document'),...blank(input.title.slice(0,96))};
   if(input.nmrLinks!==undefined){
     assert(Array.isArray(input.nmrLinks)&&input.nmrLinks.length<=2000);
     doc.nmrLinks=input.nmrLinks.map(({x,y,kind,sites})=>{
@@ -168,7 +169,7 @@ export function validateDoc(input) {
     assert(a.sdfTitle===undefined||a.sdfId&&typeof a.sdfTitle==='string'&&a.sdfTitle.length<=1000);
     assert(a.showCarbon===undefined||a.el==='C'&&typeof a.showCarbon==='boolean');
     assert(a.displayLabel==null||typeof a.displayLabel==='string'&&a.displayLabel.length<=atomLabelLimit&&!/[\x00-\x1f]/.test(a.displayLabel));
-    doc.atoms.push({...(a.role?{role:a.role}:{}),...(a.sdfId?{sdfId:a.sdfId}:{}),
+    doc.atoms.push({...unknownFields(a,'atom'),...(a.role?{role:a.role}:{}),...(a.sdfId?{sdfId:a.sdfId}:{}),
       ...(a.sdfData!==undefined?{sdfData:a.sdfData,sdfTitle:a.sdfTitle??''}:{}),...(a.showCarbon!==undefined?{showCarbon:a.showCarbon}:{}),id:a.id,x:a.x,y:a.y,el:a.el,charge:a.charge,aromatic:a.aromatic===true,h:a.h??null,isotope:a.isotope??null,
       xyz:a.xyz??null,pairAngles:a.pairAngles??null,lonePairs:a.lonePairs??null,radical:a.radical??0,map:a.map??null,...(a.displayLabel?.trim()?{displayLabel:a.displayLabel.trim()}:{}),...colorOf(a.color),...(typeof a.abbreviation?.label==='string'&&Array.isArray(a.abbreviation.members)&&a.abbreviation.members.length<=150?{abbreviation:{label:a.abbreviation.label,members:[...a.abbreviation.members]}}:{})});
   }
@@ -178,7 +179,7 @@ export function validateDoc(input) {
     const key=JSON.stringify([b.a,b.b].sort());
     assert(graphIds.has(b.a) && graphIds.has(b.b) && b.a!==b.b && !pairs.has(key) && orders.includes(b.order) && wedges.includes(b.stereo??''));
     pairs.add(key);
-    doc.bonds.push({id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&typeof b.ezUnspecified==='boolean'?{ezUnspecified:b.ezUnspecified}:{}),...colorOf(b.color),...(b.appearance!=null?{appearance:bondAppearance(b.appearance)}:{})});
+    doc.bonds.push({...unknownFields(b,'bond'),id:b.id,a:b.a,b:b.b,order:b.order,stereo:b.stereo??'',...(b.order===2&&typeof b.ezUnspecified==='boolean'?{ezUnspecified:b.ezUnspecified}:{}),...colorOf(b.color),...(b.appearance!=null?{appearance:bondAppearance(b.appearance)}:{})});
   }
   const edgeIds=new Set(doc.bonds.map(b=>b.id));
   for(const i of input.items) {
@@ -221,7 +222,7 @@ export function validateDoc(input) {
     }
     else if(i.type!=='plus') assert(typeof i.text==='string' && i.text.length<=(i.type==='text'?2400:240));
     assert(i.rotation==null||orientableItem(i)&&finite(i.rotation)&&Math.abs(i.rotation)<360);
-    doc.items.push({id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
+    doc.items.push({...unknownFields(i,'item'),id:i.id,type:i.type,x:i.x,y:i.y,x2:i.x2,y2:i.y2,style:i.style,text:i.text,textBelow:i.textBelow,
       ...(i.rotation?{rotation:i.rotation}:{}),curve:i.curve,...(i.type==='arrow'&&i.curveScale?{curveScale:i.curveScale}:{}),startRef:i.startRef?{...i.startRef}:undefined,endRef:i.endRef?{...i.endRef}:undefined,...colorOf(i.color),
       ...(typeof i.group==='string'&&i.group.length<=96&&i.group?{group:i.group}:{}),
       ...(i.type==='shape'&&pathStyles.includes(i.style)?{points:i.points.map(p=>[...p])}:{}),

@@ -1,5 +1,13 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.9 publiée
+
+**[Mimosa v78.19.9 · autonome](mimosa-v78.19.9.html)** · [Rapport et utilisation](reports/U08/objets.md)
+
+Mimosa décrit maintenant tous ses objets avec les mêmes informations de base, première étape vers un seul projet et un seul historique. Un fichier venu d’une version plus récente s’ouvre et s’enregistre sans perdre ce que Mimosa ne connaît pas encore. Rien ne change à l’écran.
+
+Prochaine action : M75 et M32, un seul historique.
+
 ## Mimosa v78.19.8 publiée
 
 **[Mimosa v78.19.8 · autonome](mimosa-v78.19.8.html)** · [Rapport et utilisation](LICENCES-TIERS.md)

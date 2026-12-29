@@ -2,7 +2,9 @@
 // Ce fichier n'est ajouté qu'à la page affichée dans Mimosa. Mimosa règle les couleurs, la barre et l'enregistrement.
 {
   let silence = false,
-    hote = null;
+    hote = null,
+    inconnus = [],
+    ajouts = {};
   const neuf = () => Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36),
     signale = () => !silence && hote?.change(),
     // une feuille ouverte par Mimosa entre dans « Mes schémas » dès qu'elle contient quelque chose
@@ -68,9 +70,17 @@
       $('#ins').onclick = () => hote.placer();
     },
     // La feuille telle que Mimosa la garde dans son projet
-    etat: () => ({ id: ici, ...getJSON() }),
+    etat() {
+      const j = getJSON();
+      return { ...ajouts, id: ici, ...j, objets: [...j.objets, ...inconnus] };
+    },
     ouvre(p) {
       silence = true;
+      // Ce qu'une version plus récente a ajouté reste dans le projet, même si cette page ne sait pas le dessiner.
+      const connu = o => o && typeof o.t == 'string' && Object.hasOwn(T, o.t);
+      inconnus = (Array.isArray(p?.objets) ? p.objets : []).filter(o => !connu(o));
+      ajouts = Object.fromEntries(Object.entries(p ?? {}).filter(([k]) => !['id', 'objets', 'titre', 'images', ...Object.keys(getJSON())].includes(k)));
+      if (inconnus.length) say(`${inconnus.length} objet(s) d’une autre version de Mimosa ne s’affichent pas ici. Ils restent dans le projet.`, 8000);
       try {
         if (!p?.objets) {
           if (doc.length || monNom()) ici = neuf();
