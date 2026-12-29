@@ -8,8 +8,9 @@ const deux = () => sel.size > 1,
     null,
     ['Modifier…', '', un, modifie],
     null,
+    ['Couper', 'Ctrl+X', un, () => A.cut()],
     ['Copier', 'Ctrl+C', un, () => A.copy()],
-    ['Coller', 'Ctrl+V', () => !!clip, () => A.paste()],
+    ['Coller', 'Ctrl+V', () => !!clip || collable(), () => A.paste(ctxPoint)],
     ['Dupliquer', 'Ctrl+D', un, () => A.dup()],
     null,
     ['Pivoter de 90°', 'R', un, () => A.rot(90)],
@@ -33,6 +34,7 @@ function toutChoisir() {
 function remplitEdition(d) {
   // Au clic droit : seulement ce qui est possible
   const barre = d.id == 'mEdit';
+  if (barre) ctxPoint = null;
   d.innerHTML = EDIT.map((a, i) =>
     !a
       ? '<hr>'
@@ -52,9 +54,11 @@ for (const d of [$('#mEdit'), ctx])
     if (!b) return;
     ctx.hidden = true;
     EDIT[b.dataset.ed][3]();
+    ctxPoint = null;
     cv.focus({ preventScroll: true });
   });
 function ouvreCtx(x, y, clavier) {
+  ctxPoint = clavier ? null : pos({ clientX: x, clientY: y });
   remplitEdition(ctx);
   ctx.hidden = false;
   ctx.style.left = Math.max(6, Math.min(x, innerWidth - ctx.offsetWidth - 6)) + 'px';

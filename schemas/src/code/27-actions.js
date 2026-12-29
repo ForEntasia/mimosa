@@ -1,5 +1,15 @@
 /* ---------- Actions ---------- */
 let clip = '';
+// Mimosa relie ces deux gestes aux autres ateliers
+let apresCopie = () => {},
+  avantColler = () => false,
+  collable = () => false,
+  souris = null,
+  ctxPoint = null,
+  collage = null,
+  rang = 0;
+cv.addEventListener('pointermove', e => (souris = pos(e)));
+cv.addEventListener('pointerleave', () => (souris = null));
 const A = {
   del() {
     if (!sel.size) return;
@@ -25,18 +35,33 @@ const A = {
     }
   },
   copy() {
-    if (sel.size) clip = JSON.stringify(SEL().map(({ id, ...o }) => o));
+    if (!sel.size) return;
+    clip = JSON.stringify(SEL().map(({ id, ...o }) => o));
+    apresCopie();
   },
-  paste() {
-    if (!clip) return;
+  cut() {
+    if (!sel.size) return;
+    A.copy();
+    A.del();
+  },
+  // Sous la souris si elle est sur la feuille, sinon à côté de l'original
+  paste(proche) {
+    if (avantColler() || !clip) return;
     const l = sane(JSON.parse(clip)),
       m = {};
+    let d = [20, 20];
+    const b = bb(l);
+    if (proche && !(proche[0] > b[0] && proche[0] < b[2] && proche[1] > b[1] && proche[1] < b[3])) {
+      rang = collage && Math.hypot(proche[0] - collage[0], proche[1] - collage[1]) < 2 ? rang + 1 : 0;
+      collage = proche;
+      d = [0, 1].map(i => snap(proche[i] - (b[i] + b[i + 2]) / 2) + 20 * rang);
+    }
     for (const o of l) {
-      o.x += 20;
-      o.y += 20;
+      o.x += d[0];
+      o.y += d[1];
       if (T[o.t].seg) {
-        o.x2 += 20;
-        o.y2 += 20;
+        o.x2 += d[0];
+        o.y2 += d[1];
       }
       if (o.g) o.g = m[o.g] || (m[o.g] = newG() + Object.keys(m).length);
     }
@@ -46,10 +71,14 @@ const A = {
     commit();
   },
   dup() {
-    const c = clip;
+    // Dupliquer ne touche pas au presse-papiers
+    const c = clip,
+      h = [apresCopie, avantColler];
+    apresCopie = avantColler = () => false;
     A.copy();
     A.paste();
     clip = c;
+    [apresCopie, avantColler] = h;
   },
   rot(a) {
     const l = SEL().filter(o => !o.lk);
@@ -131,7 +160,8 @@ addEventListener('keydown', e => {
     e.preventDefault();
     A.dup();
   } else if (c && k == 'c') A.copy();
-  else if (c && k == 'v') A.paste();
+  else if (c && k == 'x') A.cut();
+  else if (c && k == 'v') A.paste(souris);
   else if (c && k == 'a') {
     e.preventDefault();
     toutChoisir();

@@ -1361,3 +1361,6 @@ button { min-width:24px; min-height:24px }
   .mount-symbols .first-drawer .mount-symbol-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)) }
   .mount-symbols .first-drawer [data-mount-choice] { font-size:.76rem; line-height:1.2; padding-inline:0 }
 }
+/* Borne survolée : plus grande et pleine, pour ne pas manquer le départ d’une liaison */
+#mountScene [data-mount-port] { transition:stroke-width .08s; cursor:crosshair }
+#mountScene [data-mount-port]:hover { stroke-width:6px; stroke-opacity:.75 }

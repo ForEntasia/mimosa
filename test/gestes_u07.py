@@ -18,7 +18,7 @@ def ordered(names, where):
     ranks = [rank(n) for n in names]
     assert ranks == sorted(ranks), (where, names)
     clips = [n for n in names if rank(n) == 1]
-    assert clips == [n for n in ('Copier','Coller','Dupliquer') if n in clips], (where, clips)
+    assert clips == [n for n in ('Couper','Copier','Coller','Dupliquer') if n in clips], (where, clips)
     assert names[0].startswith(('Modifier', 'Ouvrir')) and names[-1].startswith('Supprimer'), (where, names)
 
 def drag(g, a, b):

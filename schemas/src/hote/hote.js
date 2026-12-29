@@ -59,6 +59,9 @@
     relie(h) {
       hote = h;
       regleRect = () => hote.regle();
+      apresCopie = () => hote.copie();
+      avantColler = () => hote.colle();
+      collable = () => hote.collable();
       $('#ins').textContent = 'Placer dans Dessin';
       $('#ins').title = 'Poser une image de ce schéma sur la page Dessin de Mimosa';
       $('#ins').hidden = false;
@@ -114,7 +117,7 @@
     }),
     edition: () =>
       EDIT.map(
-        a => a && { nom: a[0], touche: a[1], possible: !!a[2](), faire: () => (a[3](), cv.focus({ preventScroll: true })) },
+        a => a && { nom: a[0], touche: a[1], possible: !!a[2](), faire: () => ((ctxPoint = null), a[3](), cv.focus({ preventScroll: true })) },
       ),
     zoom,
     domaine(d) {
@@ -122,6 +125,32 @@
       $('#q').value = '';
       rendRes();
       vaOnglet(onglet == 'img' ? 'mod' : onglet, d);
+    },
+    // Les objets copiés, seuls sur la feuille le temps de préparer l'image
+    async imageCopie() {
+      const garde = doc;
+      let w, l;
+      try {
+        doc = sane(JSON.parse(clip));
+        w = +/ width="([\d.]+)"/.exec(getSVG())[1];
+        l = [3, 2, 1].map(scale => getPNG({ scale }));
+      } finally {
+        doc = garde;
+        render();
+      }
+      for (const q of l) {
+        const b = await q;
+        if (b.size > 1.4e6) continue;
+        const data = await new Promise((ok, ko) => {
+            const f = new FileReader();
+            f.onload = () => ok(f.result);
+            f.onerror = () => ko(Error('Image impossible'));
+            f.readAsDataURL(b);
+          }),
+          i = await createImageBitmap(b);
+        return { data, w, h: (w * i.height) / i.width };
+      }
+      throw Error('Cette sélection est trop lourde pour devenir une image.');
     },
     async image() {
       if (!doc.length) throw Error('La feuille est vide.');

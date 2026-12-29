@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {harness} from './harness.mjs';
 import {physicsSections} from '../dist/mountlibrary.js';
-const source=fs.readFileSync(process.argv[2]||'mimosa-v78.19.5.html','utf8');
+const source=fs.readFileSync(process.argv[2]||'mimosa-v78.19.6.html','utf8');
 const read=p=>fs.readFileSync(p,'utf8');
 const edition=[...read('schemas/src/code/40c-edition.js').split('function toutChoisir')[0].matchAll(/\['([^']+)', '([^']*)',/g)].map(([,nom,touche])=>({nom,touche}));
 assert.ok(edition.length>=14);
@@ -66,6 +66,8 @@ for(const row of rows)counts.set(key(row),(counts.get(key(row))||0)+1);
 for(const row of JSON.parse(read(base))){
   // M20 : ce bouton garde son identifiant et affiche désormais « Propriétés ».
   if(row[3]==='mountInspectTab'&&row[1]==='Sélection'&&row[5]==='Bouton HTML') row[1]='Propriétés';
+  // M30 : ces commandes ont gagné leur raccourci dans les ateliers qui ne l’affichaient pas.
+  if(!row[4]&&!counts.get(key(row))&&/^(Couper|Copier|Coller|Dupliquer)/.test(row[1])) row[4]={Couper:'Ctrl+X',Copier:'Ctrl+C',Coller:'Ctrl+V'}[row[1]]??'Ctrl+D';
   assert.ok(counts.get(key(row))>0,'Entrée disparue : '+row.join(' / '));
   counts.set(key(row),counts.get(key(row))-1);
 }

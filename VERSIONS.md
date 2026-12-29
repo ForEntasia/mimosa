@@ -116,3 +116,5 @@ Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes
 [Version v78.19.4 · une petite barre près de l’objet](reports/U07/petite-barre.md)
 
 [Version v78.19.5 · poser facilement](reports/U07/poser.md)
+
+[Version v78.19.6 · relier, copier et aligner](reports/U07/relier-copier-aligner.md)
