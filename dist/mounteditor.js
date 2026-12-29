@@ -30,7 +30,7 @@ import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticP
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {diagnoseCircuit,supportsCircuitModel,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
-import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates} from './mountlibrary.js';
+import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates,firstDrawers} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
 import {jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,paintable,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
@@ -147,6 +147,9 @@ export function initMountEditor(api) {
     selection=ordered.length===1?ordered[0]:null;
     multi=ordered.length>1?new Set(ordered):new Set();
   }
+  // Orientation du symbole en main, et nombre de poses faites avec Maj.
+  let heldAngle=0,heldCount=0;
+  const openDrawers=new Map();
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
   let subject='electric',bends=[],staged=null,bodyFrom=null,opticalStart=null,linkTarget=null;
   const opticalMode=()=>domain==='physics'&&subject==='optics';
@@ -201,6 +204,7 @@ export function initMountEditor(api) {
     if(['place','link','callout'].includes(newMode)) multi.clear();
     mode=newMode;canvas.setAttribute('data-tool',mode);anchor=null;ghost=null;hover=null;linkTarget=null;bends=[];staged=null;bodyFrom=null;opticalStart=null;
     if(mode!=='place') chosen=null;
+    heldAngle=0;heldCount=0;
     byId('mountRectangleSelect').setAttribute('aria-pressed',String(mode==='rectangle'));
     byId('mountLassoSelect').setAttribute('aria-pressed',String(mode==='lasso'));
     byId('mountSelect').setAttribute('aria-pressed',String(mode==='select'));
@@ -229,7 +233,7 @@ export function initMountEditor(api) {
       mode==='axis'?'Clique sur la première extrémité de l’axe.':'Clique à l’origine du rayon, puis vers sa direction de propagation.';
     else if(mode==='callout') hint.textContent='Clique sur le point que la flèche doit désigner.';
     else if(bodyFrom) hint.textContent='Clique sur un autre objet ou sur sa borne.';
-    else if(mode==='place') hint.textContent='Clique dans la grille pour poser '+mountSymbols.get(chosen).name.toLowerCase()+'.';
+    else if(mode==='place') hint.textContent='Clique pour poser '+mountSymbols.get(chosen).name.toLowerCase()+(electricMode()&&insertable.includes(chosen)?', aussi sur un fil':'')+' · Maj le garde en main · '+keyLabel('r')+' tourne · Échap le range.';
     else if(anchor) hint.textContent=electricMode()?'Clique sur une borne, un objet ou un fil. Un clic sur la grille fixe un coude.':'Clique sur le deuxième objet ou sur une borne compatible.';
     else if(mode==='link') hint.textContent=mechanicalMode()?'Choisis une ancre ou clique dans le vide pour créer une extrémité libre.':
       'Glisse d’une borne à l’autre ou clique sur deux objets'+(electricMode()?' ou fils.':'.');
@@ -627,12 +631,6 @@ export function initMountEditor(api) {
         scene.append(handle);
       }
     }
-    const plan=drag?.plan??ghost;
-    for(const guide of plan?.guides??[]) {
-      const {x,y}=plan.node;
-      scene.append(svg('line',{x1:x,y1:y,x2:guide.x,y2:guide.y,stroke:'#087d88',
-        'stroke-width':1.2*handleScale(),'stroke-dasharray':'5 3','pointer-events':'none','data-snap-axis':guide.axis}));
-    }
     if(drag?.area&&drag.path.length>1) {
       const polygon=areaPolygon(drag);
       scene.append(svg('polygon',{points:polygon.map(p=>p.join(',')).join(' '),fill:'#137d7222',
@@ -671,32 +669,78 @@ export function initMountEditor(api) {
       x1:opticalStart.x,y1:opticalStart.y,x2:hover.x,y2:hover.y,stroke:mode==='axis'?mountColors.opticalAxis:mountColors.optical,
       'stroke-width':1.7,'stroke-dasharray':'5 3','pointer-events':'none'
     }));
+    paintHeld();
+  }
+  // Le symbole en main se redessine seul : la feuille ne bouge pas sous le pointeur.
+  let held=null;
+  function paintHeld() {
+    held?.remove?.();
+    const plan=drag?.plan??ghost,layer=svg('g',{'pointer-events':'none'});
+    for(const guide of plan?.guides??[]) {
+      const {x,y}=plan.node;
+      layer.append(svg('line',{x1:x,y1:y,x2:guide.x,y2:guide.y,stroke:'#087d88',
+        'stroke-width':1.2*handleScale(),'stroke-dasharray':'5 3','pointer-events':'none','data-snap-axis':guide.axis}));
+    }
     if(plan?.target) {
       const {x,y,kind}=plan.target;
       const names={port:'Borne',pivot:'Pivot',corner:'Coin',center:'Centre',surface:'Surface',axis:'Axe',intersection:'Intersection'};
       const unit=handleScale();
-      scene.append(svg('text',{x:x+12*unit,y:y-10*unit,fill:'#075b53',stroke:'white','stroke-width':3*unit,
+      layer.append(svg('text',{x:x+12*unit,y:y-10*unit,fill:'#075b53',stroke:'white','stroke-width':3*unit,
         'paint-order':'stroke','font-size':13*unit,'pointer-events':'none','data-snap-target':kind},names[kind]));
-      scene.append(svg('circle',{cx:x,cy:y,r:8*handleScale(),fill:'none',stroke:'#078868',
+      layer.append(svg('circle',{cx:x,cy:y,r:8*handleScale(),fill:'none',stroke:'#078868',
         'stroke-width':2*handleScale(),'pointer-events':'none','data-mount-snap-preview':'true'}));
     }
     if(ghost) {
       const cursor=svg('g',{opacity:.69,'pointer-events':'none','data-mount-ghost':'true'});
       cursor.append(mountSymbolSvg(ghost.node,{mono:true,stroke:'#626f7e'}));
       if(ghost.a) cursor.append(svg('circle',{cx:ghost.b.x,cy:ghost.b.y,r:8,fill:'none',stroke:'#078868','stroke-width':2.4}));
-      scene.append(cursor);
+      layer.append(cursor);
     }
+    held=layer;scene.append(layer);
   }
   function rememberSymbol(key) {
     recents=[key,...recents.filter(k=>k!==key)].slice(0,8);
     saveKeys(recentKey,recents);
-    if(family.value==='Récents') buildPalette();
+    if(!['Récents','all'].includes(family.value)) return;
+    // Pendant un glisser, la carte de départ doit rester en place jusqu’au bout du geste.
+    if(paletteDrag) setTimeout(buildPalette);else buildPalette();
   }
-  function insertSymbol(key,point,magnet=true) {
+  function insertSymbol(key,point,magnet=true,keep=false) {
     if(cleanView()||!index.get(key)) return;
-    const d=current(),node=makeNode(key,point,d),next=place(d,node,magnet);
-    selectMany([node.id]);openInspector();commit(next);rememberSymbol(key);pick('select');canvas.focus();
+    const d=current(),node={...makeNode(key,point,d),...mountOrientation(heldAngle)},next=place(d,node,magnet);
+    if(!keep) selectMany([node.id]);
+    commit(next);posed(key,node.id,keep);
+  }
+  // Maj garde le symbole en main, avec son orientation. Sinon la pièce posée est choisie.
+  function posed(key,id,keep) {
+    rememberSymbol(key);
+    if(keep) {
+      heldCount++;selectMany([]);ghost=null;refresh();
+      status(mountSymbols.get(key).name+' · '+heldCount+(heldCount>1?' posés':' posé')+'. Clique pour continuer, Échap pour finir.');
+      canvas.focus();return;
+    }
+    selectMany([id]);openInspector();pick('select');canvas.focus();
     status(mountSymbols.get(key).name+' · insertion effectuée.');
+  }
+  // Sur un fil, le dipôle s’aligne et se branche. Alt le pose sans le raccorder.
+  function wireUnder(e) {
+    if(!electricMode()||e.altKey) return null;
+    // La feuille se redessine pendant le geste : viser aussi ce qui se trouve maintenant sous le pointeur.
+    const hits=[e.target,...(document.elementsFromPoint?.(e.clientX,e.clientY)??[])];
+    if(hits.some(node=>node?.closest?.('[data-mount-node]'))) return null;
+    return hits.map(node=>node?.closest?.('[data-mount-link]')).find(Boolean)?.getAttribute('data-mount-link')??null;
+  }
+  function insertOnWire(wire,p,key,keep=false) {
+    const {data,ref}=insertDipole(current(),wire,p,key,newId);
+    commit(data);posed(key,ref.id,keep);
+  }
+  function heldGhost(key,p,e) {
+    const d=current(),wire=insertable.includes(key)?wireUnder(e):null;
+    if(wire) try {
+      const {data,ref}=insertDipole(d,wire,p,key,newId);
+      return {node:data.nodes.find(n=>n.id===ref.id),wire};
+    } catch {}
+    return mountPlan(d,{id:'ghost-preview',key,...p,turn:0,label:'',...mountOrientation(heldAngle)},!e.altKey);
   }
   const modelFilter=byId('componentFilter');
   function componentSheet(key,reading=false){
@@ -780,27 +824,27 @@ export function initMountEditor(api) {
       return card;
     }
     const selected=family.value;
-    const shelves=selected==='Favoris'?[['Favoris',starred]]:selected==='Récents'?[['Récents',recents]]:libraryGroups;
+    // Au repos, seuls les tiroirs utiles sont ouverts. Une recherche ou une catégorie ouvre tout.
+    const resting=selected==='all'&&!search.value&&modelFilter.value==='all',drawers=resting?firstDrawers(scope(),starred,recents):[];
+    const shelves=selected==='Favoris'?[['Favoris',starred]]:selected==='Récents'?[['Récents',recents]]:[...drawers,...libraryGroups];
     let count=0;
-    for(const [name,keys] of shelves) {
+    for(const [place,[name,keys]] of shelves.entries()) {
       if(selected!=='all'&&selected!==name) continue;
+      const first=place<drawers.length;
       const matches=index.find(search.value,keys).filter(key=>!electricMode()||modelFilter.value==='all'||
         mountSymbols.get(key).component&&(modelFilter.value==='numeric'?!!modelFor(key):
           modelFilter.value==='solved'?supportsCircuitModel(key):!supportsCircuitModel(key)&&!modelFor(key)));
-      count+=matches.length;
+      if(!first) count+=matches.length;
       if(!matches.length) continue;
-      const buttons=matches.map(makeChoice);
-      if(domain==='chemistry') {
-        groups.push(...buttons);
-        continue;
-      }
-      const section=el(opticalMode()?'details':'section','');section.className='mount-symbol-group';
-      if(opticalMode()) section.open=true;
+      const buttons=(first?keys.filter(key=>matches.includes(key)):matches).map(makeChoice);
+      const section=el('details',''),drawer=scope()+'·'+name;section.className='mount-symbol-group'+(first?' first-drawer':'');
+      section.open=!resting||(openDrawers.get(drawer)??first);
+      if(resting) section.ontoggle=()=>openDrawers.set(drawer,section.open);
       const grid=el('div','');grid.className='mount-symbol-grid';grid.append(...buttons);
-      section.append(el(opticalMode()?'summary':'h3',name),grid);
+      section.append(el('summary',name),grid);
       groups.push(section);
     }
-    palette.classList.toggle('categorized',domain==='physics');
+    palette.classList.add('categorized');
     byId('mountMatches').textContent=count+(count===1?' symbole':' symboles');
     if(!groups.length) {
       const empty=el('div','');empty.className='symbol-empty';
@@ -869,6 +913,11 @@ export function initMountEditor(api) {
   }
   function rotateStep(angle=rotationStep) {
     if(!angle) return;
+    if(mode==='place') {
+      heldAngle=(heldAngle+angle)%360;
+      if(ghost) ghost=ghost.wire?ghost:mountPlan(current(),{...ghost.node,...mountOrientation(heldAngle)},true);
+      refresh();status('Symbole tourné de '+heldAngle+'°.');return;
+    }
     if(multi.size) {
       const d=current(),frame=groupFrame(d,multi);
       if(frame) commit(transformGroup(d,frame,angle));
@@ -2047,14 +2096,6 @@ export function initMountEditor(api) {
     const warnings=shortedParts(data).map(n=>'Court-circuit aux bornes de '+(n.label||mountSymbols.get(n.key).name));
     root.replaceChildren(svg,el('p',[message,...warnings].join(' · ')));
   }
-  function confirmInsertion(d,wire,p,key) {
-    const {data,ref}=insertDipole(d,wire,p,key,newId);
-    pick('select');
-    modal('Insérer sur le fil','<div id="wirePreview"></div>',()=>{
-      commit(data);selectMany([ref.id]);rememberSymbol(key);pick('select');
-    },'Confirmer');
-    wiringPreview(byId('wirePreview'),data,'Le fil sera coupé pour insérer le dipôle en série.');
-  }
   function wiringDialog() {
     const d=current(),layer=mountLayerState(d),selected=selectedIds();
     const editable=o=>!layer(o).locked&&!layer(o).hidden;
@@ -2199,8 +2240,8 @@ export function initMountEditor(api) {
     if(cleanView()||!Array.from(e.dataTransfer.types).includes('application/x-orbital-symbol')) return;
     e.preventDefault();e.dataTransfer.dropEffect='copy';
     if(mountSymbols.get(paletteDrag)?.domain!==domain) return;
-    ghost=mountPlan(current(),{id:'ghost-preview',key:paletteDrag,...coords(e),turn:0,label:''},!e.altKey);
-    refresh();
+    // Redessiner toute la feuille retirerait l’élément visé, et le navigateur annulerait le dépôt.
+    ghost=heldGhost(paletteDrag,coords(e),e);paintHeld();
   });
   canvas.ondragleave=e=>{
     if(!paletteDrag||canvas.contains(e.relatedTarget)) return;
@@ -2210,12 +2251,11 @@ export function initMountEditor(api) {
     const key=e.dataTransfer.getData('application/x-orbital-symbol');
     if(cleanView()||mountSymbols.get(key)?.domain!==domain||['opticImported','opticStudy'].includes(key)) return;
     e.preventDefault();
-    paletteDrag=null;
-    const wire=e.target?.closest?.('[data-mount-link]')?.getAttribute('data-mount-link');
-    if(electricMode()&&wire&&insertable.includes(key)&&!e.altKey) {
-      ghost=null;refresh();return confirmInsertion(current(),wire,coords(e),key);
-    }
-    insertSymbol(key,coords(e),!e.altKey);
+    const wire=insertable.includes(key)?wireUnder(e):null;
+    try {
+      if(wire) {ghost=null;insertOnWire(wire,coords(e),key);}
+      else insertSymbol(key,coords(e),!e.altKey);
+    } finally {paletteDrag=null;}
   });
   function areaPolygon(state) {
     if(state.area==='lasso') return state.path;
@@ -2379,7 +2419,8 @@ export function initMountEditor(api) {
     if(mode==='place') {
       if(electricMode()&&link&&(insertable.includes(chosen)||['junction','netLabel'].includes(chosen))) {
         const wire=link.getAttribute('data-mount-link');
-        if(insertable.includes(chosen)) return confirmInsertion(d,wire,p,chosen);
+        if(insertable.includes(chosen)&&!e.altKey) return insertOnWire(wire,p,chosen,e.shiftKey);
+        if(insertable.includes(chosen)) return insertSymbol(chosen,p,false,e.shiftKey);
         const split=chosen==='junction'?joinCrossing(d,wire,p,newId):splitElectricWire(d,wire,p,newId);
         let next=split.data;
         selection=split.ref.id;
@@ -2391,7 +2432,7 @@ export function initMountEditor(api) {
         }
         commit(next);rememberSymbol(chosen);pick('select');return;
       }
-      insertSymbol(chosen,p,!e.altKey);return;
+      insertSymbol(chosen,p,!e.altKey,e.shiftKey);return;
     }
     if(port&&['select','link'].includes(mode)) {
       const id=port.getAttribute('data-mount-node'),index=Number(port.getAttribute('data-mount-port'));
@@ -2636,7 +2677,7 @@ export function initMountEditor(api) {
     }
     if(anchor) {hover=p;linkTarget=aimLink(staged??d,anchor,p,e);refresh();}
     if(mode==='place') {
-      ghost=mountPlan(d,{id:'ghost-preview',key:chosen,x:p.x,y:p.y,turn:0,label:''},!e.altKey);refresh();
+      ghost=heldGhost(chosen,p,e);paintHeld();
     } else if(drag?.n&&drag.id===e.pointerId) {
       let dx=p.x-drag.p.x,dy=p.y-drag.p.y;
       if(e.shiftKey) {

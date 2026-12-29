@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.5 · Poser facilement
+
+Fichier autonome : [mimosa-v78.19.5.html](mimosa-v78.19.5.html). [Rapport](reports/U07/poser.md)
+
+Maj garde le symbole en main : trois résistances se posent en trois clics. R le tourne avant de poser, Échap le range. Posé sur un fil, un dipôle se branche en série sans fenêtre. Favoris, récents et huit symboles courants s’affichent en premier. Le dépôt sur un fil par glisser ne s’annule plus.
+
 ## Mimosa v78.19.4 · Une petite barre près de l’objet
 
 Fichier autonome : [mimosa-v78.19.4.html](mimosa-v78.19.4.html). [Rapport](reports/U07/petite-barre.md)
