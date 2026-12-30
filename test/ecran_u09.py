@@ -19,7 +19,7 @@ ELSEWHERE = {
     'zoom de la feuille': {'Zoom avant','Zoom arrière','Avant','Arrière','100 %'},
     'réglages': {'Dupliquer','Dupliquer avec décalage','Supprimer','Supprimer la sélection','Supprimer l’élément sélectionné','Modifier…','Réglages'},
     'bibliothèque': {'Bibliothèque de modèles','Bibliothèque de dessins','Rechercher / gérer…','Enregistrer la sélection…','Rechercher un symbole','Rechercher un montage',
-        'Insérer le modèle sélectionné','Ouvrir cette discipline','Ouvrir le schéma choisi','Banque de réactions…','Exemples organiques…','Fiches du formulaire…','Objets et modèles',
+        'Insérer le modèle sélectionné','Ouvrir cette discipline','Ouvrir le schéma choisi','Banque de réactions…','Exemples organiques…','Fiches de réactions…','Objets et modèles',
         'Panneau des symboles','Panneau des modèles et propriétés'},
     'études d’optique': {'Paramétrer une étude…','Résultats et hypothèses…','Exporter les données (CSV)'},
     'remplacé': {'Mode simple','Mode complet','Inspecteur','Inspecteur d’objets','Écran simplifié'},
@@ -110,7 +110,7 @@ def check_library(browser, url, out):
     g.click('.library-types >> text="Réactions"')
     expect(g.locator('.library-count')).to_have_text('174 résultats')
     assert g.locator('.library-list').get_by_text('Molécule', exact=False).count() == 0
-    g.click('.library-extra >> text="Fiches du formulaire…"')
+    g.click('.library-extra >> text="Fiches de réactions…"')
     expect(g.locator('#dialog')).to_be_visible()
     g.keyboard.press('Escape')
     # Un clic pose la réaction entière sur la feuille, puis Annuler la retire
@@ -137,10 +137,10 @@ def check_library(browser, url, out):
     g.select_option('#libraryLevel', '')
     old = 0
     for name in g.locator('#libraryChapter option').all_inner_texts():
-        if name.startswith('Formulaire ·') or name == 'Exemples commentés':
+        if name.startswith('Fiches ·') or name == 'Exemples commentés':
             g.select_option('#libraryChapter', name)
             old += int(g.inner_text('.library-count').split()[0])
-    assert old == 194, old
+    assert old == 201, old
     g.select_option('#libraryChapter', '')
     # Molécule depuis un autre atelier
     cards(g, 'éthanol', 'Molécules', 'chemistry')

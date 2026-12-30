@@ -4,7 +4,7 @@
 
 ## Couverture
 
-Le test compare dans les deux sens les couples identifiant et liste ordonnée de pages du [relevé initial](inventaire.txt) et de la [banque](../../dist/reactionbank.js). Les 41 clés restantes ont été ajoutées. Les 182 fiches du relevé ont chacune un identifiant unique, pour 232 renvois à 65 pages imprimées. Les 81 fiches organiques incluent des étapes et des variantes. Les 12 exemples OpenStax gardent leur provenance sans page du Formulaire.
+Le test compare dans les deux sens les couples identifiant et liste ordonnée de pages du relevé initial, retiré en v78.19.14, et de la [banque](../../dist/reactionbank.js). Les 41 clés restantes ont été ajoutées. Les 182 fiches du relevé ont chacune un identifiant unique, pour 232 renvois à 65 pages imprimées. Les 81 fiches organiques incluent des étapes et des variantes. Les 12 exemples OpenStax gardent leur provenance sans page du Formulaire.
 
 Le relevé couvre des bilans, modèles et réactions. Il ne prouve pas l’exhaustivité du livre. Les 47 fiches marquées comme déduites comprennent notamment les équilibres reconstruits, des mécanismes types et les virages. Une page désigne un point de repère. Les formulations et exemples de structures sont pédagogiques.
 

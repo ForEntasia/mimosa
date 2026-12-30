@@ -11,7 +11,7 @@ const vocabulary=[
   ['Transformer la structure',[],'commands','transform'],
   ['Bode et échelon',['Diagramme de Bode'],'mountBode'],
   ['Condensateur',['condo']],['Bobine',['self']],['Lampe',['ampoule']],
-  ['Banque de réactions',['Formulaire et OpenStax']],
+  ['Banque de réactions',['Toutes les fiches']],
   ['Exemples organiques',['Bibliothèque de réactions organiques']]
 ];
 // L’hôte remplace cette fonction pour afficher les lettres choisies.

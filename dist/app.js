@@ -5239,7 +5239,7 @@ function reactionTabs(legacy,query,filter) {
   input.value=typeof query==='string'?query:'';
   const count=()=> {
     const term=input.value;
-    tabs.children[0].textContent='Formulaire et OpenStax ('+findReactions(term,{},null).length+')';
+    tabs.children[0].textContent='Toutes les fiches ('+findReactions(term,{},null).length+')';
     tabs.children[1].textContent='Exemples organiques ('+matchingExamples(term).length+')';
   };
   for(const [i,open] of [organicDialog,legacyOrganicDialog].entries()) {
@@ -5268,7 +5268,7 @@ function organicDialog(query='') {
   modal('Réactions',`
     ${reactionSearch}
     <div class="organic-filters">${selectors}
-      <label>Collection<select id="orgCollection"><option value="">Toutes</option><option>Formulaire</option><option>OpenStax</option></select></label>
+      <label>Collection<select id="orgCollection"><option value="">Toutes</option><option>Fiches</option><option>Exemples commentés</option></select></label>
     </div>
     <label class="org-exact"><input type="checkbox" id="orgExact" ${source.atoms.length?'':'disabled'}> Substrat identique au dessin ou à la sélection</label>
     <label><span id="orgCount"></span><select id="orgList"></select></label>
@@ -5293,14 +5293,14 @@ function organicDialog(query='') {
       preview.setAttribute('height',145);
       details.append(preview);
     }
-    if(illustrated&&e.pages.length){
+    if(illustrated&&!e.example){
       const hint=document.createElement('p');
       hint.textContent='Exemple de connectivité. Certains réactifs, coproduits et détails stéréochimiques sont omis.';
       details.append(hint);
     }
     for(const [tag,value] of [['strong',e.equation],['p',[e.mechanism,e.conditions,e.medium,e.level].filter(Boolean).join(' · ')],
       ['p',e.note],['p',e.alternative],['p',e.exception],['small',[
-        illustrated?'Illustration partielle':null,e.derived?'Modèle déduit':null,bankStatus(e),e.reference].filter(Boolean).join(' · ')]]) {
+        illustrated?'Illustration partielle':null,bankStatus(e),e.reference].filter(Boolean).join(' · ')]]) {
       if(!value) continue;
       const line=document.createElement(tag);line.textContent=value;details.append(line);
     }
@@ -5309,9 +5309,9 @@ function organicDialog(query='') {
     const filters=Object.fromEntries(Object.keys(fields).map(k=>[k,$('org-'+k).value]));
     const collection=$('orgCollection').value;
     matches=findReactions($('orgSearch').value,filters,$('orgExact').checked?source:null)
-      .filter(e=>!collection||(e.pages.length?'Formulaire':'OpenStax')===collection);
+      .filter(e=>!collection||(e.example?'Exemples commentés':'Fiches')===collection);
     $('orgCount').textContent=matches.length+' résultat'+(matches.length===1?'':'s');
-    list.replaceChildren(...matches.map(e=>new Option(e.name+' · '+e.conditions+' · '+(e.pages.length?'p. '+e.pages.join(', '):'OpenStax'),e.id)));
+    list.replaceChildren(...matches.map(e=>new Option(e.name+' · '+e.conditions,e.id)));
     list.disabled=!matches.length;
     show();
   }
@@ -5332,7 +5332,7 @@ function legacyOrganicDialog(query='') {
   modal('Réactions',`${reactionSearch}
     <div class="organic-filters">${selectors}</div>
     <label class="org-exact"><input type="checkbox" id="orgExact" ${source.atoms.length?'':'disabled'}> Substrat identique au dessin ou à la sélection</label>
-    <label>Exemple documenté<select id="orgList"></select></label>
+    <label>Exemple commenté<select id="orgList"></select></label>
     <div id="orgDetails" aria-live="polite"></div>`,()=>{
       if(!drawing) return false;
       insertDiagram(drawing);
@@ -5349,7 +5349,7 @@ function legacyOrganicDialog(query='') {
     preview.setAttribute('height',145);
     details.innerHTML=`<p><b>${e.conditions}</b> · ${e.medium} · ${e.level}</p>
       <p><b>Hypothèse</b> · ${e.hypothesis}</p><p><b>Alternative</b> · ${e.alternative}</p>
-      <p><b>Limite</b> · ${e.exception}</p><small>Produit organique illustré, bilan partiel. Modèle adapté de ${e.reference}.</small>`;
+      <p><b>Limite</b> · ${e.exception}</p><small>Produit organique illustré, bilan partiel. ${e.reference}.</small>`;
     details.prepend(preview);
   }
   function filter() {
@@ -6165,9 +6165,9 @@ function libraryEntries() {
   }
   rows.push(...libraryTools());
   // Les fiches antérieures restent consultables : par leur collection ou par une recherche.
-  for(const entry of bank) rows.push({aside:true,chapter:entry.id.startsWith('legacy-')?'Exemples commentés':'Formulaire · '+entry.domain,name:entry.name,words:[entry.domain,entry.family,entry.mechanism,entry.equation,entry.conditions].filter(Boolean).join(' '),note:entry.conditions,
+  for(const entry of bank) rows.push({aside:true,chapter:entry.example?'Exemples commentés':'Fiches · '+entry.domain,name:entry.name,words:[entry.domain,entry.family,entry.mechanism,entry.equation,entry.conditions].filter(Boolean).join(' '),note:entry.conditions,
     type:'Réactions',kind:'Fiche',subject:'chemistry',draw:()=>moleculeThumb(reactionDrawing(entry)),
-    run:inStructure(()=>entry.id.startsWith('legacy-')?legacyOrganicDialog(entry.start+' '+entry.conditions):organicDialog(entry.name))});
+    run:inStructure(()=>entry.example?legacyOrganicDialog(entry.start+' '+entry.conditions):organicDialog(entry.name))});
   return rows;
 }
 function setupScreen() {
@@ -6249,7 +6249,7 @@ function setupScreen() {
     makeLibrary:(root,parts,close)=>createLibrary({root,subjects:librarySubjects,levels:reactionLevels,entries:libraryEntries,status:setStatus,close,
       commands:query=>commandTree(screen.entries('Insérer'),screen.run,query),
       shortcuts:type=>(type==='Mes modèles'?[['Enregistrer la sélection…',saveCatalogDialog],['Rechercher / gérer…',catalogDialog]]:
-        type==='Réactions'?[['Transformer ma molécule…',()=>transformDialog()],['Cartes de révision…',revisionDialog],['Fiches du formulaire…',()=>organicDialog()]]:[]).map(([name,action])=>{
+        type==='Réactions'?[['Transformer ma molécule…',()=>transformDialog()],['Cartes de révision…',revisionDialog],['Fiches de réactions…',()=>organicDialog()]]:[]).map(([name,action])=>{
         const button=document.createElement('button');button.type='button';button.textContent=name;button.onclick=action;return button;
       }),
       native:{...parts,
