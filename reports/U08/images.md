@@ -11,7 +11,7 @@
 
 ## Fichiers et contrôles
 
-`dist/images.js` range, relit et retire les images. Mimosa attend ses images avant de démarrer, seulement si la sauvegarde en contient. Une image n’est retirée qu’après trente jours sans aucun emploi. Tests : `test/images-u08.test.js` (écriture refusée, copie abîmée, réserve absente, nettoyage) et `test/images_u08.py` (dix photos de 2,3 Mo).
+`dist/images.js` range, relit et retire les images. Mimosa attend ses images avant de démarrer, seulement si la sauvegarde en contient. Une image n’est retirée qu’après trente jours sans aucun emploi. Tests : `test/image-storage.test.js` (écriture refusée, copie abîmée, réserve absente, nettoyage) et `test/browser/image_storage.py` (dix photos de 2,3 Mo).
 
 ## Limites
 

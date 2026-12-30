@@ -1,5 +1,3 @@
-/* ---------- Vrais symboles des composants ---------- */
-// Mimosa dessine ces composants comme des boîtes à sigle. Ici : b et d pour un dipôle ; p (bornes, dans l'ordre de Mimosa), t (cadre) et d sinon.
 SY.sim ??= '∼';
 const VRAI = (() => {
   const H = (x, y, a, s = 8) => head(x, y, a, s),
@@ -22,7 +20,6 @@ const VRAI = (() => {
       .join('');
   const tri = (x = 0, s = 1) => D(`M${x - 10 * s} -10L${x + 10 * s} 0L${x - 10 * s} 10Z`, WH),
     axe = () => Ln(-10, 0, 10, 0);
-  // Colonne des bornes de droite : 40, ou 60 quand le symbole est dessiné aux deux tiers (même taille que nos composants)
   const X = o => (o.cp ? 60 : 40);
   const mosf = (n, plein, four) => o =>
     (four ? '' : rond(14, 34)) +

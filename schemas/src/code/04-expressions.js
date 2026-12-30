@@ -1,4 +1,3 @@
-/* ---------- Expressions ---------- */
 const fr = x => x - Math.floor(x),
   FN = {
     sin: Math.sin,
@@ -30,7 +29,6 @@ const fr = x => x - Math.floor(x),
 let VARS = {};
 const CC = new Map();
 function compile(src, env = VARS) {
-  // x ou t : variable ; « ; » sépare les arguments ; virgule décimale acceptée
   const key = src + '\u0001' + JSON.stringify(env);
   if (CC.has(key)) return CC.get(key);
   if (CC.size > 600) CC.clear();

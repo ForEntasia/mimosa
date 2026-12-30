@@ -24,7 +24,6 @@ export function checkDrawing(doc) {
     group.push(a);cells.set(key,group);
     if(issues.length>=300) break;
   }
-  // Inspect label envelopes and segments in drawing coordinates. Cap work on large imports.
   const strokes=[...doc.bonds.map(b=>({id:b.id,p:g.atoms.get(b.a),q:g.atoms.get(b.b)})),
     ...(doc.items??[]).filter(i=>i.type==='arrow').map(i=>({id:i.id,p:i,q:{x:i.x2,y:i.y2}}))];
   for(const t of doc.items??[]) if(t.type==='text') boxes.push({a:t,w:atomLabelHalf(t.text),h:t.textSize??12,name:'Texte'});

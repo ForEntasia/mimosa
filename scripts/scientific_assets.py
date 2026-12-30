@@ -42,7 +42,6 @@ LICENSES = {
     'PD-self': 'https://commons.wikimedia.org/wiki/Template:PD-self',
 }
 
-# Keys shared with the existing objects. Only calibrated items replace their canvas symbol.
 SERVIER = [
     ('chemBeaker', 'beaker-empty', 'beaker glass cup', 'top', 'beaker'),
     ('chemErlen', 'erlenmeyer-glass', 'erlenmeyer conical flask', 'top', 'flask'),
@@ -206,7 +205,7 @@ def svg_paths(raw):
     def visit(e, parent, inherited, ancestor_opacity):
         kind = e.tag.rsplit('}', 1)[-1]
         if kind not in primitives | {'svg','g','a','switch'}:
-            return  # Keep geometry only. Never copy scripts, remote references, fonts or embedded images.
+            return
         attrs = {k:v for k,v in e.attrib.items() if k in fields}
         classes=e.get('class','').split()
         for selector,rule in css:
@@ -342,7 +341,6 @@ def import_schemdraw():
 
 
 def import_tikz():
-    # Selected motion-scheme path, discarding axes, hatches, mass and force.
     file = 'mechanics/spring/spring.svg'
     raw = (UPSTREAM/'tikz-images'/file).read_bytes()
     source = ET.fromstring(raw)
@@ -355,7 +353,6 @@ def import_tikz():
              source_revision=REVISIONS['tikz-images'][1])
     assets['spring']['sourceSha256'] = hashlib.sha256(raw).hexdigest()
 
-    # Convert the literal polyline, ellipse and graduation loop of a single macro.
     file = 'tikz-chemlabObj.tex'
     original = (UPSTREAM/'tikz-chemlab'/file).read_bytes()
     body = original.decode().split(r'\newcommand{\tkzPipetteBody}',1)[1].split(r'\newcommand',1)[0]

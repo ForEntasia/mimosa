@@ -1,15 +1,11 @@
-/* ---------- Objets ajoutés pour couvrir le programme ---------- */
-// l'objet rejoint une catégorie déjà ouverte
 const dans = (c, ...a) => {
   cat = c;
   def(...a);
 };
-// accepte aussi l'écriture 1,6e-19
 const sci = t =>
   /^\s*[-−+]?[\d.,]+e[-−+]?\d+\s*$/i.test(String(t)) ? parseFloat(String(t).replace(',', '.').replace(/−/g, '-')) : num(t);
 const zone = (P, f, e = 'stroke="none"') => D('M' + P.map(p => p.map(N).join(' ')).join('L') + 'Z', `fill="${f}" ${e}`),
   plafond = (x0, x1, y) => Ln(x0, y, x1, y) + `<g transform="translate(${N(x0)} ${N(y)}) scale(1 -1)">${hatch(x1 - x0)}</g>`;
-/* Mécanique */
 dans(
   'Solides et moments',
   'torsion',
@@ -232,7 +228,6 @@ dans(
     },
   },
 );
-/* Fluides */
 dans(
   'Fluides',
   'siphon',
@@ -313,7 +308,6 @@ dans(
         e = 20,
         L = 90,
         rc = 46,
-        // arc de centre (0, −rc) : arrivée vers +x, puis on tourne vers le haut
         c = (w, k) => [k * Math.sin(w), -rc + k * Math.cos(w)],
         u = [Math.cos(a), -Math.sin(a)],
         bord = k => [[-L, -rc + k], ...lin(0, a, 24).map(w => c(w, k)), [c(a, k)[0] + u[0] * L, c(a, k)[1] + u[1] * L]],
@@ -322,7 +316,6 @@ dans(
         M = bord(rc),
         [S, v, rho, dP] = [o.S0, o.v, o.rho, o.dP].map(sci),
         q = (rho * S * v * v + dP * S) * 2 * Math.sin(a / 2),
-        // sur le coude : D_m(v₁ − v₂) + P(S₁ − S₂)
         d = [1 - u[0], -u[1]],
         n = Math.hypot(...d),
         m = c(a / 2, rc);
@@ -354,7 +347,6 @@ dans(
     box: box2,
     h: corner,
     draw(o) {
-      // transformation de Joukowski d'un cylindre avec circulation (condition de Kutta)
       const al = rad(Math.max(-14, Math.min(14, o.al))),
         e = Math.max(2, Math.min(30, o.ep)) / 130,
         mu = -e,
@@ -380,7 +372,6 @@ dans(
             q = (Rr * Rr) / (r2 * r2),
             c2 = (x * x - y * y) * q,
             s2 = 2 * x * y * q;
-          // vitesse conjuguée : e^{-iα} − R²e^{iα}/ζ² + iΓ/(2πζ)
           const u = ca - (ca * c2 + sa * s2) + (G / (2 * Math.PI)) * (y / r2),
             v = -(-sa - (sa * c2 - ca * s2) + (G / (2 * Math.PI)) * (x / r2)),
             n = Math.hypot(u, v) || 1;
@@ -392,7 +383,6 @@ dans(
         Y = o.h / 2;
       let r = '';
       for (let i = 0; i < n; i++) {
-        // départ loin en amont, dans le plan du cylindre
         const y0 = (-1 + (2 * i + 1) / n) * ((o.h / 2 / k) * 1.06),
           x0 = -5.4;
         let z = [x0 * ca - y0 * sa, x0 * sa + y0 * ca];
@@ -479,7 +469,6 @@ dans(
     },
   },
 );
-/* Électromagnétisme */
 dans(
   'Champs et charges',
   'tore',
@@ -512,7 +501,6 @@ dans(
         const t = (2 * Math.PI * i) / n;
         r += Ln(...p(a - 5, t), ...p(b + 5, t + 0.05), 'stroke="#b45309" stroke-width="2.4"');
       }
-      // vu de dessus, le courant sort vers l'extérieur sur la face visible quand B tourne dans le sens direct
       const t0 = (2 * Math.PI * Math.round(n / 8)) / n,
         [u, v] = s > 0 ? [p(a, t0), p(b - 6, t0 + 0.05)] : [p(b, t0 + 0.05), p(a + 6, t0)];
       r += HD(...v, Math.atan2(v[1] - u[1], v[0] - u[0]), 13, '#b45309') + TX2('I', ...p(b + 18, t0), '#b45309');
@@ -561,7 +549,6 @@ dans(
         D(`M${g} ${-R}A${R} ${R} 0 0 1 ${g} ${R}Z`, 'fill="#eef5fc"') +
         croix(-R * 0.8, -R * 0.8, -g, R * 0.8, false, 48) +
         croix(g, -R * 0.8, R * 0.8, R * 0.8, false, 48);
-      // rayon proportionnel à √n après n passages ; charge positive dans B entrant : sens direct
       let y = 0,
         c = 1;
       pt.push([0, 0]);
@@ -627,7 +614,6 @@ dans(
         out = o.B == 'sortant',
         J = '#b45309',
         boucle = (x, y, a, b, s, t0 = 0.6) => {
-          // s = +1 : sens direct
           const p = t => [x + a * Math.cos(t), y - b * Math.sin(t)],
             q = p(t0),
             w = p(t0 + 0.05 * s);
@@ -649,7 +635,6 @@ dans(
       }
       const v = o.v == 'droite' ? 1 : -1,
         a = R * 0.55,
-        // bord d'attaque : le flux augmente ; bord de fuite : il diminue
         s = out ? -1 : 1;
       const r =
         Re(-R * 1.6, -R * 0.75, R * 3.2, R * 1.5, 'fill="#e4e8ec"') +
@@ -714,7 +699,6 @@ dans(
     },
   },
 );
-/* Ondes */
 const plas = o => {
   const x = Math.max(0.05, o.pu),
     n2 = 1 - 1 / (x * x),
@@ -740,7 +724,6 @@ dans(
         l = o.w2 / 4.4,
         k = (2 * Math.PI) / l,
         f = rad(o.ph),
-        // n = n réel, ou −iκ ; r = (1−n)/(1+n), t = 2/(1+n)
         q = pr ? [(1 - n) / (1 + n), 0] : [(1 - n * n) / (1 + n * n), (2 * n) / (1 + n * n)],
         t = [1 + q[0], q[1]],
         A = h * 0.36,
@@ -797,7 +780,6 @@ dans(
         a = sci(o.a) / 100,
         fc = (m * 3e8) / (2 * a),
         g = Math.sqrt(Math.abs(o.pu * o.pu - 1)),
-        // λ₀ = 2a/(m x) ; λg = 2a/(m g)
         kz = ((Math.PI * m) / (2 * h)) * g,
         nx = 48,
         ny = 6 * m + 6;
@@ -835,7 +817,6 @@ dans(
     },
   },
 );
-/* Optique */
 dans(
   'Optique',
   'objv',
@@ -879,7 +860,6 @@ dans(
         Y = (o.h * q) / p,
         ok = isFinite(q) && Math.abs(q) < 4000,
         G = [RG, BL, VT],
-        // hauteur sur la lentille et pente avant la lentille, pour viser B
         ry = [[o.h, 0], [0, o.h / p], ...(Math.abs(p + o.f) > 1 ? [[(o.h * o.f) / (p + o.f), o.h / (p + o.f)]] : [])];
       let r = Ln(-w, 0, w, 0, 'stroke-width="1.2" stroke-dasharray="14 4 3 4"') + Ln(0, -c, 0, c);
       for (const e of [-1, 1]) r += D(`M-7 ${N(e * (c - s * 8))}L0 ${N(e * c)}L7 ${N(e * (c - s * 8))}`);
@@ -945,7 +925,6 @@ dans(
         w = o.w2 / 2,
         h = o.h / 2,
         c = hx(nmc(o.lam)),
-        // distance du col au miroir 1 et longueur de Rayleigh
         S = g1 + g2 - 2 * G,
         z1 = (L * g2 * (1 - g1)) / S,
         zR = Math.sqrt((L * L * G * (1 - G)) / (S * S)),
@@ -1039,7 +1018,6 @@ dans(
     },
   },
 );
-/* Quantique */
 const cx = {
   m: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
   d: (a, b) => {
@@ -1061,7 +1039,6 @@ const pal = o => {
     X = [0];
   l.slice(1, -1).forEach(q => X.push(X.at(-1) + Math.max(0.05, q[1] || 1)));
   const E = o.e + 1e-6,
-    // ħ²/2m = 1 ; k = √(E − V), imaginaire si E < V
     k = V.map(v => (E > v ? [Math.sqrt(E - v), 0] : [0, Math.sqrt(v - E)])),
     ab = [
       [
@@ -1069,12 +1046,10 @@ const pal = o => {
         [0, 0],
       ],
     ];
-  // de droite à gauche : seule une onde sortante à droite
   for (let i = X.length - 1; i >= 0; i--) {
     const [A, B] = ab[0],
       a = k[i],
       b = k[i + 1],
-      // amplitudes prises au début de chaque palier
       psi = cx.p(A, B),
       dp = cx.m([0, 1], cx.m(b, cx.s(A, B))),
       q = cx.d(dp, cx.m([0, 1], a)),
@@ -1238,7 +1213,6 @@ dans(
     },
   },
 );
-/* Signaux */
 const repl = (f, fe) => Math.abs(f - fe * Math.round(f / fe));
 dans(
   'Signaux et puissance',
@@ -1319,12 +1293,10 @@ dans(
     },
   },
 );
-/* Exercices */
 const coupe = (t, z, W) => {
   const L = [];
   for (const p of String(t).split('\n')) {
     let l = '';
-    // une formule entre $ reste d'un seul tenant
     for (const m of p.match(/(?:\$[^$]*\$|[^\s$])+/g) || ['']) {
       if (l && mixed(l + ' ' + m, z).w > W) {
         L.push(l);

@@ -11,7 +11,7 @@
 
 ## Fichiers et contrôles
 
-`dist/pages.js` décrit le contenu d’une page et porte les gestes communs. Le nom du projet est un champ facultatif, `name` : les anciens projets se lisent sans changement. Les dix projets témoins sont comparés page par page après enregistrement. Tests : `test/pages-u08.test.js`, `test/pages_u08.py`.
+`dist/pages.js` décrit le contenu d’une page et porte les gestes communs. Le nom du projet est un champ facultatif, `name` : les anciens projets se lisent sans changement. Les dix projets témoins sont comparés page par page après enregistrement. Tests : `test/page-tools.test.js`, `test/browser/page_tools.py`.
 
 ## Limites
 

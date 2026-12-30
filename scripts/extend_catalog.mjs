@@ -14,7 +14,7 @@ for await(const line of createInterface({input:process.stdin})) {
     if(result.issues.length||result.formula!==row[2]) continue;
     accepted.push(row);
     if(accepted.length%5000===0) console.log(accepted.length);
-  } catch { /* Skip structures not supported by this editor. */ }
+  } catch {  }
 }
 if(!accepted.length) throw Error('Aucune fiche compatible.');
 writeFileSync(new URL('../dist/pubchem.js',import.meta.url),

@@ -1,4 +1,3 @@
-/* ---------- Géométrie ---------- */
 const g2 = (o, x, y) => {
     const a = rad(o.r || 0),
       c = Math.cos(a),

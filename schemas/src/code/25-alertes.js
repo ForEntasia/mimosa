@@ -1,4 +1,3 @@
-/* ---------- Alertes physiques ---------- */
 let assist = true,
   AL = [],
   ALIS = o => (o.t == 'ali' ? [o.inv ? 1 : 0, o.inv ? 0 : 1, 2] : null);
@@ -63,7 +62,6 @@ function alertes() {
     )
       r.push({ p: mid(d.o), t: 'Voltmètre en série : il se place en dérivation.' });
   }
-  // Entrée − reliée à la sortie, sans passer par l'entrée +, la masse ou un nœud à tension imposée
   const fixe = new Set(g.map(find));
   for (let k = 1; k && fixe.size;) {
     k = 0;

@@ -5,8 +5,6 @@ import {foldReference} from './referenceview.js';
 import {matchGraph} from './catalog.js';
 import {fromSmiles} from './formats.js';
 
-// Fiches rédigées pour Mimosa, rangées selon les programmes de PCSI et de PC.
-// Chaque ligne : identifiant | nom | mécanisme | équation | conditions | à retenir | substrat et produit dessinés.
 export const bank=[];
 function section(domain,family,rows){
   for(const line of rows.trim().split('\n')){
@@ -260,6 +258,6 @@ export function bankStatus(entry){
     const failed=balanceMatrix(...sides).find(r=>r.values.reduce((sum,n,i)=>sum+n*factors[i],0)!==0);
     if(!failed) return 'Bilan éléments et charge vérifié';
     return 'Schéma partiel · écart sur '+failed.key;
-  } catch { /* Formules génériques et notations condensées. */ }
+  } catch {  }
   return 'Schéma abrégé · bilan non vérifié';
 }

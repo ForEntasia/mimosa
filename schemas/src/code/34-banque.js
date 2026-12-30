@@ -1,4 +1,3 @@
-/* ---------- Banque, doublons et vue « Essentiel prépa » ---------- */
 const GROUPE = {
   'ALI et amplification': 'Amplificateurs opérationnels',
   'Filtres actifs': 'Amplificateurs opérationnels',
@@ -23,7 +22,6 @@ const GROUPE = {
   'Thermique et laboratoire': 'Thermodynamique',
   Optique: 'Optique géométrique',
 };
-// Un seul montage par circuit : les répétitions « · R = 1000 Ω » donnent leurs valeurs au montage de base.
 const BANK = (() => {
   const g = new Map(),
     natif = new Set(Object.keys(MD).map(k => k.toLowerCase().replace(/’/g, "'")));

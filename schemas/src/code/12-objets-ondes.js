@@ -1,5 +1,4 @@
 C('Optique ondulatoire');
-/* couleur approchée d'une longueur d'onde en nm */
 function nmc(l) {
   let r = 0,
     g = 0,
@@ -44,7 +43,6 @@ const hx = c =>
   seg2 = (a, b, c, w = 1.6, e = '') => Ln(...a, ...b, `stroke="${c}" stroke-width="${w}" ` + e),
   mid2 = (a, b, c, t = 0.55) =>
     HD(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0]), 9, c);
-// intensité relative pour N fentes : a et eps en mm, D en m, l en nm, y en mm
 const IN = (o, y) => {
     const u = (Math.PI * y) / (o.lam * 1e-6 * o.D * 1e3),
       b = u * o.a,

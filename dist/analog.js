@@ -1,4 +1,3 @@
-// Canonical ideal models. Saturation levels are supplied explicitly, in volts.
 export function amplifier(mode,{input,low,high,r,f,previous}) {
   if(![low,high].every(Number.isFinite)||low>=high) throw Error('Renseigne deux rails distincts en ordre croissant.');
   if(!Number.isFinite(input)) throw Error('Tension d’entrée manquante.');

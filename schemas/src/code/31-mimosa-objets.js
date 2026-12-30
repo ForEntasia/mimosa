@@ -1,5 +1,3 @@
-/* ---------- Mimosa : symboles, montages et liaisons ---------- */
-// Repères : grille de 12 dans Mimosa, de 10 ici ; un facteur 5/3 garde toutes les bornes sur la grille.
 const ME = 5 / 3,
   HX = {
     '#26384d': 0,
@@ -77,7 +75,6 @@ const REV = {
       .map(([n, c]) => [c, '\\' + n]),
   ),
 };
-// caractères que LaTeX ne connaît pas dans un texte → mode mathématique
 const pourTex = t =>
   [...t]
     .map(c => {
@@ -96,7 +93,6 @@ const pourTex = t =>
     .join('');
 let CLN = 0;
 function enTexte(e, ids = {}) {
-  // dessin de Mimosa → SVG de l'éditeur : formes simples, polices et couleurs d'ici
   const n = e.tagName,
     a = k => e.getAttribute(k),
     v = k => +a(k) || 0,
@@ -221,8 +217,6 @@ const memTaille = new Map(),
     return q;
   };
 const valTex = v => `\\text{${String(v).replace(/[{}$\\]/g, '')}}`;
-// Doublons : la version d'ici est gardée dans la bibliothèque ; celle de Mimosa sert encore à ouvrir ses montages.
-// Retourner un symbole sans mettre ses lettres à l'envers
 const TRANSIST = 'npn pnp mos ecNMOS ecPMOS ecDMN ecDMP ecNJF ecPJF ecIGBT ecDARN ecDARP ecPTR ecUJT'.split(' ');
 const droit = (s, o) =>
   o.fx || o.fy
@@ -299,7 +293,6 @@ const CATM = {
         return;
       }
       if (v) {
-        // Transistors : dessinés aux deux tiers quand ils sont neufs ; les anciens schémas gardent leur taille.
         const petit = TRANSIST.includes(k),
           ech = o => ((mz(o) / ME) * (petit && o.cp ? 2 : 3)) / 3,
           col = (o, x) => (petit && o.cp && x == 40 ? 60 : x),
@@ -529,7 +522,6 @@ def(
   },
 );
 let EXPm = false;
-// Réglages d'une étude d'optique contenue dans un montage
 const etudes = o =>
   o.mj
     ? montLu(o.mj)
@@ -634,13 +626,11 @@ const credSymb = () => {
     src: q.provider || 'GitHub',
   }));
 };
-// ALI de Mimosa : mêmes alertes que le nôtre
 const OPA = ['opamp', 'opampPower', 'opampEuropeanPlus', 'opampTriangle'];
 for (const k of OPA) {
   const t = T['m_' + k];
   t.d.cmp = false;
   t.f = [...t.f, 'cmp:Utilisé en comparateur:b'];
 }
-// État de l'interrupteur commandé pendant un calcul
 T.Kt.d.etat = 'à choisir';
 T.Kt.f = [...(T.Kt.f || []), 'etat:Pour les calculs:à choisir|ouvert|fermé'];

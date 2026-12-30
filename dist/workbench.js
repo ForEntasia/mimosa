@@ -44,7 +44,6 @@ function regress(points) {
   const slope=cov/variance;
   return {slope,offset:y0-slope*x0};
 }
-// The same least-squares fit is used for kinetics and for experimental calibration.
 export function linearCalibration(points,signal=null) {
   if(points.length<3||points.some(([x,y])=>!Number.isFinite(x)||!Number.isFinite(y))||
     signal!==null&&!Number.isFinite(signal)) throw Error('Il faut au moins trois couples de valeurs finies.');
@@ -218,7 +217,6 @@ export function activityLog(q) {
 }
 
 function strongPh(ca,va,cb,v,pkw) {
-  // Use the conjugate root in excess base to avoid subtracting nearly equal numbers.
   const excess=(ca*va-cb*v)/(va+v),ke=10**(-pkw);
   const root=Math.hypot(excess,2*Math.sqrt(ke));
   const h=excess>=0?(excess+root)/2:2*ke/(root-excess);

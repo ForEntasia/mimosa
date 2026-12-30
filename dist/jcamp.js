@@ -1,4 +1,3 @@
-// The one-block JCAMP-DX profiles implemented here follow the IR 4.24 line syntax.
 const affn=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]\d+)?/;
 const maxPoints=100000;
 const compressedGroups=[

@@ -1,5 +1,3 @@
-/* ---------- Liaison avec l'atelier Physique de Mimosa ---------- */
-// Ce fichier n'est ajouté qu'à la page affichée dans Mimosa. Mimosa règle les couleurs, la barre et l'enregistrement.
 {
   let silence = false,
     hote = null,
@@ -7,11 +5,9 @@
     perdues = {},
     ajouts = {},
     clef_page = null;
-  // Une page quittée garde son historique : Annuler y revient depuis une autre page.
   const passe = new Map();
   const neuf = () => Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36),
     signale = () => !silence && hote?.change(),
-    // une feuille ouverte par Mimosa entre dans « Mes schémas » dès qu'elle contient quelque chose
     inscrit = () => {
       if (!doc.length || noms.some(q => q.id == ici)) return;
       lireListe();
@@ -25,7 +21,6 @@
         signale();
         return r;
       };
-  // Mimosa tient un seul journal pour tous les ateliers : chaque action d'ici y entre, avec son nom.
   const note = commit;
   commit = (...a) => {
     const avant = hist[hi],
@@ -49,7 +44,6 @@
   const ouvreFeuille = suit(feuille);
   feuille = l => {
     ouvreFeuille(l);
-    // Une autre feuille prise dans « Mes schémas » n'a plus le passé de celle-ci
     if (!silence) hote?.oublie();
   };
   renomme = suit(renomme);
@@ -61,11 +55,9 @@
   const montre = props;
   props = () => {
     montre();
-    // Affichés tout de suite, pour que le double-clic puisse y placer le curseur
     if (sel.size && document.body.dataset.ecran == 'true') document.body.dataset.reglages = 'true';
     hote?.mode?.();
   };
-  // « Choisir un modèle » ouvre la bibliothèque de Mimosa quand elle remplace celle de cette page.
   $('#empty').addEventListener(
     'click',
     e => {
@@ -82,7 +74,6 @@
       delete MD['\u0000'];
     }
   };
-  // Grille à points, comme les autres montages
   for (const a of ['x', 'y']) $('#g1').setAttribute(a, -5);
   $('#g1').innerHTML = '<circle cx="5" cy="5" r=".7" fill="#8197ad"/>';
   window.Atelier = {
@@ -101,13 +92,11 @@
       $('#ins').hidden = false;
       $('#ins').onclick = () => hote.placer();
     },
-    // La feuille telle que Mimosa la garde dans son projet
     etat() {
       const j = getJSON();
       const garde = { ...perdues, ...j.images };
       return { ...ajouts, id: ici, ...j, ...(Object.keys(garde).length ? { images: garde } : {}), objets: [...j.objets, ...inconnus] };
     },
-    // Un pas dans l'historique, à la demande du journal
     pas(retablir) {
       go(hi + (retablir ? 1 : -1));
     },
@@ -115,11 +104,9 @@
       if (clef_page) passe.set(clef_page, { hist, hi });
       clef_page = clef;
       silence = true;
-      // Ce qu'une version plus récente a ajouté reste dans le projet, même si cette page ne sait pas le dessiner.
       const connu = o => o && typeof o.t == 'string' && Object.hasOwn(T, o.t);
       inconnus = (Array.isArray(p?.objets) ? p.objets : []).filter(o => !connu(o));
       ajouts = Object.fromEntries(Object.entries(p ?? {}).filter(([k]) => !['id', 'objets', 'titre', 'images', ...Object.keys(getJSON())].includes(k)));
-      // Une image que la réserve n'a pas rendue garde sa référence.
       perdues = Object.fromEntries(Object.entries(p?.images ?? {}).filter(([, v]) => /^mimosa-image:[a-z0-9]{8,40}$/.test(v)));
       if (inconnus.length) say(`${inconnus.length} objet(s) d’une autre version de Mimosa ne s’affichent pas ici. Ils restent dans le projet.`, 8000);
       try {
@@ -134,7 +121,6 @@
           s = null;
         try {
           s = localStorage.getItem(clef(id));
-          // Une autre version existe dans ce navigateur : on garde les deux.
           if (s && JSON.stringify(convertir(deballe(s)).map(({ id, ...o }) => o)) != texte) id = neuf();
         } catch (_) {
           if (s) id = neuf();
@@ -153,7 +139,6 @@
     },
     lien: ouvreLien,
     modele: n => choose({ dataset: { m: n } }),
-    // Un montage de Mimosa devient des objets modifiables, posés sur la feuille
     montage(m) {
       const j = deMimosa({ mount: structuredClone(m) }),
         l = j?.objets ? convertir(j) : [];
@@ -181,7 +166,6 @@
       rendRes();
       vaOnglet(onglet == 'img' ? 'mod' : onglet, d);
     },
-    // Les objets copiés, seuls sur la feuille le temps de préparer l'image
     async imageCopie() {
       const garde = doc;
       let w, l;
@@ -228,7 +212,6 @@
       for (const [k, v] of Object.entries(couleurs)) r.style.setProperty('--m-' + k, v);
       r.dataset.theme = sombre ? 'dark' : 'light';
     },
-    // Contenu proposé dans la bibliothèque commune de Mimosa
     catalogue: () => [
       ...Object.values(T)
         .filter(t => !t.hid)
@@ -242,7 +225,6 @@
       cv.focus({ preventScroll: true });
       return c;
     },
-    // Petite image d'une feuille gardée dans le projet
     apercu(objets) {
       const garde = doc,
         v = VARS;
@@ -255,7 +237,6 @@
         VARS = v;
       }
     },
-    // « Mes schémas », pour la bibliothèque de Mimosa. Une feuille vide ou illisible n'y paraît pas.
     feuilles() {
       lireListe();
       return noms
@@ -318,13 +299,10 @@
       fitThumbs();
     },
   };
-  // La dernière feuille est relue : Mimosa peut ouvrir la sienne.
   PRET.then(() => parent.postMessage({ type: 'atelier:pret' }, '*'));
-  // Ces raccourcis agissent sur tout le projet
   addEventListener(
     'keydown',
     e => {
-      // F6 passe à la zone suivante de Mimosa
       if (e.key == 'F6' && hote && !document.querySelector('dialog[open]')) {
         e.preventDefault();
         e.stopImmediatePropagation();

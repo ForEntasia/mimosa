@@ -15,7 +15,6 @@ const asciiScript='0123456789+-=()';
 const bs=String.fromCharCode(92);
 
 function texLabel(text) {
-  // Coalesce consecutive SVG superscript and subscript glyphs.
   let output='',script=-1,digits='';
   const flush=()=>{if(digits) output+=bs+'ensuremath{{}'+(script?'_':'^')+'{'+digits+'}}';digits='';};
   for(const char of text.normalize('NFC')) {

@@ -15,7 +15,6 @@ export function response(transfer,input,output,values) {
     if(isSource(nodes[0])) params[id]=id===input?1:0;
     else if(!Number.isFinite(params[id])||params[id]<=0) throw Error('Valeur positive requise pour '+transfer.symbols[id]);
   }
-  // Factor 0 is p. Substitute SI values for the remaining variables.
   function coefficients(poly){
     const c=[0];
     for(const [term,n] of poly) {
@@ -53,7 +52,6 @@ export function frequency({a,b},hz){
   return {gain,db:20*Math.log10(gain),phase:Math.atan2(Math.sin(angle),Math.cos(angle))*180/Math.PI,
     asym:20*(Math.log10(num.dominant)-Math.log10(den.dominant))};
 }
-// Exact zero-state unit step for proper systems through degree two.
 export function stepResponse({a,b},t) {
   if(a.length>b.length||b.length>3||!b[0]) return null;
   const final=a[0]/b[0];
@@ -331,7 +329,6 @@ export function analyseBode(h){
       result.peakHz=f;peak=value(f);result.peakGain=peak;points.push(f);points.sort((a,b)=>a-b);
     }
   }
-  // Reference the passband plateau for low/high-pass and notch responses.
   const reference=type==='passe-bande'?peak:type==='passe-haut'?Math.abs(h.a.at(-1)/h.b.at(-1)):Math.abs(gain);
   const threshold=reference/Math.SQRT2;
   for(let i=1;i<points.length;i++){

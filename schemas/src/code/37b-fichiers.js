@@ -1,7 +1,3 @@
-/* ---------- Fichiers et versions ---------- */
-// FORMAT augmente quand un ancien fichier doit être converti. Chaque conversion reste ici pour toujours.
-//   1 et 2 : premières versions.
-//   3 : bornes redessinées pour les transistors, thyristors, transformateurs, relais, etc. (src/code/30-vrais-symboles.js)
 const FORMAT = 3,
   APPLI = '@@VERSION@@';
 const getJSON = () => {
@@ -16,7 +12,6 @@ const getJSON = () => {
   if (l.length) j.images = Object.fromEntries(l.map(i => [i, IMG.get(i).data]));
   return j;
 };
-// Copie automatique : la liste d'objets, avec sa version. Les anciennes copies étaient une simple liste.
 const emballe = s => `{"version":${FORMAT},"objets":${s}}`,
   deballe = t => {
     const j = JSON.parse(t);
@@ -33,8 +28,6 @@ function convertir(j) {
     );
   return l;
 }
-// Format 3 : si les fils touchent les bornes d'avant plutôt que celles d'aujourd'hui, on déplace leurs extrémités.
-// Le phototransistor était un dipôle, tendu entre deux points : on le recentre, ses bornes suivent ensuite.
 const phototransistor = o => {
   if (o?.t != 'm_ecPTR' || o.x2 == null) return o;
   const dx = o.x2 - o.x,
@@ -80,7 +73,6 @@ function anciennesBornes(l, brut) {
     for (const { b, i } of pris) if (i >= 0) [b.o[b.x], b.o[b.y]] = apres[i].map(N);
   }
 }
-// Vérifie qu'un fichier est bien un schéma avant de créer une feuille pour lui
 function lisible1(j) {
   const q = deMimosa(structuredClone(j));
   sane(q.objets || q);

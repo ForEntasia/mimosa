@@ -1,11 +1,9 @@
-/* ---------- Optique ---------- */
 let doc = [],
   showSol = true;
 const vis = () => doc.filter(o => showSol || !o.sol);
 const INFO = new Map(),
   nb = v => String(+(+v).toPrecision(3)).replace('.', ',').replace('-', '−');
 function construct(o) {
-  // images dans les conditions de Gauss : lentilles minces, ou miroir sphérique
   const inf = o.t == 'objinf',
     El = vis()
       .filter(l => (l.t == 'lentille' || l.t == 'mirsph') && !l.r && Math.abs(l.y - o.y) < 1 && l.x > o.x + 1)

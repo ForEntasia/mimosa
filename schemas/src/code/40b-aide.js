@@ -1,4 +1,3 @@
-/* ---------- Aide et premiers pas ---------- */
 const TOUCHES = [
   ['F', 'tracer un fil'],
   ['V', 'tracer un vecteur'],
@@ -31,7 +30,6 @@ function aide() {
     guide(0);
   };
 }
-// Exemple guidé : trois gestes, validés quand ils sont vraiment faits.
 let etape = -1;
 const ETAPES = [
   ['Cherchez « résistance » à gauche et cliquez dessus pour la poser.', () => doc.some(o => o.t == 'R')],
@@ -65,7 +63,6 @@ $('#empty').addEventListener('click', e => {
     $('#cats [data-dom]')?.focus();
   }
 });
-/* ---------- Menus de la barre ---------- */
 document.querySelectorAll('.menu').forEach(m => {
   const b = m.querySelector('button'),
     d = m.querySelector('[role=menu]'),
@@ -97,7 +94,6 @@ document.querySelectorAll('.menu').forEach(m => {
       ouvre(e.key == 'ArrowDown' ? 0 : -1);
     }
   };
-  // Un menu déjà ouvert : passer au voisin suffit
   b.onpointerenter = e => {
     if (e.pointerType == 'mouse' && d.hidden && document.querySelector('.menu [role=menu]:not([hidden])')) ouvre();
   };

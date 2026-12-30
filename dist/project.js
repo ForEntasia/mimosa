@@ -1,6 +1,6 @@
 import {unknownFields} from './objets.js';
 import {blank,uid,validateDoc} from './model.js';
-export const paperSizes={A4:[210,297],A3:[297,420],Letter:[215.9,279.4]};
+const paperSizes={A4:[210,297],A3:[297,420],Letter:[215.9,279.4]};
 export function newPage(document=blank()) {
   return {id:uid(),paper:'A4',orientation:'portrait',margin:12,document};
 }
@@ -48,7 +48,6 @@ export function trashPage(project) {
   project.active=project.pages[Math.max(0,index-1)].id;
 }
 
-// L’appelant active la page après avoir sauvegardé la session courante.
 export function restorePage(project,id) {
   const entry=project.trash?.find(item=>item.page.id===id);
   if(!entry) throw Error('Cette page ne figure plus dans la corbeille.');
@@ -59,7 +58,6 @@ export function restorePage(project,id) {
   return id;
 }
 
-// Une seule copie précédente, indépendante des versions nommées par l’utilisateur.
 const plain={pack:value=>JSON.stringify(value),unpack:text=>JSON.parse(text),repack:text=>text};
 export function projectStorage(storage,key,{pack,unpack,repack}=plain) {
   const backup=key+'-backup';
@@ -68,7 +66,6 @@ export function projectStorage(storage,key,{pack,unpack,repack}=plain) {
     try { project=validateProject(unpack(raw)); }
     catch { blocked=true; }
   }
-  // Le même projet relu peut ranger ses champs autrement : ce n’est pas un changement.
   let clean=project&&pack(project);
   return {
     project,
@@ -81,11 +78,8 @@ export function projectStorage(storage,key,{pack,unpack,repack}=plain) {
       if(blocked&&!replaceDamaged) throw Error('Sauvegarde illisible conservée.');
       if(storage.getItem(key)!==raw) throw Error('Projet modifié dans une autre fenêtre.');
       const next=pack(current);
-      // Ranger les images ailleurs n’est pas un changement du projet.
       if(clean) clean=repack(clean);
       if(next===raw||next===clean&&!requireBackup) return;
-      // Écrire en priorité le projet courant. Un quota serré peut empêcher
-      // la copie secondaire sans invalider la sauvegarde principale.
       if(requireBackup&&raw!==null) {
         storage.setItem(backup,raw);
         if(storage.getItem(key)!==raw) throw Error('Projet modifié dans une autre fenêtre.');
@@ -100,7 +94,6 @@ export function projectStorage(storage,key,{pack,unpack,repack}=plain) {
   };
 }
 
-// L’historique reste dans l’onglet et ne voyage pas avec le fichier partagé.
 export function saveUndo(storage,key,document,history,{pack}=plain) {
   storage.removeItem(key);
   const recent=history.slice(-20);

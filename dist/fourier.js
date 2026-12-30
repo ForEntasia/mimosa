@@ -1,6 +1,5 @@
 const tau=2*Math.PI;
 
-// In-place, unscaled forward transform with the negative exponential.
 function fft(re,im){
   const N=re.length;
   for(let i=1,j=0;i<N;i++){
@@ -33,8 +32,6 @@ export function analyseFourier(samples,fs,window='rect'){
     weight+=w;re[i]=samples[i]*w;timePower+=re[i]**2/n;
   }
   fft(re,im);
-  // Cosine convention. Correct amplitudes for coherent gain only. Power
-  // and inverse transform use the actual windowed record, including DC.
   const bins=Array.from({length:n/2+1},(_,k)=>{
     const count=k===0||k===n/2?1:2;
     const a=count*re[k]/weight,b=-count*im[k]/weight,amplitude=Math.hypot(a,b);
@@ -50,8 +47,6 @@ export function reconstruct(result,first,last,upsample=1){
   if(!Number.isInteger(first)||!Number.isInteger(last)||first<0||last>n/2||last<first)
     throw Error('Choisir les indices de raies dans l’ordre croissant entre 0 et '+n/2+'.');
   if(![1,2,4,8].includes(upsample)) throw Error('Interpolation invalide.');
-  // Zero-pad the middle of the two-sided spectrum for periodic interpolation.
-  // A real Nyquist coefficient splits across the new positive/negative pair.
   const length=n*upsample,re=new Float64Array(length),im=new Float64Array(length);
   for(let k=first;k<=last;k++){
     const split=k===n/2&&upsample>1;

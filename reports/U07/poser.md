@@ -27,7 +27,7 @@ Favoris, Récents, puis Symboles courants s’ouvrent en haut de la liste. Les a
 
 ## Contrôles
 
-`test/pose-u07.test.js` et `test/pose_u07.py`. Le dépôt sur un fil par glisser est vérifié sous Chromium seulement. Le clic l’est dans les trois navigateurs.
+`test/placement.test.js` et `test/browser/placement.py`. Le dépôt sur un fil par glisser est vérifié sous Chromium seulement. Le clic l’est dans les trois navigateurs.
 
 ## Limites
 

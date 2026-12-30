@@ -1,6 +1,5 @@
 import {inspectSelection,previewField} from './inspector.js';
 
-// Le brouillon ne remplace jamais le document lu par les exports et la sauvegarde.
 export function inspectorPanel(root,{read,selection,scope,preview,restore,apply,status}) {
   let view=null,context=null,draft=null;
   function matches() {
@@ -22,7 +21,6 @@ export function inspectorPanel(root,{read,selection,scope,preview,restore,apply,
     if(view) clear();
     context=scope();
     view=inspectSelection(read(),ids);
-    // Garder les contrôles spécialisés déjà présents pour un seul objet.
     const fields=view.fields.filter(f=>ids.size>1||f.key==='color'||f.key==='scale');
     if(!fields.length) return;
     const owner=view;

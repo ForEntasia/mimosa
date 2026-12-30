@@ -1,4 +1,3 @@
-// npm run construire : assemble src/ en un seul fichier HTML, sans aucune dépendance.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -7,7 +6,6 @@ const racine = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lire = f => fs.readFileSync(path.join(racine, f), 'utf8');
 const { version } = JSON.parse(lire('package.json'));
 
-// Les fichiers de src/code/ partagent la même portée : leur numéro donne l'ordre de lecture.
 const code = fs
   .readdirSync(path.join(racine, 'src/code'))
   .filter(f => f.endsWith('.js'))

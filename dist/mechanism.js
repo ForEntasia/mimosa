@@ -1,7 +1,6 @@
 import {components,getBounds,analyze,automaticLonePairs,bond,graph,valence} from './model.js';
 import {composition} from './chemistry.js';
 
-// Two complementary one-electron arrows remove or create one single bond.
 export function radicalProduct(doc,arrows) {
   const product=structuredClone(doc),g=graph(product),old=graph(doc);
   if(arrows.length!==2) throw Error('Deux demi-flèches complémentaires sont nécessaires.');
@@ -46,7 +45,6 @@ export function electronProduct(doc,ids) {
   };
   for(const arrow of arrows) {
     const source=arrow.startRef;let target=arrow.endRef;
-    // Un doublet qui se rabat sur une liaison voisine la renforce : c’est l’autre atome qui le reçoit.
     if(source.kind==='pair'&&target.kind==='bond'&&oldEdges.has(target.id)) {
       const b=oldEdges.get(target.id);
       if([b.a,b.b].includes(source.id)) target={kind:'atom',id:b.a===source.id?b.b:b.a};
@@ -102,8 +100,6 @@ export function electronProduct(doc,ids) {
   return product;
 }
 
-// Compare every species, including disconnected counterions. Coordinates do not
-// enter the correspondence, so moving a reactant cannot change its identity.
 export function mechanismBalance(source,product) {
   const net=d=>d.atoms.reduce((sum,a)=>sum+a.charge,0);
   const left=composition(source,true),right=composition(product,true);
@@ -126,14 +122,11 @@ export function mechanismStep(doc,{medium='',note=''}={}) {
   const source=structuredClone(page);
   const arrows=source.items.filter(i=>i.type==='arrow'&&['curved','fishhook'].includes(i.style));
   if(!arrows.length) throw Error('Trace les flèches courbes de cette étape depuis un doublet ou une liaison.');
-  // Leave the original handles and the reactant geometry untouched on the page.
   for(const arrow of arrows) {
     arrow.curveScale??=76;
     arrow.curve??=arrow.startRef?.kind==='bond'?-.85:.65;
   }
   const product=electronProduct(source,new Set(arrows.map(a=>a.id)));
-  // A leaving group can still occupy the end of the broken bond. Translate
-  // whole fragments, never the atoms within one connected component.
   const parts=components(product).map(part=>({part,box:getBounds(part,0)})).sort((a,b)=>a.box.x-b.box.x);
   let right=-Infinity;
   for(const {part,box} of parts) {

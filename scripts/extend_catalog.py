@@ -31,7 +31,6 @@ for part, digest in [('small','21fc5441ba4e159ec3b3993459d7cd0c6d375a1565c7304cc
             continue
         if not any(c.isalpha() for c in name) or '<' in name or '>' in name:
             continue
-        # Prefer common names, then short names and entries with many synonyms.
         rank = (part!='small', name==systematic, -min(len(fields),60),len(name),int(cid))
         candidates.append((rank,cid,cas,name,formula,smiles))
 

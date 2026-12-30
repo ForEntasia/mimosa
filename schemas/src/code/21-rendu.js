@@ -1,4 +1,3 @@
-/* ---------- Rendu ---------- */
 const BASE = { x: 0, y: 0, r: 0, c: '#1b2a3a', w: 2, sol: false, g: 0, lk: false, lo: '', li: '' };
 let nid = 1;
 function mk(t, p = {}) {
@@ -176,7 +175,6 @@ function hs(o) {
   }
   return l;
 }
-// La barre se pose près de l'objet sans le couvrir. Faute de place, elle reste dans son coin.
 function pres(bu, b) {
   const [w, h] = [bu.offsetWidth, bu.offsetHeight],
     [W, H] = [cv.clientWidth, cv.clientHeight],

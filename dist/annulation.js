@@ -1,7 +1,6 @@
 import {keyboard} from './clavier.js';
 import {step} from './parcours.js';
 
-// Annuler et Rétablir disent ce qu’ils vont faire. Un appui long, un clic droit ou la flèche du bas ouvre la liste.
 export function createUndoList({pairs,rows,name,run}) {
   const panel=document.createElement('div');
   panel.id='undoList';panel.className='screen-pop';panel.hidden=true;document.body.append(panel);
@@ -37,7 +36,6 @@ export function createUndoList({pairs,rows,name,run}) {
     button.addEventListener('focus',()=>title(button,redo));
     button.addEventListener('pointerdown',e=>{quiet=false;if(e.button===0) timer=setTimeout(long,450);});
     for(const type of ['pointerup','pointerleave','pointercancel']) button.addEventListener(type,()=>clearTimeout(timer));
-    // Le clic qui termine un appui long ne doit pas annuler en plus.
     button.addEventListener('click',e=>{if(quiet) {quiet=false;e.preventDefault();e.stopImmediatePropagation();} else setTimeout(()=>title(button,redo));},true);
     button.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(timer);if(panel.hidden) open(button,redo);quiet=false;});
     button.addEventListener('keydown',e=>{if(e.key==='ArrowDown') {e.preventDefault();e.stopPropagation();open(button,redo);}});

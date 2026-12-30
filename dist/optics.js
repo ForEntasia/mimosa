@@ -83,7 +83,6 @@ export function lensImage(f,p) {
   const q=f*p/(f+p);
   return {q,m:q/p,nature:q>=0?'Image réelle':'Image virtuelle'};
 }
-// Nature, sens et taille de l’image, en mots.
 export function describeImage({q,m,nature}) {
   if(m==null||!Number.isFinite(q)) return 'Image à l’infini · l’objet est dans le plan focal';
   const size=Math.abs(m),same=Math.abs(size-1)<.005;
@@ -350,7 +349,6 @@ function evaluateInterference(key,p) {
     {lines:[curve('Éclairement',samples(intensity,-360,360))],x:'Phase (°)',y:'Éclairement'});
 }
 function besselJ1(x) {
-  // Série entière suffisante pour les quatre premières zones autour du centre.
   let term=x/2,sum=term;
   for(let k=1;k<35;k++) {term*=-x*x/(4*k*(k+1));sum+=term;}
   return sum;
@@ -463,7 +461,6 @@ export function opticalStudyCsv(result) {
   return 'serie;x;y\n'+result.lines.flatMap(({label,points})=>points.map(([x,y])=>[label,x,y].join(';'))).join('\n');
 }
 
-// Sans « rays », les anciens montages gardent leurs deux rayons. « caption » ajoute les foyers, le sens positif et la phrase.
 export function projectLensConstruction(lens,object,{rays,caption}={}) {
   const scale=1, angle=(lens.turn*90+(lens.angle??0))*Math.PI/180;
   const c=Math.cos(angle),s=Math.sin(angle),dx=object.x-lens.x,dy=object.y-lens.y;
@@ -485,7 +482,6 @@ export function projectLensConstruction(lens,object,{rays,caption}={}) {
     lines.push({...curve(nature,[[q,0],[q,h*m]]),arrow:true,dashed:virtual});
     if(virtual) lines.push({...curve('Prolongements',[[0,h],[q,h*m],[0,0]]),dashed:true});
   }
-  // Troisième rayon : il passe par le foyer objet et sort parallèle à l’axe.
   if(rays===3&&m!=null&&Math.abs(h*m)<1800) {
     lines.push(curve('Rayon focal',[[p,h],[0,h*m],[rayEnd,h*m]]));
     if(f>0&&p>-f||f<0) lines.push({...curve('Prolongement focal',f<0?[[0,h*m],[-f,0]]:[[p,h],[-f,0]]),dashed:true});
@@ -499,7 +495,6 @@ export function projectLensConstruction(lens,object,{rays,caption}={}) {
     labels.push({at:map([-f,-13]),text:'F'},{at:map([f,-13]),text:'F′'},{at:map([0,low-13]),text:'+ sens positif'});
     if(rays!==1) labels.push({at:map([0,low-29]),text:describeImage({q,m,nature}),strong:true});
   }
-  // Suppress unbounded display near the focal plane while retaining image-at-infinity in the calculator.
   const drawable=lines.filter(line=>line.points.every(point=>point.every(v=>Number.isFinite(v)&&Math.abs(v)<4000)));
   return {lines:drawable.map(line=>({...line,points:line.points.map(map)})),image:rays!==1&&(real||virtual)?map([q,0]):null,labels,nature,q,m};
 }

@@ -1,5 +1,3 @@
-/* ---------- Menu Édition et clic droit ---------- */
-// [nom, raccourci, utilisable ?, action, seulement dans la barre] ; null = séparateur
 const deux = () => sel.size > 1,
   un = () => sel.size > 0,
   EDIT = [
@@ -32,7 +30,6 @@ function toutChoisir() {
   render();
 }
 function remplitEdition(d) {
-  // Au clic droit : seulement ce qui est possible
   const barre = d.id == 'mEdit';
   if (barre) ctxPoint = null;
   d.innerHTML = EDIT.map((a, i) =>

@@ -1,8 +1,6 @@
-/* ---------- Modèles du programme de CPGE : mécanique et fluides ---------- */
 {
   const { t, tg, l, ti, fl, v, co, po, re, el, pt, g, fi, d, an, tn, arc, rr, tab } = TRA;
   const sph = (x, y, r, fond = '#dbe9f6') => el(x, y, 2 * r, 2 * r, fond);
-  /* Point matériel */
   aj('Mécanique', 'SCMIT', 'Cône de frottement et seuil de glissement', () => [
     d('sol', -170, 60, 170, 60),
     po(
@@ -225,7 +223,6 @@
       tg(160, 60, '$z(r) = z_0 + \\frac{\\Omega^2 r^2}{2g}$', 18),
     ];
   });
-  /* Solide */
   aj('Mécanique', 'SCT', 'Moments d’inertie des solides usuels', () => {
     const X = [-280, -140, 0, 140, 280];
     return [
@@ -286,7 +283,6 @@
     tn(0, 0, 62, 220, 140, '\\omega', BL),
     t(20, 142, '$\\vec{v}(I) = \\vec{0}$, donc $v_C = R\\,\\omega$', 17),
   ]);
-  /* Fluides */
   aj('Fluides', 'PI', 'Dérivée particulaire : partie locale et partie convective', () => {
     const h = x => 60 - 32 / (1 + Math.exp(-x / 26)),
       P = k => lin(-200, 200, 14).map(x => [x, k * h(x)]);

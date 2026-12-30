@@ -144,8 +144,6 @@ export function electronPositions(a,neighbors,side,count,width,fixed=[]) {
   return result;
 }
 
-// A local cleanup must keep every ring vertex fixed, including fused rings.
-// A vertex lies on a cycle if two of its neighbours remain connected without it.
 export function cycleAtoms(doc) {
   const {adj}=graph(doc),fixed=new Set();
   for(const [id,edges] of adj) {

@@ -23,7 +23,7 @@
 
 ## Fichiers et contrôles
 
-`dist/alignement.js` calcule les guides. `shareCopy` et `pasteForeign` (`dist/app.js`) relient les presse-papiers. `test/copier-u07.test.js`, `test/copier_u07.py`. `scripts/inventaire.mjs` accepte qu’une commande de copie ait gagné son raccourci.
+`dist/alignement.js` calcule les guides. `shareCopy` et `pasteForeign` (`dist/app.js`) relient les presse-papiers. `test/alignment.test.js`, `test/browser/clipboard.py`. `scripts/inventaire.mjs` accepte qu’une commande de copie ait gagné son raccourci.
 
 ## Limites
 

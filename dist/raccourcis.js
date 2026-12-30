@@ -1,5 +1,3 @@
-// Les commandes gardent leur lettre d’origine comme identifiant interne.
-// Une lettre choisie par la personne est traduite avant d’atteindre l’atelier.
 const storageKey='mimosa-raccourcis-v1';
 export const mountKeys=[
   ['v','Sélectionner'],['h','Déplacer la feuille'],['t','Légende fléchée'],['f','Cadrer la sélection'],['w','Relier'],
@@ -30,7 +28,6 @@ export function createShortcuts(storage,sets) {
   return {
     label,
     rows:(scope,subject)=>sets[scope].filter(([,,only])=>!subject||!only||only===subject).map(([key,name])=>({key,name,letter:label(scope,key)})),
-    // Une touche libérée ne fait plus rien ; les touches étrangères passent telles quelles.
     canonical(scope,typed) {
       const row=sets[scope].find(([key])=>label(scope,key).toLowerCase()===typed);
       return row?row[0]:sets[scope].some(([key])=>key===typed)?'':typed;

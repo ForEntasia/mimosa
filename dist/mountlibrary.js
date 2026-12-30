@@ -9,7 +9,6 @@ const r=(x,y,label='R',turn=0)=>['resistor',x,y,turn,label];
 const cp=(x,y,label='C',turn=0)=>['capacitor',x,y,turn,label];
 const earth=(x=288,y=336)=>['earth',x,y,0,''];
 const ref=(x,y,label='Vref')=>['refV',x,y,0,label];
-const refNode=(x,y)=>['node',x,y,0,''];
 const ali=(name,nodes,links,purpose,law,notes)=>({name,nodes,links,category:'Amplificateurs opérationnels',purpose,law,notes});
 const montage=(name,category,nodes,links,purpose,law,notes)=>({name,category,nodes,links,purpose,law,notes});
 
@@ -1211,7 +1210,6 @@ export function explainedMountTemplates(domain) {
   return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits,opticsExamples(),sphericalExamples).map(electricalGuide);
 }
 
-// Huit symboles proposés tant que la personne n’en a pas encore utilisé dans la discipline.
 export const starterSymbols={
   chemistry:['chemBeaker','chemErlen','chemRound','chemReflux','chemBurette','chemSep','chemHotplate','chemStand'],
   electric:['resistor','capacitor','inductor','dc','ac','earth','voltmeter','ammeter'],
@@ -1223,7 +1221,6 @@ export const starterSymbols={
   magnetism:['charge','field','solenoid','magnet','parallelplates','helmholtz','inductionRing','hall'],
   measurements:['multisensor','scopeSignal','daq','probe','positionSensor','chronograph','newtonmeter','gatePhysics']
 };
-// Tiroirs du haut de la liste : favoris, récents, puis de quoi arriver à huit symboles.
 export function firstDrawers(scope,starred,recents) {
   const known=new Set([...starred,...recents]);
   const common=(starterSymbols[scope]??[]).filter(key=>!known.has(key)).slice(0,Math.max(0,8-recents.length));

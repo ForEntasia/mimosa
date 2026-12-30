@@ -19,13 +19,11 @@ with sync_playwright() as pw:
     g.goto('file://'+ICI+'/'+'schema-physique-fusionne.html');g.wait_for_timeout(300);E=g.evaluate
     raz=lambda:E('doc=[];sel.clear();setMode(null);props();commit();V={x:400,y:380,k:1};paint()')
     inf=lambda l:E('l=>{doc=l.map(([t,p])=>mk(t,p));doc.forEach(svgOf);return INFO.get(doc.at(-1).id)}',l)
-    # optique, résultats calculés à la main
     ok('lentille : objet à 200, f 80',inf([['lentille',dict(f=80)],['objet',dict(x=-200)]])[:2]==['OA′ = 133 depuis la dernière lentille','Grandissement γ = −0,667'])
     ok('lentille : objet au foyer',inf([['lentille',dict(f=80)],['objet',dict(x=-80)]])==['Image à l’infini'])
     ok('miroir concave : objet à 240, f 80',inf([['mirsph',dict(f=80)],['objet',dict(x=-240)]])==['SA′ = −120','Grandissement γ = −0,5','Image réelle, renversée'])
     ok('miroir convexe : objet à 120, f −60',inf([['mirsph',dict(f=-60)],['objet',dict(x=-120)]])==['SA′ = 40','Grandissement γ = 0,333','Image virtuelle, droite'])
     ok('objet à l’infini : image dans le plan focal',inf([['lentille',dict(f=140)],['objinf',dict(x=-180)]])[0].startswith('OA′ = 140 '))
-    # circuits
     raz();E("doc=[mk('fil',{x:0,y:0,x2:200,y2:0,route:'direct'})];commit()");E("addAt('R',100,4)")
     ok('résistance insérée sur un fil',E("doc.map(o=>[o.t,Math.min(o.x,o.x2),Math.max(o.x,o.x2)]).sort()+''")=='R,60,140,fil,0,60,fil,140,200',E("doc.map(o=>[o.t,o.x,o.x2])+''"))
     E("addAt('R',400,200);addAt('R',400,300)");ok('numérotation',E("doc.filter(o=>o.t=='R').map(o=>o.lab)")==['R_1','R_2','R_3'])
@@ -40,14 +38,11 @@ with sync_playwright() as pw:
     ok('ampèremètre en dérivation',al("[mk('E',{x:0,y:100,x2:0,y2:0}),mk('Z',{x:0,y:0,x2:200,y2:0}),mk('fil',{x:0,y:100,x2:200,y2:100}),mk('R',{x:200,y:0,x2:200,y2:100}),mk('Am',{x:200,y:0,x2:280,y2:0}),mk('fil',{x:280,y:0,x2:200,y2:100,route:'angle 2'})]")==['Ampèremètre en dérivation : il se place en série.'])
     for n in E('Object.keys(MD)'): ok('modèle sans alerte : '+n,E('n=>{doc=MD[n]();applyVars();return alertes().map(a=>a.t)}',n)==[],E('alertes().map(a=>a.t)'))
     r=E("()=>{const r=[];for(const n of CPGE.keys()){doc=MD[n]();applyVars();const s=getSVG();if(/NaN|undefined|>[^<]*\\\\[a-z]/.test(s))r.push(n+' : tracé');if(doc.some(o=>o.t=='graphe'&&glines(o).some(q=>q.k=='err')))r.push(n+' : courbe');if(!MG[CPGE.get(n)[0]]||/[^SCMPIT]/.test(CPGE.get(n)[1]))r.push(n+' : rangement')}return r}");ok('modèles du programme : formules, courbes et rangement',E('CPGE.size')>=111 and r==[],r)
-    # suppression, verrou
     raz();E(f"doc=[{boucle},mk('R',{{x:200,y:0,x2:200,y2:100}})];sel=new Set([doc[3].id]);A.del()");g.click('#hint button');ok('refermer par un fil',E("doc.filter(o=>o.t=='fil').length")==3)
     E("sel=new Set([doc[0].id]);doc[0].lk=true;A.del()");ok('objet verrouillé conservé',E("doc[0].t")=='E')
-    # mécanique
     raz();E("doc=[mk('plan',{x:0,y:0,L:300,a:30}),mk('masse',{x:150,y:-110,w2:60,h:40})];settle(doc[1]);bilan(doc[1])")
     ok('solide posé sur le plan',abs(E('doc[1].r')-330)<.01);f=E("forces(doc[1]).map(v=>Math.hypot(v.x2-v.x,v.y2-v.y))")
     ok('bilan P, N, T',len(f)==3 and abs(f[1]-90*math.cos(math.pi/6))<.1 and abs(f[2]-45)<.1,f);ok('équilibre',E('infos(doc[1]).at(-1)')=='3 forces. Somme : nulle, équilibre en translation')
-    # mouvement, orbites, moments : comparés à des calculs à la main
     j=E("()=>{const q=tj(mk('traj',{fx:'90*cos(2*t)',fy:'90*sin(2*t)',t0:'0',t1:'3',tm:0.5}));return [Math.hypot(...q.v),Math.hypot(...q.ac),q.v[0]*q.ac[0]+q.v[1]*q.ac[1],q.ac[0]*q.M[0]+q.ac[1]*q.M[1]]}")
     ok('mouvement circulaire : v = Rω, a = Rω² vers le centre',abs(j[0]-180)<.1 and abs(j[1]-360)<.5 and abs(j[2])<60 and j[3]<0,j)
     j=E("()=>{const o=mk('traj');doc=[o];svgOf(o);const q=tj(o);return [q.ac[0],q.ac[1],INFO.get(o.id)[0]]}");ok('tir : accélération verticale vers le bas, montée ralentie',abs(j[0])<1e-3 and abs(j[1]-.032)<1e-3 and j[2]=='Mouvement ralenti',j)
@@ -63,7 +58,6 @@ with sync_playwright() as pw:
         E("([m,i])=>{doc=MD[m]();bilan(doc[i])}",[m,i]);ok(f'bilan avec fil : {m}, objet {i}',E("i=>forces(doc[i]).some(v=>v.lab=='\\\\vec{T}_f')&&infos(doc[i]).at(-1).includes('nulle')",i),E("i=>infos(doc[i])",i))
     raz();E("doc=[mk('plan',{x:0,y:0,L:300,a:30}),mk('masse',{x:150,y:-110,mu:'0,4'})];settle(doc[1]);bilan(doc[1]);paint()");ok('glissement signalé si tan α > f',E('AL.map(a=>a.t)')==['Équilibre impossible : T/N = 0,577 dépasse f = 0,4.'],E('AL.map(a=>a.t)'))
     pl=E("()=>{const s=T.plateau.draw({...mk('plateau'),th:0,dv:90});return s.length>0}");ok('référentiel tournant dessiné',pl)
-    # électromagnétisme
     F=lambda S,x,y:E("([S,x,y])=>field(S,x,y)",[S,x,y])
     sp=dict(k='s',x=0,y=0,c=1,s=0,a=50,q=1);r1,r2=F([sp],0,0)[0],F([sp],80,0)[0];ok('spire : loi sur l’axe',abs(r2/r1-(50**2/(50**2+80**2))**1.5)<1e-4,(r1,r2))
     k=[dict(sp,x=-300+4*i) for i in range(151)];b0,b1=F(k,0,0)[0],F(k,0,40)[0];ok('solénoïde long : champ uniforme dedans, faible dehors',abs(b1/b0-1)<.02 and abs(F(k,0,75)[0]/b0)<.03,(b0,b1))
@@ -76,14 +70,12 @@ with sync_playwright() as pw:
     a=E("['droite','gauche'].flatMap(sv=>['sortant','entrant'].map(B=>{const r=railS({mode:'générateur',sv,B});return r.F==-r.v&&r.F==r.i*r.B}))");ok('rails : loi de Lenz dans les quatre cas',all(a),a)
     a=E("()=>{const P=partic(mk('part',{du:314.159})).P,q=P.at(-1);return [Math.hypot(q[0],q[1]),Math.min(...P.map(p=>p[1])),Math.hypot(q[2],q[3])]}");ok('particule : cercle de rayon mv/qB, vitesse constante',a[0]<.6 and abs(a[1]+200)<.1 and abs(a[2]-2)<1e-6,a)
     ok('plan de symétrie vérifié',al("[mk('charge',{x:-50}),mk('charge',{x:50}),mk('sym',{x:0,y:-50,x2:0,y2:50})]")==[] and len(al("[mk('charge',{x:-50}),mk('charge',{x:50,lab:'-'}),mk('sym',{x:0,y:-50,x2:0,y2:50})]"))==1 and al("[mk('charge',{x:-50}),mk('charge',{x:50,lab:'-'}),mk('sym',{x:0,y:-50,x2:0,y2:50,k:'antisymétrie'})]")==[])
-    # thermodynamique
     cy=lambda p:E("p=>{const o=mk('cycle',p);return [travail(o),cyc(o).err||'']}",p)
     w=cy(dict(kind='Carnot'))[0];ok('travail de Carnot',abs(w+(4-2.963)*math.log(2))<.02,w)
     ok('cycle rectangulaire',abs(cy(dict(kind='Personnalisé',A0='1 ; 4',seq='isobare 2 ; isochore 1 ; isobare 1 ; isochore 4'))[0]+3)<1e-9)
     ok('cycle ouvert signalé','ne se referme pas' in cy(dict(kind='Personnalisé',seq='isotherme 2 ; adiabatique 4'))[1])
     m=lambda **k:E("p=>mach(mk('machine',p))",k)
     ok('moteur impossible',len(m(W='-600',Qc='1000',Qf='-400',Tc='600',Tf='300')['e'])==1);ok('premier principe',len(m(W='-300',Qc='1000',Qf='-600')['e'])==1);ok('moteur correct',m(W='-300',Qc='1000',Qf='-700',Tc='600',Tf='300')['e']==[])
-    # commun : expressions, paramètres, graphes
     ok('expressions : 2x, virgule, ω, fonctions',E("[compile('2x+1')(3),compile('0,5*min(4;2)')(0),compile('2ω',{omega:3})(0),compile('creneau(x;0,3)')(1.2),compile('-x^2')(3)]")==[7,1,6,1,-9])
     ok('expression piégée refusée',E("['alert(1)','constructor(1)','x.y','(((','__proto__'].every(e=>{try{compile(e);return false}catch(_){return true}})"))
     raz();E("doc=[mk('vars',{txt:'alpha = 20 [0 ; 60]\\nb = 2*alpha'}),mk('plan',{li:'a=alpha'}),mk('masse',{li:'w2=b'})];commit()");ok('liens entre objets',E("paint()||[doc[1].a,doc[2].w2]")==[20,40])
@@ -100,7 +92,6 @@ with sync_playwright() as pw:
     raz();E("doc=[mk('R',{lab:'R_1'}),mk('L',{lab:'L_1'})];paint()");a0=E("AL.some(a=>/chevauchent/.test(a.t))");E('ecarter()');g.wait_for_timeout(60);ok('étiquettes écartées',a0 and not E("(paint(),AL.some(a=>/chevauchent/.test(a.t)))"))
     ok('loupe de détail dans l’export',E("()=>{doc=[mk('R',{x:-400,x2:-300}),mk('zoom',{x:-340,y:0,x2:-200,y2:-100})];const s=getSVG();return s.includes('clip-path')&&+/width=\"([\\d.]+)/.exec(s)[1]<400}"))
     ok('hachures dans la zone',E("()=>{const s=hachure([[0,0],[100,0],[100,100],[0,100]]);return (s.match(/M/g)||[]).length>10&&(s.match(/-?[\\d.]+/g)||[]).slice(0,-1).every(v=>+v>-1&&+v<101)}"))
-    # fluide de van der Waals, transferts, fluides
     a=E("()=>[.7,.8,.9].map(T=>{const q=sat(T);return [q.P,Math.abs((q.g.h-q.l.h)-T*(q.g.s-q.l.s))]})");ok('saturation : valeurs connues, équilibre des enthalpies libres',all(abs(x[0]-y)<2e-3 and x[1]<1e-6 for x,y in zip(a,(.2005,.3834,.6470))),a)
     a=E("()=>{const h=1e-4,T=.8,q=sat(T);return [(sat(T+h).P-sat(T-h).P)/2/h,(q.g.s-q.l.s)/(q.g.v-q.l.v)]}");ok('relation de Clapeyron',abs(a[0]/a[1]-1)<1e-4,a)
     a=E("()=>{const c=CYC['réfrigérateur'](.7,.9);return [c.p[1].s-c.p[0].s,c.p[3].h-c.p[2].h,c.p[1].T>.9,c.p[3].x,(c.p[0].h-c.p[3].h)/(c.p[1].h-c.p[0].h)]}");ok('cycle frigorifique : compression isentropique, détente isenthalpique, sous Carnot',abs(a[0])<1e-5 and abs(a[1])<1e-5 and a[2] and 0<a[3]<1 and 0<a[4]<3.5,a)
@@ -110,7 +101,6 @@ with sync_playwright() as pw:
     ok('flux du chaud vers le froid',E("murc(mk('mur',{Ti:0,Te:20})).j")<0)
     E("doc=[mk('bac',{r:20})];svgOf(doc[0])");a=E("()=>{const s=T.bac.draw({...mk('bac'),r:20});const p=s.match(/d=\"M([^Z]*)Z/)[1].split('L').map(q=>q.split(' ').map(Number));return Math.abs(p.reduce((s,q,i)=>{const n=p[(i+1)%p.length];return s+q[0]*n[1]-n[0]*q[1]},0)/2)}");ok('récipient penché : volume conservé',abs(a-.65*180*120)<5,a)
     E("doc=[mk('conduite'),mk('serre'),mk('flott',{d:1.5})];doc.forEach(svgOf)");ok('débit conservé, effet de serre, corps qui coule','= 4' in E("infos(doc[0])[0]") and [x.split('=')[1].strip() for x in E("infos(doc[1])")[1:]]==['255 K','303 K'] and 'coule' in E("infos(doc[2])[0]"),E("doc.map(infos)"))
-    # optique ondulatoire et ondes
     a=E("()=>{const o=mk('young');return [ifr(o),IN(o,0),IN(o,ifr(o)/2),IN({...o,eps:1e-9},ifr(o))]}");ok('Young : interfrange 2,4 mm, frange brillante puis sombre',abs(a[0]-2.4)<1e-9 and a[1]==1 and a[2]<1e-9 and abs(a[3]-1)<1e-9,a)
     a=E("()=>{const o=mk('young',{N:1,eps:.1});return IN(o,o.lam*1e-6*o.D*1e3/o.eps)}");ok('diffraction : premier zéro en λD/ε',a<1e-12,a)
     a=E("ordres(mk('reseau')).filter(q=>q.p==1||q.p==3).map(q=>q.t*180/Math.PI)");ok('réseau : ordre 1 du sodium à 17,1°',abs(a[0]-17.13)<.01 and len(a)==2,a);ok('réseau trop fin signalé',len(al("[mk('reseau',{n:3000})]"))==1)
@@ -119,28 +109,23 @@ with sync_playwright() as pw:
     E("doc=[mk('lameair'),mk('michel',{mode:'coin d’air'})];doc.forEach(svgOf)");a=E("infos(doc[0])[1]");v=[float(x.replace(',','.')) for x in __import__('re').findall(r'= (\d+(?:,\d+)?)',a)];ok('lame d’air : chemin géométrique = 2e cos i',v[0]==v[1],a);ok('coin d’air : i = λ/2α','0,491 mm' in E("infos(doc[1])[1]"),E("infos(doc[1])"))
     st=lambda n,ext:E("([n,ext])=>{const o=mk('corde2',{n,ext});doc=[o];svgOf(o);return infos(o)}",[n,ext]);ok('modes : nœuds, ventres et λ',st(3,'fixe et fixe')==['L = nλ/2, soit λ = 0,667 L','4 nœuds et 3 ventres'] and st(2,'fixe et libre')==['L = (2n − 1)λ/4, soit λ = 1,33 L','2 nœuds et 2 ventres'],(st(3,'fixe et fixe'),st(2,'fixe et libre')))
     E("doc=[mk('inter2'),mk('coax'),mk('coax',{q:''}),mk('coax',{q:'1'}),mk('doppler')];doc.forEach(svgOf)");ok('interface, échos, Doppler','R = 0,25, T = 0,75' in E("infos(doc[0])[0]") and E("doc.slice(1,4).map(o=>infos(o)[1])")==['Court-circuit : écho de signe opposé.','Circuit ouvert : écho de même signe.','Charge adaptée : pas d’écho.'] and '= 2 f' in E("infos(doc[4])[0]"),E("doc.map(infos)"))
-    # quantique
     a=E("()=>{const q=propres(()=>0,0,1,3);return q.S.map(s=>s.E/E1)}");ok('solveur : puits infini, 1 4 9',all(abs(x-y)<2e-3 for x,y in zip(a,(1,4,9))),a)
     a=E("()=>{const q=etats(mk('puits',{kind:'fini',V0:12}));return [q.S[0].E,q.V0]}");k=math.sqrt(a[0]);ok('puits fini : condition de raccordement',abs(k*math.tan(k/2)/math.sqrt(a[1]-a[0])-1)<.02,a)
     a=E("()=>{const q=etats(mk('puits',{kind:'harmonique',V0:60,n:4}));return q.S.map(s=>s.E)}");ok('harmonique : niveaux équidistants',abs((a[2]-a[1])/(a[1]-a[0])-1)<.01 and abs(a[0]/(a[1]-a[0])-.5)<.01,a)
     ok('nœuds de ψ',E("etats(mk('puits',{kind:'fini',V0:40,n:4})).S.map(s=>{let c=0;const m=Math.max(...s.v.map(Math.abs)),v=s.v.filter(x=>Math.abs(x)>m*1e-3);v.forEach((x,i)=>{if(i&&x*v[i-1]<0)c++});return c})")==[0,1,2,3])
     a=E("[[.6,2],[.3,1],[2.5,3]].map(([e,b])=>{const q=diffu(mk('diffu',{e,b}));return [q.T,q.R]})");f=lambda e,b:1/(1+(math.sinh(math.sqrt(1-e)*b)**2 if e<1 else math.sin(math.sqrt(e-1)*b)**2)/(4*e*abs(1-e)));ok('barrière : formule de l’effet tunnel, R + T = 1',all(abs(x[0]-f(*y))<1e-9 and abs(sum(x)-1)<1e-9 for x,y in zip(a,((.6,2),(.3,1),(2.5,3)))),a)
     a=E("['.6','1.8'].map(e=>{const q=diffu(mk('diffu',{kind:'marche',e:+e}));return [q.T,q.R]})");ok('marche : réflexion totale puis partielle',a[0][0]==0 and abs(a[0][1]-1)<1e-9 and abs(sum(a[1])-1)<1e-9 and a[1][1]>0,a)
-    # puissance
     a=E("()=>{const o=mk('hach'),q=hac(o);let u=0,i=0;for(let k=0;k<2000;k++){const x=(k+.5)/2000;u+=o.E*q.on(x)/2000;i+=q.i(x)/2000}return [u,i,q.d]}");ok('hacheur : moyennes et ondulation',abs(a[0]-9.6)<.02 and abs(a[1]-2)<1e-3 and abs(a[2]-.576)<1e-9,a);ok('conduction discontinue signalée',len(al("[mk('hach',{I:0.1})]"))==1)
     a=E("[harm(ond(mk('ondu')),1),harm(ond(mk('ondu',{mode:'commande décalée',b:30})),3),harm(ond(mk('ondu',{mode:'MLI',m:.8,N:21})),1)]");ok('onduleur : 4/π, harmonique 3 supprimée, MLI proportionnelle',abs(a[0]-4/math.pi)<1e-3 and a[1]<1e-3 and abs(a[2]-.8)<.01,a)
     E("doc=[mk('fresnel'),mk('msyn'),mk('fresnel',{Lw:2,Cw:2})];doc.forEach(svgOf)");ok('Fresnel et couple synchrone','φ = 39,8°' in E("infos(doc[0])[0]") and '0,643' in E("infos(doc[1])[0]") and 'Résonance' in E("infos(doc[2])[1]"),E("doc.map(infos)"))
-    # images
     raz();E("vaOnglet('img','')");g.fill('#q','poulie');g.wait_for_timeout(900);ok('traduction et recherche',any('pulley' in u for u in urls),urls);ok('licences non libres écartées',g.locator('.pic').count()==1)
     g.click('.pic');g.wait_for_timeout(600);ok('image posée avec crédit',E("doc.map(o=>[o.t,o.auteur,o.lic])+''")=='image,Ada,CC BY 4.0',E("doc.length"))
     ok('script du SVG inerte',not E('window.PIRATE'));sv=E('getSVG()');ok('image et crédit dans l’export','data:image/svg+xml;base64' in sv and 'Image : « Poulie »' in sv and 'https://upload' not in sv)
     j=E('JSON.stringify(getJSON())');g.reload();g.wait_for_timeout(500);ok('image conservée après rechargement',E('IMG.size')==1 and E('doc.length')==1)
     d=c.browser.new_context();h=d.new_page();h.goto('file://'+ICI+'/schema-physique-fusionne.html');h.wait_for_timeout(200);h.evaluate('j=>load(j)',j);ok('fichier rouvert sur un autre appareil',h.evaluate('IMG.has(doc[0].im)'))
     h.evaluate("()=>load({objets:[{t:'image',im:'x1',page:'javascript:alert(1)'}],images:{x1:'data:text/html;base64,AAAA'}})");ok('image piégée refusée',h.evaluate("IMG.has('x1')")==False and h.evaluate('doc[0].page')=='')
-    # glisser réel : le fil suit, le guide apparaît
     raz();E("doc=[mk('R',{x:0,y:0,x2:80,y2:0}),mk('fil',{x:80,y:0,x2:200,y2:100}),mk('boule',{x:-40,y:240})];commit()");B=g.locator('#cv').bounding_box();X,Y=B['x']+440,B['y']+380
     g.mouse.move(X,Y);g.mouse.down();g.mouse.move(X-40,Y+100,steps=6);n=E('guides.length');g.mouse.up();ok('le fil suit et les guides s’affichent',E("[doc[1].x,doc[1].y]+''")=='40,100' and n>0,(E("[doc[1].x,doc[1].y]"),n))
-    # exports
     raz();E("doc=[mk('R',{}),mk('texte',{sol:true,x:0,y:60})];commit()");g.click('#exp');dl=[];g.on('download',lambda q:dl.append(q.suggested_filename));g.click('[data-e=ec]');g.wait_for_timeout(3000);ok('énoncé et corrigé',dl==['enonce.png','corrige.png'],dl);g.click('[data-x]')
     ok('TikZ : fond blanc conservé',E("()=>{doc=[mk('R')];return getTikz().tex.includes('{HTML}{FFFFFF}')&&!getTikz().tex.includes('{000000}')}"))
     if shutil.which('pdflatex'):

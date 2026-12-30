@@ -42,7 +42,6 @@ function run(drawing,stages,options={}){
   return {rows,amps:stages.map(s=>rows.get(s.id))};
 }
 
-// Solve every active set in DC. In time, prefer the previous branch.
 function equilibria(drawing,stages,dynamics,prior=0){
   const solutions=[],count=3**stages.length;
   let singular=false;

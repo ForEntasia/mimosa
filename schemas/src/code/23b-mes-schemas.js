@@ -1,5 +1,3 @@
-/* ---------- Mes schémas ---------- */
-// Chaque schéma a sa copie dans le navigateur. Le premier garde l'ancienne clé, pour retrouver les schémas d'avant.
 const LISTE = CLE + '-liste',
   OUVERT = CLE + '-ouvert';
 let ici = '',

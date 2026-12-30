@@ -49,7 +49,6 @@ export function searchReference(query='',source='all') {
   const hits=entries.filter(entry=>(source==='all'||entry.source===source)&&tokens.every(token=>entry.searchable.includes(token)));
   if(!tokens.length) return hits;
   const text=tokens.join(' ');
-  // A recognized formula is matched as a whole, not as the prefix of a larger formula.
   const possibleFormula=String(query??'').normalize('NFKC').trim();
   if(tokens.length===1&&(/^[A-Z][A-Z0-9]*$/.test(possibleFormula)||/^[A-Za-z]+\d[A-Za-z0-9]*$/.test(possibleFormula))) {
     const exact=hits.filter(entry=>entry.rawFormula===text);

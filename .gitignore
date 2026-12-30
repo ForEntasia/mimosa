@@ -1,7 +1,7 @@
 # Fichiers produits par les contrôles
 mimosa-controle.html
 comparaison-visuelle/
-reports/U01/
+test/output/
 
 # Python et Node
 __pycache__/

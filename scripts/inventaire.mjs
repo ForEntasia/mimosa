@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHarness as harness} from '../test/harness.js';
 import {physicsSections} from '../dist/mountlibrary.js';
-const source=fs.readFileSync(process.argv[2]||'mimosa-v78.19.17.html','utf8');
+const source=fs.readFileSync(process.argv[2]||`mimosa-v${JSON.parse(fs.readFileSync('package.json','utf8')).version}.html`,'utf8');
 const read=p=>fs.readFileSync(p,'utf8');
 const edition=[...read('schemas/src/code/40c-edition.js').split('function toutChoisir')[0].matchAll(/\['([^']+)', '([^']*)',/g)].map(([,nom,touche])=>({nom,touche}));
 assert.ok(edition.length>=14);
@@ -23,7 +23,6 @@ for(const [id,atelier] of Object.entries(ateliers)){
   if(id==='mountElectrical')ui.ids.get('mountMode').click();
   ui.ids.get(id).click();ui.paint();
   const [groups,commands,tools,current]=ui.ids.get('menus').audit(id==='mountSchemas',edition);
-  // Comparer les fonctions elles-mêmes, y compris les raccourcis et les doublons.
   const leaves=entries=>entries.filter(Boolean).flatMap(entry=>Array.isArray(entry[1])?leaves(entry[1]):[entry]);
   assert.deepEqual(Array.from(current,e=>e[0]),['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide']);
   const available=Array.from(leaves(current));
@@ -58,20 +57,18 @@ for(const [,attrs,body] of source.split('<body>')[1].split('<script>')[0].matchA
 }
 clavier(source,ateliers,add);
 dialogues(source,add);
-const base='test/u01/commandes.json';
+const base='test/samples/commandes.json';
 const key=r=>JSON.stringify(r);
 if(process.argv.includes('--initialiser')) fs.writeFileSync(base,JSON.stringify(rows,null,1)+'\n',{flag:'wx'});
 const counts=new Map();
 for(const row of rows)counts.set(key(row),(counts.get(key(row))||0)+1);
 for(const row of JSON.parse(read(base))){
-  // M20 : ce bouton garde son identifiant et affiche désormais « Propriétés ».
   if(row[3]==='mountInspectTab'&&row[1]==='Sélection'&&row[5]==='Bouton HTML') row[1]='Propriétés';
-  // M30 : ces commandes ont gagné leur raccourci dans les ateliers qui ne l’affichaient pas.
   if(!row[4]&&!counts.get(key(row))&&/^(Couper|Copier|Coller|Dupliquer)/.test(row[1])) row[4]={Couper:'Ctrl+X',Copier:'Ctrl+C',Coller:'Ctrl+V'}[row[1]]??'Ctrl+D';
   assert.ok(counts.get(key(row))>0,'Entrée disparue : '+row.join(' / '));
   counts.set(key(row),counts.get(key(row))-1);
 }
 const csv=[['Atelier','Nom','Menu ou groupe','Bouton','Raccourci','Origine'],...rows].map(r=>r.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(';')).join('\n');
-fs.mkdirSync('reports/U01',{recursive:true});
-fs.writeFileSync('reports/U01/commandes.csv','\uFEFF'+csv+'\n');
+fs.mkdirSync('test/output',{recursive:true});
+fs.writeFileSync('test/output/commandes.csv','\uFEFF'+csv+'\n');
 console.log(rows.length,'entrées recensées');

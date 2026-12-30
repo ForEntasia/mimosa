@@ -156,7 +156,6 @@ body[data-compact="true"] .tool { height:31px }
   #printPage section svg { max-height:100%; max-width:100% }
 }
 
-/* Atom palette and periodic reference */
 :root[data-paper="light"] {
   --paper:#fff; --dots:#8da2b5; --ink:#19293b; --canvas-control:#f9fbfe;
   --canvas-border:#d4dfeb; --canvas-muted:#405b77;
@@ -205,7 +204,6 @@ body[data-compact="true"] .tool { height:31px }
 #atomPalette [data-element="I"] { --atom-color:#7738ad }
 #atomPalette :is([data-element="P"],[data-element="S"]) { --atom-color:#8c5c15 }
 
-/* Mimosa desktop workspace */
 :root { --rail:48px; --reference:64px; --ruler-x:24px; --ruler-y:19px }
 :root[data-theme="light"] {
   color-scheme:light;
@@ -430,7 +428,6 @@ body[data-compact="true"] .tool { height:31px }
 .workbench-legend { display:flex; flex-wrap:wrap; gap:5px 13px; font-size:.8rem }
 .workbench-legend i { width:9px; height:9px; margin-right:4px; display:inline-block; border-radius:50% }
 
-/* The physics sheet keeps fixed, high-contrast ink for screen and export. */
 #mountsWorkspace { flex:1; min-height:0; display:grid; grid-template-columns:clamp(190px,19vw,268px) minmax(0,1fr) clamp(155px,15vw,220px); background:var(--panel) }
 body[data-mount-mode="true"] .drawing-tools { display:none }
 body[data-mount-mode="true"] #objectColors { display:none }
@@ -497,7 +494,6 @@ body[data-mount-mode="true"] #commands,body[data-mount-mode="true"] #pairs,body[
   .mount-template-preview { display:none }
 }
 
-/* Quiet paper and consistent contrast in the two diagram workshops. */
 .mount-work { background:#fcfdff; color:#26384d }
 .mount-toolbar,.mount-bottom { padding-inline:12px }
 .mount-toolbar select { max-width:142px; padding:4px 6px; border:1px solid var(--edge);
@@ -572,7 +568,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
   .optical-tools { grid-column:1/-1; margin:0; padding:0 0 4px }
 }
 
-/* Mechanics sheet and its contextual controls. */
 #mountsWorkspace[data-subject="mechanics"] {
   grid-template-columns:clamp(174px,17vw,224px) minmax(0,1fr) clamp(220px,20vw,285px);
   --mechanics-paper:#fff;
@@ -640,7 +635,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 
 #mountStage [data-mount-port] { cursor:crosshair }
 
-/* v44 · Une rangée de navigation et des commandes communes aux onze ateliers. */
 .workspace-navigation { display:flex; background:var(--raised); border-bottom:1px solid var(--edge) }
 .workspace-navigation .workspace-tabs { align-items:center; gap:3px; padding:3px 7px; border:0 }
 #workspaces { flex:none; border-right:1px solid var(--edge) }
@@ -665,7 +659,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 #menus .menu-panel button { overflow-wrap:anywhere; text-align:left }
 #menus .menu-panel button:focus-visible { outline-offset:-2px }
 
-/* La grille ne réserve aucune colonne à un panneau fermé. */
 #mountsWorkspace {
   --symbols-width:clamp(190px,19vw,268px);
   --models-width:clamp(155px,15vw,220px);
@@ -730,7 +723,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
   .workspace-children button:focus-visible { outline-offset:-2px }
 }
 
-/* Menu local aux canevas, extérieur aux SVG exportés. */
 .canvas-context {
   position:fixed; z-index:30; width:min(262px,calc(100vw - 12px)); max-height:calc(100dvh - 12px);
   overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
@@ -764,7 +756,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 .group-inspector input[aria-invalid=true] { border-color:var(--error) }
 .group-feedback:empty { display:none }
 
-/* Sur une petite feuille, ne pas couper la seconde rangée de propriétés. */
 @media (max-width:1100px), (max-height:680px) {
   #mountGroupInspector {
     flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin;
@@ -966,7 +957,6 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
   .tp-sheet svg { width:70%; max-height:220px }
 }
 
-/* Schémas de cours : l’éditeur occupe la place des montages, sous la même barre. */
 #schemasWorkspace { flex:1; min-height:0; position:relative; background:var(--panel) }
 #schemasFrame { position:absolute; inset:0; width:100%; height:100%; border:0; display:block }
 #schemasWait { padding:18px }
@@ -984,8 +974,6 @@ body[data-schemas=true] #mountsWorkspace { display:none }
 #mountValue[aria-invalid="true"] { outline:2px solid var(--error); outline-offset:1px }
 #mountValueError { color:var(--error); font-weight:600 }
 
-
-/* Préférences de lecture. Les textes des schémas conservent leurs unités. */
 :root[data-text-scale="large"] { font-size:17px }
 :root[data-text-scale="larger"] { font-size:19px }
 .reaction-tabs { display:flex; flex-wrap:wrap; gap:4px; margin:8px 0 16px }
@@ -1016,7 +1004,6 @@ button { min-width:24px; min-height:24px }
 .reset-preferences { margin-top:16px; border-color:var(--edge); white-space:normal }
 .preference-message:empty { display:none }
 
-/* Navigation et panneaux communs */
 :root {
   --ui-card:var(--raised); --ui-line:var(--edge); --ui-selected:var(--active);
   --ui-action:var(--accent); --ui-corner:8px; --ui-gap:8px;
@@ -1068,7 +1055,6 @@ button { min-width:24px; min-height:24px }
   .digital-panel td.high { text-decoration:underline }
 }
 
-/* Calculs indépendants du formulaire modal et du document actif. */
 #labPanel {
   position:fixed; z-index:12; right:0; bottom:0; width:304px; max-height:100dvh;
   overflow:auto; padding:16px; background:var(--panel); border:1px solid var(--edge);
@@ -1128,7 +1114,6 @@ button { min-width:24px; min-height:24px }
   #symbolPanel .mount-symbol-grid { grid-template-columns:repeat(auto-fit,minmax(100px,1fr)) }
 }
 
-/* Montages : une ligne d’outils, le reste dans quatre menus. */
 .mount-work { position:relative }
 @media screen and (min-width:700px) {
   #mountToolsBar { grid-area:1/1 }
@@ -1142,7 +1127,6 @@ button { min-width:24px; min-height:24px }
 .one-line.mount-toolbar { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; gap:4px; padding:3px 6px }
 .one-line > .mount-actions { flex-wrap:nowrap; gap:2px; flex:none }
 .one-line > .mount-actions > * { white-space:nowrap; flex:none }
-/* Safari donne aux listes une hauteur propre qui élargit la barre. */
 .one-line select { height:28px; min-height:0; padding-block:2px }
 .one-line .bar-menu[data-active=true] { color:var(--accent); background:var(--active); box-shadow:inset 0 -2px var(--accent) }
 .electric-menu select { width:100%; max-width:none }
@@ -1194,7 +1178,6 @@ button { min-width:24px; min-height:24px }
 .shortcut-fields label { display:flex; align-items:center; justify-content:space-between; gap:8px }
 .shortcut-fields input { width:44px; flex:none; text-align:center; text-transform:uppercase }
 
-/* Écran simplifié : une barre, une colonne d’outils, une bibliothèque, des réglages par-dessus la feuille. */
 .ecran { display:grid; grid-template-columns:84px auto minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto }
 .ecran > :is(.studio-header,.object-colors) { display:none }
 .ecran > #storageWarning { grid-area:1/1/2/4 }
@@ -1321,11 +1304,9 @@ button { min-width:24px; min-height:24px }
 .revision-actions button { border-color:var(--edge) }
 @media(max-width:520px) { .transform-now { grid-template-columns:1fr } }
 
-/* Petites cibles : au moins 32 px partout. */
 .ecran .page-line button { min-height:32px }
 .ecran .page-line #addPage { min-width:32px }
 
-/* Téléphone : la feuille prend toute la largeur, les deux palettes tiennent sur une ligne qui défile. */
 #phoneLibrary { display:none }
 #phoneLibraryPanel { position:fixed; inset:0; z-index:14; display:flex; flex-direction:column; gap:8px; padding:10px 12px 0; background:var(--panel) }
 #phoneLibraryPanel[hidden] { display:none }
@@ -1351,7 +1332,6 @@ button { min-width:24px; min-height:24px }
   #objectColors button { flex:none }
 }
 
-/* Petite barre près de l’objet choisi */
 #objectBar { position:fixed; z-index:5; width:max-content; max-width:min(560px,calc(100vw - 16px)); padding:3px; background:var(--panel); border:1px solid var(--edge); border-radius:9px; box-shadow:0 3px 14px #0003 }
 #objectBar[hidden],#objectBar [hidden] { display:none }
 .object-row,.object-choices { display:flex; flex-wrap:wrap; gap:2px }
@@ -1360,34 +1340,28 @@ button { min-width:24px; min-height:24px }
 #objectBar button:hover,#objectBar button[aria-expanded=true] { background:var(--active) }
 #objectBar .swatch { border-radius:50%; border:4px solid var(--panel); outline:1px solid var(--edge); outline-offset:-3px }
 @media print { #objectBar { display:none } }
-/* Tiroirs du haut : cartes plus serrées, pour voir huit symboles sans défiler */
 @media (min-width:700px) {
   .mount-symbols .first-drawer .mount-symbol-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)) }
   .mount-symbols .first-drawer [data-mount-choice] { font-size:.76rem; line-height:1.2; padding-inline:0 }
 }
-/* Borne survolée : plus grande et pleine, pour ne pas manquer le départ d’une liaison */
 #mountScene [data-mount-port] { transition:stroke-width .08s; cursor:crosshair }
 #mountScene [data-mount-port]:hover { stroke-width:6px; stroke-opacity:.75 }
 
-/* Message près de la feuille */
 #sheetMessage { position:fixed; z-index:6; transform:translateX(-50%); width:max-content; display:flex; align-items:center; gap:10px; padding:5px 6px 5px 14px; background:var(--text); color:var(--panel); border-radius:10px; box-shadow:0 4px 18px #0004; font-size:.88rem; line-height:1.35 }
 #sheetMessage[hidden] { display:none }
 #sheetMessage[data-kind=error] { background:#8c1f33; color:#fff }
 #sheetMessage button { flex:none; min-height:32px; padding:3px 10px; background:none; color:inherit; border-color:currentColor; font-size:.8rem }
 #sheetMessage:not([data-kind=error]) button { border-color:transparent; text-decoration:underline }
-/* Premier arrêt de tabulation */
 #skipSheet { position:fixed; z-index:40; left:8px; top:-60px; padding:8px 14px; background:var(--accent); color:var(--panel); border-radius:0 0 8px 8px }
 #skipSheet:focus { top:0 }
 @media print { #sheetMessage,#skipSheet { display:none } }
 
-/* Liste des actions à annuler */
 #undoList { width:min(320px,calc(100vw - 12px)); z-index:20 }
 #undoList[hidden] { display:none }
 #undoList b { display:block; padding:4px 9px 6px; font-size:.85rem }
 #undoList button { display:block; width:100%; min-height:32px; padding:5px 9px; text-align:left; white-space:normal; border-color:transparent; background:none }
 #undoList button.within { background:var(--active) }
 
-/* Pages : étiquettes, gestes et vignettes */
 .page-kind { display:inline-flex; align-items:center; flex:none; margin-right:5px; opacity:.8 }
 .page-kind:empty { display:none }
 .page-kind .ico { width:15px; height:15px }
@@ -1410,12 +1384,10 @@ button { min-width:24px; min-height:24px }
 #pageAsk button { border:1px solid var(--accent); min-height:32px; padding:4px 11px; font-size:.85rem }
 @media print { #pageAsk { display:none } }
 
-/* Études d’électricité : ce qui convient d’abord */
 .study-tree h3 { margin:12px 0 2px; font-size:.86rem; color:var(--muted) }
 .study-tree button[aria-disabled=true] { opacity:.55; cursor:default }
 .study-tree small { display:block; margin:-3px 0 7px 12px; font-size:.78rem; color:var(--muted) }
 
-/* Une case à cocher se lit sur la même ligne que son texte */
 #dialogBody label:has(>input[type=checkbox]:first-child) { display:flex; align-items:center; gap:9px }
 #dialogBody label>input[type=checkbox]:first-child { width:auto; flex:none; margin:0 }
 #dialogBody h3 { margin:14px 0 4px }

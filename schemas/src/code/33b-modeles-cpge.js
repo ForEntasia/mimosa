@@ -1,6 +1,4 @@
-/* ---------- Modèles du programme de CPGE : outils et optique, circuits, puissance ---------- */
-// Chaque modèle est un assemblage d'objets ordinaires : tout reste modifiable après insertion.
-const CPGE = new Map(), // nom → [rayon, classes]
+const CPGE = new Map(),
   aj = (cat, cl, nom, f) => {
     CPGE.set(nom, [cat, cl]);
     MD[nom] = f;
@@ -8,7 +6,6 @@ const CPGE = new Map(), // nom → [rayon, classes]
 const GRI = '#7a8794',
   ORA = '#b45309',
   TRA = {
-    // texte centré en (x, y)
     t: (x, y, txt, z = 16, c) => mk('texte', { x: x - mixed(txt, z).w / 2, y, txt, z, ...(c && { c }) }),
     tg: (x, y, txt, z = 16, c) => mk('texte', { x, y, txt, z, ...(c && { c }) }),
     l: (x, y, x2, y2, c, w, st = 'plein') => mk('trait', { x, y, x2, y2, st, ...(c && { c }), ...(w && { w }) }),
@@ -16,7 +13,6 @@ const GRI = '#7a8794',
     fl: (x, y, x2, y2, c, w = 1.8) => mk('trait', { x, y, x2, y2, fl: 'fin', w, ...(c && { c }) }),
     v: (x, y, dx, dy, lab = '', c = RG, side = false) =>
       mk('vec', { x, y, x2: x + dx, y2: y + dy, lab: lab && !/^\\|^-/.test(lab) ? `\\vec{${lab}}` : lab, c, side }),
-    // courbe, polygone ou zone passant par des points
     co(P, o = {}) {
       const X = P.map(p => p[0]),
         Y = P.map(p => p[1]),
@@ -33,9 +29,7 @@ const GRI = '#7a8794',
     d: (t, x, y, x2, y2, lab, o = {}) => mk(t, { x, y, x2, y2, ...(lab != null && { lab }), ...o }),
     an: (x, y, a1, a2, lab, rr = 40, o = {}) => mk('angle', { x, y, a1, a2, lab, rr, or: false, ...o }),
     tn: (x, y, rr, a1, a2, lab, c = BL, ap = 100) => mk('tourne', { x, y, rr, a1, a2, lab, c, ap }),
-    // points d'un arc : angles en degrés, sens direct
     arc: (x, y, rx, a, b, n = 12, ry = rx) => lin(a, b, n).map(u => [x + rx * Math.cos(rad(u)), y - ry * Math.sin(rad(u))]),
-    // rectangle centré, tourné de a degrés
     rr: (x, y, w, h, a) =>
       [
         [-w / 2, -h / 2],
@@ -52,7 +46,6 @@ const GRI = '#7a8794',
   };
 {
   const { t, tg, l, ti, fl, v, co, po, re, el, pt, g, fi, d, an, tn, arc, rr, tab } = TRA;
-  /* Optique */
   aj('Optique', '', 'Mirage : rayon courbé par l’air chaud', () => {
     const P = lin(-220, 220, 12).map(x => [x, 30 - 90 * (x / 220) ** 2]);
     return [
@@ -223,7 +216,6 @@ const GRI = '#7a8794',
       t(20, 106, "$w_0 \\simeq \\frac{\\lambda f'}{\\pi R}$ et $\\theta \\simeq \\frac{\\lambda}{\\pi w_0}$", 17),
     ];
   });
-  /* Circuits et électronique */
   aj('Électricité', 'SCT', 'Analogie : circuit RLC et masse-ressort amortie', () => [
     d('E', -330, 60, -330, -60, '', { u: 'e' }),
     d('L', -330, -60, -230, -60, 'L'),
@@ -470,7 +462,6 @@ const GRI = '#7a8794',
     }),
     t(-190, 154, 'aucun état stable : $C$ se charge et se décharge entre deux seuils', 14),
   ]);
-  /* Conversion de puissance */
   aj('Signaux et puissance', 'I', 'Aimantation et courants équivalents', () => [
     mk('cyl3', { x: -170, y: 0, w2: 100, h: 170, plein: true, axe: false, lab: '' }),
     ...lin(-55, 60, 4).map(y => co(arc(-170, y, 50, 180, 360, 10, 13), { c: BL, fl: true })),

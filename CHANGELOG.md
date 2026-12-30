@@ -2,9 +2,18 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.18 · Nettoyage du code
+
+Fichier autonome : [mimosa-v78.19.18.html](mimosa-v78.19.18.html). Aucun changement visible.
+
+- 13 éléments inutilisés retirés, 17 fonctions internes ne sont plus exportées.
+- La plupart des commentaires du code sont retirés. Restent les sources des données scientifiques, les licences et la version actuelle.
+- Les tests portent le nom de leur sujet. Les essais dans le navigateur sont dans `test/browser/`.
+- L’inventaire des menus refonctionne : il s’appuyait sur un code déplacé.
+
 ## Mimosa v78.19.17 · Du solide aux équations
 
-Fichier autonome : [mimosa-v78.19.17.html](mimosa-v78.19.17.html). [Rapport](reports/U10/mecanique.md)
+Fichier autonome : [mimosa-v78.19.17.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.17.html). [Rapport](reports/U10/mecanique.md)
 
 - **« Bilan des forces… » en quatre étapes** : Système, Forces, Repère, Équations.
 - **Mimosa propose les forces d’après le schéma** et les pose au bon point : poids au centre, réaction au contact, tension à l’attache.
@@ -331,13 +340,13 @@ Les 87 modèles se recherchent par difficulté indicative, fonction et bornes. L
 
 ## mimosa v74 · Nœuds, tensions et courants
 
-Sélectionner un dipôle puis Flèches U et I. Les deux sens sont indépendants et utilisés dans les résultats. Numéroter les nœuds affiche un nom par dérivation à trois dipôles distincts. Clic droit sur une jonction pour décaler son nom. Test de régression dans test/electric74.test.js.
+Sélectionner un dipôle puis Flèches U et I. Les deux sens sont indépendants et utilisés dans les résultats. Numéroter les nœuds affiche un nom par dérivation à trois dipôles distincts. Clic droit sur une jonction pour décaler son nom. Test de régression dans test/electric-names.test.js.
 
 [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v74.html) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v74/M74-C.md)
 
 ## mimosa v73 · Refonte du dessin électrique
 
-Les fils restent séparés au croisement. Choisir Jonction (J) puis cliquer au croisement pour relier les deux fils. Pour insérer une résistance, bobine, diode, capacité ou interrupteur, choisir le composant puis cliquer sur un segment assez long. Les bornes et les coudes extérieurs sont conservés. Les deux scénarios de test/electric73.test.js passent.
+Les fils restent séparés au croisement. Choisir Jonction (J) puis cliquer au croisement pour relier les deux fils. Pour insérer une résistance, bobine, diode, capacité ou interrupteur, choisir le composant puis cliquer sur un segment assez long. Les bornes et les coudes extérieurs sont conservés. Les deux scénarios de test/electric-wiring.test.js passent.
 
 [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v73.html) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v73/M73-C.md)
 
@@ -1791,7 +1800,7 @@ Instantané de travail conservé dans les sources locales.
 **Ajoutés**
 
 - `dist/editing.js`
-- `test/v19.test.js`
+- `test/editing.test.js`
 
 **Modifiés**
 
@@ -1828,7 +1837,7 @@ Plaques CCM et gels paramétrables, annotations et outils de traitement des rés
 
 - `dist/chromatography.js`
 - `docs/Bilan-V18.md`
-- `test/v18.test.js`
+- `test/chromatography-peaks.test.js`
 
 **Modifiés**
 
@@ -1876,7 +1885,7 @@ Le périmètre, les modes d’emploi et le résultat des vérifications figurent
 - `dist/editorplus.js`
 - `dist/huckel.js`
 - `docs/Bilan-V17.md`
-- `test/v17.test.js`
+- `test/chemistry-tools.test.js`
 
 **Modifiés**
 
@@ -2041,7 +2050,7 @@ Les objets Draw restent des éléments graphiques. Pour modifier la structure ch
 - `package.json`
 - `scripts/offline.py`
 - `test/offline.test.js`
-- `test/v3.test.js`
+- `test/chemistry-core.test.js`
 
 [Comparer les sources v13 et v14](https://github.com/ForEntasia/mimosa/compare/v13...v14)
 
@@ -2486,7 +2495,7 @@ Tests : `npm test` avec Node.js 20 ou ultérieur et Python 3. Les suites couvr
 - `dist/reactions.js`
 - `dist/spatial.js`
 - `dist/stereo.js`
-- `test/v3.test.js`
+- `test/chemistry-core.test.js`
 
 **Modifiés**
 

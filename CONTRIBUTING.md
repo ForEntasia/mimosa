@@ -22,7 +22,7 @@ Ouvrir une issue pour décrire le besoin ou le défaut, avec un exemple. Pour un
 
 - Noms en anglais, en `camelCase`. Constantes de module en `camelCase` aussi, comme le reste du code. Textes affichés et commentaires en français.
 - Indentation de deux espaces.
-- Un commentaire explique une convention scientifique, une contrainte ou un choix. Il ne répète pas le code et ne cite pas de numéro de version.
+- Peu de commentaires : le nom des fonctions doit suffire. Garder les sources des données scientifiques, les licences et l’avertissement des fichiers générés.
 - Un calcul scientifique va dans un module sans accès à la page, pour être testé seul.
 - Pas de nouvelle dépendance sans discussion.
 
@@ -33,7 +33,7 @@ npm test
 python3 scripts/offline.py mimosa-controle.html
 node scripts/controle-temoins.mjs mimosa-controle.html
 node scripts/inventaire.mjs mimosa-controle.html
-python3 test/ateliers-u01.py chromium mimosa-controle.html
+python3 test/browser/workspaces.py chromium mimosa-controle.html
 ```
 
 Le dernier demande [Playwright](https://playwright.dev/python/). GitHub le lance aussi dans Firefox et WebKit.
@@ -41,8 +41,8 @@ Le dernier demande [Playwright](https://playwright.dev/python/). GitHub le lance
 Pour un changement qui ne doit rien modifier à l’écran, comparer avec la version en place. La comparaison demande aussi Pillow.
 
 ```sh
-python3 test/visuel.py mimosa-v78.19.17.html mimosa-controle.html
-python3 test/performances.py mimosa-v78.19.17.html mimosa-controle.html
+python3 test/browser/visual.py mimosa-v78.19.18.html mimosa-controle.html
+python3 test/browser/performance.py mimosa-v78.19.18.html mimosa-controle.html
 ```
 
 Après une modification dans `schemas/src/`, lancer `node scripts/schemas.mjs`.

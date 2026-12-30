@@ -35,7 +35,6 @@ function measure(samples,dt){
     const end=high.find(x=>x>=low[j]&&x<(low[j+1]??Infinity));
     if(end!==undefined) rises.push((end-low[j])*dt);
   }
-  // The right endpoint closes the trace but is not a second copy in the average.
   const window=samples.slice(0,-1);
   const average=mean(window);
   return {lo,hi,pp,amplitude:pp/2,mean:Math.abs(average)<pp*1e-14?0:average,rms:Math.sqrt(mean(window.map(x=>x*x))),

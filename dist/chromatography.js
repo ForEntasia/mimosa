@@ -125,7 +125,6 @@ export function migrationFromPhoto(start,front,points,distance=null) {
   });
 }
 
-// Signed trapezoids over the selected interval, assuming a zero baseline.
 export function intervalArea(points,start,end) {
   const lo=Math.min(start,end),hi=Math.max(start,end);
   if(!(lo<hi)||lo<points[0][0]||hi>points.at(-1)[0]) throw Error('Zone invalide. Choisis deux bornes distinctes sur l’axe.');
@@ -171,7 +170,6 @@ export function windowMeasurement(points,start,end,baseline) {
   return {area,corrected,peaks,unresolved};
 }
 
-// Map the photographed quadrilateral to a normalized 1000 × 1000 plate.
 export function rectifyPlate(corners,points) {
   if(corners.length!==4||!corners.every(({x,y})=>Number.isFinite(x)&&Number.isFinite(y))) throw Error('Quatre coins requis.');
   const rows=[];

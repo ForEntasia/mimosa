@@ -9,7 +9,6 @@ const active=n=>diodes.includes(n.key)||transistor(n);
 const fmt=x=>Number(x.toPrecision(6)).toString().replace('.',',');
 const norm=a=>Math.max(0,...a.map(Math.abs));
 const tau=2*Math.PI;
-// Exponential junction continued by its tangent beyond 20 mA.
 function junction(v,knee,s=.04){
   const limit=Math.log(20),x=(v-knee)/s;
   const e=Math.exp(Math.min(limit,x));
@@ -41,8 +40,6 @@ export function nonlinearCircuit(d,options={}){
   if(!source||!probe) throw Error('Choisir un montage avec une borne d’entrée et une diode, un NPN ou un MOS.');
   if(nodes.filter(n=>n.key==='terminalIn').length>1) throw Error('Conserver une seule entrée.');
   const output=nodes.find(n=>n.key==='terminalOut');
-  // The library bridge uses terminalOut as the second AC terminal.
-  // Identify the DC rails by diode orientation, independently of part order.
   let bridge=false,loadPins;
   if(!nodes.some(n=>n.key==='earth')&&devices.length===4&&devices.every(n=>n.key==='diode')&&output){
     const ac=[net(source),net(output)];
@@ -106,7 +103,6 @@ export function nonlinearCircuit(d,options={}){
       stamp(a,i);stamp(b,-i);
     }
     for(const {c,delta,w} of amps){
-      // Projected form of Vs = clip(10^5 (V+ − V−), ±15 V).
       y[order.get(c)]=(w-Math.max(-15,Math.min(15,w+delta-w/1e5)))/1000;
     }
     return y;
@@ -161,7 +157,7 @@ export function nonlinearCircuit(d,options={}){
       if(negative!==undefined) external[negative][size]+=1;
       const test=solveRealMatrix(external);
       loadR=(test[negative]??0)-(test[positive]??0);
-    }catch{ /* No unique external tangent, e.g. a floating reference. */ }
+    }catch{  }
     return {u:read(x,input),device,loadR,gain,curve,iter,error};
   }
   function sweep(bias,amplitude,hz,count=320){

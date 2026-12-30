@@ -1,10 +1,8 @@
-/* ---------- Modèles du programme de CPGE : thermodynamique et phénomènes de transport ---------- */
 {
   const { t, tg, l, ti, fl, v, co, po, re, el, pt, g, fi, d, an, tn, arc, tab } = TRA;
   const CH = '#fde4dc',
     FR = '#dce8fb',
     sph = (x, y, r, fond, o) => el(x, y, 2 * r, 2 * r, fond, o),
-    // points répartis sans hasard : le modèle est le même à chaque insertion
     alea = i => fr(Math.sin(i * 12.9898) * 43758.5453);
   const gaz = (x0, y0, x1, y1, n, s = 0, c = BL) =>
     lin(1, n, n - 1).map(i =>
@@ -130,7 +128,6 @@
     t(2, 76, '15', 15),
     t(-60, 162, 'efficacité globale : $\\frac{35+50}{100} = 0{,}85$ (valeurs d’exemple)', 16),
   ]);
-  /* Transport */
   const coupe = (nom, f) => [
     sph(-120, 0, 110, '#fbe3da'),
     sph(-120, 0, 78, '#f6c9ba', { c: RG, w: 1.4 }),

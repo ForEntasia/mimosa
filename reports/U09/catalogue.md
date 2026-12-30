@@ -29,7 +29,7 @@ S’y ajoutent 50 133 molécules et groupements, 174 réactions types et 194 fic
 
 ## Fichiers et contrôles
 
-`dist/bibliotheque.js`, `dist/mounteditor.js`, `schemas/src/hote/hote.js`. Comptes de référence : `test/u01/comptes-bibliotheque.json`. Tests : `test/bibliotheque-u09.test.js`, `test/bibliotheque_u09.py`.
+`dist/bibliotheque.js`, `dist/mounteditor.js`, `schemas/src/hote/hote.js`. Comptes de référence : `test/samples/comptes-bibliotheque.json`. Tests : `test/library.test.js`, `test/browser/library.py`.
 
 ## Limites
 

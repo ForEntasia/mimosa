@@ -67,7 +67,6 @@ export function readFischer(d) {
 
 export function openSugar(pattern) {
   if(!Array.isArray(pattern)||pattern.length!==4||pattern.some(p=>!['L','R'].includes(p))) throw Error('Indique le côté de chaque hydroxyle de C2 à C5.');
-  // The token with hydroxyl to Fischer-right for this incoming / branch order is calibrated below.
   const test=fromSmiles('O=C[C@H](O)[C@H](O)[C@H](O)[C@H](O)CO');
   const same=readFischer(test);
   const d=fromSmiles('O=C'+pattern.map((side,i)=>side===same[i]?'[C@H](O)':'[C@@H](O)').join('')+'CO');
@@ -157,7 +156,6 @@ export function ketoseViews(name,series='D',anomer='alpha'){
     const y=100+50*i;
     f.line(-35,y,35,y);f.text(-62,y+5,v==='R'?'H':'HO');f.text(40,y+5,v==='R'?'OH':'H');
   });
-  // y grows down the page. C2 is anomeric, C5 supplies the ring oxygen.
   const c6=series==='D'?-1:1,oh=[anomer==='alpha'?-c6:c6,...pattern.slice(0,2).map(v=>v==='R'?1:-1)];
   h.centered(0,-52,'O');h.line(12,-54,108,0);h.line(108,0,49,60,3);
   h.line(49,60,-49,60,5);h.line(-49,60,-108,0,3);h.line(-108,0,-12,-54);

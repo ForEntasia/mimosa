@@ -1,8 +1,6 @@
 import {keyboard} from './clavier.js';
 const titles=['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide'];
 
-// Chaque feuille conserve sa fonction et son raccourci. Les titres de pages
-// sont des données utilisateur et ne doivent jamais servir à classer une action.
 function destination(root,group,name) {
   if(root==='Documents') return ['Pages','Documents'];
   if(['Pages','Aide','Fichier'].includes(root)) return [root,group];
@@ -102,7 +100,6 @@ export function organizeMenus(source,simple,toggle,extras=[]) {
   });
 }
 
-// Les boutons d’origine restent les cibles des raccourcis et de la recherche.
 export function disciplinePicker(nav) {
   if(!window.matchMedia) return ()=>{};
   const buttons=Array.from(nav.children),ids=buttons.map(b=>b.id);

@@ -1,4 +1,3 @@
-/* ---------- Interactions ---------- */
 let guides = [];
 const cv = $('#cv');
 let dr = null,
@@ -10,7 +9,6 @@ const pos = e => {
   const r = cv.getBoundingClientRect();
   return [(e.clientX - r.left - V.x) / V.k, (e.clientY - r.top - V.y) / V.k];
 };
-// « touch » : objets touchés par le rectangle ; « inside » : objets entièrement inclus. Mimosa fournit son réglage.
 let regleRect = () => 'touch';
 function touche(o, a, b, c, d) {
   const l = [...cv.querySelectorAll(`path[data-id="${o.id}"]`)];
@@ -150,7 +148,6 @@ cv.addEventListener('pointerdown', e => {
   render();
 });
 function rope(d) {
-  // l'autre extrémité d'un fil inextensible suit, avec ce qui y est attaché
   d.fp = [];
   for (const l of d.f) {
     const o = l[0];
@@ -311,7 +308,6 @@ cv.addEventListener('pointermove', e => {
   } else if (dr.k == 'mq') {
     mq[2] = p[0];
     mq[3] = p[1];
-    // Maj ajoute ou retire ; un groupe entre ou sort en entier, comme dans les autres ateliers
     const pris = new Set(),
       dedans = regleRect() == 'inside';
     const [a, b, c, d] = [Math.min(mq[0], mq[2]), Math.min(mq[1], mq[3]), Math.max(mq[0], mq[2]), Math.max(mq[1], mq[3])];
@@ -400,7 +396,6 @@ function up(e) {
 }
 cv.addEventListener('pointerup', up);
 cv.addEventListener('pointercancel', up);
-// Le double-clic et « Modifier… » ouvrent les réglages de l'objet
 function modifie() {
   $('#prop').classList.add('open');
   const i = $('#prop .f [data-k]:not([type=checkbox])');
@@ -409,8 +404,6 @@ function modifie() {
     i.select?.();
   }
 }
-// Le dessin est refait entre les deux clics : certains navigateurs perdent alors l'événement
-// « dblclick ». Deux relâchements rapprochés au même endroit suffisent donc.
 let clic = null,
   doubleA = -1e9;
 cv.addEventListener('pointerdown', e => {

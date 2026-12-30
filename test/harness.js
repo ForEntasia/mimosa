@@ -1,7 +1,6 @@
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-// Navigateur simulé : juste assez de DOM pour ouvrir Mimosa dans Node et suivre un parcours.
 export class Element {
   constructor(tag='div',attributes={}) {
     this.tag=tag;

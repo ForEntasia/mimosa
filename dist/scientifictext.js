@@ -22,9 +22,7 @@ export function scientificRuns(line) {
   return runs;
 }
 
-// Largeur approchée d’un texte en Arial, en fraction du corps : les indices se collent à leur lettre.
 export const glyphs=text=>[...text].reduce((w,c)=>w+(/[₀-₎⁰-⁾¹²³]/u.test(c)?.4:/[()[\]\sIijlt.,'’:;|/]/.test(c)?.3:/[mwMW%]/.test(c)?.85:/[A-ZΔΩΨ+=<>−]/.test(c)?.68:.55),0);
-// SVG and OpenDocument both consume independent text nodes at explicit baselines.
 export function scientificText(create,attrs,text) {
   const runs=scientificRuns(text);
   if(!runs.some(run=>run.script)) return create('text',attrs,runs[0]?.text??'');

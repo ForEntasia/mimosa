@@ -1,8 +1,6 @@
 import {electricGroups} from './studies.js';
 import {keyboard} from './clavier.js';
 
-// Une seule organisation pour les montages : le bouton garde son identifiant,
-// seul son emplacement change. Un groupe vide ne laisse ni titre ni menu.
 const calculations=electricGroups.filter(([name])=>['Analyse','Instruments','Électronique'].includes(name));
 export const barGroups=[
   ['Sélection',[['','RectangleSelect LassoSelect Pan'],['Étendre','Connected Focus']]],
@@ -15,7 +13,6 @@ export const barGroups=[
   ['Calculer',[['Résultats','SolveCircuit Readings OpticConstruction ForceBalance'],...calculations]],
   ['Exporter',[['','Appearance Export Tikz']]]
 ];
-// Les gestes principaux restent directement sur la barre.
 const direct={optics:['Ray']};
 
 export function mountToolbar(byId) {
@@ -38,7 +35,6 @@ export function mountToolbar(byId) {
       menu.style.maxHeight=Math.max(160,innerHeight-Math.min(rect.bottom+4,innerHeight*.45)-8)+'px';
     });
     menu.addEventListener('click',e=>{if(e.target.closest('button')) menu.hidePopover();},true);
-    // Le navigateur ferme lui-même ce menu sur Échap.
     if(menu.showPopover) keyboard.window({project:true,open:()=>menu.matches(':popover-open')});
     toggle.addEventListener('keydown',e=>{
       if(e.key!=='ArrowDown') return;

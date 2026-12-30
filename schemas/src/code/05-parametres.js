@@ -1,4 +1,3 @@
-/* ---------- Paramètres partagés ---------- */
 const RES = /^(x|t|e|pi)$/;
 let VERR = [];
 function vlines(o) {

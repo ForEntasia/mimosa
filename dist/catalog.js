@@ -80,7 +80,6 @@ export function substructureSelection(pattern,target) {
   }
   if(seen.size!==pattern.atoms.length) throw Error('Le motif doit être connexe.');
   let count=0;
-  // Match each component separately to reuse the existing graph-search limits.
   for(const part of components(target)) {
     const g=graph(part);
     matchGraph(pattern,part,false,null,null,mapping=>{

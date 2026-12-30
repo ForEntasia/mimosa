@@ -1,5 +1,3 @@
-/* ---------- Textes en tracés et PDF ---------- */
-// Les lettres deviennent des contours : le dessin garde le même aspect sur tout appareil, sans police installée.
 function traces(racine) {
   for (const t of [...racine.querySelectorAll('text')]) {
     const z = +t.getAttribute('font-size') || 16,
@@ -36,7 +34,6 @@ function traces(racine) {
     t.replaceWith(o);
   }
 }
-// décale un contour de dx ; les commandes de POLICE sont absolues : M L H V Q C Z
 function deplace(d, dx) {
   let r = '';
   for (const m of d.matchAll(/([MLHVQCZ])([^MLHVQCZ]*)/g)) {
@@ -142,7 +139,6 @@ async function pagePDF(op, im) {
       ].join(' '),
       G = op1 == '1.000 1.000' ? '' : `/G${gs.get(op1) ?? (gs.set(op1, gs.size), gs.size - 1)} gs `;
     if (e.tagName == 'image' || e.tagName == 'text') {
-      // image, ou signe sans contour connu : pixels, sur fond blanc
       const i = e.tagName == 'image' ? IMG.get(a('data-im'))?.data : null;
       if (!i) return;
       let q = im.get(i);
@@ -174,7 +170,6 @@ async function pagePDF(op, im) {
   await walk(g, {});
   return { W, H, gs, s: out.join('\n') };
 }
-// plusieurs états (énoncé, corrigé) donnent plusieurs pages
 async function getPDF(op = {}, etats = [showSol]) {
   const im = new Map(),
     pages = [],

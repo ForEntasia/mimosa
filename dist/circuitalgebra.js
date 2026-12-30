@@ -1,4 +1,3 @@
-// Sparse polynomials with integer coefficients. Monomials store one variable ID per factor.
 export const zero=new Map();
 export const constant=n=>n?new Map([['',BigInt(n)]]):zero;
 export const one=constant(1);
@@ -138,8 +137,6 @@ export function fractionText(numerator,denominator,symbols) {
   return display(a)+' / '+display(b);
 }
 
-// A missing pivot in the square system need not imply inconsistent constraints.
-// Continue over the remaining columns of the augmented matrix to compare ranks.
 export function singularReason(matrix,rhs,symbols) {
   const rows=matrix.map((row,i)=>[...row,rhs[i]]);
   let rank=0,previous=one;
@@ -161,8 +158,6 @@ export function singularReason(matrix,rhs,symbols) {
     'Indétermination · '+(rows.length-rank)+' degré(s) de liberté. Vérifier les réseaux flottants et les branches redondantes.';
 }
 
-// Scaled pivoting on the real block matrix of a complex linear system.
-// Keep the exact polynomial solver above independent of numerical tolerances.
 export function solveRealMatrix(rows){
   const n=rows.length;
   const scales=rows.map(r=>Math.max(...Array.from(r).slice(0,n).map(Math.abs)));
@@ -189,8 +184,6 @@ export function solveRealMatrix(rows){
   return x;
 }
 
-// Ascending real coefficients. Laguerre iteration with real linear or
-// conjugate quadratic deflation. Check the reconstructed polynomial before use.
 export function polynomialRoots(coefficients){
   const addC=([x,y],[a,b])=>[x+a,y+b];
   const mul=([x,y],[a,b])=>[x*a-y*b,x*b+y*a];

@@ -1,4 +1,3 @@
-/* ---------- Bibliothèque ---------- */
 function thumb(t) {
   const keep = doc;
   doc = [];
@@ -252,7 +251,6 @@ const VIDES = new Set('de du des d l la le les un une a au aux en et ou sur par 
       .split(/[^a-z0-9]+/)
       .filter(Boolean),
   sing = w => (w.length > 3 ? w.replace(/[sx]$/, '') : w);
-// Un objet : mots du nom, synonymes, catégorie. Le nom exact passe avant les synonymes, puis les mots proches.
 const mots0 = (nom, syn, c) => ({ n: jet(nom).map(sing), s: jet(syn).map(sing), c: jet(c).map(sing) });
 let FI = null;
 const fiches = () =>
@@ -317,7 +315,6 @@ const tuile = (t, tot) =>
     f.m != null
       ? `<button data-m="${esc(f.m)}" title="${classesDe(f.m)}">${esc(f.m)}</button>`
       : `<button data-b="${f.b}" title="${classesDe(BANQ[f.b].n, BANQ[f.b].c)}">${esc(BANQ[f.b].n)}</button>`;
-/* Un seul rangement pour les objets, les modèles et la banque : un domaine, puis son contenu. */
 const DOM = [
   ['Optique', /optique/i, /^Optique/],
   [
@@ -357,7 +354,6 @@ function recent(k) {
   recents = [k, ...recents.filter(q => q != k)].slice(0, 6);
   garde('-recents', recents.join(' '));
 }
-// Contenu d'un domaine : [[titre, boutons], …]. Sans argument, tous les domaines.
 function rayons(ong = onglet, dom = null) {
   const tout = vueTout || !ESS,
     R = new Map(DOM.map(d => [d[0], new Map()])),

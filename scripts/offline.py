@@ -21,7 +21,6 @@ for name in names:
     if re.search(r"^(?:import|export)\s", source, re.M):
         raise ValueError(f"Unsupported module declaration in {name}")
     if name == "objets":
-        # Tout le reste attend les images rangées à part, s’il y en a.
         modules.append("modules.images.whenImagesReady(() => {")
     modules.append(f"modules.{name} = (() => {{\n{source}\nreturn {{{', '.join(exports)}}};\n}})();")
 

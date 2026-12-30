@@ -1,7 +1,5 @@
-// Une description commune à tous les objets de Mimosa : atomes, liaisons, tracés, pièces, fils et constructions.
-// Ce module ne dépend d’aucun autre : les validateurs s’en servent pour ne perdre aucune information inconnue.
 const words=text=>text.split(' ');
-export const knownFields={
+const knownFields={
   document:words('version title atoms bonds items mechanism nmrLinks'),
   atom:words('role sdfId sdfData sdfTitle showCarbon id x y el charge aromatic h isotope xyz pairAngles lonePairs radical map displayLabel color abbreviation'),
   bond:words('id a b order stereo ezUnspecified color appearance'),
@@ -16,8 +14,6 @@ export const knownFields={
 const fieldSets=Object.fromEntries(Object.entries(knownFields).map(([kind,list])=>[kind,new Set(list)]));
 const refused=new Set(['__proto__','constructor','prototype','toJSON']);
 
-// Champs qu’une autre version de Mimosa a pu ajouter. Ils sont gardés tels quels, sans jamais être interprétés.
-// Un champ connu mais invalide n’en fait pas partie : le validateur décide.
 export function unknownFields(input,kind) {
   const kept={},known=fieldSets[kind];
   let count=0;
@@ -36,8 +32,6 @@ const itemNames={text:'texte',node:'étape',arrow:'flèche',plus:'séparateur +'
 const own=(row,shared)=>Object.fromEntries(Object.entries(row).filter(([key])=>!shared.has(key)));
 const sharedKeys=new Set(words('id x y x2 y2 turn angle rotation scale paint color layer group label text note'));
 
-// Mêmes informations de base pour chaque objet : numéro, type, place, angle, taille, couleur, calque, nom, note.
-// « propre » garde ce qui n’a de sens que pour la chimie, les circuits, l’optique ou le dessin.
 export function describeObjects(document,{symbolName=key=>key,shapeName=key=>key}={}) {
   const rows=[],push=row=>rows.push({angle:0,size:null,color:null,layer:null,group:null,name:'',note:'',...row});
   const atoms=new Map(document.atoms.map(a=>[a.id,a]));
@@ -54,7 +48,7 @@ export function describeObjects(document,{symbolName=key=>key,shapeName=key=>key
   }
   return rows;
 }
-export function describeMount(mount,symbolName=key=>key) {
+function describeMount(mount,symbolName=key=>key) {
   const home=mount.domain==='chemistry'?'chemistry':mount.subject??'general',nodes=new Map(mount.nodes.map(n=>[n.id,n]));
   const common=row=>({id:row.id,layer:row.layer??null,group:row.group??null,home,propre:own(row,sharedKeys)});
   return [

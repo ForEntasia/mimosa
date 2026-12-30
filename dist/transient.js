@@ -7,7 +7,6 @@ const fmt=n=>Number(n.toPrecision(7)).toString().replace('.',',');
 const labels={uC:'Tension du condensateur',i:'Courant de boucle',uR:'Tension résistive totale',uL:'Tension de la bobine'};
 const kind=n=>modelFor(n.key)?.type;
 
-// A single path between the source terminals, ignoring ideal voltmeters.
 export function seriesLoop(d){
   const {byPin,networks}=numberCircuit(d);
   const pin=(n,p)=>byPin.get(n.id+':'+p);
@@ -69,7 +68,6 @@ export function stepResponse({R,L=0,C=0,E,u0=0,i0=0,output=C?'uC':'i'}){
       const k=Math.sqrt((alpha-omega)*(alpha+omega)),fast=-alpha-k,slow=omega**2/fast;
       const A=(slope-fast*D)/(slow-fast),B=D-A;
       Object.assign(result,{mode:'over',roots:[slow,fast],A,B,span:-8/slow});
-      // expm1 avoids subtracting two nearly equal exponentials at critical damping.
       decay=t=>Math.exp(slow*t)*(D+B*Math.expm1((fast-slow)*t));
     }
   }

@@ -1,4 +1,3 @@
-// Les changements, y compris le retour aux valeurs initiales, attendent « Appliquer ».
 const groups=[
   ['Général',`
     <label>Thème de l’interface<select name="theme"><option value="light">Clair</option><option value="dark">Sombre</option></select></label>

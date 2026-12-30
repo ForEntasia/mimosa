@@ -2,14 +2,11 @@ import {blank,atom,bond,item} from './model.js';
 import {pen,frame,inks,textWidth} from './plume.js';
 import {mechanisms,mechanismDrawing} from './mecanismes.js';
 
-// Schémas types de prépa, tracés à partir de leurs équations quand il y en a une.
 export const prepaSchemas=[];
 const {blue,red,green,orange,violet,grey,dark}=inks;
 const add=(chapter,level,subject,name,note,words,create)=>prepaSchemas.push({chapter,level,subject,name,note,words,create});
 for(const m of mechanisms) add('Mécanismes à flèches courbes',m.level,'chemistry',m.name,m.note,'mécanisme réactionnel flèches '+m.words,()=>mechanismDrawing(m));
 
-/* ---------- Profils énergétiques ---------- */
-// Points clés reliés par des demi-cosinus : maxima et minima exacts.
 function profile(p,keys,o={}) {
   const points=[];
   for(let k=1;k<keys.length;k++) for(let i=k===1?0:1;i<=24;i++) {
@@ -54,7 +51,6 @@ add('Cinétique et profils énergétiques','PC · PC*','chemistry','Contrôle ci
   p.line([274,-120],[274,-255],{arrow:'doubleFilled',color:blue,width:1.4});p.text(262,-270,'E_{a,t} > E_{a,c}',{color:blue,size:14});return p.done();
 });
 
-/* ---------- Conformations et représentations ---------- */
 function newman(p,x,y,front,back,turn=180,o={}) {
   const r=o.r??34,ray=(a,from,to)=>[[x+from*Math.sin(a),y-from*Math.cos(a)],[x+to*Math.sin(a),y-to*Math.cos(a)]];
   const label=(a,text,color)=>{const w=textWidth(text,15)/2;p.text(x+(r+21+w*Math.abs(Math.sin(a)))*Math.sin(a),y-(r+22)*Math.cos(a),text,{color});};
@@ -97,7 +93,6 @@ add('Conformations et stéréochimie','PCSI','chemistry','Cram · deux carbones,
   const out=[[label(-42,-24,'a'),0,''],[label(-14,44,'b'),0,'up'],[label(22,44,'c'),0,'down'],[label(90,-2,'d'),1,''],[label(62,-70,'e'),1,'up'],[label(28,-70,'f'),1,'down']];
   d.atoms.push(...c,...out.map(o=>o[0]));d.bonds.push(bond(c[0],c[1]),...out.map(([a,i,mark])=>bond(c[i],a,1,mark)));return d;
 });
-// Chaise calculée dans l’espace puis projetée : axiales verticales, équatoriales parallèles aux liaisons du cycle.
 function chair(flip=false,groups=null,o={}) {
   const d=blank('Chaise'),k=46,s=flip?-1:1,ring=[];
   const view=([x,y,z])=>{const a=.2,u=x*Math.cos(a)-y*Math.sin(a),v=x*Math.sin(a)+y*Math.cos(a);return [u*k*1.05,-(z*1.1+v*.25)*k];};
@@ -132,13 +127,11 @@ add('Conformations et stéréochimie','PCSI','chemistry','Méthylcyclohexane · 
 });
 add('Conformations et stéréochimie','PCSI','chemistry','Cyclohexane en bateau','Conformation peu stable, passage entre les deux chaises.',seat+' bateau',()=>chair(false,null,{boat:true}));
 
-/* ---------- Orbitales moléculaires ---------- */
 const om='orbitale moléculaire diagramme OM énergie liante antiliante LCAO CLOA';
 function level(p,x,y,electrons,label,o={}) {
   const w=o.w??44,n=o.boxes??1,gap=10,total=n*w+(n-1)*gap;
   for(let k=0;k<n;k++) {
     const a=x-total/2+k*(w+gap);p.line([a,y],[a+w,y],{width:2.4,color:o.color??dark});
-    // Hund : une flèche par case, puis les doublets.
     const here=Math.min(2,Math.ceil((electrons-k)/n)),up=electrons>k,down=electrons>n+k;
     if(up) p.line([a+w/2-(here>1&&down?6:0),y+11],[a+w/2-(here>1&&down?6:0),y-11],{arrow:true,color:red,width:1.4});
     if(down) p.line([a+w/2+6,y-11],[a+w/2+6,y+11],{arrow:true,color:red,width:1.4});
@@ -165,7 +158,6 @@ add('Orbitales moléculaires','PC · PC*','chemistry','Diagramme d’orbitales d
   middle:[[25,2,'2σ'],[-70,2,'2σ*'],[-140,4,'1π',2],[-185,2,'3σ'],[-275,0,'1π*',2],[-335,0,'3σ*']],ties:{left:[[0,0],[0,1],...both(4).map(i=>[1,i+2])],right:[[0,0],[0,1],...both(4).map(i=>[1,i+2])]},title:['N','N₂','N'],h:370,foot:'indice de liaison = (8 − 2)/2 = 3'}));
 add('Orbitales moléculaires','PC · PC*','chemistry','Diagramme d’orbitales de CO','HO 5σ développée sur le carbone : CO se lie aux métaux par le carbone. BV 2π*.',om+' monoxyde de carbone hétéronucléaire ligand',()=>moDiagram({name:'CO',left:[[-60,2,'2s'],[-250,2,'2p',3]],right:[[15,2,'2s'],[-195,4,'2p',3]],
   middle:[[50,2,'3σ'],[-65,2,'4σ'],[-150,4,'1π',2],[-212,2,'5σ (HO)'],[-305,0,'2π* (BV)',2],[-365,0,'6σ*']],ties:{left:[[0,0],[0,1],[0,3],...[2,3,4,5].map(i=>[1,i])],right:[[0,0],[0,1],...[2,3,4,5].map(i=>[1,i])]},title:['C','CO','O'],h:400,low:84}));
-// Orbitales p vues de profil : la taille du lobe suit le coefficient.
 function lobes(p,x,y,c,o={}) {
   const r=4+17*Math.abs(c),w=r*.62,paint=[c>0?'#e79a92':'#ffffff',c>0?'#ffffff':'#e79a92'];
   if(Math.abs(c)<.05) {p.disc(x,y,2,{fill:dark,color:dark});return;}
@@ -208,7 +200,6 @@ add('Orbitales moléculaires','PC · PC*','chemistry','Champ octaédrique · lev
   p.arrow([-110,40],[-110,-190],{width:1.8});p.text(-110,-205,'E',{italic:true});return p.done();
 });
 
-/* ---------- Cristaux ---------- */
 function crystal(name,atoms,{edges=true,links=[],hex=false,scale=150,labels=[],shades=[]}={}) {
   const p=pen(name),view=([x,y,z])=>[(x+y*.42)*scale,-(z+y*.26)*scale];
   if(edges) for(const a of [0,1]) for(const b of [0,1]) for(const axis of [0,1,2]) {
@@ -218,7 +209,6 @@ function crystal(name,atoms,{edges=true,links=[],hex=false,scale=150,labels=[],s
   }
   for(const face of shades) p.path(face.map(view),{closed:true,fill:'#dfeaf4',width:.6,color:grey});
   for(const [a,b,o={}] of links) p.line(view(a),view(b),{width:1.4,color:grey,...o});
-  // Les atomes du fond d’abord.
   for(const [q,r,fill,dash] of [...atoms].sort((a,b)=>b[0][1]-a[0][1]||a[0][2]-b[0][2])) p.disc(...view(q),r,{fill,color:dark,width:1.2,dash});
   labels.forEach(([text,color,r],i)=>{p.disc(scale*1.75,-scale*.9+i*30,r,{fill:color,color:dark});p.text(scale*1.75+r+10,-scale*.9+i*30,text,{align:'start',size:14});});
   return p.done();
@@ -250,11 +240,9 @@ add('Cristaux','PCSI','chemistry','Maille hexagonale compacte','6 atomes dans le
   p.text(160,-top*94-14,'plan A',{align:'start',size:14});p.text(160,-top*47-12,'plan B',{align:'start',size:14,color:red});p.text(160,-8,'plan A',{align:'start',size:14});return p.done();
 });
 
-/* ---------- Diagrammes binaires ---------- */
 const binary='diagramme binaire mélange température composition isobare théorème de l’horizontale moments chimiques';
 const R=8.314;
 const vapour=(L,Tb)=>T=>Math.exp(-L/R*(1/T-1/Tb));
-// Équilibre liquide–vapeur sous 1 bar. A mesure l’écart à l’idéalité, ln γ₁ = A(1−x)².
 export function bubble(x,{first,second,A=0}) {
   const p1=vapour(...first),p2=vapour(...second);let low=250,high=500;
   const g1=Math.exp(A*(1-x)**2),g2=Math.exp(A*x*x);
@@ -287,7 +275,6 @@ add('Diagrammes binaires','PC · PC*','chemistry','Binaire liquide-vapeur · hé
   p.disc(...at(y,C(T)),4,{fill:green,color:green});p.text(at(y,0)[0]-6,at(0,C(T))[1]+16,'H (hétéroazéotrope)',{color:green,size:14});
   p.text(...at(.5,107),'vapeur');p.text(...at(.5,77.5),'toluène (l) + eau (l)',{size:14});p.text(...at(.04,88),'toluène (l) + V',{size:13,align:'start'});p.text(...at(.98,87),'V + eau (l)',{size:13,align:'end'});return p.done();
 });
-// Liquidus de Schröder–van Laar : ln x = −ΔH/R (1/T − 1/T_f).
 const melt=(H,Tf)=>x=>1/(1/Tf-R*Math.log(x)/H);
 export function eutectic(first,second) {
   const a=melt(...first),b=melt(...second);let low=1e-6,high=1-1e-6;
@@ -305,7 +292,6 @@ add('Diagrammes binaires','PC · PC*','chemistry','Binaire solide-liquide · eut
 add('Diagrammes binaires','PC · PC*','chemistry','Binaire solide-liquide · fuseau','Solides totalement miscibles (cuivre–nickel) : une seule solution solide.',binary+' miscibilité totale solution solide alliage cuivre nickel solidus liquidus',()=>{
   const cu=[13100,1358],ni=[17500,1728],p=pen('Fuseau solide-liquide'),at=frame(p,{w:360,h:280,from:[0,1000],to:[1,1520],xticks:[0,.2,.4,.6,.8,1],yticks:[1100,1200,1300,1400,1500],labels:['x (Ni)','T (°C)']});p.line(at(1,1000),at(1,1520),{width:1.8});
   const k=(m,T)=>Math.exp(m[0]/R*(1/T-1/m[1])),rows=curve(T=>{const a=k(cu,T),b=k(ni,T),s=(1-1/a)/(1/b-1/a);return {T,s,l:s/b};},cu[1]+.01,ni[1]-.01);
-  // k = x(s)/x(l) pour chaque corps : les deux sommes valent 1.
   const data=rows.map(({T})=>{const a=k(cu,T),b=k(ni,T),l=(1-a)/(b-a);return {T:T-273.15,l,s:l*b};});
   p.path(data.map(q=>at(q.l,q.T)),{color:blue,width:2.4});p.path(data.map(q=>at(q.s,q.T)),{color:red,width:2.4});
   p.text(...at(.3,1430),'liquide');p.text(...at(.72,1130),'solution solide');p.text(...at(.22,1235),'liquidus',{color:blue,size:13,align:'end'});p.text(...at(.63,1290),'solidus',{color:red,size:13,align:'start'});return p.done();
@@ -321,8 +307,6 @@ add('Diagrammes binaires','PC · PC*','chemistry','Binaire solide-liquide · com
   p.text(...at(.5,622),'liquide');p.text(...at(.25,275),'B (s) + AB (s)',{size:14});p.text(...at(.75,275),'AB (s) + A (s)',{size:14});p.text(at(.5,0)[0],at(0,250)[1]+34,'AB',{bold:true,size:14});return p.done();
 });
 
-/* ---------- Diagrammes potentiel-pH ---------- */
-// Chaque espèce a une énergie linéaire en E et en pH, par atome de métal. Son domaine est la zone où elle est la plus basse.
 export function pourbaix(species,{E=[-1.6,1.6],pH=[0,14]}={}) {
   return species.map((s,i)=>{
     let zone=[[pH[0],E[0]],[pH[1],E[0]],[pH[1],E[1]],[pH[0],E[1]]];
@@ -337,7 +321,6 @@ export function pourbaix(species,{E=[-1.6,1.6],pH=[0,14]}={}) {
 }
 const lg=C=>.06*Math.log10(C);
 const metals={
-  // at : terme constant ; E : −n ; pH : pente. E° en volts, pKs, C en mol·L⁻¹, 0,06 V par unité de pH.
   fer:{name:'fer',C:1e-2,E:[-1.2,1.4],list:C=>[{label:'Fe (s)',at:0,E:0,pH:0},{label:'Fe²⁺',at:2*-.44+lg(C),E:-2,pH:0},{label:'Fe³⁺',at:2*-.44+.77+lg(C),E:-3,pH:0},
     {label:'Fe(OH)₂ (s)',at:2*-.44+.06*(28-15.1),E:-2,pH:-.12},{label:'Fe(OH)₃ (s)',at:2*-.44+.77+.06*(42-38),E:-3,pH:-.18}]},
   zinc:{name:'zinc',C:1e-2,E:[-1.6,.4],list:C=>[{label:'Zn (s)',at:0,E:0,pH:0},{label:'Zn²⁺',at:2*-.76+lg(C),E:-2,pH:0},{label:'Zn(OH)₂ (s)',at:2*-.76+.06*(28-17),E:-2,pH:-.12},{label:'Zn(OH)₄²⁻',at:2*-.76+lg(C)+.06*(56-17.7),E:-2,pH:-.24}]},
@@ -376,9 +359,7 @@ for(const [key,note] of [['fer','Fe²⁺ et Fe³⁺ en solution acide, hydroxyde
   add('Diagrammes potentiel-pH','PCSI','chemistry','Diagramme potentiel-pH du '+(key==='aluminium'?'aluminium':key),note,redoxWords+' '+key+' corrosion immunité passivation hydroxyde',()=>potentialPH(key));
 prepaSchemas.at(-1).name='Diagramme potentiel-pH de l’aluminium';
 
-/* ---------- Ellingham ---------- */
 const oxides={
-  // Par mole de O₂ : ΔrH° (kJ), ΔrS° (kJ/K), puis changement d’état du métal [T, ΔS supplémentaire].
   Cu:{label:'4 Cu + O₂ = 2 Cu₂O',H:-337,S:-.152},Fe:{label:'2 Fe + O₂ = 2 FeO',H:-544,S:-.138},H:{label:'2 H₂ + O₂ = 2 H₂O (g)',H:-484,S:-.089},Zn:{label:'2 Zn + O₂ = 2 ZnO',H:-701,S:-.201,at:1180,more:-.195},
   Si:{label:'Si + O₂ = SiO₂',H:-911,S:-.182},Al:{label:'4/3 Al + O₂ = 2/3 Al₂O₃',H:-1117,S:-.209},Mg:{label:'2 Mg + O₂ = 2 MgO',H:-1203,S:-.217,at:1363,more:-.188},
   CO:{label:'2 C + O₂ = 2 CO',H:-221,S:.179},CO2:{label:'C + O₂ = CO₂',H:-394,S:.003},COCO2:{label:'2 CO + O₂ = 2 CO₂',H:-566,S:-.173}
@@ -405,10 +386,8 @@ add('Diagrammes d’Ellingham','PC · PC*','chemistry','Ellingham · principaux 
 add('Diagrammes d’Ellingham','PC · PC*','chemistry','Ellingham · haut-fourneau','Au-dessus de la température d’inversion, le carbone réduit FeO en donnant CO.',ell+' carbone monoxyde haut fourneau fer Boudouard carboréduction',()=>ellinghamDrawing('Haut-fourneau',['Fe','CO','CO2','COCO2'],{from:[-650,-100],to:2000,marks:[['Fe','CO']]}));
 add('Diagrammes d’Ellingham','PC · PC*','chemistry','Ellingham · carboréduction du zinc','Température d’inversion proche de l’ébullition du zinc.',ell+' zinc carboréduction ébullition',()=>ellinghamDrawing('Carboréduction du zinc',['Zn','CO'],{from:[-750,-200],to:2000,marks:[['Zn','CO']]}));
 
-/* ---------- Courbes intensité-potentiel ---------- */
 const ie='courbe intensité-potentiel i-E électrochimie cinétique surtension électrode oxydation réduction';
 const ieAxes=(p,w=420,h=130,x=0)=>{p.arrow([x,0],[x+w,0],{width:1.8});p.arrow([x,h],[x,-h],{width:1.8});p.text(x+w+6,14,'E',{italic:true});p.text(x-12,-h-4,'i',{italic:true});p.text(x+w-4,-h+4,'oxydation',{size:13,color:grey,align:'end'});p.text(x+w-4,h,'réduction',{size:13,color:grey,align:'end'});};
-// Branche exponentielle limitée au cadre, ou palier de diffusion.
 const branchE=(p,start,sign,o={})=>{
   const s=o.s??13,max=o.max??112,reach=o.plateau?o.length??120:s*Math.log(max/3+1);
   const pts=curve(t=>{const u=t*reach,i=o.plateau?o.plateau*(2/(1+Math.exp(-u/s))-1):3*(Math.exp(u/s)-1);return [start+sign*u,-sign*i];},0,1,50);
@@ -448,10 +427,8 @@ add('Courbes intensité-potentiel','PC · PC*','chemistry','Courbe i-E · passiv
   p.text(92,18,'activité',{size:13});p.text(258,18,'passivité',{size:13,color:green});p.text(362,18,'transpassivité',{size:13});p.line([140,-150],[0,-150],{dash:'dash',width:1,color:grey});p.text(-6,-150,'i_{crit}',{align:'end',size:14});return p.done();
 });
 
-/* ---------- Cycles thermodynamiques ---------- */
 const cycleWords='cycle thermodynamique diagramme PV Clapeyron moteur machine thermique rendement P V';
 const gamma=1.4;
-// Chaque tronçon : [V, P] de départ, type, V ou P d’arrivée.
 export function cyclePath(start,legs) {
   const out=[];let [V,P]=start;
   for(const [kind,to] of legs) {
@@ -489,7 +466,6 @@ add('Cycles thermodynamiques','PCSI','thermal','Cycle Diesel','Combustion à pre
 add('Cycles thermodynamiques','PCSI','thermal','Cycle de Stirling','Deux isothermes et deux isochores, avec régénérateur.',cycleWords+' Stirling régénérateur',()=>cycleDrawing('Stirling',[1,8],[['isotherme',3],['isochore',8/3/2],['isotherme',1],['isochore',8]],{heat:heatBoth}));
 add('Cycles thermodynamiques','PCSI','thermal','Cycle de Brayton (Joule)','Turbine à gaz : deux isobares et deux isentropiques.',cycleWords+' Brayton Joule turbine à gaz',()=>cycleDrawing('Brayton',[5,1],[['adiabatique',5*(1/7)**(1/gamma)],['isobare',2.6],['adiabatique',2.6*7**(1/gamma)],['isobare',5]],{heat:[[1,'Q_{c}',1],[3,'Q_{f}',-1]]}));
 
-/* ---------- Chute et projectile ---------- */
 const fall='chute mécanique pesanteur poids vitesse mouvement dynamique';
 const ball=(p,x,y,forces)=>{p.disc(x,y,11,{fill:'#c7d6e6',color:dark});for(const [dy,text,color] of forces) {p.arrow([x,y],[x,y+dy],{color,width:2.2});p.text(x+9,y+dy*.8,text,{color,align:'start',size:14});}};
 add('Chute et projectile','PCSI','mechanics','Chute libre verticale','Seul le poids agit : mouvement uniformément accéléré.',fall+' libre sans frottement uniformément accéléré',()=>{
@@ -504,7 +480,6 @@ add('Chute et projectile','PCSI','mechanics','Chute avec frottement · vitesse l
   [[430,0,'t = 0'],[520,34,'v < v_{lim}'],[620,58,'v = v_{lim}']].forEach(([x,f,text])=>{ball(p,x,-110,[[58,'P⃗',red],...(f?[[-f,'f⃗',blue]]:[])]);p.text(x,-22,text,{size:13});});return p.done();
 });
 export function drag(angle,k,{v=1,steps=400}={}) {
-  // Coordonnées sans dimension : longueurs en v²/g, temps en v/g, frottement linéaire k = v/(g τ).
   const vx=Math.cos(angle)*v,vy=Math.sin(angle)*v,points=[];
   for(let i=0;i<=steps;i++) {
     const t=i/steps*3,[x,y]=k?[vx/k*(1-Math.exp(-k*t)),(vy+1/k)/k*(1-Math.exp(-k*t))-t/k]:[vx*t,vy*t-t*t/2];
@@ -525,11 +500,10 @@ add('Chute et projectile','PCSI','mechanics','Chute dans un fluide · bilan des 
   p.arrow([92,-20],[92,24],{color:violet,width:2});p.text(100,4,'v⃗',{color:violet,align:'start'});p.text(130,-60,'P⃗ + Π⃗ + f⃗ = m a⃗',{align:'start'});p.text(130,-32,'f⃗ = − 6π η r v⃗ (Stokes, Re < 1)',{align:'start',size:14});return p.done();
 });
 
-/* ---------- Focométrie ---------- */
 const focus='optique lentille focale focométrie mesure distance focale banc';
 function lens(p,x,y,h) {p.line([x,y-h],[x,y+h],{arrow:'doubleFilled',width:2.2,color:blue});}
 function benchView(p,y,D,f,x,size,o={}) {
-  const image=-size*(D-x)/x,top=y-size,low=y-image,hit=y+0;
+  const image=-size*(D-x)/x,top=y-size,low=y-image;
   p.line([-20,y],[D+30,y],{width:1,color:grey});p.arrow([0,y],[0,top],{color:green,width:2.6});p.text(-10,top+4,'B',{align:'end',size:14});p.text(-10,y+12,'A',{align:'end',size:14});
   lens(p,x,y,Math.max(46,Math.abs(image)+8,size+10));p.line([D,y-60],[D,y+60],{width:3,color:dark});
   p.path([[0,top],[x,top],[D,low]],{color:red,width:1.5});p.line([0,top],[D,low],{color:orange,width:1.5});p.arrow([D,y],[D,low],{color:green,width:2.6});p.text(D+10,low,'B′',{align:'start',size:14});p.text(D+10,y-12,'A′',{align:'start',size:14});
@@ -553,9 +527,7 @@ add('Focométrie','PCSI','optics','Méthode d’autocollimation','L’image se f
   p.text(290,-96,'miroir plan',{size:14});p.line([0,100],[f,100],{arrow:'doubleFilled',width:1.4,color:blue});p.text(f/2,116,'f′',{color:blue,italic:true});return p.done();
 });
 
-/* ---------- Cycles catalytiques ---------- */
 const cata='cycle catalytique catalyse organométallique complexe métal addition oxydante élimination réductrice insertion';
-// nodes : [complexe, nombre d’électrons ou degré d’oxydation] ; steps : [nom, entrée, sortie].
 function catalytic(name,center,nodes,steps,entry) {
   const p=pen(name),n=nodes.length,rx=190,ry=n>4?165:140,at=t=>[rx*Math.sin(t),-ry*Math.cos(t)],spot=i=>2*Math.PI*i/n;
   const boxes=nodes.map(([text,note],i)=>{const [x,y]=at(spot(i)),w=Math.max(textWidth(text,16),textWidth(note??'',12))/2+8;return {x,y,w,h:note?23:14};});
@@ -565,7 +537,6 @@ function catalytic(name,center,nodes,steps,entry) {
     p.path(pts,{color:blue,width:2.4,arrow:true});
     const m=(a+b)/2,c=at(m),out=[Math.sin(m),-Math.cos(m)],side=Math.abs(out[0])<.3?'middle':out[0]>0?'start':'end',inner=[c[0]-out[0]*(20),c[1]-out[1]*20];
     const lines=label.split(' / ');lines.forEach((t,k)=>p.text(inner[0],inner[1]+(k-(lines.length-1)/2)*15,t,{size:13,color:grey,align:side==='middle'?'middle':side==='start'?'end':'start'}));
-    // Le réactif arrive de l’extérieur, le produit repart plus loin sur le même arc.
     const flank=(text,from,into,color)=>{if(!text) return;const t=m+from*(b-a),q=at(t),o=[Math.sin(t),-Math.cos(t)],far=[q[0]+o[0]*40,q[1]+o[1]*34],near=[q[0]+o[0]*7,q[1]+o[1]*7];p.arrow(into?far:near,into?near:far,{color,width:1.8});
       p.text(far[0]+(o[0]>.3?6:o[0]<-.3?-6:0),far[1]+(o[1]<-.6?-9:o[1]>.6?10:0),text,{color,size:14,align:o[0]>.3?'start':o[0]<-.3?'end':'middle'});};
     flank(input,-.13,true,green);flank(output,.13,false,red);

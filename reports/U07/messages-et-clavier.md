@@ -24,7 +24,7 @@ Changer d’atelier efface les messages. Une erreur interne du programme n’aff
 
 ## Fichiers et contrôles
 
-`dist/messages.js`, `dist/parcours.js`, `keyboard.always` dans `dist/clavier.js`. Tests : `test/messages-u07.test.js`, `test/messages_u07.py`.
+`dist/messages.js`, `dist/parcours.js`, `keyboard.always` dans `dist/clavier.js`. Tests : `test/messages.test.js`, `test/browser/messages.py`.
 
 ## Limites
 

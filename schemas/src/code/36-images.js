@@ -1,4 +1,3 @@
-/* ---------- Images ---------- */
 const DB = new Promise((ok, ko) => {
   try {
     const q = indexedDB.open('schema-physique-fusionne', 1);
@@ -48,7 +47,6 @@ const b64 = b =>
       i.src = u;
     });
 async function addImage(blob, meta, at) {
-  // une image SVG affichée comme image n'exécute ni script ni lien externe
   const svg = /svg/.test(blob.type);
   if (blob.size > (svg ? 2e6 : 25e6)) throw Error('Image trop lourde.');
   let data = await b64(svg ? new Blob([await blob.text()], { type: 'image/svg+xml' }) : blob),

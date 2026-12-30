@@ -4,9 +4,6 @@ import {matchGraph} from './catalog.js';
 import {bondDirections,bondLength} from './geometry.js';
 import {speciesDrawing} from './reactiontypes.js';
 
-// Transformer sa propre molécule : motif reconnu >> motif obtenu, atomes numérotés.
-// Conditions sur un atome numéroté : h1 (au moins un H), H1 (exactement un H), s (tétraédrique), n (voisins C ou H seulement hors motif).
-// « + » : préférer l’atome le plus substitué ; « − » : le moins substitué.
 const lines=`
 Alcools|Oxydation ménagée en aldéhyde|[CH2:1][OH:2]>>[CH:1]=[O:2]|1h2 1s 2h1||PCC|CH₂Cl₂|alcool primaire
 Alcools|Oxydation en acide carboxylique|[CH2:1][OH:2]>>[C:1](=[O:2])O|1h2 1s 2h1||KMnO₄ ou CrO₃|H⁺|alcool primaire
@@ -90,7 +87,6 @@ function crowded(d) {
   const linked=new Set(d.bonds.flatMap(b=>[b.a+b.b,b.b+b.a]));
   return d.atoms.some((a,i)=>d.atoms.slice(i+1).some(b=>!linked.has(a.id+b.id)&&Math.hypot(a.x-b.x,a.y-b.y)<24));
 }
-// Double liaison créée entre deux atomes déjà dessinés : ses deux chaînes se placent du même côté (cis) ou de part et d’autre.
 function settle(d,p,q,cis) {
   const g=graph(d),ends=[p,q].map(id=>g.adj.get(id).filter(({other})=>other!==p&&other!==q));
   if(ends.some(list=>list.length!==1)) return;
@@ -107,7 +103,6 @@ function settle(d,p,q,cis) {
     c.x=end.x+x*Math.cos(angle)-y*Math.sin(angle);c.y=end.y+x*Math.sin(angle)+y*Math.cos(angle);
   }
 }
-// Dessin neuf : cycles réguliers, chaînes en zigzag, double liaison E sauf demande contraire.
 function redraw(smiles,cis) {
   if(smiles.includes('@')) return speciesDrawing(smiles);
   const one=speciesDrawing(smiles.replace(/[/\\]/g,''));
@@ -119,11 +114,9 @@ function apply(source,rule,at) {
   d.items=[];
   const byId=()=>new Map(d.atoms.map(a=>[a.id,a]));
   const wanted=new Map(to.atoms.filter(a=>a.map).map(a=>[a.map,a]));
-  // Les liaisons du motif disparaissent, puis celles du produit sont posées.
   const pairs=from.bonds.map(b=>[b.a,b.b].map(id=>at.get(from.atoms.find(a=>a.id===id).map).id));
   d.bonds=d.bonds.filter(b=>!pairs.some(p=>p.includes(b.a)&&p.includes(b.b)));
   for(const [map,target] of at) if(wanted.has(map)) kept.set(wanted.get(map).id,target.id);
-  // Un groupe partant emporte tout ce qu’il porte encore.
   const lost=new Set([...at].filter(([map])=>!wanted.has(map)).map(([,a])=>a.id));
   for(const id of lost) for(const b of d.bonds) if(b.a===id||b.b===id) {const other=b.a===id?b.b:b.a;if([...kept.values()].includes(other)) return null;lost.add(other);}
   d.atoms=d.atoms.filter(a=>!lost.has(a.id));d.bonds=d.bonds.filter(b=>!lost.has(b.a)&&!lost.has(b.b));
@@ -134,7 +127,6 @@ function apply(source,rule,at) {
   }
   for(const b of d.bonds) if(changed.has(b.a)||changed.has(b.b)) b.stereo='';
   for(const b of to.bonds) if(kept.has(b.a)&&kept.has(b.b)) d.bonds.push(bond(kept.get(b.a),kept.get(b.b),b.order));
-  // Les atomes nouveaux se placent de proche en proche ; un cycle aromatique garde sa forme.
   const g=graph(to),todo=[...kept.keys()];let ring=false;
   for(const id of todo) for(const {other,b} of g.adj.get(id)) {
     if(kept.has(other)) {
@@ -143,7 +135,6 @@ function apply(source,rule,at) {
       continue;
     }
     const model=g.atoms.get(other),here=graph(d),host=here.atoms.get(kept.get(id));
-    // La direction qui s’écarte le plus du reste : la double liaison formée est alors E.
     const far=q=>d.atoms.reduce((sum,a)=>sum+(a===host?0:Math.min(200,Math.hypot(a.x-q.x,a.y-q.y))-(Math.hypot(a.x-q.x,a.y-q.y)<20?500:0)),0);
     const spot=bondDirections(host,here.adj.get(host.id).map(e=>here.atoms.get(e.other))).map(t=>({x:host.x+bondLength*Math.cos(t),y:host.y+bondLength*Math.sin(t)})).sort((p,q)=>far(q)-far(p))[0];
     const a=atom(spot.x,spot.y,model.el,{charge:model.charge,h:model.el==='C'&&!model.map?null:model.h??null,...(model.aromatic?{aromatic:true}:{})});
@@ -158,7 +149,6 @@ function apply(source,rule,at) {
   }
   return d;
 }
-// Toutes les transformations possibles de la molécule, sans répétition, la voie majoritaire d’abord.
 export function transform(source,{family='',query=''}={}) {
   const molecule={...structuredClone(source),items:[],atoms:source.atoms.map(a=>({...a,map:null}))},g=graph(molecule),out=[];
   if(!molecule.atoms.length||molecule.atoms.length>120) return out;
@@ -192,7 +182,6 @@ function same(a,b) {
   const [p,q]=[components(a),components(b)];
   try {return p.length===q.length&&p.every(x=>q.some(y=>matchGraph(x,y,true)));} catch {return false;}
 }
-// Flèche et produit, à droite de la molécule de départ.
 export function nextStep(result,box) {
   const d=blank(result.rule.name),{above,below}=result.rule,width=Math.max(80,Math.max(above.length,below.length)*7.4+22);
   const y=box.y+box.h/2,x=box.x+box.w+16,b=getBounds(result.product,0);

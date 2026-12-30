@@ -11,7 +11,6 @@ const referencePrefixes={
 };
 export function renewCircuitReferences(nodes,added) {
   const existing=[...nodes],scopes=new Map();
-  // Only copied aliases share the new namespace. Explicit wires still join any two pins.
   for(const node of added) if(nodes.length&&['earth','rail','netLabel'].includes(node.key)){
     const scope=node.netScope??'';
     if(!scopes.has(scope)) scopes.set(scope,node.id);
@@ -83,7 +82,6 @@ export function inspectCircuit(drawing,{includeOpen=false}={}) {
   return {networks:[...networks.values()].map(({names,pins:members,contacts})=>({names:[...names],pins:members,contacts})),open};
 }
 
-// A number describes a connected conductor, including coincident net labels and ground symbols.
 export function numberCircuit(drawing) {
   const {networks}=inspectCircuit(drawing,{includeOpen:true});
   const byPin=new Map();
@@ -124,7 +122,6 @@ export function circuitReport(drawing) {
     ...rows,'',free.length?free.length+' borne(s) libre(s) · '+free.join(', '):'Aucune borne électrique libre.'].join('\n');
 }
 
-// Freeze the original routes before changing the graph. Only explicit commands split wires.
 function wireHit(data,link,point,layer) {
   if(!link||layer(link).locked||layer(link).hidden||link.rigid) return null;
   const node=data.nodes.find(n=>n.id===link.a.id);
@@ -172,7 +169,6 @@ export function joinCrossing(data,wire,point,uid) {
   return splitElectricWire(data,wire,point,uid);
 }
 
-// A bypass requires continuity between the two pins, not an intersection on screen.
 export function shortedParts(data) {
   const {byPin}=numberCircuit(data);
   return data.nodes.filter(n=>hasAxialLeads(n.key)&&!['closed','ammeter','fuse'].includes(n.key)&&
@@ -240,7 +236,6 @@ export function convertPair(data,first,second,mode,uid) {
     attach(other(x),y);attach(x,other(y));
   } else if(mode==='series') {
     if(shared.length!==2) throw Error('Les deux dipôles doivent être en parallèle.');
-    // Preserve all external taps on the first input and the second output.
     for(const [x,y] of shared) {
       const [remove,keep]=x.port===1?[x,y]:[y,x];
       const edges=links.filter(l=>touches(l,remove));
@@ -260,8 +255,6 @@ export function convertPair(data,first,second,mode,uid) {
   return validateMount({...data,links});
 }
 
-// Only remove a line when its endpoints remain electrically linked AND the
-// remaining lines on that network cover every segment of its original route.
 export function cleanWires(data) {
   const known=new Map(data.nodes.map(n=>[n.id,n])),layer=mountLayerState(data);
   const segments=link=>{
@@ -301,7 +294,6 @@ export function cleanWires(data) {
   return {...data,links:[...active]};
 }
 
-// Fundamental cycles of the two-terminal graph. Crossings have no incidence.
 export function circuitLoops(data) {
   const {byPin}=numberCircuit(data),forest=new Map(),loops=[];
   function edge(a,b,node) {

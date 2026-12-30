@@ -9,7 +9,7 @@
 
 ## Fichiers et contrôles
 
-`dist/etudes.js` porte le tri, les raisons et les valeurs. Les valeurs sont recalculées depuis le circuit et ne sont jamais enregistrées : le montage ne garde que `readings`, avec la fréquence. Tests : `test/etudes-u10.test.js` et `test/etudes_u10.py` (diviseur 12 V, 1 kΩ, 2 kΩ : 4 V, 8 V et 4 mA).
+`dist/etudes.js` porte le tri, les raisons et les valeurs. Les valeurs sont recalculées depuis le circuit et ne sont jamais enregistrées : le montage ne garde que `readings`, avec la fréquence. Tests : `test/studies.test.js` et `test/browser/studies.py` (diviseur 12 V, 1 kΩ, 2 kΩ : 4 V, 8 V et 4 mA).
 
 ## Limites
 

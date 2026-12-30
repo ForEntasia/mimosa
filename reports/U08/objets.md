@@ -14,7 +14,7 @@ Un champ connu mais invalide reste refusé. Un champ inconnu est limité à 20 0
 
 ## Contrôles
 
-`test/objets-u08.test.js` relit deux fois les dix projets témoins et compare chaque objet. `test/cours_u08.py` fait de même pour un schéma de cours.
+`test/objects.test.js` relit deux fois les dix projets témoins et compare chaque objet. `test/browser/course_objects.py` fait de même pour un schéma de cours.
 
 ## Limites
 

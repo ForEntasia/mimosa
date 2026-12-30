@@ -36,7 +36,6 @@ export function systematicName(doc) {
     else fail();
   }
   const main=hetero.filter(l=>l.type!=='sub');
-  // Unbranched saturated polyols and amino alcohols.
   if(carbons.every(a=>links.get(a.id).length>=1)&&carbons.reduce((n,a)=>n+links.get(a.id).length,0)===2*(carbons.length-1)&&main.length>1&&main.every(h=>['ol','amine'].includes(h.type))&&main.some(h=>h.type==='ol')&&
     main.length===hetero.length&&stems[carbons.length]&&carbons.length>1&&saturated&&carbons.every(a=>links.get(a.id).length<=2)){
     const chain=[carbons.find(a=>links.get(a.id).length===1)];

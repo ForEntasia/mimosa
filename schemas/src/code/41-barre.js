@@ -1,4 +1,3 @@
-/* ---------- Barre ---------- */
 $('#undo').onclick = () => go(hi - 1);
 $('#redo').onclick = () => go(hi + 1);
 const coche = (id, v) => $(id).setAttribute('aria-checked', v);

@@ -10,7 +10,7 @@
 
 ## Fichiers et contrôles
 
-`dist/optics.js` calcule la construction et la phrase, `dist/mounteditor.js` porte la fenêtre et les gestes. Les constructions déjà enregistrées gardent leurs deux rayons et leur aspect. Tests : `test/optique-u10.test.js` (les trois rayons se croisent bien sur l’image pour quatre cas) et `test/optique_u10.py`.
+`dist/optics.js` calcule la construction et la phrase, `dist/mounteditor.js` porte la fenêtre et les gestes. Les constructions déjà enregistrées gardent leurs deux rayons et leur aspect. Tests : `test/lens.test.js` (les trois rayons se croisent bien sur l’image pour quatre cas) et `test/browser/lens.py`.
 
 ## Limites
 

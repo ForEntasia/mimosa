@@ -13,7 +13,6 @@ export function mechanicalCaption(start,end,middle,style) {
 const TAU=2*Math.PI;
 const wrap=angle=>((angle%TAU)+TAU)%TAU;
 
-// The at-rest diagram is rebuilt from the two moving attachment points.
 export function mechanicalStroke(a,b,style,{coils=7,amplitude=9,curve=style==='dimension'?0:0.28,offset=0,extensions=true}={}) {
   const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
   if(length<1e-6) return [[a,b]];
@@ -48,7 +47,6 @@ export function mechanicalStroke(a,b,style,{coils=7,amplitude=9,curve=style==='d
   return [[a,b]];
 }
 
-// The tangent direction at each contact must agree with the chosen arc direction.
 export function pulleyStroke(a,b,center,radius,clockwise) {
   const sense=clockwise?1:-1;
   function tangent(point,side) {
@@ -65,7 +63,6 @@ export function pulleyStroke(a,b,center,radius,clockwise) {
   }),b];
 }
 
-// Tracés normalisés depuis Atwood.svg (Carultch, domaine public).
 export const atwoodPulley=[[["M",0.0,-22.0],["C",12.1482,-22.0,22.0,-12.1482,22.0,0.0],["C",22.0,12.1482,12.1482,22.0,0.0,22.0],["C",-12.1482,22.0,-22.0,12.1482,-22.0,0.0],["C",-22.0,-12.1482,-12.1482,-22.0,0.0,-22.0],["Z"]],[["M",-6.6349,-25.9712],["L",-1.0332,0.5166],["C",-0.7936,1.5298,0.7698,1.5083,1.0332,0.5166],["L",6.6349,-25.9712],["L",-6.6349,-25.9712],["Z"]],[["M",0.0,-3.2999],["C",1.8223,-3.2999,3.2999,-1.8223,3.2999,0.0],["C",3.2999,1.8223,1.8223,3.2999,0.0,3.2999],["C",-1.8223,3.2999,-3.2999,1.8223,-3.2999,0.0],["C",-3.2999,-1.8223,-1.8223,-3.2999,0.0,-3.2999],["Z"]]];
 
 export const guideTypes={
@@ -86,7 +83,7 @@ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
 const scale=(v,s)=>[v[0]*s,v[1]*s];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
 const length=v=>Math.hypot(...v);
-const ccw=([x,y])=>[y,-x]; // Positive mathematical rotation on a y-down canvas.
+const ccw=([x,y])=>[y,-x];
 const normalise=v=>length(v)>1e-8?scale(v,1/length(v)):null;
 
 export function trajectoryFrame(a,b,bend,t) {
@@ -123,7 +120,6 @@ const planProjection=([x,y])=>[x,-y];
 const spatialProjection=([x,y,z=0])=>[x-.6*y,.3*x+.56*y-z];
 
 export function spatialCoordinates(o,h,z) {
-  // Undo the projection of the z=0 plane so that H remains the draggable floor point.
   const [u,v]=sub(h,o),y=(v-.3*u)/.74,x=u+.6*y;
   const r=Math.hypot(x,y),rho=Math.hypot(r,z);
   return {x,y,z,r,rho,theta:r>1e-8?wrap(Math.atan2(y,x)):null,
@@ -251,7 +247,6 @@ export function defaultTips(style) {
   return [style==='doubleFilled'?'full':['dimension','double','reverse','resonance'].includes(style)?'open':'none','none',end];
 }
 
-// Each pair is the tip and a point behind it on the tangent.
 export function tipFrames(points,control=null) {
   const first=points[0],last=points.at(-1),distinct=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])>1e-8;
   const next=points.find(p=>distinct(p,first)),prev=points.findLast(p=>distinct(p,last));

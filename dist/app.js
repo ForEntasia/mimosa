@@ -51,7 +51,7 @@ import {calculateOxidation} from './oxidation.js';
 import {generateResonance,resonanceChain,simplifiedResonance} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
-import {modeledValences,explicitMass,lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
+import {modeledValences,lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {atomLabelVisible,svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';
@@ -110,7 +110,6 @@ function storageWarning(message) {
 try { preferences={...defaults,...JSON.parse(localStorage.getItem(preferencesKey)??'{}')}; }
 catch {}
 try {
-  // Copier l’ancien travail avant de ranger sa première image.
   const former=localStorage.getItem(storageKey);
   if(former?.includes('"data:image/')) images.keepOld(storageKey,former);
   localProject=projectStorage(localStorage,storageKey,images);
@@ -199,7 +198,6 @@ keyLabel.of=(key,atelier)=>{
   return shortcuts.label(atelier==='Structure'?'structure':atelier==='Dessin'?'draw':atelier?'mount':shortcutScope(),key);
 };
 installTips($);
-// Les infobulles suivent la lettre en vigueur dans l’atelier où se trouve le bouton.
 function labelShortcuts() {
   const mark=(button,scope,key)=>{if(button) button.title=(button.title??'').replace(/ \([A-Z0-9]\)$/,'')+' ('+shortcuts.label(scope,key)+')';};
   const scope=workMode==='draw'?'draw':'structure';
@@ -220,12 +218,10 @@ const messages=createMessages(()=>{
   return sheet.getBoundingClientRect?freeArea(box(sheet),['inspector','modelPanel'].map($).filter(node=>node.getBoundingClientRect).map(box)):null;
 });
 function setStatus(message,kind) { $('statusText').textContent=message;messages.show(message,kind); }
-// Les panneaux sont des préférences locales, indépendantes du document et de son historique.
 const mountPanels=[
   ['toggleSymbols','symbolPanel','symbols'],
   ['toggleModels','modelPanel','models']
 ];
-// Do not persist the temporary phone drawers as desktop preferences.
 const phoneWidth=window.matchMedia?.('(max-width:699px)');
 let drawer='';
 function showDrawer(next) {
@@ -291,7 +287,6 @@ function openSchemas(subject) {
   if(subject) schemas.domain(subject);
   refreshWorkspace();
 }
-// Pose une image du schéma de cours au centre de la page Dessin.
 function placePicture(picture) {
   setWorkMode('draw');
   const scale=Math.min(1,640/picture.w,800/picture.h),w=picture.w*scale,h=picture.h*scale;
@@ -309,7 +304,6 @@ async function placeSchema() {
   } catch(error) {showError(error);}
 }
 let messagePlace='';
-// Changer d’atelier sur une page déjà remplie : proposer une page à part, sans bloquer.
 const mixedPages=new Set();
 const targetKind=()=>schemas?.active?'course':mountMode?(mountDomain==='chemistry'?'chemistryMounts':mountEditor.scope()):workMode;
 function untouchedSample() {
@@ -334,13 +328,11 @@ function askPage() {
     box.style.left=Math.round(sheet.left+sheet.width/2)+'px';box.style.top=Math.round(sheet.bottom-160)+'px';box.style.maxWidth=Math.max(200,Math.min(620,sheet.width-24))+'px';
   });
 }
-// Agir sur la page vaut réponse : elle reste mélangée.
 function answerAsk() {if($('pageAsk')) {mixedPages.add(project.active+targetKind());closeAsk();}}
 function refreshWorkspace() {
   const mode=workspaceMode(),structure=mode==='structure',draw=mode==='draw';
   const physics=mode==='mounts';
   if(!physics) chemistryModule=mode;
-  // Les messages appartiennent à l’atelier quitté.
   const place=mode+(physics?mountEditor?.scope():'')+Boolean(schemas?.active);
   if(place!==messagePlace) {if(messagePlace) {messages.clear();askPage();}messagePlace=place;}
   $('chemistryModules').hidden=physics;
@@ -952,7 +944,6 @@ function renderCards() {
 }
 $('templateSearch').addEventListener('input',renderCards);
 function guardDraft(dialog,form,editable) {
-  // Callers prefill fields synchronously after opening the dialog.
   const snapshot=()=>JSON.stringify(Array.from(form.querySelectorAll('input,textarea,select'),field=>{
     if(field.type==='checkbox'||field.type==='radio') return [field.name,field.checked];
     if(field.multiple&&field.options) return [field.name,Array.from(field.selectedOptions,o=>o.value)];
@@ -1128,14 +1119,12 @@ function autosave(replaceDamaged=false) {
   activePage().document=doc;
   try {
     if(!localProject) throw Error('Stockage indisponible.');
-    // pagehide transmet un événement, jamais une confirmation de remplacement.
     localProject.save(project,replaceDamaged===true);
     $('saved').innerHTML=storageKey===projectKey?'<i></i> Sauvegarde locale':'<i></i> Copie locale';
     $('storageWarning').hidden=true;
     if(images.busy) imagesToSave=true;
     return true;
   } catch(error) {
-    // Les images partent dans la grande réserve : l’enregistrement reprend dès qu’elles y sont.
     if(images.busy) {imagesToSave=true;$('saved').innerHTML='<i></i> Rangement des images…';return false;}
     storageWarning(error.name==='QuotaExceededError'?'Espace local insuffisant.':error.message);
     return false;
@@ -1143,7 +1132,6 @@ function autosave(replaceDamaged=false) {
 }
 let imagesToSave=false;
 images.onReady(()=>{if(imagesToSave) {imagesToSave=false;clearTimeout(saveTimer);saveTimer=setTimeout(autosave,60);}});
-// Rafraîchit la date d’usage des images et retire celles que plus rien n’emploie depuis un mois.
 if(typeof indexedDB!=='undefined') setTimeout(()=>images.tidy().catch(()=>{}),20000);
 function changed() {
   drawingInspector.clear();
@@ -1167,7 +1155,6 @@ function pushHistory(before) {
   journal.add({page:project.active,kind:'doc',mode:workspaceMode(),subject:mountEditor?.scope()});
   dropFuture();
 }
-// Une nouvelle action efface tout ce qui restait à rétablir, sur toutes les pages.
 function dropFuture() {
   future=[];
   for(const session of pageSessions.values()) session.future=[];
@@ -1183,7 +1170,6 @@ function replace(next) {
 }
 const journal=createJournal();
 const changeNames={symbolName:key=>mountSymbols.get(key)?.name??key,shapeName:key=>({contact:'interaction',laneplate:'plaque'})[key]??shapeNames[key]};
-// Nom d’une action, calculé seulement quand on le demande.
 function actionLabel(entry,redo=false) {
   if(entry.label) return entry.label;
   const page=project.pages.find(p=>p.id===entry.page),active=entry.page===project.active,session=pageSessions.get(entry.page);
@@ -1199,7 +1185,6 @@ function undo(redo=false) {
   const entry=journal.next(redo);
   if(!entry) {setStatus(redo?'Rien à rétablir. Fais d’abord une annulation.':'Rien à annuler : la feuille est dans son état de départ.','hint');return;}
   const label=actionLabel(entry,redo),place=actionPlace(entry);
-  // Montrer d’abord l’endroit concerné, puis agir.
   if(entry.page!==project.active) changePage(entry.page);
   if(entry.kind==='schema') {
     if(!schemas.active) openSchemas();
@@ -1698,7 +1683,6 @@ function openPathArrows(target,p) {
   };
   area.replaceChildren(...buttons,custom);area.hidden=false;
   const width=area.offsetWidth||260,height=area.offsetHeight||220;
-  // Les règles décalent la feuille dans son cadre : le menu doit rester à côté du pointeur.
   const sheet=stage.getBoundingClientRect(),frame=area.offsetParent?.getBoundingClientRect()??sheet;
   const left=(sheet.left-frame.left)||0,top=(sheet.top-frame.top)||0;
   area.style.left=Math.max(15,left+Math.min(p.x+12,stage.clientWidth-width-4))+'px';
@@ -1732,7 +1716,6 @@ function atomField(field) {
   switchTab('analysis');
   requestAnimationFrame(()=>$(field)?.focus());
 }
-// Le double-clic et « Modifier… » ouvrent la même fenêtre.
 function objectEditor(value) {
   if(doc.atoms.includes(value)) {
     if(value.abbreviation) return ()=>{commit(()=>{delete value.abbreviation;});setStatus('Groupe déplié');};
@@ -1879,7 +1862,6 @@ function startDrawing(e) {
   if(mode==='arrow'&&['curved','fishhook'].includes(arrow)&&!e.altKey) drag.startRef=arrowAnchor(t,w);
   if(e.pointerType!=='touch') stage.setPointerCapture(e.pointerId);
 }
-// Un clic très rapide peut précéder le prochain affichage : dessiner d’abord, puis viser l’image à jour.
 function freshTarget(e) {
   if(!stalePress) return e.target;
   stalePress=false;
@@ -1956,7 +1938,6 @@ stage.addEventListener('pointermove',e=>{
       }
       const moving=subset();
       drag.positions=[...moving.atoms,...moving.items].map(x=>[x,x.x,x.y,x.x2,x.y2,x.points]);
-      // Pour les guides : ce qui bouge, et ce qui reste.
       const boxes=part=>[...part.atoms.map(a=>({x:a.x,y:a.y,w:0,h:0})),...part.items.filter(i=>!i.startRef&&!i.endRef).map(i=>getBounds({atoms:[],items:[i]},0))];
       const moved=new Set([...moving.atoms,...moving.items].map(o=>o.id));
       drag.own=boxes(moving);drag.others=boxes({atoms:doc.atoms.filter(a=>!moved.has(a.id)),items:doc.items.filter(i=>!moved.has(i.id))});
@@ -2093,7 +2074,6 @@ stage.addEventListener('dblclick',e=>{
   if(!['select','nodes'].includes(tool)) return;
   const t=mouseHit(e),value=itemByHit(t);
   if(!value) return;
-  // Maj + double-clic étend la sélection, comme dans les montages.
   if(e.shiftKey&&t.kind!=='item') {selectMolecule(value);return;}
   closePathArrows();
   objectEditor(value)?.();
@@ -2115,7 +2095,6 @@ function download(data,ext,mime,name) {
 }
 function saveFile() {
   autosave();
-  // Toujours le projet entier. Une page seule (.orbital) se trouve dans Exporter.
   download(JSON.stringify(project,null,2),'orbproj','application/json',projectName());
   setStatus(project.trash?.length?'Projet téléchargé avec sa corbeille':'Projet téléchargé · '+project.pages.length+(project.pages.length>1?' pages':' page'));
 }
@@ -2387,7 +2366,6 @@ for(const [button,,key] of mountPanels) {
       if(key==='symbols') screen.openLibrary({type:'Symboles'});else screen.update();
       return;
     }
-    // En fenêtre étroite, les panneaux des schémas de cours s’ouvrent par-dessus la feuille.
     if(schemas?.active&&innerWidth<=900) {schemas.command(key==='symbols'?'bLib':'bProp');return;}
     if(phoneWidth?.matches) {
       drawer=$(button).getAttribute('aria-expanded')==='true'?'':key;
@@ -2466,17 +2444,14 @@ function workspaceHelp() {
 }
 $('help').onclick=()=>workspaceHelp();
 
-// Les raccourcis du projet valent partout. Ceux de la feuille dépendent de l’atelier actif.
 const projectShortcut=e=>({
   s:saveFile,o:openDialog,k:commandPalette,z:()=>undo(e.shiftKey),y:()=>undo(true)
 })[e.key.toLowerCase()];
 function sheetShortcut(e,mod) {
-  // L’éditeur de schémas de cours gère son propre clavier dans son cadre.
   if(schemas?.active) return;
   if(mountMode) mountKey(e,mod);
   else if(!mod) drawingKey(e);
   else if(e.key.toLowerCase()==='a') {e.preventDefault();selectAll();}
-  // Safari n’envoie pas toujours l’évènement « paste » hors d’un champ : la dernière copie de Mimosa prend alors le relais.
   else if(e.key.toLowerCase()==='v') {clearTimeout(pasteWait);pasteWait=setTimeout(()=>pasteFromMenu(stagePointer),150);}
   else if(e.key.toLowerCase()==='d') {e.preventDefault();if(selection.size) duplicateOffset();else setStatus('Choisis un objet, puis Ctrl+D pour le dupliquer.');}
 }
@@ -2489,13 +2464,11 @@ function mountKey(e,mod) {
     if(typed==='v') {e.preventDefault();mountEditor.paste();}
     return;
   }
-  // La feuille a déjà répondu si elle a le focus. Sinon, un bouton l’a gardé : la touche vaut quand même.
   if(e.target!==$('mountStage')&&(/^[a-z0-9]$/.test(typed)||['delete','backspace','escape'].includes(typed))) mountEditor.key(e);
 }
 function drawingKey(e) {
   const char=shortcuts.canonical(workMode,e.key.toLowerCase());
   if(e.altKey) return;
-  // Maj prépare un ajout à la sélection : les pointes ne doivent pas couvrir l’objet voisin.
   if(e.key==='Shift') {clearTimeout(pathArrowTimer);closePathArrows();return;}
   if(e.key==='Escape'&&drag) {cancelGesture();e.preventDefault();return;}
   if(e.key==='Escape'&&pathArrowTarget) {closePathArrows();e.preventDefault();return;}
@@ -2504,7 +2477,6 @@ function drawingKey(e) {
     const [x,y]=arrows[e.key],distance=e.shiftKey?10:1;
     e.preventDefault();commit(()=>transformPrecisely(subset(),{dx:x*distance,dy:y*distance}));return;
   }
-  // R tourne la sélection, comme dans les montages. En Structure, un atome ou une liaison seuls laissent R à l’outil Cycle.
   const turns=workMode==='draw'?selection.size>0:['select','box','lasso'].includes(tool)&&
     (doc.atoms.filter(a=>selection.has(a.id)).length>1||doc.items.some(i=>selection.has(i.id)));
   if(char==='r'&&turns) {e.preventDefault();applyStructureCommand('rotate',true);return;}
@@ -2536,7 +2508,6 @@ function drawingKey(e) {
   if(char==='+'||char==='=') zoom(1.2);
   if(char==='-') zoom(1/1.2);
 }
-// Zones de l’écran, dans l’ordre de lecture. F6 passe à la suivante.
 const sheetNow=()=>schemas?.active?$('schemasFrame')??$('schemasWorkspace'):mountMode?$('mountStage'):stage;
 const moveZone=createZones(()=>[
   ['Barre du haut',screen?.active?$('screenTop'):document.querySelector('.studio-header')],['Outils',screen?.active?$('screenRail'):mountMode?$('mountToolsBar'):$('tools')],
@@ -2582,7 +2553,6 @@ function readSessions() {
       try {history=loadUndo(sessionStorage,storageKey+'-undo-'+page.id,page.document,images);} catch {}
       pageSessions.set(page.id,{mode,subject,view:validView?view:null,bounds,mountViews,activeMountIds:new Map(ids),history});
     }
-    // L’ordre exact entre les pages n’est pas gardé au rechargement : la page active passe en dernier.
     const order=[...project.pages.filter(p=>p.id!==project.active),activePage()];
     journal.clear(order.flatMap(page=>(pageSessions.get(page.id)?.history??[]).map(()=>({page:page.id,kind:'doc'}))));
   } catch {}
@@ -2599,7 +2569,6 @@ function returnToWorkshop(session) {
 }
 window.addEventListener('pagehide',()=>{
   saveSessions();
-  // Ce navigateur peut perdre les dernières données au rechargement.
   try {keepTabCopy(localStorage,sessionStorage);} catch {}
 });
 const kindsOf=page=>pageKinds(page===activePage()?{...page,document:doc}:page,Object.fromEntries(Object.entries(physicsSections).map(([id,p])=>[id,p.name])));
@@ -2626,7 +2595,6 @@ function reorderPages(from,to) {
 }
 const bindPage=createPageGestures({pages:()=>project.pages,rename:renamePage,duplicate:page=>{duplicatePage(page);$('dialog').close();},
   remove(page) {if(page.id!==project.active) changePage(page.id);removePage();},reorder:reorderPages});
-// Vignettes de toutes les pages, en tête de la fenêtre Pages.
 function pageCards() {
   const grid=document.createElement('div');grid.id='pageCards';
   for(const page of project.pages) {
@@ -2647,7 +2615,6 @@ function pageCards() {
       } else picture.append(kindIcon(kinds));
     } catch {picture.append(kindIcon(kinds));}
     card.append(picture,name,note);
-    // Le premier clic d’un double-clic ne doit pas refaire la fenêtre : attendre un peu.
     let timer=0;
     card.onclick=e=>{clearTimeout(timer);if(e.detail>1) return;timer=setTimeout(()=>{if(page.id!==project.active) {changePage(page.id);if($('pageCards')) pageDialog();}},e.detail?260:0);};
     card.addEventListener('dblclick',()=>clearTimeout(timer));
@@ -2709,7 +2676,6 @@ function appendPage(next=blank('Page '+(project.pages.length+1)),source=null,sch
   const page=newPage(next);
   schemas?.flush();
   if(source) Object.assign(page,{paper:source.paper,orientation:source.orientation,margin:source.margin});
-  // La copie d’un schéma de cours reçoit sa propre identité.
   if(source?.schema) page.schema={...structuredClone(source.schema),id:undefined};
   if(schema) page.schema=schema;
   project.pages.push(page);changePage(page.id);
@@ -2744,7 +2710,6 @@ function snapshotsDialog() {
   }
   $('dialogBody').append(list,storageNote());
 }
-// Place utilisée et ancien travail gardé avant le rangement des images.
 function storageNote() {
   const box=document.createElement('div'),text=document.createElement('p');box.id='storageUse';text.className='muted';
   const {local,images:count,size,missing}=images.usage(),mo=n=>(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo';
@@ -2970,7 +2935,6 @@ function shortNumber(n) { return Number(n.toPrecision(6)).toLocaleString('fr-FR'
 function showError(error) {
   const text=errorText(error);
   if(text!==error?.message) console.error(error);
-  // Un conseil (« Sélectionne… ») s’efface seul. Une vraie erreur reste jusqu’à sa fermeture.
   setStatus(text,messageKind(text)==='hint'?'hint':'error');
 }
 function reactionChangesDialog() {
@@ -4471,7 +4435,6 @@ function colorSelection(label,color) {
   });
   setStatus(label+' appliqué à la sélection');
 }
-// Actions de la petite barre en Structure et en Dessin.
 function drawingActions() {
   if(!selection.size||drag||cleanView||draftPath.length||contour.length||!['select','nodes'].includes(tool)) return null;
   const chosen=[...doc.atoms,...doc.bonds,...doc.items].filter(o=>selection.has(o.id));
@@ -4501,7 +4464,6 @@ const objectBar=createObjectBar({
     const attributes=mountMode?['data-mount-node','data-mount-link','data-mount-guide']:['data-id'];
     const id=node=>attributes.map(name=>node.getAttribute(name)).find(Boolean);
     const nodes=[...area.querySelectorAll(attributes.map(name=>'['+name+']').join(','))];
-    // Au-delà, mesurer chaque objet ralentirait la feuille : le panneau de droite garde les mêmes commandes.
     if(nodes.length>600) return null;
     const handles=[...stageNow.querySelectorAll('[data-rotation-handle],[data-mount-rotate],[data-mount-resize],[data-rewire],[data-draw-handle],[data-arrow-end],[data-curve-id]')];
     return {...found,stage:stageNow,nodes,id,handles};
@@ -4530,8 +4492,6 @@ function shiftPage(direction) {
   const index=project.pages.indexOf(activePage())+direction;
   if(project.pages[index]) changePage(project.pages[index].id);
 }
-// Dernière copie, quel que soit l’atelier. Son identifiant va aussi dans le presse-papiers du système :
-// au moment de coller, un texte copié ailleurs entre-temps garde la priorité.
 let shared=null;
 const copyMark=id=>'Mimosa · copie '+id;
 function shareCopy(copy) {
@@ -4566,11 +4526,9 @@ function offerPicture(copy) {
       copyPicture(copy).then(picture=>{placePicture(picture);setStatus('Image posée sur la feuille Dessin.');},showError);
     },'Poser l’image');
 }
-// Rend vrai si la dernière copie vient d’un autre atelier et a été prise en charge.
 function pasteForeign(here) {
   const copy=foreignCopy(here);
   if(!copy) return false;
-  // Un montage de physique peut continuer sa vie dans Schémas de cours.
   if(here.kind==='course'&&copy.kind==='mount'&&copy.scope!=='chemistry') {schemas.mount(structuredClone(copy.data));setStatus('Montage repris en objets modifiables.');}
   else offerPicture(copy);
   return true;
@@ -4582,12 +4540,10 @@ function copySelection(cut=false) {
   if(cut) removeSelection();
   setStatus(cut?'Sélection coupée':'Sélection copiée');
 }
-// Point visé par un collage : sous la souris si elle est sur la feuille, sinon près du centre.
 let stagePointer=null,stageContext=null,pasteRow={x:NaN,y:NaN,count:0};
 function pasteSpot(point,source) {
   if(!point) return world({x:stage.clientWidth/2+18,y:stage.clientHeight/2+18});
   const b=getBounds(source,0),q=world(point),kept=new Set([...doc.atoms,...doc.items].map(o=>o.id)),place=[b.x,b.y,b.w,b.h].join();
-  // La souris encore sur l’original : la copie se pose à côté.
   if(q.x>=b.x-12&&q.x<=b.x+b.w+12&&q.y>=b.y-12&&q.y<=b.y+b.h+12&&[...source.atoms,...source.items].some(o=>kept.has(o.id))) {
     pasteRow={x:NaN,y:NaN,count:pasteRow.beside===place?pasteRow.count+1:1,beside:place};
     return {x:b.x+b.w/2+24*pasteRow.count,y:b.y+b.h/2+24*pasteRow.count};
@@ -5565,7 +5521,6 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList,subject,cours
   ]];
   return [file,edit,pages,montage,...(context?[context]:[]),...(chem?[]:[schemasMenu]),options,help];
 }
-// Toutes les commandes de l’éditeur de schémas de cours, rangées comme les autres menus de Mimosa.
 function courseMenus(file,pages,help) {
   const clickOn=id=>()=>$(id).click();
   const run=id=>()=>schemas.command(id),{corrige,alertes,grille}=schemas.state;
@@ -5840,7 +5795,6 @@ fit(1.08);
 let pendingFit=false;
 function resizeDrawing() {
   const w=stage.clientWidth,h=stage.clientHeight;
-  // Le dessin est masqué dans les ateliers de montage.
   if(!w||!h) return;
   if(pendingFit) {
     pendingFit=false;oldBounds={w,h};fit(1.1);return;
@@ -5905,7 +5859,6 @@ openSharedSchema();
 refreshWorkspace();
 $('chemMountMode').onclick=()=>openMountMode('chemistry');
 
-// Écran simplifié : toutes les entrées de la bibliothèque unique.
 const librarySubjects={chemistry:'Chimie',...Object.fromEntries(Object.entries(physicsSections).map(([id,p])=>[id,p.name])),
   quantum:'Physique quantique',draw:'Dessin',course:'Schémas de cours'};
 const courseDomains={'Optique':'optics','Électricité et électronique':'electric','Mécanique':'mechanics','Thermodynamique':'thermal','Fluides':'fluids',
@@ -5930,7 +5883,6 @@ const toolWords={
   'Potentiel de Nernst':'électrochimie pile électrode rédox','Courbe de titrage':'dosage pH-métrie conductimétrie équivalence','Isothermes du gaz parfait':'thermodynamique pression volume Clapeyron',
   'Mécanisme par étapes':'flèches courbes','Prédire une réaction et son mécanisme':'SN1 SN2 E1 E2 flèches courbes produit'
 };
-// La molécule à transformer : la sélection, sinon la dernière espèce organique de la feuille, en bas à droite.
 function moleculeToTransform() {
   if(selection.size) {
     const part=activeMolecule();
@@ -5986,7 +5938,6 @@ function transformDialog(start='') {
   };
   search.oninput=render;render();
 }
-// Pose l’étape à droite de la molécule ; si la place est prise, recopie la molécule sur une nouvelle ligne.
 function placeStep(molecule,result) {
   const box=getBounds(molecule,0);let step=nextStep(result,box);
   const own=new Set(molecule.atoms.map(a=>a.id)),room=getBounds(step,0);
@@ -6009,7 +5960,6 @@ function placeStep(molecule,result) {
   setTool('select');fit();
   return {...product,items:[]};
 }
-// Cartes de révision : une question, on retourne, on dit si on savait. Les cartes ratées reviennent.
 function revisionDialog() {
   const store='mimosa-revision';let known={};
   try {known=JSON.parse(localStorage.getItem(store))??{};} catch {}
@@ -6023,7 +5973,6 @@ function revisionDialog() {
   $('dialog').classList.add('chemistry-dialog');
   let queue=[],card=null,turned=false;
   const kind=()=>$('revisionKind').value,id=entry=>kind()+'|'+entry.name;
-  // Une question n’a de sens que si le réactif est écrit au-dessus de la flèche.
   const pool=()=>reactionTypes.filter(e=>(!$('revisionChapter').value||e.chapter===$('revisionChapter').value)&&(!$('revisionLevel').value||e.level===$('revisionLevel').value)&&(kind()==='product'||e.above));
   function start() {
     queue=pool().filter(e=>known[id(e)]!==1).map(e=>[Math.random(),e]).sort((a,b)=>a[0]-b[0]).map(r=>r[1]);next();
@@ -6056,7 +6005,6 @@ function revisionDialog() {
   for(const key of ['revisionKind','revisionChapter','revisionLevel']) $(key).onchange=start;
   start();
 }
-// Les outils des menus, présentés aussi dans la bibliothèque : on les trouve en cherchant leur sujet.
 function libraryTools() {
   const rows=[],seen=new Set();
   const add=(subject,name,path,open)=>{
@@ -6121,7 +6069,6 @@ function libraryEntries() {
     if(entry) schemas.take(entry);else schemas.model(name);
     setStatus(name+' · choisi dans Schémas de cours');
   };
-  // « Mes schémas » de l’éditeur de cours : chacun devient une page du projet.
   for(const sheet of schemas.sheets()) {
     const here=()=>project.pages.find(page=>page.schema&&(page.schema.id??'')===sheet.id);
     rows.push({name:sheet.name,words:'mes schémas de cours',type:'Mes modèles',kind:'Mon schéma de cours',note:here()?'déjà dans ce projet':'',subject:'course',draw:sheetPicture(()=>schemas.sheetPicture(sheet.id)),
@@ -6166,7 +6113,6 @@ function libraryEntries() {
       }});
   }
   rows.push(...libraryTools());
-  // Les fiches antérieures restent consultables : par leur collection ou par une recherche.
   for(const entry of bank) rows.push({aside:true,chapter:entry.example?'Exemples commentés':'Fiches · '+entry.domain,name:entry.name,words:[entry.domain,entry.family,entry.mechanism,entry.equation,entry.conditions].filter(Boolean).join(' '),note:entry.conditions,
     type:'Réactions',kind:'Fiche',subject:'chemistry',draw:()=>moleculeThumb(reactionDrawing(entry)),
     run:inStructure(()=>entry.example?legacyOrganicDialog(entry.start+' '+entry.conditions):organicDialog(entry.name))});
@@ -6264,7 +6210,6 @@ function setupScreen() {
   });
   screen.start?.();
 }
-// Sur téléphone, la même bibliothèque s’ouvre en plein écran et se referme quand le modèle est posé.
 function setupPhoneLibrary() {
   const panel=$('phoneLibraryPanel'),opener=$('phoneLibrary');let library=null;
   const close=()=>{if(panel.hidden) return;panel.hidden=true;opener.focus();};
@@ -6290,6 +6235,5 @@ if(window.matchMedia) createUndoList({
   rows:redo=>journal.list(redo).slice(0,15).map(entry=>actionLabel(entry,redo)+actionPlace(entry)),
   run(redo,count) {for(let i=0;i<count&&journal.next(redo);i++) undo(redo);}
 });
-// Centrer avant le premier affichage : un clic immédiat vise le dessin à sa place définitive.
 resizeDrawing();
 if(frame) render();

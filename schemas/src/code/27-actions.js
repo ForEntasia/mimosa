@@ -1,6 +1,4 @@
-/* ---------- Actions ---------- */
 let clip = '';
-// Mimosa relie ces deux gestes aux autres ateliers
 let apresCopie = () => {},
   avantColler = () => false,
   collable = () => false,
@@ -44,7 +42,6 @@ const A = {
     A.copy();
     A.del();
   },
-  // Sous la souris si elle est sur la feuille, sinon à côté de l'original
   paste(proche) {
     if (avantColler() || !clip) return;
     const l = sane(JSON.parse(clip)),
@@ -71,7 +68,6 @@ const A = {
     commit();
   },
   dup() {
-    // Dupliquer ne touche pas au presse-papiers
     const c = clip,
       h = [apresCopie, avantColler];
     apresCopie = avantColler = () => false;

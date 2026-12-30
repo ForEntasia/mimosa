@@ -1,4 +1,3 @@
-// npm run mimosa -- <dossier de Mimosa> : reprend sa partie physique dans src/mimosa/ (à faire seulement pour changer de version).
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
@@ -45,7 +44,6 @@ const r = await esbuild.build({
     {
       name: 'physique',
       setup(b) {
-        // Ajout au solveur : le transformateur parfait (U₂ = m·U₁, I₁ = −m·I₂).
         b.onLoad({ filter: /(circuitsolve|bode)\.js$/ }, a => {
           let t = fs.readFileSync(a.path, 'utf8');
           const mets = (x, y) => {

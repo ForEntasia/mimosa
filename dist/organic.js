@@ -3,7 +3,6 @@ import {fromSmiles} from './formats.js';
 import {matchGraph} from './catalog.js';
 
 export const criteria={family:'Fonction',change:'Transformation',medium:'Milieu',selectivity:'Sélectivité',level:'Niveau'};
-// Exemples rédigés pour Mimosa. Ordre : critères, substrat, produit, conditions, quand l’employer, autre voie, limite.
 const rows=[
   ['Halogénoalcane','Substitution','Aprotique polaire','SN2','PCSI','CCCCBr','CCCCI','NaI · acétone','Carbone primaire peu encombré. NaBr précipite et entraîne la réaction.','Tosylate de l’alcool, puis NaI.','Un carbone tertiaire ne réagit pas de cette façon.'],
   ['Halogénoalcane','Élimination','Basique à chaud','E2','PCSI','CCCCBr','CCC=C','t-BuOK · t-BuOH · Δ','Base trop volumineuse pour attaquer le carbone : elle arrache un H voisin.','Déshydratation du butan-1-ol en milieu acide.','Avec l’éthanolate, moins encombré, la substitution l’emporte.'],

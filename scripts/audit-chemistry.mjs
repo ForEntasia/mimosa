@@ -1,4 +1,3 @@
-// Exemples reproductibles pour la revue de chimie, sans accès réseau.
 import {fromSmiles,fromSdf,toSdf,toMol} from '../dist/formats.js';
 import {analyze} from '../dist/model.js';
 import {functionalGroups,detailedAnalysis} from '../dist/chemistry.js';

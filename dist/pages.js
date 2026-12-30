@@ -2,7 +2,6 @@ import {icon} from './icons.js';
 import {keyboard} from './clavier.js';
 import {step} from './parcours.js';
 
-// Ce que contient une page, d’après ses objets. Une page mélangée a plusieurs étiquettes.
 export function pageKinds(page,subjects={}) {
   const kinds=[],add=(id,name,glyph)=>{if(!kinds.some(k=>k.id===id)) kinds.push({id,name,glyph});},{atoms,items}=page.document;
   if(atoms.length) add('structure','Molécules','hex');
@@ -10,12 +9,10 @@ export function pageKinds(page,subjects={}) {
     if(mount.domain==='chemistry') add('chemistryMounts','Montage de chimie','fragment');
     else add(mount.subject??'general',subjects[mount.subject]??'Montage','physics');
   }
-  // Les flèches et les textes d’une réaction accompagnent les molécules.
   if(!atoms.length&&items.some(i=>!i.mount)) add('draw','Dessin','shape');
   if(page.schema?.objets?.length) add('course','Schéma de cours','insertModel');
   return kinds;
 }
-// Atelier où l’on arrive : même famille que ce qui est déjà sur la page ?
 export function mixesPage(kinds,target) {
   const family=id=>['structure','draw'].includes(id)?'drawing':id;
   return kinds.length>0&&!kinds.some(kind=>family(kind.id)===family(target));
@@ -26,7 +23,6 @@ export function movePage(pages,from,to) {
   return true;
 }
 
-// Mêmes gestes sur un onglet et sur une vignette : glisser, double-clic, clic droit.
 export function createPageGestures({pages,rename,duplicate,remove,reorder}) {
   const menu=document.createElement('div');menu.id='pageMenu';menu.className='screen-pop';menu.hidden=true;
   let back=null,moving=null;
@@ -40,7 +36,6 @@ export function createPageGestures({pages,rename,duplicate,remove,reorder}) {
       const button=document.createElement('button');button.type='button';button.textContent=name;button.disabled=!enabled;
       button.onclick=()=>{close(true);action();};return button;
     }));
-    // Dans une fenêtre ouverte, le menu doit en faire partie pour rester au-dessus.
     (node.closest('dialog[open]')??document.body).append(menu);
     back=node;menu.hidden=false;
     menu.style.left=Math.round(Math.max(6,Math.min(x,innerWidth-menu.offsetWidth-6)))+'px';
@@ -50,7 +45,6 @@ export function createPageGestures({pages,rename,duplicate,remove,reorder}) {
   menu.onkeydown=e=>{
     const next=step(e,[...menu.querySelectorAll('button:enabled')],e.target);
     if(next) {e.preventDefault();e.stopPropagation();next.focus();}
-    // Échap ferme le menu seul, pas la fenêtre qui l’entoure.
     if(e.key==='Escape') {e.preventDefault();e.stopPropagation();close(true);}
   };
   document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)) close();},true);

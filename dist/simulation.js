@@ -67,7 +67,6 @@ export function createSimulation(d,{step=1e-5,initial=new Map(),reference=''}={}
         n.key=switches.get(n.id)?'closed':'open';
       }
     }
-    // Only replace the running circuit after the new algebraic constraints succeed.
     const updated=solve(next,current.rows,0);
     drawing=next;current=updated;errorA=errorV=0;
     return snapshot();
@@ -84,7 +83,6 @@ export function createSimulation(d,{step=1e-5,initial=new Map(),reference=''}={}
     tick(seconds){
       if(!Number.isFinite(seconds)||seconds<0) throw Error('Durée invalide.');
       if(running){
-        // Bounded work per animation frame, no catch-up after a hidden tab.
         credit=Math.min(12,credit+Math.min(seconds,.1)*60*rate);
         while(credit>=1){advance();credit--;}
       }

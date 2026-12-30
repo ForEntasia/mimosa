@@ -12,8 +12,6 @@ export function boundedZoom(value,factor,min,max) {
   return Number.isFinite(factor)&&factor>0?Math.max(min,Math.min(max,value*factor)):value;
 }
 
-// Wait for motion or release before starting a one-finger edit. A second
-// contact can then zoom without first placing an object under the first finger.
 export function bindCanvasZoom(canvas,{zoom,pan,press,cancel}) {
   const fingers=new Map();
   let pending=null,pinching=false,distance=0;
@@ -80,7 +78,6 @@ export function bindCanvasZoom(canvas,{zoom,pan,press,cancel}) {
     if(delta) zoom(Math.exp(-delta*(pinch ? .007 : .0025)),event);
   },{passive:false});
 
-  // Safari can report trackpad pinches as gesture events instead of wheel events.
 
   canvas.addEventListener('gesturestart',event=>{
     if(pinching||ignored(event)) return;
@@ -101,7 +98,6 @@ export function bindCanvasZoom(canvas,{zoom,pan,press,cancel}) {
   },{passive:false});
 }
 
-// Coordonnées du document. La frontière appartient à la zone dans les deux modes.
 export function selectionArea(polygon,mode='touch') {
   const cross=(x,y,u,v)=>x*v-y*u,eps=1e-8;
   const edges=polygon.map((p,i)=>[p,polygon[(i+1)%polygon.length]]);
@@ -132,7 +128,6 @@ export function selectionArea(polygon,mode='touch') {
       if(!all) return true;
       if(t>0&&t<1) cuts.push(t);
     }
-    // Un lasso concave peut laisser sortir un segment entre deux sommets inclus.
     cuts.sort((a,b)=>a-b);
     for(let i=1;i<cuts.length;i++) {
       const t=(cuts[i-1]+cuts[i])/2;

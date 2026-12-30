@@ -1,6 +1,5 @@
 import {graph,components} from './model.js';
 
-// Symmetric Jacobi eigensolver, with the largest off-diagonal entry as pivot.
 function diagonalize(matrix) {
   const n=matrix.length,a=matrix.map(r=>[...r]),v=matrix.map((r,i)=>r.map((_,j)=>i===j?1:0));
   for(let step=0;step<80*n*n;step++) {

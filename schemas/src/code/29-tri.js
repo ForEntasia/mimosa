@@ -1,5 +1,3 @@
-/* ---------- Tri de la bibliothèque ---------- */
-// ESS : objets à montrer d'abord (null = tous) ; RANG : regroupe des catégories dans cette vue ; MOTS : synonymes ajoutés
 let ESS = null,
   RANG = c => c,
   BANQ = [];

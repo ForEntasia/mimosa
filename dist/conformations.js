@@ -21,7 +21,6 @@ export function newmanGroups(doc,bondId) {
     }
     return [...neighbors.map(({other})=>atoms.get(other)),...Array.from({length:h},()=>({el:'H'}))];
   });
-  // Anchor the torsion to a heavy neighbour when available, independently of implicit H.
   for(const list of raw) list.sort((a,b)=>Number(a.el==='H')-Number(b.el==='H'));
   const axis=centers.every(a=>a.xyz)?normalize(vector(centers[1].xyz,centers[0].xyz)):null;
   if(!axis&&centers.every(a=>a.xyz)) throw Error('Axe indéterminé, carbones confondus.');
@@ -54,7 +53,6 @@ export function newmanGroups(doc,bondId) {
     dihedral:dihedral>180?dihedral-360:dihedral};
 }
 
-// Local illustrative fragment only. Never write these coordinates into the source.
 export function newmanFrame(axis,angle=axis.dihedral,reverse=false) {
   if(!Number.isFinite(angle)) throw Error('Angle non valide.');
   const centers=reverse?[...axis.centers].reverse():axis.centers.slice();

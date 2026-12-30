@@ -58,13 +58,11 @@ function step(source,label,transfers,{replace=null,productPosition=null}={}) {
   const before=structuredClone(source),g=anchoredGraph(before);
   for(const [index,[startRef,endRef]] of transfers.entries()) {
     const a=pointForAnchor(startRef,g),b=pointForAnchor(endRef,g);
-    // Offset a short terminal arrow back along a departing bond, to keep the head clear of the label.
     const arrival=endRef.kind==='atom'&&startRef.kind==='bond'?{dx:(a.x-b.x)*.18,dy:(a.y-b.y)*.18}:{};
     before.items.push(item('arrow',a.x,a.y,{x2:b.x,y2:b.y,style:'curved',
       curve:index%2===0?.85:-.85,curveScale:52,startRef,endRef:{...endRef,...arrival}}));
   }
   const calculation=structuredClone(before);
-  // Wedges on removed or rehybridized bonds are handled after the electron transfer.
   const changed=new Set(transfers.flatMap(t=>t.filter(ref=>ref.kind==='bond').map(ref=>ref.id)));
   for(const b of calculation.bonds) if(changed.has(b.id)) b.stereo='';
   const after=electronProduct(calculation,new Set(calculation.items.map(i=>i.id)));
@@ -74,7 +72,6 @@ function step(source,label,transfers,{replace=null,productPosition=null}={}) {
     const original=g.atoms.get(leaving);
     const attached=next.atoms.get(nucleophile);
     const product=components(after,next).find(p=>p.atoms.includes(attached));
-    // Move the entire incoming group into the gap left by the leaving group.
     const side=components(source).find(p=>p.atoms.some(a=>a.id===nucleophile));
     const moved=new Set(side?.atoms.map(a=>a.id));
     const dx=original.x-attached.x,dy=original.y-attached.y;
@@ -160,7 +157,6 @@ function acidSite(a,g) {
 }
 
 function nucleophile(a,g) {
-  // Neutral amines are included, but amide nitrogen and neutral alcohols require separate rules.
   if(a.charge===-1) return true;
   return a.el==='N'&&a.charge===0&&g.adj.get(a.id).every(l=>l.b.order===1&&
     !g.atoms.get(l.other).aromatic&&g.adj.get(l.other).every(e=>e.b.order===1));
@@ -207,7 +203,6 @@ export function predictReactions(input,{medium='unknown',warm=false}={}) {
       }
       routes.push({rank,name,explanation,steps});
     } catch(error) {
-      // The electron-transfer validator rejects impossible atom/charge/valence balances.
       if(!(error instanceof Error)) throw error;
       if(!warnings.includes('Certains schémas ont échoué au contrôle des valences ou du bilan.')) {
         warnings.push('Certains schémas ont échoué au contrôle des valences ou du bilan.');
@@ -224,7 +219,7 @@ export function predictReactions(input,{medium='unknown',warm=false}={}) {
   for(const middle of source.bonds.filter(b=>b.order===1&&usualCarbon(b.a)&&usualCarbon(b.b))) {
     const [left,right]=[middle.a,middle.b].map(id=>g.adj.get(id).find(l=>cleanAlkene(l.b)));
     if(!left||!right||left.other===right.other) continue;
-    const leftEnd=g.atoms.get(left.other),rightEnd=g.atoms.get(right.other);
+    const leftEnd=g.atoms.get(left.other);
     for(const alkene of alkenes) {
       if(!external(leftEnd,g.atoms.get(alkene.a))) continue;
       for(const [e,f] of [[alkene.a,alkene.b],[alkene.b,alkene.a]]) add(5,'Cycloaddition de Diels–Alder',
@@ -239,7 +234,6 @@ export function predictReactions(input,{medium='unknown',warm=false}={}) {
             const a=gProduct.atoms.get(id),theta=-Math.PI/2+index*Math.PI/3;
             a.x=center[0]+46*Math.cos(theta);a.y=center[1]+46*Math.sin(theta);
           }
-          // Keep the attached branches connected when showing the new six-membered ring.
           const seen=new Set(cyclic);
           for(const id of cyclic) {
             const a=gProduct.atoms.get(id),previous=old.get(id),queue=[id];

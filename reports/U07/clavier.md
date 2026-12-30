@@ -24,11 +24,11 @@
 
 ## Contrôles
 
-- `test/clavier-u07.test.js` : ordre des trois questions, une seule fenêtre fermée, touche déjà traitée.
-- `test/clavier_u07.py` : signale les défauts ci-dessus sur la version précédente, aucun sur celle-ci.
+- `test/keyboard.test.js` : ordre des trois questions, une seule fenêtre fermée, touche déjà traitée.
+- `test/browser/keyboard.py` : signale les défauts ci-dessus sur la version précédente, aucun sur celle-ci.
 - `scripts/acces.mjs` : repère de lecture adapté au nouveau code, inventaire des commandes inchangé.
 
-Résultats locaux sous Chromium : 559 tests Node, `ateliers-u01.py`, `schemas78191.py`, témoins et inventaire. Firefox et WebKit sont contrôlés sur GitHub.
+Résultats locaux sous Chromium : 559 tests Node, `workspaces.py`, `course_editor.py`, témoins et inventaire. Firefox et WebKit sont contrôlés sur GitHub.
 
 ## Limites
 

@@ -52,7 +52,6 @@ function localGeometry(doc,g,implicit) {
 function acyclicGeometry(doc,g,implicit) {
   if(doc.bonds.length!==doc.atoms.length-1||doc.bonds.some(b=>b.order===1.5||b.stereo)||
     doc.atoms.some(a=>a.radical)) return null;
-  // Do not invent alkene stereochemistry or a conformation for an explicitly stereochemical drawing.
   if(doc.bonds.some(b=>b.order===2&&[b.a,b.b].every(id=>g.adj.get(id).some(l=>l.b!==b&&g.atoms.get(l.other).el!=='H')))) return null;
   const root=doc.atoms[0].id,coordinates=new Map([[root,[0,0,0]]]);
   const queue=[{id:root,parent:null,grandparent:null}];
@@ -114,7 +113,6 @@ export function partialCharges(doc,g=graph(doc)) {
     const {a,b,bond}=link;
     const enA=paulingValue(a.el),enB=paulingValue(b.el);
     const diff=enA===null||enB===null?NaN:enB-enA;
-    // Pauling's empirical fraction of ionic character, used as an effective bond-charge model.
     const q=a.el===b.el?0:Number.isFinite(diff)?Math.sign(diff)*(-Math.expm1(-diff*diff/4)):null;
     const from=rowById.get(a.id),to=rowById.get(b.id);
     from.partial=from.partial===null||q===null?null:from.partial+q;
@@ -154,7 +152,6 @@ export function analyzePolarity(doc) {
     const actual=doc.atoms.every(a=>a.xyz)&&[...implicit.values()].every(h=>!h);
     const local=actual?null:localGeometry(doc,g,implicit);
     const coords=actual?new Map(doc.atoms.map(a=>[a.id,a.xyz])):local??acyclicGeometry(doc,g,implicit);
-    // The usual benzene scaffold has an inversion center with H (or its isotopes) at every vertex.
     const benzene=doc.atoms.filter(a=>a.el==='C');
     const aromaticBenzene=benzene.length===6&&doc.atoms.every(a=>['C','H'].includes(a.el))&&benzene.every(a=>{
       const neighbors=g.adj.get(a.id);
@@ -164,7 +161,6 @@ export function analyzePolarity(doc) {
     });
     if(coords&&[...coords.values()].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))&&dipoles.every(({a,b})=>norm(plus(coords.get(a.id),scale(coords.get(b.id),-1)))>1e-6)) {
       result.geometry=actual?'Coordonnées 3D du document':local?'Géométrie VSEPR idéalisée':'Un conformère acyclique idéalisé';
-      // SI dipole points from negative to positive. 1 e⋅Å = 4.8032047 D.
       for(const d of dipoles) {
         const displacement=plus(coords.get(d.a.id),scale(coords.get(d.b.id),-1));
         d.distance=norm(displacement);

@@ -25,13 +25,13 @@ import {singleStop,step} from './parcours.js';
 import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {glassware} from './glassware.js';
 import {scientificArt} from './scientificcatalog.js';
-import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
+import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
 import {exportMountTikz} from './tikz.js';
 import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {circuitReadings,readingSenses} from './etudes.js';
 import {isBody,bodySupport,proposeForces,forceBalance,drawBalance} from './bilan.js';
-import {describeImage,lensImage,diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
+import {describeImage,lensImage,diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {diagnoseCircuit,supportsCircuitModel,solvableParts,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates,firstDrawers} from './mountlibrary.js';
@@ -151,7 +151,6 @@ export function initMountEditor(api) {
     selection=ordered.length===1?ordered[0]:null;
     multi=ordered.length>1?new Set(ordered):new Set();
   }
-  // Orientation du symbole en main, et nombre de poses faites avec Maj.
   let heldAngle=0,heldCount=0;
   const openDrawers=new Map();
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
@@ -194,7 +193,6 @@ export function initMountEditor(api) {
     }
     const shorted=electricMode()&&next.links.length>before0.links.length?newShorts(before0,next):'';
     write(next);refresh();
-    // Après le message de la commande elle-même.
     if(shorted) Promise.resolve().then(()=>status('Court-circuit aux bornes de '+shorted+'. Annule avec Ctrl+Z, ou supprime le fil.'));
   }
   function handleScale() {
@@ -300,7 +298,6 @@ export function initMountEditor(api) {
     byId('mountZoom').textContent=Math.round(96000/camera.w)+' %';
     canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);
     grid.style.display=showGrid&&!cleanView()?'':'none';
-    // La grille déborde du cadre : une feuille plus haute ou plus large reste quadrillée partout.
     grid.setAttribute('x',camera.x-camera.w);grid.setAttribute('y',camera.y-camera.h);
     grid.setAttribute('width',3*camera.w);grid.setAttribute('height',3*camera.h);
     paintWorkspace(d);
@@ -570,9 +567,7 @@ export function initMountEditor(api) {
     if(protectedRemoval(d,withoutSelection(d,ids))) {status('La suppression toucherait un calque masqué ou verrouillé.');return;}
     if(copySelection()) {remove();status('Sélection coupée.');}
   }
-  // Un autre atelier peut avoir copié en dernier : l’hôte propose alors une image.
   const pasteReady=()=>Boolean(api.foreignCopy?.())||clipboard?.scope===scope();
-  // at : point de la feuille où centrer la copie. Sinon elle se décale de l’original.
   function pasteSelection(sample=null,at=null) {
     const duplicate=!!sample;
     if(!duplicate) {
@@ -583,7 +578,6 @@ export function initMountEditor(api) {
     if(!sample.nodes.length) return;
     const d=current(),count=duplicate?1:pasting+1;
     const step=sample.nodes.some(n=>n.study)?384:24;
-    // La souris encore sur l’original : la copie se décale à côté, comme sans souris.
     const bounds=at&&!duplicate?mountBounds(sample):null;
     const over=bounds&&sample.nodes.some(n=>d.nodes.some(o=>o.id===n.id))&&at.x>=bounds.x&&at.x<=bounds.x+bounds.w&&at.y>=bounds.y&&at.y<=bounds.y+bounds.h;
     const box=over?null:bounds,again=box&&lastPaste&&Math.hypot(at.x-lastPaste.x,at.y-lastPaste.y)<2?lastPaste.again+1:0;
@@ -702,7 +696,6 @@ export function initMountEditor(api) {
     }));
     paintHeld();
   }
-  // Le symbole en main se redessine seul : la feuille ne bouge pas sous le pointeur.
   let held=null;
   function paintHeld() {
     held?.remove?.();
@@ -735,7 +728,6 @@ export function initMountEditor(api) {
     recents=[key,...recents.filter(k=>k!==key)].slice(0,8);
     saveKeys(recentKey,recents);
     if(!['Récents','all'].includes(family.value)) return;
-    // Pendant un glisser, la carte de départ doit rester en place jusqu’au bout du geste.
     if(paletteDrag) setTimeout(buildPalette);else buildPalette();
   }
   function insertSymbol(key,point,magnet=true,keep=false) {
@@ -744,7 +736,6 @@ export function initMountEditor(api) {
     if(!keep) selectMany([node.id]);
     commit(next);posed(key,node.id,keep);
   }
-  // Maj garde le symbole en main, avec son orientation. Sinon la pièce posée est choisie.
   function posed(key,id,keep) {
     rememberSymbol(key);
     if(keep) {
@@ -755,10 +746,8 @@ export function initMountEditor(api) {
     selectMany([id]);openInspector();pick('select');canvas.focus();
     status(mountSymbols.get(key).name+' · insertion effectuée.');
   }
-  // Sur un fil, le dipôle s’aligne et se branche. Alt le pose sans le raccorder.
   function wireUnder(e) {
     if(!electricMode()||e.altKey) return null;
-    // La feuille se redessine pendant le geste : viser aussi ce qui se trouve maintenant sous le pointeur.
     const hits=[e.target,...(document.elementsFromPoint?.(e.clientX,e.clientY)??[])];
     if(hits.some(node=>node?.closest?.('[data-mount-node]'))) return null;
     return hits.map(node=>node?.closest?.('[data-mount-link]')).find(Boolean)?.getAttribute('data-mount-link')??null;
@@ -857,7 +846,6 @@ export function initMountEditor(api) {
       return card;
     }
     const selected=family.value;
-    // Au repos, seuls les tiroirs utiles sont ouverts. Une recherche ou une catégorie ouvre tout.
     const resting=selected==='all'&&!search.value&&modelFilter.value==='all',drawers=resting?firstDrawers(scope(),starred,recents):[];
     const shelves=selected==='Favoris'?[['Favoris',starred]]:selected==='Récents'?[['Récents',recents]]:[...drawers,...libraryGroups];
     let count=0;
@@ -891,7 +879,6 @@ export function initMountEditor(api) {
     palette.replaceChildren(...groups);
     stopOnce();
   }
-  // Un seul arrêt de tabulation pour toute la liste. Au repos, les titres des tiroirs en font partie.
   const paletteItems=()=>[...palette.querySelectorAll('[data-mount-choice],.mount-symbol-group>summary,.symbol-empty button')].filter(node=>node.tagName==='SUMMARY'||!node.closest('details:not([open])'));
   const stopOnce=singleStop(palette,paletteItems);
   function paletteKeys(e) {
@@ -932,7 +919,6 @@ export function initMountEditor(api) {
     e.preventDefault();e.stopPropagation();
     choices[forward?(i+1)%choices.length:i<=0?choices.length-1:i-1].focus();
   }
-  // Session de la page, indépendante des données scientifiques et de l’historique.
   const viewKey=()=>JSON.stringify([scope(),activeDrawing()]);
   function restoreView() {
     const saved=api.views().get(viewKey());
@@ -1100,7 +1086,6 @@ export function initMountEditor(api) {
       flexibleSupport:mechanicalMode(),wireId:hit?.getAttribute('data-mount-link')
     });
   }
-  // Nom du composant que cette liaison mettrait en court-circuit, ou texte vide.
   let shortCheck={};
   function shortedBy(data,from,target) {
     if(!electricMode()||drag?.rewire) return '';
@@ -1238,7 +1223,6 @@ export function initMountEditor(api) {
       name,[...mountSymbols].filter(([key,spec])=>!isLooseEnd(key)&&spec.domain==='chemistry'&&spec.family===index).map(([key])=>key)
     ]).filter(([,keys])=>keys.length);
   }
-  // « Calcul » n’est annoncé que si le circuit de départ se résout vraiment : un comparateur, par exemple, n’est pas linéaire.
   const solved=new Map();
   function solves(t) {
     if(!solved.has(t)) solved.set(t,solvableParts(t.nodes.map(n=>n[0]))&&(()=>{
@@ -1263,7 +1247,6 @@ export function initMountEditor(api) {
     for(const [area,list] of Object.entries(templateLists)) list.forEach((t,i)=>{
       const subject=area==='chemistry'?'chemistry':t.code?'electric':physicsSectionFor(t);
       rows.push({subject,name:t.name,text:[t.code,t.category,t.purpose].join(' '),kind:'Modèles',code:t.code,
-        // Une étude contient une courbe calculée et une comparaison avec des mesures.
         uses:t.code?['Dessin','Calcul','TP']:[...(area==='chemistry'?['Dessin','TP']:['Dessin']),...(t.electrical&&solves(t)?['Calcul']:[])],
         draw:()=>{let n=0;return mountSvgExport(instantiateMount(t,()=>String(++n),area),{});},run(){
         studyFamily.value='all';templateSearch.value=t.code||t.name;
@@ -1503,10 +1486,8 @@ export function initMountEditor(api) {
       '<option value="'+key+'" '+(key===active?'selected':'')+'>'+safeText(opticalStudies[key].title)+'</option>').join('')+'</select></label>',
       data=>{editStudy(null,data.get('diffraction'));return false;},'Régler les paramètres');
   });
-  // M37 : une seule fenêtre pour poser, régler et lire l’image d’une lentille.
   const isLens=n=>opticalProperties[n?.key]?.includes('focal')&&n.key!=='parabolicMirror';
   const imageOf=(d,id)=>d.nodes.find(n=>n.study?.refs&&(n.id===id||n.study.refs.includes(id)))??null;
-  // Position algébrique de l’objet sur l’axe de la lentille, et l’inverse.
   function lensAxis(lens) {const a=mountAngle(lens)*Math.PI/180;return [Math.cos(a),Math.sin(a)];}
   function constructImage(node=imageOf(current(),selection)) {
     const d=current(),lenses=d.nodes.filter(isLens),objects=d.nodes.filter(n=>n.key==='rayObject');
@@ -1533,7 +1514,6 @@ export function initMountEditor(api) {
         const focused={...lens,...updateOpticalProperty(lens,'focal',f),...(lens.labelSide?{}:{labelSide:'haut'})};
         const study={key:'lens',params:studyDefaults('lens'),refs:[lens.id,object.id],rays:Number(fields.get('rays')),...(fields.get('caption')?{caption:true}:{})};
         const next=nodes.map(n=>n.id===lens.id?focused:n.id===object.id?moved:n.id===node?.id?{...n,study}:n);
-        // Un seul tracé par couple lentille et objet : le reconstruire remplace le précédent.
         const old=node??next.find(n=>n.study?.refs?.[0]===lens.id&&n.study.refs[1]===object.id);
         if(old) commit({...d,nodes:next.map(n=>n.id===old.id?{...n,study}:n)});
         else {
@@ -1560,7 +1540,6 @@ export function initMountEditor(api) {
     if(node) byId('imageDetails').onclick=()=>safely(()=>showResult(node));
     else byId('imageGraph').onclick=()=>safely(()=>editStudy(null,'lens',true));
   }
-  // L’objet d’une image construite glisse le long de l’axe de sa lentille, au millimètre. Alt le libère.
   function slideOnAxis(d,object) {
     const image=d.nodes.find(n=>n.study?.refs?.[1]===object.id),lens=image&&d.nodes.find(n=>n.id===image.study.refs[0]);
     if(!lens) return null;
@@ -1629,7 +1608,6 @@ export function initMountEditor(api) {
       selection=guide.id;openInspector();commit({...d,guides});
     });
   }
-  // M38 : Système, Forces, Repère, Équations. La fenêtre écrit la loi pendant les choix.
   function balanceDialog(id=selection) {
     const d=current(),bodies=d.nodes.filter(isBody);
     if(!bodies.length) throw Error('Pose d’abord un solide, un point matériel ou un pendule.');
@@ -2261,7 +2239,6 @@ export function initMountEditor(api) {
       'Convention récepteur · P reçue = U·I':'Convention générateur · P reçue = −U·I';};
     u.oninput();
   });
-  // U et I de chaque dipôle, près de ses flèches. Les valeurs suivent ensuite le circuit.
   byId('mountReadings').onclick=()=>safely(()=>{
     const d=current();
     if(d.readings) {
@@ -2434,7 +2411,6 @@ export function initMountEditor(api) {
     if(cleanView()||!Array.from(e.dataTransfer.types).includes('application/x-orbital-symbol')) return;
     e.preventDefault();e.dataTransfer.dropEffect='copy';
     if(mountSymbols.get(paletteDrag)?.domain!==domain) return;
-    // Redessiner toute la feuille retirerait l’élément visé, et le navigateur annulerait le dépôt.
     ghost=heldGhost(paletteDrag,coords(e),e);paintHeld();
   });
   canvas.ondragleave=e=>{
@@ -2481,8 +2457,6 @@ export function initMountEditor(api) {
     }
     selectMany(ids);openInspector();refresh();
   }
-  // Le rendu remplace le groupe SVG pendant le clic. Le navigateur peut alors
-  // envoyer le double clic au canevas qui a capturé le pointeur.
   function focusComponent() {
     focusLabel();
     if(domain==='physics'&&!value.disabled) {value.focus();value.select?.();}
@@ -2492,7 +2466,6 @@ export function initMountEditor(api) {
   const repeated=(previous,id,e)=>previous?.id===id&&e.timeStamp-previous.time<=500&&
     Math.hypot(previous.x-e.clientX,previous.y-e.clientY)<=5;
   let edited=null;
-  // Le navigateur peut envoyer, ou non, son propre double-clic après le nôtre.
   function editPressed(id,e,contents=pressedContents) {
     edited={id,time:e.timeStamp};
     if(contents) {selection=id;refresh();safely(editContents);}
@@ -2513,7 +2486,7 @@ export function initMountEditor(api) {
     if(opticalTool()) {finishOptical(d,opticalPoint(d,p,port,e));return;}
     const rewire=e.target.closest('[data-rewire]');
     if(rewire&&mode==='select') {
-      e.preventDefault?.(); // Keep keyboard focus on the stage when the handle is redrawn.
+      e.preventDefault?.();
       const side=rewire.getAttribute('data-rewire'),connection=d.links.find(l=>l.id===selection);
       if(!connection) return;
       anchor=connection[side==='a'?'b':'a'];
@@ -2700,7 +2673,6 @@ export function initMountEditor(api) {
     }
     refresh();
   });
-  // Le double-clic et « Modifier… » partagent la même action, ou aucune si l’objet n’a pas de réglage.
   function editTarget(id) {
     const d=current(),guide=d.guides?.find(g=>g.id===id),link=d.links.find(l=>l.id===id),node=d.nodes.find(n=>n.id===id);
     if(guide) return ()=>safely(()=>editGuide(guide.type,guide));
@@ -2717,7 +2689,6 @@ export function initMountEditor(api) {
     if(opticalMode()&&(opticalProperties[node.key]||catalogProvenance(node.key)||opticVectors[node.key])) return ()=>safely(editOptics);
     return focusComponent;
   }
-  // Relit le montage à chaque clic : la barre peut rester affichée après une annulation.
   function reverseLink() {
     const d=current(),link=d.links.find(l=>l.id===selection);
     if(!link) return;
@@ -2746,7 +2717,6 @@ export function initMountEditor(api) {
     const d=current();
     commit(groupSelection(d,selectedIds(),insideGroup,newId(),'Groupe '+((d.groups??[]).length+1)));pick('select');
   }
-  // Actions de la petite barre. null quand aucun objet n’est choisi avec l’outil Sélection.
   function quickActions(colors) {
     if(!opened||cleanView()||drag||anchor||staged||mode!=='select') return null;
     const d=current(),ids=selectedIds();
@@ -2756,7 +2726,6 @@ export function initMountEditor(api) {
     const single=ids.size===1&&links.length===1?links[0]:null;
     if(single) {
       if(editTarget(single.id)) actions.push(['Style…',go(()=>editObject(selection))]);
-      // Un fil n’a pas de sens. Un vecteur, un rayon ou une corde en a un.
       if((single.mechanical&&!single.mechanical.follow&&!single.mechanical.pulley)||single.opticStyle||single.ray) actions.push(['Inverser',go(reverseLink)]);
     } else {
       if(ids.size===1&&nodes.length===1&&opticalMode()) {
@@ -2786,7 +2755,6 @@ export function initMountEditor(api) {
       if(id) selectConnected(new Set([id]));
       return;
     }
-    // Une borne peut occuper le centre d’une pièce, comme celui d’une lentille : le double-clic modifie la pièce.
     if(e.target.closest('[data-mount-port]')) {if(mode!=='select') return;cancelLink();}
     const id=targetId(e.target)??(pressedNode===selection?pressedNode:null)??(pressedLink===selection?pressedLink:null);
     if(!id||edited?.id===id&&e.timeStamp-edited.time<500) return;
@@ -2819,7 +2787,6 @@ export function initMountEditor(api) {
         else dx=0;
       }
       const ids=new Set(selectedNodeIds(source,new Set(group)));
-      // Aligner les centres du groupe sur ceux des autres pièces. Maj garde l’axe choisi, Alt désactive l’aide.
       drag.guides=[];
       if(!e.altKey&&snapPrefs.enabled) {
         const layer=mountLayerState(source),point=n=>({x:n.x,y:n.y,w:0,h:0});
@@ -2915,7 +2882,6 @@ export function initMountEditor(api) {
   });
   canvas.onpointerup=e=>safely(()=>{
     if(drag?.id!==e.pointerId) return;
-    // Re-evaluate the release position and modifiers even without a last pointermove.
     if(drag.preview&&drag.plan&&drag.n) canvas.onpointermove(e);
     const state=drag;
     if(state.rewire) {
@@ -2951,9 +2917,7 @@ export function initMountEditor(api) {
     }
     if(state.linkFrom) {
       const p=coords(e);
-      // Distance à l’écran : l’ouverture d’un panneau peut déplacer la feuille entre l’appui et le relâchement.
       if(Math.hypot(e.clientX-state.tap.x,e.clientY-state.tap.y)<4) {
-        // Avec Sélection, un simple clic sur une borne choisit la pièce. Il ne commence pas de liaison.
         if(mode==='select') {
           cancelLink();selection=state.linkFrom.id;openInspector();refresh();
           if(state.repeat) editPressed(selection,e,false);else lastTap=state.tap;
@@ -2979,7 +2943,6 @@ export function initMountEditor(api) {
       commit(a?connectMount(state.preview,a,b,newId()):state.preview);
     } else {
       refresh();
-      // Redrawing the SVG between presses can prevent a native dblclick.
       if(state.tap&&state.tap.id===selection&&Math.hypot(e.clientX-state.tap.x,e.clientY-state.tap.y)<=5) {
         if(state.repeat) editPressed(state.tap.id,e);
         else lastTap=state.tap;
@@ -3034,7 +2997,6 @@ export function initMountEditor(api) {
       select:()=>{selectMany(ids);openInspector();refresh();}
     };
   }
-  // Présenter au clavier de la feuille la lettre d’origine de la commande.
   function translated(e) {
     if(e.ctrlKey||e.metaKey||e.altKey||!/^[a-z0-9]$/i.test(e.key)) return e;
     const key=letter(e.key.toLowerCase());

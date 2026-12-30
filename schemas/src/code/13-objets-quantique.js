@@ -1,4 +1,4 @@
-C('Physique quantique'); /* Quantique : ħ²/2m = 1 et largeur du puits = 1, donc E₁ du puits infini = π² */
+C('Physique quantique');
 function propres(V, x0, x1, nb2, n = 560) {
   const dx = (x1 - x0) / n,
     X = lin(x0, x1, n).slice(1, -1),
@@ -173,7 +173,6 @@ const cm = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
     return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
   },
   ce = z => [Math.exp(z[0]) * Math.cos(z[1]), Math.exp(z[0]) * Math.sin(z[1])];
-/* onde plane venant de la gauche ; longueurs en ħ/√(2mV₀), e = E/V₀ */
 function diffu(o) {
   let e = Math.max(0.01, Math.min(20, o.e));
   if (Math.abs(e - 1) < 1e-4) e = 1.0001;
