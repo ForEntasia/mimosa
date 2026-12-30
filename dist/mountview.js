@@ -564,12 +564,16 @@ export function paintMount(data,map={}) {
     root.append(vector('line',{x1,y1,x2,y2,stroke:mono?ink:mountColors.optical,'stroke-width':1.65*st,'stroke-linecap':'round'}));
   }
   for(const n of visibleNodes) if(n.study?.refs?.every(id=>known.has(id)&&!layerState(known.get(id)).hidden)) {
-    const construction=projectLensConstruction(...n.study.refs.map(id=>known.get(id)));
+    const construction=projectLensConstruction(...n.study.refs.map(id=>known.get(id)),n.study);
     if(!construction) continue;
     paintOpticLines(root,vector,construction.lines,point=>p(...point),mono,1.35*st);
     if(construction.image) {
       const [x,y]=p(...construction.image);
-      root.append(vector('text',{x:x+6*st,y:y+12*st,fill:ink,'font-size':11*st},'A′B′ · '+construction.nature.toLowerCase()));
+      root.append(vector('text',{x:x+6*st,y:y+12*st,fill:ink,'font-size':11*st},n.study.caption?'A′B′':'A′B′ · '+construction.nature.toLowerCase()));
+    }
+    for(const {at,text,strong} of construction.labels) {
+      const [x,y]=p(...at);
+      root.append(vector('text',{x,y,fill:ink,'font-size':(strong?13:11)*st,'text-anchor':'middle',...(strong?{'font-weight':600}:{})},text));
     }
   }
   const labels=mountLabels({...data,nodes:visibleNodes}),routed=new Set(data.links.map(link=>link.mechanical?.pulley));

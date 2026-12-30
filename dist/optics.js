@@ -74,7 +74,7 @@ export function normalizeStudy(value) {
   if(opticalStudies[value.key].group==='Diffraction') for(const key of ['source','aperture']) {
     if(goodId(value.diffractionRefs?.[key])) diffractionRefs[key]=value.diffractionRefs[key];
   }
-  return {key:value.key,params,...(lensRefs?{refs:lensRefs}:{}),...(Object.keys(diffractionRefs).length?{diffractionRefs}:{})};
+  return {key:value.key,params,...(lensRefs?{refs:lensRefs,...([1,2,3].includes(value.rays)?{rays:value.rays}:{}),...(value.caption===true?{caption:true}:{})}:{}),...(Object.keys(diffractionRefs).length?{diffractionRefs}:{})};
 
 }
 export function lensImage(f,p) {
@@ -82,6 +82,12 @@ export function lensImage(f,p) {
   if(Math.abs(f+p)<Math.max(Math.abs(f),Math.abs(p))*1e-10) return {q:Infinity,m:null,nature:'Image à l’infini'};
   const q=f*p/(f+p);
   return {q,m:q/p,nature:q>=0?'Image réelle':'Image virtuelle'};
+}
+// Nature, sens et taille de l’image, en mots.
+export function describeImage({q,m,nature}) {
+  if(m==null||!Number.isFinite(q)) return 'Image à l’infini · l’objet est dans le plan focal';
+  const size=Math.abs(m),same=Math.abs(size-1)<.005;
+  return [nature,m>0?'droite':'renversée',(same?'de même taille':size>1?'agrandie':'réduite')+' (γ = '+fmt(m).replace('.',',').replace('-','−')+')'].join(' · ');
 }
 export function snellRefraction(n1,n2,angle) {
   if(Math.abs(angle)>=90) throw Error('L’angle par rapport à la normale doit être compris entre −90° et 90°.');
@@ -457,7 +463,8 @@ export function opticalStudyCsv(result) {
   return 'serie;x;y\n'+result.lines.flatMap(({label,points})=>points.map(([x,y])=>[label,x,y].join(';'))).join('\n');
 }
 
-export function projectLensConstruction(lens,object) {
+// Sans « rays », les anciens montages gardent leurs deux rayons. « caption » ajoute les foyers, le sens positif et la phrase.
+export function projectLensConstruction(lens,object,{rays,caption}={}) {
   const scale=1, angle=(lens.turn*90+(lens.angle??0))*Math.PI/180;
   const c=Math.cos(angle),s=Math.sin(angle),dx=object.x-lens.x,dy=object.y-lens.y;
   const p=(dx*c+dy*s)*scale,axisY=-dx*s+dy*c;
@@ -473,13 +480,28 @@ export function projectLensConstruction(lens,object) {
     curve('Rayon parallèle',[[p,h],[0,h],[rayEnd,h*(1-rayEnd/f)]]),
     curve('Rayon central',[[p,h],[0,0],[rayEnd,rayEnd*h/p]])
   ];
-  if(real||virtual) {
+  if(rays===1) lines.pop();
+  if(rays!==1&&(real||virtual)) {
     lines.push({...curve(nature,[[q,0],[q,h*m]]),arrow:true,dashed:virtual});
     if(virtual) lines.push({...curve('Prolongements',[[0,h],[q,h*m],[0,0]]),dashed:true});
   }
+  // Troisième rayon : il passe par le foyer objet et sort parallèle à l’axe.
+  if(rays===3&&m!=null&&Math.abs(h*m)<1800) {
+    lines.push(curve('Rayon focal',[[p,h],[0,h*m],[rayEnd,h*m]]));
+    if(f>0&&p>-f||f<0) lines.push({...curve('Prolongement focal',f<0?[[0,h*m],[-f,0]]:[[p,h],[-f,0]]),dashed:true});
+    if(virtual) lines.push({...curve('Prolongement image',[[0,h*m],[q,h*m]]),dashed:true});
+  }
+  const labels=[];
+  if(caption) {
+    const low=-Math.max(52,(lens.optics.diameter??0)/2+20,Math.abs(h)+20,m!=null&&rays!==1?Math.min(400,Math.abs(h*m)+20):0);
+    lines.push({...curve('Axe optique',[[Math.min(p,-Math.abs(f),virtual?q:0)-30,0],[rayEnd,0]]),dashed:true});
+    lines.push({...curve('Foyers',[[-f,0],[f,0]]),markers:true},{...curve('Sens positif',[[-26,low],[26,low]]),arrow:true});
+    labels.push({at:map([-f,-13]),text:'F'},{at:map([f,-13]),text:'F′'},{at:map([0,low-13]),text:'+ sens positif'});
+    if(rays!==1) labels.push({at:map([0,low-29]),text:describeImage({q,m,nature}),strong:true});
+  }
   // Suppress unbounded display near the focal plane while retaining image-at-infinity in the calculator.
   const drawable=lines.filter(line=>line.points.every(point=>point.every(v=>Number.isFinite(v)&&Math.abs(v)<4000)));
-  return {lines:drawable.map(line=>({...line,points:line.points.map(map)})),image:real||virtual?map([q,0]):null,nature,q,m};
+  return {lines:drawable.map(line=>({...line,points:line.points.map(map)})),image:rays!==1&&(real||virtual)?map([q,0]):null,labels,nature,q,m};
 }
 
 export const diffractionParts={

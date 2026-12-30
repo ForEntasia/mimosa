@@ -503,7 +503,7 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - [ ] [U13 · Ajouter les outils pour la classe](#u13) — M42 à M46, M47
 - [ ] [U14 · Nettoyer et publier](#u14) — M65, M67
 
-**Avancement au 30 décembre 2026** · 47 modifications terminées sur 80 : M1 à M14, M16 à M32, M48 à M50, M54, M57 à M60, M63, M66, M69, M74 à M77, M79. Six sont commencées : M64, M65, M71, M72, M73, M80.
+**Avancement au 30 décembre 2026** · 48 modifications terminées sur 80 : M1 à M14, M16 à M32, M37, M48 à M50, M54, M57 à M60, M63, M66, M69, M74 à M77, M79. Six sont commencées : M64, M65, M71, M72, M73, M80.
 
 - U01 est terminée : [licence MIT](LICENSE) choisie par l’auteur, [ressources intégrées](LICENCES-TIERS.md) recensées. Deux ensembles de fiches restent à éclaircir.
 - U03 attend la fin de M64 et de M80.

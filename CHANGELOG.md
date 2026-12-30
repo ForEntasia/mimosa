@@ -2,6 +2,15 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.15 · L’image suit l’objet
+
+Fichier autonome : [mimosa-v78.19.15.html](mimosa-v78.19.15.html). [Rapport](reports/U10/optique.md)
+
+- **Construire une image avec une lentille se fait dans une seule fenêtre** : focale, position, hauteur et nombre de rayons.
+- **Les rayons se tracent un par un**, avec une phrase pour chacun.
+- **L’image bouge pendant que l’objet glisse** le long de l’axe.
+- **Mimosa dit si l’image est réelle, droite, agrandie**, et montre F, F′ et le sens positif.
+
 ## Mimosa v78.19.14 · Des fiches de réactions originales
 
 Fichier autonome : [mimosa-v78.19.14.html](mimosa-v78.19.14.html). [Rapport](reports/fiches-reactions.md)

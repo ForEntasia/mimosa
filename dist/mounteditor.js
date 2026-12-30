@@ -29,7 +29,7 @@ import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackS
 import {exportMountTikz} from './tikz.js';
 import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
-import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
+import {describeImage,lensImage,diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {diagnoseCircuit,supportsCircuitModel,solvableParts,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates,firstDrawers} from './mountlibrary.js';
@@ -1452,9 +1452,10 @@ export function initMountEditor(api) {
       '</dl><label>Calcul à copier<textarea rows="6" readonly>'+safeText([result.formula,result.note,...result.rows.map(row=>row.join(' = '))].join('\n'))+'</textarea></label>'+copyable,
       null);
   }
-  function editStudy(node=null,key=node?.study.key??opticsSelect.value) {
+  function editStudy(node=null,key=node?.study.key??opticsSelect.value,graph=false) {
     if(!Object.hasOwn(opticalStudies,key)) return;
-    const model=opticalStudies[key],geometry=node?.study.refs,d=current();
+    if(node?.study.refs||!node&&key==='lens'&&!graph) {constructImage(node??undefined);return;}
+    const model=opticalStudies[key],d=current();
     const parts=diffractionParts[key];
     const apertures=parts?d.nodes.filter(n=>Object.hasOwn(parts,n.key)):[];
     const aperture=apertures.find(n=>n.id===selection)??(apertures.length===1?apertures[0]:null);
@@ -1462,13 +1463,12 @@ export function initMountEditor(api) {
       .sort((a,b)=>Math.hypot(a.x-aperture.x,a.y-aperture.y)-Math.hypot(b.x-aperture.x,b.y-aperture.y))[0]:null;
     const refs=node?.study.diffractionRefs??(!node&&aperture?{aperture:aperture.id,...(source?{source:source.id}:{})}:null);
     const initial=node?.study??{key,params:studyDefaults(key),...(refs?{diffractionRefs:refs}:{})};
-    const params=geometry?initial.params:resolveOpticalStudy(initial,d.nodes).params;
+    const params=resolveOpticalStudy(initial,d.nodes).params;
     const inputs=model.fields.map(([name,label,,kind])=>
-      '<label>'+safeText(label)+'<input name="'+name+'" '+(geometry?'readonly ':'')+
+      '<label>'+safeText(label)+'<input name="'+name+'" '+
       (kind==='literal'?'':'inputmode="decimal" ')+'value="'+safeText(params[name])+'" required></label>').join('');
-    modal(model.title,(geometry?'<p>La construction suit les positions de la lentille et de l’objet AB. Modifie-les dans le montage.</p>':'')+inputs,
+    modal(model.title,inputs,
       fields=>{
-        if(geometry) {showResult(node);return false;}
         const params=Object.fromEntries(model.fields.map(([name])=>[name,fields.get(name)]));
         const study={key,params,...(refs?{diffractionRefs:refs}:{})},state=current();evaluateStudy(study);
         const nodes=state.nodes.map(n=>{
@@ -1487,7 +1487,7 @@ export function initMountEditor(api) {
           selection=base.id;nodes.push({...base,study,label:''});
         }
         commit({...state,nodes});if(!node&&parts) fit();
-      },geometry?'Voir les résultats':node?'Appliquer':'Insérer sur la grille');
+      },node?'Appliquer':'Insérer sur la grille');
   }
   byId('mountDiffraction').onclick=()=>safely(()=>{
     const selected=current().nodes.find(n=>n.id===selection);
@@ -1497,21 +1497,74 @@ export function initMountEditor(api) {
       '<option value="'+key+'" '+(key===active?'selected':'')+'>'+safeText(opticalStudies[key].title)+'</option>').join('')+'</select></label>',
       data=>{editStudy(null,data.get('diffraction'));return false;},'Régler les paramètres');
   });
-  function constructImage() {
-    const d=current(),nodes=d.nodes,lenses=nodes.filter(n=>opticalProperties[n.key]?.includes('focal')&&n.key!=='parabolicMirror');
-    const objects=nodes.filter(n=>n.key==='rayObject');
-    if(!lenses.length||!objects.length) throw Error('Place une lentille et un objet optique fléché AB avant la construction.');
-    const choices=list=>list.map(n=>'<option value="'+n.id+'" '+(n.id===selection?'selected':'')+'>'+
-      safeText(n.label||mountSymbols.get(n.key).name)+' ('+Math.round(n.x)+', '+Math.round(n.y)+')</option>').join('');
-    modal('Construction d’image liée au montage','<p>Aligne A sur l’axe. L’échelle de construction est de 1 mm par unité du dessin.</p>'+
-      '<label>Lentille<select name="lens">'+choices(lenses)+'</select></label><label>Objet AB<select name="object">'+choices(objects)+'</select></label>',
+  // M37 : une seule fenêtre pour poser, régler et lire l’image d’une lentille.
+  const isLens=n=>opticalProperties[n?.key]?.includes('focal')&&n.key!=='parabolicMirror';
+  const imageOf=(d,id)=>d.nodes.find(n=>n.study?.refs&&(n.id===id||n.study.refs.includes(id)))??null;
+  // Position algébrique de l’objet sur l’axe de la lentille, et l’inverse.
+  function lensAxis(lens) {const a=mountAngle(lens)*Math.PI/180;return [Math.cos(a),Math.sin(a)];}
+  function constructImage(node=imageOf(current(),selection)) {
+    const d=current(),lenses=d.nodes.filter(isLens),objects=d.nodes.filter(n=>n.key==='rayObject');
+    const chosen=id=>d.nodes.find(n=>n.id===id);
+    const lens0=chosen(node?.study.refs[0])??lenses.find(n=>n.id===selection)??lenses[0]??null;
+    const object0=chosen(node?.study.refs[1])??objects.find(n=>n.id===selection)??objects[0]??null;
+    const list=(name,title,items,first)=>'<label>'+title+'<select name="'+name+'">'+items.map(n=>'<option value="'+safeText(n.id)+'" '+(n===first?'selected':'')+'>'+
+      safeText(n.label||mountSymbols.get(n.key).name)+'</option>').join('')+(items.length?'':'<option value="">Nouveau</option>')+'</select></label>';
+    const input=(name,title)=>'<label>'+title+'<input name="'+name+'" inputmode="decimal" required></label>';
+    const rays=node?.study.rays??(node?2:3);
+    modal('Image par une lentille','<p>1 unité du dessin = 1 mm. Glisse ensuite l’objet : l’image suit.</p>'+
+      list('lens','Lentille',lenses,lens0)+list('object','Objet AB',objects,object0)+
+      input('focal','Focale image f′ (mm), négative si la lentille est divergente')+input('position','Position OA (mm), négative si l’objet est avant la lentille')+input('height','Hauteur AB (mm)')+
+      '<label>Rayons tracés<select name="rays">'+[[1,'1 · parallèle à l’axe'],[2,'2 · et par le centre O'],[3,'3 · et par le foyer objet F']].map(([n,name])=>'<option value="'+n+'" '+(n===rays?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+
+      '<label><input type="checkbox" name="caption" '+(!node||node.study.caption?'checked':'')+'> Écrire F, F′, le sens positif et la nature de l’image</label>'+
+      '<p id="imageResult" role="status"></p>'+(node?'<button type="button" id="imageDetails">Voir le calcul…</button>':'<button type="button" id="imageGraph">Insérer seulement le graphique…</button>'),
       fields=>{
-        const lens=lenses.find(n=>n.id===fields.get('lens')),object=objects.find(n=>n.id===fields.get('object'));
-        if(!lens||!object||!projectLensConstruction(lens,object)) throw Error('Aligne l’objet sur l’axe de la lentille, puis saisis la focale en mm.');
-        const study={key:'lens',params:studyDefaults('lens'),refs:[lens.id,object.id]};
-        const node={...makeNode('opticStudy',{x:lens.x,y:lens.y+220},d),study,label:''};
-        selection=node.id;commit({...d,nodes:[...d.nodes,node]});fit();
-      },'Construire');
+        const read=(name,title)=>readNumber(fields.get(name),title),f=read('focal','la focale'),position=read('position','la position'),height=read('height','la hauteur');
+        if(!f||!position||!height||[f,position,height].some(v=>!Number.isFinite(v)||Math.abs(v)>5000)) throw Error('Saisis une focale, une position et une hauteur non nulles, jusqu’à 5 000 mm.');
+        const nodes=[...d.nodes],fresh=(key,at)=>{const n=makeNode(key,at,{...d,nodes});nodes.push(n);return n;};
+        const lens=chosen(fields.get('lens'))??fresh(f<0?'diverge':'converge',{x:Math.round(camera.x+camera.w/2),y:Math.round(camera.y+camera.h/2)});
+        const object=chosen(fields.get('object'))??fresh('rayObject',{x:lens.x,y:lens.y});
+        const [c,s]=lensAxis(lens),moved={...object,x:lens.x+position*c,y:lens.y+position*s,...updateOpticalProperty(object,'height',height)};
+        const focused={...lens,...updateOpticalProperty(lens,'focal',f),...(lens.labelSide?{}:{labelSide:'haut'})};
+        const study={key:'lens',params:studyDefaults('lens'),refs:[lens.id,object.id],rays:Number(fields.get('rays')),...(fields.get('caption')?{caption:true}:{})};
+        const next=nodes.map(n=>n.id===lens.id?focused:n.id===object.id?moved:n.id===node?.id?{...n,study}:n);
+        // Un seul tracé par couple lentille et objet : le reconstruire remplace le précédent.
+        const old=node??next.find(n=>n.study?.refs?.[0]===lens.id&&n.study.refs[1]===object.id);
+        if(old) commit({...d,nodes:next.map(n=>n.id===old.id?{...n,study}:n)});
+        else {
+          const box=makeNode('opticStudy',{x:lens.x,y:lens.y+190+Math.max(52,Math.min(400,Math.abs(height*Math.max(1,Math.abs(f/(f+position)||0)))+20))},{...d,nodes:next});
+          selection=object.id;commit({...d,nodes:[...next,{...box,study,label:''}]});fit();
+        }
+      },node?'Appliquer':'Construire');
+    const form=byId('dialogForm').elements;
+    if(!form) return;
+    const fill=()=>{
+      const lens=chosen(form.lens.value),object=chosen(form.object.value);
+      form.focal.value=typeof lens?.optics?.focal==='number'?lens.optics.focal:lens?.key==='diverge'?-100:100;
+      form.height.value=typeof object?.optics?.height==='number'?object.optics.height:object?24:35;
+      const [c,s]=lens?lensAxis(lens):[1,0],position=lens&&object?Math.round(((object.x-lens.x)*c+(object.y-lens.y)*s)*10)/10:0;
+      form.position.value=position||-200;
+    };
+    const tell=()=>{
+      try {byId('imageResult').textContent=describeImage(lensImage(readNumber(form.focal.value,'la focale'),readNumber(form.position.value,'la position')));}
+      catch(error) {byId('imageResult').textContent=error.message;}
+    };
+    fill();tell();
+    form.lens.onchange=form.object.onchange=()=>{fill();tell();};
+    form.focal.oninput=form.position.oninput=tell;
+    if(node) byId('imageDetails').onclick=()=>safely(()=>showResult(node));
+    else byId('imageGraph').onclick=()=>safely(()=>editStudy(null,'lens',true));
+  }
+  // L’objet d’une image construite glisse le long de l’axe de sa lentille, au millimètre. Alt le libère.
+  function slideOnAxis(d,object) {
+    const image=d.nodes.find(n=>n.study?.refs?.[1]===object.id),lens=image&&d.nodes.find(n=>n.id===image.study.refs[0]);
+    if(!lens) return null;
+    const [c,s]=lensAxis(lens),along=Math.round((object.x-lens.x)*c+(object.y-lens.y)*s);
+    return {...object,x:lens.x+along*c,y:lens.y+along*s};
+  }
+  function nextRay(id) {
+    const d=current(),node=imageOf(d,id),count=(node.study.rays??2)%3+1;
+    commit({...d,nodes:d.nodes.map(n=>n===node?{...n,study:{...n.study,rays:count}}:n)});
+    status(['Rayon 1 · parallèle à l’axe, il passe ensuite par F′.','Rayon 2 · par le centre O, il n’est pas dévié. L’image est au croisement.','Rayon 3 · par F, il sort parallèle à l’axe et confirme l’image.'][count-1]);
   }
   function editGuide(type,existing) {
     const d=current(),spec=guideTypes[type],nodes=new Map(d.nodes.map(n=>[n.id,n]));
@@ -1697,7 +1750,7 @@ export function initMountEditor(api) {
   }
   byId('mountOpticDuplicate').onclick=()=>safely(duplicate);
   byId('mountOpticGrid').onclick=byId('mountMechanicalGrid').onclick=()=>safely(editGrid);
-  byId('mountOpticConstruction').onclick=()=>safely(constructImage);
+  byId('mountOpticConstruction').onclick=()=>safely(()=>constructImage());
   byId('mountOpticConnection').onclick=()=>safely(changeOpticConnection);
   byId('opticsStudyAdd').onclick=()=>safely(()=>editStudy());
   byId('opticsStudyEdit').onclick=()=>safely(()=>{const n=current().nodes.find(n=>n.id===selection);if(n?.study) editStudy(n);});
@@ -2642,6 +2695,11 @@ export function initMountEditor(api) {
       // Un fil n’a pas de sens. Un vecteur, un rayon ou une corde en a un.
       if((single.mechanical&&!single.mechanical.follow&&!single.mechanical.pulley)||single.opticStyle||single.ray) actions.push(['Inverser',go(reverseLink)]);
     } else {
+      if(ids.size===1&&nodes.length===1&&opticalMode()) {
+        const image=imageOf(d,nodes[0].id);
+        if(image) actions.push(['Rayon suivant',go(()=>nextRay(nodes[0].id)),{title:'Tracer les rayons un par un'}]);
+        if(image||isLens(nodes[0])||nodes[0].key==='rayObject') actions.push(['Image…',go(()=>constructImage(image??undefined)),{title:'Construire et régler l’image'}]);
+      }
       if(units) actions.push(['Tourner',go(()=>rotateStep()),{title:'Tourner de 30° ('+keyLabel('r')+')'}]);
       if(units>1) actions.push(['Aligner',[['À gauche','left'],['Au centre','centerX'],['À droite','right'],['En haut','top'],['Au milieu','centerY'],['En bas','bottom']].map(([name,key])=>[name,go(()=>quickAlign(key))])]);
       if(units>1&&!(d.groups??[]).some(g=>[...ids].every(id=>{const o=mountItems(d).find(item=>item.id===id);return o?.group===g.id;}))) actions.push(['Grouper',go(quickGroup)]);
@@ -2779,8 +2837,8 @@ export function initMountEditor(api) {
       }
       if(!drag.preview&&Math.hypot(dx,dy)<4*handleScale()) return;
       const node={...drag.n,x:drag.n.x+dx,y:drag.n.y+dy};
-      const plan=mountPlan(drag.source,node,!e.altKey);
-      if(e.shiftKey) {
+      const onAxis=!e.altKey&&opticalMode()?slideOnAxis(drag.source,node):null,plan=onAxis?{node:onAxis,guides:[]}:mountPlan(drag.source,node,!e.altKey);
+      if(e.shiftKey&&!onAxis) {
         const axis=dx===0?'x':'y';
         if(plan.target&&plan.node[axis]!==node[axis]) {plan.a=null;plan.b=null;plan.node=node;plan.target=null;plan.guides=[];}
         plan.node[axis]=node[axis];

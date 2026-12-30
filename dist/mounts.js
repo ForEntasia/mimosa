@@ -1080,7 +1080,8 @@ export function mountBounds(data,{visible=false}={}) {
   }
   const known=new Map(data.nodes.map(n=>[n.id,n]));
   for(const node of nodes) if(node.study?.refs?.every(id=>known.has(id)&&shown(known.get(id)))) {
-    const construction=projectLensConstruction(...node.study.refs.map(id=>known.get(id)));
+    const construction=projectLensConstruction(...node.study.refs.map(id=>known.get(id)),node.study);
+    for(const {at:[a,b],text} of construction?.labels??[]) {include(a-text.length*3.6,b-12);include(a+text.length*3.6,b+8);}
     for(const line of construction?.lines??[]) for(const [a,b] of line.points) {include(a-12,b-12);include(a+12,b+12);}
   }
   for(const l of data.links.filter(shown)) {

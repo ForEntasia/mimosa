@@ -1,5 +1,16 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.15 publiée
+
+**[Mimosa v78.19.15 · autonome](mimosa-v78.19.15.html)** · [Rapport et utilisation](reports/U10/optique.md)
+
+- **Construire une image avec une lentille se fait dans une seule fenêtre** : focale, position, hauteur et nombre de rayons.
+- **Les rayons se tracent un par un**, avec une phrase pour chacun.
+- **L’image bouge pendant que l’objet glisse** le long de l’axe.
+- **Mimosa dit si l’image est réelle, droite, agrandie**, et montre F, F′ et le sens positif.
+
+Prochaine action : U10, l’électricité (M36).
+
 ## Mimosa v78.19.14 publiée
 
 **[Mimosa v78.19.14 · autonome](mimosa-v78.19.14.html)** · [Rapport et utilisation](reports/fiches-reactions.md)
