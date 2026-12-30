@@ -899,7 +899,6 @@ kbd {
   font-weight: 700;
   font-size: 13px;
 }
-/* Panneau de gauche : onglets, filtre, domaines */
 #onglets {
   display: flex;
   padding: 0 12px 8px;
@@ -961,7 +960,6 @@ kbd {
     display: none;
   }
 }
-/* Outils courants sur la feuille */
 #rapide {
   position: absolute;
   left: 12px;
@@ -1008,7 +1006,6 @@ kbd {
   padding-bottom: 5px;
 }
 
-/* Au doigt : cibles d'au moins 44 px */
 @media (pointer: coarse) {
   button,
   select,
@@ -1061,6 +1058,5 @@ kbd {
   min-width: 0;
 }
 
-/* Écran simplifié de Mimosa : ses outils et sa bibliothèque remplacent ceux de cette page. */
 body[data-ecran=true] header>:not(#nom,#nal,.sp){display:none!important}
 body[data-ecran=true] #rapide{display:none!important}

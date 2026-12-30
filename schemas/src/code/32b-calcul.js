@@ -1,11 +1,8 @@
-/* ---------- Ce que les outils savent calculer ---------- */
-// Schémas équivalents : [symbole de calcul, nom, valeur, borne, borne] ; 'x' est un point intérieur.
 const nomEq = (o, a, d) => {
   const n = enClair(o.lab).replace(/[^\p{L}\p{N}]/gu, ''),
     m = vis().filter(q => q.t == o.t);
   return n ? `${a}_${n}` : `${a}_${d}${m.length > 1 ? m.indexOf(o) + 1 : ''}`;
 };
-// « 5 V ; 50 Ω » : chaque valeur va où son unité l'envoie, sinon dans l'ordre écrit
 const valeurs = (o, u) => {
   const l = String(o.val || '')
       .split(';')
@@ -75,7 +72,6 @@ const EQUIV = {
 for (const k in EQUIV) if (!T[k]?.dip) delete EQUIV[k];
 const NONLIN = new Set(['diode', 'schottky', 'led', 'zener', 'npn', 'mos']),
   cleCalc = o => (o.t == 'ali' ? 'opampTriangle' : o.t == 'transfo' ? 'transformer' : VERS[o.t] || T[o.t].mim);
-// 0 : dessin seulement ; 1 : calculable ; 2 : seulement dans l'outil des diodes et transistors
 function calculable(o) {
   if (['fil', 'borne', 'masse0', 'K', 'Kt'].includes(o.t) || EQUIV[o.t]) return 1;
   const k = cleCalc(o);

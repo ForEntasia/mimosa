@@ -12,9 +12,7 @@ const openCircuit=new Set(['open','voltmeter','meter','scopeProbe','terminalOut'
 const idealWire=new Set(['closed','ammeter','fuse']);
 const junctions=new Set(['junction','corner','node','earth','netLabel']);
 const allowed=new Set([...resistors,...capacitors,...windings,...amps,...voltageSources,...openCircuit,...idealWire,'current','switcher']);
-// Only solver stamps count as supported. A reference equation on a card is descriptive.
 export function supportsCircuitModel(key){return allowed.has(key);}
-// Un schéma se résout si chacun de ses composants a un modèle. Masses et jonctions n’en ont pas besoin.
 export function solvableParts(keys){return keys.some(k=>allowed.has(k))&&keys.every(k=>allowed.has(k)||junctions.has(k));}
 const sparse=(...pairs)=>{
   const result=new Map();
@@ -135,7 +133,6 @@ export function solveCircuit(drawing,{regime='laplace',reference}={}) {
       row.current=sparse([start,admittance],[end,negate(admittance)]);
     }
     if(dc&&mountSymbols.get(key).ports.length===2) {
-      // Keep passive references before applying display signs. U(p)I(p) is not power.
       row.passive={voltage:row.voltage,current:row.current,constant:row.currentConstant};
     }
     if(node.sense){
@@ -224,8 +221,6 @@ export function circuitSolutionText(result) {
     '','PARAMÈTRES',...descriptions,'','ÉQUATIONS','Ordre des inconnues · '+unknowns.join(', '),...equations].filter(v=>v!==undefined).join('\n');
 }
 
-// Les fils et les étiquettes communes sont déjà réunis par numberCircuit.
-// Un chemin de retour ne doit jamais emprunter la source examinée.
 export function diagnoseCircuit(drawing,regime='laplace') {
   const {byPin}=numberCircuit(drawing),edges=new Map(),parts=[],faults=[];
   const name=n=>n.label||mountSymbols.get(n.key).name;

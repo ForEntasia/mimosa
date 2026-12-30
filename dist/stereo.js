@@ -20,7 +20,6 @@ function compareSpheres(left,right,rule,trace=false) {
       const bothDuplicates=a?.duplicateDepth!=null&&b?.duplicateDepth!=null;
       const first=rule.id==='1b'&&!bothDuplicates?0:rule.value(a);
       const second=rule.id==='1b'&&!bothDuplicates?0:rule.value(b);
-      // Keep ancestry only for the final adjacent comparisons, never for sorting.
       const step=trace?{left:a,right:b,parent}:null;
       if(first!==second||a?.blocked||b?.blocked) {
         const path=[];
@@ -51,7 +50,6 @@ function ligandTree(atom,root,g,budget) {
     const branch=node(center);
     const links=g.adj.get(center.id),state=valence(center,links);
     const aromatic=links.filter(({b})=>b.order===1.5);
-    // A carbon in a simple all-carbon aromatic ring contributes one duplicate carbon.
     const simpleAryl=aromatic.length===2&&center.el==='C'&&aromatic.every(e=>g.atoms.get(e.other).el==='C');
     if(--remaining<0||--budget.left<0||depth>48||aromatic.length&&!simpleAryl||state.over) {
       branch.blocked=true;
@@ -72,7 +70,6 @@ function ligandTree(atom,root,g,budget) {
     return branch;
   }
   const tree=unfold(atom,root.id,1);
-  // Each rule sees branches sorted only by that rule and the rules above it.
   function sorted(tree,count) {
     const children=tree.children.map(child=>sorted(child,count));
     children.sort((a,b)=>compareBranches(b,a,count).sign);
@@ -125,7 +122,6 @@ export function tetraProjection(a,order) {
   const right=cross(up,towardsViewer);
   const points=[a1,a2,a3].map(p=>unit([dot(p,right),-dot(p,up)]));
   if(points.some(p=>!p)) return null;
-  // SVG coordinates have y increasing downward. Positive area is clockwise.
   const [p,q,r]=points;
   const area=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
   if(Math.abs(area)<.025) return null;

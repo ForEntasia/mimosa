@@ -7,7 +7,7 @@ Les versions sont numérotées à partir des instantanés conservés. Les invent
 Fichier autonome : [mimosa-v78.19.18.html](mimosa-v78.19.18.html). Aucun changement visible.
 
 - 13 éléments inutilisés retirés, 17 fonctions internes ne sont plus exportées.
-- Les commentaires ne citent plus de numéro d’étape.
+- La plupart des commentaires du code sont retirés. Restent les sources des données scientifiques, les licences et la version actuelle.
 - Les tests portent le nom de leur sujet. Les essais dans le navigateur sont dans `test/browser/`.
 - L’inventaire des menus refonctionne : il s’appuyait sur un code déplacé.
 

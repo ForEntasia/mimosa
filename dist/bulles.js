@@ -1,6 +1,4 @@
 import {keyboard} from './clavier.js';
-// Nom, usage et raccourci éventuel. L’infobulle du navigateur sert à la souris ;
-// la même phrase s’affiche au clavier, où title seul reste invisible.
 const texts={
   rescueSave:'Enregistrer le projet dans un fichier avant de continuer',rescueCopy:'Garder l’original et travailler sur une copie',
   rescueHere:'Modifier le projet dans cette fenêtre',rescueOriginal:'Garder les données qui n’ont pas pu être lues',
@@ -60,7 +58,6 @@ export function installTips(byId) {
   }
   keyboardTips();
 }
-// Affichage au clavier, au-dessus des menus et des fenêtres.
 function keyboardTips() {
   const tip=document.createElement('div');
   if(!tip.showPopover) return;

@@ -340,7 +340,6 @@ export function mountLayerState(data) {
   for(const guide of data.guides??[]) record(guide,guide.refs);
   return item=>states.get(item.id)??layers.get(mountLayerFor(item))??{};
 }
-// Tout symbole dessiné peut changer de couleur. Les points d’attache et les études n’ont pas de trait propre.
 export const paintable=key=>!['opticStudy','mechanicalEnd','opticalRayPoint','opticalAxisPoint','looseEnd','chemLooseEnd'].includes(key);
 export function validateMount(data) {
   function assert(test) {if(!test) throw Error('Montage invalide.');}
@@ -356,7 +355,6 @@ export function validateMount(data) {
     customLayerIds.add(layer.id);layerIds.add(layer.id);
     return {...unknownFields(layer,'shelf'),id:layer.id,name:layer.name,...(layer.hidden?{hidden:true}:{}),...(layer.locked?{locked:true}:{})};
   });
-  // Les groupes ne portent aucune transformation. Les positions restent absolues.
   assert(data.groups==null||Array.isArray(data.groups)&&data.groups.length<=400);
   const parents=new Map();
   const groups=(data.groups??[]).map(g=>{
@@ -553,7 +551,6 @@ export function hasAxialLeads(key) {
   const ports=mountSymbols.get(key)?.ports;
   return isCircuitSymbol(key)&&ports.length===2&&ports.every(([x,y,type],i)=>type==='electric'&&y===0&&x===(i?36:-36));
 }
-// Only the lead ends move. Both the renderer and the router use local coordinates.
 export function leadX(node,x,y) {
   return node.electricStyle?.length&&Math.abs(x)===36&&y===0?Math.sign(x)*node.electricStyle.length/2:x;
 }
@@ -698,7 +695,6 @@ function editableEnd(data,link,side) {
   const state=mountLayerState(data)(link);
   return !state.locked&&!state.hidden;
 }
-// A missing target is cancellation. Only releaseMountEnd creates a free point.
 export function rewireMount(data,link,side,ref) {
   if(!ref||!editableEnd(data,link,side)||!Number.isInteger(ref.port)) return data;
   const dest=data.nodes.find(n=>n.id===ref.id),old=link[side],fixed=link[side==='a'?'b':'a'];
@@ -768,7 +764,6 @@ export function mountConnectionTarget(data,from,point,radius,{flexibleSupport=fa
   return blocked;
 }
 
-// The editor supplies CSS pixels per drawing unit. Only port matches may create a link.
 export function smartMountSnap(data,node,{scale=1,radius=8,previous,ports=true,geometry=true,exclude=()=>false}={}) {
   const members=rigidMembers(data,node.id),layer=mountLayerState(data);
   const local=(n,x,y)=>{
@@ -888,8 +883,6 @@ export function routeMount(a,b,obstacles=[]) {
       return !((p[0]===q[0]&&q[0]===r[0]&&(q[1]-p[1])*(r[1]-q[1])>0)||
         (p[1]===q[1]&&q[1]===r[1]&&(q[0]-p[0])*(r[0]-q[0])>0));
     });
-    // A turn back along a lead would draw the wire over its own component.
-    // Prefer opposite sides for the two rails of an inline parallel pair.
     let value=score(path);
     if(a.kind==='electric'&&path.length>1) {
       const first=path[1],last=path.at(-2);
@@ -901,8 +894,6 @@ export function routeMount(a,b,obstacles=[]) {
     }
     if(value<penalty) {best=path;penalty=value;}
   }
-  // Fast paths above cover ordinary drawings. When blocked, search the
-  // rectilinear grid formed by obstacle edges without moving manual bends.
   if(a.kind==='electric'&&walls.length&&walls.length<=32&&best.some((v,i)=>i&&obstaclePenalty(best[i-1],v))) {
     const detour=wireDetour(p,q,walls,obstaclePenalty);
     if(detour) return orthogonalWire(a,b,detour);
@@ -923,7 +914,6 @@ function wireDetour(p,q,walls,blocked) {
   const point=i=>[xs[i%w],ys[Math.floor(i/w)]];
   const goal=index(q),start=index(p);
   const queue=[start],parent=new Map([[start,null]]);
-  // One breadth-first step covers a full unobstructed horizontal or vertical run.
   for(let head=0;head<queue.length;head++){
     const at=queue[head],origin=point(at);
     if(at===goal){
@@ -1180,7 +1170,6 @@ export function wireAnchor(path,mark) {
   return null;
 }
 
-// A cut creates two wires. Keep one annotation at its former distance along the route.
 export function splitMark(mark,{path,index,x,y},gap=0) {
   if(!mark) return [];
   const lengths=path.slice(1).map(([u,v],i)=>Math.hypot(u-path[i][0],v-path[i][1]));
@@ -1787,7 +1776,6 @@ phys('fringeScreen',3,'Écran à franges',[left('optical')],[line(-36,0,-11,0),b
 
 prep('chemUpElbow','Coude de verrerie vers le haut',[left('joint'),top('joint')],[line(-36,0,-12,0,0,-12,0,-36)]);
 
-// Dedicated teaching silhouettes. The ordinary compact catalogue symbols remain available.
 function apparatus(key,family,name,ports,bounds) {
   c(key,family,name,ports,[box(-bounds[0],-bounds[1],bounds[0]*2,bounds[1]*2)]);
 }
@@ -1840,8 +1828,6 @@ apparatus('chemWasteBottle',0,'Flacon de déchets liquides',[top('liquid')],[22,
 apparatus('chemClearCell',3,'Cellule transparente à trois électrodes',[[-36,-24,'electric'],[-36,-8,'electric'],[-36,8,'electric']],[36,37]);
 apparatus('chemClearGelTank',3,'Cuve avec gel et électrodes',[left('electric'),right('electric')],[37,29]);
 
-// Native symbols retain the same glyph and pin numbers. Functional blocks
-// use the routing grid and reserve a central area for their mnemonic.
 for(const [key,card] of componentCards){
   if(card.name){
     const inputs=card.inputs,outputs=card.pins.length-inputs;

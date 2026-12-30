@@ -119,7 +119,6 @@ test('photo calibration projects perpendicular offsets from a tilted migration a
   const {migrationFromPhoto}=await import('../dist/chromatography.js');
   const origin={x:20,y:60},front={x:80,y:140};
   const r=migrationFromPhoto(origin,front,[{x:42,y:106},{x:92,y:156},{x:20,y:60}],50);
-  // First point is 50 px on the axis and 10 px off it.
   close(r[0].pixels,50);close(r[0].ratio,.5);close(r[0].millimeters,25);
   assert.equal(r[0].inRange,true);assert.equal(r[1].inRange,false);
   close(r[2].ratio,0);

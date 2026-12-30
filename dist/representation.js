@@ -1,7 +1,6 @@
 import {graph,valence,abbreviationView} from './model.js';
 import {nextBond} from './geometry.js';
 
-// A stroke is a drawing instruction only. No atom, bond or persistent ID is created.
 export function chemicalView(doc,mode,g=graph(doc),expand=false) {
   const aliases=new Map(),hydrogens=[],strokes=[];
   const folded=expand||mode==='developed'||!doc.atoms.some(a=>a.abbreviation)?null:abbreviationView(doc,g);

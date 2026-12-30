@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 
-// Relever les raccourcis hors menu à partir des gestionnaires de la version de référence.
 export function clavier(source,ateliers,add){
   const shortcuts=(atelier,table)=>{
     for(const [key,name] of Object.entries(table))add(atelier,name,'Feuille','',key,'Clavier');

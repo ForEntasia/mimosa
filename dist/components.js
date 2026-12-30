@@ -1,5 +1,3 @@
-// Device identities are stable document keys. A catalogue law is explanatory,
-// never a solver stamp. Native symbols keep their historical port order.
 const families={
   R:'Résistances et protections',C:'Capacités',L:'Bobines et transformateurs',
   E:'Sources et actionneurs',D:'Diodes et optoélectronique',Q:'Transistors et thyristors',
@@ -100,8 +98,6 @@ for(const [key,[label,op]] of Object.entries(gates)){
 }
 legacy('G','not','inverter NOT gate','A Y','Y = ¬A');
 
-// Each row specifies a function, not a component value or a visual style.
-// Pin order is left top-to-bottom, then right top-to-bottom.
 function blocks(f,rows,kind='electric'){
   for(const row of rows.trim().split('\n')){
     const fields=row.split('|');

@@ -1,5 +1,3 @@
-// Neuvième bibliothèque de Physique : l’éditeur « Schémas de cours », dont les sources sont dans schemas/.
-// Il s’exécute dans son propre cadre pour que ses raccourcis, styles et données restent séparés des montages.
 import {schemasPage} from './schemaspage.js';
 import {schemasModels} from './schemascatalog.js';
 
@@ -38,7 +36,6 @@ export function initSchemas(api) {
     try {return action();}
     catch(error) {status(error.message);}
   }
-  // Recopie la feuille dans la page du projet à laquelle elle appartient.
   function flush() {
     if(!editor||!dirty) return;
     const target=dirty;dirty=null;
@@ -86,7 +83,6 @@ export function initSchemas(api) {
     active=false;
     byId('schemasWorkspace').hidden=true;document.body.dataset.schemas='false';
   }
-  // Schémas de la discipline, proposés à côté des modèles de montages.
   function listModels() {
     const select=byId('courseModel'),models=modelsFor(subject(),byId('mountTemplateSearch').value??''),groups=new Map();
     const previous=select.value;
@@ -114,7 +110,6 @@ export function initSchemas(api) {
     zoom:factor=>later(()=>editor.zoom(factor)),
     model:name=>later(()=>editor.modele(name)),
     mount:data=>later(()=>editor.montage(data)),
-    // Prépare l’éditeur sans l’afficher, pour montrer ses objets et ses modèles.
     prepare:start,
     catalogue:()=>editor?.catalogue()??null,
     image:()=>editor?editor.image():Promise.reject(Error('L’éditeur se charge encore.')),

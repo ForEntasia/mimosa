@@ -92,7 +92,6 @@ def check_shortcuts(browser, url, out):
     g.click('#mountMode')
     g.click('#mountElectrical')
     tool = lambda name: expect(g.locator('#mountStage')).to_have_attribute('data-tool', name)
-    # Le focus reste sur un bouton : la lettre agit quand même.
     g.click('#mountSelect')
     for key, name in [('w','link'),('h','pan'),('t','callout'),('v','select')]:
         g.keyboard.press(key)
@@ -127,7 +126,6 @@ def check_shortcuts(browser, url, out):
     expect(g.locator('#shortcutList')).not_to_contain_text('jonction')
     expect(g.locator('#shortcutList')).to_contain_text('RelierX')
     g.keyboard.press('Escape')
-    # Structure garde ses propres lettres.
     g.click('#chemistryMode')
     g.click('#structureMode')
     g.keyboard.press('w')

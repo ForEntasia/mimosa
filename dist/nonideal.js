@@ -1,4 +1,3 @@
-// Fields are SI values. An absent field disables its correction.
 export const realFields={
   tolerance:['Tolérance ± (%)',0,99.99],
   alpha:['Coefficient à 20 °C (ppm/K)',-1e6,1e6],

@@ -1,5 +1,3 @@
-/* ---------- Résultats reportés sur la feuille ---------- */
-// 0.00123, 'A' → « 1,23 mA »
 function siT(v, u) {
   if (Math.abs(v) < 1e-13) return '0 ' + u;
   const e = Math.max(-4, Math.min(3, Math.floor(Math.log10(Math.abs(v) * 1.0000001) / 3)));
@@ -87,7 +85,6 @@ OUT.push([
     };
   },
 ]);
-/* Une courbe affichée par un outil peut être posée sur la feuille, en image vectorielle. */
 function courbeSvg(s, t) {
   const b = s.viewBox.baseVal,
     k = s.cloneNode(true),

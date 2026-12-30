@@ -1,5 +1,4 @@
-/* ---------- Primitives ---------- */
-let R = 0; // rotation courante, pour garder les textes droits
+let R = 0;
 let LI = 0,
   LO = [];
 const lab = (s, x, y, al, z = FS) => {

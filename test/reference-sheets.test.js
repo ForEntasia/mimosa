@@ -19,7 +19,6 @@ test('Fiches · aucun bilan faux, et une équation ajustée partout où la formu
   assert.deepEqual(states.filter(([,s])=>s.includes('écart')),[]);
   assert.equal(states.filter(([,s])=>s==='Bilan éléments et charge vérifié').length,142);
   for(const e of records.filter(e=>['Couple acide-base','Couple rédox'].includes(e.family))) assert.match(bankStatus(e),/vérifié$/,e.id);
-  // Les schémas généraux et les solides, notés (s), sont les seuls à échapper au calcul.
   const organic=records.filter(e=>e.domain==='Organique'&&/non vérifié/.test(bankStatus(e))).map(e=>e.id);
   assert.deepEqual(organic,['substitution','addition','elimination','glucose','nylon']);
 });

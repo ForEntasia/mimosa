@@ -27,17 +27,14 @@ def drag(g, a, b):
 def check_gestures(browser, url, out, ecran=False):
     ctx = isolated_context(browser, ecran=ecran, viewport={'width':1366,'height':768})
     g = ctx.new_page()
-    # Dans l’écran simplifié, les boutons d’origine sont rangés ailleurs mais répondent toujours.
     press = (lambda s: g.locator(s).first.evaluate('e=>e.click()')) if ecran else g.click
     errors = []
     g.on('pageerror', lambda e: errors.append(str(e)))
     g.goto(url)
     menu = lambda: g.locator('.canvas-context button').evaluate_all('l=>l.map(b=>b.getAttribute("aria-label"))')
 
-    # Structure : atome, liaison, molécule
     g.keyboard.press('v')
     atom = lambda n: g.evaluate("""n=>{const r=document.querySelectorAll('#scene [data-kind=atom]')[n].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}""", n)
-    # Le dessin est à sa place dès l’ouverture, sans saut
     here = atom(0)
     g.wait_for_timeout(300)
     after = atom(0)
@@ -54,7 +51,6 @@ def check_gestures(browser, url, out, ecran=False):
     expect(g.locator('.context-title')).to_have_text('Sélection · 26')
     g.keyboard.press('Escape')
 
-    # Dessin : Maj + clic garde le premier tracé
     press('#drawMode')
     box = g.locator('#stage').bounding_box()
     at = lambda x, y: (box['x']+x, box['y']+y)
@@ -77,7 +73,6 @@ def check_gestures(browser, url, out, ecran=False):
     ordered(menu(), 'Dessin')
     g.keyboard.press('Escape')
 
-    # Neuf ateliers de montage
     for i, tab in enumerate(TABS):
         press('#chemistryMode' if i == 0 else '#mountMode')
         press('#'+tab)
@@ -114,7 +109,6 @@ def check_gestures(browser, url, out, ecran=False):
         if g.locator('#dialog').is_visible():
             g.keyboard.press('Escape')
 
-    # Schémas de cours
     press('#mountSchemas')
     g.wait_for_selector('#schemasWait', state='hidden')
     frame = next(f for f in g.frames if f.parent_frame)
@@ -137,7 +131,6 @@ def check_gestures(browser, url, out, ecran=False):
     assert size() == 0
     rule('touch')
     drag(g, pt(260, -60), pt(330, 40))
-    # Le geste part d’un point libre : la petite barre se tient maintenant au-dessus de l’objet choisi
     g.keyboard.down('Shift'); drag(g, pt(330, 40), pt(260, -60)); g.keyboard.up('Shift')
     assert size() == 0
     names = lambda: ev("[...document.querySelectorAll('#ctx button')].map(b=>b.firstChild.textContent)")

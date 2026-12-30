@@ -1,4 +1,3 @@
-/* ---------- Logique de l'éditeur ---------- */
 const pro = (p, a, b) => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
     t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l;
@@ -30,7 +29,6 @@ function wires(pts, src) {
   return [o];
 }
 function cutWire(o) {
-  // un dipôle posé sur un fil le coupe
   if (!T[o.t].dip) return;
   const e = [
     [o.x, o.y],
@@ -60,7 +58,6 @@ function orient(o, k) {
   o.y2 = N(k.a[1] + u[1] * (t + h));
 }
 function autoName(o) {
-  // R, puis R_1 et R_2, puis R_3…
   const b = { R: 'R', Cc: 'C', L: 'L', E: 'E', K: 'K' }[o.t];
   if (!b || o.lab != b) return;
   const l = doc.filter(q => q != o && q.t == o.t),
@@ -82,7 +79,6 @@ function autoName(o) {
   }
 }
 function settle(o) {
-  // un solide lâché près d'un plan ou d'un sol s'y pose
   if (o.t != 'masse') return;
   for (const q of vis()) {
     let a, b;

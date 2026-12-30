@@ -1,11 +1,8 @@
-// Le ciblage ne devient une sélection qu'à l'exécution d'une commande disponible.
 export function contextIds(selected,target,keyboard) {
   if(keyboard || (target && selected.has(target))) return new Set(selected);
   return new Set(target?[target]:[]);
 }
 
-// Le même ordre dans tous les ateliers : modifier, réglages de l’objet, presse-papiers,
-// rangement, vue, puis Supprimer. Dans un groupe, l’ordre d’origine est conservé.
 const order=[/^(?!)/,/^(Couper|Copier|Coller|Dupliquer)/,/^(Tourner|Rotation|Pivoter|Mettre |Organiser|Aligner|Grouper|Dégrouper)/,
   /^(Sélectionner|Système relié|Tout sélectionner|Cadrer)/,/^Supprimer/];
 export function orderEntries(entries) {
@@ -90,7 +87,6 @@ export function bindCanvasMenus(surfaces,onError) {
       if(mod) return;
       if(e.key.length===1 && e.key!==' ') {
         e.preventDefault();
-        // Une nouvelle frappe de la même initiale parcourt les homonymes.
         for(let i=1;i<=buttons.length;i++) {
           const candidate=buttons[(index+i)%buttons.length];
           if(fold(candidate.getAttribute('aria-label')).startsWith(fold(e.key))) {

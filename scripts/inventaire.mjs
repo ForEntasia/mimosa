@@ -23,7 +23,6 @@ for(const [id,atelier] of Object.entries(ateliers)){
   if(id==='mountElectrical')ui.ids.get('mountMode').click();
   ui.ids.get(id).click();ui.paint();
   const [groups,commands,tools,current]=ui.ids.get('menus').audit(id==='mountSchemas',edition);
-  // Comparer les fonctions elles-mêmes, y compris les raccourcis et les doublons.
   const leaves=entries=>entries.filter(Boolean).flatMap(entry=>Array.isArray(entry[1])?leaves(entry[1]):[entry]);
   assert.deepEqual(Array.from(current,e=>e[0]),['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide']);
   const available=Array.from(leaves(current));
@@ -64,9 +63,7 @@ if(process.argv.includes('--initialiser')) fs.writeFileSync(base,JSON.stringify(
 const counts=new Map();
 for(const row of rows)counts.set(key(row),(counts.get(key(row))||0)+1);
 for(const row of JSON.parse(read(base))){
-  // M20 : ce bouton garde son identifiant et affiche désormais « Propriétés ».
   if(row[3]==='mountInspectTab'&&row[1]==='Sélection'&&row[5]==='Bouton HTML') row[1]='Propriétés';
-  // M30 : ces commandes ont gagné leur raccourci dans les ateliers qui ne l’affichaient pas.
   if(!row[4]&&!counts.get(key(row))&&/^(Couper|Copier|Coller|Dupliquer)/.test(row[1])) row[4]={Couper:'Ctrl+X',Copier:'Ctrl+C',Coller:'Ctrl+V'}[row[1]]??'Ctrl+D';
   assert.ok(counts.get(key(row))>0,'Entrée disparue : '+row.join(' / '));
   counts.set(key(row),counts.get(key(row))-1);

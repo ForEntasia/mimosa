@@ -1,4 +1,3 @@
-/* ---------- Réglages ---------- */
 const NCOL = ['noir', 'rouge', 'bleu', 'vert', 'orange', 'violet', 'gris'];
 const COL = ['#1b2a3a', '#c62828', '#1d4fc4', '#2e7d32', '#b45309', '#6a3fa0', '#7a8794'];
 let lastIn = null;

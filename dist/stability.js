@@ -33,8 +33,6 @@ function classify(c){
   const roots=polynomialRoots(c);
   const axis=roots.filter(z=>Math.abs(z.re)<=abs(z)*1e-8);
   const right=roots.filter(z=>z.re>abs(z)*1e-8).length;
-  // Deflation can split a repeated root. Verify both P and P′ at the
-  // midpoint before merging neighbours on the imaginary axis.
   const derivative=c.slice(1).map((v,i)=>v*(i+1));
   const frequencies=[];
   let repeated=false;
@@ -65,8 +63,6 @@ export function rootLocus(h,max,sign){
   });
 }
 
-// With x = ω² write P(jω) = E(x) + jω O(x). The two crossover
-// equations are real polynomials. A continuum of solutions has no unique margin.
 function split(c){
   const e=[],o=[];
   c.forEach((v,i)=>(i%2?o:e).push(i%4<2?v:-v));

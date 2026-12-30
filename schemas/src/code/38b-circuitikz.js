@@ -1,4 +1,3 @@
-/* ---------- CircuiTikZ : le circuit en composants LaTeX, modifiable à la main ---------- */
 const CTZ = {
   R: 'R',
   Cc: 'C',
@@ -33,7 +32,6 @@ const NTZ = {
   m_mos: ['nigfete', 'G D S'],
   m_ecPMOS: ['pigfete,yscale=-1', 'G S D'],
 };
-// signes que LaTeX ne lit pas directement
 const UNI = new Map([
     ...Object.entries(SY)
       .filter(e => [...e[1]].length == 1 && e[1].charCodeAt(0) > 127)
@@ -51,7 +49,6 @@ const UNI = new Map([
 function getCircuitikz() {
   const l = vis().filter(o => T[o.t].elec),
     b = l.length ? bb(l) : [0, 0, 0, 0],
-    // 0,25 cm par carreau, moins si le circuit dépasse la largeur d'une page
     U = Math.max(0.014, Math.min(0.025, 15 / Math.max(1, b[2] - b[0]))),
     n3 = v => String(+v.toFixed(3)),
     P = p => `(${n3((p[0] - b[0]) * U)},${n3((b[3] - p[1]) * U)})`,
@@ -107,7 +104,6 @@ function getCircuitikz() {
       out.push(`% Non traduit : ${T[t].n} en ${P(a)}`);
     }
   }
-  // points de connexion
   for (const c of nodes().matchAll(/cx="([-\d.]+)" cy="([-\d.]+)"/g)) out.push(`\\node[circ] at ${P([+c[1], +c[2]])} {};`);
   const reste = vis().filter(o => !T[o.t].elec).length;
   return {

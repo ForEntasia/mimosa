@@ -11,13 +11,11 @@ async function reopen(name,raw) {
   ui.paint();
   ui.ids.get('save').click();
   const saved=JSON.parse(await ui.download().text());
-  // M54 : un document seul s’enregistre en projet d’une page. Comparer la page.
   assert.equal(saved.format,'orbital-project');
   return JSON.parse(raw).pages?saved:(assert.equal(saved.pages.length,1),saved.pages[0].document);
 }
 for(const name of files){
   const raw=fs.readFileSync('test/samples/'+name,'utf8');
-  // Référence indépendante du validateur de l'application afin de détecter toute perte au premier import.
   const expected=JSON.parse(raw);
   for(const doc of expected.pages?.map(p=>p.document)??[expected]){
     doc.atoms=doc.atoms.map(atom=>({aromatic:false,h:null,isotope:null,xyz:null,pairAngles:null,lonePairs:null,radical:0,map:null,...atom}));

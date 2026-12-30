@@ -3,7 +3,6 @@ import {instantiateMount} from '../dist/mounts.js';
 import {uid} from '../dist/model.js';
 import assert from 'node:assert/strict';
 
-// Ces points d'observation existent uniquement dans la copie exécutée par le test.
 export function observer(html){
   return html.replace('function studioMenuGroups() {',`
     $('menus').contexts=()=>{

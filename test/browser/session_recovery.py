@@ -4,7 +4,6 @@ from support import isolated_context
 
 
 def linked_window(ctx, g, url):
-    # Le Chromium de contrôle sépare parfois le stockage de deux fenêtres file://, même sans Mimosa.
     for attempt in range(12):
         other=ctx.new_page()
         other.goto(url)
@@ -84,7 +83,6 @@ def check_resume(browser, url, out):
         title.fill('Original')
         title.press('Tab')
         g.evaluate("window.dispatchEvent(new Event('pagehide'))")
-        # WebKit transmet la sauvegarde à l’autre fenêtre avec un léger retard.
         other.wait_for_function("localStorage.getItem('mimosa-project-v3')?.includes('Original')")
         other.locator('#title').fill('Copie')
         other.locator('#title').press('Tab')

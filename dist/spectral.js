@@ -20,7 +20,6 @@ export function tracePeaks(points,minima=false,minimum=.02,limit=30) {
   return candidates.sort((a,b)=>b.prominence-a.prominence||a.x-b.x).slice(0,limit);
 }
 
-// Equivalence of graph sites, independent of the empirical shift model.
 export function carbonEnvironments(doc){
   const groups=[];
   if(doc.atoms.length>60) throw Error('Équivalence topologique limitée à 60 atomes.');
@@ -59,7 +58,6 @@ export function correlationPeaks(text) {
   return points;
 }
 
-// Points are sorted by the importers. Reversing a plot never changes the data.
 export function spectrumInfo(raw,choice='auto',{limit=30,minimum=.02}={}) {
   const {points,xUnit='',yUnit='',kind=''}=raw;
   const unit=xUnit.toUpperCase().replace(/\s/g,'');

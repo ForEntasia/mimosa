@@ -1210,7 +1210,6 @@ export function explainedMountTemplates(domain) {
   return [...base,...amplifiers,...passive,...experiments].map(t=>revised.get(t.name)??t).concat(prepCircuits,opticsExamples(),sphericalExamples).map(electricalGuide);
 }
 
-// Huit symboles proposés tant que la personne n’en a pas encore utilisé dans la discipline.
 export const starterSymbols={
   chemistry:['chemBeaker','chemErlen','chemRound','chemReflux','chemBurette','chemSep','chemHotplate','chemStand'],
   electric:['resistor','capacitor','inductor','dc','ac','earth','voltmeter','ammeter'],
@@ -1222,7 +1221,6 @@ export const starterSymbols={
   magnetism:['charge','field','solenoid','magnet','parallelplates','helmholtz','inductionRing','hall'],
   measurements:['multisensor','scopeSignal','daq','probe','positionSensor','chronograph','newtonmeter','gatePhysics']
 };
-// Tiroirs du haut de la liste : favoris, récents, puis de quoi arriver à huit symboles.
 export function firstDrawers(scope,starred,recents) {
   const known=new Set([...starred,...recents]);
   const common=(starterSymbols[scope]??[]).filter(key=>!known.has(key)).slice(0,Math.max(0,8-recents.length));

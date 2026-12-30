@@ -1,4 +1,3 @@
-/* ---------- Description en mots, pour les lecteurs d'écran et les exports ---------- */
 const nomDit = o => {
   const n = enClair(o.lab || o.txt || '')
     .replace(/\s+/g, ' ')
@@ -8,7 +7,6 @@ const nomDit = o => {
 };
 const lecture = l => [...l].sort((a, b) => Math.round((a.y - b.y) / 60) || a.x - b.x || a.y - b.y);
 function liens() {
-  // identifiant d'un objet → noms des objets reliés à lui
   const m = new Map();
   if (!vis().some(o => T[o.t].elec)) return m;
   try {
@@ -51,7 +49,6 @@ const dit = t => {
   $('#dit').textContent = '';
   $('#dit').textContent = t;
 };
-// Tab passe d'un objet à l'autre dans l'ordre de lecture, puis quitte la feuille.
 cv.addEventListener('keydown', e => {
   if (e.key == 'Enter' && sel.size && !mode) {
     e.preventDefault();
@@ -85,7 +82,6 @@ cv.addEventListener('keydown', e => {
   render();
   dit(`${decrit(q, liens())}. Objet ${j + 1} sur ${l.length}.`);
 });
-/* Dans la bibliothèque, une seule étape de tabulation par groupe ; les flèches passent d'un bouton à l'autre. */
 function etapesTab() {
   document.querySelectorAll('#lib .tiles, #lib .mods').forEach(g => {
     const l = [...g.children].filter(b => b.tagName == 'BUTTON');

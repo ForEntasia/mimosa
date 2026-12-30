@@ -28,7 +28,6 @@ test('U et I du diviseur, conventions et bilan de puissance',()=>{
     const of=label=>shown.nodes.find(n=>n.label===label),get=label=>read.get(of(label).id);
     assert.equal(shown.readings.hz,0);
     assert.deepEqual([get('R₁').u,get('R₂').u,get('E').u],['4 V','8 V','12 V']);
-    // La source fournit : courant positif en convention générateur, négatif en récepteur.
     assert.equal(get('E').i,rule==='usual'?'4 mA':'−4 mA');
     for(const label of ['R₁','R₂']) assert.equal(of(label).sense[0],of(label).sense[1]);
     assert.equal(of('E').sense[0]===of('E').sense[1],rule==='receiver');

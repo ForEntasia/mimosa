@@ -1,4 +1,3 @@
-/* ---------- TikZ ---------- */
 function getTikz(op = {}) {
   const { g, b } = getSVG({ ...op, node: true }),
     U = 0.02,

@@ -4,9 +4,7 @@ from pathlib import Path
 from playwright.sync_api import expect
 
 def isolated_context(browser, ecran=False, **options):
-    # WebKit refuse même file:// avec offline=True. Bloquer les accès réseau dès le départ.
     ctx = browser.new_context(service_workers="block", **options)
-    # Les contrôles antérieurs à l’écran simplifié gardent l’écran complet, toujours disponible.
     if not ecran: ctx.add_init_script("try{if(!localStorage.getItem('mimosa-ecran'))localStorage.setItem('mimosa-ecran','complet')}catch{}")
     ctx.route(re.compile(r"^https?://", re.I), lambda route: route.abort())
     return ctx
@@ -41,7 +39,6 @@ def check_files(browser,url):
                 expect(page.locator('#statusText')).to_have_text(status)
                 with page.expect_download() as download:
                     page.click('#save')
-                # M54 : l’enregistrement donne toujours un projet. Un ancien .orbital y occupe une page.
                 saved=json.loads(download.value.path().read_bytes())
                 assert download.value.suggested_filename.endswith('.orbproj') and saved['format']=='orbital-project'
                 if 'pages' not in expected:

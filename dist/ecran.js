@@ -2,8 +2,6 @@ import {icon} from './icons.js';
 import {commandName,keyLabel} from './commandes.js';
 import {keyboard} from './clavier.js';
 
-// L’écran simplifié : une barre en haut, les outils à gauche, une bibliothèque, les réglages à droite.
-// Les commandes d’origine gardent leur identifiant. Chacune n’est montrée qu’à un seul endroit.
 const key='mimosa-ecran';
 const elsewhere={
   Fichier:/^(Enregistrer$)/,
@@ -64,7 +62,6 @@ export function createScreen(api) {
   for(const panel of [ateliers,menus,more]) {panel.className='screen-pop';panel.hidden=true;}
   top.append(atelier,space,undo,redo,find,save,menu);
 
-  // Un emplacement vide marque la place d’origine : l’écran complet se reconstruit à l’identique.
   const moved=[];
   function move(node,target) {
     const mark=document.createComment('place');
@@ -137,7 +134,6 @@ export function createScreen(api) {
     calculs.replaceChildren(title,studies?studyTree(studies):commandTree(entries,run),optics);
   }
   let calcState='';
-  // Les études qui conviennent au circuit d’abord. Une étude grise dit ce qui lui manque.
   function studyTree(groups) {
     const box=document.createElement('div');box.className='command-tree study-tree';
     for(const {name,list} of groups) {
@@ -179,7 +175,6 @@ export function createScreen(api) {
       }
     }
     screen.hold=false;
-    // Le circuit a changé : trier de nouveau, sans perdre la place du clavier.
     if(!side.hidden&&!calculs.hidden&&calcState) {
       const studies=api.studies?.(screen.entries('Calculer'));
       if(studies&&JSON.stringify(studies.map(g=>g.list.map(s=>s.name+s.why)))!==calcState) {
@@ -209,7 +204,6 @@ export function createScreen(api) {
         for(const group of actions.querySelectorAll('details')) if(opened.has(group.firstElementChild.textContent)) group.open=true;
       }
     }
-    // Un bouton du panneau disparaît si « Modifier » propose déjà la même commande.
     if(screen.right&&!api.course()) {
       const plain=text=>text.trim().replace(/…$/,'').toLowerCase();
       const known=new Set([...actions.querySelectorAll('.command-tree button')].map(b=>plain(b.firstChild.textContent)));

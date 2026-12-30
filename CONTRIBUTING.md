@@ -22,7 +22,7 @@ Ouvrir une issue pour décrire le besoin ou le défaut, avec un exemple. Pour un
 
 - Noms en anglais, en `camelCase`. Constantes de module en `camelCase` aussi, comme le reste du code. Textes affichés et commentaires en français.
 - Indentation de deux espaces.
-- Un commentaire explique une convention scientifique, une contrainte ou un choix. Il ne répète pas le code et ne cite pas de numéro de version.
+- Peu de commentaires : le nom des fonctions doit suffire. Garder les sources des données scientifiques, les licences et l’avertissement des fichiers générés.
 - Un calcul scientifique va dans un module sans accès à la page, pour être testé seul.
 - Pas de nouvelle dépendance sans discussion.
 

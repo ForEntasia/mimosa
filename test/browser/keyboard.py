@@ -12,10 +12,8 @@ def check_keyboard(browser, url, soft=None):
         ctx = isolated_context(browser, ecran=ecran, **({'viewport':{'width':1366,'height':768}}|options)); g = ctx.new_page()
         g.on('pageerror', lambda e: errors.append(str(e))); g.goto(url)
         return ctx, g
-    # Le dessin se met à jour à l’image suivante
     atoms = lambda g: g.evaluate("""()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(document.querySelectorAll('#scene [data-kind=atom]').length))))""")
 
-    # Écran complet, Structure : un menu ouvert protège la feuille
     ctx, g = start(False)
     g.click('#stage', position={'x':5,'y':5}); g.keyboard.press('Control+a')
     before = atoms(g); assert before
@@ -30,7 +28,6 @@ def check_keyboard(browser, url, soft=None):
     if atoms(g) == 0: g.keyboard.press('Control+z')
     assert atoms(g) == before
 
-    # Montages : lettres, Suppr et Échap, avec ou sans menu
     g.click('#mountMode'); g.click('#mountElectrical')
     nodes = g.locator('#mountScene g[data-mount-node]')
     g.locator('[data-mount-choice="resistor"]:visible').first.click(); g.locator('#mountStage').click(position={'x':300,'y':250})
@@ -48,7 +45,6 @@ def check_keyboard(browser, url, soft=None):
     verify(nodes.count() == count-1, 'Montage : Suppr n’agit pas quand un bouton garde le focus')
     ctx.close()
 
-    # Écran simplifié : menu, puis panneau
     ctx, g = start(True)
     g.click('#stage', position={'x':300,'y':600}); g.keyboard.press('Control+a')
     before = atoms(g)
@@ -59,14 +55,12 @@ def check_keyboard(browser, url, soft=None):
     g.click('[data-id=insert]'); g.fill('#librarySearch', 'c')
     g.keyboard.press('Backspace'); verify(atoms(g) == before, 'Écrire dans un champ ne touche pas la feuille')
     g.keyboard.press('Escape'); expect(g.locator('#screenSide')).to_be_hidden()
-    # Un raccourci avec Alt (AltGr compris) n’est pas un raccourci de Mimosa
     g.keyboard.press('Control+Alt+k')
     verify(not g.locator('#dialog').evaluate('d=>d.open'), 'Ctrl+Alt+K (AltGr) ouvre la recherche')
     if g.locator('#dialog').evaluate('d=>d.open'): g.keyboard.press('Escape')
     g.keyboard.press('Control+k'); expect(g.locator('#dialog')).to_be_visible()
     ctx.close()
 
-    # Téléphone : la bibliothèque en plein écran
     ctx, g = start(True, viewport={'width':390,'height':800})
     g.click('#stage', position={'x':10,'y':300}); g.keyboard.press('Control+a')
     before = atoms(g)

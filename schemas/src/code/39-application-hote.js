@@ -1,4 +1,3 @@
-/* ---------- Liaison avec l'application hôte ---------- */
 let host = null;
 const SITES = (document.querySelector('meta[name="sites-autorises"]')?.content || '*').split(/\s+/).filter(Boolean);
 function post(m) {

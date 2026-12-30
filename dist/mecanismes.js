@@ -3,10 +3,6 @@ import {fromSmiles} from './formats.js';
 import {routeArrow} from './resonance.js';
 import {textWidth} from './plume.js';
 
-// Mécanismes à flèches courbes. Une étape : espèces | flèches | texte au-dessus / au-dessous de la flèche de réaction.
-// « 5>4 » : un doublet de l’atome 5 vers l’atome 4 ; « 4-6>6-1 » : d’une liaison vers une liaison voisine ;
-// « 1-2>2 » : d’une liaison vers un atome ; « 1-2>3+1 » : d’une liaison vers l’atome 3 pour créer la liaison 3–1.
-// Les tests recalculent chaque étape avec le moteur électronique de Mimosa.
 const written=[
   ['SN2 · substitution bimoléculaire','PCSI','inversion de Walden nucléophile stéréospécifique attaque dorsale',
     'Un seul acte élémentaire : v = k[RX][Nu⁻], inversion de configuration.',`
@@ -86,29 +82,24 @@ const tilt=(d,angle)=>{
   for(const a of d.atoms) [a.x,a.y]=[a.x*c-a.y*s,a.x*s+a.y*c];
   return d;
 };
-// Le diène en conformation s-cis, le diénophile en face : les atomes prennent directement leur place.
 const placed={
   '[CH2:1]=[CH:2][CH:3]=[CH2:4]':{1:[0,42],2:[-36,21],3:[-36,-21],4:[0,-42]},
   '[CH2:5]=[CH2:6]':{5:[0,-21],6:[0,21]},
   '[CH3:7][CH2:1][Mg:2][Br:8]':{8:[-88,20],2:[-44,0],1:[0,20],7:[0,64]},
-  // Attaque à l’opposé de Br : le produit est l’image du réactif dans un miroir vertical.
   '[CH3:6][CH2:5][C:2]([CH3:7])([H:8])[Br:3]':{2:[0,0],3:[44,0],5:[-14,-40],6:[-52,-54],7:[-30,30],8:[-2,42],up:7,down:8},
   '[OH:1][C:2]([CH3:7])([H:8])[CH2:5][CH3:6]':{2:[0,0],1:[-44,0],5:[14,-40],6:[52,-54],7:[30,30],8:[2,42],up:7,down:8},
   '[CH2:1]1[CH:2]=[CH:3][CH2:4][CH2:5][CH2:6]1':{1:[0,42],2:[-36,21],3:[-36,-21],4:[0,-42],5:[36,-21],6:[36,21]}
 };
 function mechanismSpecies(smiles) {
   const d=fromSmiles(smiles),byMap=new Map(d.atoms.map(a=>[a.map,a])),spots=placed[smiles];
-  // Les carbones ordinaires restent de simples sommets.
   for(const a of d.atoms) if(a.el==='C'&&!a.charge) a.h=null;
   if(spots) for(const [map,spot] of Object.entries(spots)) {
     if(Array.isArray(spot)) Object.assign(byMap.get(Number(map)),{x:spot[0],y:spot[1]});
     else {const c=byMap.get(2),b=d.bonds.find(e=>[e.a,e.b].includes(byMap.get(spot).id));Object.assign(b,{a:c.id,b:byMap.get(spot).id,stereo:map});}
   }
-  // La liaison C–H que la base attaque pointe vers elle, en bas à gauche.
   else if(/^\[H:4\]\[CH/.test(smiles)) tilt(d,-.2);
   return d;
 }
-// Transforme « 1-2>3+1 » en départ et arrivée ancrés aux atomes et aux liaisons du dessin.
 function readArrow(code,byMap,doc) {
   const edge=(a,b)=>{
     const p=byMap.get(Number(a)),q=byMap.get(Number(b)),found=doc.bonds.find(e=>e.a===p?.id&&e.b===q?.id||e.b===p?.id&&e.a===q?.id);
@@ -135,14 +126,12 @@ export function mechanismState(step,x=0,y=0) {
   for(const [start,end] of refs) {
     const arrow=routeArrow(d,g,edges,start,end,drawn);
     Object.assign(arrow,{strokeSize:1.8,color:'#b3261e'});
-    // Une flèche courte, d’une liaison vers son atome ou sa voisine, reste près d’elle.
     if(Math.hypot(arrow.x2-arrow.x,arrow.y2-arrow.y)<52) arrow.curveScale=44;
     drawn.push(arrow);
   }
   d.items.push(...drawn);
   return {doc:d,width:at-x,refs};
 }
-// Les états se suivent de gauche à droite et passent à la ligne quand la feuille est trop étroite.
 export function mechanismDrawing(entry,wide=760) {
   const doc=blank(entry.name);let x=0,row=[],top=0;
   const flush=()=>{

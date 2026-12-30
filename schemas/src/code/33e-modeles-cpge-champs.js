@@ -1,4 +1,3 @@
-/* ---------- Modèles du programme de CPGE : électromagnétisme, ondes, quantique ---------- */
 {
   const { t, tg, l, ti, fl, v, co, po, re, el, pt, g, fi, d, an, tn, arc, tab } = TRA;
   const CH = '#fde4dc',
@@ -10,10 +9,8 @@
     plus = (x, y, c = RG) => t(x, y, '$+$', 15, c),
     moins = (x, y, c = BL) => t(x, y, '$-$', 15, c),
     cs = (x, y, r, a) => arc(x, y, r, a, a, 1)[0],
-    // flèches radiales autour d'un centre
     ray = (x, y, r0, r1, n, c = RG, a0 = 0) =>
       lin(0, n - 1, n - 1).map(i => fl(...cs(x, y, r0, a0 + (360 * i) / n), ...cs(x, y, r1, a0 + (360 * i) / n), c));
-  /* Électrostatique */
   aj('Électromagnétisme', 'MPIT', 'Distributions de charges : volume, surface, ligne', () => [
     mk('sph3', { x: -230, y: 0, d: 130, ray: '', plein: true }),
     re(-215, -20, 16, 16, '#f3a48d', { w: 1.4 }),
@@ -208,7 +205,6 @@
     l(160, -106, 160, 104, GRI, 1),
     t(40, 140, '$4\\pi r^2 G(r) = -4\\pi G M_{int}$', 18),
   ]);
-  /* Magnétostatique */
   aj('Électromagnétisme', 'MPIT', 'Contour d’Ampère : fil rectiligne', () => [
     mk('filI', { x: 0, y: 0 }),
     tn(0, 0, 95, 10, 350, '', BL),
@@ -572,7 +568,6 @@
       16,
     ),
   ]);
-  /* Ondes */
   aj('Ondes', 'P', 'Onde longitudinale dans une tige', () => [
     re(0, -80, 420, 44, '#e9edf0'),
     re(0, -80, 60, 44, '#cfe3f6', { c: BL }),
@@ -721,7 +716,6 @@
       16,
     ),
   ]);
-  /* Quantique et statistique */
   const alea = i => fr(Math.sin(i * 12.9898) * 43758.5453);
   aj('Quantique', 'SCMP', 'Interférences particule par particule', () => {
     const e = (x, n, nom) => {

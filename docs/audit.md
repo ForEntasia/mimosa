@@ -36,7 +36,7 @@ Gravité : haute si un défaut peut passer inaperçu ou toucher l’utilisateur,
 | AUD-011 | `dist/workbenchview.js` | `workbenchViews` compte 820 lignes | Moyenne | Un module par famille d’analyses | Suite Node | À faire |
 | AUD-012 | 10 modules | 11 imports ou variables inutilisés | Faible | Suppression après recherche des appels | ESLint et suite Node | Corrigé |
 | AUD-013 | 25 exports environ | Exportés sans être utilisés ailleurs, ni dans un test | Faible | Les rendre privés ou les supprimer | Suite Node et assemblage | Corrigé |
-| AUD-014 | commentaires | Quelques-uns citent une version ou un numéro d’étape | Faible | Garder l’explication, retirer le numéro | Relecture | Corrigé |
+| AUD-014 | commentaires | Quelques-uns citent une version ou un numéro d’étape | Faible | Retirer la plupart des commentaires, garder les sources et les licences | Relecture | Corrigé |
 | AUD-015 | noms de modules et de tests | Français et anglais mêlés ; tests nommés d’après une version (`electric787`) | Faible | Anglais pour le code, un fichier de test par domaine | Suite Node | Tests corrigés ; modules à renommer pendant le découpage |
 | AUD-016 | `dist/style.css` | 1 400 lignes, règles anciennes possibles | Moyenne | Relever les sélecteurs jamais appliqués, les retirer par petits lots | Comparaison visuelle | À faire |
 | AUD-017 | `dist/`, `schemas/` | Deux éditeurs ont chacun leur sélection, leurs réglages et leur bibliothèque | Moyenne | Réunir après le découpage de l’éditeur de montages | Comparaison des 229 modèles | À étudier |

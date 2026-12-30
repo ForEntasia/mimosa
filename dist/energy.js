@@ -10,7 +10,6 @@ function check(values){
   if(!values.every(Number.isFinite)) throw Error('Valeurs hors plage numérique.');
 }
 
-// The passive phasors precede any reversal of measurement arrows in the drawing.
 export function powerBalance(d,{hz=50,time=0,reference=''}={}){
   if(!Number.isFinite(time)||time<0) throw Error('Instant positif ou nul requis.');
   if(d.nodes.some(n=>type(n)==='amp')) throw Error('Bilan incomplet · les alimentations de l’ALI ne sont pas modélisées.');
@@ -54,7 +53,6 @@ export function energyStep({R,L=0,C=0,E,u0=0,i0=0},time){
     supplied=E*(time*steady+D*k);
     loss=R*(steady**2*time+2*steady*D*k-.5*tau*D**2*Math.expm1(-2*time/tau));
   }else{
-    // d[½L i² + ½C (uC−E)²]/dt = −R i² for a constant source.
     supplied=E*C*(u-u0);
     loss=.5*(L*(i0-i)*(i0+i)+C*(u0-u)*(u0+u-2*E));
   }
@@ -104,7 +102,6 @@ export function energyText(r){
     'Dissipation calculée en intégrant séparément le courant au carré.'].join('\n');
 }
 
-// Active and reactive powers of the combined load, on the same scale.
 export function powerSvg({P,Q,S}){
   if(!S) return '';
   const y=114-88*(Q/S);

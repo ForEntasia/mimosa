@@ -1,5 +1,3 @@
-// Un message visible près de la feuille, en plus de la ligne d’état.
-// Seuls paraissent ceux qui expliquent un clic sans effet, un résultat hors de vue ou une erreur.
 const needs=/^(Sélectionne|Choisis|Place |Clique|Déplie|Utilise|Copie d’abord|Remonte|Il faut|Ajoute|Saisis|Vise|Rien à faire|Aucune?\b|Ce montage est vide|Ces bornes|Cette borne|Limite|Tous les numéros|Les deux atomes|La copie dépasserait|Le tracé joint|La suppression|Liaison annulée|Valeur hors|Court-circuit)/;
 const failed=/impossible|inaccessible/i;
 const away=/copiée?|coupée?|télécharg|enregistrée?|favoris|sur la (page|feuille) Dessin|schémas de cours|similaire/i;
@@ -8,7 +6,6 @@ export function messageKind(text) {
   if(needs.test(text)) return 'hint';
   return away.test(text)?'info':null;
 }
-// Une erreur du programme n’aide pas la personne : dire ce qui se passe, puis quoi faire.
 export function errorText(error) {
   const internal=/^(TypeError|RangeError|ReferenceError|SyntaxError|InternalError)$/.test(error?.name??'')||!error?.message;
   return internal?'Cette action n’a pas abouti. Ton travail n’a pas changé. Réessaie, ou enregistre puis recharge la page.':error.message;
@@ -29,11 +26,9 @@ export function createMessages(area) {
   shut.onclick=clear;
   return {
     show(message,next=messageKind(message)) {
-      // Une erreur reste jusqu’à sa fermeture : un simple conseil ne la remplace pas.
       if(kind==='error'&&next!=='error') return;
       if(!next) {if(kind) clear();return;}
       clear();kind=next;box.dataset.kind=next;text.textContent=message;box.hidden=false;
-      // La ligne d’état annonce déjà les autres messages aux lecteurs d’écran.
       box.setAttribute('role',next==='error'?'alert':'group');
       if(next!=='error') timer=setTimeout(clear,delays[next]);
       place();

@@ -27,7 +27,6 @@ export function selectChemical(d,mode,value='') {
   }
 }
 
-// The affine map is limited to positive uniform scales and rotations so it preserves handedness.
 export function transformPrecisely(d,{dx=0,dy=0,angle=0,factor=1,pivot=null}={}) {
   if(![dx,dy,angle,factor].every(Number.isFinite)||factor<=0||factor>10) throw Error('Transformation numérique invalide.');
   const points=[...d.atoms,...d.items];

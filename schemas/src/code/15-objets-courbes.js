@@ -73,7 +73,6 @@ def(
     },
   },
 );
-/* Graphe : une courbe ou une consigne par ligne */
 const split = t => {
   const l = [];
   let d = 0,

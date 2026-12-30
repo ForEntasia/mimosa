@@ -9,7 +9,6 @@ import path from 'node:path';
 import {Element,createHarness} from './harness.js';
 import {fileURLToPath} from 'node:url';
 
-// La version courante, assemblée une seule fois pour tous les tests qui l’ouvrent telle quelle.
 let build=null;
 function currentBuild() {
   if(build) return build;
@@ -20,7 +19,6 @@ function currentBuild() {
     return build=fs.readFileSync(file,'utf8');
   } finally {fs.rmSync(folder,{recursive:true,force:true});}
 }
-// Un projet enregistré par une ancienne version, avec son circuit : la version courante doit le rouvrir sans le changer.
 function olderProject(version) {
   const text=fs.readFileSync(new URL('./documents/projet-v'+version+'.orbproj',import.meta.url),'utf8'),project=JSON.parse(text);
   const before=project.pages[0].document.items.find(item=>item.mount?.subject==='electric').mount;
@@ -1704,7 +1702,6 @@ test('mount editing reconnects one endpoint, selects only the connected network 
     const before=canvas.getAttribute('viewBox');
     key('f');assert.notEqual(canvas.getAttribute('viewBox'),before);
     id('chemMountMode').click();
-    // M30 : une copie venue d’un autre atelier se colle en image
     assert.equal(id('mountPasteSelection').disabled,false);
     id('mountPasteSelection').click();assert.equal(id('dialogTitle').textContent,'Coller en image');id('dialog').close();
     const search=id('mountTemplateSearch');search.value='Ballon bicol et deux embouts';search.oninput();

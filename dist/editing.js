@@ -19,7 +19,6 @@ export function fuseAtoms(doc,pairs) {
     removed.set(discard,keep);retained.add(keep);affected.add(keep);affected.add(discard);
   }
   for(const part of components(doc,source)) if(part.atoms.some(a=>affected.has(a.id))) {
-    // Merging may change ligand priorities, E/Z geometry, explicit pairs or 3D coordinates.
     if(part.atoms.some(a=>a.abbreviation||a.xyz)||part.bonds.some(b=>b.stereo)||
       part.bonds.some(b=>b.order===2&&!b.ezUnspecified)&&stereoDescriptors(part).bonds.size>0) {
       throw Error('La fusion est limitée aux composants sans abréviation, coordonnées 3D ou stéréochimie à préserver.');
@@ -40,7 +39,6 @@ export function fuseAtoms(doc,pairs) {
     if(prior.b.order!==b.order||prior.b.stereo!==b.stereo||!equal(prior.b.ezUnspecified,b.ezUnspecified)) {
       throw Error('Les liaisons superposées n’ont pas le même ordre ou la même stéréochimie.');
     }
-    // Preserve the ID, appearance and direction of a pre-existing, untouched edge.
     if(prior.replaced&&!replaced) {
       bondMap.set(prior.b.id,b.id);edges.set(key,{b,replaced});return true;
     }
@@ -56,7 +54,6 @@ export function fuseAtoms(doc,pairs) {
     return id;
   };
   for(const i of copy.items) {
-    // Coordinates already preserve the last resolved position of a removed reference.
     for(const key of ['startRef','endRef']) {
       const ref=i[key];
       if(!ref) continue;

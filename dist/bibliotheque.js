@@ -1,8 +1,5 @@
 import {singleStop,step,visibleItems} from './parcours.js';
-// Une seule bibliothèque pour tous les ateliers. Chaque nom n’a qu’une fiche :
-// deux versions différentes du même modèle deviennent deux boutons de cette fiche.
 const fold=text=>String(text).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9αβγδλμω]+/g,' ').trim();
-// Mêmes sujets, titres différents dans les montages et les schémas de cours.
 const cousins=new Map([
   ['polarisation loi de malus','polariseurs et loi de malus'],
   ['champ d un solenoide','champ magnetique d un solenoide'],
@@ -12,12 +9,10 @@ const cousins=new Map([
 ]);
 export const libraryTypes=['Tout','Symboles','Modèles','Molécules','Réactions','Outils','Mes modèles','Tracés'];
 
-// À quoi sert un modèle : le dessiner, le calculer, ou le faire en TP.
 export const libraryUses=['Dessin','Calcul','TP'];
 export function mergeEntries(entries) {
   const cards=[],byName=new Map();
   for(const entry of entries) {
-    // Une réaction garde sa propre fiche, même si une molécule porte le même nom.
     const name=fold(entry.name),key=(entry.type==='Réactions'?(entry.aside?'fiche|':'réaction|'):entry.type==='Outils'?'outil|':'')+(cousins.get(name)??name);
     const same=(byName.get(key)??[]).find(card=>!card.variants.some(v=>v.kind===entry.kind)&&card.type!=='Symboles'&&entry.type!=='Symboles');
     if(same) {
@@ -33,7 +28,6 @@ export function mergeEntries(entries) {
   }
   return cards;
 }
-// Une lettre en trop, oubliée, remplacée, ou deux lettres voisines inversées comptent pour une faute.
 function typos(a,b,most=2) {
   if(Math.abs(a.length-b.length)>most) return most+1;
   let before=[],last=Array.from({length:b.length+1},(_,j)=>j);
@@ -48,7 +42,6 @@ function typos(a,b,most=2) {
   }
   return last[b.length];
 }
-// Remplace chaque mot inconnu par le mot le plus proche de la bibliothèque.
 export function correctQuery(cards,query) {
   const known=new Map();
   for(const card of cards) for(const w of card.search.split(' ')) if(w.length>2) known.set(w,(known.get(w)??0)+1);
@@ -67,11 +60,9 @@ export function correctQuery(cards,query) {
 }
 export function findCards(cards,{query='',type='Tout',subject='',chapter='',level='',use=''}={}) {
   const words=fold(query).split(' ').filter(Boolean),text=words.join(' ');
-  // Les anciennes fiches et les outils ne paraissent que si on les demande, par une recherche ou par leur collection.
   const found=cards.filter(card=>(!use||card.uses.has(use))&&(!level||card.variants[0].level===level)&&(chapter?card.variants[0].chapter===chapter:!card.variants[0].aside||text)&&
     (type==='Tout'?card.type!=='Outils'||text:card.types.has(type))&&(!subject||card.subjects.has(subject))&&words.every(w=>card.search.includes(w)));
   if(!text) return found;
-  // Mot entier, puis début de mot, puis milieu de mot : « ALI » ne doit pas ramener « alimentation ».
   const fit=(where,w)=>where.has(w)?0:[...where].some(k=>k.startsWith(w))?1:2;
   const rows=found.map((card,i)=>{
     card.known??=new Set(card.search.split(' '));card.titled??=new Set(card.label.split(' '));
@@ -118,7 +109,6 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     } catch {}
     slot.textContent=slot.dataset.letter;
   }
-  // Aperçu en grand à côté de la bibliothèque, au survol ou au clavier. Un clic pose le modèle.
   const preview=el('div');preview.id='libraryPreview';preview.hidden=true;preview.setAttribute('aria-hidden','true');
   let previewTimer=0;
   function unlook() {clearTimeout(previewTimer);preview.hidden=true;}
@@ -212,7 +202,6 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     } else chapter='';
     const ask={query:search.value,type,subject:bank||chapter?'':subject,chapter,level:bank?level:'',use:type==='Modèles'?use:''};
     let found=findCards(cards,ask),where='',other=null;
-    // Rien ici : élargir plutôt que d’afficher une liste vide, en le disant.
     if(!found.length&&search.value.trim()) {
       const wider=[[{subject:''},' dans toutes les matières'],[{subject:'',chapter:'',level:'',use:''},' dans tous les chapitres'],[{type:'Tout',subject:'',chapter:'',level:'',use:''},' dans toute la bibliothèque']];
       const fixed=correctQuery(cards,search.value);
@@ -251,9 +240,7 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     const button=el('button',name);button.type='button';
     button.onclick=()=>{
       type=name;limit=60;open=null;list.scrollTop=0;
-      // Les schémas enregistrés dans l’éditeur de cours ont pu changer.
       if(name==='Mes modèles') cards=null;
-      // Rien de ce type dans la matière affichée, par exemple les réactions depuis l’optique : montrer toutes les matières.
       if(subject&&name!=='Tracés'&&!native.available(subject)||['Molécules','Réactions','Outils','Mes modèles'].includes(name)) {
         cards??=mergeEntries(entries());
         if(!findCards(cards,{type,subject}).length) subject='';

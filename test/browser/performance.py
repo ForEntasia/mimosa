@@ -36,7 +36,6 @@ def measure(browser, file):
     page.keyboard.press('v')
     page.keyboard.press('Control+a')
     page.evaluate(FRAME)
-    # Durée des tâches de l’application pendant un déplacement de trente pas.
     client = context.new_cdp_session(page)
     client.send('Performance.enable')
     busy = lambda: next(m['value'] for m in client.send('Performance.getMetrics')['metrics'] if m['name'] == 'TaskDuration')

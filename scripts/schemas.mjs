@@ -1,5 +1,3 @@
-// node scripts/schemas.mjs : assemble schemas/ dans dist/schemaspage.js, la page de la bibliothèque « Schémas de cours ».
-// node scripts/schemas.mjs --catalogue : refait aussi dist/schemascatalog.js, la liste des modèles (demande Playwright).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,7 +18,6 @@ try {
   insert('\n</style></head>','\n\n/* Mimosa */\n'+read('hote.css'),false);
   insert('</head>','<script>window.DANS_MIMOSA=true</script>',false);
   insert('\n</script>\n<!--\n','\n</script>\n<script>\n'+read('hote.js'),false);
-  // < est écrit \u003c : aucune balise de cette page ne peut couper le script de l’autonome.
   const text=JSON.stringify(page).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
   fs.writeFileSync(path.join(root,'dist/schemaspage.js'),
     '// Fichier produit par scripts/schemas.mjs depuis schemas/ : ne pas modifier.\nexport const schemasPage='+text+';\n');

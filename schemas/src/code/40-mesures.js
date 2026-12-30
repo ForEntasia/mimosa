@@ -1,4 +1,3 @@
-/* ---------- Mesurer et calculer ---------- */
 const mdlg = $('#mdlg'),
   mId = i => (i == 'dialog' ? mdlg : document.getElementById(i)),
   mEl = (t, n) => {
@@ -29,7 +28,6 @@ function modal(titre, corps, action, ok = 'Valider') {
   };
   if (!mdlg.open) mdlg.showModal();
 }
-// Interrupteurs commandés : demander leur état plutôt que de le supposer
 function etatsK(l, suite) {
   const k = l.filter(o => o.t == 'Kt' && o.etat != 'ouvert' && o.etat != 'fermé');
   if (!k.length) return false;
@@ -102,7 +100,6 @@ function outil(i, auto = false) {
         `Pas de calcul possible avec ${[...new Set(muets.map(nomDit))].slice(0, 3).join(', ')} : dessin seulement. Sélectionnez le reste du circuit pour le calculer.`,
         8000,
       );
-    // Le bon outil s'ouvre de lui-même plutôt qu'un refus.
     if (
       !auto &&
       nl.length &&
@@ -153,7 +150,6 @@ const OUT = [
       }),
   ],
 ];
-// Outils rangés par but ; le premier groupe ne demande pas de circuit
 const GOUT = [
   ['Sans circuit', [10, 11, 12, 13, 14]],
   ['Calculer les tensions et les courants', [16, 0, 2, 5, 6, 7]],

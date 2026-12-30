@@ -1,8 +1,6 @@
 import {fromSmiles} from './formats.js';
 import {atom,bond,blank,graph,valence,merge,validateDoc,components} from './model.js';
 
-// First atom in each SMILES is the attachment site. Prefixing a temporary spectator
-// carbon reserves the bond to the host before arranging and rendering the fragment.
 export const magnesiumKeys=['MgBr','MgBr⁻'];
 const groups=[
   ['Alkyles et aryles',[
@@ -142,7 +140,6 @@ export function graftAbbreviation(doc,host,p,entry) {
     const prospective=[...graph(doc).adj.get(host.id),{other:anchor.id,b:link}];
     if(valence({...host,h:hostH},prospective).over) throw Error('Aucune valence disponible sur cet atome.');
   } else if(!magnesiumKeys.includes(entry.key)) {
-    // Cap the connection when placing a free-standing group, including atoms encoded in brackets.
     if(anchor.h!=null) anchor.h++;
     else if(valence(anchor,graph(d).adj.get(anchor.id)).h===0) {
       const hydrogen=atom(p.x-35,p.y,'H',{h:0});

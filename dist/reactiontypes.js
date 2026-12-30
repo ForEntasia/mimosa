@@ -169,7 +169,6 @@ Hydrolyse acide d’un nitrile|CCC#N + 2 ~H₂O + ~H⁺ → CCC(=O)O + ~NH₄⁺
 Acylation de Friedel-Crafts|c1ccccc1 + CC(=O)Cl → CC(=O)c1ccccc1 + ~HCl|AlCl₃||Substitution électrophile aromatique.|SEAr acétophénone
 Nitration du benzène|c1ccccc1 + ~HNO₃ → O=[N+]([O-])c1ccccc1 + ~H₂O|H₂SO₄|50 °C|L’électrophile est NO₂⁺.|SEAr nitrobenzène aromatique`);
 
-// Chimie générale : toutes les espèces sont des formules.
 const general=rows=>rows.trim().split('\n').map(line=>{
   const [name,equation,...rest]=line.split('|');
   return [name,equation.trim().replace(/(^| (?:\+|→|⇌) )(\d+ )?/gu,'$1$2~'),...rest].join('|');
@@ -249,14 +248,12 @@ function smallRings(doc,adj) {
   }
   return [...found.values()];
 }
-// Place à plat une molécule à plusieurs cycles : polygones réguliers, chaînes en zigzag.
 export function arrange(doc,chain=null) {
   const atoms=new Map(doc.atoms.map(a=>[a.id,a])),g=graph(doc);
   const adj=new Map(doc.atoms.map(a=>[a.id,g.adj.get(a.id).map(({other})=>other)]));
   const orders=new Map(doc.atoms.map(a=>[a.id,g.adj.get(a.id).map(({b})=>b.order)]));
   let rings=smallRings(doc,adj);
   const bridges=[];
-  // Un pont, comme dans le norbornène : dessiner l’enveloppe à six, puis le pont au milieu.
   for(let i=0;i<rings.length;i++) for(let j=i+1;j<rings.length;j++) {
     const shared=rings[i].filter(id=>rings[j].includes(id));
     if(shared.length!==3) continue;
@@ -271,7 +268,6 @@ export function arrange(doc,chain=null) {
     rings=[...rings.filter((_,k)=>k!==i&&k!==j),joined];
   }
   const at=new Map(),done=new Set(),centers=[];
-  // Pour un polymère, la chaîne principale garde le zigzag et les substituants s’en écartent.
   const steps=new Map(chain?[[chain,0]]:[]);
   for(const [id,n] of steps) for(const o of adj.get(id)) if(!steps.has(o)) steps.set(o,n+1);
   const free=(x,y)=>Math.min(1e9,...[...at.values()].map(p=>Math.hypot(p.x-x,p.y-y)));
@@ -279,7 +275,6 @@ export function arrange(doc,chain=null) {
     const p=at.get(id),near=adj.get(id).filter(o=>at.has(o)).map(o=>at.get(o));
     return Math.atan2(near.reduce((s,q)=>s+p.y-q.y,0),near.reduce((s,q)=>s+p.x-q.x,0)||1e-9);
   };
-  // Milieu du plus grand angle libre autour d’un atome déjà bien entouré.
   const opening=id=>{
     const p=at.get(id),turns=adj.get(id).filter(o=>at.has(o)).map(o=>Math.atan2(at.get(o).y-p.y,at.get(o).x-p.x)).sort((a,b)=>a-b);
     const gaps=turns.map((t,i)=>[(turns[i+1]??turns[0]+2*Math.PI)-t,t]).sort((a,b)=>b[0]-a[0])[0];
@@ -317,7 +312,6 @@ export function arrange(doc,chain=null) {
     const p=at.get(id),todo=adj.get(id).filter(o=>!at.has(o)),placed=adj.get(id).length-todo.length;
     const out=placed>2?opening(id):placed?heading(id):-Math.PI/6,straight=adj.get(id).length===2&&(orders.get(id).includes(3)||orders.get(id).filter(o=>o===2).length===2);
     const spread=ringed.has(id)?(todo.length>1?[-.6,.6]:[0]):straight?[0]:placed+todo.length===4?[0,-Math.PI/2,Math.PI/2]:[(bends.get(id)??1)*Math.PI/3,-(bends.get(id)??1)*Math.PI/3];
-    // Le voisin le plus ramifié prend la direction qui prolonge le zigzag.
     todo.sort((a,b)=>chain?steps.get(a)-steps.get(b):adj.get(b).length-adj.get(a).length);
     for(const o of todo) {
       const best=spread.map((v,i)=>{const x=p.x+span*Math.cos(out+v),y=p.y+span*Math.sin(out+v);return {x,y,v,score:Math.min(free(x,y),span*.98)-i*.5};}).sort((a,b)=>b.score-a.score)[0];
@@ -327,7 +321,6 @@ export function arrange(doc,chain=null) {
   for(const [id,p] of at) Object.assign(atoms.get(id),p);
   return doc;
 }
-// Relief porté par les substituants plutôt que par les cycles, configuration inchangée.
 function clearWedges(doc) {
   const wanted=stereoDescriptors(doc).atoms;
   const code=id=>{const v=stereoDescriptors(doc).atoms.get(id);return v?.descriptor??v;};
@@ -350,7 +343,6 @@ function clearWedges(doc) {
   }
   return doc;
 }
-// Adduit endo en perspective : pont en haut, double liaison derrière, anhydride replié dessous.
 const reliefs={'C1=CC2CC1C1C2C(=O)OC1=O':{at:[[30,22],[92,22],[128,-4],[64,-62],[0,-4],[8,50],[86,50],[96,100],[124,122],[56,122],[18,100],[-14,122]],front:[5,6],hydrogens:[[5,-30,40],[6,124,40]]}};
 export function speciesDrawing(smiles,shaped=false) {
   const relief=shaped&&reliefs[smiles];
@@ -367,7 +359,6 @@ export function speciesDrawing(smiles,shaped=false) {
   return smiles.includes('@')?clearWedges(d):d;
 }
 
-// Chaînes linéaires CH₃(CH₂)ₙ₋₁– au bout de la molécule, celles qu’on peut écrire R.
 function endChains(d) {
   const g=graph(d),found=[];
   for(const end of d.atoms) {
@@ -382,11 +373,9 @@ function endChains(d) {
   }
   return found;
 }
-// Choix des chaînes à remplacer. Il faut autant de R de chaque sorte des deux côtés, sinon la chaîne participe à la réaction.
 const plans=new WeakMap();
 export function generalPlan(entry) {
   if(plans.has(entry)) return plans.get(entry);
-  // Une synthèse désignée par son produit garde ses vraies chaînes.
   if(/aspirine|paracétamol|Monsanto|Wurtz|céto|peptidique|silylé/i.test(entry.name)) {plans.set(entry,null);return null;}
   let best=null;
   const sides=['left','right'].map(key=>entry[key].map(({count,species})=>/^[~{]/.test(species)||/[@/\\]/.test(species)?{count,ends:[]}:{count,ends:endChains(speciesDrawing(species))}));
@@ -396,7 +385,6 @@ export function generalPlan(entry) {
     const cut=sides.map(list=>list.map(s=>s.ends.map(e=>({ids:e.chain.map(a=>a.id),n:used.find(n=>n<=e.chain.length),root:e.root})).filter(c=>c.n)));
     const total=i=>used.map(n=>sides[i].reduce((sum,s,k)=>sum+s.count*cut[i][k].filter(c=>c.n===n).length,0));
     let [a,b]=[total(0),total(1)];
-    // Deux chaînes identiques sur le même atome sont équivalentes : une seule peut devenir R.
     used.forEach((n,k)=>{for(const list of cut[1]) while(b[k]>a[k]) {
       const twin=list.findIndex((c,i)=>c.n===n&&list.some((o,j)=>j<i&&o.n===n&&o.root===c.root));
       if(twin<0) break;
@@ -408,7 +396,6 @@ export function generalPlan(entry) {
   }
   if(best) {
     const order=best.left.flat().filter((n,i,all)=>all.indexOf(n)===i);
-    // Rang de chaque chaîne dans la molécule : le dessin est refait à l’identique, seuls les identifiants changent.
     const ranks=(key,i)=>best.kept[i].map((list,k)=>list.map(c=>({n:c.n,rank:sides[i][k].ends.findIndex(e=>e.chain.some(a=>a.id===c.ids[0]))})));
     best={left:ranks('left',0),right:ranks('right',1),names:new Map(order.map((n,i)=>[n,'R'+'′'.repeat(i)]))};
   }
@@ -425,13 +412,11 @@ function collapseChains(d,cuts,names) {
   return d;
 }
 
-// Dessin complet, prêt à poser : espèces, signes plus, flèche et conditions.
 export function typeDrawing(entry,{product=true,general=false,reagent=true}={}) {
   const d=blank(entry.name),plan=general?generalPlan(entry):null;
   let x=0;
   const word=(text,size=18)=>{
     const t=item('text',x,0,{text,textSize:size});
-    // Largeur propre aux formules : indices et exposants sont étroits.
     d.items.push(t);x+=[...text].reduce((w,c)=>w+(/[₀-₉⁰-⁺⁻¹²³]/u.test(c)?.36:/[()[\]\sIil]/.test(c)?.34:/[A-Z]/.test(c)?.72:.56),0)*size+6;
   };
   const picture=(source,extra=0)=>{
@@ -439,7 +424,6 @@ export function typeDrawing(entry,{product=true,general=false,reagent=true}={}) 
     x+=extra;merge(d,source,x+b.w/2,0);x+=b.w+extra;
   };
   const side=(list,key)=>list.forEach(({count,species},i)=>{
-    // « n » se place devant le monomère, sans signe plus.
     const factor=i&&list[i-1].species==='~n';
     if(i&&!factor) {x+=14;d.items.push(item('plus',x,0));x+=20;}
     if(count>1) word(String(count));
@@ -448,7 +432,6 @@ export function typeDrawing(entry,{product=true,general=false,reagent=true}={}) 
     else picture(plan?collapseChains(speciesDrawing(species),plan[key][i],plan.names):speciesDrawing(species,entry.name.includes('endo')));
   });
   function polymer(smiles) {
-    // Le premier et le dernier atome représentent les liaisons vers les motifs voisins.
     const source=fromSmiles(smiles),unit=arrange(source,source.atoms.at(-1).id),ends=graph(unit).adj,first=unit.atoms[0],last=unit.atoms.at(-1);
     turn(unit,-Math.atan2(last.y-first.y,last.x-first.x));
     const near=a=>unit.atoms.find(c=>c.id===ends.get(a.id)[0].other);

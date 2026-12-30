@@ -1,5 +1,3 @@
-/* ---------- Classes concernées ---------- */
-// Repères indicatifs. S : MPSI, C : PCSI, M : MP, P : PC, I : PSI, T : TSI. Sans repère, l'objet est montré à toutes les classes.
 let classe = '';
 try {
   classe = localStorage.getItem(CLE + '-classe') || '';
@@ -52,8 +50,6 @@ const codes = (k, c) => CPGE.get(k)?.[1] ?? (PROG[k] || PROGM.find(q => q[0].tes
     const q = codes(k, c);
     return q ? 'Classes, à titre indicatif : ' + [...q].map(x => NCL[x]).join(', ') : '';
   };
-/* ---------- Fiches des études d'optique à régler ---------- */
-// clé : [principe, loi, à savoir]
 const FOPT = {
   lens: [
     'Trois rayons suffisent pour trouver l’image : celui qui passe par le centre, celui qui arrive parallèle à l’axe, celui qui passe par le foyer objet.',

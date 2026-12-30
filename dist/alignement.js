@@ -1,5 +1,3 @@
-// Guides d’alignement : quand un bord ou un centre passe en face d’un autre objet, il s’y colle doucement.
-// Une boîte vaut {x,y,w,h}. Un point vaut une boîte de taille nulle.
 const lines=(box,axis)=>{
   const [start,size]=axis==='x'?[box.x,box.w]:[box.y,box.h];
   return size?[start,start+size/2,start+size]:[start];
@@ -15,7 +13,6 @@ export function alignMove(moving,fixed,{dx=0,dy=0,radius=6}={}) {
     }
     if(best) {shift[axis]+=best.gap;guides.push({axis,at:best.goal});}
   }
-  // Le trait relie les objets qui se font face, une fois le décalage choisi.
   const placed=moving.map(box=>({...box,x:box.x+shift.x,y:box.y+shift.y}));
   for(const guide of guides) {
     const across=guide.axis==='x'?'y':'x',size=across==='x'?'w':'h';

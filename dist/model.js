@@ -58,7 +58,6 @@ export const shapeNames={line:'Ligne',arc:'Arc',curve:'Courbe libre',polyline:'P
 export const graphicsFonts=['Arial','Georgia','monospace'];
 export function mapItemGeometry(item,apply) {
   if(['laneplate','physics'].includes(item.style)&&item.type==='shape') {
-    // Preserve the vertical migration axis when a larger selection is rotated.
     const [cx,cy]=apply((item.x+item.x2)/2,(item.y+item.y2)/2);
     const [x0,y0]=apply(item.x,item.y),[x1,y1]=apply(item.x2,item.y),[x2,y2]=apply(item.x,item.y2);
     const halfWidth=Math.hypot(x1-x0,y1-y0)/2,halfHeight=Math.hypot(x2-x0,y2-y0)/2;
@@ -265,7 +264,6 @@ export function graph(doc) {
   }
   return {atoms,adj};
 }
-// A folded label is presentation metadata. The graph always retains every atom and bond.
 export function abbreviationView(doc,g=graph(doc)) {
   const hidden=new Set(),labels=new Map(),claimed=new Set();
   const anchored=new Set();
@@ -350,14 +348,12 @@ export function valence(a,adj) {
   if(['F','Cl','Br','I'].includes(a.el) && a.charge===-1) allowed=[0];
   const aromatic=adj.some(({b})=>b.order===1.5);
   if(aromatic && ['N','O','S','Se'].includes(a.el)) allowed=[3+(a.h??0)+Math.max(0,a.charge)];
-  // Three aromatic edges at a fused carbon share one pi contribution.
   const fused=a.el==='C'&&adj.filter(({b})=>b.order===1.5).length===3;
   const occupied=used+(a.radical??0)-(fused ? .5 : 0);
   const target=allowed.find(n=>n>=occupied+(a.h??0));
   const implicit=a.h==null && !noImplicitH.has(a.el) && a.el!=='H' && !(aromatic && a.el!=='C');
   return {h:a.h??(implicit && target!==undefined?Math.floor(target-occupied):0),over:modeledValences.has(a.el)&&target===undefined};
 }
-// An unsupported count is distinct from a supported atom with zero pairs.
 export function lewisState(a,adj) {
   const charge=a.charge??0,radicals=a.radical??0;
   const unknown=reason=>({charge,radicals,pairs:null,vacancy:false,reason});
@@ -499,7 +495,6 @@ export function getBounds(doc,pad=34) {
       if(i.textBelow) { point(mx-i.textBelow.length*4.5,my+9); point(mx+i.textBelow.length*4.5,my+29); }
       if(['curved','fishhook'].includes(i.style)) {
         const {cx,cy}=arrowGeometry(i);
-        // Keep the visible curve in frame without budgeting space for the off-curve control point.
         for(const [a,b,z] of [[i.x,cx,i.x2],[i.y,cy,i.y2]]) {
           const t=(a-b)/(a-2*b+z);
           if(t>0&&t<1) {

@@ -202,7 +202,6 @@ function showRanks(section,ranked,title,name) {
     const card=html('section',null,'cip-tree');
     card.append(html('h5',`${ranked.reason?'Branche':ligand.rank} · ${name(ligand.atom)}`));
     const list=html('ul',null,'cip-root');
-    // Keep the hierarchy for the last rule actually needed by these comparisons.
     const treeIndex=ranked.comparisons.some(c=>c.rule==='2')?2:ranked.comparisons.some(c=>c.rule==='1b')?1:0;
     list.append(branchTree(ligand.trees[treeIndex],name));card.append(list);trees.append(card);
   }

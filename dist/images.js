@@ -1,5 +1,3 @@
-// Les images lourdes vont dans la grande réserve du navigateur (IndexedDB).
-// La sauvegarde locale n’en garde qu’une référence, écrite seulement après relecture exacte.
 const mark='mimosa-image:',heavy=4096,month=30*24*3600*1000;
 const reference=/"mimosa-image:([a-z0-9]{8,40})"/g;
 export const missingImage=value=>typeof value==='string'&&/^mimosa-image:[a-z0-9]{8,40}$/.test(value);
@@ -18,7 +16,6 @@ export function createImageStore({database,storages=()=>[],now=Date.now}) {
       learn(id,data);
     }).catch(()=>{failed=true;}).finally(()=>{waiting.delete(data);settle();});
   }
-  // Remplace chaque longue image du texte JSON. Une image pas encore vérifiée reste entière.
   const pack=value=>repack(JSON.stringify(value));
   function repack(text) {
     if(typeof text!=='string'||!text.includes('"data:image/')) return text;
@@ -38,7 +35,6 @@ export function createImageStore({database,storages=()=>[],now=Date.now}) {
       from=end+1;
     }
   }
-  // Une image introuvable garde sa référence : elle revient si la réserve revient.
   function unpack(text) {
     if(typeof text!=='string'||!text.includes(mark)) return JSON.parse(text);
     return JSON.parse(text.replace(reference,(all,id)=>byId.has(id)?'"'+byId.get(id)+'"':all));
@@ -59,7 +55,6 @@ export function createImageStore({database,storages=()=>[],now=Date.now}) {
     pack,repack,unpack,load,wanted,
     get busy() {return waiting.size>0;},
     onReady(f) {listeners.add(f);},
-    // L’ancien travail, copié en entier avant la première référence.
     keepOld(key,text) {
       ready=(async()=>{
         if(await database.get('copies',key)) return;
@@ -70,7 +65,6 @@ export function createImageStore({database,storages=()=>[],now=Date.now}) {
       return ready;
     },
     old:key=>database.get('copies',key).catch(()=>null),
-    // Rien ne part avant trente jours sans usage dans aucune sauvegarde.
     async tidy() {
       const ids=wanted(),time=now();
       for(const id of ids) if(byId.has(id)) await database.put('images',id,{data:byId.get(id),used:time});
@@ -119,11 +113,9 @@ function browserStorages() {
   return list;
 }
 export const images=createImageStore({database:database(),storages:browserStorages});
-// Sans référence, Mimosa démarre tout de suite. Sinon, il relit d’abord ses images, quatre secondes au plus.
 export function whenImagesReady(start) {
   const ids=images.wanted();
   if(!ids.size) return start();
   return Promise.race([images.load(ids),new Promise(done=>setTimeout(done,4000))]).then(start);
 }
-// Une autre fenêtre vient d’écrire : garder ses images à portée de main.
 if(typeof window!=='undefined') window.addEventListener?.('storage',e=>{if(e.newValue) images.load(imageRefs(e.newValue));});

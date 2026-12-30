@@ -1,8 +1,6 @@
-// Tout faire au clavier : aller à la feuille, changer de zone, parcourir une liste avec un seul arrêt de tabulation.
 const focusable='button,input,select,textarea,summary,a[href],[tabindex]';
 const usable=node=>!node.disabled&&!node.hidden&&(node.checkVisibility?node.checkVisibility():Boolean(node.offsetParent));
 
-// Tab entre dans la liste sur un élément, un second Tab en sort. Les flèches passent de l’un à l’autre.
 export function singleStop(list,items) {
   let last=null;
   function refresh(preferred) {
@@ -21,7 +19,6 @@ export function step(e,items,from) {
 }
 export const visibleItems=(root,selector)=>[...root.querySelectorAll(selector)].filter(usable);
 
-// F6 : zone suivante. Maj+F6 : zone précédente. Chaque zone retrouve l’élément quitté.
 export function createZones(read) {
   const memory=new Map();
   document.addEventListener('focusin',e=>{

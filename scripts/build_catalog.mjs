@@ -17,7 +17,6 @@ for(const [name,input] of Object.entries(sources)) {
       rows.push([id,label,formula,smiles,aliases]);
       seen.add(key);
     } catch {
-      // The app cannot safely reproduce this encoding, so it is excluded from the index.
     }
   }
   records[name]=rows;

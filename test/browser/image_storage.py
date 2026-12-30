@@ -23,18 +23,15 @@ def check_images(browser, url):
     if not kept: ctx.close(); print('M57 · pas de grande réserve dans ce navigateur, images gardées dans le fichier', flush=True); return
     g.wait_for_function("()=>document.querySelector('#saved').textContent.includes('Sauvegarde locale')&&document.querySelector('#storageWarning').hidden&&Object.values(localStorage).some(v=>v.includes('mimosa-image:'))", timeout=60000)
     text = raw(); assert 'data:image/png' not in text and len(text) < 20000, len(text)
-    # Après rechargement, chaque photo est la même
     g.reload(); expect(g.locator('#scene image')).to_have_count(10, timeout=30000)
     assert sorted(g.locator('#scene image').evaluate_all("l=>l.map(e=>e.getAttribute('href'))")) == sorted(photos)
     with g.expect_download(timeout=60000) as save: g.locator('#save').evaluate('e=>e.click()')
     saved = json.loads(save.value.path().read_bytes()); assert [i['image'] for i in saved['pages'][0]['document']['items']] == photos and saved['pages'][1]['schema']['images'] == {'photo1':photos[0]}
-    # La réserve disparaît : la place reste marquée, la référence reste dans la sauvegarde
     g.evaluate("()=>new Promise((ok,ko)=>{const r=indexedDB.open('mimosa-images');r.onsuccess=()=>{const t=r.result.transaction('images','readwrite');t.objectStore('images').clear();t.oncomplete=()=>{r.result.close();ok()};t.onerror=ko}})")
     g.reload(); expect(g.locator('#scene text', has_text='Image introuvable')).to_have_count(10, timeout=30000)
     g.fill('#title', 'Photos perdues'); g.press('#title', 'Tab'); g.wait_for_function("()=>Object.values(localStorage).some(v=>v.includes('Photos perdues'))")
     assert raw().count('mimosa-image:') == 11, raw().count('mimosa-image:')
     ctx.close(); assert not errors, errors
-    # Ancien travail : copie proposée avant tout rangement
     ctx = isolated_context(browser, viewport={'width':1366,'height':768}, accept_downloads=True); g = ctx.new_page(); g.on('pageerror', lambda e: errors.append(str(e))); g.goto(url)
     small = photo(60); project['pages'] = [page('a', {'format':'orbital','version':1,'title':'Ancien','atoms':[],'bonds':[],'items':[{**doc['items'][0],'image':small}]})]
     key = g.evaluate("()=>{document.querySelector('#title').dispatchEvent(new Event('change'));dispatchEvent(new Event('pagehide'));return Object.keys(localStorage).find(k=>localStorage.getItem(k).startsWith('{\"format\":\"orbital-project\"'))}")

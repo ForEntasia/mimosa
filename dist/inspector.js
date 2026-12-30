@@ -1,6 +1,5 @@
 import {mountLayerState,paintable} from './mounts.js';
 
-// Les unités électriques indiquent la grandeur. La valeur reste un libellé libre.
 const electricalUnits={resistor:'Ω',capacitor:'F',inductor:'H',dc:'V',ac:'V'};
 const fields={
   color:{label:'Couleur',type:'color'},
@@ -17,7 +16,6 @@ function properties(group,row,doc,connected) {
     const keys=[];
     if(paintable(row.key)) keys.push('color');
     keys.push('label');
-    // La mise à l'échelle d'un raccord exige un recalcul des ancrages.
     if(!connected.has(row.id)) keys.push('scale');
     if(doc.domain!=='chemistry') keys.push('note','value');
     return keys;
@@ -45,7 +43,6 @@ export function inspectSelection(doc,selection) {
     if(state?.hidden||state?.locked) return empty;
     rows.push({row,group,keys:properties(group,row,doc,connected)});
   }
-  // Ne jamais appliquer une opération au seul sous-ensemble reconnu.
   if(!rows.length||rows.length!==ids.size) return empty;
   const first=rows[0].row;
   const common=rows[0].keys.filter(key=>rows.every(r=>r.keys.includes(key))&&
@@ -77,7 +74,6 @@ function parseField(field,input) {
   return input;
 }
 
-// Toujours repartir de la version initiale. Un aperçu ne crée aucune entrée d'historique.
 export function previewField(view,doc,selection,key,input) {
   const ids=Array.from(selection);
   if(view.doc!==doc||ids.length!==view.ids.size||new Set(ids).size!==ids.length||

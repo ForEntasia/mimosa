@@ -181,7 +181,6 @@ function hoseCurve(points,radius) {
   return d+' L '+points.at(-1).join(' ');
 }
 
-// Paths start at their common contact. The visible branch belongs where the two paths diverge.
 export function firstBranch(a,b) {
   const EPS=1e-7;
   let p=a[0],i=1,j=1;
@@ -547,8 +546,6 @@ export function paintMount(data,map={}) {
     shown.add(key);
     root.append(vector('circle',{cx,cy,r:2.45*st,fill:mono?ink:mountColors.electric}));
   }
-  // Optical connector coordinates are extended to the face of each apparatus.
-  // This removes the gaps around lenses, stops and screens without changing the saved anchors.
   const opticalFace={converge:6,diverge:5,slit:4,doubleSlit:4,screen:4,
     grating:6,fringeScreen:12,polarizer:7,iris:6,objective:16,beam:15,mirror:3,concave:5};
   const faces=new Set();
@@ -685,7 +682,6 @@ export function paintMount(data,map={}) {
       const side=index?1:-1,dir=side*sense;
       const label=labels.get(node.id);
       const near=label&&side*((label.y-node.y)*dx-(label.x-node.x)*dy);
-      // Avec des valeurs, la flèche passe au-delà de toute la légende posée du même côté.
       const wide=reading&&near>0&&Math.abs(dy)>.5&&label.anchor!=='middle'?mountLabelText(node).length*5+8:0;
       const gap=wide?near+wide:near>0&&near<50?Math.max(28,near+15):26;
       const at=(u,v)=>p(node.x+dir*u*dx-(side*gap+v)*dy,node.y+dir*u*dy+(side*gap+v)*dx);
@@ -693,7 +689,6 @@ export function paintMount(data,map={}) {
       const [x,y]=at(0,side*10);
       root.append(vector('polyline',{points:[at(-22,0),at(22,0),at(15,-3),at(22,0),at(15,3)].join(' '),
         stroke:color,'stroke-width':1.5*st,fill:'none','pointer-events':'none'}));
-      // Une valeur est plus large qu’un symbole : sur un dipôle vertical, elle part de la flèche vers l’extérieur.
       const out=-side*dy,anchor=reading&&Math.abs(dy)>.5?(out>0?'start':'end'):'middle';
       root.append(vector('text',{x,y,'text-anchor':anchor,'dominant-baseline':'central','font-size':11*st,fill:color,
         'pointer-events':'none'},reading?(index?'I = '+reading.i:'U = '+reading.u):index?'I':sense>0?'U₁₂':'U₂₁'));
@@ -716,7 +711,6 @@ export function mountSvgExport(data,{mono=false}={}) {
 }
 
 
-// Render only the two assemblies involved. Preview nodes never register hit targets.
 export function fittingPreview(data,a,b){
   const ids=new Set([...rigidMembers(data,a.id),...rigidMembers(data,b.id)]);
   const nodes=data.nodes.filter(n=>ids.has(n.id)).map(n=>({...n,label:'',callouts:[]}));

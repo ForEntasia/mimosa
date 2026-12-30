@@ -1,4 +1,3 @@
-// Point d'entrée assemblé par build.mjs : ce que l'éditeur utilise de la partie physique de Mimosa.
 export {mountSymbols,mountPort,mountExtent,mountBounds,mountLinkPath,mountAngle,instantiateMount,validateMount} from './mounts.js';
 export {mountSymbolSvg,paintMount} from './mountview.js';
 import {explainedMountTemplates,physicsSymbolGroups,physicsSections} from './mountlibrary.js';
@@ -37,7 +36,6 @@ function solveDialog(d,modal,byId,el){
     data=>{show(data.get('regime'),data.get('reference'));return false;},'Calculer');
   byId('dialogBody').append(result);show('laplace');
 }
-// [nom, à quoi ça sert, circuit nécessaire, ouverture]
 export const tools=[
   ['Calcul symbolique','Tensions, courants et fonctions de transfert, en littéral.',1,(d,s,m,b,el,t)=>solveDialog(d,m,b,el)],
   ['Diagramme de Bode','Gain, phase et réponse à un échelon.',1,(d,s,m,b)=>bodeDialog(d,m,b)],

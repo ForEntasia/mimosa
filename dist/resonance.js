@@ -55,7 +55,6 @@ export function routeArrow(doc,g,edges,from,to,previous) {
   const links=doc.bonds.filter(e=>near.includes(g.atoms.get(e.a))||near.includes(g.atoms.get(e.b)));
   const samples=[.18,.27,.39,.5,.61,.73,.82];
   const occupied=previous.flatMap(i=>samples.map(t=>curveSample(i,arrowGeometry(i),t)));
-  // The chosen curve must leave a real pair on the same side of the label.
   const pairs=from.kind==='pair'?electronPositions(a,g.adj.get(a.id).map(e=>g.atoms.get(e.other)),
     0,automaticLonePairs(a,g.adj.get(a.id)),6,a.pairAngles??[]):[];
   let best=null,lowest=Infinity,bestIndex=0;
@@ -87,7 +86,6 @@ export function routeArrow(doc,g,edges,from,to,previous) {
     if(cost<lowest) {lowest=cost;best=candidate;bestIndex=index;}
   }
   const {nx,ny}=arrowGeometry(best),sign=Math.sign(best.curve);
-  // Trim the visual endpoints, keeping their chemical attachments intact.
   const shift=(ref,distance)=>({...ref,dx:nx*sign*distance,dy:ny*sign*distance});
   const startRef=from.kind==='pair'?{...from,index:bestIndex}:shift(from,5);
   const endRef=shift(to,to.kind==='atom'?10:5);
@@ -96,7 +94,6 @@ export function routeArrow(doc,g,edges,from,to,previous) {
     strokeSize:3,color:'#086d86',startRef,endRef
   });
 }
-// Canonical within one labelled skeleton. Never identify symmetry-related sites.
 export function resonanceKey(d) {
   const atoms=d.atoms.map(a=>[a.id,a.el,a.isotope??0,a.map??0,a.charge,a.radical??0]);
   const bonds=d.bonds.map(b=>[...([b.a,b.b].sort()),b.order]);
@@ -163,7 +160,6 @@ export function generateResonance(source,{limit=64}={}) {
           const free=pairsElectrons[a.el]-a.charge-occupancy;
           if(Math.abs(a.charge)>1||!Number.isInteger(free)||free<0||free%2||(['B','C','N','O','F'].includes(a.el)&&occupancy*2+free>8)) return;
         }
-        // Keep hydrogens implicit when the new graph still infers the same count.
         if(prior.h==null&&a.h!=null&&valence({...a,h:null},adj).h===a.h) a.h=null;
       }
       const key=resonanceKey(next);
@@ -219,8 +215,6 @@ export function generateResonance(source,{limit=64}={}) {
   return {forms,steps,directedSteps,limited:limits.size>0,limits:[...limits],localized:initial.localized,unsupported:initial.unsupported};
 }
 
-// Prefer a simple path. On a fork, replay the shortest validated route
-// to an unvisited contributor. Never invent the reverse of an electron move.
 export function resonanceRoute(count,steps) {
   const edges=Array.from({length:count},()=>[]);
   for(const s of steps) edges[s.from].push(s);
@@ -279,7 +273,6 @@ export function resonanceChain(pictures,steps) {
   return {drawing,numbers,repeated:cells.length>numbers.size};
 }
 
-// Qualitative teaching filter, not an energy or population calculation.
 export function simplifiedResonance(result) {
   const {forms,directedSteps}=result;
   if(forms.length<=2) return result;
@@ -298,14 +291,11 @@ export function simplifiedResonance(result) {
   });
   const min=Math.min(...stats.map(s=>s.charges));
   const octet=Math.min(...stats.filter(s=>s.charges===min).map(s=>s.deficit));
-  // Allow a donor/acceptor pair with complete octets. If that model
-  // has no alternative, show carbonyl polarization and its conjugation.
   const primary=stats.filter(s=>s.deficit<=octet&&(s.charges===min||
     (min===0&&s.charges===2&&s.deficit===0)));
   const candidates=primary.some(s=>s.id!==0)?primary:
     stats.filter(s=>s.charges<=min+2&&s.polar);
   const rank=(a,b)=>a.deficit-b.deficit||a.charges-b.charges||Number(b.polar)-Number(a.polar)||a.id-b.id;
-  // Breadth-first predecessors keep every selected form reachable from 0.
   const paths=new Map([[0,[0]]]);
   for(const [id,path] of paths) for(const step of directedSteps)
     if(step.from===id&&!paths.has(step.to)) paths.set(step.to,[...path,step.to]);

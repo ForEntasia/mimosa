@@ -10,7 +10,6 @@ function combine(op,a,b){
   return op==='^'?String(Number(a!==b)):a;
 }
 
-// Parse a restricted Boolean grammar. The drawing and text use the same evaluator.
 function parse(text){
   const s=text.toUpperCase().replace(/\s/g,'').replace(/¬/g,'!').replace(/∧/g,'&').replace(/∨/g,'|').replace(/⊕/g,'^');
   if(!s||s.length>256) throw Error('Saisir une fonction de 1 à 256 caractères.');
@@ -42,7 +41,6 @@ function parse(text){
   return {evaluate,vars:chars(letters).filter(v=>s.includes(v))};
 }
 
-// Enumerate cubes, then choose a cover by term count and literal count (up to 4 inputs).
 function minimize(vars,rows){
   const target=rows.reduce((mask,r,i)=>mask|(r.y<<i),0);
   if(!target) return '0';

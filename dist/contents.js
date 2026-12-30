@@ -1,4 +1,3 @@
-// Local sections of the usable cavity. Never infer a capacity from the drawing.
 const bulb=[[-5,-36],[5,-36],[5,-14],[17,-3],[20,9],[15,21],[0,27],[-15,21],[-20,9],[-17,-3],[-5,-14]];
 const pear=[[-4,-30],[4,-30],[4,-22],[13,-13],[14,-3],[2,16],[2,34],[-2,34],[-2,16],[-14,-3],[-13,-13],[-4,-22]];
 const tube=(r,y)=>[[-r,-y],[r,-y],[r,y],[-r,y]];
@@ -45,7 +44,6 @@ export function cleanContents(key,c) {
   return result;
 }
 
-// Clip in sheet coordinates for gravity, in vessel coordinates otherwise.
 function clip(points,y,sign) {
   const result=[];
   let a=points.at(-1);

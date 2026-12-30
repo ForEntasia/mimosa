@@ -5,7 +5,6 @@ import {electronProduct} from '../dist/mechanism.js';
 import {components,graph,valence,validateDoc} from '../dist/model.js';
 import {matchGraph} from '../dist/catalog.js';
 
-// Molécules sans hydrogènes dessinés ni stéréochimie, pour comparer deux étapes.
 function plain(doc) {
   const d=structuredClone(doc);d.items=[];
   const g=graph(d),count=new Map(d.atoms.map(a=>[a.id,valence(a,g.adj.get(a.id)).h+g.adj.get(a.id).filter(e=>g.atoms.get(e.other).el==='H').length]));
@@ -20,7 +19,6 @@ test('chaque étape calculée donne bien l’étape dessinée ensuite',()=>{
     const where=entry.name+' étape '+(i+1),{doc}=mechanismState(entry.steps[i]);
     for(const b of doc.bonds) b.stereo='';
     const obtained=plain(electronProduct(doc,new Set(doc.items.map(a=>a.id)))),next=plain(mechanismState(entry.steps[i+1]).doc);
-    // Tout ce qui est produit est dessiné ensuite, ou annoncé parti au-dessus de la flèche.
     const missing=obtained.filter(part=>!next.some(other=>matchGraph(part,other,true)));
     const gone=entry.steps[i].below;
     assert.equal(missing.length,gone?1:0,where+' : '+missing.map(part=>part.atoms.map(a=>a.el).join('')).join()+' / '+gone);

@@ -1,13 +1,10 @@
-/* ---------- Copie automatique dans le navigateur ---------- */
 const CLE = 'schema-physique-fusionne',
-  // Dans Mimosa, la page est affichée dans l'atelier Physique : elle garde toutes ses fonctions.
   fusion = parent !== window && !!window.DANS_MIMOSA,
   seul = parent === window || fusion;
 let echec = false,
   conflit = null,
   fichier = '',
   BD = '';
-// Message qui reste affiché tant que le problème n'est pas réglé
 function bandeau(id, t, l = []) {
   const b = $('#bandeau');
   if (!t) {

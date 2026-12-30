@@ -1,11 +1,8 @@
-/* ---------- Lien de partage ---------- */
-// Tout le schéma tient dans l'adresse, après le signe # : il n'est envoyé à aucun serveur.
 const b64u = u => {
     let s = '';
     for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192));
     return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   },
-  // on n'écrit que ce qui diffère des réglages par défaut
   allege = o => {
     const d = { ...BASE, ...T[o.t].d },
       r = { t: o.t };

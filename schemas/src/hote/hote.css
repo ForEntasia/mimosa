@@ -1,4 +1,3 @@
-/* Charte de Mimosa. Les variables --m-… viennent de la page de Mimosa, thème clair ou sombre. */
 :root {
   --ink: var(--m-text, #19293b);
   --mut: var(--m-muted, #4a6078);
@@ -92,7 +91,6 @@ header > .menu,
 .sw button[style] {
   background-clip: border-box;
 }
-/* Bibliothèque */
 #lib,
 #prop {
   scrollbar-width: thin;
@@ -140,7 +138,6 @@ header > .menu,
   color: #21354e;
   border-radius: 4px;
 }
-/* Feuille : points de Mimosa, toujours blanche comme les autres montages */
 #g2 path {
   display: none;
 }
@@ -175,7 +172,6 @@ header > .menu,
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-/* Fenêtres et menus */
 dialog,
 [role='menu'] {
   background: var(--ui);
@@ -223,7 +219,6 @@ pre {
     grid-template-columns: 0 minmax(0, 1fr) 0;
   }
 }
-/* Vue propre */
 body[data-propre='true'] :is(#bg, #ov, #rapide, #bub, #nal, #hint) {
   display: none;
 }
@@ -232,7 +227,6 @@ body[data-propre='true'] :is(#bg, #ov, #rapide, #bub, #nal, #hint) {
     justify-content: space-between;
   }
 }
-/* Écran simplifié : les réglages passent par-dessus la feuille, qui garde sa taille */
 body[data-ecran='true'],
 body[data-ecran='true'][data-objets='false'][data-reglages] {
   grid-template-columns: 0 minmax(0, 1fr);

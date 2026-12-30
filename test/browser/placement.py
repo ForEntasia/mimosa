@@ -10,19 +10,16 @@ def check_place(browser, url, out=None):
     go = lambda i: g.locator('#'+i).evaluate('e=>e.click()')
     go('mountMode'); go('mountElectrical'); g.click('[data-id=insert]')
     stage = g.locator('#mountStage'); drawers = lambda: g.locator('#mountSymbols details[open]>summary').all_inner_texts()
-    # Huit symboles courants visibles sans défiler, le reste fermé
     assert drawers() == ['Symboles courants'], drawers()
     cards = g.locator('#mountSymbols details[open] [data-mount-choice]'); assert cards.count() == 8
     assert g.evaluate("()=>[...document.querySelectorAll('#mountSymbols details[open] [data-mount-choice]')].every(b=>b.getBoundingClientRect().bottom<=innerHeight)")
     if out: g.screenshot(path=out/'tiroirs.png')
-    # Trois résistances en trois clics, Maj enfoncée
     pick = lambda key: g.locator(f'#mountSymbols details[open] [data-mount-choice="{key}"]').first.click()
     pick('resistor'); g.keyboard.down('Shift')
     for x in (150, 270, 390): stage.click(position={'x':x,'y':150})
     g.keyboard.up('Shift')
     nodes = mount_of(g)['nodes']; assert [n['label'] for n in nodes] == ['R1','R2','R3'], nodes
     expect(stage).to_have_attribute('data-tool', 'place')
-    # R tourne le symbole en main, Échap le range
     stage.hover(position={'x':250,'y':300})
     for _ in range(3): g.keyboard.press('r')
     stage.click(position={'x':250,'y':300}); last = mount_of(g)['nodes'][-1]
@@ -30,7 +27,6 @@ def check_place(browser, url, out=None):
     assert drawers() == ['Récents','Symboles courants'], drawers()
     pick('capacitor'); g.keyboard.press('Escape'); expect(stage).to_have_attribute('data-tool', 'select')
     stage.click(position={'x':450,'y':420}); assert len(mount_of(g)['nodes']) == 4
-    # Un fil entre R1 et R3, puis un condensateur posé dessus : en série, sans fenêtre
     g.keyboard.press('Control+a'); g.keyboard.press('Delete')
     pick('resistor'); g.keyboard.down('Shift'); stage.click(position={'x':120,'y':200}); stage.click(position={'x':460,'y':200}); g.keyboard.up('Shift'); g.keyboard.press('Escape')
     port = lambda n, i: g.locator('#mountScene [data-mount-port]').evaluate_all("(l,[id,i])=>{const r=l.find(p=>p.getAttribute('data-mount-node')===id&&p.getAttribute('data-mount-port')===String(i)).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}", [n['id'], i])
@@ -42,17 +38,14 @@ def check_place(browser, url, out=None):
     g.mouse.click(*middle); expect(g.locator('#dialog')).to_be_hidden()
     data = mount_of(g); assert len(data['links']) == 2 and data['nodes'][-1]['key'] == 'capacitor', (g.locator('#statusText').inner_text(), data)
     g.keyboard.press('Control+z'); assert len(mount_of(g)['links']) == 1
-    # Glisser depuis la bibliothèque jusqu’au fil
     if browser.browser_type.name == 'chromium':
         card = g.locator('#mountSymbols details[open] [data-mount-choice="inductor"]').first.bounding_box()
         g.mouse.move(card['x']+30, card['y']+30); g.mouse.down(); g.mouse.move(middle[0]-40, middle[1]+30, steps=4); g.mouse.move(*middle, steps=3); g.wait_for_timeout(200); g.mouse.move(middle[0]+1, middle[1]); g.mouse.up()
         data = mount_of(g); assert len(data['links']) == 2 and data['nodes'][-1]['key'] == 'inductor', (g.locator('#statusText').inner_text(), data)
-    # Favoris d’abord, et un tiroir ouvert le reste
     g.locator('#mountSymbols details[open] [data-mount-favorite="ac"]').first.click()
     assert drawers()[0] == 'Favoris', drawers()
     g.locator('#mountSymbols summary', has_text='Capacités').click(); g.locator('#mountSymbols details[open] [data-mount-favorite="polarcap"]').first.click()
     assert 'Capacités' in drawers(), drawers()
-    # Une borne au centre d’une lentille : un clic choisit la pièce, un double-clic l’ouvre, aucun lien ne part
     go('mountOptics'); pick('converge'); stage.click(position={'x':300,'y':300}); g.wait_for_timeout(700)
     x, y = g.locator('#mountScene [data-mount-port="2"]').evaluate('n=>{const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}')
     g.keyboard.press('Escape'); g.mouse.click(x, y); g.wait_for_timeout(700); g.mouse.click(x, y); g.wait_for_timeout(700)

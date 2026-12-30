@@ -155,7 +155,6 @@ def(
     },
   },
 );
-/* Champs : charges ponctuelles, plaques infinies en profondeur, fils infinis, spires circulaires (intégrales elliptiques) */
 function KE(m) {
   let a = 1,
     b = Math.sqrt(1 - m),
@@ -617,7 +616,6 @@ const croix = (x0, y0, x1, y1, out, p = 42) => {
     }
   return r;
 };
-// sens dans le plan de la feuille : x à droite, y en haut, z sortant
 const railS = o => {
   const B = o.B == 'sortant' ? 1 : -1;
   if (o.mode == 'générateur') {

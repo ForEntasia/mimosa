@@ -22,7 +22,6 @@ def check_balance(browser, url, out=None):
     assert [l['mechanical']['label'] for l in mount['links'] if l.get('mechanical')] == ['P','N','f','x','y'], mount['links']
     g.wait_for_timeout(300)
     if out: g.screenshot(path=out/'bilan.png')
-    # Tout s’annule d’un coup
     g.keyboard.press('Control+z'); mount = next(i['mount'] for i in saved(g)['pages'][0]['document']['items'] if i.get('mount')); assert len([l for l in mount['links'] if l.get('mechanical')]) == 2
     ctx.close(); assert not errors, errors
     print('M38 OK · système, forces, repère, équations et dessin', flush=True)

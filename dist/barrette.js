@@ -1,9 +1,7 @@
 import {keyboard} from './clavier.js';
 
-// La petite barre près de l’objet choisi. Elle propose les gestes les plus courants, sans jamais le couvrir.
 const margin=10;
 const crosses=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
-// Au-dessus, dessous, à droite, à gauche : la première place libre, ou celle qui gêne le moins les voisins.
 export function placeBar(target,size,area,blocked=[],neighbours=[]) {
   const within=(v,low,high)=>Math.max(low,Math.min(v,high));
   const middle=within(target.x+(target.w-size.w)/2,area.x+4,area.x+area.w-size.w-4),beside=within(target.y+(target.h-size.h)/2,area.y+4,area.y+area.h-size.h-4);
@@ -17,7 +15,6 @@ export function placeBar(target,size,area,blocked=[],neighbours=[]) {
   }
   return best&&{x:best.x,y:best.y};
 }
-// Un panneau posé sur le bord de la feuille réduit la place utile.
 export function freeArea(area,panels) {
   let left=area.x,right=area.x+area.w;
   for(const p of panels) if(crosses(area,p)&&p.h>area.h/2) {
@@ -33,7 +30,6 @@ function around(rects) {
   return {x,y,w:Math.max(...rects.map(r=>r.x+r.w))-x,h:Math.max(...rects.map(r=>r.y+r.h))-y};
 }
 
-// read() donne les objets choisis et leurs actions. Une action relit le dessin au moment du clic.
 export function createObjectBar({read,panels,run}) {
   const wide=window.matchMedia?.('(min-width:700px)');
   if(!wide) return {update() {}};
@@ -59,7 +55,6 @@ export function createObjectBar({read,panels,run}) {
       };
     } else button.onclick=e=>{
       shut();run(action);
-      // Après un clic de souris, les flèches doivent déplacer l’objet et non rester sur la barre.
       if(e.detail&&!document.querySelector('dialog[open]')) stage.focus({preventScroll:true});
     };
     return button;
@@ -70,7 +65,6 @@ export function createObjectBar({read,panels,run}) {
     bar.style.visibility='hidden';bar.hidden=false;
     const size={w:bar.offsetWidth,h:bar.offsetHeight},blocked=panels().map(rect).filter(seen),area=freeArea(rect(stage),blocked);
     const spot=placeBar(around(chosen),size,area,blocked,others);
-    // Une liste ouverte reste sous la main, même quand la place manque.
     if(!spot&&(choices.hidden||!bar.style.left)) {bar.hidden=true;return;}
     const x=spot?.x??Math.min(parseFloat(bar.style.left),area.x+area.w-size.w-4),y=spot?.y??Math.min(parseFloat(bar.style.top),area.y+area.h-size.h-4);
     bar.style.left=Math.round(x)+'px';bar.style.top=Math.round(y)+'px';bar.style.visibility='';

@@ -83,7 +83,6 @@ export function geometryBounds(data,ids) {
     Math.max(...boxes.map(b=>b[2])),Math.max(...boxes.map(b=>b[3]))];
 }
 
-// Le barycentre reste fixe sous rotation, même pour un groupe asymétrique.
 export function groupFrame(data,selection) {
   const ids=new Set(selectedNodeIds(data,selection));
   if(!ids.size) return null;
@@ -243,7 +242,6 @@ export function pasteMountSelection(data,sample,newId,offset) {
     ids:[...nodes.filter(n=>!['mechanicalEnd','opticalRayPoint','opticalAxisPoint'].includes(n.key)),...links.filter(l=>!l.rigid),...guides].map(item=>item.id)};
 }
 
-// Au niveau ouvert, chaque enfant direct est une unité de sélection.
 function units(data,scope=null) {
   const parents=new Map((data.groups??[]).map(g=>[g.id,g.parent??null]));
   const result=new Map();
@@ -357,7 +355,6 @@ export function duplicateLayer(data,layerId,newId) {
   const own=item=>mountLayerFor(item)===layerId;
   const selected=new Set(mountItems(data).filter(own).map(o=>o.id));
   if(!selected.size) throw Error('Le calque est vide.');
-  // Un tracé copié emporte ses supports. Un raccord externe non sélectionné reste sur l’original.
   for(const guide of data.guides??[]) if(own(guide)) for(const id of guide.refs) selected.add(id);
   for(const link of data.links) if(selected.has(link.id)) {
     selected.add(link.a.id);selected.add(link.b.id);

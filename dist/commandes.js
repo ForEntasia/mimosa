@@ -1,6 +1,5 @@
 import {foldSymbol} from './symbolindex.js';
 
-// Le premier champ est le nom affiché. Les anciens noms restent des clés de recherche.
 const vocabulary=[
   ['Bilan de réaction',['Bilan stœchiométrique','Calculateur de réaction','Bilan et réactif limitant','Réaction'],'reaction'],
   ['Étape de mécanisme',['Mécanisme local','Calculer une étape de mécanisme','Produit de l’étape électronique']],
@@ -14,7 +13,6 @@ const vocabulary=[
   ['Banque de réactions',['Toutes les fiches']],
   ['Exemples organiques',['Bibliothèque de réactions organiques']]
 ];
-// L’hôte remplace cette fonction pour afficher les lettres choisies.
 export const keyLabel={of:key=>key};
 const names=new Map();
 for(const entry of vocabulary) for(const key of [entry[0],...entry[1]]) names.set(key,entry);
@@ -54,7 +52,6 @@ export function menuRecords(groups,atelier,skip) {
   return rows;
 }
 
-// Une insertion, suppression, substitution ou inversion de lettres voisines.
 function near(a,b) {
   if(a.length<4||Math.abs(a.length-b.length)>1) return false;
   let i=0;

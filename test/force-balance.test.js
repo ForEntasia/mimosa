@@ -25,7 +25,6 @@ test('chaque force part du bon point : poids au centre, réaction au contact',()
   assert.deepEqual(next.links.filter(l=>l.mechanical).map(l=>[l.mechanical.label,l.a.port,l.mechanical.follow]),[['P',2,'fixed'],['N',4,'local']]);
   const start=mountPort(b,4),end=next.nodes.at(-1),incline=d.nodes.find(n=>n.key==='incline'),n=mountPort(incline,1);
   assert.ok(Math.abs((end.x-start.x)*n.dy-(end.y-start.y)*n.dx)<1e-6&&(end.x-start.x)*n.dx>0);
-  // Refaire le bilan ne double rien, et le poids suit le solide.
   assert.ok(proposeForces(next,next.nodes.find(n=>n.id===b.id)).filter(f=>f.on).every(f=>f.link));
   const again=drawBalance(next,b,proposeForces(next,b),()=>'y');assert.equal(again.links.length,next.links.length);
 });

@@ -31,7 +31,6 @@ function crc32(bytes) {
   return (n^0xffffffff)>>>0;
 }
 
-// OpenDocument uses an uncompressed mimetype as the first entry.
 function zip(files) {
   const local=[],central=[];
   let offset=0,centralSize=0;
@@ -71,7 +70,6 @@ const pt=n=>`${rounded(n)}pt`;
 const noPaint=value=>!value||value==='none'||value==='transparent';
 const pathTokens=/[MLHVQCZmlhvqcz]|[+-]?(?:\d*\.\d+|\d+\.?)(?:e[+-]?\d+)?/gi;
 
-// Convert the renderer's quadratic curves to cubic curves used by Draw.
 export function svgPathSegments(path) {
   const tokens=path.match(pathTokens)??[],result=[];
   let i=0,x=0,y=0,startX=0,startY=0;
@@ -245,7 +243,6 @@ export function exportOpenDocument(doc,format,options={}) {
   return new Blob(zip(files),{type:mime});
 }
 
-// Read the Orbital entry by its exact archive path. Other members are never extracted.
 export const importOpenDocument = async bytes=>{
   const invalid=()=>Error('Archive OpenDocument illisible ou endommagée.');
   const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);

@@ -175,7 +175,6 @@ function layout(doc) {
     const placed=new Set(),queue=[];
     const seed=a=>{placed.add(a.id);queue.push(a);};
     if(part.bonds.length===part.atoms.length) {
-      // Strip terminal branches to recover the single ordered cycle.
       const degree=new Map(part.atoms.map(a=>[a.id,adj.get(a.id).length]));
       const leaves=part.atoms.filter(a=>degree.get(a.id)===1);
       for(const leaf of leaves) {
@@ -202,7 +201,6 @@ function layout(doc) {
         if(placed.has(other)) continue;
         const z=atoms.get(other);
         const neighbors=links.filter(link=>placed.has(link.other)).map(link=>atoms.get(link.other));
-        // Reserve three evenly spaced rays at the start of branched fragments.
         const first=neighbors.length===0&&links.length>=3 ? -Math.PI/2 : null;
         const p=first==null?nextBond(a,neighbors,{linear,avoid:queue}):
           {x:a.x+bondLength*Math.cos(first),y:a.y+bondLength*Math.sin(first)};
@@ -210,7 +208,6 @@ function layout(doc) {
       }
     }
     if(part.bonds.length>part.atoms.length&&part.atoms.length<=240) {
-      // Reconcile extra closures in fused or bridged rings.
       for(let pass=0;pass<70;pass++) {
         for(const b of part.bonds) relax(atoms.get(b.a),atoms.get(b.b),bondLength,.17);
         for(let i=0;i<part.atoms.length;i++) for(let j=i+1;j<part.atoms.length;j++) {

@@ -33,7 +33,6 @@ test('mélanges, oxydes, cycles et chute',()=>{
   assert.ok(Math.abs(bubble(1,mix).T-353.25)<.1&&Math.abs(bubble(0,mix).T-383.8)<.1);
   for(const x of [.2,.5,.8]) assert.ok(bubble(x,mix).y>x);
   const e=eutectic([11000,544],[6200,594]);assert.ok(e.T<544&&e.x>0&&e.x<1);
-  // Carboréduction de FeO par C : inversion vers 1020 K.
   assert.ok(ellingham('CO',900)>ellingham('Fe',900)&&ellingham('CO',1100)<ellingham('Fe',1100));
   const cycle=cyclePath([1,1],[['isotherme',2],['isochore',.25],['isotherme',1],['isochore',1]]).at(-1).points.at(-1);
   assert.ok(Math.hypot(cycle[0]-1,cycle[1]-1)<1e-9);
@@ -51,7 +50,6 @@ test('transformer sa molécule donne le produit attendu',()=>{
     ['CCC(=O)OC','Double addition de CH₃MgBr','CCC(C)(C)O'],['CC(=O)O','Estérification de Fischer','CC(=O)OCC'],['O=C1CCCCC1','Réduction par NaBH₄','OC1CCCCC1'],['CC(=O)NC','Hydrolyse de l’amide','CC(=O)O'],
     ['CCCC#N','Réduction du nitrile','CCCCN'],['CC(C)(C)Br','Hydrolyse SN1','CC(C)(C)O']])
     assert.ok(same(product(from,name),to),from+' '+name);
-  // Ce qui ne réagit pas ne doit pas être proposé.
   const names=s=>transform(fromSmiles(s)).map(r=>r.rule.name);
   assert.deepEqual(names('Oc1ccccc1'),[]);assert.ok(!names('CC(C)(C)O').some(n=>n.startsWith('Oxydation')));assert.ok(!names('CC(=O)O').includes('Réduction par NaBH₄'));
   assert.ok(!names('CC(C)(C)Br').includes('Substitution par CN⁻'));assert.ok(!names('CCC(=O)OC').includes('Alkylation de l’énolate'));

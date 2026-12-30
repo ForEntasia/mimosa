@@ -16,12 +16,10 @@ def check_prepa(browser, url, out):
     ctx, g, errors = open_page(browser, url, viewport={'width':1366,'height':768})
     g.click('[data-id=insert]')
     count = g.locator('.library-count')
-    # Élargir, corriger, classer
     cards(g, 'lentille', subject='chemistry'); expect(count).to_contain_text('dans toutes les matières')
     cards(g, 'aldolisatoin'); expect(count).to_contain_text('« aldolisation »')
     cards(g, 'newman', subject='chemistry'); expect(g.locator('.library-tool').first).to_be_visible()
     assert not g.evaluate(SMALL), g.evaluate(SMALL)
-    # Un schéma type dans chaque mode : structure, dessin, et depuis la physique
     total = g.locator('#counts')
     cards(g, 'Diagramme potentiel-pH du fer'); g.locator('.library-card button').first.click()
     expect(g.locator('#statusText')).to_contain_text('posé sur la feuille'); expect(g.locator('#drawMode')).to_have_attribute('aria-pressed', 'true')
@@ -29,14 +27,11 @@ def check_prepa(browser, url, out):
     if not g.locator('#screenLibrary').is_visible(): g.click('[data-id=insert]')
     cards(g, 'SN2 · inversion de Walden'); g.locator('.library-card button').first.click()
     expect(g.locator('#structureMode')).to_have_attribute('aria-pressed', 'true')
-    # Chapitre de prépa
     g.click('.library-types >> text="Modèles"'); g.fill('#librarySearch', ''); g.select_option('#libraryChapter', 'Cristaux')
     expect(g.locator('.library-card').first).to_be_visible(); assert g.locator('.library-card').count() >= 5
-    # Version R
     g.click('.library-types >> text="Réactions"'); g.fill('#librarySearch', 'Saponification')
     g.locator('.library-card', has_text='Saponification').first.locator('button >> text="Version R"').click()
     expect(g.locator('#scene')).to_contain_text('R′')
-    # Trois étapes enchaînées à partir de sa propre molécule
     g.keyboard.press('Escape'); g.click('#stage', position={'x':700,'y':600}); g.keyboard.press('Control+a'); g.keyboard.press('Delete')
     expect(total).to_contain_text('0 atome')
     if not g.locator('#screenLibrary').is_visible(): g.click('[data-id=insert]')
@@ -50,7 +45,6 @@ def check_prepa(browser, url, out):
     g.click('#dialog footer button[value=cancel]')
     expect(total).to_contain_text('3 annotations')
     g.screenshot(path=out/'synthese.png')
-    # Cartes de révision, réponses conservées
     g.click('.library-extra >> text="Cartes de révision…"')
     g.select_option('#revisionChapter', 'Diels-Alder')
     first = g.locator('#revisionCount').inner_text()

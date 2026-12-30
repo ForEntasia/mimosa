@@ -1,4 +1,3 @@
-/* ---------- Mini-LaTeX ---------- */
 const FF = '"STIX Two Text","Times New Roman",Times,serif',
   mc = document.createElement('canvas').getContext('2d');
 const SY = {
@@ -197,7 +196,6 @@ function math(s, z) {
         };
       }
       if (n == 'left') {
-        // parenthèses, crochets et barres à la hauteur de leur contenu
         const o = s[i++] == '\\' ? s[i++] : s[i - 1];
         let k = 1,
           j = i;

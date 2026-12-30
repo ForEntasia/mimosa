@@ -1,7 +1,6 @@
 import {blank,item,merge,uid} from './model.js';
 import {glyphs,scientificRuns} from './scientifictext.js';
 
-// Petite plume pour composer un schéma avec les objets ordinaires de la feuille : tout reste modifiable.
 export const inks={blue:'#1f5fa8',red:'#b3261e',green:'#1a7f4b',orange:'#b85a00',violet:'#6d3fa0',grey:'#75827d',dark:'#203344'};
 export function textWidth(text,size=15) {
   return scientificRuns(text).reduce((w,run)=>w+glyphs(run.text)*(run.script?.75:1),0)*size;
@@ -17,10 +16,8 @@ export function pen(name) {
     plot:(f,from,to,o={})=>{const n=o.steps??80,points=Array.from({length:n+1},(_,i)=>f(from+(to-from)*i/n));return p.path(points,o);},
     disc:(x,y,r,o={})=>push('shape',x-r,y-(o.ry??r),{style:'ellipse',x2:x+r,y2:y+(o.ry??r),fill:o.fill,color:o.color,strokeSize:o.width??1.2,dash:o.dash}),
     box:(x,y,x2,y2,o={})=>push('shape',x,y,{style:o.round?'rounded':'rectangle',x2,y2,fill:o.fill,color:o.color,strokeSize:o.width??1.4,dash:o.dash}),
-    // x est le milieu du texte, sauf avec align.
     text:(x,y,text,o={})=>{
       const size=o.size??15,plain=text.replaceAll('\u20d7',''),w=textWidth(plain,size),left=x-(o.align==='start'?0:o.align==='end'?w:w/2);
-      // Une lettre suivie de U+20D7 est un vecteur : sa flèche est tracée, sans dépendre de la police.
       text.split('\u20d7').slice(0,-1).reduce((before,part)=>{
         const end=left+textWidth(before+part,size),from=end-textWidth(part.at(-1),size);
         p.line([from,y-size*.62],[end+2,y-size*.62],{width:1.1,color:o.color});p.path([[end-2,y-size*.62-2.5],[end+2,y-size*.62],[end-2,y-size*.62+2.5]],{width:1.1,color:o.color});return before+part;
@@ -37,12 +34,10 @@ export function pen(name) {
       p.arrow([x,y],[x+w+16,y],{width:1.8});p.arrow([x,o.low?y+o.low:y],[x,y-h-16],{width:1.8});
       p.text(x+w+20,y+(o.under??16),horizontal,{italic:!o.plain,align:o.end??'start'});p.text(x-8,y-h-14,vertical,{italic:!o.plain,align:'end'});
     },
-    // Un seul groupe : le schéma se déplace d’un bloc, et peut être dégroupé.
     done() {if(!doc.atoms.length) {const group=uid();for(const i of doc.items) i.group=group;}return doc;}
   };
   return p;
 }
-// Repère gradué : renvoie la fonction qui place un point (x, y) du graphe sur la feuille.
 export function frame(p,{x=0,y=0,w=360,h=260,from,to,xticks=[],yticks=[],labels,grid=false,size=13}) {
   const at=(u,v)=>[x+(u-from[0])/(to[0]-from[0])*w,y-(v-from[1])/(to[1]-from[1])*h];
   const base=y,left=x,show=v=>String(Math.round(v*1000)/1000).replace('.',',').replace('-','−');

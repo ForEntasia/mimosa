@@ -14,7 +14,6 @@ test('La cible provisoire reste indépendante de la sélection',()=>{
   }
 });
 
-// Isoler le cycle des commandes sans charger les deux éditeurs SVG.
 function setup(t) {
   class Element {
     children=[];

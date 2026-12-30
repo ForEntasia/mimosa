@@ -22,8 +22,6 @@ export function nominalValue(n){
   return v;
 }
 
-// One current unknown per component. Each row represents a terminal relation,
-// including an open circuit (I = 0) or an ideal short (U = 0).
 export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(),reference='',controls=new Map(),potentials=false,explain=false,phasors=false,dynamics=null,stages=null}={}){
   if(!Number.isFinite(hz)||hz<0||hz>1e10||!Number.isFinite(temperature)||temperature<=-273.15||temperature>2000)
     throw Error('Fréquence de 0 à 10¹⁰ Hz et température entre −273,15 °C (exclu) et 2 000 °C.');
@@ -83,13 +81,11 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
       const series=(r,q=0,e=0)=>{across();stamp(i,i,-r,-q);rows[i][total]=e;};
       const parallel=(g,q)=>{across(g,q);stamp(i,i,-1);};
       if(type==='amp'){
-        // Output current is positive when delivered to the load.
         stamp(z,i,-1);
         const stage=stages?.get(n.id);
         if(stage){
           if(stage.forced!=null){stamp(i,z,1);rows[i][total]=stage.forced;}
           else {
-            // (1/A0 + p/(2π ft)) Vs = V+ − V−. Implicit Euler in time.
             stamp(i,y,1);stamp(i,x,-1);
             stamp(i,z,-stage.inverse,-hz/stage.gbw);
             rows[i][total]=-stage.history;
@@ -105,8 +101,6 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
       }
       stamp(x,i,1);stamp(y,i,-1);
       if(dynamics&&(type==='C'||type==='L')){
-        // h=0 fixes the state during initialization and switching.
-        // Use backward Euler for slew-limited stages and trapezoidal integration otherwise.
         const {h,previous}=dynamics,old=previous.get(n.id),k=h/(2*v);
         if(dynamics.euler){
           if(type==='C') series(2*k,0,old.u);
@@ -114,7 +108,6 @@ export function solveMeasured(d,{real=false,hz=0,temperature=20,offsets=new Map(
         }else if(type==='C') series(k,0,old.u+k*old.i);
         else {stamp(i,i,1);across(-k);rows[i][total]=old.i+k*old.u;}
       }else if(type==='R'||type==='L'){
-        // Series branch r+jx in parallel with a stray capacitor.
         const r=type==='R'?v:rs,t=type==='R'?ls:w*v;
         across(1-t*cs,r*cs);stamp(i,i,-r,-t);
       }else if(type==='C'){
@@ -208,7 +201,6 @@ export function measurementText(report){
 }
 
 
-// Écrire les valeurs dans les fractions d'origine sans interpréter les étiquettes comme du code.
 const decimalSI=value=>String(Number(value.toPrecision(9))).replace('.',',').replace(/^-/, '−');
 export function electricalReading(value,unit){
   if(!Number.isFinite(value)) throw Error('Résultat hors plage numérique.');
@@ -245,7 +237,6 @@ export function circuitNumbers(drawing,solution){
   });
 }
 
-// Saisie de la valeur nominale d'un composant. Les textes des autres ateliers restent libres.
 export function normalizeElectricalValue(key,input){
   const unit=modelFor(key)?.unit,raw=input.trim();
   if(!unit||!raw||/^\p{L}[\d₀-₉]*$/u.test(raw)) return raw;

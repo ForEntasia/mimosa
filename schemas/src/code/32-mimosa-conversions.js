@@ -1,4 +1,3 @@
-/* ---------- Conversions ---------- */
 function enTex(s) {
   s = String(s || '').trim();
   if (!s) return '';
@@ -34,7 +33,6 @@ const montElec = d =>
   });
 const PROPRES = ['id', 'key', 'x', 'y', 'turn', 'angle', 'label', 'value', 'flipX', 'flipY', 'scale', 'labelSide', 'note'];
 const ALIM = ['opamp', 'opampTriangle', 'opampEuropeanPlus'];
-// Bornes d'une pièce dans l'ordre de Mimosa (l'ALI d'ici range les siennes de haut en bas)
 const bornesDe = o => (o.t == 'ali' ? ALIS(o).map(i => anch(o)[i]) : anch(o));
 function piece(n, ox = 0, oy = 0) {
   const at = p => [N(p.x * ME + ox), N(p.y * ME + oy)],
@@ -77,7 +75,6 @@ function piece(n, ox = 0, oy = 0) {
     return [o];
   }
   if (ALIM.includes(n.key) && (n.scale || 1) == 1) {
-    // un miroir gauche-droite = un demi-tour et un miroir haut-bas
     const inv = (n.key == 'opampEuropeanPlus') ^ !!n.flipY ^ !!n.flipX;
     return [
       mk('ali', {
@@ -124,7 +121,6 @@ function filsDe(p, o = {}) {
   }
   return l;
 }
-// Fils d'un même réseau qui se recouvrent : un seul trait, et un point là où ils se séparent.
 function fondre(L, bornes) {
   const net = [],
     out = [],
@@ -231,7 +227,6 @@ function pieces(d, ox = 0, oy = 0) {
           const p = MIM.mountPort(n, i);
           return [N(p.x * ME + ox), N(p.y * ME + oy)];
         });
-      // Nos symboles ont parfois des bornes plus proches : un bout de fil prolonge celles de Mimosa.
       if (o && !T[o.t].seg && (o.t == 'ali' || VRAI[T[o.t].mim]))
         bornesDe(o).forEach((a, i) => {
           const b = [N(a[0]), N(a[1])];
@@ -268,7 +263,6 @@ function pieces(d, ox = 0, oy = 0) {
   }
   return [...fondre(E, bornes), ...w, ...l];
 }
-// Deux dessins ont-ils les mêmes connexions ? Un fil qui longe une borne pourrait en créer une de trop.
 const reseaux = (d, pile) =>
   MIM.numberCircuit(d)
     .networks.map(n =>
@@ -350,7 +344,6 @@ function tard() {
     s.outerHTML = thumb(s.dataset.tard);
   });
 }
-// Avant de séparer, chaque étude d'optique devient autonome : elle garde ses réglages et reste calculée.
 function detacher(d0) {
   const d = structuredClone(d0);
   for (const n of [...d.nodes]) {
@@ -358,7 +351,6 @@ function detacher(d0) {
     if (n.study.refs) {
       const [L, O] = n.study.refs.map(i => d.nodes.find(q => q.id == i));
       if (!L || !O || L.turn || L.angle) continue;
-      // lentille et objet : nos propres objets tracent les rayons en direct
       L.natif = ['lentille', { f: N(L.optics.focal * ME), h: 200, F: "F'", O: 'O' }];
       O.natif = ['objet', { h: N((O.optics?.height ?? 24) * ME) }];
       const A = d.nodes.filter(q => q.key == 'opticalAxisPoint').map(q => q.x),
@@ -431,7 +423,6 @@ function deMimosa(j) {
   }
   return { version: FORMAT, objets: l };
 }
-// 4k7 → 4.7k, 2R2 → 2.2
 const lisible = v =>
   String(v ?? '')
     .trim()
@@ -439,7 +430,6 @@ const lisible = v =>
       /^(\d+)([kKMGmµμunpRΩ])(\d+)(\s*(?:Ω|ohms?|F|H|V|A)?)$/,
       (_, a, p, b, u) => `${a}.${b}${/[RΩ]/.test(p) ? '' : p}${u}`,
     );
-/* Circuit dessiné ici → réseau que lisent les outils de Mimosa */
 function circuit(l = vis(), eq = false) {
   const E = l.filter(o => T[o.t].elec),
     P = [],

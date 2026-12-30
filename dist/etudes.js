@@ -4,7 +4,6 @@ import {solveMeasured,electricalReading} from './measured.js';
 import {seriesLoop} from './transient.js';
 import {numberCircuit} from './electric.js';
 
-// Les études d’électricité, rangées comme en cours. Chaque règle rend '' si l’étude convient, sinon ce qui manque.
 const drawn=new Set(['earth','junction','node','corner','netLabel']);
 const type=n=>modelFor(n.key)?.type,has=(d,...types)=>d.nodes.some(n=>types.includes(type(n)));
 const active=n=>['npn','pnp','mos','nmos','pmos','zener'].includes(n.key)||type(n)==='diode';
@@ -15,7 +14,6 @@ const source=d=>has(d,'V','I')?'':'Il manque une source.';
 const free=()=>'';
 const reason=(...rules)=>d=>{for(const rule of rules) {const text=rule(d);if(text) return text;}return '';};
 const studyGroups=['Lois','Temps','Fréquence','Électronique','Autres'];
-// nom affiché sans points de suspension, groupe, règle, outil utilisable sans circuit
 const rules=[
   ['Calculer U et I','Lois',reason(linear,source)],
   ['Écrire U et I sur le schéma','Lois',reason(unwired,d=>d.nodes.every(n=>drawn.has(n.key)||modelFor(n.key))?'':'Un composant du schéma n’a pas de modèle de calcul.',source)],
@@ -36,7 +34,6 @@ const rules=[
   ['Électronique numérique','Électronique',free,true]
 ];
 const plain=text=>text.replace(/^✓ /,'').replace(/…$/,'').trim();
-// Range les commandes du menu Calculer : celles qui conviennent d’abord, les outils libres ensuite, puis les autres avec leur raison.
 export function sortStudies(entries,drawing) {
   const groups=new Map(studyGroups.map(name=>[name,[]]));
   const walk=list=>{for(const [name,action] of list) {
@@ -50,7 +47,6 @@ export function sortStudies(entries,drawing) {
   return [...groups].filter(([,list])=>list.length).map(([name,list])=>({name,list:list.sort((a,b)=>a.rank-b.rank||a.order-b.order)}));
 }
 
-// U et I écrits près des flèches. Le résultat dépend du circuit, pas de la place des pièces : il est gardé pendant un glissement.
 const kept=new Map();
 export function circuitReadings(data) {
   if(!data.readings) return null;
@@ -65,14 +61,12 @@ export function circuitReadings(data) {
   kept.set(key,result);
   return result;
 }
-// Sens des flèches de chaque dipôle. « usual » : générateur pour les sources, récepteur pour le reste.
 export function readingSenses(data,{hz=0,rule='usual'}={}) {
   const values=new Map(solveMeasured({...data,nodes:data.nodes.map(({sense,...n})=>n)},{hz}).values.map(row=>[row.id,row]));
   return data.nodes.map(n=>{
     const row=values.get(n.id),kind=type(n);
     if(!row||kind==='amp'||['meter','wire','ammeter','open'].includes(kind)||['terminalIn','rail','refV'].includes(n.key)) return n;
     if(rule==='keep'&&n.sense) return n;
-    // La tension affichée est positive quand c’est possible ; le courant suit la convention choisie.
     const u=hz||row.u>=0?1:-1,generator=['V','I'].includes(kind)&&rule!=='receiver';
     return {...n,sense:[u,generator?-u:u]};
   });

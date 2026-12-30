@@ -23,7 +23,6 @@ const darkPalette={O:'#ff8e9b',N:'#a3c6ff',Cl:'#97e7be',F:'#97e7be',Br:'#ffab84'
 const sub=n=>String(n).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]);
 const sup=n=>String(n).replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
 export function atomLabelVisible(a,adj,mode) {
-  // A lone atom has no vertex to click. Never discard an isotope or custom label.
   if(a.el!=='C'||!adj.length||a.isotope||a.displayLabel) return true;
   return a.showCarbon??Boolean(mode==='developed'||mode==='semi'||a.charge||a.h>0||a.radical||a.lonePairs>0);
 }
@@ -557,7 +556,6 @@ export function spatialSvg(doc,pitch,yaw) {
   const projected=projectPoints(points,pitch,yaw);
   const extent=Math.max(1,...points.map(a=>Math.hypot(...a.xyz.map((x,k)=>x-points[0].xyz[k]))));
   const size=350;
-  // Retain a common rotation scale, shrinking only where a projected label would clip.
   const scale=projected.reduce((k,p)=>Math.min(k,155/Math.abs(p.x),110/Math.abs(p.y)),250/extent);
   const board=svg('svg',{viewBox:`0 0 ${size} 260`,class:'spatial-board','aria-label':'Projection spatiale'});
   const memo=new Map(projected.map(a=>[a.id,a]));

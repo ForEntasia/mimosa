@@ -136,7 +136,6 @@ const CY = {
     [8.21, 1, 'P'],
   ],
 };
-// étapes libres : « isotherme 2 » va au volume 2, « isochore 1 » va à la pression 1
 function cyc(o) {
   if (o.kind != 'Personnalisé') return { q: CY[o.kind] || CY.Carnot };
   const n = t => parseFloat(String(t).replace(',', '.')),
@@ -373,7 +372,6 @@ def(
   },
 );
 C('Diagrammes thermodynamiques');
-/* Fluide de van der Waals en variables réduites : tous les diagrammes sont cohérents entre eux */
 const VC = 2.6,
   vP = (T, v) => (8 * T) / (3 * v - 1) - 3 / v / v,
   vS = (T, v) => (8 / 3) * (VC * Math.log(T) + Math.log(3 * v - 1)),

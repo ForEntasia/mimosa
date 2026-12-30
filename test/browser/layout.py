@@ -10,7 +10,6 @@ OLD = """()=>{const out=[];for(const root of document.querySelectorAll('#menus>.
     if(f.className==='menu-branch'){if(q.getAttribute('aria-expanded')!=='true')q.click();walk(f.lastElementChild,path+' › '+q.textContent);}
     else out.push([path,q.firstChild.textContent.trim().replace('✓ ','')]);}};
   walk(root.lastElementChild,b.textContent);b.click();}return out}"""
-# Commandes de l’ancien menu devenues un bouton ou une fiche : où elles se trouvent maintenant.
 ELSEWHERE = {
     'barre du haut': {'Annuler','Rétablir','Enregistrer','Rechercher une commande…'},
     'outils': {'Sélection par rectangle','Sélection au lasso','Sélection polygonale','Sélection / déplacement','Gomme','Sélectionner un élément','Dessin normal','Dessin continu',
@@ -68,7 +67,6 @@ def check_places(browser, url):
         for a in places:
             for b in places:
                 if a < b:
-                    # « Bilan de réaction… » calcule, « Bilan de réaction » est un modèle ; une page peut porter n’importe quel nom.
                     both = {n for n in set(places[a]) & set(places[b])}
                     assert not both, (workshop, a, b, both)
         wide = g.evaluate("[...document.querySelectorAll('#screenTop>*,#screenRail>*')].filter(e=>e.checkVisibility()).every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})")
@@ -90,7 +88,6 @@ def check_library(browser, url, out):
         cards(g, name)
         found = g.locator('.library-card b').all_inner_texts()
         assert found.count(name) == 1, (name, found)
-    # Les deux versions d’un même modèle restent accessibles
     cards(g, 'Lunette afocale')
     g.locator('.library-card button').first.click()
     assert g.locator('.library-choice button').all_inner_texts() == ['Montage','Schéma de cours']
@@ -104,7 +101,6 @@ def check_library(browser, url, out):
     expect(g.locator('#screenAtelier')).to_contain_text('Schémas de cours')
     frame = next(f for f in g.frames if f.parent_frame)
     frame.wait_for_function('doc.length>3')
-    # Les réactions s’ouvrent aussi depuis la physique, sans se mêler aux molécules
     g.select_option('#librarySubject', 'optics')
     g.fill('#librarySearch', '')
     g.click('.library-types >> text="Réactions"')
@@ -113,7 +109,6 @@ def check_library(browser, url, out):
     g.click('.library-extra >> text="Fiches de réactions…"')
     expect(g.locator('#dialog')).to_be_visible()
     g.keyboard.press('Escape')
-    # Un clic pose la réaction entière sur la feuille, puis Annuler la retire
     g.fill('#librarySearch', 'Lindlar')
     g.locator('.library-card button').first.click()
     expect(g.locator('#screenAtelier')).to_contain_text('Structure')
@@ -128,7 +123,6 @@ def check_library(browser, url, out):
     expect(g.locator('#counts')).to_contain_text('0 atome')
     g.click('.library-card >> text="Poser sans le produit"')
     expect(g.locator('#counts')).to_contain_text('6 atomes')
-    # Chapitres, niveaux, et anciennes fiches toujours présentes
     g.fill('#librarySearch', '')
     g.select_option('#libraryChapter', 'Diels-Alder')
     expect(g.locator('.library-count')).to_have_text('8 résultats')
@@ -142,7 +136,6 @@ def check_library(browser, url, out):
             old += int(g.inner_text('.library-count').split()[0])
     assert old == 201, old
     g.select_option('#libraryChapter', '')
-    # Molécule depuis un autre atelier
     cards(g, 'éthanol', 'Molécules', 'chemistry')
     g.locator('.library-card button').first.click()
     g.click('.library-choice >> text="Molécule"')
@@ -151,7 +144,6 @@ def check_library(browser, url, out):
     b = g.locator('#stage').bounding_box()
     g.mouse.click(b['x']+400, b['y']+300)
     expect(g.locator('#counts')).to_contain_text('3 atomes')
-    # Réglages : seulement avec un objet choisi
     g.click('#libraryClose')
     g.click('[data-id=select]')
     g.mouse.click(b['x']+80, b['y']+520)
@@ -164,7 +156,6 @@ def check_library(browser, url, out):
     g.click('#screenUndo')
     expect(g.locator('#counts')).to_contain_text('3 atomes')
     g.screenshot(path=out/'ecran.png')
-    # Aller et retour avec l’ancien écran, choix conservé
     g.click('#screenMenu'); g.click('#screenMenus summary >> text="Affichage"'); g.click('#screenMenus >> text="Revenir à l’ancien écran"')
     expect(g.locator('#menus')).to_be_visible(); expect(g.locator('#atomPalette')).to_be_visible()
     g.reload()

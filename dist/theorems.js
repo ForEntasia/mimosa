@@ -8,7 +8,6 @@ export function transformResistors(values,triangle=false){
   if(values.length!==3||values.some(x=>!Number.isFinite(x)||x<=0||x>1e12||x<1e-12))
     throw Error('Saisir trois résistances positives de 10⁻¹² à 10¹² Ω.');
   const [a,b,c]=values,sum=a+b+c,pair=a*b+b*c+c*a;
-  // Star A,B,C; triangle AB,BC,CA.
   return {series:sum,parallel:a*b*c/pair,converted:triangle?[a*c/sum,a*b/sum,b*c/sum]:[pair/c,pair/a,pair/b]};
 }
 
@@ -40,7 +39,6 @@ export function studyPort(d,{a,b,load='',ohms=1000,controls=new Map(),real=false
     if(n===resistor) return {...n,key:'open',realModel:undefined};
     return {...n,sense:[1,1]};
   });
-  // Probe current is measured from A to B. A negative ampere injects into A.
   function run(key,value,enabled=null){
     const nodes=base.map(n=>enabled!==null&&sources.some(s=>s.id===n.id)&&enabled!==n.id?{...n,value:'0'}:n);
     nodes.push({id,key,value,x:0,y:0,turn:0,label:'AB'});
@@ -59,7 +57,6 @@ export function studyPort(d,{a,b,load='',ohms=1000,controls=new Map(),real=false
     const u=run('voltmeter','',n.id).probe.u;
     return {label:n.label||n.id,u,i:u/(resistance+ohms)};
   });
-  // Apply the nodal formula only to a literal resistive star around A.
   const branches=[];
   let millman=null;
   const incident=networks.find(n=>n.number===a).contacts.filter(({node})=>node!==resistor&&
@@ -115,7 +112,6 @@ export function theoremText(t){
   return lines.join('\n');
 }
 
-// Only numeric results enter this SVG. The node names remain in the text output.
 export function equivalentSvg(t){
   function diagram(norton){
     const value=norton?t.norton:t.emf;

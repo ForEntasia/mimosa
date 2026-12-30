@@ -1,4 +1,3 @@
-/* ---------- Export ---------- */
 function getSVG(op = {}) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g');

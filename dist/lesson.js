@@ -37,7 +37,6 @@ function nodalSteps(result,index,detailed,add){
         'Dans la ligne '+equation(other,variables)+', soustraire '+fmt(factor)+' fois la ligne pivot pour éliminer '+variables[0]+'.',
         'Ligne simplifiée · '+equation(reduced,variables));
     }
-    // The solver only updates entries to the right of each pivot.
     for(let i=solution.length-1;i>=0;i--){
       const row=triangular[i],pivot=row[0];
       const sum=row.slice(1,-1).reduce((s,c,j)=>s+c*solution[i+j+1],0);
