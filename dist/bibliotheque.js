@@ -95,6 +95,8 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
   const extra=el('div');extra.className='library-extra';
   root.append(head,search,tabs,pick,filters,count,extra,native.panel,native.detail,list);
 
+  shut.title='Fermer la bibliothèque (Échap)';
+  for(const [node,text] of [[pick,'Limiter à une matière'],[part,'Limiter à un chapitre'],[year,'Limiter à un niveau'],[useful,'Dessiner, calculer ou préparer un TP'],[search,'Nom français ou anglais, formule, abréviation, code']]) node.title=text;
   const watcher=typeof IntersectionObserver==='function'?new IntersectionObserver(rows=>{
     for(const row of rows) if(row.isIntersecting) {watcher.unobserve(row.target);draw(row.target);}
   },{root:list,rootMargin:'200px'}):null;
@@ -187,7 +189,9 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     year.hidden=type!=='Réactions';useful.hidden=type!=='Modèles';
     if(symbols) {pick.hidden=false;native.search(search.value);return;}
     if(type==='Tracés') {
-      list.replaceChildren(commands(search.value));count.textContent='';
+      const tree=commands(search.value);
+      if(!tree.children.length) tree.append(el('p',search.value?'Aucun tracé de ce nom.':'Les tracés de cet atelier sont dans la colonne d’outils.'));
+      list.replaceChildren(tree);count.textContent='';
       pick.hidden=true;return;
     }
     pick.hidden=type==='Réactions';filters.hidden=!['Réactions','Modèles'].includes(type);
@@ -237,7 +241,7 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     }
   }
   for(const name of libraryTypes) {
-    const button=el('button',name);button.type='button';
+    const button=el('button',name);button.type='button';button.title=name==='Tout'?'Chercher dans tous les contenus':'Voir seulement : '+name.toLowerCase();
     button.onclick=()=>{
       type=name;limit=60;open=null;list.scrollTop=0;
       if(name==='Mes modèles') cards=null;
@@ -265,9 +269,9 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     detail() {
       symbols=false;native.panel.hidden=true;list.hidden=true;count.hidden=true;native.detail.hidden=false;
       extra.replaceChildren();
-      const back=el('button','‹ Retour à la liste');back.type='button';back.onclick=()=>{render();search.focus();};extra.append(back);
+      const back=el('button','Retour à la liste');back.type='button';back.onclick=()=>{render();search.focus();};extra.append(back);
     },
-    changed() {cards=null;if(!root.hidden) render();},
+    changed() {cards=null;if(!root.closest('[hidden]')) render();},
     get native() {return symbols;},search
   };
 }

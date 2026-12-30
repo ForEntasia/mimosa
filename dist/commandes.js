@@ -1,10 +1,12 @@
 import {foldSymbol} from './symbolindex.js';
+import {commandEntry} from './registre.js';
 
 const vocabulary=[
   ['Bilan de réaction',['Bilan stœchiométrique','Calculateur de réaction','Bilan et réactif limitant','Réaction'],'reaction'],
   ['Étape de mécanisme',['Mécanisme local','Calculer une étape de mécanisme','Produit de l’étape électronique']],
   ['Vue 3D',['Aperçu spatial','Aperçu spatial et VSEPR','Modèles VSEPR','Aperçu spatial et modèles VSEPR'],'spatial'],
   ['Ouvrir',['Ouvrir / Importer','Importer une structure','Ouvrir ou importer un document','Importer'],'open','folder','Ctrl+O'],
+  ['Enregistrer le projet',['Enregistrer','Télécharger le projet']],
   ['Préférences',['Préférences de dessin','Préférences du plan de travail'],'settings','gear'],
   ['Rechercher une commande',['Chercher une commande','Palette de commandes'],'palette','magnifier','Ctrl+K'],
   ['Transformer la structure',[],'commands','transform'],
@@ -34,9 +36,9 @@ export function labelToolbar(byId) {
 }
 export function commandRecord(label,atelier,path,action,shortcut='',words='',enabled=()=>true) {
   const raw=label.replace(/…$/,''),[name,aliases,,image,key]=names.get(raw)??[raw,[]];
-  const title=foldSymbol(name);
-  return {name,label,atelier,path,action,shortcut:shortcut||key||'',image,enabled,title,aliases:aliases.map(foldSymbol),
-    terms:foldSymbol([name,...aliases,words,path,atelier,shortcut||key].join(' '))};
+  const title=foldSymbol(name),known=commandEntry(raw);
+  return {id:known?.key??'',name,label,atelier,path,action,shortcut:shortcut||key||'',image,enabled,title,aliases:aliases.map(foldSymbol),
+    terms:foldSymbol([name,...aliases,words,known?.words??'',path,atelier,shortcut||key].join(' '))};
 }
 export function menuRecords(groups,atelier,skip) {
   const rows=[];
@@ -73,14 +75,27 @@ export function searchCommands(records,query) {
   return rank.slice(0,4).some(group=>group.length)?rank.slice(0,4).flat():rank[4];
 }
 
+function menuFilter(label,rows) {
+  const box=document.createElement('div'),field=document.createElement('input');
+  box.className='menu-filter';field.type='search';field.placeholder='Filtrer';field.setAttribute('aria-label','Filtrer '+label);
+  field.oninput=()=>{
+    const text=foldSymbol(field.value);
+    for(const row of rows) row.hidden=!foldSymbol(row.textContent).includes(text);
+  };
+  box.append(field);return box;
+}
 export function renderMenus(root,expandedMenu,studioMenuGroups,showError) {
   const close=()=>expandedMenu(root)?.click();
-  function menuButton(label,action,top=false,shortcut='') {
+  function menuButton(label,action,top=false,shortcut='',reason='',blocked=true) {
     const frame=document.createElement('div'),button=document.createElement('button');
     button.type='button';button.textContent=Array.isArray(action)?label:commandName(label);frame.append(button);
     if(!Array.isArray(action)) {
       if(shortcut) {
         const hint=document.createElement('kbd');hint.textContent=keyLabel.of(shortcut);button.append(hint);
+      }
+      if(reason) {
+        const why=document.createElement('small');why.textContent=reason;button.append(why);
+        if(blocked) {button.setAttribute('aria-disabled','true');button.onclick=()=>showError(Error(reason));return frame;}
       }
       button.onclick=()=>{close();try {action();}catch(error) {showError(error);}};
       return frame;
@@ -101,10 +116,13 @@ export function renderMenus(root,expandedMenu,studioMenuGroups,showError) {
       panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
       if(open) {
         const entries=top?studioMenuGroups().find(([name])=>name===label)?.[1]??[]:action;
-        panel.replaceChildren(...entries.map(entry=>{
-          if(entry) return menuButton(entry[0],entry[1],false,entry[2]);
+        const rows=entries.map(entry=>{
+          if(entry&&!entry[1]) {const note=document.createElement('p');note.className='menu-note';note.textContent=entry[0];return note;}
+          if(entry) return menuButton(entry[0],entry[1],false,entry[2],entry[3],entry[4]);
           return document.createElement('hr');
-        }));
+        });
+        panel.replaceChildren(...rows);
+        if(!top&&rows.length>12) panel.prepend(menuFilter(label,rows));
         if(top) {
           const rect=button.getBoundingClientRect();
           panel.style.top=rect.bottom+'px';

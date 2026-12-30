@@ -15,7 +15,7 @@ test('chaque commande de la barre est visible ou rangée une seule fois',()=>{
   assert.deepEqual(direct,['Select','Connect','QuickLink','Force','LeaveGroup','Callout','CircuitCheck','Hose','Delete']);
   assert.deepEqual(barGroups.map(([name])=>name),['Sélection','Insérer','Modifier','Calculer','Exporter']);
 });
-test('le zoom et l’indication sont posés sur la feuille',()=>{
-  const sheet=html.slice(html.indexOf('</svg>',html.indexOf('<svg id="mountStage"')),html.indexOf('id="mountToolsInfo"'));
+test('le zoom et l’indication sont dans la ligne d’état, sans couvrir la feuille',()=>{
+  const sheet=html.slice(html.indexOf('<footer class="status"'),html.indexOf('</footer>'));
   for(const id of ['mountMinus','mountZoom','mountPlus','mountFit','mountHint']) assert.ok(sheet.includes('id="'+id+'"'),id);
 });

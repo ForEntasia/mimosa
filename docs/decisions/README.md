@@ -8,5 +8,6 @@ Une fiche par choix qui engage la suite : le problème, la décision, ses consé
 - [004 · Annuler en gardant des copies de la page](004-annulation.md)
 - [005 · Un cadre séparé pour les schémas de cours](005-editeur-de-cours-separe.md)
 - [006 · Ranger les images à part](006-images-hors-de-la-sauvegarde.md)
+- [007 · Une fenêtre commune aux douze ateliers](007-fenetre-commune.md)
 
 Les notes d’origine sont [dans les archives](https://github.com/ForEntasia/mimosa/blob/archives/documents/DECISIONS.md).

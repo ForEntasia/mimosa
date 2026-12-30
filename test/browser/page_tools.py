@@ -16,7 +16,7 @@ def check_page_tools(browser, url, out=None):
     go('mountMode'); go('mountElectrical'); expect(ask).to_contain_text('contient déjà : Molécules')
     if out: g.screenshot(path=out/'question-page.png')
     ask.locator('button', has_text='Nouvelle page').click(); expect(tabs).to_have_count(2); expect(g.locator('#mountStage')).to_be_visible(); expect(ask).to_have_count(0)
-    g.click('[data-id=insert]'); g.locator('[data-mount-choice=battery]').first.evaluate('e=>e.click()'); g.locator('#mountStage').click(position={'x':300,'y':250})
+    g.click('#libraryToggle'); g.locator('[data-mount-choice=battery]').first.evaluate('e=>e.click()'); g.locator('#mountStage').click(position={'x':300,'y':250})
     expect(tabs.nth(1)).to_have_attribute('title', 'Page 2 · Électricité · Double-clic pour renommer')
     go('mountOptics'); ask.locator('button', has_text='Sur cette page').click()
     go('mountElectrical'); go('mountOptics'); expect(ask).to_have_count(0)

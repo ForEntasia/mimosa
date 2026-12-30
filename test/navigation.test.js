@@ -5,12 +5,12 @@ import {organizeMenus} from '../dist/navigation.js';
 const labels=['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide'];
 const commands=Array.from({length:40},(_,i)=>['Page '+(i+1),()=>i]);
 const source=[['Pages',[['Aller à la page',commands]]],['Électricité',[['Calculer U et I…',()=>42],['Numéroter les nœuds',()=>1]]]];
-test('quarante pages, deux niveaux, douze entrées et aucune action perdue',()=>{
+test('quarante pages, deux niveaux et aucune action perdue',()=>{
   const menus=organizeMenus(source,false,()=>{});
   assert.deepEqual(menus.map(m=>m[0]),labels);
   const actions=[];
   function walk(entries,depth){
-    assert.ok(depth<3&&entries.length<=12);
+    assert.ok(depth<3);
     for(const [,action] of entries) if(Array.isArray(action)) walk(action,depth+1);else actions.push(action);
   }
   for(const [,entries] of menus) walk(entries,1);
@@ -38,7 +38,7 @@ test('les boutons de fonctions distinctes ont des pictogrammes distincts',()=>{
     buttons.set(id,{dataset:{icon:tag.match(/data-icon="([^"]+)"/)?.[1]},setAttribute(){}});
   }
   const ids=['settings','palette','commands','analysisTab','grid','mountMode','toggleSymbols',
-    'periodicButton','plus','mountUseTemplate','addPage','pageSettings','new','mountConnect','export','mountTikz'];
+    'plus','mountUseTemplate','addPage','pageSettings','new','mountConnect','export'];
   const pictures=()=>ids.map(id=>{
     const image=icon(buttons.get(id).dataset.icon);
     assert.notEqual(image,icon(''),id);

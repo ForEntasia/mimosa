@@ -36,6 +36,7 @@ import {diagnoseCircuit,supportsCircuitModel,solvableParts,solveCircuit,circuitS
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates,firstDrawers} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
+import {icon} from './icons.js';
 import {jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,paintable,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
@@ -329,7 +330,7 @@ export function initMountEditor(api) {
     if(document.activeElement!==note) note.value=selected?.note??'';
     side.value=selected?.labelSide??'auto';
     const shorts=electricMode()?shortedParts(d).length:0;
-    check.textContent=shorts?'⚠ Réseaux · '+shorts+' court-circuit(s)':'Réseaux';
+    check.textContent=shorts?'Réseaux · '+shorts+' court-circuit(s)':'Réseaux';
     if(!report.hidden) report.textContent=circuitReport(d);
     const custom=['custom','chemCustom'].includes(selected?.key);
     byId('mountPortTypeRow').hidden=!custom;
@@ -813,8 +814,8 @@ export function initMountEditor(api) {
       button.onclick=()=>{if(key==='opticStudy') {editStudy();return;}if(key==='opticImported') {importOpticSvg();return;}chosen=key;pick('place');canvas.focus();};
       button.onkeydown=e=>navigateSymbols(e,button);
       const card=el('div','');card.className='mount-symbol-card';
-      const marked=starred.has(key),star=el('button',marked?'★':'☆');
-      star.type='button';star.className='mount-symbol-star';
+      const marked=starred.has(key),star=el('button','');
+      star.type='button';star.innerHTML=icon('star');star.className='mount-symbol-star';
       star.setAttribute('data-mount-favorite',key);
       star.setAttribute('aria-label','Favori · '+s.name);
       star.setAttribute('aria-pressed',String(marked));
@@ -870,11 +871,16 @@ export function initMountEditor(api) {
     byId('mountMatches').textContent=count+(count===1?' symbole':' symboles');
     if(!groups.length) {
       const empty=el('div','');empty.className='symbol-empty';
-      empty.append(el('p',search.value?'Aucun symbole trouvé.':selected==='Favoris'?'Marque un symbole avec ☆ pour le retrouver ici.':'Aucun symbole utilisé récemment.'));
+      empty.append(el('p',search.value?'Aucun symbole trouvé.':selected==='Favoris'?'Marque un symbole avec son étoile pour le retrouver ici.':'Aucun symbole utilisé récemment.'));
       const reset=el('button',search.value?'Effacer la recherche':'Toutes les catégories');
       reset.type='button';
       reset.onclick=()=>{if(search.value) search.value='';else {family.value='all';modelFilter.value='all';}buildPalette();search.focus();};
-      empty.append(reset);groups.push(empty);
+      empty.append(reset);
+      if(search.value&&api.searchAll) {
+        const all=el('button','Chercher dans tous les ateliers');all.type='button';all.className='search-wide';
+        all.onclick=()=>api.searchAll(search.value);empty.append(all);
+      }
+      groups.push(empty);
     }
     palette.replaceChildren(...groups);
     stopOnce();

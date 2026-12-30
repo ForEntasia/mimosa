@@ -1,5 +1,8 @@
 import {keepTabCopy} from './filet.js';
-import {organizeMenus,disciplinePicker} from './navigation.js';
+import {organizeMenus} from './navigation.js';
+import {createAteliers} from './ateliers.js';
+import {createPanels} from './panneaux.js';
+import {creditsHtml} from './credits.js';
 import {preferencesDialog} from './preferences.js';
 import {bankStatus,bank,findReactions,reactionDrawing} from './reactionbank.js';
 import {reactionTypes,reactionLevels,typeDrawing,generalPlan,speciesDrawing} from './reactiontypes.js';
@@ -66,7 +69,7 @@ import {catalogEntry,validateCatalog,matchGraph,substructureSelection} from './c
 import {vseprModels,vseprModel} from './spatial.js';
 import {dataPairs,regressionRange,linearCalibration,arrheniusFit,vanTHoffFit,gelCalibration} from './workbench.js';
 import {labTools,labResult,ionicStrength,uncertaintyBudget} from './lab.js';
-import {icon} from './icons.js';
+import {icon,iconLabel} from './icons.js';
 import {analyzeStereo} from './stereo.js';
 import {populateStereoReport} from './stereoview.js';
 import {periodicElements,periodicBySymbol} from './periodic.js';
@@ -143,14 +146,16 @@ let pathArrowTarget=null,pathArrowHover=null,pathArrowTimer=0;
 const drawArrangement=['alignLeft','alignCenter','alignRight','alignTop','alignMiddle','alignBottom','spaceX','spaceY','fitX','fitY'];
 let drag=null,space=false,history=[],future=[],frame=0,dirtyScene=true,dirtyDetails=true,saveTimer=0,clipboard=null;
 const toolDefs=[
-  ['select','select','Sélectionner','V'],['box','selectRectangle','Sélection par rectangle',''],['lasso','selectLasso','Sélection au lasso libre',''],['pan','hand','Déplacer le plan','H'],null,
-  ['atom','bond','Dessin normal · poser et prolonger','A'],['continuous','continuous','Dessin continu · relier à chaque clic',''],['bond','double','Tracer une liaison','B'],['chain','chain','Tracer une chaîne carbonée','G'],
-  ['stereo','stereo','Liaison stéréochimique','W'],['ring','ring','Insérer un cycle','R'],['fragment','fragment','Insérer un groupement','U'],['pairs','pairs','Doublets','L'],['charge','charge','Charge formelle','Q'],null,
-  ['arrow','arrow','Tracer une flèche de réaction ou de mécanisme','F'],['text','text','Ajouter ou modifier du texte','T'],
-  ['node','node','Ajouter un nœud biologique','P'],['shape','shape','Tracer un objet graphique','D'],['plus','plus','Ajouter un signe +',''],null,
-  ['measure','measure','Mesurer le dessin 2D','M'],['map','map','Associer deux atomes','J'],
-  ['erase','erase','Gommer','E']
+  ['select','select','Sélectionner','V'],['pan','hand','Déplacer le plan','H'],['box','selectRectangle','Sélection par rectangle',''],['lasso','selectLasso','Sélection au lasso libre',''],null,
+  ['atom','atom','Dessin normal · poser et prolonger','A'],['continuous','continuous','Dessin continu · relier à chaque clic',''],['bond','bond','Tracer une liaison','B'],['chain','chain','Tracer une chaîne carbonée','G'],
+  ['ring','ring','Insérer un cycle','R'],['fragment','fragment','Insérer un groupement','U'],['stereo','stereo','Liaison stéréochimique','W'],['pairs','pairs','Doublets','L'],['charge','charge','Charge formelle','Q'],null,
+  ['arrow','arrow','Tracer une flèche de réaction ou de mécanisme','F'],['text','text','Ajouter ou modifier du texte','T'],['plus','plus','Ajouter un signe +',''],
+  ['node','node','Ajouter un nœud biologique','P'],['shape','shape','Tracer un objet graphique','D'],null,
+  ['measure','measure','Mesurer le dessin 2D','M'],['map','map','Associer deux atomes','J'],['erase','erase','Gommer','E']
 ];
+const toolNames={select:'Sélection',pan:'Déplacer',box:'Rectangle',lasso:'Lasso',contour:'Contour',atom:'Dessiner',continuous:'Continu',bond:'Liaison',chain:'Chaîne',ring:'Cycle',
+  fragment:'Groupe',stereo:'Stéréo',pairs:'Doublets',charge:'Charge',arrow:'Flèche',text:'Texte',plus:'Signe +',node:'Nœud',shape:'Forme',nodes:'Points',measure:'Mesurer',map:'Associer',erase:'Gommer',
+  atomLabel:'Symbole',template:'Modèle'};
 const instructions={
   contour:'Clique pour placer les sommets · Entrée termine · Maj ajoute ou retire',
   box:'Glisse pour tracer un rectangle · Maj ajoute ou retire',
@@ -174,7 +179,7 @@ const instructions={
 const names={forward:'Directe',equilibrium:'Équilibre',reverse:'Inverse',retro:'Rétrosynthèse',curved:'Courbe',fishhook:'Demi-flèche',resonance:'Mésomérie ↔'};
 
 labelToolbar($);
-for(const el of document.querySelectorAll('[data-icon]')) el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));
+for(const el of document.querySelectorAll('[data-icon]')) el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)||(el.textContent.trim()?'':iconLabel(el.dataset.icon)));
 for(const entry of toolDefs) {
   if(!entry) { const divider=document.createElement('div'); divider.className='tool-separator'; $('tools').append(divider); continue; }
   const [id,glyph,label,shortcut]=entry;
@@ -182,7 +187,7 @@ for(const entry of toolDefs) {
   button.type='button'; button.className='tool'; button.dataset.tool=id;
   button.title=label+(shortcut?` (${shortcut})`:'');
   button.setAttribute('aria-label',label);
-  button.innerHTML=icon(glyph);
+  button.innerHTML=icon(glyph)||'<i class="ico"></i>';button.append(toolNames[id]);
   button.onclick=()=>setTool(id);
   $('tools').append(button);
 }
@@ -223,13 +228,16 @@ const mountPanels=[
   ['toggleModels','modelPanel','models']
 ];
 const phoneWidth=window.matchMedia?.('(max-width:699px)');
-let drawer='';
+let drawer='',yielded=false,keepRight=false;
+const narrow=window.matchMedia?.('(min-width:700px) and (max-width:1023px)');
+const tight=()=>Boolean(narrow?.matches)&&!keepRight;
+narrow?.addEventListener('change',()=>{keepRight=false;applyPreferences();});
 function showDrawer(next) {
   drawer=next;
   if(next==='models'||next==='inspect') $(next==='models'?'mountModelsTab':'mountInspectTab').click();
   syncPanels();
 }
-phoneWidth?.addEventListener('change',()=>showDrawer(''));
+phoneWidth?.addEventListener('change',()=>{showDrawer('');refreshWorkspace();});
 for(const [id,key] of [['phoneSymbols','symbols'],['phoneTools','tools'],['phoneModels','models'],['phoneProps','inspect']]) {
   $(id).onclick=()=>showDrawer($(id).getAttribute('aria-expanded')==='true'?'':key);
 }
@@ -245,9 +253,9 @@ function syncPanels() {
   $('panel').setAttribute('aria-expanded',String(preferences.panel));
   for(const [button,panel,key] of mountPanels) {
     $(button).hidden=!mountMode;
-    const visible=screen?.active?(key==='symbols'?screen.symbols:screen.right):mobile?(key==='symbols'?drawer==='symbols':right):preferences[key];
+    const visible=screen?.active?(key==='symbols'?screen.symbols:screen.right):mobile?(key==='symbols'?drawer==='symbols':right):preferences[key]&&!(key==='symbols'?screen?.sideOpen:yielded||tight());
     $(button).setAttribute('aria-expanded',String(visible));
-    $(panel).hidden=!visible;
+    $(panel).hidden=!visible&&!(key==='symbols'&&screen?.active);
     $('mountsWorkspace').dataset[key]=String(visible);
   }
 }
@@ -265,7 +273,7 @@ function applyPreferences() {
   document.documentElement.dataset.paper=preferences.paper;
   document.body.dataset.compact=preferences.compact;
   $('representationLabel').textContent={topological:'Topologique',lewis:'Lewis',developed:'Développée',semi:'Semi-développée'}[preferences.representation]??'Lewis';
-  const side=screen?.active?screen.right:preferences.panel;
+  const side=screen?.active?screen.right:preferences.panel&&!yielded&&!tight();
   $('inspector').hidden=!side;
   $('panel').setAttribute('aria-pressed',String(side));
   $('workspace').classList.toggle('expanded',!side);
@@ -277,9 +285,13 @@ function applyPreferences() {
   analysisCache=null;
   schedule(true,true);
 }
-let chemistryModule='structure',cleanView=false,screen=null,schemasReady=null;
-const refreshDisciplines=disciplinePicker($('mountScope'));
+let chemistryModule='structure',cleanView=false,screen=null,ateliers=null,panels=null,schemasReady=null;
 const workspaceNames={structure:'Structure',draw:'Dessin',chemistryMounts:'Montages de chimie',mounts:'Physique'};
+function currentWorkshop() {
+  if(schemas?.active) return ['Physique','Schémas de cours'];
+  if(!mountMode) return ['Chimie',workMode==='draw'?'Dessin':'Structure'];
+  return mountDomain==='chemistry'?['Chimie','Montages']:['Physique',physicsSections[mountEditor.scope()].name];
+}
 function workspaceMode() {return mountMode?(mountDomain==='chemistry'?'chemistryMounts':'mounts'):workMode;}
 function openSchemas(subject) {
   openMountMode('physics');
@@ -336,8 +348,9 @@ function refreshWorkspace() {
   screen?.follow?.();
   const place=mode+(physics?mountEditor?.scope():'')+Boolean(schemas?.active);
   if(place!==messagePlace) {if(messagePlace) {messages.clear();askPage();}messagePlace=place;}
-  $('chemistryModules').hidden=physics;
-  $('mountScope').hidden=!physics;
+  $('chemistryModules').hidden=physics&&!ateliers?.wide;
+  $('mountScope').hidden=!physics&&!ateliers?.wide;
+  ateliers?.update();
   $('chemistryMode').setAttribute('aria-pressed',String(!physics));
   const tabs={structure:'structureMode',draw:'drawMode',chemistryMounts:'chemMountMode',mounts:'mountMode'};
   for(const [name,id] of Object.entries(tabs)) $(id).setAttribute('aria-pressed',String(name===mode));
@@ -358,7 +371,6 @@ function refreshWorkspace() {
   $('mountSchemas').setAttribute('aria-pressed',String(course));
   if(mountMode) $('grid').setAttribute('aria-pressed',String(course?schemas.state.grille:mountEditor.gridVisible()));
   if(course) for(const {button} of Object.values(physicsSections)) $(button).setAttribute('aria-pressed','false');
-  if(physics) refreshDisciplines();
   $('courseModels').hidden=!physics;
   if(physics) schemas?.listModels();
   const menu=$('menus'),profile=course?'schemas':mountMode?mountEditor.scope():'';
@@ -466,8 +478,9 @@ function setTool(next) {
     button.setAttribute('aria-pressed',String(button.dataset.tool===tool));
   }
   labelShortcuts();
-  $('hint').textContent=tool==='shape'&&['polyline','polygon'].includes(shapeStyle)?
+  const step=tool==='shape'&&['polyline','polygon'].includes(shapeStyle)?
     'Clique pour ajouter des sommets · Entrée termine · Échap annule':instructions[tool];
+  $('hint').textContent=$('hint').title=(tool==='shape'?shapeNames[shapeStyle]:toolNames[tool]??'')+' : '+(step??'');
   stage.style.cursor=tool==='pan'||space?'grab':tool==='select'?'default':'crosshair';
   renderOptions();
   renderAtomPalette();
@@ -1121,7 +1134,7 @@ function autosave(replaceDamaged=false) {
   try {
     if(!localProject) throw Error('Stockage indisponible.');
     localProject.save(project,replaceDamaged===true);
-    $('saved').innerHTML=storageKey===projectKey?'<i></i> Sauvegarde locale':'<i></i> Copie locale';
+    $('saved').innerHTML=storageKey===projectKey?'<i></i> Conservé dans ce navigateur':'<i></i> Copie conservée dans ce navigateur';
     $('storageWarning').hidden=true;
     if(images.busy) imagesToSave=true;
     return true;
@@ -2199,6 +2212,8 @@ function exportDialog(initial='svg') {
     <p id="formatHint" class="muted">Conserve le texte et les traits vectoriels.</p><p id="formatLoss" class="muted" hidden>Les annotations graphiques et doublets réglés manuellement sont conservés dans le format Mimosa.</p>`,data=>{
     const source=data.has('selected')?exportSubset():doc;
     const fmt=data.get('format'),encoder={smi:toSmiles,mol:toMol,v3000:toV3000,sdf:toSdf,rxn:toRxn,cdxml:toCdxml,cml:toCml,xyz:toXyz,csv:propertyCsv}[fmt];
+    if(!['orbproj','orbital'].includes(fmt)&&!source.atoms.length&&!source.items.length)
+      throw Error(activePage().schema?.objets?.length?'Cette page contient seulement un schéma de cours. Utilise Fichier › Schémas de cours › Exporter le schéma.':'Le document est vide. Pose un objet avant d’exporter.');
     if(fmt==='orbproj') {
       schemas?.flush();
       activePage().document=doc;
@@ -2207,7 +2222,6 @@ function exportDialog(initial='svg') {
     else if(['odg','odt'].includes(fmt)) download(exportOpenDocument(source,fmt,paintOpts()),fmt);
     else if(encoder) download(encoder(source),fmt==='v3000'?'mol':fmt,fmt==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8');
     else {
-      if(!source.atoms.length&&!source.items.length) throw Error('Le document est vide.');
       const image=imageSvg(source,data.has('transparent'),paintOpts());
       if(fmt==='svg') download(image.svg,fmt,'image/svg+xml;charset=utf-8');
       else if(fmt==='pdf') {
@@ -2365,7 +2379,7 @@ $('theme').onclick=()=>{
 for(const [button,,key] of mountPanels) {
   $(button).onclick=()=>{
     if(screen?.active&&!schemas?.active) {
-      if(key==='symbols') screen.openLibrary({type:'Symboles'});else screen.update();
+      if(key==='symbols') screen.openLibrary({type:'Symboles'});else screen.pin();
       return;
     }
     if(schemas?.active&&innerWidth<=900) {schemas.command(key==='symbols'?'bLib':'bProp');return;}
@@ -2373,11 +2387,12 @@ for(const [button,,key] of mountPanels) {
       drawer=$(button).getAttribute('aria-expanded')==='true'?'':key;
       syncPanels();return;
     }
-    preferences[key]=!preferences[key];
+    if(key==='models'&&yielded) {screen.openSide('');return;}
+    if(key==='models'&&narrow?.matches) {keepRight=!keepRight;preferences.models=true;} else preferences[key]=!preferences[key];
     applyPreferences();
   };
 }
-$('panel').onclick=()=>{if(screen?.active) {screen.pin();return;}preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
+$('panel').onclick=()=>{if(screen?.active) {screen.pin();return;}if(yielded) {screen.openSide('');return;}if(narrow?.matches) {keepRight=!keepRight;preferences.panel=true;} else preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
 $('commands').onclick=structureCommands;
 $('cleanView').onclick=()=>{
   cleanView=!cleanView;
@@ -2512,8 +2527,8 @@ function drawingKey(e) {
 }
 const sheetNow=()=>schemas?.active?$('schemasFrame')??$('schemasWorkspace'):mountMode?$('mountStage'):stage;
 const moveZone=createZones(()=>[
-  ['Barre du haut',screen?.active?$('screenTop'):document.querySelector('.studio-header')],['Outils',screen?.active?$('screenRail'):mountMode?$('mountToolsBar'):$('tools')],
-  ['Bibliothèque',screen?.active?$('screenSide'):$('symbolPanel')],['Feuille',sheetNow()],['Message',$('sheetMessage')],['Question',$('pageAsk')],['Actions sur la sélection',$('objectBar')],
+  ['Barre du haut',document.querySelector('.studio-header')],['Outils',screen?.active?$('screenRail'):mountMode?$('mountToolsBar'):$('tools')],
+  ['Bibliothèque',screen?.active||screen?.sideOpen?$('screenSide'):$('symbolPanel')],['Feuille',sheetNow()],['Message',$('sheetMessage')],['Question',$('pageAsk')],['Actions sur la sélection',$('objectBar')],
   ['Réglages',mountMode?$('modelPanel'):$('inspector')],['Pages',document.querySelector('.page-line')]
 ].filter(([,node])=>node));
 const changeZone=back=>{const name=moveZone(back);if(name) $('statusText').textContent='Zone : '+name;};
@@ -2628,6 +2643,8 @@ function pageCards() {
   }
 }
 function renderPageTabs() {
+  const full=project.pages.length>=40;
+  $('addPage').disabled=full;$('addPage').title=full?'Le projet contient déjà 40 pages':'Ajouter une page';
   const tabs=$('pageTabs');
   const buttons=project.pages.map(page=>{
     const button=document.createElement('button'),label=document.createElement('span');
@@ -4376,10 +4393,10 @@ function renderReferences() {
   const rail=$('referenceTools');
   const fragment=(key,label)=>[label,fragmentNames[key],()=>pickFragment(key)];
   const entries=[
-    ['▤','Bibliothèque de modèles',showTemplates],['▥','Catalogue de molécules',referenceDialog],['R','Abréviations de groupes',()=>referenceDialog('groups')],
-    ['⌬','Benzène',()=>insertNamedTemplate('Benzène')],
-    ['⬡','Cyclohexane',()=>insertNamedTemplate('Cyclohexane')],
-    ['⬠','Cyclopentane',()=>insertNamedTemplate('Cyclopentane')],
+    ['Modèles','Bibliothèque de modèles',showTemplates],['Molécules','Catalogue de molécules',referenceDialog],['Groupes','Abréviations de groupes',()=>referenceDialog('groups')],
+    ['Benzène','Benzène',()=>insertNamedTemplate('Benzène')],
+    ['C₆H₁₂','Cyclohexane',()=>insertNamedTemplate('Cyclohexane')],
+    ['C₅H₁₀','Cyclopentane',()=>insertNamedTemplate('Cyclopentane')],
     fragment('methyl','Me'),fragment('ethyl','Et'),fragment('isopropyl','i‑Pr'),fragment('tertbutyl','t‑Bu'),
     fragment('acetyl','COCH₃'),fragment('carboxyl','CO₂H'),fragment('benzoyl','COPh'),fragment('nitro','NO₂'),fragment('acetoxy','OAc'),
     fragment('sulfonic','SO₃H'),fragment('phosphonic','PO₃H₂'),
@@ -4842,16 +4859,14 @@ function editPathArrowSelection() {
 }
 function installDrawMode() {
   const rail=$('drawRail'),bar=$('objectTools');
-  const glyphs={line:'╱',arc:'⌒',curve:'∿',polyline:'⌁',arrowLine:'➜',rectangle:'□',rounded:'▢',ellipse:'○',
-    polygon:'⬠',pencil:'✎',textbox:'T',table:'▦',bracket:'[ ]',callout:'▱',image:'▧'};
   for(const style of shapeStyles) {
     const button=document.createElement('button');
-    button.type='button';button.title=shapeNames[style];button.textContent=glyphs[style];
+    button.type='button';button.title=shapeNames[style];button.innerHTML=icon(style==='textbox'?'text':style)||iconLabel(style);
     button.setAttribute('aria-label',shapeNames[style]);button.setAttribute('data-draw-shape',style);
     button.onclick=()=>chooseShape(style);rail.append(button);
   }
   const templatesButton=document.createElement('button');
-  templatesButton.type='button';templatesButton.textContent='▤';templatesButton.title='Modèles de schémas';
+  templatesButton.type='button';templatesButton.innerHTML=iconLabel('models');templatesButton.title='Modèles de schémas';
   templatesButton.setAttribute('aria-label',templatesButton.title);templatesButton.onclick=showTemplates;rail.append(templatesButton);
   const shortcuts=['Nœuds','Texte','Style','Grouper','Dégrouper','Avant','Arrière'];
   drawObjectCommands().forEach(([name,action],i)=>{
@@ -5554,13 +5569,14 @@ function mountInventory() {
 function toggleMenus() {
   preferences.simpleMenus=!preferences.simpleMenus;
   applyPreferences();refreshStudioMenus();
-  setStatus(preferences.simpleMenus?'Mode simple · Ctrl+K donne accès à toutes les commandes.':'Mode complet · Toutes les commandes sont visibles.');
+  setStatus(preferences.simpleMenus?'Menus courts. Ctrl+K donne accès à toutes les commandes.':'Menus complets. Toutes les commandes sont visibles.');
 }
 function navigation(groups,mode,subject,course,simple) {
   const extra=[],add=(menu,name,action,group)=>extra.push([menu,group,[name,action]]);
   const click=id=>()=>$(id).click();
   if(course) add('Édition','Rechercher une commande…',commandPalette);
   if(mode!=='structure') add('Fichier','Imprimer le projet…',()=>printPages(project.pages));
+  add('Aide','Crédits et licences…',()=>modal('Crédits et licences',creditsHtml,null));
   add('Pages','Renommer la page',()=>{$('title').focus();$('title').select();});
   add('Pages','Corbeille…',()=>{pageDialog();$('dialogBody').querySelector('.page-trash')?.scrollIntoView?.({block:'start'});});
   if(!course&&['mounts','chemistryMounts'].includes(mode)) {
@@ -5568,6 +5584,11 @@ function navigation(groups,mode,subject,course,simple) {
     add('Modifier','Calques…',click('mountLayers'));
     add('Affichage','Panneau des symboles',click('toggleSymbols'));
     add('Affichage','Panneau des modèles et propriétés',click('toggleModels'));
+    if(mountMode&&!schemas?.active&&subject===mountEditor?.scope()) for(const id of ['Annotations','Sense','Contents','ComponentSheet','PendulumAngle','ScientificStyle','ElectricStyle','Wiring','Hose','MechanicalConnection','Detach','Groups','Snap','MechanicalGrid','Spice']) {
+      const button=$('mount'+id);
+      if(button.hidden||id==='Detach'&&mode==='chemistryMounts') continue;
+      extra.push(['Modifier',null,[button.textContent.trim(),click('mount'+id),'',button.disabled?'Choisis d’abord un objet qui a cette option.':'']]);
+    }
     if(subject==='mechanics') {
       add('Fichier','Exporter en TikZ',click('mountTikz'));
       add('Insérer','Construction mécanique…',click('mountMechanicalGuide'));
@@ -5581,11 +5602,21 @@ function navigation(groups,mode,subject,course,simple) {
     }
   }
   if(mode==='draw') add('Calculer','Mesure dans le plan',()=>setTool('measure'));
-  if(screen&&!screen.active&&screen.set) add('Affichage','Écran simplifié',()=>screen.set(true));
+  if(screen?.ready) {
+    const scope=mode==='structure'&&!course?'Écran de Structure uniquement':'Écran des autres ateliers';
+    for(const [name,on] of [['Écran complet',false],['Écran simplifié',true]])
+      add('Affichage',(screen.active===on?'✓ ':'')+name,()=>{screen.set(on);refreshStudioMenus();setStatus(name+(mode==='structure'&&!course?' pour Structure uniquement.':' pour les ateliers autres que Structure.'));},scope);
+  }
   return organizeMenus(groups,simple,toggleMenus,extra);
 }
 function visibleMenus() {
-  return navigation(studioMenuGroups(),workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active),preferences.simpleMenus);
+  const menus=navigation(studioMenuGroups(),workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active),preferences.simpleMenus);
+  if(!mountMode||schemas?.active||mountEditor.scope()!=='electric') return menus;
+  const reasons=new Map(sortStudies(menus.find(([name])=>name==='Calculer')[1],mountEditor.drawing()).flatMap(g=>g.list.map(s=>[s.action,s.why])));
+  const explain=list=>list.map(entry=>!entry||Array.isArray(entry[1])?entry&&[entry[0],explain(entry[1])]:reasons.get(entry[1])?[entry[0],entry[1],entry[2],reasons.get(entry[1]),false]:entry);
+  const texts=[...reasons.values()].filter(Boolean),common=texts.find(text=>texts.filter(t=>t===text).length>3);
+  for(const [action,text] of reasons) if(text===common) reasons.delete(action);
+  return menus.map(([name,list])=>[name,!['Calculer','Insérer'].includes(name)?list:[...(common&&name==='Calculer'?[[common,null]]:[]),...explain(list)]]);
 }
 function studioMenuGroups() {
   return menusFor(workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active));
@@ -5806,7 +5837,7 @@ function resizeDrawing() {
 }
 new ResizeObserver(resizeDrawing).observe(stage);
 
-mountEditor=initMountEditor({letter:key=>shortcuts.canonical('mount',key),keyLabel:key=>shortcuts.label('mount',key),documentContext,views:()=>mountViews,byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
+mountEditor=initMountEditor({searchAll:query=>{if(!screen?.openLibrary({type:'Tout',subject:'',query})) commandPalette();},letter:key=>shortcuts.canonical('mount',key),keyLabel:key=>shortcuts.label('mount',key),documentContext,views:()=>mountViews,byId:$,svg,read:()=>currentMount()?.mount??blankMount(mountDomain),write:writeMount,
   drawings:()=>mountDrawings().map((item,index)=>({
     id:item.id,label:(item.mount.subject==='general'?'Montage mixte importé':'Montage')+' '+(index+1)
   })),activeDrawing:()=>currentMount()?.id,
@@ -6125,20 +6156,20 @@ function setupScreen() {
   const courseMode=()=>Boolean(schemas.active),mounts=()=>mountMode&&!schemas.active;
   const mount=(id,name,glyph)=>[id,name,glyph,press(id),pressed(id),$(id).title||name];
   const main=()=>workMode==='draw'?['select','pan','shape','arrow','text','erase']:['select','pan','atom','ring','arrow','text','erase'];
-  const extraButton=id=>{const button=$('mount'+id);return button.hidden||button.disabled?[]:[[button.textContent.trim()||button.title,press('mount'+id)]];};
   screen=createScreen({
     byId:$,showError,tell:setStatus,palette:commandPalette,course:courseMode,
-    workshops:()=>[['Chimie',[['Structure','structureMode'],['Dessin','drawMode'],['Montages','chemMountMode']]],
-      ['Physique',[...Object.values(physicsSections).map(p=>[p.name,p.button]),['Schémas de cours','mountSchemas']]]],
-    workshop() {
-      if(schemas.active) return ['Physique','Schémas de cours'];
-      if(!mountMode) return ['Chimie',workMode==='draw'?'Dessin':'Structure'];
-      return mountDomain==='chemistry'?['Chimie','Montages']:['Physique',physicsSections[mountEditor.scope()].name];
+    workshop:currentWorkshop,
+    focusSheet:()=>sheetNow().focus?.({preventScroll:true}),
+    symbolsShown:()=>mounts()&&preferences.symbols,
+    toggleSymbols(open) {
+      if(!mounts()) return false;
+      if(!open) $('toggleSymbols').click();
+      return true;
     },
-    go(id) {
-      const section=Object.entries(physicsSections).find(([,p])=>p.button===id)?.[0];
-      if(!section) {$(id).click();return;}
-      schemas.hide();openMountMode('physics',section);refreshWorkspace();
+    makeRoom() {
+      if(schemas.active) return;
+      const panel=mountMode?$('modelPanel'):$('inspector'),sheet=mountMode?$('mountStage'):stage;
+      yielded=!panel.hidden&&sheet.clientWidth<920;
     },
     menus() {
       const groups=navigation(studioMenuGroups(),workspaceMode(),mountEditor.scope(),courseMode(),false);
@@ -6153,11 +6184,8 @@ function setupScreen() {
       if(name==='Édition') return [['Rectangle et lasso',[
         [(rule==='touch'?'✓ ':'')+'Objets touchés',()=>{$('selectionRule').value='touch';}],
         [(rule==='inside'?'✓ ':'')+'Objets entièrement inclus',()=>{$('selectionRule').value='inside';}]]]];
-      if(name==='Affichage') return [[(cleanView?'✓ ':'')+'Vue propre',press('cleanView')],['Revenir à l’ancien écran',()=>{screen.set(false);setStatus('Ancien écran · Affichage › Écran simplifié pour revenir.');}]];
-      if(name==='Insérer') return schemas.active?[['Images et photos…',()=>schemas.pictures()]]:mounts()?['Annotations','Sense'].flatMap(extraButton):[];
-      if(name==='Calculer') return mounts()?extraButton('Spice'):[];
-      if(name==='Modifier'&&mounts()) return ['Contents','ComponentSheet','Wiring','Hose','PendulumAngle','ScientificStyle','ElectricStyle','MechanicalConnection','Groups','Snap','MechanicalGrid',
-        ...(mountDomain==='chemistry'?[]:['Detach'])].flatMap(extraButton);
+      
+      if(name==='Insérer') return schemas.active?[['Images et photos…',()=>schemas.pictures()]]:[];
       return [];
     },
     quick:()=>mounts()?[['Dupliquer',press('mountOpticDuplicate'),'Ctrl+D'],['Supprimer',press('mountDelete'),'Suppr']]:[['Dupliquer',duplicateOffset,'Ctrl+D'],['Supprimer',removeSelection,'Suppr']],
@@ -6169,8 +6197,7 @@ function setupScreen() {
       }
       if(mountMode) return [mount('mountSelect','Sélection','select'),mount('mountPan','Déplacer la vue','hand'),mount('mountConnect','Relier','connect'),
         ...(mountEditor.scope()==='mechanics'&&mountDomain==='physics'?[mount('mountForce','Force','arrow')]:[]),mount('mountCallout','Légende','text')];
-      const names={select:'Sélection',pan:'Déplacer la vue',shape:'Forme',arrow:'Flèche',text:'Texte',erase:'Gomme',atom:'Dessiner',ring:'Cycle'};
-      return main().map(id=>[id,names[id],toolDefs.find(t=>t?.[0]===id)[1],()=>setTool(id),tool===id,toolDefs.find(t=>t?.[0]===id)[2]]);
+      return main().map(id=>[id,toolNames[id],toolDefs.find(t=>t?.[0]===id)[1],()=>setTool(id),tool===id,toolDefs.find(t=>t?.[0]===id)[2]]);
     },
     moreTools() {
       if(schemas.active) return [['Images et photos…',()=>schemas.pictures()]];
@@ -6188,15 +6215,16 @@ function setupScreen() {
     selected:()=>schemas.active?schemas.selected():mountMode?mountEditor.selected():selection.size,
     panel:()=>mountMode?$('modelPanel'):$('inspector'),
     sync() {
+      if(!screen.sideOpen) yielded=false;
       syncPanels();
-      const side=screen.active?screen.right:preferences.panel;
+      const side=screen.active?screen.right:preferences.panel&&!yielded&&!tight();
       $('inspector').hidden=!side;$('workspace').classList.toggle('expanded',!side);
       if(screen.right&&mounts()&&$('mountInspectTab').getAttribute('aria-pressed')!=='true') $('mountInspectTab').click();
       if(screen.right&&!mountMode&&currentTab==='templates') switchTab(workMode==='draw'?'drawInspector':'analysis');
-      schemas.appear();
+      panels?.place();schemas.appear();
     },
     warm:()=>schemas.prepare(),
-    libraryStart:()=>schemas.active?{type:'Symboles',subject:'course',query:''}:mountMode?{type:'Symboles',subject:mountDomain==='chemistry'?'chemistry':mountEditor.scope(),query:''}:
+    libraryStart:()=>!screen.active&&mounts()?{type:'Tout',subject:mountDomain==='chemistry'?'chemistry':mountEditor.scope(),query:''}:schemas.active?{type:'Symboles',subject:'course',query:''}:mountMode?{type:'Symboles',subject:mountDomain==='chemistry'?'chemistry':mountEditor.scope(),query:''}:
       workMode==='draw'?{type:'Modèles',subject:'draw',query:''}:{type:'Molécules',subject:'chemistry',query:''},
     makeLibrary:(root,parts,close)=>createLibrary({root,subjects:librarySubjects,levels:reactionLevels,entries:libraryEntries,status:setStatus,close,
       commands:query=>commandTree(screen.entries('Insérer'),screen.run,query),
@@ -6205,12 +6233,19 @@ function setupScreen() {
         const button=document.createElement('button');button.type='button';button.textContent=name;button.onclick=action;return button;
       }),
       native:{...parts,
-        available:subject=>mounts()&&subject===(mountDomain==='chemistry'?'chemistry':mountEditor.scope()),
+        available:subject=>screen.active&&mounts()&&subject===(mountDomain==='chemistry'?'chemistry':mountEditor.scope()),
         search(text) {const field=$('mountSearch');if(field.value!==text) {field.value=text;field.oninput?.();}},
         subject() {}
       }})
   });
+  ateliers=createAteliers({byId:$,current:currentWorkshop,go(id) {
+    const section=Object.entries(physicsSections).find(([,p])=>p.button===id)?.[0];
+    if(!section||mountMode&&mountDomain==='physics'&&!schemas.active) return false;
+    schemas.hide();openMountMode('physics',section);refreshWorkspace();return true;
+  }});
   screen.start?.();
+  panels=createPanels({byId:$,panels:{left:['screenSide','symbolPanel'],right:['inspector','modelPanel']}});
+  refreshWorkspace();
 }
 function setupPhoneLibrary() {
   const panel=$('phoneLibraryPanel'),opener=$('phoneLibrary');let library=null;
@@ -6232,7 +6267,7 @@ function setupPhoneLibrary() {
 setupScreen();
 setupPhoneLibrary();
 if(window.matchMedia) createUndoList({
-  pairs:[[$('undo'),false],[$('redo'),true],[screen?.undoButtons?.[0],false],[screen?.undoButtons?.[1],true]],
+  pairs:[[$('undo'),false],[$('redo'),true]],
   name(redo) {const entry=journal.next(redo);return entry?actionLabel(entry,redo)+actionPlace(entry):'';},
   rows:redo=>journal.list(redo).slice(0,15).map(entry=>actionLabel(entry,redo)+actionPlace(entry)),
   run(redo,count) {for(let i=0;i<count&&journal.next(redo);i++) undo(redo);}

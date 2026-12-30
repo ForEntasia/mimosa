@@ -6,6 +6,7 @@ Le code et les contenus propres à Mimosa sont sous [licence MIT](LICENSE). Les 
 | --- | --- | --- |
 | Molécules RDKit, DeepChem, chemicals | Voir les notices | [Sources](data/SOURCES.md), [RDKit](data/LICENSE-RDKIT.txt), [DeepChem](data/LICENSE-DEEPCHEM.txt), [chemicals](data/LICENSE-CHEMICALS.txt) |
 | Schemdraw, janosh/diagrams | MIT | [Schemdraw](data/scientific/LICENSE-SCHEMDRAW.txt), [diagrams](data/scientific/LICENSE-DIAGRAMS.txt) |
+| Icônes des boutons, Lucide 1.97.0 | ISC, et MIT pour les dessins issus de Feather | [Registre](data/interface/icones.json), [licence](data/interface/lucide/LICENSE) |
 | Illustrations Bioicons, SVG Repo et autres | CC0, CC BY 3.0 ou CC BY 4.0, fichier par fichier | [Sources](data/scientific/SOURCES.md) |
 | Ray Optics Simulation | Apache 2.0 | [Notice](data/optics/LICENSE-APACHE.txt) |
 | Photonics Component Library | CC BY 4.0 | [Notice](data/optics/photonics/LICENSE) |

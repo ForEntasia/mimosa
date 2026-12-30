@@ -6,11 +6,11 @@ export function pageKinds(page,subjects={}) {
   const kinds=[],add=(id,name,glyph)=>{if(!kinds.some(k=>k.id===id)) kinds.push({id,name,glyph});},{atoms,items}=page.document;
   if(atoms.length) add('structure','Molécules','hex');
   for(const {mount} of items) if(mount) {
-    if(mount.domain==='chemistry') add('chemistryMounts','Montage de chimie','fragment');
+    if(mount.domain==='chemistry') add('chemistryMounts','Montage de chimie','flask');
     else add(mount.subject??'general',subjects[mount.subject]??'Montage','physics');
   }
   if(!atoms.length&&items.some(i=>!i.mount)) add('draw','Dessin','shape');
-  if(page.schema?.objets?.length) add('course','Schéma de cours','insertModel');
+  if(page.schema?.objets?.length) add('course','Schéma de cours','course');
   return kinds;
 }
 export function mixesPage(kinds,target) {

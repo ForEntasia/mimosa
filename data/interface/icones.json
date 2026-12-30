@@ -1,0 +1,443 @@
+{
+ "fournisseur": "Lucide",
+ "paquet": "lucide-static",
+ "version": "1.97.0",
+ "integrite": "sha512-7wm+LtQyc8zgtUk8aLjsEizjAj1wEwOjz1wPXkyJulrKFEcWXuvub2DvKUCyAvXqKhMCb/FEA9XST538kpDM7A==",
+ "amont": "https://github.com/lucide-icons/lucide",
+ "licence": "ISC, et MIT pour les dessins repris de Feather (voir lucide/LICENSE)",
+ "auteurs": "Lucide Icons and Contributors ; Cole Bemis pour Feather",
+ "modifications": "Balise svg remplacée : taille et épaisseur du trait fixées par la feuille de style. Aucun tracé modifié.",
+ "tailles": [
+  16,
+  18,
+  20
+ ],
+ "icones": [
+  {
+   "cle": "addPage",
+   "fichier": "lucide/file-plus.svg",
+   "emploi": "Ajouter une page",
+   "sha256": "4b4b1c79afd654cb9cfeea3791fb3fcbcce682830c66dc1a6a91e1cd4c4f7903"
+  },
+  {
+   "cle": "arrow",
+   "fichier": "lucide/arrow-right.svg",
+   "emploi": "Flèche de réaction",
+   "sha256": "a1ac31295c7ebd85c6ed89d73af2ad2b8086dd89c0968d17af1b90a8494ae90f"
+  },
+  {
+   "cle": "bond",
+   "fichier": "lucide/slash.svg",
+   "emploi": "Liaison simple",
+   "sha256": "72453bbd5d5422f33ec597d75dc33f048a46da7e12c488b13e7b40fb32b86bc7"
+  },
+  {
+   "cle": "charge",
+   "fichier": "lucide/circle-plus.svg",
+   "emploi": "Charge formelle",
+   "sha256": "025813d2d44af698bd98542aebfb60cd739ae663974f3bef35cff612036cbb0c"
+  },
+  {
+   "cle": "check",
+   "fichier": "lucide/check.svg",
+   "emploi": "Vérification réussie",
+   "sha256": "d7a8ecfbe65d50256f2c4b2054b52ebd80cf49ffa822677d88e31a2cd08138cf"
+  },
+  {
+   "cle": "close",
+   "fichier": "lucide/x.svg",
+   "emploi": "Fermer",
+   "sha256": "413cb03b1fe7484ad01dfa0b020a7c21fb2b29458293f530819ad3c4447b87d4"
+  },
+  {
+   "cle": "connect",
+   "fichier": "lucide/cable.svg",
+   "emploi": "Relier",
+   "sha256": "58ec4bb6e643bc9cc2622d04992846d3c65ced4c91fd341380d8fe8fa9d2f107"
+  },
+  {
+   "cle": "download",
+   "fichier": "lucide/download.svg",
+   "emploi": "Exporter",
+   "sha256": "750db3f0c315cb4c771eaee3cc87f5bcd45255b8e804ca5a7791b401718646b9"
+  },
+  {
+   "cle": "erase",
+   "fichier": "lucide/eraser.svg",
+   "emploi": "Gommer",
+   "sha256": "171384c8852e04f7f744cb35697ce728d62eefb9fb3e438551550a58a3df6524"
+  },
+  {
+   "cle": "file",
+   "fichier": "lucide/file.svg",
+   "emploi": "Nouveau",
+   "sha256": "77a0c1d564c9b9f1eebd47077350eb7c28714d3985900d8b4491eb344faed52a"
+  },
+  {
+   "cle": "fit",
+   "fichier": "lucide/maximize.svg",
+   "emploi": "Cadrer",
+   "sha256": "d46bc599b5efd0edea36a0edccbd523c66622ad42a3ac38fb0f6161c556315de"
+  },
+  {
+   "cle": "folder",
+   "fichier": "lucide/folder-open.svg",
+   "emploi": "Ouvrir",
+   "sha256": "1d8c8c0146a708860926b8952a2274caa7572810ba17e3e096c245326e0e720c"
+  },
+  {
+   "cle": "gear",
+   "fichier": "lucide/settings.svg",
+   "emploi": "Préférences",
+   "sha256": "e39e25615c53dc0b2408f4b8c758f97ea76e5e7b99890e7497ab483dae31396c"
+  },
+  {
+   "cle": "grid",
+   "fichier": "lucide/grid-3x3.svg",
+   "emploi": "Grille",
+   "sha256": "4fa5858c1060ce79e19966c95c23dae828d293a6830661201899e13b68bd6f4d"
+  },
+  {
+   "cle": "hand",
+   "fichier": "lucide/hand.svg",
+   "emploi": "Déplacer la feuille",
+   "sha256": "39e10f3f872d50cb1eda25d5adea664261b70b7ba9ca8f88bc8a3a83bd3ee2c7"
+  },
+  {
+   "cle": "help",
+   "fichier": "lucide/circle-help.svg",
+   "emploi": "Aide",
+   "sha256": "d2ecf6735ddac68dda50975ffa11ba977d282c30e0902e9ef4b8404404eb8cc8"
+  },
+  {
+   "cle": "hex",
+   "fichier": "lucide/hexagon.svg",
+   "emploi": "Chimie",
+   "sha256": "650b368da56832afa2de696c1fd5910b6be18e25a1ce2860e8d51deb98afb448"
+  },
+  {
+   "cle": "insertModel",
+   "fichier": "lucide/package-plus.svg",
+   "emploi": "Insérer un modèle",
+   "sha256": "c950c05bbf85e1fb51092de65adcb1c65d16617e685bcb2a54c7ee1877c11e88"
+  },
+  {
+   "cle": "layers",
+   "fichier": "lucide/layers.svg",
+   "emploi": "Calques et modèles",
+   "sha256": "2698ec046c80ceb5716784d5d1bcc070fe445decc10a07428efd9cfd6c759924"
+  },
+  {
+   "cle": "magnifier",
+   "fichier": "lucide/search.svg",
+   "emploi": "Rechercher",
+   "sha256": "51695c341bac32890038aa921b6ee79c1ef8783b52096f97cb01b0ceb88de7bc"
+  },
+  {
+   "cle": "measure",
+   "fichier": "lucide/ruler.svg",
+   "emploi": "Mesurer",
+   "sha256": "85e30be1e7d4d980c7f06534a1091d9577954b2910dba1388f9b13957e3e8a10"
+  },
+  {
+   "cle": "minus",
+   "fichier": "lucide/minus.svg",
+   "emploi": "Zoom arrière",
+   "sha256": "d49600f1de078b6df2643cf1129631422e99feec6deb3851482ded5d4eb95964"
+  },
+  {
+   "cle": "pages",
+   "fichier": "lucide/files.svg",
+   "emploi": "Pages",
+   "sha256": "0407ac65e6be5437844574bd30b905e15ba786aa8ef34c912116559c808d6fa9"
+  },
+  {
+   "cle": "panel",
+   "fichier": "lucide/panel-right.svg",
+   "emploi": "Propriétés",
+   "sha256": "59fb5ce04c75bb0ee2d250444ef7c3db81fa6fd5e811082b6308c2245fd5841a"
+  },
+  {
+   "cle": "library",
+   "fichier": "lucide/panel-left.svg",
+   "emploi": "Bibliothèque",
+   "sha256": "50b77597d2d26ec5c80d461c5bf32c54f8cf8aab53a5af8d4e93804bff0e84d7"
+  },
+  {
+   "cle": "physics",
+   "fichier": "lucide/atom.svg",
+   "emploi": "Physique",
+   "sha256": "157c78786c54c411d1e4e65e4f49e1a389d69d5e7eb14ccb8b09f0011bf02b14"
+  },
+  {
+   "cle": "plus",
+   "fichier": "lucide/plus.svg",
+   "emploi": "Ajouter",
+   "sha256": "dca8ed5908939cc58cd53a7d392157167b1a617a4a791bcd5f3cfd877d2b156e"
+  },
+  {
+   "cle": "redo",
+   "fichier": "lucide/redo-2.svg",
+   "emploi": "Rétablir",
+   "sha256": "5bd52d1781e61449dbd23b016db3281648e2c580fb5d97ce47c706ed23fd859b"
+  },
+  {
+   "cle": "ring",
+   "fichier": "lucide/hexagon.svg",
+   "emploi": "Cycle",
+   "sha256": "650b368da56832afa2de696c1fd5910b6be18e25a1ce2860e8d51deb98afb448"
+  },
+  {
+   "cle": "save",
+   "fichier": "lucide/save.svg",
+   "emploi": "Enregistrer",
+   "sha256": "f2b04e752ec0e2b5144370cfb57ad65a2a1a42a11c3382e9ca7edda35f2a99b8"
+  },
+  {
+   "cle": "scan",
+   "fichier": "lucide/scan.svg",
+   "emploi": "Analyser",
+   "sha256": "61aff0048b661224f47a5572399bf9567ef63f582b8449f20e8afeaacf9fa6b8"
+  },
+  {
+   "cle": "select",
+   "fichier": "lucide/mouse-pointer-2.svg",
+   "emploi": "Sélection",
+   "sha256": "a98845734ac12c5807e435ab3d23a283448184fe4d6024b6ee6a04670d5ab16f"
+  },
+  {
+   "cle": "selectLasso",
+   "fichier": "lucide/lasso.svg",
+   "emploi": "Lasso",
+   "sha256": "e1033431aaa734dc73a44a716e538905bddf38851a25c89450db7446b695e26d"
+  },
+  {
+   "cle": "selectRectangle",
+   "fichier": "lucide/square-dashed.svg",
+   "emploi": "Sélection par rectangle",
+   "sha256": "dda4bd1a98cba26f6aff3331277437fec37845add6d420c2e45649246243c308"
+  },
+  {
+   "cle": "shape",
+   "fichier": "lucide/shapes.svg",
+   "emploi": "Forme",
+   "sha256": "aa80829465e24e781860b124cfa2d2d0f26bc68653e65409388925c8589a3676"
+  },
+  {
+   "cle": "sliders",
+   "fichier": "lucide/sliders-horizontal.svg",
+   "emploi": "Réglages",
+   "sha256": "aebc343f26df872dc2c93dc08f1e5f1c24a90fabc38c38d6bd483a1149c39b98"
+  },
+  {
+   "cle": "sun",
+   "fichier": "lucide/sun.svg",
+   "emploi": "Thème",
+   "sha256": "491446dd48d167ab5c2fa9f17704d6d9a76d5d8cdb4719b4ee15cf595493785c"
+  },
+  {
+   "cle": "symbols",
+   "fichier": "lucide/library.svg",
+   "emploi": "Symboles",
+   "sha256": "f0baff9eab7bfdc1762caba77dcedf227d647f70021aa5f6a3b2d2edcf4d9db1"
+  },
+  {
+   "cle": "text",
+   "fichier": "lucide/type.svg",
+   "emploi": "Texte",
+   "sha256": "c76cabaec9f9e575d3eed916108870ddbe93847f6c4f4e8d1694b258fcf29b75"
+  },
+  {
+   "cle": "transform",
+   "fichier": "lucide/move.svg",
+   "emploi": "Transformer",
+   "sha256": "3e128a461f4883308b673900125db57aab440d03e30aaea79ebdf1a8599f0e8a"
+  },
+  {
+   "cle": "undo",
+   "fichier": "lucide/undo-2.svg",
+   "emploi": "Annuler",
+   "sha256": "78e8a2c8376f8de74c709897bee6b8ce32734ea195eb60290f97852d515ca4d8"
+  },
+  {
+   "cle": "warning",
+   "fichier": "lucide/triangle-alert.svg",
+   "emploi": "Avertissement",
+   "sha256": "fdc3db6d1e469173770d1304313e049a673774f9538b7667fdbc47e7052a6768"
+  },
+  {
+   "cle": "clean",
+   "fichier": "lucide/eye.svg",
+   "emploi": "Vue propre",
+   "sha256": "74644351a20012e1f082e8abf5e8ff55843faba4d4365c465a170e452029b318"
+  },
+  {
+   "cle": "star",
+   "fichier": "lucide/star.svg",
+   "emploi": "Favori",
+   "sha256": "336aecc39426e181f897500921e6353f7dbdc11037059713448e35f747a2887b"
+  },
+  {
+   "cle": "chevron",
+   "fichier": "lucide/chevron-down.svg",
+   "emploi": "Ouvrir la liste",
+   "sha256": "9b066ead5fbdcba3ccde6500edbaf24dd9df4c508e2b91e4cf69c8f1e15ba478"
+  },
+  {
+   "cle": "calculate",
+   "fichier": "lucide/calculator.svg",
+   "emploi": "Calculer",
+   "sha256": "63cf46aafafc4e096dc4aa7fdc7ba2297d9939afcec31f05fe6c077ae3c38088"
+  },
+  {
+   "cle": "line",
+   "fichier": "lucide/slash.svg",
+   "emploi": "Ligne",
+   "sha256": "72453bbd5d5422f33ec597d75dc33f048a46da7e12c488b13e7b40fb32b86bc7"
+  },
+  {
+   "cle": "curve",
+   "fichier": "lucide/spline.svg",
+   "emploi": "Courbe libre",
+   "sha256": "316ed4cd40841f379ccaffceed7db8fa4edfbe034826d7b27f32ff2602273235"
+  },
+  {
+   "cle": "arrowLine",
+   "fichier": "lucide/move-right.svg",
+   "emploi": "Trait fléché",
+   "sha256": "499e1cbb8494c3d40d15fb91f2fb9a1899f23c17c35cf2e1695141177d3da3d1"
+  },
+  {
+   "cle": "rectangle",
+   "fichier": "lucide/rectangle-horizontal.svg",
+   "emploi": "Rectangle",
+   "sha256": "06a0c132ee2884cd1f6af10063ef49118a85b9ba0ba2da73342b06acdf609ab3"
+  },
+  {
+   "cle": "rounded",
+   "fichier": "lucide/square.svg",
+   "emploi": "Rectangle arrondi",
+   "sha256": "add3bbe45bb377237b1ee3baafb9bcc22099a38b568464e80e20fa3ec011d80d"
+  },
+  {
+   "cle": "ellipse",
+   "fichier": "lucide/circle.svg",
+   "emploi": "Ellipse",
+   "sha256": "26326870675470e41910ebaa27184866895008c2e09bd46be882a38526c241b0"
+  },
+  {
+   "cle": "polygon",
+   "fichier": "lucide/pentagon.svg",
+   "emploi": "Polygone",
+   "sha256": "11c495b0c7692dc48f4ba0eddcce37655f0998ff2a92834c744c593b98aaa9fc"
+  },
+  {
+   "cle": "pencil",
+   "fichier": "lucide/pencil.svg",
+   "emploi": "Crayon",
+   "sha256": "79b4f9daf611b6a5dafd43c26fc359b8698084700c2f8b0e6d92878d18eb5c48"
+  },
+  {
+   "cle": "table",
+   "fichier": "lucide/table-2.svg",
+   "emploi": "Tableau",
+   "sha256": "7151cb47d967b20797e260ef00653e9cd3e199fae3cb3c2516d1d3a526a27bbb"
+  },
+  {
+   "cle": "bracket",
+   "fichier": "lucide/brackets.svg",
+   "emploi": "Crochets",
+   "sha256": "509bb00bb74b09a84f3884f34b982e596df419deaedd17329a33a67e3a3aca7b"
+  },
+  {
+   "cle": "callout",
+   "fichier": "lucide/message-square.svg",
+   "emploi": "Bulle",
+   "sha256": "528c5204b931c0c40971c55e9b48ea473afd870d06978eea44a4ffeeb8b31967"
+  },
+  {
+   "cle": "image",
+   "fichier": "lucide/image.svg",
+   "emploi": "Image",
+   "sha256": "fbf6c66e68ecb112e7314341e4081448b677336cbc37635f1339b60b8ce06455"
+  },
+  {
+   "cle": "flask",
+   "fichier": "lucide/flask-conical.svg",
+   "emploi": "Montage de chimie",
+   "sha256": "f76cd487e42c752d09016b9d86a95d16b304e59a0471e841b1cbe50ff9b19aca"
+  },
+  {
+   "cle": "course",
+   "fichier": "lucide/notebook-pen.svg",
+   "emploi": "Schéma de cours",
+   "sha256": "f1d4011d13acad54f2763fd019b24ae0a9f6300fd893a21ccdc274b8a962044b"
+  }
+ ],
+ "sansDessin": [
+  {
+   "cle": "aromatic",
+   "libelle": "Aromatique"
+  },
+  {
+   "cle": "atom",
+   "libelle": "Dessiner"
+  },
+  {
+   "cle": "chain",
+   "libelle": "Chaîne"
+  },
+  {
+   "cle": "continuous",
+   "libelle": "Continu"
+  },
+  {
+   "cle": "double",
+   "libelle": "Liaison"
+  },
+  {
+   "cle": "fragment",
+   "libelle": "Groupement"
+  },
+  {
+   "cle": "map",
+   "libelle": "Associer"
+  },
+  {
+   "cle": "node",
+   "libelle": "Nœud"
+  },
+  {
+   "cle": "pairs",
+   "libelle": "Doublets"
+  },
+  {
+   "cle": "periodic",
+   "libelle": "Tableau"
+  },
+  {
+   "cle": "stereo",
+   "libelle": "Stéréo"
+  },
+  {
+   "cle": "tikz",
+   "libelle": "TikZ"
+  },
+  {
+   "cle": "triple",
+   "libelle": "Triple"
+  },
+  {
+   "cle": "arc",
+   "libelle": "Arc"
+  },
+  {
+   "cle": "polyline",
+   "libelle": "Polyligne"
+  },
+  {
+   "cle": "models",
+   "libelle": "Modèles"
+  }
+ ]
+}

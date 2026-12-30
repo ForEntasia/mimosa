@@ -4,11 +4,13 @@
 
 Éditeur de schémas scientifiques pour la prépa PCSI et PC : molécules, mécanismes, montages de chimie, circuits, optique, mécanique, thermodynamique. Tout tient dans un fichier HTML qui fonctionne sans connexion et sans compte.
 
-Version actuelle : **78.19.19**.
+Version actuelle : **79.0.0**.
 
-**[Télécharger la v78.19.19](mimosa-v78.19.19.html)** : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur.
+**[Télécharger la v79.0.0](mimosa-v79.0.0.html)** : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur.
 
-![Une image donnée par une lentille convergente, dans l’atelier d’optique](docs/images/optique.png)
+![Une molécule dans l’atelier Structure](docs/images/structure.png)
+
+![Un banc d’optique et la bibliothèque](docs/images/optique.png)
 
 ## Pourquoi Mimosa
 

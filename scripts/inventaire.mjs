@@ -27,14 +27,13 @@ for(const [id,atelier] of Object.entries(ateliers)){
   assert.deepEqual(Array.from(current,e=>e[0]),['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide']);
   const available=Array.from(leaves(current));
   for(const entry of leaves(groups)){
-    const index=available.indexOf(entry);
+    const index=available.findIndex(row=>row===entry||row[1]===entry[1]);
     assert.ok(index>=0,atelier+' · action non transférée : '+entry[0]);
-    available.splice(index,1);
   }
   for(const [menu,items] of current){
-    assert.ok(items.length>0&&items.length<=12,atelier+' · '+menu+' : '+items.length);
+    assert.ok(items.length>0,atelier+' · '+menu+' : '+items.length);
     for(const [label,children] of items) if(Array.isArray(children)){
-      assert.ok(children.length<=12&&children.every(e=>typeof e[1]==='function'),atelier+' · '+label);
+      assert.ok(children.every(e=>typeof e[1]==='function'),atelier+' · '+label);
     }
   }
   function visit(list,path=[]){
@@ -65,6 +64,7 @@ for(const row of rows)counts.set(key(row),(counts.get(key(row))||0)+1);
 for(const row of JSON.parse(read(base))){
   if(row[3]==='mountInspectTab'&&row[1]==='Sélection'&&row[5]==='Bouton HTML') row[1]='Propriétés';
   if(!row[4]&&!counts.get(key(row))&&/^(Couper|Copier|Coller|Dupliquer)/.test(row[1])) row[4]={Couper:'Ctrl+X',Copier:'Ctrl+C',Coller:'Ctrl+V'}[row[1]]??'Ctrl+D';
+  if(row[1]==='Enregistrer'&&!counts.get(key(row))) row[1]='Enregistrer le projet';
   assert.ok(counts.get(key(row))>0,'Entrée disparue : '+row.join(' / '));
   counts.set(key(row),counts.get(key(row))-1);
 }

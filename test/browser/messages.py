@@ -16,7 +16,7 @@ def check_messages(browser, url, out=None):
         assert active() == 'skipSheet', active()
         if out and ecran: g.screenshot(path=out/'aller-a-la-feuille.png')
         g.keyboard.press('Enter'); assert active() == 'mountStage', active()
-        if ecran: g.click('[data-id=insert]')
+        if ecran: g.click('#libraryToggle')
         stops = g.evaluate("()=>[...document.querySelectorAll('#mountSymbols button,#mountSymbols summary')].filter(e=>e.tabIndex>=0).length"); assert stops == 1, stops
         g.locator('#componentFilter').focus(); g.keyboard.press(tab); assert active() == 'resistor', active()
         g.keyboard.press('ArrowDown'); assert active() == 'capacitor', active()

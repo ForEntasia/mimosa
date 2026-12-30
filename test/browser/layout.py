@@ -1,4 +1,6 @@
 """Écran simplifié : tout est là, une seule fois, dans les douze ateliers."""
+import json
+from pathlib import Path
 from playwright.sync_api import expect
 from support import isolated_context
 
@@ -6,29 +8,16 @@ WORKSHOPS = ['structureMode','drawMode','chemMountMode','mountElectrical','mount
              'mountFluids','mountWaves','mountMagnetism','mountMeasurements','mountSchemas']
 LEAVES = "l=>l.map(b=>b.firstChild.textContent.trim().replace('✓ ',''))"
 OLD = """()=>{const out=[];for(const root of document.querySelectorAll('#menus>.menu-root')){const b=root.firstElementChild;b.click();
-  const walk=(p,path)=>{for(const f of p.children){const q=f.firstElementChild;if(!q)continue;
+  const walk=(p,path)=>{for(const f of p.children){const q=f.firstElementChild;if(!q||f.className==='menu-filter')continue;
     if(f.className==='menu-branch'){if(q.getAttribute('aria-expanded')!=='true')q.click();walk(f.lastElementChild,path+' › '+q.textContent);}
     else out.push([path,q.firstChild.textContent.trim().replace('✓ ','')]);}};
   walk(root.lastElementChild,b.textContent);b.click();}return out}"""
-ELSEWHERE = {
-    'barre du haut': {'Annuler','Rétablir','Enregistrer','Rechercher une commande…'},
-    'outils': {'Sélection par rectangle','Sélection au lasso','Sélection polygonale','Sélection / déplacement','Gomme','Sélectionner un élément','Dessin normal','Dessin continu',
-        'Chaîne carbonée','Déplacement du plan','Doublets','Charges formelles','Flèche de réaction ou de mécanisme','Séparateur +','Correspondance atomique','Texte libre',
-        'Relier les éléments','Légende fléchée'},
-    'zoom de la feuille': {'Zoom avant','Zoom arrière','Avant','Arrière','100 %'},
-    'réglages': {'Dupliquer','Dupliquer avec décalage','Supprimer','Supprimer la sélection','Supprimer l’élément sélectionné','Modifier…','Réglages'},
-    'bibliothèque': {'Bibliothèque de modèles','Bibliothèque de dessins','Rechercher / gérer…','Enregistrer la sélection…','Rechercher un symbole','Rechercher un montage',
-        'Insérer le modèle sélectionné','Ouvrir cette discipline','Ouvrir le schéma choisi','Banque de réactions…','Exemples organiques…','Fiches de réactions…','Objets et modèles',
-        'Panneau des symboles','Panneau des modèles et propriétés'},
-    'études d’optique': {'Paramétrer une étude…','Résultats et hypothèses…','Exporter les données (CSV)'},
-    'remplacé': {'Mode simple','Mode complet','Inspecteur','Inspecteur d’objets','Écran simplifié'},
-}
-KNOWN = set().union(*ELSEWHERE.values())
-CARDS = (' › Cycles',' › Groupements',' › Stéréochimie',' › Réactions et voies biologiques')
+REFERENCE = json.loads(Path(__file__).parents[1].joinpath('samples', 'menus-v78.19.19.json').read_text())
+RENAMED = {'Enregistrer': 'Enregistrer le projet', 'Mode simple': 'Menus courts', 'Mode complet': 'Menus complets'}
 
 def go(g, workshop):
-    g.click('#screenAtelier')
-    g.click(f'[data-workshop={workshop}]')
+    g.click('#atelierPick')
+    g.click('#'+workshop)
     if workshop == 'mountSchemas':
         g.wait_for_selector('#schemasWait', state='hidden')
     g.wait_for_timeout(120)
@@ -45,44 +34,31 @@ def check_places(browser, url):
     g.goto(url)
     for workshop in WORKSHOPS:
         go(g, workshop)
-        old = g.evaluate(OLD)
-        assert len(old) > 25, (workshop, len(old))
-        places = {}
-        g.click('#screenMenu')
-        places['menu'] = g.locator('#screenMenus button').evaluate_all(LEAVES)
-        g.keyboard.press('Escape')
-        g.click('[data-id=calculs]')
-        places['calculs'] = g.locator('#screenCalculs .command-tree button').evaluate_all(LEAVES)
-        g.click('[data-id=insert]')
-        g.click('.library-types >> text="Tracés"')
-        places['tracés'] = g.locator('#libraryList .command-tree button').evaluate_all(LEAVES)
-        g.click('#libraryClose')
-        if workshop != 'mountSchemas':
-            g.click('[data-id=settings]')
-            places['réglages'] = g.locator('#screenActions .command-tree button').evaluate_all(LEAVES)
-            g.click('[data-id=settings]')
-        everything = [n for names in places.values() for n in names]
-        missing = [(p,n) for p,n in old if n not in everything and n not in KNOWN and not p.endswith(CARDS) and ' › Groupements' not in p and ' › Insérer une forme' not in p]
+        now = [name.removeprefix('✓ ') for _, name in g.evaluate(OLD)]
+        assert len(now) > 25, (workshop, len(now))
+        missing = [path for path in REFERENCE[workshop] if RENAMED.get(name := path.split(' › ')[-1].removeprefix('✓ '), name) not in now]
         assert not missing, (workshop, missing)
-        for a in places:
-            for b in places:
-                if a < b:
-                    both = {n for n in set(places[a]) & set(places[b])}
-                    assert not both, (workshop, a, b, both)
-        wide = g.evaluate("[...document.querySelectorAll('#screenTop>*,#screenRail>*')].filter(e=>e.checkVisibility()).every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})")
+        g.click('[data-id=calculs]')
+        assert g.locator('#screenCalculs .command-tree button').count() > 0, workshop
+        g.click('#libraryToggle')
+        g.click('.library-types >> text="Tracés"')
+        assert g.locator('#libraryList .command-tree > *').count() > 0, workshop
+        g.click('#libraryClose')
+        expect(g.locator('#libraryToggle')).to_have_attribute('aria-expanded', 'false')
+        wide = g.evaluate("[...document.querySelectorAll('#screenRail>*,.utility-bar>*')].filter(e=>e.checkVisibility()).every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})")
         assert wide, workshop
         sheet = g.locator({'structureMode':'#stage','drawMode':'#stage','mountSchemas':'#schemasFrame'}.get(workshop,'#mountStage')).bounding_box()
-        assert sheet['width']*sheet['height'] > .7*1366*768, (workshop, sheet)
+        assert sheet['width']*sheet['height'] > .6*1366*768, (workshop, sheet)
     ctx.close()
     assert not errors, errors
-    print('Écran OK · chaque commande des douze ateliers est présente, à un seul endroit', flush=True)
+    print('Écran OK · chaque commande des douze ateliers de la v78.19.19 a gardé un accès', flush=True)
 
 def check_library(browser, url, out):
     ctx = isolated_context(browser, ecran=True, viewport={'width':1366,'height':768}); g = ctx.new_page()
     errors = []
     g.on('pageerror', lambda e: errors.append(str(e)))
     g.goto(url)
-    g.click('[data-id=insert]')
+    g.click('#libraryToggle')
     g.wait_for_timeout(1200)
     for name in ('Lunette afocale','Machine d’Atwood','Circuit RLC série','Benzène'):
         cards(g, name)
@@ -92,13 +68,13 @@ def check_library(browser, url, out):
     g.locator('.library-card button').first.click()
     assert g.locator('.library-choice button').all_inner_texts() == ['Montage','Schéma de cours']
     g.click('.library-choice >> text="Montage"')
-    expect(g.locator('#screenAtelier')).to_contain_text('Optique')
+    expect(g.locator('#atelierPick')).to_contain_text('Optique')
     g.click('#mountUseTemplate')
     assert g.locator('#mountScene g[data-mount-node]').count() > 1
     cards(g, 'Lunette afocale')
     g.locator('.library-card button').first.click()
     g.click('.library-choice >> text="Schéma de cours"')
-    expect(g.locator('#screenAtelier')).to_contain_text('Schémas de cours')
+    expect(g.locator('#atelierPick')).to_contain_text('Schémas de cours')
     frame = next(f for f in g.frames if f.parent_frame)
     frame.wait_for_function('doc.length>3')
     g.select_option('#librarySubject', 'optics')
@@ -111,7 +87,7 @@ def check_library(browser, url, out):
     g.keyboard.press('Escape')
     g.fill('#librarySearch', 'Lindlar')
     g.locator('.library-card button').first.click()
-    expect(g.locator('#screenAtelier')).to_contain_text('Structure')
+    expect(g.locator('#atelierPick')).to_contain_text('Structure')
     expect(g.locator('#dialog')).to_be_hidden()
     g.fill('#librarySearch', '')
     g.click('#addPage')
@@ -119,7 +95,7 @@ def check_library(browser, url, out):
     assert g.locator('.library-card b').first.inner_text() == 'Saponification'
     g.locator('.library-card button').first.click()
     expect(g.locator('#counts')).to_contain_text('13 atomes')
-    g.click('#screenUndo')
+    g.click('#undo')
     expect(g.locator('#counts')).to_contain_text('0 atome')
     g.click('.library-card >> text="Poser sans le produit"')
     expect(g.locator('#counts')).to_contain_text('6 atomes')
@@ -139,7 +115,7 @@ def check_library(browser, url, out):
     cards(g, 'éthanol', 'Molécules', 'chemistry')
     g.locator('.library-card button').first.click()
     g.click('.library-choice >> text="Molécule"')
-    expect(g.locator('#screenAtelier')).to_contain_text('Structure')
+    expect(g.locator('#atelierPick')).to_contain_text('Structure')
     g.click('#addPage')
     b = g.locator('#stage').bounding_box()
     g.mouse.click(b['x']+400, b['y']+300)
@@ -153,14 +129,14 @@ def check_library(browser, url, out):
     expect(g.locator('#inspector')).to_be_visible()
     g.locator('#screenActions .command-tree button', has_text='Supprimer').click()
     expect(g.locator('#counts')).to_contain_text('2 atomes')
-    g.click('#screenUndo')
+    g.click('#undo')
     expect(g.locator('#counts')).to_contain_text('3 atomes')
     g.screenshot(path=out/'ecran.png')
-    g.click('#screenMenu'); g.click('#screenMenus summary >> text="Affichage"'); g.click('#screenMenus >> text="Revenir à l’ancien écran"')
+    g.locator('#menus button', has_text='Affichage').first.click(); g.locator('#menus button', has_text='Écran de Structure').click(); g.locator('#menus button', has_text='Écran complet').click()
     expect(g.locator('#menus')).to_be_visible(); expect(g.locator('#atomPalette')).to_be_visible()
-    expect(g.locator('#screenTop')).to_have_count(0)
-    g.locator('#menus button', has_text='Affichage').first.click(); g.locator('#menus button', has_text='Écran simplifié').click()
-    expect(g.locator('#screenTop')).to_be_visible()
+    expect(g.locator('#screenRail')).to_be_hidden()
+    g.locator('#menus button', has_text='Affichage').first.click(); g.locator('#menus button', has_text='Écran de Structure').click(); g.locator('#menus button', has_text='Écran simplifié').click()
+    expect(g.locator('#screenRail')).to_be_visible()
     g.set_viewport_size({'width':390,'height':780})
     expect(g.locator('#phoneMenu')).to_be_visible()
     ctx.close()

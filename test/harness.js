@@ -26,7 +26,7 @@ export class Element {
   get firstElementChild() { return this.children[0]; }
   get lastElementChild() { return this.children.at(-1); }
   getAttribute(key) { return this.attributes[key]??null; }
-  append(...children) { for(const child of children) { this.children.push(child);child.parent=this; } }
+  append(...children) { for(const child of children) { if(typeof child==='string') {this.textContent+=child;continue;} this.children.push(child);child.parent=this; } }
   prepend(...children) { this.children.unshift(...children);for(const child of children) child.parent=this; }
   insertBefore(child) { this.prepend(child); }
   replaceChildren(...children) { this.children=[];this.append(...children); }

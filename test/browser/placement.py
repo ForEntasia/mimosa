@@ -8,7 +8,7 @@ def check_place(browser, url, out=None):
     ctx = isolated_context(browser, ecran=True, viewport={'width':1366,'height':768}); g = ctx.new_page()
     g.on('pageerror', lambda e: errors.append(str(e))); g.goto(url)
     go = lambda i: g.locator('#'+i).evaluate('e=>e.click()')
-    go('mountMode'); go('mountElectrical'); g.click('[data-id=insert]')
+    go('mountMode'); go('mountElectrical'); g.click('#libraryToggle')
     stage = g.locator('#mountStage'); drawers = lambda: g.locator('#mountSymbols details[open]>summary').all_inner_texts()
     assert drawers() == ['Symboles courants'], drawers()
     cards = g.locator('#mountSymbols details[open] [data-mount-choice]'); assert cards.count() == 8

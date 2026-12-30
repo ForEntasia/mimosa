@@ -10,7 +10,7 @@ def check_studies(browser, url, out=None):
     texts = lambda: g.locator('#mountStage text').all_text_contents()
     g.click('[data-id=calculs]'); study = lambda name: g.locator('.study-tree button', has_text=name)
     expect(study('Calculer U et I')).to_have_attribute('aria-disabled', 'true'); study('Calculer U et I').click(force=True); expect(g.locator('#statusText')).to_contain_text('pas encore de circuit'); expect(g.locator('#dialog')).to_be_hidden()
-    g.click('[data-id=insert]'); g.fill('#librarySearch', 'diviseur de tension'); g.click('.library-types >> text="Modèles"'); g.locator('.library-card button').first.click()
+    g.click('#libraryToggle'); g.fill('#librarySearch', 'diviseur de tension'); g.click('.library-types >> text="Modèles"'); g.locator('.library-card button').first.click()
     choice = g.locator('.library-choice button')
     if choice.count(): choice.first.click()
     if g.locator('#mountUseTemplate').is_visible(): g.click('#mountUseTemplate')

@@ -8,9 +8,13 @@ Les sources éditables sont dans **dist/**. index.html fournit les contrôles et
 
 scripts/offline.py lit les modules dans un ordre explicite, transforme leurs imports et exports nommés, rassemble scripts et styles et écrit le HTML. Ajouter tout nouveau module avant ses consommateurs et respecter la syntaxe reconnue par le script. Tester les deux modes. Modifier le HTML produit directement perdrait les changements au prochain assemblage.
 
-## Panneaux et navigation
+## Fenêtre et navigation
 
-Dans app.js, refreshWorkspace sépare les outils actifs et syncPanels applique les préférences symbols et models. La grille de mountsWorkspace transforme chaque colonne fermée en largeur nulle. Les attributs hidden retirent les panneaux du parcours clavier. focusMountSearch dans app.js et focusLabel dans mounteditor.js rétablissent le panneau cible avant le focus. Les menus sont bornés par la fenêtre. Les commandes internes restent accessibles par défilement.
+`index.html` contient la fenêtre : titre, menus, barre générale, choix d’atelier, options de l’outil, feuille, ligne d’état. `ecran.js` ajoute la bibliothèque et la colonne d’outils simplifiée, et choisit l’écran de chaque atelier. `ateliers.js` gère le choix d’atelier et les favoris, `panneaux.js` les largeurs.
+
+Un menu se construit en trois temps : `menusFor` (`app.js`) liste les commandes d’un atelier, `navigation.js` les range d’après `registre.js`, `commandes.js` les affiche et les rend trouvables par Ctrl+K. Pour ajouter une commande, lui donner une clé dans `registre.js`.
+
+`refreshWorkspace` applique l’atelier actif, `syncPanels` l’ouverture des panneaux. Les icônes sont produites par `scripts/icones.mjs` depuis `data/interface/`.
 
 ## Cycle d’une modification
 
@@ -21,7 +25,7 @@ Dans app.js, refreshWorkspace sépare les outils actifs et syncPanels applique l
 
 ## Où intervenir
 
-121 modules composent `dist/`, sans dépendance circulaire. Un module de calcul n’accède pas à la page et se teste seul.
+126 modules composent `dist/`, sans dépendance circulaire. Un module de calcul n’accède pas à la page et se teste seul.
 
 | Domaine | Modules de `dist/` |
 |---|---|
@@ -36,7 +40,7 @@ Dans app.js, refreshWorkspace sépare les outils actifs et syncPanels applique l
 | Optique | optics (calcul), opticsview (dessin), opticassets, opticcatalog |
 | Mécanique | mechanics |
 | Schémas de cours | schemas, puis schemaspage et schemascatalog, produits par `scripts/schemas.mjs` |
-| Écran | ecran, bibliotheque, barre, barrette, bulles, messages, pages, navigation, commandes, clavier, parcours, preferences |
+| Fenêtre | ecran, ateliers, panneaux, registre, icons, credits, bibliotheque, barre, barrette, bulles, messages, pages, navigation, commandes, clavier, parcours, preferences |
 | Formats | formats, opendocument, reporting, tikz |
 
 `app.js` relie ces modules : état du document, menus, fenêtres, outils de structure et de dessin.

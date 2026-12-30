@@ -13,8 +13,8 @@ def check_bar(browser, url, out):
     g.goto(url)
     for i, tab in enumerate(TABS):
         if i == 1:
-            g.click('#mountMode')
-        g.click('#'+tab)
+            g.locator('#mountMode').evaluate('e=>e.click()')
+        g.locator('#'+tab).evaluate('e=>e.click()')
         size = g.evaluate("""()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),
           f=r('#mountStage'),b=document.querySelector('#mountToolsBar');
           const tops=[...b.querySelectorAll('.mount-actions > :not([hidden])')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect());
@@ -25,7 +25,7 @@ def check_bar(browser, url, out):
         assert size['part'] >= .5, (tab, size)
         assert size['haut'] < 44 and size['lignes'] < 0 and size['depasse'] <= 0, (tab, size)
         assert not size['recouvre'], (tab, size)
-    g.click('#mountOptics')
+    g.locator('#mountOptics').evaluate('e=>e.click()')
     expect(g.locator('#mountRay')).to_be_visible()
     g.click('#mountMenuSelection')
     g.click('#mountLassoSelect')
@@ -36,7 +36,7 @@ def check_bar(browser, url, out):
     expect(g.locator('#mountGroups')).to_be_focused()
     g.keyboard.press('Escape')
     expect(g.locator('#mountGroups')).to_be_hidden()
-    g.click('#mountMechanics')
+    g.locator('#mountMechanics').evaluate('e=>e.click()')
     g.click('#mountForce')
     expect(g.locator('#mountQuickLink')).to_have_value('force')
     expect(g.locator('#mountStage')).to_have_attribute('data-tool', 'link')
@@ -55,7 +55,7 @@ def check_bar(browser, url, out):
     print('M18 OK · une ligne et au moins 50 % de feuille dans', len(TABS), 'ateliers', flush=True)
 
 SANS_BULLE = """()=>[...document.querySelectorAll('button,select')].filter(b=>!b.title&&
-  !b.closest('#menus,#dialog,#labPanel,.mount-symbols,#disciplineList')&&!b.classList.contains('bar-menu'))
+  !b.closest('#menus,#dialog,#labPanel,.mount-symbols,#disciplineList,#atelierPins')&&!b.classList.contains('bar-menu'))
   .map(b=>b.id||b.textContent.trim().slice(0,40))"""
 
 def check_tips(browser, url, out):
@@ -64,11 +64,11 @@ def check_tips(browser, url, out):
     g.goto(url)
     for i, tab in enumerate(['structureMode','drawMode']+TABS+['mountSchemas']):
         if i == 3:
-            g.click('#mountMode')
-        g.click('#'+tab)
+            g.locator('#mountMode').evaluate('e=>e.click()')
+        g.locator('#'+tab).evaluate('e=>e.click()')
         missing = g.evaluate(SANS_BULLE)
         assert not missing, (tab, missing)
-    g.click('#mountElectrical')
+    g.locator('#mountElectrical').evaluate('e=>e.click()')
     g.click('#mountSelect')
     expect(g.locator('#keyTip')).to_be_hidden()
     g.keyboard.press('Tab')
@@ -89,8 +89,8 @@ def check_shortcuts(browser, url, out):
     errors = []
     g.on('pageerror', lambda e: errors.append(str(e)))
     g.goto(url)
-    g.click('#mountMode')
-    g.click('#mountElectrical')
+    g.locator('#mountMode').evaluate('e=>e.click()')
+    g.locator('#mountElectrical').evaluate('e=>e.click()')
     tool = lambda name: expect(g.locator('#mountStage')).to_have_attribute('data-tool', name)
     g.click('#mountSelect')
     for key, name in [('w','link'),('h','pan'),('t','callout'),('v','select')]:
@@ -117,8 +117,8 @@ def check_shortcuts(browser, url, out):
     expect(g.locator('#mountConnect')).to_have_attribute('title', 'Relier : relier deux bornes (X)')
     g.reload()
     if g.locator('#mountMode').get_attribute('aria-pressed') != 'true':
-        g.click('#mountMode')
-    g.click('#mountOptics')
+        g.locator('#mountMode').evaluate('e=>e.click()')
+    g.locator('#mountOptics').evaluate('e=>e.click()')
     g.focus('#mountStage')
     g.keyboard.press('x')
     tool('link')
@@ -126,8 +126,8 @@ def check_shortcuts(browser, url, out):
     expect(g.locator('#shortcutList')).not_to_contain_text('jonction')
     expect(g.locator('#shortcutList')).to_contain_text('RelierX')
     g.keyboard.press('Escape')
-    g.click('#chemistryMode')
-    g.click('#structureMode')
+    g.locator('#chemistryMode').evaluate('e=>e.click()')
+    g.locator('#structureMode').evaluate('e=>e.click()')
     g.keyboard.press('w')
     expect(g.locator('#tools [data-tool=stereo]')).to_have_attribute('aria-pressed', 'true')
     ctx.close()

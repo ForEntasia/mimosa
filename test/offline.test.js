@@ -189,9 +189,9 @@ test('standalone page boots without an imported script and edits the document',(
     const menus=ui.ids.get('menus');
     const top=menus.children.find(frame=>frame.firstElementChild.textContent==='Insérer');
     top.firstElementChild.click();
-    const generate=top.lastElementChild.children.find(frame=>frame.firstElementChild?.textContent==='Tracés');
+    const generate=top.lastElementChild.children.find(frame=>frame.firstElementChild?.textContent==='Bibliothèque');
     generate.firstElementChild.click();
-    assert.ok(generate.lastElementChild.children.some(frame=>frame.firstElementChild?.textContent==='Notation SMILES…'));
+    assert.ok(generate.lastElementChild.children.some(frame=>frame.firstElementChild?.textContent==='Structure depuis un SMILES…'));
     ui.ids.get('drawMode').click();ui.paint();
     assert.equal(ui.ids.get('bondOrders').hidden,true);
     assert.ok(menus.children.some(frame=>frame.firstElementChild.textContent==='Modifier'));
@@ -488,7 +488,7 @@ test('the standalone analysis menus compute Hückel and build the calibration ch
     const ui=createHarness(fs.readFileSync(file,'utf8'),{version:1,title:'V17',atoms:[
       {id:'a',el:'C',x:0,y:0,charge:0},{id:'b',el:'C',x:50,y:0,charge:0}],
       bonds:[{id:'ab',a:'a',b:'b',order:2,stereo:''}],items:[]});
-    ui.menu('Calculer','Conformations','Orbitales π · Hückel…');
+    ui.menu('Calculer','Orbitales','Orbitales π · Hückel…');
     ui.submit({alpha:0,beta:-1});
     assert.equal(ui.ids.get('dialogTitle').textContent,'Résultats de Hückel');
     assert.match(ui.ids.get('dialogBody').querySelector('p').textContent,/Énergie π totale -2\.00000/);
@@ -1993,7 +1993,7 @@ test('Banque hors ligne, recherche, aperçu, insertion et annulation',()=>{
       el.selectedIndex=0;
       ui.ids.set(id,el);
     }
-    ui.menu('Calculer','Réactions','Banque de réactions…');
+    ui.menu('Insérer','Réactions et voies biologiques','Banque de réactions…');
     assert.equal(get('orgList').children.length,201);
     get('orgSearch').value='introuvable';
     get('orgSearch').oninput();
