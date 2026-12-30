@@ -34,10 +34,10 @@ Gravité : haute si un défaut peut passer inaperçu ou toucher l’utilisateur,
 | AUD-009 | `dist/mounteditor.js` | `initMountEditor` compte 3 000 lignes et tient tout l’éditeur de montages | Moyenne | Extraire par thème : optique, électricité, mécanique, calques, gestes | Suite complète et comparaison visuelle | À faire |
 | AUD-010 | `dist/app.js` | 6 300 lignes, 73 imports : état, menus, fenêtres et outils ensemble | Moyenne | Sortir menus, fenêtres, exports et pages | Suite complète et comparaison visuelle | À faire |
 | AUD-011 | `dist/workbenchview.js` | `workbenchViews` compte 820 lignes | Moyenne | Un module par famille d’analyses | Suite Node | À faire |
-| AUD-012 | 10 modules | 11 imports ou variables inutilisés | Faible | Suppression après recherche des appels | ESLint et suite Node | À faire |
-| AUD-013 | 25 exports environ | Exportés sans être utilisés ailleurs, ni dans un test | Faible | Les rendre privés ou les supprimer | Suite Node et assemblage | À faire |
-| AUD-014 | commentaires | Quelques-uns citent une version ou un numéro d’étape | Faible | Garder l’explication, retirer le numéro | Relecture | À faire |
-| AUD-015 | noms de modules et de tests | Français et anglais mêlés ; tests nommés d’après une version (`electric787`) | Faible | Anglais pour le code, un fichier de test par domaine | Suite Node | À faire |
+| AUD-012 | 10 modules | 11 imports ou variables inutilisés | Faible | Suppression après recherche des appels | ESLint et suite Node | Corrigé |
+| AUD-013 | 25 exports environ | Exportés sans être utilisés ailleurs, ni dans un test | Faible | Les rendre privés ou les supprimer | Suite Node et assemblage | Corrigé |
+| AUD-014 | commentaires | Quelques-uns citent une version ou un numéro d’étape | Faible | Garder l’explication, retirer le numéro | Relecture | Corrigé |
+| AUD-015 | noms de modules et de tests | Français et anglais mêlés ; tests nommés d’après une version (`electric787`) | Faible | Anglais pour le code, un fichier de test par domaine | Suite Node | Tests corrigés ; modules à renommer pendant le découpage |
 | AUD-016 | `dist/style.css` | 1 400 lignes, règles anciennes possibles | Moyenne | Relever les sélecteurs jamais appliqués, les retirer par petits lots | Comparaison visuelle | À faire |
 | AUD-017 | `dist/`, `schemas/` | Deux éditeurs ont chacun leur sélection, leurs réglages et leur bibliothèque | Moyenne | Réunir après le découpage de l’éditeur de montages | Comparaison des 229 modèles | À étudier |
 | AUD-018 | fiches et formules | Bilans vérifiés par calcul, mais textes jamais relus par un enseignant | Haute | Relecture par matière | Liste signée | À faire |
@@ -75,7 +75,6 @@ Le cahier des charges laissait ces points ouverts. Le code existant a tranché.
 
 ## Suite
 
-1. Commentaires, noms, éléments inutilisés (AUD-012 à AUD-015).
-2. Découpage des trois gros fichiers, un morceau par commit (AUD-009 à AUD-011).
-3. Styles et démarrage (AUD-016, AUD-020).
-4. Documentation par domaine et exemples du programme.
+1. Découpage des trois gros fichiers, un morceau par commit (AUD-009 à AUD-011).
+2. Styles et démarrage (AUD-016, AUD-020).
+3. Documentation par domaine et exemples du programme.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v78.19.17</title>
+<title>mimosa v78.19.18</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A">
 <style>
 :root {
@@ -648,7 +648,7 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 
 #mountStage [data-mount-port] { cursor:crosshair }
 
-/* v44 · Une rangée de navigation et des commandes communes aux onze ateliers. */
+/* Une rangée de navigation et des commandes communes aux onze ateliers. */
 .workspace-navigation { display:flex; background:var(--raised); border-bottom:1px solid var(--edge) }
 .workspace-navigation .workspace-tabs { align-items:center; gap:3px; padding:3px 7px; border:0 }
 #workspaces { flex:none; border-right:1px solid var(--edge) }
@@ -1445,7 +1445,7 @@ button { min-width:24px; min-height:24px }
 </div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A" width="27" height="27" alt=""><div>mimosa v78.19.17</div></div>
+    <div class="brand"><img class="mark" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A" width="27" height="27" alt=""><div>mimosa v78.19.18</div></div>
     <div class="doc"><input id="title" aria-label="Nom de la page" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -1820,7 +1820,7 @@ if(typeof window!=='undefined') try {restoreTabCopy(window.localStorage,window.s
 return {keepTabCopy, restoreTabCopy};
 })();
 modules.images = (() => {
-// M57 : les images lourdes vont dans la grande réserve du navigateur (IndexedDB).
+// Les images lourdes vont dans la grande réserve du navigateur (IndexedDB).
 // La sauvegarde locale n’en garde qu’une référence, écrite seulement après relecture exacte.
 const mark='mimosa-image:',heavy=4096,month=30*24*3600*1000;
 const reference=/"mimosa-image:([a-z0-9]{8,40})"/g;
@@ -1950,7 +1950,7 @@ function whenImagesReady(start) {
 // Une autre fenêtre vient d’écrire : garder ses images à portée de main.
 if(typeof window!=='undefined') window.addEventListener?.('storage',e=>{if(e.newValue) images.load(imageRefs(e.newValue));});
 
-return {missingImage, imageRefs, createImageStore, openImageDatabase, images, whenImagesReady};
+return {missingImage, imageRefs, createImageStore, images, whenImagesReady};
 })();
 modules.images.whenImagesReady(() => {
 modules.objets = (() => {
@@ -2023,7 +2023,7 @@ function describeMount(mount,symbolName=key=>key) {
   ];
 }
 
-return {knownFields, unknownFields, describeObjects, describeMount};
+return {unknownFields, describeObjects};
 })();
 modules.scientifictext = (() => {
 const superscript=Object.fromEntries(Array.from('0123456789+-=()').map((c,i)=>[c,'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾'[i]]));
@@ -5092,9 +5092,6 @@ function validateMount(data) {
     ...(domain==='physics'&&data.readings&&Number.isFinite(data.readings.hz)&&data.readings.hz>=0&&data.readings.hz<=1e10?{readings:{hz:data.readings.hz}}:{}),
     ...(data.subject?{subject:data.subject}:{})};
 }
-function quarter(x,y,turn) {
-  switch(turn) {case 1:return [-y,x];case 2:return [-x,-y];case 3:return [y,-x];default:return [x,y];}
-}
 function rotateCoordinates(x,y,degrees) {
   const turn=((degrees%360)+360)%360;
   if(turn===0) return [x,y];
@@ -6425,7 +6422,7 @@ for(const [key,card] of componentCards){
   spec.component={...card,kind:spec.ports[0][2]};
 }
 
-return {mountGrid, mountFamilies, mountSymbols, opticalProperties, opticalFields, formatOptical, updateOpticalProperty, opticConnectionStyles, mountKinds, chemistryFamilies, mountProfile, physicsMountSubjects, blankMount, mountLabelSides, gridCoordinate, mountLayers, mountLayerFor, mountLayerState, paintable, validateMount, quarter, rotateCoordinates, mountAngle, resistorShapes, isCircuitSymbol, hasAxialLeads, leadX, mountSize, mountOrientation, pendulumGlyph, mountLocal, mountPort, rigidMembers, moveMountNode, connectMount, mountConnectionOptions, chooseMountConnection, hoseKinds, isLooseEnd, mountLinkMode, rewireMount, releaseMountEnd, detachMountNode, mountConnectionTarget, smartMountSnap, snapMount, routeMount, mountExtent, mountResize, mountNotation, jointStatus, phaseAnchor, mountCallouts, mountGuideInputs, mountGuides, mountBounds, traceMountLink, mountMechanicalPaths, mountLinkPath, orthogonalWire, nearestWirePoint, wireAnchor, splitMark, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
+return {mountGrid, mountFamilies, mountSymbols, opticalProperties, opticalFields, formatOptical, updateOpticalProperty, opticConnectionStyles, mountKinds, chemistryFamilies, mountProfile, physicsMountSubjects, blankMount, mountLabelSides, gridCoordinate, mountLayers, mountLayerFor, mountLayerState, paintable, validateMount, rotateCoordinates, mountAngle, resistorShapes, isCircuitSymbol, hasAxialLeads, leadX, mountSize, mountOrientation, pendulumGlyph, mountLocal, mountPort, rigidMembers, moveMountNode, connectMount, mountConnectionOptions, chooseMountConnection, hoseKinds, isLooseEnd, mountLinkMode, rewireMount, releaseMountEnd, detachMountNode, mountConnectionTarget, smartMountSnap, snapMount, routeMount, mountExtent, mountResize, mountNotation, jointStatus, phaseAnchor, mountCallouts, mountGuideInputs, mountGuides, mountBounds, traceMountLink, mountMechanicalPaths, mountLinkPath, orthogonalWire, nearestWirePoint, wireAnchor, splitMark, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
 })();
 modules.symbolindex = (() => {
 const {mountSymbols} = modules.mounts;
@@ -6684,7 +6681,7 @@ function createKeyboard() {
 }
 const keyboard=createKeyboard();
 
-return {isWriting, createKeyboard, keyboard};
+return {createKeyboard, keyboard};
 })();
 modules.barrette = (() => {
 const {keyboard} = modules.clavier;
@@ -11048,7 +11045,7 @@ const {solveMeasured,electricalReading} = modules.measured;
 const {seriesLoop} = modules.transient;
 const {numberCircuit} = modules.electric;
 
-// M36 : les études d’électricité, rangées comme en cours. Chaque règle rend '' si l’étude convient, sinon ce qui manque.
+// Les études d’électricité, rangées comme en cours. Chaque règle rend '' si l’étude convient, sinon ce qui manque.
 const drawn=new Set(['earth','junction','node','corner','netLabel']);
 const type=n=>modelFor(n.key)?.type,has=(d,...types)=>d.nodes.some(n=>types.includes(type(n)));
 const active=n=>['npn','pnp','mos','nmos','pmos','zener'].includes(n.key)||type(n)==='diode';
@@ -11122,7 +11119,7 @@ function readingSenses(data,{hz=0,rule='usual'}={}) {
   });
 }
 
-return {studyGroups, sortStudies, circuitReadings, readingSenses};
+return {sortStudies, circuitReadings, readingSenses};
 })();
 modules.energy = (() => {
 const {solveMeasured,nominalValue} = modules.measured;
@@ -12544,7 +12541,6 @@ const r=(x,y,label='R',turn=0)=>['resistor',x,y,turn,label];
 const cp=(x,y,label='C',turn=0)=>['capacitor',x,y,turn,label];
 const earth=(x=288,y=336)=>['earth',x,y,0,''];
 const ref=(x,y,label='Vref')=>['refV',x,y,0,label];
-const refNode=(x,y)=>['node',x,y,0,''];
 const ali=(name,nodes,links,purpose,law,notes)=>({name,nodes,links,category:'Amplificateurs opérationnels',purpose,law,notes});
 const montage=(name,category,nodes,links,purpose,law,notes)=>({name,category,nodes,links,purpose,law,notes});
 
@@ -13940,7 +13936,6 @@ const badge=(label)=>{
   const sine=[{...P('accent',null,M(-12,0),C(-8,-10,-4,-10,0,0),C(4,10,8,10,12,0)),fixed:true}];
   return [...leads,E('outline','paper',0,0,18,18),...(label==='∿'?sine:[T(0,0,label,15)])];
 };
-const arrowHead=(x,y)=>[P('outline',null,M(x-6,y-4),L(x,y),L(x-6,y+4))];
 const band=(x,y,w,h,t)=>[metal(...round(x,y,w,h,4)),P('accent','accentFill',...round(x+5,y+5,w-10,h-10,2)),T(x+w/2,y+h/2,t,10)];
 const coil=[stroke(M(-36,0),L(-18,0),C(-18,-12,-9,-12,-9,0),C(-9,-12,0,-12,0,0),
   C(0,-12,9,-12,9,0),C(9,-12,18,-12,18,0),L(36,0))];
@@ -14068,7 +14063,6 @@ function schematicArt(key,spec,shape='eu') {
 }
 
 const sample=(...path)=>P(null,'liquid',...path);
-const water=(...path)=>P('accent','accentFill',...path);
 const probeStem=(x,low)=>[metal(...round(x-3,-26,6,low+26,2)),edge(x,-36,x,-26)];
 const standArt=(top)=>{
   return [metal(...round(-29,36,58,8,2.5)),metal(...round(-3,top,6,top*-1+37,2)),shine(M(-.7,top+3),L(-.7,33)),seam(M(-26,45),L(27,45))];
@@ -16431,7 +16425,7 @@ function simplifiedResonance(result) {
   return {...result,selectionInfo,forms:ids.map(i=>forms[i]),steps:remap(result.steps),directedSteps:remap(directedSteps)};
 }
 
-return {curveSample, routeArrow, resonanceKey, sameNuclei, generateResonance, resonanceRoute, resonanceChain, simplifiedResonance};
+return {routeArrow, resonanceKey, sameNuclei, generateResonance, resonanceRoute, resonanceChain, simplifiedResonance};
 })();
 modules.infrared = (() => {
 const {graph,valence,benzeneLike} = modules.model;
@@ -17848,7 +17842,7 @@ function fromCdxml(text) {
   return validateDoc(doc);
 }
 
-return {fromSmiles, toSmiles, toMol, fromMol, toV3000, fromSdf, toSdf, fromRxn, toRxn, importText, toCdxml, fromCdxml};
+return {fromSmiles, toSmiles, toMol, fromMol, toV3000, fromSdf, toSdf, fromRxn, toRxn, importText, toCdxml};
 })();
 modules.pubchem = (() => {
 // Generated by scripts/extend_catalog.mjs. See data/SOURCES.md.
@@ -62624,7 +62618,7 @@ function loadUndo(storage,key,document,{unpack}=plain) {
   return [];
 }
 
-return {paperSizes, newPage, newProject, pageSize, validateProject, trashPage, restorePage, projectStorage, saveUndo, loadUndo};
+return {newPage, newProject, pageSize, validateProject, trashPage, restorePage, projectStorage, saveUndo, loadUndo};
 })();
 modules.catalog = (() => {
 const {components,graph,validateDoc,uid,valence} = modules.model;
@@ -63266,7 +63260,6 @@ Accumulateur au plomb|Pb + PbO₂ + 4 H⁺ + 2 SO₄²⁻ → 2 PbSO₄(s) + 2 H
 Électrozingage|2 Zn²⁺ + 2 H₂O → 2 Zn + O₂ + 4 H⁺|électrolyse||Possible grâce aux surtensions.|zinc dépôt
 Corrosion humide du fer|2 Fe + O₂ + 2 H₂O → 2 Fe²⁺ + 4 HO⁻|||Suivie de la formation de la rouille.|corrosion`));
 
-const reactionChapters=[...new Set(reactionTypes.map(e=>e.chapter))];
 
 const span=48;
 function turn(doc,angle) {
@@ -63401,7 +63394,7 @@ function speciesDrawing(smiles,shaped=false) {
     for(const [i,x,y] of relief.hydrogens) {const h=atom(x,y,'H',{h:0});d.atoms.push(h);d.bonds.push(bond(atoms[i],h));}
     return d;
   }
-  const d=fromSmiles(smiles),g=graph(d);
+  const d=fromSmiles(smiles);
   if(d.bonds.length-d.atoms.length>=1&&!/[@/\\]/.test(smiles)) arrange(d);
   return smiles.includes('@')?clearWedges(d):d;
 }
@@ -63508,7 +63501,7 @@ function typeDrawing(entry,{product=true,general=false,reagent=true}={}) {
   return d;
 }
 
-return {reactionLevels, reactionTypes, reactionChapters, arrange, speciesDrawing, generalPlan, typeDrawing};
+return {reactionLevels, reactionTypes, arrange, speciesDrawing, generalPlan, typeDrawing};
 })();
 modules.discovery = (() => {
 const {graph,valence,analyze} = modules.model;
@@ -63598,7 +63591,7 @@ function readSdfCollection(text) {
   return {entries,errors};
 }
 
-return {fingerprint, tanimoto, searchStructures, compareMolecules, readSdfCollection};
+return {fingerprint, searchStructures, compareMolecules, readSdfCollection};
 })();
 modules.workbench = (() => {
 const {isotopeReference} = modules.isotopes;
@@ -64896,7 +64889,7 @@ function predictReactions(input,{medium='unknown',warm=false}={}) {
   for(const middle of source.bonds.filter(b=>b.order===1&&usualCarbon(b.a)&&usualCarbon(b.b))) {
     const [left,right]=[middle.a,middle.b].map(id=>g.adj.get(id).find(l=>cleanAlkene(l.b)));
     if(!left||!right||left.other===right.other) continue;
-    const leftEnd=g.atoms.get(left.other),rightEnd=g.atoms.get(right.other);
+    const leftEnd=g.atoms.get(left.other);
     for(const alkene of alkenes) {
       if(!external(leftEnd,g.atoms.get(alkene.a))) continue;
       for(const [e,f] of [[alkene.a,alkene.b],[alkene.b,alkene.a]]) add(5,'Cycloaddition de Diels–Alder',
@@ -67127,7 +67120,7 @@ const importOpenDocument = async bytes=>{
   return validateDoc(JSON.parse(utf8.decode(content)));
 };
 
-return {drawingMime, writerMime, svgPathSegments, exportOpenDocument, importOpenDocument};
+return {svgPathSegments, exportOpenDocument, importOpenDocument};
 })();
 modules.tikz = (() => {
 const {mountSvgExport} = modules.mountview;
@@ -67474,7 +67467,7 @@ function frame(p,{x=0,y=0,w=360,h=260,from,to,xticks=[],yticks=[],labels,grid=fa
 return {inks, textWidth, pen, frame};
 })();
 modules.mecanismes = (() => {
-const {blank,atom,item,merge,getBounds,graph,automaticLonePairs} = modules.model;
+const {blank,item,merge,getBounds,graph,automaticLonePairs} = modules.model;
 const {fromSmiles} = modules.formats;
 const {routeArrow} = modules.resonance;
 const {textWidth} = modules.plume;
@@ -67642,7 +67635,7 @@ function mechanismDrawing(entry,wide=760) {
   return doc;
 }
 
-return {mechanisms, mechanismSpecies, readArrow, mechanismState, mechanismDrawing};
+return {mechanisms, mechanismState, mechanismDrawing};
 })();
 modules.prepaschemas = (() => {
 const {blank,atom,bond,item} = modules.model;
@@ -68176,7 +68169,7 @@ add('Chute et projectile','PCSI','mechanics','Chute dans un fluide · bilan des 
 const focus='optique lentille focale focométrie mesure distance focale banc';
 function lens(p,x,y,h) {p.line([x,y-h],[x,y+h],{arrow:'doubleFilled',width:2.2,color:blue});}
 function benchView(p,y,D,f,x,size,o={}) {
-  const image=-size*(D-x)/x,top=y-size,low=y-image,hit=y+0;
+  const image=-size*(D-x)/x,top=y-size,low=y-image;
   p.line([-20,y],[D+30,y],{width:1,color:grey});p.arrow([0,y],[0,top],{color:green,width:2.6});p.text(-10,top+4,'B',{align:'end',size:14});p.text(-10,y+12,'A',{align:'end',size:14});
   lens(p,x,y,Math.max(46,Math.abs(image)+8,size+10));p.line([D,y-60],[D,y+60],{width:3,color:dark});
   p.path([[0,top],[x,top],[D,low]],{color:red,width:1.5});p.line([0,top],[D,low],{color:orange,width:1.5});p.arrow([D,y],[D,low],{color:green,width:2.6});p.text(D+10,low,'B′',{align:'start',size:14});p.text(D+10,y-12,'A′',{align:'start',size:14});
@@ -69011,7 +69004,7 @@ function populateStereoReport(container,doc,reports,options,saveProjection) {
   menu.onchange=show;show();
 }
 
-return {stereoProjection, populateStereoReport};
+return {populateStereoReport};
 })();
 modules.workbenchview = (() => {
 const {chromatogram,rfValue,calibrateArea,windowMeasurement} = modules.chromatography;
@@ -70285,7 +70278,7 @@ return {barGroups, mountToolbar};
 modules.bilan = (() => {
 const {mountMechanicalPaths,mountPort,mountSymbols} = modules.mounts;
 
-// M38 : bilan des forces d’un solide, du choix du système aux équations.
+// Bilan des forces d’un solide, du choix du système aux équations.
 const bodies={block:{center:2,contact:4},mechanicalPoint:{center:0},pendulum:{center:2}};
 const unit=([x,y])=>{const n=Math.hypot(x,y)||1;return [x/n,y/n];},dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
 const isBody=node=>Object.hasOwn(bodies,node?.key);
@@ -70402,7 +70395,7 @@ function drawBalance(d,body,forces,newId,{axes=null,text=''}={}) {
   return {...d,nodes,links};
 }
 
-return {isBody, bodyMass, bodySupport, bodyAxes, proposeForces, forceBalance, drawBalance};
+return {isBody, bodySupport, proposeForces, forceBalance, drawBalance};
 })();
 modules.bibliotheque = (() => {
 const {singleStop,step,visibleItems} = modules.parcours;
@@ -70692,7 +70685,7 @@ function createLibrary({root,subjects,entries,commands,shortcuts,levels=[],nativ
   };
 }
 
-return {libraryTypes, libraryUses, mergeEntries, typos, correctQuery, findCards, createLibrary};
+return {libraryTypes, libraryUses, mergeEntries, correctQuery, findCards, createLibrary};
 })();
 modules.ecran = (() => {
 const {icon} = modules.icons;
@@ -70849,7 +70842,7 @@ function createScreen(api) {
     return box;
   }
   function paint() {
-    const course=api.course(),tools=api.tools();
+    const tools=api.tools();
     const base=[['insert','Insérer','plus',()=>screen.openSide(side.hidden||library.hidden?'library':''),!side.hidden&&!library.hidden]];
     const end=[['calculs','Calculer','scan',()=>screen.openSide(side.hidden||calculs.hidden?'calculs':''),!side.hidden&&!calculs.hidden],
       ['settings','Réglages','sliders',()=>screen.pin(!screen.right),screen.right]];
@@ -70979,13 +70972,13 @@ const {singleStop,step} = modules.parcours;
 const {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} = modules.canvascontrols;
 const {glassware} = modules.glassware;
 const {scientificArt} = modules.scientificcatalog;
-const {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} = modules.mountselection;
+const {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} = modules.mountselection;
 const {exportMountTikz} = modules.tikz;
 const {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} = modules.mechanics;
 const {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} = modules.opticassets;
 const {circuitReadings,readingSenses} = modules.etudes;
 const {isBody,bodySupport,proposeForces,forceBalance,drawBalance} = modules.bilan;
-const {describeImage,lensImage,diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} = modules.optics;
+const {describeImage,lensImage,diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,resolveOpticalStudy,studyDefaults} = modules.optics;
 const {diagnoseCircuit,supportsCircuitModel,solvableParts,solveCircuit,circuitSolutionText} = modules.circuitsolve;
 const {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} = modules.electric;
 const {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates,firstDrawers} = modules.mountlibrary;
@@ -72457,7 +72450,7 @@ function initMountEditor(api) {
       '<option value="'+key+'" '+(key===active?'selected':'')+'>'+safeText(opticalStudies[key].title)+'</option>').join('')+'</select></label>',
       data=>{editStudy(null,data.get('diffraction'));return false;},'Régler les paramètres');
   });
-  // M37 : une seule fenêtre pour poser, régler et lire l’image d’une lentille.
+  // Une seule fenêtre pour poser, régler et lire l’image d’une lentille.
   const isLens=n=>opticalProperties[n?.key]?.includes('focal')&&n.key!=='parabolicMirror';
   const imageOf=(d,id)=>d.nodes.find(n=>n.study?.refs&&(n.id===id||n.study.refs.includes(id)))??null;
   // Position algébrique de l’objet sur l’axe de la lentille, et l’inverse.
@@ -72583,7 +72576,7 @@ function initMountEditor(api) {
       selection=guide.id;openInspector();commit({...d,guides});
     });
   }
-  // M38 : Système, Forces, Repère, Équations. La fenêtre écrit la loi pendant les choix.
+  // Système, Forces, Repère, Équations. La fenêtre écrit la loi pendant les choix.
   function balanceDialog(id=selection) {
     const d=current(),bodies=d.nodes.filter(isBody);
     if(!bodies.length) throw Error('Pose d’abord un solide, un point matériel ou un pendule.');
@@ -74472,7 +74465,7 @@ const {calculateOxidation} = modules.oxidation;
 const {generateResonance,resonanceChain,simplifiedResonance} = modules.resonance;
 const {infraredBands} = modules.infrared;
 const {generateStereoisomers} = modules.stereoisomers;
-const {modeledValences,explicitMass,lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} = modules.model;
+const {modeledValences,lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} = modules.model;
 const {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} = modules.formats;
 const {atomLabelVisible,svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} = modules.render;
 const {aspirin,templates} = modules.templates;

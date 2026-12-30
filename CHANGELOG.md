@@ -2,9 +2,18 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.18 · Nettoyage du code
+
+Fichier autonome : [mimosa-v78.19.18.html](mimosa-v78.19.18.html). Aucun changement visible.
+
+- 13 éléments inutilisés retirés, 17 fonctions internes ne sont plus exportées.
+- Les commentaires ne citent plus de numéro d’étape.
+- Les tests portent le nom de leur sujet. Les essais dans le navigateur sont dans `test/browser/`.
+- L’inventaire des menus refonctionne : il s’appuyait sur un code déplacé.
+
 ## Mimosa v78.19.17 · Du solide aux équations
 
-Fichier autonome : [mimosa-v78.19.17.html](mimosa-v78.19.17.html). [Rapport](reports/U10/mecanique.md)
+Fichier autonome : [mimosa-v78.19.17.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.17.html). [Rapport](reports/U10/mecanique.md)
 
 - **« Bilan des forces… » en quatre étapes** : Système, Forces, Repère, Équations.
 - **Mimosa propose les forces d’après le schéma** et les pose au bon point : poids au centre, réaction au contact, tension à l’attache.

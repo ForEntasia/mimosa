@@ -7,7 +7,7 @@ Sans changer l’apparence ni les fonctions. Détail et avancement dans l’[aud
 - [x] Cartographier le code et relever les défauts
 - [x] Mettre en place la comparaison visuelle et les mesures de vitesse
 - [x] Sortir les anciennes versions de `main`
-- [ ] Nettoyer les commentaires, les noms et le code inutilisé
+- [x] Nettoyer les commentaires, les noms de tests et le code inutilisé
 - [ ] Découper `mounteditor.js`, `app.js` et `workbenchview.js`
 - [ ] Compléter la documentation technique et les exemples
 
