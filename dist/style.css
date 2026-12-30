@@ -1321,7 +1321,7 @@ body[data-mount-mode=true] :is(#hint,.zoom),body:not([data-mount-mode=true]) :is
 .mount-symbol-star .ico { width:14px; height:14px }
 .bar-menu .ico { width:13px; height:13px }
 .status .state { display:flex; align-items:center; gap:7px }
-.panel-sizer { position:fixed; z-index:8; width:6px; cursor:col-resize; touch-action:none }
+.panel-sizer { position:fixed; z-index:6; width:6px; cursor:col-resize; touch-action:none }
 .panel-sizer:is(:hover,:focus-visible) { background:var(--accent); opacity:.55; outline:none }
 [aria-pressed=true] > .ico[data-fill],.mount-symbol-star[aria-pressed=true] .ico,.atelier-star[aria-pressed=true] .ico { fill:currentColor }
 @media screen and (min-width:1200px) {

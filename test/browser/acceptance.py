@@ -158,7 +158,19 @@ def large_text(browser, url):
     expect(g.locator('#menus > div > button', has_text='Insérer')).to_be_focused()
     finish(ctx, g)
 
-CHECKS = [refused_storage, phenolate, searches, circuit, other_workshops, pendulum, pages_and_exports, sizes, large_text]
+def nothing_over_menus(browser, url):
+    covered = """sel=>[...document.querySelectorAll(sel)].filter(b=>b.checkVisibility()).flatMap(b=>{const r=b.getBoundingClientRect();
+      return [.1,.3,.5,.7,.9].map(f=>document.elementFromPoint(r.left+r.width*f,r.top+r.height/2)).filter(e=>e&&!b.contains(e)).map(e=>b.textContent+' < '+(e.id||e.className))})"""
+    for full in (False, True):
+        ctx = isolated_context(browser, ecran=not full, viewport={'width':1366,'height':768}); g = ctx.new_page(); g.goto(url)
+        go(g, 'mountElectrical')
+        if not full: g.click('#libraryToggle')
+        g.click('#atelierPick'); assert not g.evaluate(covered, '#ateliers.open button'), g.evaluate(covered, '#ateliers.open button'); g.keyboard.press('Escape')
+        for name in ('Insérer', 'Calculer'):
+            menu(g, name); assert not g.evaluate(covered, '#menus .menu-panel button'), (name, g.evaluate(covered, '#menus .menu-panel button')); g.keyboard.press('Escape')
+        ctx.close()
+
+CHECKS = [refused_storage, phenolate, searches, circuit, other_workshops, pendulum, pages_and_exports, sizes, large_text, nothing_over_menus]
 
 def check_acceptance(browser, url, out=None):
     for check in CHECKS: check(browser, url)
