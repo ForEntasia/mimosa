@@ -8,7 +8,7 @@ const elsewhere={
   'Édition':/^(Annuler|Rétablir|Dupliquer|Supprimer|Sélection par rectangle|Sélection au lasso|Sélection polygonale|Sélection \/ déplacement|Gomme|Sélectionner un élément|Rechercher une commande|Modifier…)/,
   Affichage:/^(Menus (courts|complets)|Voir tous|Inspecteur|Panneau des|Zoom (avant|arrière)|Avant$|Arrière$|100 %|(✓ )?(Objets et modèles|Réglages)$)/,
   'Insérer':/^(Dessin normal|Dessin continu|Chaîne carbonée|Déplacement du plan|Doublets$|Charges formelles|Flèche de réaction|Séparateur|Correspondance atomique|Texte libre|Relier les éléments|Légende fléchée|Bibliothèque de|Rechercher|Enregistrer la sélection|Insérer (le modèle|une forme)|Ouvrir (cette discipline|le schéma choisi)|Cycles$|Groupements|Stéréochimie$|Réactions et voies)/,
-  Calculer:/^(Banque de réactions|Exemples organiques|Autres accès|Paramétrer une étude|Résultats et hypothèses|Exporter les données)/,
+  Calculer:/^(Autres accès)/,
   Aide:/^Rechercher une commande/
 };
 export function placeEntries(title,entries) {

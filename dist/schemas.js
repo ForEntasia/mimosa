@@ -1,5 +1,5 @@
 import {schemasPage} from './schemaspage.js';
-import {schemasModels} from './schemascatalog.js';
+import {schemasModels,schemasObjects} from './schemascatalog.js';
 
 const subjects={
   'Optique':'optics','Optique ondulatoire':'optics','Électricité':'electric','Signaux et puissance':'electric',
@@ -15,6 +15,7 @@ function subjectOf([name,category]) {
   if(name==='Portrait de phase') return 'mechanics';
   return subjects[category]??'electric';
 }
+export const courseObjects=schemasObjects;
 export function modelsFor(subject,search='') {
   const term=normalize(search.trim());
   return schemasModels.filter(model=>subjectOf(model)===subject&&(!term||normalize(model.join(' ')).includes(term)));
@@ -109,6 +110,7 @@ export function initSchemas(api) {
     edition:()=>editor?.edition()??[],
     zoom:factor=>later(()=>editor.zoom(factor)),
     model:name=>later(()=>editor.modele(name)),
+    object:name=>later(()=>{const entry=editor.catalogue().find(o=>o.t&&o.nom===name);if(entry) editor.prend(entry);}),
     mount:data=>later(()=>editor.montage(data)),
     prepare:start,
     catalogue:()=>editor?.catalogue()??null,

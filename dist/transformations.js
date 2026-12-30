@@ -67,6 +67,7 @@ export const transformations=lines.trim().split('\n').flatMap(line=>{
     return {family,name,from,to,tests:tests.split(' ').filter(Boolean),prefer,above,below:below??'',words:words??''};
   });
 });
+export const transformationNames=[...new Map(transformations.map(rule=>[rule.family+'|'+rule.name,rule])).values()];
 const read=smiles=>{
   const d=fromSmiles(smiles);
   for(const a of d.atoms) a.h=null;

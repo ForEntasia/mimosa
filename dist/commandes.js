@@ -2,7 +2,7 @@ import {foldSymbol} from './symbolindex.js';
 import {commandEntry} from './registre.js';
 
 const vocabulary=[
-  ['Bilan de réaction',['Bilan stœchiométrique','Calculateur de réaction','Bilan et réactif limitant','Réaction'],'reaction'],
+  ['Bilan de réaction',['Bilan stœchiométrique','Calculateur de réaction','Bilan et réactif limitant'],'reaction'],
   ['Étape de mécanisme',['Mécanisme local','Calculer une étape de mécanisme','Produit de l’étape électronique']],
   ['Vue 3D',['Aperçu spatial','Aperçu spatial et VSEPR','Modèles VSEPR','Aperçu spatial et modèles VSEPR'],'spatial'],
   ['Ouvrir',['Ouvrir / Importer','Importer une structure','Ouvrir ou importer un document','Importer'],'open','folder','Ctrl+O'],
@@ -61,6 +61,14 @@ function near(a,b) {
   if(a.length!==b.length) return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
   return a.slice(i+1)===b.slice(i+1)||
     (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
+export function withoutRepeats(rows) {
+  const seen=new Set();
+  return rows.filter(row=>{
+    if(['Symboles','Modèles'].includes(row.path)) return true;
+    const key=row.name+'|'+row.path;
+    return !seen.has(key)&&seen.add(key);
+  });
 }
 export function searchCommands(records,query) {
   const text=foldSymbol(query),terms=text.split(' '),rank=[[],[],[],[],[]];

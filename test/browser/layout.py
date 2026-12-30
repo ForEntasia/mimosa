@@ -13,7 +13,12 @@ OLD = """()=>{const out=[];for(const root of document.querySelectorAll('#menus>.
     else out.push([path,q.firstChild.textContent.trim().replace('✓ ','')]);}};
   walk(root.lastElementChild,b.textContent);b.click();}return out}"""
 REFERENCE = json.loads(Path(__file__).parents[1].joinpath('samples', 'menus-v78.19.19.json').read_text())
-RENAMED = {'Enregistrer': 'Enregistrer le projet', 'Mode simple': 'Menus courts', 'Mode complet': 'Menus complets'}
+RENAMED = {'Bilan de réaction': 'Réaction', 'Enregistrer': 'Enregistrer le projet', 'Mode simple': 'Menus courts', 'Mode complet': 'Menus complets'}
+
+TREE = json.loads(Path(__file__).parents[1].joinpath('samples', 'arbre-des-menus.json').read_text())
+SHOWN = {'Ouvrir / Importer': 'Ouvrir', 'Enregistrer': 'Enregistrer le projet', 'Bilan et réactif limitant': 'Bilan de réaction', 'Bibliothèque de réactions organiques': 'Exemples organiques',
+         'Calculer une étape de mécanisme': 'Étape de mécanisme', 'Aperçu spatial et VSEPR': 'Vue 3D', 'Menus simples ou complets': 'Menus complets', 'Liste des pages du projet': '1. Acide acétylsalicylique'}
+CHOSEN = {'Écran simplifié ou complet': 'Affichage', 'Oscilloscope virtuel': 'Calculer › Instruments'}
 
 def go(g, workshop):
     g.click('#atelierPick')
@@ -34,7 +39,16 @@ def check_places(browser, url):
     g.goto(url)
     for workshop in WORKSHOPS:
         go(g, workshop)
-        now = [name.removeprefix('✓ ') for _, name in g.evaluate(OLD)]
+        rows = g.evaluate(OLD)
+        now = [name.removeprefix('✓ ') for _, name in rows]
+        for wanted, names in TREE[workshop].items():
+            menu = wanted.split(' › ')[0]
+            for name in names:
+                plain = name.removesuffix('…')
+                shown = {SHOWN.get(plain, plain), plain, *(['Menus courts'] if plain.startswith('Menus') else []), *(['Écran simplifié'] if plain.startswith('Écran') else [])}
+                at = [path for path, label in rows if label.removesuffix('…') in shown]
+                right = CHOSEN.get(plain)
+                assert any(path.startswith(right) if right else path in (wanted, menu) or menu == 'Pages' and path.startswith(menu) for path in at), (workshop, wanted, name, at)
         assert len(now) > 25, (workshop, len(now))
         missing = [path for path in REFERENCE[workshop] if RENAMED.get(name := path.split(' › ')[-1].removeprefix('✓ '), name) not in now]
         assert not missing, (workshop, missing)
@@ -51,7 +65,40 @@ def check_places(browser, url):
         assert sheet['width']*sheet['height'] > .6*1366*768, (workshop, sheet)
     ctx.close()
     assert not errors, errors
-    print('Écran OK · chaque commande des douze ateliers de la v78.19.19 a gardé un accès', flush=True)
+    print('Écran OK · chaque commande des douze ateliers de la v78.19.19 a gardé un accès, à la place prévue par l’arbre des menus', flush=True)
+
+def check_access(browser, url):
+    ctx = isolated_context(browser, ecran=True, viewport={'width':1366,'height':768}); g = ctx.new_page()
+    errors = []
+    g.on('pageerror', lambda e: errors.append(str(e)))
+    g.goto(url)
+    def run(query, name=None):
+        if g.locator('#dialog').is_visible(): g.keyboard.press('Escape')
+        g.keyboard.press('Control+k'); g.fill('#commandSearch', query)
+        first = g.locator('#commandList button').first; assert (name or query) in first.inner_text(), (query, first.inner_text())
+        first.click()
+    title, state = g.locator('#dialogTitle'), g.locator('#statusText')
+    go(g, 'structureMode')
+    run('MOL V3000'); assert g.input_value('#format') == 'v3000'
+    g.keyboard.press('Escape'); g.keyboard.press('Control+k'); g.fill('#commandSearch', 'Remonter dans le groupe')
+    assert g.locator('#commandList button').count() == 2, g.locator('#commandList').inner_text()
+    run('Rapport frontal en CCM'); assert g.input_value('#labTool') == 'tlc'; g.click('#labClose')
+    run('Ouverture de l’oxirane'); expect(title).to_have_text('Transformer une molécule'); assert g.input_value('#transformSearch') == 'Ouverture de l’oxirane'
+    run('Liaison triple'); assert g.locator('#bondOrders [data-bond-order="3"]').get_attribute('aria-pressed') == 'true'
+    run('Demi-flèche'); expect(g.locator('#options [aria-pressed=true]')).to_have_count(1)
+    run('Ordre suivant'); expect(state).to_have_text('Choisis d’abord une liaison.')
+    go(g, 'mountMechanics')
+    run('Coordonnées X et Y'); expect(state).to_have_text('Choisis d’abord une pièce sur la feuille.')
+    run('Accrochage'); expect(title).to_have_text('Accrochage des objets')
+    run('Réinitialiser les raccourcis'); g.click('#confirm'); expect(state).to_have_text('Raccourcis d’origine rétablis')
+    run('Thermodynamique'); expect(g.locator('#atelierPick')).to_contain_text('Thermodynamique')
+    g.keyboard.press('Control+k'); g.fill('#commandSearch', 'APTS'); g.click('#commandLibrary')
+    assert g.input_value('#librarySearch') == 'APTS' and g.locator('.library-card').count() > 0
+    go(g, 'structureMode'); cards(g, 'Sodium', 'Molécules'); g.click('.library-others')
+    assert 'Sodium' in g.locator('.library-card b').all_inner_texts()
+    ctx.close()
+    assert not errors, errors
+    print('Accès OK · exports, calculs de labo, transformations, réglages et ateliers trouvés par Ctrl+K', flush=True)
 
 def check_library(browser, url, out):
     ctx = isolated_context(browser, ecran=True, viewport={'width':1366,'height':768}); g = ctx.new_page()

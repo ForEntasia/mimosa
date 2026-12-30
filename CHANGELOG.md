@@ -2,9 +2,23 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v79.2.0 · L’arbre des menus
+
+Fichier autonome : [mimosa-v79.2.0.html](mimosa-v79.2.0.html).
+
+- **Les menus suivent l’arbre fourni**, dans les douze ateliers. Dans Structure, Calculer se range en Structures, Réactions, Conformations, Analyses, Courbes, Propriétés et Générer.
+- **Ctrl+K trouve aussi les réglages** : formats d’export, calques, coordonnées, outils, préférences, récupération du projet. Si rien n’est choisi sur la feuille, un message dit quoi choisir.
+- **Ctrl+K ouvre directement** les 26 calculs de laboratoire, les transformations de molécules et chacun des douze ateliers.
+- **Une commande commune à plusieurs ateliers sort une seule fois.** La recherche peut continuer dans la bibliothèque.
+- **La bibliothèque signale les résultats cachés par un filtre**, et connaît les objets de Schémas de cours avant l’ouverture de l’éditeur.
+- Corrigé : après la fermeture des calculs de laboratoire, Ctrl+K pouvait rester sans effet.
+- Corrigé : le modèle « Réaction » s’appelait « Bilan de réaction » dans Insérer.
+
+L’oscilloscope reste dans Calculer › Instruments, comme le demande le cahier des charges.
+
 ## Mimosa v79.1.0 · Les symboles classiques de l’optique
 
-Fichier autonome : [mimosa-v79.1.0.html](mimosa-v79.1.0.html).
+Fichier autonome : [mimosa-v79.1.0.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v79.1.0.html).
 
 - **Dix-neuf symboles classiques**, dans le premier tiroir de l’optique : lentilles en double flèche, miroirs plan, concave et convexe, miroirs des conditions de Gauss, écran, diaphragme, fente, fentes de Young, réseau, séparatrice, prisme, lame, polariseur, analyseur, lame à retard et laser.
 - **La recherche connaît « double flèche »** et « lentille mince ».

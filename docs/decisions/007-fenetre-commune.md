@@ -19,3 +19,4 @@ Deux écrans différents se partageaient l’application. Une commande pouvait �
 - Les commandes absentes du registre suivent encore l’ancien classement de `navigation.js`. Elles y entrent au fil des modifications.
 - L’atome de Lucide désigne Physique, car l’icône des calques servait déjà aux calques.
 - `test/samples/menus-v78.19.19.json` garde la liste des anciens chemins. Un essai vérifie qu’aucun n’a disparu.
+- Depuis la v79.2.0, `test/samples/arbre-des-menus.json` donne la place voulue de chaque commande, et `dist/acces.js` la liste des réglages ouverts par Ctrl+K.
