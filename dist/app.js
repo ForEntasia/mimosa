@@ -5575,6 +5575,11 @@ function navigation(groups,mode,subject,course,simple) {
     add('Modifier','Calques…',click('mountLayers'));
     add('Affichage','Panneau des symboles',click('toggleSymbols'));
     add('Affichage','Panneau des modèles et propriétés',click('toggleModels'));
+    if(mountMode&&!schemas?.active&&subject===mountEditor?.scope()) for(const id of ['Annotations','Sense','Contents','ComponentSheet','PendulumAngle','ScientificStyle','ElectricStyle','Wiring','Hose','MechanicalConnection','Detach','Groups','Snap','MechanicalGrid','Spice']) {
+      const button=$('mount'+id);
+      if(button.hidden||id==='Detach'&&mode==='chemistryMounts') continue;
+      extra.push(['Modifier',null,[button.textContent.trim(),click('mount'+id),'',button.disabled?'Choisis d’abord un objet qui a cette option.':'']]);
+    }
     if(subject==='mechanics') {
       add('Fichier','Exporter en TikZ',click('mountTikz'));
       add('Insérer','Construction mécanique…',click('mountMechanicalGuide'));
@@ -5596,7 +5601,11 @@ function navigation(groups,mode,subject,course,simple) {
   return organizeMenus(groups,simple,toggleMenus,extra);
 }
 function visibleMenus() {
-  return navigation(studioMenuGroups(),workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active),preferences.simpleMenus);
+  const menus=navigation(studioMenuGroups(),workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active),preferences.simpleMenus);
+  if(!mountMode||schemas?.active||mountEditor.scope()!=='electric') return menus;
+  const reasons=new Map(sortStudies(menus.find(([name])=>name==='Calculer')[1],mountEditor.drawing()).flatMap(g=>g.list.map(s=>[s.action,s.why])));
+  const explain=list=>list.map(entry=>!entry||Array.isArray(entry[1])?entry&&[entry[0],explain(entry[1])]:reasons.get(entry[1])?[entry[0],entry[1],entry[2],reasons.get(entry[1]),false]:entry);
+  return menus.map(([name,list])=>[name,['Calculer','Insérer'].includes(name)?explain(list):list]);
 }
 function studioMenuGroups() {
   return menusFor(workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active));
@@ -6136,7 +6145,6 @@ function setupScreen() {
   const courseMode=()=>Boolean(schemas.active),mounts=()=>mountMode&&!schemas.active;
   const mount=(id,name,glyph)=>[id,name,glyph,press(id),pressed(id),$(id).title||name];
   const main=()=>workMode==='draw'?['select','pan','shape','arrow','text','erase']:['select','pan','atom','ring','arrow','text','erase'];
-  const extraButton=id=>{const button=$('mount'+id);return button.hidden||button.disabled?[]:[[button.textContent.trim()||button.title,press('mount'+id)]];};
   screen=createScreen({
     byId:$,showError,tell:setStatus,palette:commandPalette,course:courseMode,
     workshop:currentWorkshop,
@@ -6166,10 +6174,7 @@ function setupScreen() {
         [(rule==='touch'?'✓ ':'')+'Objets touchés',()=>{$('selectionRule').value='touch';}],
         [(rule==='inside'?'✓ ':'')+'Objets entièrement inclus',()=>{$('selectionRule').value='inside';}]]]];
       
-      if(name==='Insérer') return schemas.active?[['Images et photos…',()=>schemas.pictures()]]:mounts()?['Annotations','Sense'].flatMap(extraButton):[];
-      if(name==='Calculer') return mounts()?extraButton('Spice'):[];
-      if(name==='Modifier'&&mounts()) return ['Contents','ComponentSheet','Wiring','Hose','PendulumAngle','ScientificStyle','ElectricStyle','MechanicalConnection','Groups','Snap','MechanicalGrid',
-        ...(mountDomain==='chemistry'?[]:['Detach'])].flatMap(extraButton);
+      if(name==='Insérer') return schemas.active?[['Images et photos…',()=>schemas.pictures()]]:[];
       return [];
     },
     quick:()=>mounts()?[['Dupliquer',press('mountOpticDuplicate'),'Ctrl+D'],['Supprimer',press('mountDelete'),'Suppr']]:[['Dupliquer',duplicateOffset,'Ctrl+D'],['Supprimer',removeSelection,'Suppr']],

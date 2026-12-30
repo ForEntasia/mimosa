@@ -1,3 +1,4 @@
+import {commandEntry} from './registre.js';
 const titles=['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide'];
 
 function destination(root,group,name) {
@@ -60,21 +61,27 @@ function sections(rows) {
 }
 
 export function organizeMenus(source,simple,toggle,extras=[]) {
-  const buckets=new Map(titles.map(name=>[name,[]]));
+  const buckets=new Map(titles.map(name=>[name,[]])),placed=new Set();
   for(const [root,entries] of source) {
     function visit(items,group) {
       for(const entry of items.filter(Boolean)) {
         const [name,action]=entry;
         if(Array.isArray(action)) visit(action,name);
         else {
-          const [target,section]=destination(root,group,name);
+          if(root==='Extensions'&&placed.has(action)) continue;
+          placed.add(action);
+          const known=commandEntry(name),[target,section]=known?[known.menu,known.group]:destination(root,group,name);
           buckets.get(target).push([section,entry]);
+          if(known?.also) buckets.get(known.also[0]).push([known.also[1],entry]);
         }
       }
     }
     visit(entries);
   }
-  for(const [target,section,entry] of extras) buckets.get(target).push([section,entry]);
+  for(const [target,section,entry] of extras) {
+    const known=commandEntry(entry[0]);
+    buckets.get(known?.menu??target).push([known?known.group:section,entry]);
+  }
   return titles.map(title=>{
     let entries=sections(buckets.get(title));
     if(title==='Pages'&&entries.length>12) {

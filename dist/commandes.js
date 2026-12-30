@@ -1,4 +1,5 @@
 import {foldSymbol} from './symbolindex.js';
+import {commandEntry} from './registre.js';
 
 const vocabulary=[
   ['Bilan de réaction',['Bilan stœchiométrique','Calculateur de réaction','Bilan et réactif limitant','Réaction'],'reaction'],
@@ -34,9 +35,9 @@ export function labelToolbar(byId) {
 }
 export function commandRecord(label,atelier,path,action,shortcut='',words='',enabled=()=>true) {
   const raw=label.replace(/…$/,''),[name,aliases,,image,key]=names.get(raw)??[raw,[]];
-  const title=foldSymbol(name);
-  return {name,label,atelier,path,action,shortcut:shortcut||key||'',image,enabled,title,aliases:aliases.map(foldSymbol),
-    terms:foldSymbol([name,...aliases,words,path,atelier,shortcut||key].join(' '))};
+  const title=foldSymbol(name),known=commandEntry(raw);
+  return {id:known?.key??'',name,label,atelier,path,action,shortcut:shortcut||key||'',image,enabled,title,aliases:aliases.map(foldSymbol),
+    terms:foldSymbol([name,...aliases,words,known?.words??'',path,atelier,shortcut||key].join(' '))};
 }
 export function menuRecords(groups,atelier,skip) {
   const rows=[];
@@ -84,12 +85,16 @@ function menuFilter(label,rows) {
 }
 export function renderMenus(root,expandedMenu,studioMenuGroups,showError) {
   const close=()=>expandedMenu(root)?.click();
-  function menuButton(label,action,top=false,shortcut='') {
+  function menuButton(label,action,top=false,shortcut='',reason='',blocked=true) {
     const frame=document.createElement('div'),button=document.createElement('button');
     button.type='button';button.textContent=Array.isArray(action)?label:commandName(label);frame.append(button);
     if(!Array.isArray(action)) {
       if(shortcut) {
         const hint=document.createElement('kbd');hint.textContent=keyLabel.of(shortcut);button.append(hint);
+      }
+      if(reason) {
+        const why=document.createElement('small');why.textContent=reason;button.append(why);
+        if(blocked) {button.setAttribute('aria-disabled','true');button.onclick=()=>showError(Error(reason));return frame;}
       }
       button.onclick=()=>{close();try {action();}catch(error) {showError(error);}};
       return frame;
@@ -111,7 +116,7 @@ export function renderMenus(root,expandedMenu,studioMenuGroups,showError) {
       if(open) {
         const entries=top?studioMenuGroups().find(([name])=>name===label)?.[1]??[]:action;
         const rows=entries.map(entry=>{
-          if(entry) return menuButton(entry[0],entry[1],false,entry[2]);
+          if(entry) return menuButton(entry[0],entry[1],false,entry[2],entry[3],entry[4]);
           return document.createElement('hr');
         });
         panel.replaceChildren(...rows);
