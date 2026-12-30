@@ -1,5 +1,17 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.11 publiée
+
+**[Mimosa v78.19.11 · autonome](mimosa-v78.19.11.html)** · [Rapport et utilisation](reports/U08/pages.md)
+
+- **Chaque page dit ce qu’elle contient.** Un dessin sur l’onglet, une infobulle, et un signe quand la page mélange plusieurs sujets.
+- **Nouvelle page ou même page ?** Changer de type d’atelier sur une page remplie pose la question une fois, sans rien bloquer.
+- **Des vignettes dans la fenêtre Pages.** Glisser pour ranger, double-clic pour renommer, clic droit pour dupliquer ou supprimer, aussi sur les onglets.
+- **Un seul type de fichier.** Enregistrer donne toujours un projet `.orbproj`. Les anciens `.orbital` s’ouvrent toujours.
+- **Le projet a son propre nom,** qui devient celui du fichier.
+
+Prochaine action : v78.19.12, le stockage des images (M57).
+
 ## Mimosa v78.19.10 publiée
 
 **[Mimosa v78.19.10 · autonome](mimosa-v78.19.10.html)** · [Rapport et utilisation](reports/U08/historique.md)

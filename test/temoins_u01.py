@@ -41,8 +41,13 @@ def check_files(browser,url):
                 expect(page.locator('#statusText')).to_have_text(status)
                 with page.expect_download() as download:
                     page.click('#save')
-                payload=download.value.path().read_bytes()
-                if json.loads(payload)!=expected or errors:
+                # M54 : l’enregistrement donne toujours un projet. Un ancien .orbital y occupe une page.
+                saved=json.loads(download.value.path().read_bytes())
+                assert download.value.suggested_filename.endswith('.orbproj') and saved['format']=='orbital-project'
+                if 'pages' not in expected:
+                    assert len(saved['pages'])==1; saved=saved['pages'][0]['document']
+                payload=json.dumps(saved).encode()
+                if saved!=expected or errors:
                     raise AssertionError((path.name,attempt,errors))
             finally:
                 context.close()

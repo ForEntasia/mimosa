@@ -11,7 +11,7 @@ export const knownFields={
   link:words('id a b layer group mark hose ray opticStyle simulated rigid bends mechanical'),
   guide:words('id type refs layer group height topView angularMode t circle oriented label subtract'),
   shelf:words('id name parent hidden locked'),
-  project:words('format version pages active trash')
+  project:words('format version name pages active trash')
 };
 const fieldSets=Object.fromEntries(Object.entries(knownFields).map(([kind,list])=>[kind,new Set(list)]));
 const refused=new Set(['__proto__','constructor','prototype','toJSON']);

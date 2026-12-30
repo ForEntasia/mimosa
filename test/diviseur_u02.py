@@ -30,13 +30,13 @@ def check_divider(browser, url, out):
         expect(g.locator('#dialog')).not_to_be_visible()
         with g.expect_download() as save:
             g.click('#save')
-        saved=json.loads(save.value.path().read_bytes())['items'][0]['mount']['nodes']
+        saved=json.loads(save.value.path().read_bytes())['pages'][0]['document']['items'][0]['mount']['nodes']
         if saved[2]['callouts'][-1]['text']!='U = 5 V · I = 5 mA' or errors:
             raise AssertionError((saved[2],errors))
         g.click('#undo')
         with g.expect_download() as save:
             g.click('#save')
-        if json.loads(save.value.path().read_bytes())['items'][0]['mount']['nodes'][2].get('callouts'):
+        if json.loads(save.value.path().read_bytes())['pages'][0]['document']['items'][0]['mount']['nodes'][2].get('callouts'):
             raise AssertionError('La légende subsiste après annulation')
         print('M2 OK · 5 V et 5 mA, légende enregistrée puis annulée')
         resistor=g.locator('#mountScene g[data-mount-node="'+nodes[2]['id']+'"]')
@@ -61,7 +61,7 @@ def check_divider(browser, url, out):
         g.screenshot(path=out/'valeur-invalide.png')
         with g.expect_download() as save:
             g.click('#save')
-        stored=json.loads(save.value.path().read_bytes())['items'][0]['mount']['nodes'][2]['value']
+        stored=json.loads(save.value.path().read_bytes())['pages'][0]['document']['items'][0]['mount']['nodes'][2]['value']
         if stored!='10 kΩ' or errors:
             raise AssertionError((stored,errors))
         field.fill('2k')
