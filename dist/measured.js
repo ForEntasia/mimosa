@@ -210,7 +210,7 @@ export function measurementText(report){
 
 // Écrire les valeurs dans les fractions d'origine sans interpréter les étiquettes comme du code.
 const decimalSI=value=>String(Number(value.toPrecision(9))).replace('.',',').replace(/^-/, '−');
-function electricalReading(value,unit){
+export function electricalReading(value,unit){
   if(!Number.isFinite(value)) throw Error('Résultat hors plage numérique.');
   const scale=value===0?0:Math.max(-4,Math.min(3,Math.floor(Math.log10(Math.abs(value))/3)));
   return decimalSI(value/1000**scale)+' '+['p','n','µ','m','','k','M','G'][scale+4]+unit;

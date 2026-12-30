@@ -1,3 +1,4 @@
+import {circuitReadings} from './etudes.js';
 import {scientificText,measureLabel} from './scientifictext.js';
 import {contentsBands} from './contents.js';
 import {glassware} from './glassware.js';
@@ -673,7 +674,9 @@ export function paintMount(data,map={}) {
   root.append(forces);
   drawMountGuides(root,data,known,{p,st,ink,mono,interactive,selected,multi,layerState});
   drawMountCallouts(root,{...data,nodes:visibleNodes},p,st,mono?ink:styles[data.domain??'physics'].label,interactive,layerState);
+  const readings=circuitReadings(data)?.values;
   for(const node of visibleNodes) if(node.sense) {
+    const reading=readings?.get(node.id);
     const a=mountPort(node,0),b=mountPort(node,1);
     const length=Math.hypot(b.x-a.x,b.y-a.y);
     if(!length) continue;
@@ -682,14 +685,18 @@ export function paintMount(data,map={}) {
       const side=index?1:-1,dir=side*sense;
       const label=labels.get(node.id);
       const near=label&&side*((label.y-node.y)*dx-(label.x-node.x)*dy);
-      const gap=near>0&&near<50?Math.max(28,near+15):26;
+      // Avec des valeurs, la flèche passe au-delà de toute la légende posée du même côté.
+      const wide=reading&&near>0&&Math.abs(dy)>.5&&label.anchor!=='middle'?mountLabelText(node).length*5+8:0;
+      const gap=wide?near+wide:near>0&&near<50?Math.max(28,near+15):26;
       const at=(u,v)=>p(node.x+dir*u*dx-(side*gap+v)*dy,node.y+dir*u*dy+(side*gap+v)*dx);
       const color=mono?ink:index?'#b34c16':'#1564a3';
       const [x,y]=at(0,side*10);
       root.append(vector('polyline',{points:[at(-22,0),at(22,0),at(15,-3),at(22,0),at(15,3)].join(' '),
         stroke:color,'stroke-width':1.5*st,fill:'none','pointer-events':'none'}));
-      root.append(vector('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':11*st,fill:color,
-        'pointer-events':'none'},index?'I':sense>0?'U₁₂':'U₂₁'));
+      // Une valeur est plus large qu’un symbole : sur un dipôle vertical, elle part de la flèche vers l’extérieur.
+      const out=-side*dy,anchor=reading&&Math.abs(dy)>.5?(out>0?'start':'end'):'middle';
+      root.append(vector('text',{x,y,'text-anchor':anchor,'dominant-baseline':'central','font-size':11*st,fill:color,
+        'pointer-events':'none'},reading?(index?'I = '+reading.i:'U = '+reading.u):index?'I':sense>0?'U₁₂':'U₂₁'));
     }
   }
   drawCircuitNumbers(root,data,known,junctions,labels,p,st,ink,mono);

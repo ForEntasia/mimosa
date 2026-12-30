@@ -1,5 +1,16 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.16 · Du schéma au résultat
+
+**[Mimosa v78.19.16 · autonome](mimosa-v78.19.16.html)** · [Rapport et utilisation](reports/U10/electricite.md)
+
+- **Les études d’électricité sont rangées par thème**, et celles qui conviennent au circuit viennent d’abord.
+- **Une étude grise dit ce qui manque.**
+- **U et I s’écrivent sur le schéma** et suivent le circuit quand une valeur change.
+- **La convention se choisit** : générateur ou récepteur.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.16.html`.
+
 # Mimosa v78.19.15 · L’image suit l’objet
 
 **[Mimosa v78.19.15 · autonome](mimosa-v78.19.15.html)** · [Rapport et utilisation](reports/U10/optique.md)

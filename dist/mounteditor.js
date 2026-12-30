@@ -29,6 +29,7 @@ import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackS
 import {exportMountTikz} from './tikz.js';
 import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
+import {circuitReadings,readingSenses} from './etudes.js';
 import {describeImage,lensImage,diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {diagnoseCircuit,supportsCircuitModel,solvableParts,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
@@ -153,7 +154,7 @@ export function initMountEditor(api) {
   let heldAngle=0,heldCount=0;
   const openDrawers=new Map();
   let chosen=null,selection=null,anchor=null,mode='select',drag=null,ghost=null,opened=false,showGrid=true;
-  let subject='electric',bends=[],staged=null,bodyFrom=null,opticalStart=null,linkTarget=null;
+  let readingTrouble='',subject='electric',bends=[],staged=null,bodyFrom=null,opticalStart=null,linkTarget=null;
   const opticalMode=()=>domain==='physics'&&subject==='optics';
   const opticalTool=()=>['axis','ray','beam'].includes(mode);
   const mechanicalMode=()=>domain==='physics'&&subject==='mechanics';
@@ -350,6 +351,10 @@ export function initMountEditor(api) {
     byId('mountExport').disabled=byId('mountTikz').disabled=!d.nodes.length;
     byId('mountNumberNodes').disabled=byId('mountSolveCircuit').disabled=!d.nodes.length;
     byId('mountNumberNodes').setAttribute('aria-pressed',String(!!d.numbered));
+    byId('mountReadings').disabled=!d.nodes.length;byId('mountReadings').setAttribute('aria-pressed',String(!!d.readings));
+    const trouble=d.readings&&electricMode()?circuitReadings(d)?.error:'';
+    if(trouble&&trouble!==readingTrouble) status('U et I non affichés · '+trouble);
+    readingTrouble=trouble;
     if(mechanicalMode()) renderMechanicsInspector(d,selected,link,guide);
     else {
       const active=mechanicsTab==='inspect';
@@ -1300,7 +1305,7 @@ export function initMountEditor(api) {
     byId('mountConnectLabel').textContent=({electric:'Relier · fil',fluids:'Relier · tuyau'})[scope()]??'Relier';
     byId('mountSpice').hidden=studyFamily.hidden=!electricMode();
     byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
-    byId('mountStability').hidden=byId('mountBode').hidden=byId('mountDigital').hidden=byId('mountNonlinear').hidden=byId('mountAmpNetwork').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountNumberNodes').hidden=byId('mountFourier').hidden=byId('mountGenerator').hidden=byId('mountOscilloscope').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
+    byId('mountStability').hidden=byId('mountBode').hidden=byId('mountDigital').hidden=byId('mountNonlinear').hidden=byId('mountAmpNetwork').hidden=byId('mountAmp').hidden=byId('mountSense').hidden=byId('mountReadings').hidden=byId('mountNumberNodes').hidden=byId('mountFourier').hidden=byId('mountGenerator').hidden=byId('mountOscilloscope').hidden=byId('mountSimulation').hidden=byId('mountEnergy').hidden=byId('mountTransient').hidden=byId('mountLesson').hidden=byId('mountTheorems').hidden=byId('mountMeasured').hidden=byId('mountSolveCircuit').hidden=!electricMode();
     check.setAttribute('aria-expanded','false');report.hidden=true;
     byId('mountDetach').hidden=electricMode();
     const sections=domain==='physics'?physicsSections[subject]:null;
@@ -2216,6 +2221,25 @@ export function initMountEditor(api) {
       'Convention récepteur · P reçue = U·I':'Convention générateur · P reçue = −U·I';};
     u.oninput();
   });
+  // U et I de chaque dipôle, près de ses flèches. Les valeurs suivent ensuite le circuit.
+  byId('mountReadings').onclick=()=>safely(()=>{
+    const d=current();
+    if(d.readings) {
+      const {readings,...rest}=d;commit(rest);status('Valeurs retirées. Les flèches restent.');return;
+    }
+    modal('Écrire U et I sur le schéma','<label>Régime<select name="regime"><option value="dc">Continu établi</option><option value="ac">Sinusoïdal, valeurs efficaces des sources</option></select></label>'+
+      '<label>Fréquence (Hz)<input name="hz" type="number" min="0.001" step="any" value="50"></label>'+
+      '<label>Convention<select name="rule"><option value="usual">Générateur pour les sources, récepteur ailleurs</option><option value="receiver">Récepteur partout</option><option value="keep">Garder les flèches déjà posées</option></select></label>'+
+      '<p>Récepteur : U et I de sens opposés, P reçue = U·I. Générateur : U et I de même sens, P fournie = U·I.</p>',form=>{
+        const hz=form.get('regime')==='ac'?readNumber(form.get('hz'),'la fréquence'):0;
+        if(form.get('regime')==='ac'&&!(hz>0)) throw Error('Saisis une fréquence positive.');
+        commit({...d,readings:{hz},nodes:readingSenses(d,{hz,rule:form.get('rule')})});
+        status('U et I suivent le circuit. Relance la commande pour les retirer.');
+      },'Afficher');
+    const fields=byId('dialogForm').elements;
+    if(!fields?.regime) return;
+    const show=()=>{fields.hz.closest('label').hidden=fields.regime.value!=='ac';};fields.regime.onchange=show;show();
+  });
   byId('mountNumberNodes').onclick=()=>safely(()=>{const d=current();commit({...d,numbered:!d.numbered});});
   byId('mountSolveCircuit').onclick=()=>safely(solveDialog);
   function chooseJunction() {chosen='junction';pick('place');canvas.focus();}
@@ -3010,7 +3034,7 @@ export function initMountEditor(api) {
       populateProfile();buildPalette();restoreView();pick('select');
     },
     hide() {opened=false;groupInspector.clear();panel.hidden=true;drag=null;anchor=null;ghost=null;linkTarget=null;staged=null;bends=[];bodyFrom=null;opticalStart=null;},
-    refresh,fit,selectAll,catalogEntries,selected:()=>selectedIds().size,key:e=>canvas.onkeydown(e),
+    refresh,fit,selectAll,catalogEntries,drawing:current,selected:()=>selectedIds().size,key:e=>canvas.onkeydown(e),
     scope,
     gridVisible:()=>showGrid,
     toggleGrid(){showGrid=!showGrid;refresh();return showGrid;},

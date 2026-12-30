@@ -132,8 +132,24 @@ export function createScreen(api) {
     const title=document.createElement('div'),h=document.createElement('h2'),shut=document.createElement('button');
     title.className='library-head';h.textContent='Calculer';shut.type='button';shut.textContent='Fermer';shut.onclick=()=>screen.openSide('');
     title.append(h,shut);
-    const optics=$('opticalTools');
-    calculs.replaceChildren(title,commandTree(screen.entries('Calculer'),run),optics);
+    const optics=$('opticalTools'),entries=screen.entries('Calculer'),studies=api.studies?.(entries);
+    calcState=studies?JSON.stringify(studies.map(g=>g.list.map(s=>s.name+s.why))):'';
+    calculs.replaceChildren(title,studies?studyTree(studies):commandTree(entries,run),optics);
+  }
+  let calcState='';
+  // Les études qui conviennent au circuit d’abord. Une étude grise dit ce qui lui manque.
+  function studyTree(groups) {
+    const box=document.createElement('div');box.className='command-tree study-tree';
+    for(const {name,list} of groups) {
+      const head=document.createElement('h3');head.textContent=name;box.append(head);
+      for(const study of list) {
+        const node=commandTree([[study.name,study.action]],run).firstElementChild;box.append(node);
+        if(!study.why) continue;
+        const why=document.createElement('small');why.id='why'+box.children.length;why.textContent=study.why;
+        node.setAttribute('aria-disabled','true');node.setAttribute('aria-describedby',why.id);node.onclick=()=>api.tell(study.why);box.append(why);
+      }
+    }
+    return box;
   }
   function paint() {
     const course=api.course(),tools=api.tools();
@@ -163,6 +179,15 @@ export function createScreen(api) {
       }
     }
     screen.hold=false;
+    // Le circuit a changé : trier de nouveau, sans perdre la place du clavier.
+    if(!side.hidden&&!calculs.hidden&&calcState) {
+      const studies=api.studies?.(screen.entries('Calculer'));
+      if(studies&&JSON.stringify(studies.map(g=>g.list.map(s=>s.name+s.why)))!==calcState) {
+        const label=calculs.contains(document.activeElement)?document.activeElement.textContent:null,top=calculs.scrollTop;
+        showCalculs();calculs.scrollTop=top;
+        if(label) [...calculs.querySelectorAll('button')].find(b=>b.textContent===label)?.focus();
+      }
+    }
     undo.disabled=$('undo').disabled;redo.disabled=$('redo').disabled;
     const options=api.options();
     for(const [node,shown] of options) node.classList.toggle('strip-off',!shown);

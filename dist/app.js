@@ -23,6 +23,7 @@ import {createZones} from './parcours.js';
 import {createJournal,describeChange} from './historique.js';
 import {createUndoList} from './annulation.js';
 import {images} from './images.js';
+import {sortStudies} from './etudes.js';
 import {pageKinds,mixesPage,movePage,createPageGestures,kindIcon} from './pages.js';
 import {mountSvgExport} from './mountview.js';
 import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
@@ -5551,7 +5552,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList,subject,cours
   ]];
   const context=profile?.button==='mountElectrical'?['Électricité',[
     ['Insérer une jonction',open('mountJunction'),'J'],['Numéroter les nœuds',open('mountNumberNodes')],
-    ['Afficher les réseaux',open('mountCircuitCheck')],['Calculer U et I…',open('mountSolveCircuit')],['Modèles idéaux et réels…',open('mountMeasured')],['Théorèmes de circuits…',open('mountTheorems')],['Résolution pédagogique…',open('mountLesson')],['Équations différentielles…',open('mountTransient')],['Puissances et énergie…',open('mountEnergy')],['Simulation temporelle…',open('mountSimulation')],['Oscilloscope virtuel…',open('mountOscilloscope')]
+    ['Afficher les réseaux',open('mountCircuitCheck')],['Calculer U et I…',open('mountSolveCircuit')],['Écrire U et I sur le schéma…',open('mountReadings')],['Modèles idéaux et réels…',open('mountMeasured')],['Théorèmes de circuits…',open('mountTheorems')],['Résolution pédagogique…',open('mountLesson')],['Équations différentielles…',open('mountTransient')],['Puissances et énergie…',open('mountEnergy')],['Simulation temporelle…',open('mountSimulation')],['Oscilloscope virtuel…',open('mountOscilloscope')]
   ]]:profile?.button==='mountOptics'?['Optique',[
     ['Tracer un axe optique',open('mountAxis')],['Tracer un rayon lumineux',open('mountRay')],
     ['Faisceau parallèle',open('mountBeam')],['Diffraction…',open('mountDiffraction')],['Caractéristiques optiques…',open('mountOpticalProperties')],['Construire l’image',open('mountOpticConstruction')],
@@ -6177,7 +6178,7 @@ function setupScreen() {
   const main=()=>workMode==='draw'?['select','pan','shape','arrow','text','erase']:['select','pan','atom','ring','arrow','text','erase'];
   const extraButton=id=>{const button=$('mount'+id);return button.hidden||button.disabled?[]:[[button.textContent.trim()||button.title,press('mount'+id)]];};
   screen=createScreen({
-    byId:$,showError,palette:commandPalette,course:courseMode,
+    byId:$,showError,tell:setStatus,palette:commandPalette,course:courseMode,
     workshops:()=>[['Chimie',[['Structure','structureMode'],['Dessin','drawMode'],['Montages','chemMountMode']]],
       ['Physique',[...Object.values(physicsSections).map(p=>[p.name,p.button]),['Schémas de cours','mountSchemas']]]],
     workshop() {
@@ -6196,6 +6197,8 @@ function setupScreen() {
       const insert=groups.find(([name])=>name==='Insérer')[1];
       return groups.map(([name,list])=>[name,name==='Insérer'?[]:name==='Fichier'?[...list,...insert]:list]);
     },
+    // En électricité, les études sont triées d’après le circuit de la feuille.
+    studies:entries=>mounts()&&mountEditor.scope()==='electric'?sortStudies(entries,mountEditor.drawing()):null,
     extras(name) {
       const rule=$('selectionRule').value;
       if(name==='Édition') return [['Rectangle et lasso',[

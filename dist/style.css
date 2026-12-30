@@ -1409,3 +1409,8 @@ button { min-width:24px; min-height:24px }
 #pageAsk { position:fixed; z-index:6; transform:translateX(-50%); width:max-content; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:7px 9px 7px 14px; background:var(--panel); border:1px solid var(--accent); border-radius:10px; box-shadow:0 4px 18px #0003; font-size:.88rem }
 #pageAsk button { border:1px solid var(--accent); min-height:32px; padding:4px 11px; font-size:.85rem }
 @media print { #pageAsk { display:none } }
+
+/* Études d’électricité : ce qui convient d’abord */
+.study-tree h3 { margin:12px 0 2px; font-size:.86rem; color:var(--muted) }
+.study-tree button[aria-disabled=true] { opacity:.55; cursor:default }
+.study-tree small { display:block; margin:-3px 0 7px 12px; font-size:.78rem; color:var(--muted) }

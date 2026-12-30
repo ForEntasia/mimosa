@@ -1,5 +1,16 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.16 publiée
+
+**[Mimosa v78.19.16 · autonome](mimosa-v78.19.16.html)** · [Rapport et utilisation](reports/U10/electricite.md)
+
+- **Les études d’électricité sont rangées par thème**, et celles qui conviennent au circuit viennent d’abord.
+- **Une étude grise dit ce qui manque.**
+- **U et I s’écrivent sur le schéma** et suivent le circuit quand une valeur change.
+- **La convention se choisit** : générateur ou récepteur.
+
+Prochaine action : U10, la mécanique (M38).
+
 ## Mimosa v78.19.15 publiée
 
 **[Mimosa v78.19.15 · autonome](mimosa-v78.19.15.html)** · [Rapport et utilisation](reports/U10/optique.md)
