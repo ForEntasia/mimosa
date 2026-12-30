@@ -39,7 +39,7 @@ with sync_playwright() as p:
 
     total = 0
     for key in 'Electrical Optics Mechanics Thermal Fluids Waves Magnetism Measurements'.split():
-        g.click('#mount' + key)
+        g.click('#atelierPick'); g.click('#mount' + key)
         if key == 'Mechanics': g.click('#mountModelsTab')
         total += g.locator('#courseModel option').count()
         ok('bibliothèque ' + key, g.locator('#mountSymbols button').count() > 5 and g.locator('#mountTemplate option').count() > 0

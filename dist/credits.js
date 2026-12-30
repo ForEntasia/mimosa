@@ -6,8 +6,8 @@ const sources=[
   ['Optique','Photonics Component Library, Ray Optics Simulation','CC BY 4.0 et Apache 2.0'],
   ['Électricité','Schemdraw, janosh/diagrams','MIT'],
   ['Mécanique','Scientific TikZ images, Wikimedia Commons','CC0 et domaine public'],
-  ['Molécules','PubChem et sources citées dans data/SOURCES.md','Selon la source'],
-  ['Polices des schémas de cours','Liberation Serif, DejaVu Sans','SIL OFL 1.1 et licence DejaVu']
+  ['Molécules','PubChem (ChEDL), NCI (RDKit), ESOL (DeepChem)','Notices jointes au dépôt'],
+  ['Polices des schémas de cours','Liberation Serif, DejaVu Sans','SIL OFL 1.1 et licence Bitstream Vera']
 ];
 const row=(cells,tag='td')=>'<tr>'+cells.map(cell=>'<'+tag+'>'+cell+'</'+tag+'>').join('')+'</tr>';
 

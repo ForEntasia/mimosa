@@ -11,6 +11,11 @@ Sans changer l’apparence ni les fonctions. Détail et avancement dans l’[aud
 - [ ] Découper `mounteditor.js`, `app.js` et `workbenchview.js`
 - [ ] Compléter la documentation technique et les exemples
 
+## Fait : nouvelle fenêtre de travail
+
+- [x] Une fenêtre commune, des menus par intention, des icônes libres (v79.0.0)
+- [ ] Essai sur un vrai Safari et un vrai téléphone
+
 ## Ensuite : terminer les ateliers
 
 - [x] Optique, électricité
@@ -23,7 +28,6 @@ Sans changer l’apparence ni les fonctions. Détail et avancement dans l’[aud
 
 ## Plus tard
 
-- Nouvelle charte graphique
 - Exporter et imprimer de la même façon partout, décrire les schémas pour les lecteurs d’écran
 - Page d’accueil, visite guidée, guide élève et guide enseignant
 - Corrigé, exercices, construction pas à pas, projection, fiches de TP

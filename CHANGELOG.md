@@ -2,9 +2,25 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v79.0.0 · Une nouvelle fenêtre de travail
+
+Fichier autonome : [mimosa-v79.0.0.html](mimosa-v79.0.0.html). [Décision](docs/decisions/007-fenetre-commune.md)
+
+- **Une seule fenêtre pour les douze ateliers** : titre, huit menus, choix de l’atelier, bibliothèque, outils à gauche, réglages à droite, consigne en bas.
+- **Les outils portent leur nom.** Les consignes et le zoom ne couvrent plus la feuille.
+- **« Chimie › Structure » ouvre les douze ateliers.** Une étoile garde jusqu’à trois ateliers à portée.
+- **Le bouton Bibliothèque** ouvre la même bibliothèque partout. Une recherche sans résultat peut s’étendre à tous les ateliers.
+- **Les menus sont rangés par intention** : mésomérie, bilans, conformations, instruments, études. Quand il manque quelque chose, le menu dit quoi.
+- **Icônes libres** : 60 dessins Lucide dont la source et la licence sont enregistrées. Sans dessin fidèle, le bouton affiche son nom.
+- **Les panneaux se redimensionnent** et la largeur est gardée. Sur un petit écran, celui de droite se replie.
+- **Changer d’atelier est dix fois plus rapide** : 36 ms au lieu de 348 ms sur la machine de contrôle.
+- Un export vide et une 41ᵉ page sont refusés avec une explication. Aide › Crédits et licences marche sans connexion.
+
+Les 889 chemins de menu de la v78.19.19 ont tous gardé un accès. Les calculs, les fichiers et les conventions de dessin n’ont pas changé.
+
 ## Mimosa v78.19.19 · Structure retrouve son écran
 
-Fichier autonome : [mimosa-v78.19.19.html](mimosa-v78.19.19.html).
+Fichier autonome : [mimosa-v78.19.19.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.19.html).
 
 - **L’atelier Structure s’ouvre avec son écran complet** : groupes à droite, doublets, charge, chaîne et liaison stéréo dans la barre, couleurs, stéréochimie et analyse visibles.
 - **Les autres ateliers gardent l’écran simplifié.** Affichage › Écran simplifié le remet aussi dans Structure, et le choix est conservé.

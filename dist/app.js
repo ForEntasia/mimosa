@@ -237,7 +237,7 @@ function showDrawer(next) {
   if(next==='models'||next==='inspect') $(next==='models'?'mountModelsTab':'mountInspectTab').click();
   syncPanels();
 }
-phoneWidth?.addEventListener('change',()=>showDrawer(''));
+phoneWidth?.addEventListener('change',()=>{showDrawer('');refreshWorkspace();});
 for(const [id,key] of [['phoneSymbols','symbols'],['phoneTools','tools'],['phoneModels','models'],['phoneProps','inspect']]) {
   $(id).onclick=()=>showDrawer($(id).getAttribute('aria-expanded')==='true'?'':key);
 }

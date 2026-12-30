@@ -1,6 +1,6 @@
 # Guide des commandes
 
-> Ce guide a été écrit pour la version 19.12. Les fonctions décrites existent toujours, mais les menus et l’écran ont changé depuis. Dans Mimosa, **Rechercher** (Ctrl+K) retrouve une commande par son nom.
+> Ce guide a été écrit pour la version 19.12. Les fonctions décrites existent toujours, mais la fenêtre a changé avec la v79.0.0 : le choix d’atelier est à gauche de la barre, la bibliothèque a son bouton et les consignes sont en bas. Dans Mimosa, **Rechercher** (Ctrl+K) retrouve une commande par son nom.
 
 ## 1. Démarrer et s’orienter
 

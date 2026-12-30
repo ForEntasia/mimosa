@@ -69,5 +69,5 @@ export function createAteliers({byId:$,go,current}) {
       return button;
     }));
   }
-  return {update,wide:true};
+  return {update,get wide() {return wide.matches;}};
 }

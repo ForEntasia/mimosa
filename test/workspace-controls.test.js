@@ -5,9 +5,8 @@ import {readFileSync} from 'node:fs';
 const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 test('keeps the eleven workspace controls and unique panel targets in both entry points',()=>{
-  const [major,minor,patch]=JSON.parse(read('package.json')).version.split('.').map(Number);
-  assert.ok(major>=44);
-  const version=[major,...(minor||patch?[minor]:[]),...(patch?[patch]:[])].join('.');
+  const {version}=JSON.parse(read('package.json'));
+  assert.match(version,/^\d+\.\d+\.\d+$/);
   for(const path of ['dist/index.html','mimosa-v'+version+'.html']) {
     const html=read(path).split('<body>')[1].split('<script')[0];
     assert.ok(read(path).includes('<!-- Version actuelle : '+version+' -->'));
