@@ -31,7 +31,7 @@ const texts={
   mountDigital:'Tables de vérité, compteurs et logique',mountComponentSheet:'Lire la fiche du composant choisi',
   mountElectricStyle:'Régler le symbole électrique choisi',
   mountAnnotations:'Ajouter des tensions, courants et valeurs',mountSense:'Orienter les flèches de tension et de courant',
-  mountSolveCircuit:'Calculer tensions et courants du schéma',mountReadings:'Écrire tension et courant près de chaque dipôle',mountOscilloscope:'Observer des tensions au cours du temps',
+  mountForceBalance:'Du système aux équations, en quatre étapes',mountSolveCircuit:'Calculer tensions et courants du schéma',mountReadings:'Écrire tension et courant près de chaque dipôle',mountOscilloscope:'Observer des tensions au cours du temps',
   mountGenerator:'Régler le générateur et les appareils',mountFourier:'Voir le spectre et l’échantillonnage',
   mountSimulation:'Calculer le circuit au cours du temps',mountEnergy:'Calculer puissances, énergie et rendement',
   mountTransient:'Établir et résoudre l’équation du circuit',mountLesson:'Suivre les étapes de résolution',

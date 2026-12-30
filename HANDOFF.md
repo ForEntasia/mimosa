@@ -1,5 +1,16 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.17 publiée
+
+**[Mimosa v78.19.17 · autonome](mimosa-v78.19.17.html)** · [Rapport et utilisation](reports/U10/mecanique.md)
+
+- **« Bilan des forces… » en quatre étapes** : Système, Forces, Repère, Équations.
+- **Mimosa propose les forces d’après le schéma** et les pose au bon point : poids au centre, réaction au contact, tension à l’attache.
+- **La loi et ses projections s’écrivent avec les noms du schéma.**
+- **Le dessin libre reste entier** : tout ce qui est ajouté se modifie et s’annule.
+
+Prochaine action : U10, la thermodynamique et les fluides (M39).
+
 ## Mimosa v78.19.16 publiée
 
 **[Mimosa v78.19.16 · autonome](mimosa-v78.19.16.html)** · [Rapport et utilisation](reports/U10/electricite.md)

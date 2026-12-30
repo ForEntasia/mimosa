@@ -5614,6 +5614,7 @@ function navigation(groups,mode,subject,course,simple) {
     if(subject==='mechanics') {
       add('Fichier','Exporter en TikZ',click('mountTikz'));
       add('Insérer','Construction mécanique…',click('mountMechanicalGuide'));
+      add('Calculer','Bilan des forces…',click('mountForceBalance'));
     }
     if(subject==='electric') {
       for(const [name,id] of [['Bode et échelon…','Bode'],['Stabilité…','Stability'],['Fourier et échantillonnage…','Fourier'],['Générateur…','Generator']])

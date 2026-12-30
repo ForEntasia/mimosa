@@ -12,7 +12,7 @@ export const barGroups=[
     ['Aspect et liaisons','ScientificStyle ElectricStyle NumberNodes OpticConnection MechanicalConnection'],
     ['Organisation','Groups Layers Snap MechanicalGrid OpticGrid']
   ]],
-  ['Calculer',[['Résultats','SolveCircuit Readings OpticConstruction'],...calculations]],
+  ['Calculer',[['Résultats','SolveCircuit Readings OpticConstruction ForceBalance'],...calculations]],
   ['Exporter',[['','Appearance Export Tikz']]]
 ];
 // Les gestes principaux restent directement sur la barre.

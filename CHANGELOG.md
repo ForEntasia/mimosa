@@ -2,6 +2,15 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.17 · Du solide aux équations
+
+Fichier autonome : [mimosa-v78.19.17.html](mimosa-v78.19.17.html). [Rapport](reports/U10/mecanique.md)
+
+- **« Bilan des forces… » en quatre étapes** : Système, Forces, Repère, Équations.
+- **Mimosa propose les forces d’après le schéma** et les pose au bon point : poids au centre, réaction au contact, tension à l’attache.
+- **La loi et ses projections s’écrivent avec les noms du schéma.**
+- **Le dessin libre reste entier** : tout ce qui est ajouté se modifie et s’annule.
+
 ## Mimosa v78.19.16 · Du schéma au résultat
 
 Fichier autonome : [mimosa-v78.19.16.html](mimosa-v78.19.16.html). [Rapport](reports/U10/electricite.md)
