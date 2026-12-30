@@ -13,7 +13,7 @@ OLD = """()=>{const out=[];for(const root of document.querySelectorAll('#menus>.
     else out.push([path,q.firstChild.textContent.trim().replace('✓ ','')]);}};
   walk(root.lastElementChild,b.textContent);b.click();}return out}"""
 REFERENCE = json.loads(Path(__file__).parents[1].joinpath('samples', 'menus-v78.19.19.json').read_text())
-RENAMED = {'Mode simple': 'Menus courts', 'Mode complet': 'Menus complets'}
+RENAMED = {'Enregistrer': 'Enregistrer le projet', 'Mode simple': 'Menus courts', 'Mode complet': 'Menus complets'}
 
 def go(g, workshop):
     g.click('#atelierPick')

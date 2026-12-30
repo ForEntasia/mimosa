@@ -4,7 +4,7 @@ import {keyboard} from './clavier.js';
 
 const key='mimosa-ecran',structureKey='mimosa-ecran-structure';
 const elsewhere={
-  Fichier:/^(Enregistrer$)/,
+  Fichier:/^(Enregistrer( le projet)?$)/,
   'Édition':/^(Annuler|Rétablir|Dupliquer|Supprimer|Sélection par rectangle|Sélection au lasso|Sélection polygonale|Sélection \/ déplacement|Gomme|Sélectionner un élément|Rechercher une commande|Modifier…)/,
   Affichage:/^(Menus (courts|complets)|Voir tous|Inspecteur|Panneau des|Zoom (avant|arrière)|Avant$|Arrière$|100 %|(✓ )?(Objets et modèles|Réglages)$)/,
   'Insérer':/^(Dessin normal|Dessin continu|Chaîne carbonée|Déplacement du plan|Doublets$|Charges formelles|Flèche de réaction|Séparateur|Correspondance atomique|Texte libre|Relier les éléments|Légende fléchée|Bibliothèque de|Rechercher|Enregistrer la sélection|Insérer (le modèle|une forme)|Ouvrir (cette discipline|le schéma choisi)|Cycles$|Groupements|Stéréochimie$|Réactions et voies)/,

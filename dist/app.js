@@ -2,6 +2,7 @@ import {keepTabCopy} from './filet.js';
 import {organizeMenus} from './navigation.js';
 import {createAteliers} from './ateliers.js';
 import {createPanels} from './panneaux.js';
+import {creditsHtml} from './credits.js';
 import {preferencesDialog} from './preferences.js';
 import {bankStatus,bank,findReactions,reactionDrawing} from './reactionbank.js';
 import {reactionTypes,reactionLevels,typeDrawing,generalPlan,speciesDrawing} from './reactiontypes.js';
@@ -227,7 +228,10 @@ const mountPanels=[
   ['toggleModels','modelPanel','models']
 ];
 const phoneWidth=window.matchMedia?.('(max-width:699px)');
-let drawer='',yielded=false;
+let drawer='',yielded=false,keepRight=false;
+const narrow=window.matchMedia?.('(min-width:700px) and (max-width:1023px)');
+const tight=()=>Boolean(narrow?.matches)&&!keepRight;
+narrow?.addEventListener('change',()=>{keepRight=false;applyPreferences();});
 function showDrawer(next) {
   drawer=next;
   if(next==='models'||next==='inspect') $(next==='models'?'mountModelsTab':'mountInspectTab').click();
@@ -249,9 +253,9 @@ function syncPanels() {
   $('panel').setAttribute('aria-expanded',String(preferences.panel));
   for(const [button,panel,key] of mountPanels) {
     $(button).hidden=!mountMode;
-    const visible=screen?.active?(key==='symbols'?screen.symbols:screen.right):mobile?(key==='symbols'?drawer==='symbols':right):preferences[key]&&!(key==='symbols'?screen?.sideOpen:yielded);
+    const visible=screen?.active?(key==='symbols'?screen.symbols:screen.right):mobile?(key==='symbols'?drawer==='symbols':right):preferences[key]&&!(key==='symbols'?screen?.sideOpen:yielded||tight());
     $(button).setAttribute('aria-expanded',String(visible));
-    $(panel).hidden=!visible;
+    $(panel).hidden=!visible&&!(key==='symbols'&&screen?.active);
     $('mountsWorkspace').dataset[key]=String(visible);
   }
 }
@@ -269,7 +273,7 @@ function applyPreferences() {
   document.documentElement.dataset.paper=preferences.paper;
   document.body.dataset.compact=preferences.compact;
   $('representationLabel').textContent={topological:'Topologique',lewis:'Lewis',developed:'Développée',semi:'Semi-développée'}[preferences.representation]??'Lewis';
-  const side=screen?.active?screen.right:preferences.panel&&!yielded;
+  const side=screen?.active?screen.right:preferences.panel&&!yielded&&!tight();
   $('inspector').hidden=!side;
   $('panel').setAttribute('aria-pressed',String(side));
   $('workspace').classList.toggle('expanded',!side);
@@ -2208,6 +2212,8 @@ function exportDialog(initial='svg') {
     <p id="formatHint" class="muted">Conserve le texte et les traits vectoriels.</p><p id="formatLoss" class="muted" hidden>Les annotations graphiques et doublets réglés manuellement sont conservés dans le format Mimosa.</p>`,data=>{
     const source=data.has('selected')?exportSubset():doc;
     const fmt=data.get('format'),encoder={smi:toSmiles,mol:toMol,v3000:toV3000,sdf:toSdf,rxn:toRxn,cdxml:toCdxml,cml:toCml,xyz:toXyz,csv:propertyCsv}[fmt];
+    if(!['orbproj','orbital'].includes(fmt)&&!source.atoms.length&&!source.items.length)
+      throw Error(activePage().schema?.objets?.length?'Cette page contient seulement un schéma de cours. Utilise Fichier › Schémas de cours › Exporter le schéma.':'Le document est vide. Pose un objet avant d’exporter.');
     if(fmt==='orbproj') {
       schemas?.flush();
       activePage().document=doc;
@@ -2216,7 +2222,6 @@ function exportDialog(initial='svg') {
     else if(['odg','odt'].includes(fmt)) download(exportOpenDocument(source,fmt,paintOpts()),fmt);
     else if(encoder) download(encoder(source),fmt==='v3000'?'mol':fmt,fmt==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8');
     else {
-      if(!source.atoms.length&&!source.items.length) throw Error('Le document est vide.');
       const image=imageSvg(source,data.has('transparent'),paintOpts());
       if(fmt==='svg') download(image.svg,fmt,'image/svg+xml;charset=utf-8');
       else if(fmt==='pdf') {
@@ -2374,7 +2379,7 @@ $('theme').onclick=()=>{
 for(const [button,,key] of mountPanels) {
   $(button).onclick=()=>{
     if(screen?.active&&!schemas?.active) {
-      if(key==='symbols') screen.openLibrary({type:'Symboles'});else screen.update();
+      if(key==='symbols') screen.openLibrary({type:'Symboles'});else screen.pin();
       return;
     }
     if(schemas?.active&&innerWidth<=900) {schemas.command(key==='symbols'?'bLib':'bProp');return;}
@@ -2382,11 +2387,12 @@ for(const [button,,key] of mountPanels) {
       drawer=$(button).getAttribute('aria-expanded')==='true'?'':key;
       syncPanels();return;
     }
-    preferences[key]=!preferences[key];
+    if(key==='models'&&yielded) {screen.openSide('');return;}
+    if(key==='models'&&narrow?.matches) {keepRight=!keepRight;preferences.models=true;} else preferences[key]=!preferences[key];
     applyPreferences();
   };
 }
-$('panel').onclick=()=>{if(screen?.active) {screen.pin();return;}if(yielded) {screen.openSide('');return;}preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
+$('panel').onclick=()=>{if(screen?.active) {screen.pin();return;}if(yielded) {screen.openSide('');return;}if(narrow?.matches) {keepRight=!keepRight;preferences.panel=true;} else preferences.panel=!preferences.panel;applyPreferences();schedule(false,true);};
 $('commands').onclick=structureCommands;
 $('cleanView').onclick=()=>{
   cleanView=!cleanView;
@@ -2637,6 +2643,8 @@ function pageCards() {
   }
 }
 function renderPageTabs() {
+  const full=project.pages.length>=40;
+  $('addPage').disabled=full;$('addPage').title=full?'Le projet contient déjà 40 pages':'Ajouter une page';
   const tabs=$('pageTabs');
   const buttons=project.pages.map(page=>{
     const button=document.createElement('button'),label=document.createElement('span');
@@ -5568,6 +5576,7 @@ function navigation(groups,mode,subject,course,simple) {
   const click=id=>()=>$(id).click();
   if(course) add('Édition','Rechercher une commande…',commandPalette);
   if(mode!=='structure') add('Fichier','Imprimer le projet…',()=>printPages(project.pages));
+  add('Aide','Crédits et licences…',()=>modal('Crédits et licences',creditsHtml,null));
   add('Pages','Renommer la page',()=>{$('title').focus();$('title').select();});
   add('Pages','Corbeille…',()=>{pageDialog();$('dialogBody').querySelector('.page-trash')?.scrollIntoView?.({block:'start'});});
   if(!course&&['mounts','chemistryMounts'].includes(mode)) {
@@ -5605,7 +5614,9 @@ function visibleMenus() {
   if(!mountMode||schemas?.active||mountEditor.scope()!=='electric') return menus;
   const reasons=new Map(sortStudies(menus.find(([name])=>name==='Calculer')[1],mountEditor.drawing()).flatMap(g=>g.list.map(s=>[s.action,s.why])));
   const explain=list=>list.map(entry=>!entry||Array.isArray(entry[1])?entry&&[entry[0],explain(entry[1])]:reasons.get(entry[1])?[entry[0],entry[1],entry[2],reasons.get(entry[1]),false]:entry);
-  return menus.map(([name,list])=>[name,['Calculer','Insérer'].includes(name)?explain(list):list]);
+  const texts=[...reasons.values()].filter(Boolean),common=texts.find(text=>texts.filter(t=>t===text).length>3);
+  for(const [action,text] of reasons) if(text===common) reasons.delete(action);
+  return menus.map(([name,list])=>[name,!['Calculer','Insérer'].includes(name)?list:[...(common&&name==='Calculer'?[[common,null]]:[]),...explain(list)]]);
 }
 function studioMenuGroups() {
   return menusFor(workspaceMode(),mountEditor?.scope(),Boolean(schemas?.active));
@@ -6206,7 +6217,7 @@ function setupScreen() {
     sync() {
       if(!screen.sideOpen) yielded=false;
       syncPanels();
-      const side=screen.active?screen.right:preferences.panel&&!yielded;
+      const side=screen.active?screen.right:preferences.panel&&!yielded&&!tight();
       $('inspector').hidden=!side;$('workspace').classList.toggle('expanded',!side);
       if(screen.right&&mounts()&&$('mountInspectTab').getAttribute('aria-pressed')!=='true') $('mountInspectTab').click();
       if(screen.right&&!mountMode&&currentTab==='templates') switchTab(workMode==='draw'?'drawInspector':'analysis');

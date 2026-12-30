@@ -1239,6 +1239,7 @@ input,select,textarea { border-color:var(--control) }
 .menu-panel button[aria-disabled=true] { color:var(--muted); flex-wrap:wrap; cursor:default }
 .menu-panel button:has(small) { flex-wrap:wrap; row-gap:0 }
 .menu-panel button small { color:var(--muted); flex:1 1 100%; font-weight:400; font-size:.8rem; line-height:1.25 }
+.menu-note { margin:2px 0 4px; padding:5px 8px; border-left:3px solid var(--accent); background:var(--raised); font-size:.82rem; color:var(--text) }
 .menu-filter { padding:3px 3px 6px; position:sticky; top:0; background:var(--panel) }
 .menu-filter input { padding:5px 8px }
 #menus .menu-panel button[aria-expanded=true] { background:var(--active); color:var(--accent) }
@@ -1398,3 +1399,5 @@ body[data-mount-mode=true] :is(#hint,.zoom),body:not([data-mount-mode=true]) :is
   #counts { display:none }
   .drawing-tools { overflow-x:auto }
 }
+:is(#stage,#mountStage):focus { outline:none }
+:is(#stage,#mountStage):focus-visible { outline:2px solid var(--accent); outline-offset:-2px }

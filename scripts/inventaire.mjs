@@ -64,6 +64,7 @@ for(const row of rows)counts.set(key(row),(counts.get(key(row))||0)+1);
 for(const row of JSON.parse(read(base))){
   if(row[3]==='mountInspectTab'&&row[1]==='Sélection'&&row[5]==='Bouton HTML') row[1]='Propriétés';
   if(!row[4]&&!counts.get(key(row))&&/^(Couper|Copier|Coller|Dupliquer)/.test(row[1])) row[4]={Couper:'Ctrl+X',Copier:'Ctrl+C',Coller:'Ctrl+V'}[row[1]]??'Ctrl+D';
+  if(row[1]==='Enregistrer'&&!counts.get(key(row))) row[1]='Enregistrer le projet';
   assert.ok(counts.get(key(row))>0,'Entrée disparue : '+row.join(' / '));
   counts.set(key(row),counts.get(key(row))-1);
 }

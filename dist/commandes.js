@@ -6,6 +6,7 @@ const vocabulary=[
   ['Étape de mécanisme',['Mécanisme local','Calculer une étape de mécanisme','Produit de l’étape électronique']],
   ['Vue 3D',['Aperçu spatial','Aperçu spatial et VSEPR','Modèles VSEPR','Aperçu spatial et modèles VSEPR'],'spatial'],
   ['Ouvrir',['Ouvrir / Importer','Importer une structure','Ouvrir ou importer un document','Importer'],'open','folder','Ctrl+O'],
+  ['Enregistrer le projet',['Enregistrer','Télécharger le projet']],
   ['Préférences',['Préférences de dessin','Préférences du plan de travail'],'settings','gear'],
   ['Rechercher une commande',['Chercher une commande','Palette de commandes'],'palette','magnifier','Ctrl+K'],
   ['Transformer la structure',[],'commands','transform'],
@@ -116,6 +117,7 @@ export function renderMenus(root,expandedMenu,studioMenuGroups,showError) {
       if(open) {
         const entries=top?studioMenuGroups().find(([name])=>name===label)?.[1]??[]:action;
         const rows=entries.map(entry=>{
+          if(entry&&!entry[1]) {const note=document.createElement('p');note.className='menu-note';note.textContent=entry[0];return note;}
           if(entry) return menuButton(entry[0],entry[1],false,entry[2],entry[3],entry[4]);
           return document.createElement('hr');
         });

@@ -17,5 +17,6 @@ fs.writeFileSync(new URL('../dist/icons.js',import.meta.url),
   'const paths={\n'+Object.entries(paths).map(row).join(',\n')+'\n};\n'+
   'const labels={\n'+register.sansDessin.map(({cle,libelle})=>row([cle,libelle])).join(',\n')+'\n};\n'+
   'export const icon=name=>paths[name]?`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`:\'\';\n'+
-  'export const iconLabel=name=>labels[name]??\'\';\n');
+  'export const iconLabel=name=>labels[name]??\'\';\n'+
+  'export const iconNotice='+JSON.stringify(fs.readFileSync(new URL('lucide/LICENSE',folder),'utf8').trim())+';\n');
 console.log(Object.keys(paths).length+' icônes, '+register.sansDessin.length+' libellés');
