@@ -8,6 +8,8 @@ export function foldSymbol(value) {
 }
 
 const aliases={
+  classicConverge:'double flèche lentille mince convergente',classicDiverge:'double flèche inversée lentille mince divergente',
+  classicMirror:'miroir hachures',classicBeam:'lame semi réfléchissante beam splitter',classicIris:'iris stop diaphragm',
   chemBeaker:'beaker',beaker:'beaker',chemSamplePH:'titration beaker',
   chemTallBeaker:'tall beaker berzelius',chemCollectBeaker:'collection beaker',chemSampleBeaker:'sample beaker solution',
   chemMeasureFlask:'volumetric flask',chemWash:'wash bottle washing bottle flacon laveur',

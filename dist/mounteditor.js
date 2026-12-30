@@ -37,7 +37,8 @@ import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWire
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates,firstDrawers} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
 import {icon} from './icons.js';
-import {jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,paintable,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
+import {drawingChoices} from './opticclassic.js';
+import {drawnNode,jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,paintable,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} from './mounts.js';
 import {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} from './mountview.js';
 
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
@@ -313,7 +314,8 @@ export function initMountEditor(api) {
     byId('mountElectricStyle').title=isCircuitSymbol(selected?.key)?'Régler le symbole sélectionné':'Sélectionner un composant électrique';
     byId('mountContents').hidden=!glassware.get(selected?.key)?.interior;
     byId('mountScientificStyle').hidden=!glassware.has(selected?.key)&&scientificArt.get(selected?.key)?.usage!=='object';
-    byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
+    byId('mountOpticalDrawing').hidden=!opticalMode();
+    byId('mountOpticalProperties').hidden=domain!=='physics'||!(drawingChoices(selected?.key).length||opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
     const link=d.links.find(l=>l.id===selection);
     byId('mountHose').hidden=!link||!hoseKinds.has(mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind);
     byId('mountMechanicalConnection').hidden=!(mechanicalMode()||link?.mechanical);
@@ -763,7 +765,7 @@ export function initMountEditor(api) {
       const {data,ref}=insertDipole(d,wire,p,key,newId);
       return {node:data.nodes.find(n=>n.id===ref.id),wire};
     } catch {}
-    return mountPlan(d,{id:'ghost-preview',key,...p,turn:0,label:'',...mountOrientation(heldAngle)},!e.altKey);
+    return mountPlan(d,drawnNode({id:'ghost-preview',key,...p,turn:0,label:'',...mountOrientation(heldAngle)}),!e.altKey);
   }
   const modelFilter=byId('componentFilter');
   function componentSheet(key,reading=false){
@@ -976,7 +978,7 @@ export function initMountEditor(api) {
     if(n) commit(moveMountNode(d,n.id,action(n)));
   }
   function makeNode(key,coords,d) {
-    return {id:newId(),key,...coords,turn:0,
+    return {...drawnNode({id:newId(),key,...coords,turn:0}),
       label:domain==='physics'?nextCircuitReference(key,d.nodes):mountSymbols.get(key).label};
   }
   function duplicate() {
@@ -1514,7 +1516,7 @@ export function initMountEditor(api) {
         const read=(name,title)=>readNumber(fields.get(name),title),f=read('focal','la focale'),position=read('position','la position'),height=read('height','la hauteur');
         if(!f||!position||!height||[f,position,height].some(v=>!Number.isFinite(v)||Math.abs(v)>5000)) throw Error('Saisis une focale, une position et une hauteur non nulles, jusqu’à 5 000 mm.');
         const nodes=[...d.nodes],fresh=(key,at)=>{const n=makeNode(key,at,{...d,nodes});nodes.push(n);return n;};
-        const lens=chosen(fields.get('lens'))??fresh(f<0?'diverge':'converge',{x:Math.round(camera.x+camera.w/2),y:Math.round(camera.y+camera.h/2)});
+        const lens=chosen(fields.get('lens'))??fresh(f<0?'classicDiverge':'classicConverge',{x:Math.round(camera.x+camera.w/2),y:Math.round(camera.y+camera.h/2)});
         const object=chosen(fields.get('object'))??fresh('rayObject',{x:lens.x,y:lens.y});
         const [c,s]=lensAxis(lens),moved={...object,x:lens.x+position*c,y:lens.y+position*s,...updateOpticalProperty(object,'height',height)};
         const focused={...lens,...updateOpticalProperty(lens,'focal',f),...(lens.labelSide?{}:{labelSide:'haut'})};
@@ -1809,10 +1811,25 @@ export function initMountEditor(api) {
       } catch(error) {status(error.message);}
     };
   }
+  const drawingNames={classic:'Symbole classique',gauss:'Symbole des conditions de Gauss'};
+  function switchDrawings() {
+    const d=current(),ids=selectedIds(),layer=mountLayerState(d);
+    const nodes=d.nodes.filter(n=>(!ids.size||ids.has(n.id))&&drawingChoices(n.key).length&&!layer(n).locked);
+    if(!nodes.length) throw Error(ids.size?'La sélection n’a pas de symbole classique.':'Aucun élément de ce montage n’a de symbole classique.');
+    const classic=nodes.some(n=>!n.drawing),changed=new Set(nodes.map(n=>n.id));
+    commit({...d,nodes:d.nodes.map(n=>{
+      if(!changed.has(n.id)) return n;
+      const {drawing,...rest}=n;
+      return classic?{...rest,drawing:drawing??'classic'}:rest;
+    })});
+    status((classic?'Symboles classiques':'Dessins illustrés')+' · '+nodes.length+' élément'+(nodes.length>1?'s':'')+'.');
+  }
+  byId('mountOpticalDrawing').onclick=()=>safely(switchDrawings);
   function editOptics() {
     const node=current().nodes.find(n=>n.id===selection);
     if(!node) return;
-    const fields=opticalProperties[node.key]??[],source=(node.vector?null:catalogProvenance(node.key))??opticSources[node.key]??node.provenance;
+    const drawings=drawingChoices(node.key);
+    const fields=opticalProperties[node.key]??[],source=node.drawing?null:(node.vector?null:catalogProvenance(node.key))??opticSources[node.key]??node.provenance;
     const raw=(entry,name)=>{
       const text=String(entry??'').trim();
       if(!text) return null;
@@ -1829,7 +1846,9 @@ export function initMountEditor(api) {
       (source.licenseUrl?'<p><a href="'+safeText(source.licenseUrl)+'" target="_blank" rel="noopener noreferrer">Licence</a></p>':'')+
       '<label>Polylignes dans le repère local<textarea name="vector" rows="5">'+safeText(JSON.stringify(node.vector??opticVectors[node.key]??[]))+
       '</textarea></label></details>':'';
-    modal(mountSymbols.get(node.key).name,fields.map(field=>input(field,opticalFields[field][0])).join('')+
+    modal(mountSymbols.get(node.key).name,(drawings.length?'<label>Dessin<select name="drawing"><option value="">Illustré</option>'+
+      drawings.map(name=>'<option value="'+name+'"'+(node.drawing===name?' selected':'')+'>'+drawingNames[name]+'</option>').join('')+'</select></label>':'')+
+      fields.map(field=>input(field,opticalFields[field][0])).join('')+
       (focal?input('vergence','Vergence C (dioptries)'):'')+
       '<details><summary>Style graphique</summary><label>Couleur <input type="color" name="color" value="'+paint.color+'"></label>'+
       '<label>Échelle du symbole <input name="scale" type="number" step=".05" min=".25" max="4" value="'+paint.scale+'"></label>'+
@@ -1845,10 +1864,14 @@ export function initMountEditor(api) {
           }
           next={...next,...updateOpticalProperty(next,field,value)};
         }
+        if(drawings.length) {
+          const {drawing,...rest}=next,wantedDrawing=String(data.get('drawing')??'');
+          next=wantedDrawing?{...rest,drawing:wantedDrawing}:rest;
+        }
         if(data.get('color')) next.paint={color:String(data.get('color')),
           opacity:readNumber(data.get('opacity'),'l’opacité'),scale:readNumber(data.get('scale'),'l’échelle'),
           weight:readNumber(data.get('weight'),'l’épaisseur')};
-        if((opticVectors[node.key]||node.vector)&&data.get('vector')&&data.get('vector')!=='[]') next.vector=cleanOpticVector(JSON.parse(data.get('vector')));
+        if(!next.drawing&&(opticVectors[node.key]||node.vector)&&data.get('vector')&&data.get('vector')!=='[]') next.vector=cleanOpticVector(JSON.parse(data.get('vector')));
         commit({...current(),nodes:current().nodes.map(n=>n.id===node.id?next:n)});
       },'Appliquer');
     const inputs=byId('dialogForm').elements;
@@ -2692,7 +2715,7 @@ export function initMountEditor(api) {
     if(!node) return null;
     if(node.key==='pendulum') return ()=>safely(editPendulum);
     if(node.study) return ()=>safely(()=>editStudy(node));
-    if(opticalMode()&&(opticalProperties[node.key]||catalogProvenance(node.key)||opticVectors[node.key])) return ()=>safely(editOptics);
+    if(opticalMode()&&(drawingChoices(node.key).length||opticalProperties[node.key]||catalogProvenance(node.key)||opticVectors[node.key])) return ()=>safely(editOptics);
     return focusComponent;
   }
   function reverseLink() {
@@ -2986,6 +3009,8 @@ export function initMountEditor(api) {
       if(opticalMode()&&mountPort(data.nodes.find(n=>n.id===single.a.id),single.a.port).kind==='optical')
         entries.push(['Modifier le tracé…',click('mountOpticConnection')]);
     } else if(single) entries.push(['Modifier la construction…',click('mountMechanicalGuide')]);
+    if(opticalMode()&&items.some(o=>drawingChoices(o.key).length))
+      entries.push([items.some(o=>drawingChoices(o.key).length&&!o.drawing)?'Symbole classique':'Dessin illustré',click('mountOpticalDrawing')]);
     if(single&&editTarget(single.id)) entries.unshift(['Modifier…',()=>editObject(single.id)]);
     const hasNodes=copyMountSelection(data,ids).nodes.length>0;
     const at=keyboard?null:contextPoint;

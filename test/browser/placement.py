@@ -46,7 +46,7 @@ def check_place(browser, url, out=None):
     assert drawers()[0] == 'Favoris', drawers()
     g.locator('#mountSymbols summary', has_text='Capacités').click(); g.locator('#mountSymbols details[open] [data-mount-favorite="polarcap"]').first.click()
     assert 'Capacités' in drawers(), drawers()
-    go('mountOptics'); pick('converge'); stage.click(position={'x':300,'y':300}); g.wait_for_timeout(700)
+    go('mountOptics'); pick('classicConverge'); stage.click(position={'x':300,'y':300}); g.wait_for_timeout(700)
     x, y = g.locator('#mountScene [data-mount-port="2"]').evaluate('n=>{const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}')
     g.keyboard.press('Escape'); g.mouse.click(x, y); g.wait_for_timeout(700); g.mouse.click(x, y); g.wait_for_timeout(700)
     assert 'borne compatible' not in g.locator('#mountHint').inner_text(), g.locator('#mountHint').inner_text()

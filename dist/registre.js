@@ -51,6 +51,7 @@ const rows=[
   ['optics.diffraction','Diffraction','Insérer',null],
   ['optics.image','Construire l’image','Calculer',null],
   ['optics.properties','Caractéristiques optiques','Modifier',null],
+  ['optics.drawing','Symboles classiques ou illustrés','Modifier','Aspect et liaisons','double flèche normalisé'],
   ['optics.link','Type de tracé et attaches','Modifier',null],
   ['optics.grid','Grilles et accrochage','Affichage',null],
   ['optics.study','Paramétrer une étude','Calculer','Études d’optique'],

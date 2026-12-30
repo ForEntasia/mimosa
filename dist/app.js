@@ -5528,7 +5528,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList,subject,cours
     ['Afficher les réseaux',open('mountCircuitCheck')],['Calculer U et I…',open('mountSolveCircuit')],['Écrire U et I sur le schéma…',open('mountReadings')],['Modèles idéaux et réels…',open('mountMeasured')],['Théorèmes de circuits…',open('mountTheorems')],['Résolution pédagogique…',open('mountLesson')],['Équations différentielles…',open('mountTransient')],['Puissances et énergie…',open('mountEnergy')],['Simulation temporelle…',open('mountSimulation')],['Oscilloscope virtuel…',open('mountOscilloscope')]
   ]]:profile?.button==='mountOptics'?['Optique',[
     ['Tracer un axe optique',open('mountAxis')],['Tracer un rayon lumineux',open('mountRay')],
-    ['Faisceau parallèle',open('mountBeam')],['Diffraction…',open('mountDiffraction')],['Caractéristiques optiques…',open('mountOpticalProperties')],['Construire l’image',open('mountOpticConstruction')],
+    ['Faisceau parallèle',open('mountBeam')],['Diffraction…',open('mountDiffraction')],['Caractéristiques optiques…',open('mountOpticalProperties')],['Symboles classiques ou illustrés',open('mountOpticalDrawing')],['Construire l’image',open('mountOpticConstruction')],
     ['Type de tracé et attaches…',open('mountOpticConnection')],['Grilles et accrochage…',open('mountOpticGrid')],
     ['Paramétrer une étude…',open('opticsStudyAdd')],['Résultats et hypothèses…',open('opticsStudyResult')],['Exporter les données (CSV)',open('opticsStudyCsv')]
   ]]:null;

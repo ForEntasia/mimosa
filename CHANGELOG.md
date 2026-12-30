@@ -2,9 +2,20 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v79.1.0 · Les symboles classiques de l’optique
+
+Fichier autonome : [mimosa-v79.1.0.html](mimosa-v79.1.0.html).
+
+- **Dix-neuf symboles classiques**, dans le premier tiroir de l’optique : lentilles en double flèche, miroirs plan, concave et convexe, miroirs des conditions de Gauss, écran, diaphragme, fente, fentes de Young, réseau, séparatrice, prisme, lame, polariseur, analyseur, lame à retard et laser.
+- **La recherche connaît « double flèche »** et « lentille mince ».
+- **Modifier › Aspect et liaisons › Symboles classiques ou illustrés** change la sélection, ou tout le montage si rien n’est choisi. Le choix existe aussi au clic droit et dans les caractéristiques optiques.
+- **La construction d’une image par une lentille** pose maintenant une double flèche.
+
+Les dessins illustrés restent disponibles. Les bornes, les calculs et les anciens fichiers n’ont pas changé.
+
 ## Mimosa v79.0.0 · Une nouvelle fenêtre de travail
 
-Fichier autonome : [mimosa-v79.0.0.html](mimosa-v79.0.0.html). [Décision](docs/decisions/007-fenetre-commune.md)
+Fichier autonome : [mimosa-v79.0.0.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v79.0.0.html). [Décision](docs/decisions/007-fenetre-commune.md)
 
 - **Une seule fenêtre pour les douze ateliers** : titre, huit menus, choix de l’atelier, bibliothèque, outils à gauche, réglages à droite, consigne en bas.
 - **Les outils portent leur nom.** Les consignes et le zoom ne couvrent plus la feuille.

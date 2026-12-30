@@ -8,7 +8,7 @@ export const barGroups=[
   ['Insérer',[['Tracés','Ray Axis Beam Diffraction Junction MechanicalGuide'],['Annotations','Annotations Sense']]],
   ['Modifier',[
     ['Objet','OpticDuplicate Rotate Angle Detach Contents ComponentSheet Wiring PendulumAngle OpticalProperties'],
-    ['Aspect et liaisons','ScientificStyle ElectricStyle NumberNodes OpticConnection MechanicalConnection'],
+    ['Aspect et liaisons','ScientificStyle ElectricStyle OpticalDrawing NumberNodes OpticConnection MechanicalConnection'],
     ['Organisation','Groups Layers Snap MechanicalGrid OpticGrid']
   ]],
   ['Calculer',[['Résultats','SolveCircuit Readings OpticConstruction ForceBalance'],...calculations]],
