@@ -105,6 +105,7 @@ export function createScreen(api) {
     panel.querySelector('button,summary')?.focus();
   }
   const screen={
+    undoButtons:[undo,redo],
     active:false,right:false,pinned:false,library:null,
     get symbols() {return !side.hidden&&!library.hidden&&Boolean(screen.library?.native);},
     entries:name=>[...placeEntries(name,api.menus().find(([title])=>title===name)?.[1]??[]),...api.extras(name)],

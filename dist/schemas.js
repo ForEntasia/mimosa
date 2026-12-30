@@ -31,6 +31,7 @@ export function initSchemas(api) {
     regle:()=>api.selectionRule?.()??'touch',
     copie:()=>api.copied?.(),colle:()=>api.pasteForeign?.()??false,collable:()=>Boolean(api.foreignCopy?.()),
     zone:back=>api.zone?.(back),
+    action:label=>api.action?.(loaded,label),oublie:()=>api.forget?.(loaded),annuler:redo=>api.undo?.(redo),peut:redo=>Boolean(api.can?.(redo)),
     placer:()=>place(),enregistrer:()=>save(),importer:()=>open(),commandes:()=>palette()
   };
   function safely(action) {
@@ -48,7 +49,7 @@ export function initSchemas(api) {
     if(!editor||loaded===page()) return;
     flush();
     loaded=page();
-    safely(()=>editor.ouvre(loaded.schema));
+    safely(()=>editor.ouvre(loaded.schema,loaded.id));
   }
   function appear() {
     if(!editor) return;
@@ -108,6 +109,7 @@ export function initSchemas(api) {
     get state() {return editor?.reglages()??{objets:0,annuler:false,retablir:false,vide:true,grille:true,corrige:true,alertes:true};},
     page() {if(active) load();},
     command:id=>later(()=>editor.commande(id)),
+    step:redo=>later(()=>editor.pas(redo)),
     edition:()=>editor?.edition()??[],
     zoom:factor=>later(()=>editor.zoom(factor)),
     model:name=>later(()=>editor.modele(name)),

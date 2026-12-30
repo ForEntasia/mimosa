@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.10 · Un seul historique
+
+Fichier autonome : [mimosa-v78.19.10.html](mimosa-v78.19.10.html). [Rapport](reports/U08/historique.md)
+
+Annuler suit maintenant l’ordre réel des actions, entre les pages, les ateliers et Schémas de cours. Mimosa ouvre d’abord la page concernée. Au survol, le bouton dit ce qu’il va annuler, et un appui long montre la liste des dernières actions.
+
 ## Mimosa v78.19.9 · Tous les objets décrits pareil
 
 Fichier autonome : [mimosa-v78.19.9.html](mimosa-v78.19.9.html). [Rapport](reports/U08/objets.md)

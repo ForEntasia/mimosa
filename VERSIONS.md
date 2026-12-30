@@ -124,3 +124,5 @@ Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes
 [Version v78.19.8 · licence MIT et rotation en Structure](LICENCES-TIERS.md)
 
 [Version v78.19.9 · tous les objets décrits pareil](reports/U08/objets.md)
+
+[Version v78.19.10 · un seul historique](reports/U08/historique.md)

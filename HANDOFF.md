@@ -1,5 +1,13 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.10 publiée
+
+**[Mimosa v78.19.10 · autonome](mimosa-v78.19.10.html)** · [Rapport et utilisation](reports/U08/historique.md)
+
+Annuler suit maintenant l’ordre réel des actions, entre les pages, les ateliers et Schémas de cours. Mimosa ouvre d’abord la page concernée. Au survol, le bouton dit ce qu’il va annuler, et un appui long montre la liste des dernières actions.
+
+Prochaine action : M16, M54 et M58, les pages.
+
 ## Mimosa v78.19.9 publiée
 
 **[Mimosa v78.19.9 · autonome](mimosa-v78.19.9.html)** · [Rapport et utilisation](reports/U08/objets.md)
