@@ -2,7 +2,7 @@ import {icon} from './icons.js';
 import {commandName,keyLabel} from './commandes.js';
 import {keyboard} from './clavier.js';
 
-const key='mimosa-ecran';
+const key='mimosa-ecran',structureKey='mimosa-ecran-structure';
 const elsewhere={
   Fichier:/^(Enregistrer$)/,
   'Édition':/^(Annuler|Rétablir|Dupliquer|Supprimer|Sélection par rectangle|Sélection au lasso|Sélection polygonale|Sélection \/ déplacement|Gomme|Sélectionner un élément|Rechercher une commande|Modifier…)/,
@@ -37,8 +37,12 @@ export function createScreen(api) {
   const {byId:$}=api;
   const wide=window.matchMedia?.('(min-width:700px)');
   if(!wide||!document.createElement('div').showPopover) return {active:false,update(){},right:false,symbols:false};
-  let wanted=true;
-  try {wanted=localStorage.getItem(key)!=='complet';} catch {}
+  const wanted={others:true,structure:false};
+  try {
+    wanted.others=localStorage.getItem(key)!=='complet';
+    wanted.structure=localStorage.getItem(structureKey)==='simple';
+  } catch {}
+  const place=()=>api.workshop()[1]==='Structure'?'structure':'others';
   const make=(tag,id,label)=>{
     const node=document.createElement(tag);node.id=id;if(label) node.setAttribute('aria-label',label);return node;
   };
@@ -119,9 +123,11 @@ export function createScreen(api) {
     },
     pin(on=!screen.pinned) {screen.pinned=on;refresh();},
     set(on) {
-      wanted=on;try {localStorage.setItem(key,on?'simple':'complet');} catch {}
+      const scope=place();
+      wanted[scope]=on;try {localStorage.setItem(scope==='structure'?structureKey:key,on?'simple':'complet');} catch {}
       apply();
     },
+    follow() {if(screen.start) apply();},
     update() {if(screen.active&&!pending) {pending=true;requestAnimationFrame(refresh);}}
   };
   let pending=false,lastRight='',lastPlace='';
@@ -212,7 +218,7 @@ export function createScreen(api) {
     paint();
   }
   function apply() {
-    const on=wanted&&wide.matches;
+    const on=wanted[place()]&&wide.matches;
     if(on===screen.active) return;
     screen.active=on;document.body.classList.toggle('ecran',on);
     if(on) {

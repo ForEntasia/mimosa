@@ -41,8 +41,8 @@ Le dernier demande [Playwright](https://playwright.dev/python/). GitHub le lance
 Pour un changement qui ne doit rien modifier à l’écran, comparer avec la version en place. La comparaison demande aussi Pillow.
 
 ```sh
-python3 test/browser/visual.py mimosa-v78.19.18.html mimosa-controle.html
-python3 test/browser/performance.py mimosa-v78.19.18.html mimosa-controle.html
+python3 test/browser/visual.py mimosa-v78.19.19.html mimosa-controle.html
+python3 test/browser/performance.py mimosa-v78.19.19.html mimosa-controle.html
 ```
 
 Après une modification dans `schemas/src/`, lancer `node scripts/schemas.mjs`.

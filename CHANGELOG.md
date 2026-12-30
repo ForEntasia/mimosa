@@ -2,9 +2,17 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.19 · Structure retrouve son écran
+
+Fichier autonome : [mimosa-v78.19.19.html](mimosa-v78.19.19.html).
+
+- **L’atelier Structure s’ouvre avec son écran complet** : groupes à droite, doublets, charge, chaîne et liaison stéréo dans la barre, couleurs, stéréochimie et analyse visibles.
+- **Les autres ateliers gardent l’écran simplifié.** Affichage › Écran simplifié le remet aussi dans Structure, et le choix est conservé.
+- **Double-clic sur un atome ou une liaison : toute la molécule est choisie.** Maj + double-clic modifie l’atome ou la liaison.
+
 ## Mimosa v78.19.18 · Nettoyage du code
 
-Fichier autonome : [mimosa-v78.19.18.html](mimosa-v78.19.18.html). Aucun changement visible.
+Fichier autonome : [mimosa-v78.19.18.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.18.html). Aucun changement visible.
 
 - 13 éléments inutilisés retirés, 17 fonctions internes ne sont plus exportées.
 - La plupart des commentaires du code sont retirés. Restent les sources des données scientifiques, les licences et la version actuelle.
