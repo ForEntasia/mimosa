@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {diagnoseCircuit} from '../dist/circuitsolve.js';
-import {harness} from '../scripts/harness.mjs';
+import {createHarness as harness} from './harness.js';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';

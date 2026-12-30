@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "title": "Acide acétylsalicylique",
+  "atoms": [
+    {
+      "id": "my9wgc1k0wlfm3lnh8bn",
+      "x": 42,
+      "y": 20,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1ka7mc0anhhj6",
+      "x": 21.000000000000004,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1k4lyuhi1f8yp",
+      "x": -20.99999999999999,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1kus3lvq005ec",
+      "x": -42,
+      "y": 20.000000000000004,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1kzktc7j5b2y8",
+      "x": -21.000000000000018,
+      "y": -16.373066958946417,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1kehcbpmhycne",
+      "x": 21.000000000000004,
+      "y": -16.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1lxmct6xj1o8",
+      "x": 84,
+      "y": 20,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1lt8y3mae2528",
+      "x": 105,
+      "y": -16.373066958946424,
+      "el": "O",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1l63q3u9am74r",
+      "x": 105,
+      "y": 56.373066958946424,
+      "el": "O",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1l721ziv883t9",
+      "x": 42.00000000000001,
+      "y": -52.74613391789285,
+      "el": "O",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1lpktr1vfxxi",
+      "x": 21.000000000000018,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1lbg74th2vfa",
+      "x": 42.00000000000002,
+      "y": -125.4922678357857,
+      "el": "O",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    },
+    {
+      "id": "my9wgc1l0dzwybb9zlxl",
+      "x": -20.999999999999982,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false,
+      "h": null,
+      "isotope": null,
+      "xyz": null,
+      "pairAngles": null,
+      "lonePairs": null,
+      "radical": 0,
+      "map": null
+    }
+  ],
+  "bonds": [
+    {
+      "id": "my9wgc1kfvllb28789l",
+      "a": "my9wgc1k0wlfm3lnh8bn",
+      "b": "my9wgc1ka7mc0anhhj6",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1kuhxeu1775pn",
+      "a": "my9wgc1ka7mc0anhhj6",
+      "b": "my9wgc1k4lyuhi1f8yp",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1kbbkrrefvseq",
+      "a": "my9wgc1k4lyuhi1f8yp",
+      "b": "my9wgc1kus3lvq005ec",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1kqnmyddmmyf7",
+      "a": "my9wgc1kus3lvq005ec",
+      "b": "my9wgc1kzktc7j5b2y8",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1k40n1taehmgw",
+      "a": "my9wgc1kzktc7j5b2y8",
+      "b": "my9wgc1kehcbpmhycne",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1k2uc0xc916a7",
+      "a": "my9wgc1kehcbpmhycne",
+      "b": "my9wgc1k0wlfm3lnh8bn",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1lcx1k3c7ce1b",
+      "a": "my9wgc1k0wlfm3lnh8bn",
+      "b": "my9wgc1lxmct6xj1o8",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1lo5wvmkhwi5r",
+      "a": "my9wgc1lxmct6xj1o8",
+      "b": "my9wgc1lt8y3mae2528",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1lskuey874j38",
+      "a": "my9wgc1lxmct6xj1o8",
+      "b": "my9wgc1l63q3u9am74r",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1lrg8t6vate0b",
+      "a": "my9wgc1kehcbpmhycne",
+      "b": "my9wgc1l721ziv883t9",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1llgycfo0fxs",
+      "a": "my9wgc1l721ziv883t9",
+      "b": "my9wgc1lpktr1vfxxi",
+      "order": 1,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1l5bs1pomf8p6",
+      "a": "my9wgc1lpktr1vfxxi",
+      "b": "my9wgc1lbg74th2vfa",
+      "order": 2,
+      "stereo": ""
+    },
+    {
+      "id": "my9wgc1lbn3w447au79",
+      "a": "my9wgc1lpktr1vfxxi",
+      "b": "my9wgc1l0dzwybb9zlxl",
+      "order": 1,
+      "stereo": ""
+    }
+  ],
+  "items": []
+}
