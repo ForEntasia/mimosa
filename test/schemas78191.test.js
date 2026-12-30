@@ -28,7 +28,7 @@ test('v78.19.1 · la page intégrée contient toutes les sources et ne peut pas 
 test('v78.19.1 · aucune commande de la v78.19 n’a été retirée',()=>{
   const ids=text=>[...text.split('<script')[0].matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
   const body=text=>text.slice(text.indexOf('<body>'));
-  const before=ids(body(read('mimosa-v78.19.html'))),after=new Set(ids(body(read('dist/index.html'))));
+  const before=JSON.parse(read('test/documents/identifiants-v78.19.json')),after=new Set(ids(body(read('dist/index.html'))));
   assert.ok(before.length>150);
   assert.deepEqual(before.filter(id=>!after.has(id)),[]);
 });

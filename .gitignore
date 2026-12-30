@@ -1,0 +1,14 @@
+# Fichiers produits par les contrôles
+mimosa-controle.html
+comparaison-visuelle/
+reports/U01/
+
+# Python et Node
+__pycache__/
+*.whl
+node_modules/
+
+# Système et éditeurs
+.DS_Store
+.vscode/
+.idea/

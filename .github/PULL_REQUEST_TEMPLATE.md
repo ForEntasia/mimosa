@@ -1,13 +1,12 @@
-## Tâche, issue et rapport
+## Ce qui change
 
-## Comportement avant et après
+## Pourquoi
 
-## Tests, captures et limites
+## Vérifications
 
-- [ ] Tests ciblés et suite complète
-- [ ] Autonome hors ligne et réouverture d’un fichier existant
-- [ ] Vérification visuelle si interface modifiée
-- [ ] Compatibilité et attribution des ressources vérifiées
-- [ ] Rapport publié et prochaine action indiquée
+- [ ] Suite Node et essais dans le navigateur
+- [ ] Un ancien fichier s’ouvre et s’enregistre sans perte
+- [ ] Comparaison visuelle, si l’apparence ne doit pas changer
+- [ ] Licence et auteur notés, si une ressource est ajoutée
 
-## Risques, conflits et retour arrière
+## Limites
