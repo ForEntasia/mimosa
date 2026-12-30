@@ -565,7 +565,7 @@ export function toCdxml(doc) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<CDXML Name="${xmlEscape(doc.title)}">\n<page>\n${fragments.join('\n')}\n</page>\n</CDXML>\n`;
 }
 
-export function fromCdxml(text) {
+function fromCdxml(text) {
   if(/<!ENTITY/i.test(text)) error('Les entités XML personnalisées ne sont pas prises en charge.');
   const xml=new DOMParser().parseFromString(text,'application/xml');
   if(xml.querySelector('parsererror')||xml.documentElement.localName!=='CDXML') error('Document CDXML invalide.');

@@ -9,7 +9,6 @@ const r=(x,y,label='R',turn=0)=>['resistor',x,y,turn,label];
 const cp=(x,y,label='C',turn=0)=>['capacitor',x,y,turn,label];
 const earth=(x=288,y=336)=>['earth',x,y,0,''];
 const ref=(x,y,label='Vref')=>['refV',x,y,0,label];
-const refNode=(x,y)=>['node',x,y,0,''];
 const ali=(name,nodes,links,purpose,law,notes)=>({name,nodes,links,category:'Amplificateurs opérationnels',purpose,law,notes});
 const montage=(name,category,nodes,links,purpose,law,notes)=>({name,category,nodes,links,purpose,law,notes});
 

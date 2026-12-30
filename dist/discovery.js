@@ -20,7 +20,7 @@ export function fingerprint(doc) {
   }
   return result;
 }
-export function tanimoto(a,b) {
+function tanimoto(a,b) {
   let shared=0;
   for(const key of a) if(b.has(key)) shared++;
   return shared/(a.size+b.size-shared||1);

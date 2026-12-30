@@ -1,10 +1,10 @@
 import {mountMechanicalPaths,mountPort,mountSymbols} from './mounts.js';
 
-// M38 : bilan des forces d’un solide, du choix du système aux équations.
+// Bilan des forces d’un solide, du choix du système aux équations.
 const bodies={block:{center:2,contact:4},mechanicalPoint:{center:0},pendulum:{center:2}};
 const unit=([x,y])=>{const n=Math.hypot(x,y)||1;return [x/n,y/n];},dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
 export const isBody=node=>Object.hasOwn(bodies,node?.key);
-export const bodyMass=node=>node.label&&node.key!=='mechanicalPoint'&&node.key!=='pendulum'?node.label:'m';
+const bodyMass=node=>node.label&&node.key!=='mechanicalPoint'&&node.key!=='pendulum'?node.label:'m';
 
 // Le support posé contre le solide : sa normale vers le solide, sa pente et le nom de l’angle.
 export function bodySupport(d,body) {
@@ -19,7 +19,7 @@ export function bodySupport(d,body) {
   return null;
 }
 // +x descend la pente, ou va vers la droite ; +y suit la normale, ou monte.
-export function bodyAxes(support,frame) {
+function bodyAxes(support,frame) {
   if(!support?.tilted||frame==='flat') return {frame:'flat',x:[1,0],y:[0,-1]};
   let x=[-support.normal[1],support.normal[0]];
   if(x[1]<0) x=[-x[0],-x[1]];

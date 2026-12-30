@@ -224,7 +224,7 @@ export function predictReactions(input,{medium='unknown',warm=false}={}) {
   for(const middle of source.bonds.filter(b=>b.order===1&&usualCarbon(b.a)&&usualCarbon(b.b))) {
     const [left,right]=[middle.a,middle.b].map(id=>g.adj.get(id).find(l=>cleanAlkene(l.b)));
     if(!left||!right||left.other===right.other) continue;
-    const leftEnd=g.atoms.get(left.other),rightEnd=g.atoms.get(right.other);
+    const leftEnd=g.atoms.get(left.other);
     for(const alkene of alkenes) {
       if(!external(leftEnd,g.atoms.get(alkene.a))) continue;
       for(const [e,f] of [[alkene.a,alkene.b],[alkene.b,alkene.a]]) add(5,'Cycloaddition de Diels–Alder',

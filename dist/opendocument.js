@@ -1,8 +1,8 @@
 import {getBounds,validateDoc} from './model.js';
 import {paint,svg} from './render.js';
 
-export const drawingMime='application/vnd.oasis.opendocument.graphics';
-export const writerMime='application/vnd.oasis.opendocument.text';
+const drawingMime='application/vnd.oasis.opendocument.graphics';
+const writerMime='application/vnd.oasis.opendocument.text';
 const orbitalEntry='Orbital/document.orbital';
 const maxOrbitalBytes=8e6;
 const namespaces={

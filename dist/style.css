@@ -640,7 +640,7 @@ body[data-clean-view="true"] #mountOpticGridLines { visibility:hidden }
 
 #mountStage [data-mount-port] { cursor:crosshair }
 
-/* v44 · Une rangée de navigation et des commandes communes aux onze ateliers. */
+/* Une rangée de navigation et des commandes communes aux onze ateliers. */
 .workspace-navigation { display:flex; background:var(--raised); border-bottom:1px solid var(--edge) }
 .workspace-navigation .workspace-tabs { align-items:center; gap:3px; padding:3px 7px; border:0 }
 #workspaces { flex:none; border-right:1px solid var(--edge) }

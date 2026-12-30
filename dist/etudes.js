@@ -4,7 +4,7 @@ import {solveMeasured,electricalReading} from './measured.js';
 import {seriesLoop} from './transient.js';
 import {numberCircuit} from './electric.js';
 
-// M36 : les études d’électricité, rangées comme en cours. Chaque règle rend '' si l’étude convient, sinon ce qui manque.
+// Les études d’électricité, rangées comme en cours. Chaque règle rend '' si l’étude convient, sinon ce qui manque.
 const drawn=new Set(['earth','junction','node','corner','netLabel']);
 const type=n=>modelFor(n.key)?.type,has=(d,...types)=>d.nodes.some(n=>types.includes(type(n)));
 const active=n=>['npn','pnp','mos','nmos','pmos','zener'].includes(n.key)||type(n)==='diode';
@@ -14,7 +14,7 @@ const linear=d=>unwired(d)||(solvableParts(d.nodes.map(n=>n.key))?'':d.nodes.som
 const source=d=>has(d,'V','I')?'':'Il manque une source.';
 const free=()=>'';
 const reason=(...rules)=>d=>{for(const rule of rules) {const text=rule(d);if(text) return text;}return '';};
-export const studyGroups=['Lois','Temps','Fréquence','Électronique','Autres'];
+const studyGroups=['Lois','Temps','Fréquence','Électronique','Autres'];
 // nom affiché sans points de suspension, groupe, règle, outil utilisable sans circuit
 const rules=[
   ['Calculer U et I','Lois',reason(linear,source)],

@@ -51,7 +51,7 @@ import {calculateOxidation} from './oxidation.js';
 import {generateResonance,resonanceChain,simplifiedResonance} from './resonance.js';
 import {infraredBands} from './infrared.js';
 import {generateStereoisomers} from './stereoisomers.js';
-import {modeledValences,explicitMass,lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
+import {modeledValences,lewisState,bondAppearance,contactKinds,blank,atom,bond,item,ring,merge,components,graph,getBounds,validateDoc,arrowStyles,shapeStyles,shapeNames,pathStyles,arrowableShapes,graphicArrowKinds,itemBounds,mapItemGeometry,moveItem,graphicsFonts,atomLabelLimit,safeImage,uid,automaticLonePairs,arrowGeometry,valence,abbreviationView,reconcileAbbreviations,foldAbbreviation} from './model.js';
 import {fromSmiles,importText,toMol,toV3000,toSdf,toRxn,toSmiles,toCdxml} from './formats.js';
 import {atomLabelVisible,svg,paint,drawItem,imageSvg,electronLayout,spatialSvg} from './render.js';
 import {aspirin,templates} from './templates.js';

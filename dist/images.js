@@ -1,4 +1,4 @@
-// M57 : les images lourdes vont dans la grande réserve du navigateur (IndexedDB).
+// Les images lourdes vont dans la grande réserve du navigateur (IndexedDB).
 // La sauvegarde locale n’en garde qu’une référence, écrite seulement après relecture exacte.
 const mark='mimosa-image:',heavy=4096,month=30*24*3600*1000;
 const reference=/"mimosa-image:([a-z0-9]{8,40})"/g;
@@ -85,7 +85,7 @@ export function createImageStore({database,storages=()=>[],now=Date.now}) {
     }
   };
 }
-export function openImageDatabase(factory,name='mimosa-images') {
+function openImageDatabase(factory,name='mimosa-images') {
   let opened=null;
   const open=()=>opened??=new Promise((done,fail)=>{
     const request=factory.open(name,1);

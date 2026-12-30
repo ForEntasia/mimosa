@@ -529,7 +529,7 @@ add('Chute et projectile','PCSI','mechanics','Chute dans un fluide · bilan des 
 const focus='optique lentille focale focométrie mesure distance focale banc';
 function lens(p,x,y,h) {p.line([x,y-h],[x,y+h],{arrow:'doubleFilled',width:2.2,color:blue});}
 function benchView(p,y,D,f,x,size,o={}) {
-  const image=-size*(D-x)/x,top=y-size,low=y-image,hit=y+0;
+  const image=-size*(D-x)/x,top=y-size,low=y-image;
   p.line([-20,y],[D+30,y],{width:1,color:grey});p.arrow([0,y],[0,top],{color:green,width:2.6});p.text(-10,top+4,'B',{align:'end',size:14});p.text(-10,y+12,'A',{align:'end',size:14});
   lens(p,x,y,Math.max(46,Math.abs(image)+8,size+10));p.line([D,y-60],[D,y+60],{width:3,color:dark});
   p.path([[0,top],[x,top],[D,low]],{color:red,width:1.5});p.line([0,top],[D,low],{color:orange,width:1.5});p.arrow([D,y],[D,low],{color:green,width:2.6});p.text(D+10,low,'B′',{align:'start',size:14});p.text(D+10,y-12,'A′',{align:'start',size:14});

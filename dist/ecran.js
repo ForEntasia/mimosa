@@ -152,7 +152,7 @@ export function createScreen(api) {
     return box;
   }
   function paint() {
-    const course=api.course(),tools=api.tools();
+    const tools=api.tools();
     const base=[['insert','Insérer','plus',()=>screen.openSide(side.hidden||library.hidden?'library':''),!side.hidden&&!library.hidden]];
     const end=[['calculs','Calculer','scan',()=>screen.openSide(side.hidden||calculs.hidden?'calculs':''),!side.hidden&&!calculs.hidden],
       ['settings','Réglages','sliders',()=>screen.pin(!screen.right),screen.right]];

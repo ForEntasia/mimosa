@@ -2,7 +2,7 @@
 // Il demande, dans l’ordre : la personne écrit-elle, une fenêtre est-elle ouverte, quel atelier est actif.
 // Un champ, un menu ou une liste qui a déjà répondu garde la main : il arrête l’évènement ou en annule l’effet.
 const fields='input,textarea,select,[contenteditable]:not([contenteditable=false])';
-export const isWriting=target=>Boolean(target?.closest?.(fields));
+const isWriting=target=>Boolean(target?.closest?.(fields));
 
 export function createKeyboard() {
   const windows=[],quiet=[],everywhere=new Map();

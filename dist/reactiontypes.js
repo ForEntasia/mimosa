@@ -228,7 +228,6 @@ Accumulateur au plomb|Pb + PbO₂ + 4 H⁺ + 2 SO₄²⁻ → 2 PbSO₄(s) + 2 H
 Électrozingage|2 Zn²⁺ + 2 H₂O → 2 Zn + O₂ + 4 H⁺|électrolyse||Possible grâce aux surtensions.|zinc dépôt
 Corrosion humide du fer|2 Fe + O₂ + 2 H₂O → 2 Fe²⁺ + 4 HO⁻|||Suivie de la formation de la rouille.|corrosion`));
 
-export const reactionChapters=[...new Set(reactionTypes.map(e=>e.chapter))];
 
 const span=48;
 function turn(doc,angle) {
@@ -363,7 +362,7 @@ export function speciesDrawing(smiles,shaped=false) {
     for(const [i,x,y] of relief.hydrogens) {const h=atom(x,y,'H',{h:0});d.atoms.push(h);d.bonds.push(bond(atoms[i],h));}
     return d;
   }
-  const d=fromSmiles(smiles),g=graph(d);
+  const d=fromSmiles(smiles);
   if(d.bonds.length-d.atoms.length>=1&&!/[@/\\]/.test(smiles)) arrange(d);
   return smiles.includes('@')?clearWedges(d):d;
 }

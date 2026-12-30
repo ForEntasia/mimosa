@@ -1,6 +1,6 @@
 import {unknownFields} from './objets.js';
 import {blank,uid,validateDoc} from './model.js';
-export const paperSizes={A4:[210,297],A3:[297,420],Letter:[215.9,279.4]};
+const paperSizes={A4:[210,297],A3:[297,420],Letter:[215.9,279.4]};
 export function newPage(document=blank()) {
   return {id:uid(),paper:'A4',orientation:'portrait',margin:12,document};
 }

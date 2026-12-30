@@ -1,7 +1,7 @@
 // Une description commune à tous les objets de Mimosa : atomes, liaisons, tracés, pièces, fils et constructions.
 // Ce module ne dépend d’aucun autre : les validateurs s’en servent pour ne perdre aucune information inconnue.
 const words=text=>text.split(' ');
-export const knownFields={
+const knownFields={
   document:words('version title atoms bonds items mechanism nmrLinks'),
   atom:words('role sdfId sdfData sdfTitle showCarbon id x y el charge aromatic h isotope xyz pairAngles lonePairs radical map displayLabel color abbreviation'),
   bond:words('id a b order stereo ezUnspecified color appearance'),
@@ -54,7 +54,7 @@ export function describeObjects(document,{symbolName=key=>key,shapeName=key=>key
   }
   return rows;
 }
-export function describeMount(mount,symbolName=key=>key) {
+function describeMount(mount,symbolName=key=>key) {
   const home=mount.domain==='chemistry'?'chemistry':mount.subject??'general',nodes=new Map(mount.nodes.map(n=>[n.id,n]));
   const common=row=>({id:row.id,layer:row.layer??null,group:row.group??null,home,propre:own(row,sharedKeys)});
   return [

@@ -25,13 +25,13 @@ import {singleStop,step} from './parcours.js';
 import {bindCanvasZoom,boundedZoom,readRotation,rotationStep,snapRotation} from './canvascontrols.js';
 import {glassware} from './glassware.js';
 import {scientificArt} from './scientificcatalog.js';
-import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,geometryBounds,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
+import {groupMembers,groupSelection,ungroup,extractMembers,duplicateLayer,stackSelection,arrangeUnits,groupFrame,transformGroup,connectedSelection,copyMountSelection,mountItems,pasteMountSelection,selectedNodeIds,selectionInArea,transformMountSelection} from './mountselection.js';
 import {exportMountTikz} from './tikz.js';
 import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {circuitReadings,readingSenses} from './etudes.js';
 import {isBody,bodySupport,proposeForces,forceBalance,drawBalance} from './bilan.js';
-import {describeImage,lensImage,diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
+import {describeImage,lensImage,diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {diagnoseCircuit,supportsCircuitModel,solvableParts,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates,firstDrawers} from './mountlibrary.js';
@@ -1503,7 +1503,7 @@ export function initMountEditor(api) {
       '<option value="'+key+'" '+(key===active?'selected':'')+'>'+safeText(opticalStudies[key].title)+'</option>').join('')+'</select></label>',
       data=>{editStudy(null,data.get('diffraction'));return false;},'Régler les paramètres');
   });
-  // M37 : une seule fenêtre pour poser, régler et lire l’image d’une lentille.
+  // Une seule fenêtre pour poser, régler et lire l’image d’une lentille.
   const isLens=n=>opticalProperties[n?.key]?.includes('focal')&&n.key!=='parabolicMirror';
   const imageOf=(d,id)=>d.nodes.find(n=>n.study?.refs&&(n.id===id||n.study.refs.includes(id)))??null;
   // Position algébrique de l’objet sur l’axe de la lentille, et l’inverse.
@@ -1629,7 +1629,7 @@ export function initMountEditor(api) {
       selection=guide.id;openInspector();commit({...d,guides});
     });
   }
-  // M38 : Système, Forces, Repère, Équations. La fenêtre écrit la loi pendant les choix.
+  // Système, Forces, Repère, Équations. La fenêtre écrit la loi pendant les choix.
   function balanceDialog(id=selection) {
     const d=current(),bodies=d.nodes.filter(isBody);
     if(!bodies.length) throw Error('Pose d’abord un solide, un point matériel ou un pendule.');

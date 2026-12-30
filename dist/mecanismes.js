@@ -1,4 +1,4 @@
-import {blank,atom,item,merge,getBounds,graph,automaticLonePairs} from './model.js';
+import {blank,item,merge,getBounds,graph,automaticLonePairs} from './model.js';
 import {fromSmiles} from './formats.js';
 import {routeArrow} from './resonance.js';
 import {textWidth} from './plume.js';
@@ -96,7 +96,7 @@ const placed={
   '[OH:1][C:2]([CH3:7])([H:8])[CH2:5][CH3:6]':{2:[0,0],1:[-44,0],5:[14,-40],6:[52,-54],7:[30,30],8:[2,42],up:7,down:8},
   '[CH2:1]1[CH:2]=[CH:3][CH2:4][CH2:5][CH2:6]1':{1:[0,42],2:[-36,21],3:[-36,-21],4:[0,-42],5:[36,-21],6:[36,21]}
 };
-export function mechanismSpecies(smiles) {
+function mechanismSpecies(smiles) {
   const d=fromSmiles(smiles),byMap=new Map(d.atoms.map(a=>[a.map,a])),spots=placed[smiles];
   // Les carbones ordinaires restent de simples sommets.
   for(const a of d.atoms) if(a.el==='C'&&!a.charge) a.h=null;
@@ -109,7 +109,7 @@ export function mechanismSpecies(smiles) {
   return d;
 }
 // Transforme « 1-2>3+1 » en départ et arrivée ancrés aux atomes et aux liaisons du dessin.
-export function readArrow(code,byMap,doc) {
+function readArrow(code,byMap,doc) {
   const edge=(a,b)=>{
     const p=byMap.get(Number(a)),q=byMap.get(Number(b)),found=doc.bonds.find(e=>e.a===p?.id&&e.b===q?.id||e.b===p?.id&&e.a===q?.id);
     if(!found) throw Error('Liaison absente du mécanisme : '+code);

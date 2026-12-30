@@ -84,7 +84,7 @@ function alkeneDiagram(report,name) {
     {'font-size':13,'font-weight':700}));
   return board;
 }
-export function stereoProjection(report,name,showFourth=false,rotation=0) {
+function stereoProjection(report,name,showFourth=false,rotation=0) {
   return report.kind==='tetra'?tetraDiagram(report,name,showFourth,rotation):alkeneDiagram(report,name);
 }
 function cipBoard(report,name) {

@@ -533,9 +533,6 @@ export function validateMount(data) {
     ...(domain==='physics'&&data.readings&&Number.isFinite(data.readings.hz)&&data.readings.hz>=0&&data.readings.hz<=1e10?{readings:{hz:data.readings.hz}}:{}),
     ...(data.subject?{subject:data.subject}:{})};
 }
-export function quarter(x,y,turn) {
-  switch(turn) {case 1:return [-y,x];case 2:return [-x,-y];case 3:return [y,-x];default:return [x,y];}
-}
 export function rotateCoordinates(x,y,degrees) {
   const turn=((degrees%360)+360)%360;
   if(turn===0) return [x,y];

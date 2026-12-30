@@ -34,7 +34,7 @@ export function mergeEntries(entries) {
   return cards;
 }
 // Une lettre en trop, oubliée, remplacée, ou deux lettres voisines inversées comptent pour une faute.
-export function typos(a,b,most=2) {
+function typos(a,b,most=2) {
   if(Math.abs(a.length-b.length)>most) return most+1;
   let before=[],last=Array.from({length:b.length+1},(_,j)=>j);
   for(let i=1;i<=a.length;i++) {

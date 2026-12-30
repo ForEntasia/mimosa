@@ -170,7 +170,6 @@ const badge=(label)=>{
   const sine=[{...P('accent',null,M(-12,0),C(-8,-10,-4,-10,0,0),C(4,10,8,10,12,0)),fixed:true}];
   return [...leads,E('outline','paper',0,0,18,18),...(label==='∿'?sine:[T(0,0,label,15)])];
 };
-const arrowHead=(x,y)=>[P('outline',null,M(x-6,y-4),L(x,y),L(x-6,y+4))];
 const band=(x,y,w,h,t)=>[metal(...round(x,y,w,h,4)),P('accent','accentFill',...round(x+5,y+5,w-10,h-10,2)),T(x+w/2,y+h/2,t,10)];
 const coil=[stroke(M(-36,0),L(-18,0),C(-18,-12,-9,-12,-9,0),C(-9,-12,0,-12,0,0),
   C(0,-12,9,-12,9,0),C(9,-12,18,-12,18,0),L(36,0))];
@@ -298,7 +297,6 @@ export function schematicArt(key,spec,shape='eu') {
 }
 
 const sample=(...path)=>P(null,'liquid',...path);
-const water=(...path)=>P('accent','accentFill',...path);
 const probeStem=(x,low)=>[metal(...round(x-3,-26,6,low+26,2)),edge(x,-36,x,-26)];
 const standArt=(top)=>{
   return [metal(...round(-29,36,58,8,2.5)),metal(...round(-3,top,6,top*-1+37,2)),shine(M(-.7,top+3),L(-.7,33)),seam(M(-26,45),L(27,45))];
