@@ -1,4 +1,6 @@
-# Fonctionnement de la v44
+# Architecture
+
+Ce document décrit l’organisation actuelle. Les raisons des choix sont dans les [décisions](decisions/), les défauts connus dans l’[audit](audit.md).
 
 ## Point d’entrée et construction
 
@@ -19,19 +21,25 @@ Dans app.js, refreshWorkspace sépare les outils actifs et syncPanels applique l
 
 ## Où intervenir
 
-| Flux | Modules de dist/ | Tests sous test/ |
-|---|---|---|
-| Structure → graphe → représentation | model, editing, geometry, chemistry, render, anchors, fragments | chemistry, integration |
-| Hiérarchie CIP, isomères et conformères | stereo, stereoisomers, stereoview, conformations, spatial | stereo, analysis |
-| Réactions et analyses | mechanism, reactions, resonance, prediction, oxidation, polarity, huckel, infrared, spectral, jcamp, chromatography | analysis, workbench |
-| Événements de montage → données → SVG | mounteditor, mounts, mountselection, mountview, mountart, mountlibrary | mounts, offline |
-| Circuits | electric, circuits, circuitalgebra, circuitsolve | electric |
-| Banc optique | optics, opticsview, opticassets, opticcatalog | optics |
-| Construction géométrique | mechanics, mounts, mountview | mechanics, mounts |
-| Schémas de cours, sources dans schemas/ | schemas, schemaspage et schemascatalog (produits par scripts/schemas.mjs) | schemas78191 |
-| Formats et publication | formats, project, opendocument, reporting, tikz | opendocument, integration, offline |
+121 modules composent `dist/`, sans dépendance circulaire. Un module de calcul n’accède pas à la page et se teste seul.
 
-Les noms de tests sont à compléter par .test.js. Exemple ciblé : `node --test test/mounts.test.js test/offline.test.js`.
+| Domaine | Modules de `dist/` |
+|---|---|
+| Démarrage et stockage | demarrage, filet, images, project |
+| Document commun | model, objets, historique, annulation |
+| Chimie, structure | editing, geometry, chemistry, render, anchors, fragments, representation |
+| Stéréochimie et 3D | stereo, stereoisomers, stereoview, conformations, spatial, carbohydrates |
+| Réactions | mechanism, reactions, resonance, prediction, reactionbank, reactiontypes, organic, mecanismes, transformations |
+| Analyses de chimie | oxidation, polarity, huckel, infrared, spectral, jcamp, chromatography, isotopes, workbench |
+| Montages | mounts (données et règles), mounteditor (gestes), mountview (dessin), mountart, mountlibrary, mountselection |
+| Électricité | electric, components, circuits, circuitalgebra, circuitsolve, measured, nonideal, etudes, bode, stability, fourier, transient, energy, simulation, oscilloscope, generator, theorems, lesson, analog, ampnetwork, nonlinear, digital |
+| Optique | optics (calcul), opticsview (dessin), opticassets, opticcatalog |
+| Mécanique | mechanics |
+| Schémas de cours | schemas, puis schemaspage et schemascatalog, produits par `scripts/schemas.mjs` |
+| Écran | ecran, bibliotheque, barre, barrette, bulles, messages, pages, navigation, commandes, clavier, parcours, preferences |
+| Formats | formats, opendocument, reporting, tikz |
+
+`app.js` relie ces modules : état du document, menus, fenêtres, outils de structure et de dessin.
 
 ## Contrats de montage
 
@@ -39,4 +47,4 @@ mountselection.js expose connectedSelection pour la propagation, selectionInArea
 
 ## Données
 
-data/ contient les sources redistribuables retenues et les notices, notamment [molécules](data/SOURCES.md) et [illustrations](data/scientific/SOURCES.md). Les catalogues générés sont intégrés dans dist/. Leur utilisation et la construction du HTML ne nécessitent pas les dépôts externes. La régénération du catalogue scientifique depuis les originaux exige les entrées amont décrites dans scripts/scientific_assets.py. Contrôler aussi scripts/scientific-anchors.mjs et scientificcatalog.test.js. Ne pas déposer de copies intégrales de dépôts tiers sans examen des droits.
+data/ contient les sources redistribuables retenues et les notices, notamment [molécules](../data/SOURCES.md) et [illustrations](../data/scientific/SOURCES.md). Les catalogues générés sont intégrés dans dist/. Leur utilisation et la construction du HTML ne nécessitent pas les dépôts externes. La régénération du catalogue scientifique depuis les originaux exige les entrées amont décrites dans scripts/scientific_assets.py. Contrôler aussi scripts/scientific-anchors.mjs et scientificcatalog.test.js. Ne pas déposer de copies intégrales de dépôts tiers sans examen des droits.

@@ -1,8 +1,6 @@
----
-title: "Mimosa 19.12"
-subtitle: "Manuel des commandes, des options et des propriétés"
-lang: fr-FR
----
+# Guide des commandes
+
+> Ce guide a été écrit pour la version 19.12. Les fonctions décrites existent toujours, mais les menus et l’écran ont changé depuis. Dans Mimosa, **Rechercher** (Ctrl+K) retrouve une commande par son nom.
 
 ## 1. Démarrer et s’orienter
 
@@ -364,4 +362,4 @@ Les extensions de plus grande portée encore à intégrer comprennent la nomencl
 
 ## Nouveaux outils expérimentaux de la V18
 
-Consulte le [bilan de la V18](Bilan-V18.md) pour les chemins des menus, les formats de saisie des plaques et chromatogrammes, les méthodes de calcul et leurs limites.
+Consulte le [bilan de la V18](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Bilan-V18.md) pour les chemins des menus, les formats de saisie des plaques et chromatogrammes, les méthodes de calcul et leurs limites.
