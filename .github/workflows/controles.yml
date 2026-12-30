@@ -1,5 +1,9 @@
 name: Contrôles de Mimosa
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -12,6 +16,8 @@ jobs:
           node-version: 24
       - run: node --test test/*.test.js
       - run: python3 scripts/offline.py mimosa-controle.html
+      - name: Le fichier publié correspond aux sources
+        run: cmp mimosa-controle.html "mimosa-v$(node -p "require('./package.json').version").html"
       - run: node scripts/controle-temoins.mjs mimosa-controle.html
       - run: node scripts/inventaire.mjs mimosa-controle.html
   navigateurs:
