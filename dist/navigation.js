@@ -81,6 +81,7 @@ export function organizeMenus(source,simple,toggle,extras=[]) {
   for(const [target,section,entry] of extras) {
     const known=commandEntry(entry[0]);
     buckets.get(known?.menu??target).push([known?known.group:section,entry]);
+    if(known?.also) buckets.get(known.also[0]).push([known.also[1],entry]);
   }
   return titles.map(title=>{
     let entries=sections(buckets.get(title));

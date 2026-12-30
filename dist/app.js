@@ -7,7 +7,7 @@ import {preferencesDialog} from './preferences.js';
 import {bankStatus,bank,findReactions,reactionDrawing} from './reactionbank.js';
 import {reactionTypes,reactionLevels,typeDrawing,generalPlan,speciesDrawing} from './reactiontypes.js';
 import {prepaSchemas} from './prepaschemas.js';
-import {transform,nextStep} from './transformations.js';
+import {transform,transformationNames,nextStep} from './transformations.js';
 import {criteria,examples,organicMatches,organicDrawing} from './organic.js';
 import {tipFields,readTips} from './scientifictext.js';
 import {defaultTips} from './mechanics.js';
@@ -29,12 +29,13 @@ import {images} from './images.js';
 import {sortStudies} from './etudes.js';
 import {pageKinds,mixesPage,movePage,createPageGestures,kindIcon} from './pages.js';
 import {mountSvgExport} from './mountview.js';
-import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
+import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus,withoutRepeats} from './commandes.js';
 import {foldSymbol} from './symbolindex.js';
 import {barGroups} from './barre.js';
-import {createLibrary} from './bibliotheque.js';
+import {createLibrary,libraryTypes} from './bibliotheque.js';
 import {createScreen,commandTree} from './ecran.js';
-import {modelsFor,initSchemas} from './schemas.js';
+import {modelsFor,courseObjects,initSchemas} from './schemas.js';
+import {accessRows} from './acces.js';
 import {blankMount,mountBounds,mountSymbols} from './mounts.js';
 import {fuseAtoms,overlapPairs,reflectDrawing} from './editing.js';
 import {rectifyPlate,migrationFromPhoto,parseLanePlate,plateRows} from './chromatography.js';
@@ -3090,7 +3091,7 @@ function fillReactionResults(sides,coefficients) {
       quantities?.rows[i].moles,quantities?.rows[i].grams])]),'csv','text/csv;charset=utf-8');
   actions.append(solve,save);results.replaceChildren(view,detail,table,actions,result);
 }
-function labDialog() {
+function labDialog(wanted='') {
   const panel=$('labPanel'),form=$('labForm'),select=$('labTool'),fields=$('labFields');
   const result=$('labResult'),error=$('labError'),origin=document.activeElement;
   const close=()=>{
@@ -3098,6 +3099,7 @@ function labDialog() {
     document.body.classList.remove('lab-open');
     if(origin?.isConnected&&origin.getClientRects().length) origin.focus();
     else $('palette').focus();
+    if(panel.contains(document.activeElement)) document.activeElement.blur();
   };
   $('labClose').onclick=close;
   panel.onkeydown=e=>{
@@ -3139,6 +3141,7 @@ function labDialog() {
       } catch(err) {error.textContent=err.message;error.scrollIntoView({block:'nearest'});}
     };
   }
+  if(labTools[wanted]) {select.value=wanted;select.onchange();}
   select.focus();
 }
 function ionicStrengthDialog() {
@@ -4278,6 +4281,59 @@ function structureShortcuts() {
     ['Inverser la sélection','Édition',()=>selectAll(true)]
   ];
 }
+function openResources(ask) {
+  if(screen?.openLibrary(ask)) return;
+  if(mountMode) focusMountSearch(ask.type!=='Modèles');
+  else if(ask.type==='Molécules') referenceDialog(ask.query??'');
+  else {showTemplates();if(ask.query) {$('templateSearch').value=ask.query;$('templateSearch').oninput?.();}}
+}
+function objectChoice(name) {
+  const found=(mountMode?mountEditor.quickActions(objectPalette):drawingActions())?.actions.find(([label])=>label.startsWith(name));
+  if(!found) return false;
+  const [title,action]=found;
+  if(!Array.isArray(action)) {action();return true;}
+  modal(title,'<div class="command-list"></div>',null);
+  for(const [label,run] of action) {
+    const button=document.createElement('button');button.type='button';button.textContent=label;
+    button.onclick=()=>{$('dialog').close();run();};$('dialogBody').querySelector('.command-list').append(button);
+  }
+  return true;
+}
+function runAccess({kind,value,need,name}) {
+  const missing=()=>{throw Error(need||name+' n’est pas disponible ici.');};
+  if(kind==='click') {
+    const button=$(value);
+    if(button.hidden||button.disabled) missing();
+    button.click();
+  } else if(kind==='tool') setTool(value);
+  else if(kind==='bond') {setTool('bond');$('bondOrders').querySelector('[data-bond-order="'+value+'"]').click();}
+  else if(kind==='arrow') {arrow=value;setTool('arrow');}
+  else if(kind==='export') exportDialog(value);
+  else if(kind==='library') {
+    const type=libraryTypes.find(entry=>value===entry||value.startsWith(entry+' '))??'Tout';
+    openResources({type,subject:mountMode?mountEditor.scope():'',query:value.slice(type.length+1)});
+  } else if(kind==='rule') {$('selectionRule').value=value;setStatus(name);}
+  else if(kind==='command') schemas.command(value);
+  else if(kind==='rescue') $(value).click();
+  else if(kind==='run') ({settings,references:()=>referenceDialog(),groups:()=>referenceDialog('groups'),resetKeys})[value]();
+  else if(kind==='field') {
+    if(!mountEditor.selected()) missing();
+    if(screen?.active&&!screen.right||!screen?.active&&$('modelPanel').hidden) $(screen?.active?'panel':'toggleModels').click();
+    $('mountInspectTab').click();
+    requestAnimationFrame(()=>{const field=$(value);if(field.offsetParent) field.focus();else showError(Error(need));});
+  } else if(kind==='quick') {if(!objectChoice(value)) missing();}
+  else if(kind==='context') {
+    const entry=(mountMode?mountEditor.mountContext($('mountStage'),true):drawingContext(stage,true))?.entries.find(row=>row&&new RegExp('^'+value).test(row[0]));
+    if(!entry||entry[2]===false) missing();
+    entry[1]();
+  }
+}
+function resetKeys() {
+  modal('Réinitialiser les raccourcis','<p>Toutes les lettres modifiées reprennent leur valeur d’origine, dans tous les ateliers.</p>',()=>{
+    for(const scope of ['structure','draw','mount']) shortcuts.save(scope,{});
+    labelShortcuts();setStatus('Raccourcis d’origine rétablis');
+  },'Réinitialiser');
+}
 function commandPalette() {
   const commands=workspaceMode()==='structure'?structureShortcuts():
     menuRecords(studioMenuGroups(),'',commandPalette).map(row=>[row.label,row.path,row.action]);
@@ -4300,11 +4356,22 @@ function commandPalette() {
     const extras=id==='structure'?(id===current?commands:structureShortcuts()):[];
     for(const [name,path,action] of extras) add(id,commandRecord(name,labels[id],path,action));
   }
+  for(const id of Object.keys(labels)) add(id,commandRecord(labels[id],labels[id],'Ateliers › '+(id==='course'||physicsSections[id]?'Physique':'Chimie'),()=>{},'','ouvrir atelier'));
+  const reached=new Set();
+  for(const access of accessRows) {
+    if(access.kind==='click') reached.add(access.value);
+    const visible=()=>access.kind!=='rescue'||!$('storageWarning').hidden&&!$(access.value).hidden;
+    for(const id of access.common?[current]:access.places) add(id,commandRecord(access.name,labels[id],access.path,()=>runAccess(access),'',access.words,visible));
+  }
+  for(const [key,entry] of Object.entries(labTools)) add('structure',commandRecord(entry.title,labels.structure,'Calculer › Calculs de laboratoire',()=>labDialog(key),'','calcul labo TP'));
+  for(const rule of transformationNames) add('structure',commandRecord(rule.name,labels.structure,'Calculer › Transformations › '+rule.family,()=>transformDialog(rule.name),'',[rule.above,rule.below].join(' ')));
   for(const [menu,groups] of barGroups) for(const [group,ids] of groups) for(const key of ids.split(' ')) {
     if(key==='Appearance') continue;
     const button=$('mount'+key),path=group?menu+' › '+group:menu;
     const name=button.getAttribute('aria-label')||button.title||button.textContent;
-    if(name) add('electric',commandRecord(name,'Électricité',path,()=>button.click(),'',key,()=>true));
+    if(!name||reached.has('mount'+key)||/^(Optic(?!Duplicate)|Ray|Axis|Beam|Diffraction|Mechanical|Pendulum|Force|Tikz|Contents|Scientific)/.test(key)) continue;
+    const [short,...rest]=name.split(' : ');
+    add('electric',commandRecord(short,'Électricité',path,()=>button.click(),'',[key,...rest].join(' ')));
   }
   for(const {subject,name,text,kind,run} of mountEditor.catalogEntries()) {
     add(subject,commandRecord(name,labels[subject],kind,()=>{focusMountSearch(kind==='Symboles');run();},'',text));
@@ -4324,6 +4391,7 @@ function commandPalette() {
       row.action();
     } catch(error) {showError(error);}
   };
+  const searchLibrary=()=>{const query=input.value.trim();$('dialog').close();openResources({type:'Tout',subject:'',query});};
   let items=[];
   function render(start=0) {
     if(!start) list.replaceChildren();
@@ -4337,11 +4405,16 @@ function commandPalette() {
       const more=document.createElement('button');more.type='button';more.textContent='Afficher la suite';
       more.onclick=()=>{more.remove();render(start+60);};list.append(more);
     }
-    if(!items.length) list.textContent='Aucun résultat. Essaie un autre mot.';
+    if(!items.length) list.textContent='Aucune commande avec ces mots.';
+    if(input.value.trim()&&start+60>=items.length) {
+      const more=document.createElement('button'),where=document.createElement('small');more.type='button';more.id='commandLibrary';
+      more.textContent='Chercher « '+input.value.trim()+' » dans la bibliothèque';where.textContent='Molécules, réactions, fiches et abréviations';
+      more.append(where);more.onclick=searchLibrary;list.append(more);
+    }
   }
-  input.oninput=()=>{items=searchCommands(rows,input.value);render();};
+  input.oninput=()=>{items=withoutRepeats(searchCommands(rows,input.value));render();};
   input.onkeydown=e=>{
-    if(e.key==='Enter'&&items.length) {e.preventDefault();execute(items[0]);}
+    if(e.key==='Enter'&&(items.length||input.value.trim())) {e.preventDefault();if(items.length) execute(items[0]);else searchLibrary();}
     if(e.key==='Escape') {e.preventDefault();e.stopPropagation();$('dialog').close();}
   };
   input.focus();input.oninput();
@@ -5683,7 +5756,7 @@ function menusFor(mode,subject,course=false) {
         ['Sélectionner les produits',()=>selectReactionSide(1)],
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
         ['Correspondance atomique',use('map')],['Comparer réactifs et produits…',reactionChangesDialog],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],['Rendement cumulé…',yieldDialog],
-        ['Transformer une molécule…',()=>transformDialog()],['Cartes de révision…',revisionDialog],['Prédire une réaction et son mécanisme…',predictionDialog],['Banque de réactions…',organicDialog],['Bibliothèque de réactions organiques…',legacyOrganicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
+        ['Transformer une molécule…',()=>transformDialog()],['Cartes de révision…',revisionDialog],['Exercice de nombres d’oxydation…',oxidationPractice],['Prédire une réaction et son mécanisme…',predictionDialog],['Banque de réactions…',organicDialog],['Bibliothèque de réactions organiques…',legacyOrganicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Conformations',[
         ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
@@ -6117,8 +6190,12 @@ function libraryEntries() {
   }
   if(course) for(const entry of course) rows.push({name:entry.nom,words:entry.mots,type:entry.t?'Symboles':'Modèles',kind:entry.t?'Objet de cours':'Schéma de cours',
     subject:courseDomains[entry.domaine],also:'course',run:take(entry.nom,entry),draw:sheetPicture(()=>schemas.thumbnail(entry)),fit:fitPicture});
-  else for(const subject of Object.keys(physicsSections)) for(const [name,category] of modelsFor(subject))
-    rows.push({name,words:category,type:'Modèles',kind:'Schéma de cours',subject,also:'course',run:take(name)});
+  else {
+    for(const subject of Object.keys(physicsSections)) for(const [name,category] of modelsFor(subject))
+      rows.push({name,words:category,type:'Modèles',kind:'Schéma de cours',subject,also:'course',run:take(name)});
+    for(const [name,domain,words] of courseObjects) rows.push({name,words,type:'Symboles',kind:'Objet de cours',subject:courseDomains[domain],also:'course',
+      run() {if(!schemas.active) {screen.hold=true;openSchemas();}schemas.object(name);setStatus(name+' · choisi dans Schémas de cours');}});
+  }
   for(const entry of allAbbreviations()) rows.push({name:entry.name+' · '+entry.key,words:entry.aliases+' '+entry.category+' groupement abréviation',type:'Molécules',kind:'Groupement',
     subject:'chemistry',draw:()=>moleculeThumb(previewAbbreviation(entry)),
     run() {if(mountMode||workMode!=='structure') {screen.hold=true;setWorkMode('structure');}pickFragment(entry.key);setStatus(entry.key+' · clique sur un atome ou sur la feuille');},
@@ -6146,6 +6223,9 @@ function libraryEntries() {
       }});
   }
   rows.push(...libraryTools());
+  for(const [key,entry] of Object.entries(labTools)) rows.push({name:entry.title,words:'calcul de laboratoire TP',caption:'Calculs de laboratoire',type:'Outils',kind:'Calcul',subject:'chemistry',run:inStructure(()=>labDialog(key))});
+  for(const rule of transformationNames) rows.push({aside:true,chapter:'Transformations · '+rule.family,name:rule.name,words:[rule.family,rule.above,rule.below,rule.words,'transformation'].join(' '),
+    caption:[rule.family,rule.above,rule.below].filter(Boolean).join(' · '),type:'Réactions',kind:'Transformation',subject:'chemistry',run:inStructure(()=>transformDialog(rule.name))});
   for(const entry of bank) rows.push({aside:true,chapter:entry.example?'Exemples commentés':'Fiches · '+entry.domain,name:entry.name,words:[entry.domain,entry.family,entry.mechanism,entry.equation,entry.conditions].filter(Boolean).join(' '),note:entry.conditions,
     type:'Réactions',kind:'Fiche',subject:'chemistry',draw:()=>moleculeThumb(reactionDrawing(entry)),
     run:inStructure(()=>entry.example?legacyOrganicDialog(entry.start+' '+entry.conditions):organicDialog(entry.name))});

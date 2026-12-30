@@ -26,10 +26,16 @@ try {
     const browser=await chromium.launch(),tab=await browser.newPage();
     await tab.goto('file://'+file);
     const models=await tab.evaluate(()=>Object.keys(MD).map(name=>[name,mgrp(name)]));
+    await tab.setContent('<iframe></iframe>');
+    await tab.evaluate(text=>{document.querySelector('iframe').srcdoc=text;},page);
+    const inner=await (await tab.waitForSelector('iframe')).contentFrame();
+    await inner.waitForFunction(()=>window.Atelier);
+    const objects=await inner.evaluate(()=>Atelier.catalogue().filter(entry=>entry.t).map(entry=>[entry.nom,entry.domaine,entry.mots]));
     await browser.close();
     fs.writeFileSync(path.join(root,'dist/schemascatalog.js'),
       '// Fichier produit par scripts/schemas.mjs --catalogue : ne pas modifier.\nexport const schemasModels='+
-      JSON.stringify(models).replaceAll('],[','],\n  [')+';\n');
-    console.log(models.length+' modèles');
+      JSON.stringify(models).replaceAll('],[','],\n  [')+';\nexport const schemasObjects='+
+      JSON.stringify(objects).replaceAll('],[','],\n  [')+';\n');
+    console.log(models.length+' modèles, '+objects.length+' objets');
   }
 } finally {fs.rmSync(work,{recursive:true,force:true});}

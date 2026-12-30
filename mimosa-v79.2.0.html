@@ -1,10 +1,10 @@
 <!doctype html>
-<!-- Version actuelle : 79.1.0 -->
+<!-- Version actuelle : 79.2.0 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v79.1.0</title>
+<title>mimosa v79.2.0</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A">
 <style>
 :root {
@@ -1433,7 +1433,7 @@ body[data-mount-mode=true] :is(#hint,.zoom),body:not([data-mount-mode=true]) :is
 </div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A" width="22" height="22" alt=""><div>mimosa v79.1.0</div></div>
+    <div class="brand"><img class="mark" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A" width="22" height="22" alt=""><div>mimosa v79.2.0</div></div>
     <div class="doc"><input id="title" aria-label="Nom de la page" maxlength="96" spellcheck="false"><span id="saved"><i></i> Conservé dans ce navigateur</span></div>
     <button id="palette" type="button" aria-label="Palette de commandes" data-icon="magnifier" title="Rechercher une commande (Ctrl+K)"><span>Rechercher une commande, un objet…</span><kbd>Ctrl+K</kbd></button>
     <button id="cleanView" type="button" data-icon="clean" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
@@ -6491,35 +6491,36 @@ return {foldSymbol, symbolIndex};
 })();
 modules.registre = (() => {
 const rows=[
-  ['structure.check','Vérifier le dessin','Calculer','Propriétés et mesures'],
-  ['chemistry.resonance.full','Formes mésomères','Calculer','Mésomérie et tautomérie'],
-  ['chemistry.resonance.simple','Mésomérie simplifiée','Calculer','Mésomérie et tautomérie'],
-  ['chemistry.tautomers','Tautomères carbonyle / énol','Calculer','Mésomérie et tautomérie'],
-  ['chemistry.reaction.balance','Bilan et réactif limitant','Calculer','Bilans de réaction','Bilan stœchiométrique, réactif limitant'],
-  ['chemistry.reaction.redox','Équilibrage rédox justifié','Calculer','Bilans de réaction'],
-  ['chemistry.reaction.yield','Rendement cumulé','Calculer','Bilans de réaction'],
-  ['chemistry.reaction.compare','Comparer réactifs et produits','Calculer','Mécanismes et prédiction'],
-  ['chemistry.reaction.predict','Prédire une réaction et son mécanisme','Calculer','Mécanismes et prédiction'],
-  ['chemistry.mechanism.sequence','Mécanisme par étapes','Calculer','Mécanismes et prédiction'],
-  ['chemistry.mechanism.step','Calculer une étape de mécanisme','Calculer','Mécanismes et prédiction'],
-  ['chemistry.mechanism.local','Mécanisme local','Calculer','Mécanismes et prédiction'],
-  ['chemistry.reaction.transform','Transformer une molécule','Modifier','Réactions'],
-  ['chemistry.reaction.bank','Banque de réactions','Insérer','Réactions et voies biologiques'],
-  ['chemistry.reaction.examples','Bibliothèque de réactions organiques','Insérer','Réactions et voies biologiques'],
-  ['learning.cards','Cartes de révision','Aide',null],
+  ['structure.check','Vérifier le dessin','Calculer','Structures'],
+  ['chemistry.resonance.full','Formes mésomères','Calculer','Structures'],
+  ['chemistry.resonance.simple','Mésomérie simplifiée','Calculer','Structures'],
+  ['chemistry.tautomers','Tautomères carbonyle / énol','Calculer','Structures'],
+  ['chemistry.reaction.balance','Bilan et réactif limitant','Calculer','Réactions','Bilan stœchiométrique, réactif limitant'],
+  ['chemistry.reaction.redox','Équilibrage rédox justifié','Calculer','Réactions'],
+  ['chemistry.reaction.yield','Rendement cumulé','Calculer','Réactions'],
+  ['chemistry.reaction.compare','Comparer réactifs et produits','Calculer','Réactions'],
+  ['chemistry.reaction.predict','Prédire une réaction et son mécanisme','Calculer','Réactions'],
+  ['chemistry.mechanism.sequence','Mécanisme par étapes','Calculer','Réactions'],
+  ['chemistry.mechanism.step','Calculer une étape de mécanisme','Calculer','Réactions'],
+  ['chemistry.mechanism.local','Mécanisme local','Calculer','Réactions'],
+  ['chemistry.reaction.transform','Transformer une molécule','Calculer','Réactions'],
+  ['chemistry.reaction.bank','Banque de réactions','Calculer','Réactions'],
+  ['chemistry.reaction.examples','Bibliothèque de réactions organiques','Calculer','Réactions'],
+  ['learning.oxidation','Exercice de nombres d’oxydation','Aide','Réviser'],
+  ['learning.cards','Cartes de révision','Aide','Réviser'],
   ['chemistry.newman','Projection de Newman','Calculer','Conformations'],
-  ['chemistry.orbitals.frontier','Orbitales frontières de Diels–Alder','Calculer','Orbitales'],
-  ['chemistry.orbitals','Orbitales atomiques et moléculaires','Calculer','Orbitales'],
-  ['chemistry.huckel','Orbitales π · Hückel','Calculer','Orbitales'],
-  ['chemistry.vsepr','Aperçu spatial et VSEPR','Calculer','Conformations'],
-  ['chemistry.labels','Descripteurs R/S et E/Z','Affichage','Stéréochimie'],
-  ['chemistry.stereo.report','Stéréodescripteurs justifiés','Calculer','Stéréochimie'],
-  ['chemistry.stereo.isomers','Générer les stéréoisomères','Calculer','Stéréochimie'],
-  ['lab.calculators','Calculs de laboratoire','Calculer','Calculs de TP'],
-  ['lab.ionic','Force ionique','Calculer','Calculs de TP'],
-  ['lab.uncertainty','Incertitudes de mesure','Calculer','Calculs de TP'],
-  ['chemistry.notation.copy','Notation SMILES','Édition',null],
-  ['chemistry.notation.open','Structure depuis un SMILES','Insérer','Bibliothèque'],
+  ['chemistry.orbitals.frontier','Orbitales frontières de Diels–Alder','Calculer','Conformations'],
+  ['chemistry.orbitals','Orbitales atomiques et moléculaires','Calculer','Conformations'],
+  ['chemistry.huckel','Orbitales π · Hückel','Calculer','Conformations'],
+  ['chemistry.vsepr','Aperçu spatial et VSEPR','Calculer','Propriétés et mesures'],
+  ['chemistry.labels','Descripteurs R/S et E/Z','Calculer','Générer','',['Affichage','Représentation']],
+  ['chemistry.stereo.report','Stéréodescripteurs justifiés','Calculer','Générer'],
+  ['chemistry.stereo.isomers','Générer les stéréoisomères','Calculer','Générer'],
+  ['lab.calculators','Calculs de laboratoire','Calculer','Propriétés et mesures'],
+  ['lab.ionic','Force ionique','Calculer','Propriétés et mesures'],
+  ['lab.uncertainty','Incertitudes de mesure','Calculer','Propriétés et mesures'],
+  ['chemistry.notation.copy','Notation SMILES','Fichier','Chimie'],
+  ['chemistry.notation.open','Structure depuis un SMILES','Insérer','Tracés'],
   ['view.pan','Déplacement du plan','Affichage',null],
   ['circuit.junction','Insérer une jonction','Insérer',null],
   ['circuit.networks','Afficher les réseaux','Affichage',null],
@@ -6527,7 +6528,7 @@ const rows=[
   ['circuit.solve','Calculer U et I','Calculer',null],
   ['circuit.annotate','Écrire U et I sur le schéma','Calculer',null,'Résultats, valeurs, tension, courant',['Insérer','Résultats']],
   ['circuit.oscilloscope','Oscilloscope virtuel','Calculer','Instruments'],
-  ['circuit.generator','Générateur','Calculer','Instruments','GBF'],
+  ['circuit.generator','Générateur','Calculer','Fréquence et signaux','GBF',['Calculer','Instruments']],
   ['circuit.spice','Ouvrir une fiche SPICE','Calculer','Instruments'],
   ['circuit.bode','Bode et échelon','Calculer','Fréquence et signaux'],
   ['circuit.stability','Stabilité','Calculer','Fréquence et signaux'],
@@ -6540,15 +6541,15 @@ const rows=[
   ['optics.axis','Tracer un axe optique','Insérer',null],
   ['optics.ray','Tracer un rayon lumineux','Insérer',null],
   ['optics.beam','Faisceau parallèle','Insérer',null],
-  ['optics.diffraction','Diffraction','Insérer',null],
+  ['optics.diffraction','Diffraction','Calculer',null],
   ['optics.image','Construire l’image','Calculer',null],
   ['optics.properties','Caractéristiques optiques','Modifier',null],
   ['optics.drawing','Symboles classiques ou illustrés','Modifier','Aspect et liaisons','double flèche normalisé'],
   ['optics.link','Type de tracé et attaches','Modifier',null],
   ['optics.grid','Grilles et accrochage','Affichage',null],
-  ['optics.study','Paramétrer une étude','Calculer','Études d’optique'],
-  ['optics.results','Résultats et hypothèses','Calculer','Études d’optique'],
-  ['optics.csv','Exporter les données (CSV)','Calculer','Études d’optique'],
+  ['optics.study','Paramétrer une étude','Calculer',null],
+  ['optics.results','Résultats et hypothèses','Calculer',null],
+  ['optics.csv','Exporter les données (CSV)','Fichier','Étude optique'],
   ['mechanics.balance','Bilan des forces','Calculer',null],
   ['mechanics.guide','Construction mécanique','Insérer',null],
   ['mechanics.link','Liaison mécanique','Modifier','Aspect et liaisons'],
@@ -6559,7 +6560,7 @@ const rows=[
   ['mount.hose','Tuyau','Modifier','Aspect et liaisons'],
   ['mount.detach','Détacher','Modifier','Aspect et liaisons'],
   ['mount.groups','Groupes','Modifier','Organisation'],
-  ['mount.layers','Calques','Modifier','Organisation'],
+  ['mount.layers','Calques','Modifier',null],
   ['mount.snap','Accrochage','Modifier','Organisation'],
   ['project.save','Enregistrer','Fichier',null]
 ];
@@ -6570,12 +6571,131 @@ const commandEntry=label=>byName.get(label.replace(/^✓ /,'').replace(/…$/,''
 
 return {commandKeys, commandEntry};
 })();
+modules.acces = (() => {
+const all='*',sheet='-structure -draw -course';
+const piece='Choisis d’abord une pièce sur la feuille.',atomFirst='Choisis d’abord un atome.',bondFirst='Choisis d’abord une liaison.';
+const table=[
+  ['mounts','Modifier › Montage',[
+    ['Groupes','click mountGroups','grouper dégrouper'],
+    ['Remonter dans le groupe','click mountLeaveGroup','sortir parent','Ouvre d’abord un groupe avec Modifier › Groupes.'],
+    ['Accrochage','click mountSnap','aimant'],
+    ['Calque de la sélection','click mountLayers','ranger dans un calque'],
+    ['Nouveau calque','click mountLayers','créer'],
+    ['Coordonnées X et Y','field mountInspectX','position abscisse ordonnée',piece],
+    ['Échelle','field mountInspectScale','taille agrandir réduire',piece],
+    ['Légende et position','field mountLabelSide','étiquette placer',piece],
+    ['Style du symbole','click mountScientificStyle','couleur aspect','Choisis d’abord un symbole illustré ou une pièce de verrerie.'],
+    ['Nom et valeur','field mountLabel','nommer étiquette',piece],
+    ['Note','field mountNote','commentaire',piece]]],
+  ['electric','Modifier › Composants et connexions',[
+    ['Fiche du composant','click mountComponentSheet','brochage bornes','Choisis d’abord un composant qui possède une fiche.'],
+    ['Style électrique','click mountElectricStyle','résistance zigzag','Choisis d’abord un composant électrique.'],
+    ['Câblage','click mountWiring','trajet fil','Choisis d’abord un fil.'],
+    ['Annotations','click mountAnnotations','tension courant valeur'],
+    ['Sens des flèches U et I','click mountSense','convention récepteur générateur'],
+    ['Nom du nœud et décalage','context Décaler le nom du nœud','étiquette masse','Choisis d’abord une jonction.']]],
+  ['electric','Calculer › Instruments',[
+    ['Ouvrir une fiche SPICE','click mountSpice','netlist cir'],
+    ['GBF et instruments','click mountGenerator','générateur basses fréquences'],
+    ['Plans complexes et stabilité','click mountStability','pôles zéros Nyquist Black']]],
+  ['mechanics','Insérer › Mécanique',[
+    ['Force','click mountForce','vecteur action'],
+    ['Repère et construction','click mountMechanicalGuide','axes projection angle']]],
+  ['mechanics','Modifier › Mécanique',[
+    ['Liaison mécanique','click mountMechanicalConnection','attache','Choisis d’abord une liaison mécanique.'],
+    ['Grille mécanique','click mountMechanicalGrid','pas quadrillage'],
+    ['Angle du pendule','click mountPendulumAngle','inclinaison','Choisis d’abord un pendule.']]],
+  ['optics','Modifier › Optique',[
+    ['Modifier l’étude','click opticsStudyEdit','paramètres graphique','Choisis d’abord une étude posée sur la feuille.'],
+    ['Modifier la construction','context Modifier','rayons image',piece],
+    ['Tracé et attaches','click mountOpticConnection','rayon type de tracé','Choisis d’abord un rayon ou un axe.']]],
+  ['optics','Calculer › Construction',[
+    ['Rayon suivant','quick Rayon suivant','un par un','Choisis d’abord l’objet ou la lentille d’une image construite.'],
+    ['Image de l’objet','quick Image…','construire','Choisis d’abord l’objet ou la lentille.']]],
+  ['optics','Insérer › Bibliothèque personnelle',[['Importer un SVG optique','library Symboles Symbole SVG importé','dessin personnel fichier']]],
+  ['chemistry','Modifier › Verrerie',[
+    ['Contenu et phases','click mountContents','liquide niveau remplir','Choisis d’abord un récipient.'],
+    ['Tuyau','click mountHose','souple raccord','Choisis d’abord un tuyau.'],
+    ['Rodages et attaches','click mountDetach','emboîter détacher',piece]]],
+  ['structure','Insérer › Écriture chimique',[
+    ['Liaison simple','bond 1'],['Liaison double','bond 2','alcène'],['Liaison triple','bond 3','alcyne'],['Liaison aromatique','bond 1.5','benzène'],
+    ['Liaison stéréochimique','tool stereo','coin plein hachuré Cram'],
+    ['Flèche directe','arrow forward','réaction'],['Flèche inverse','arrow reverse','réaction'],['Flèche d’équilibre','arrow equilibrium','réaction réversible'],
+    ['Flèche de rétrosynthèse','arrow retro','réaction'],['Flèche de mésomérie','arrow resonance','résonance'],
+    ['Flèche courbe','arrow curved','mécanisme doublet électrons'],['Demi-flèche','arrow fishhook','radical un électron hameçon'],
+    ['Étiquette atomique','click structureAtomLabel','symbole affiché alias'],['Texte','tool text','note indice exposant']]],
+  ['structure','Insérer › Barre de Structure',[
+    ['Atome','tool atom','A'],['Liaison','tool bond','B'],['Chaîne','tool chain','G zigzag'],['Stéréochimie','tool stereo','W'],['Cycle','tool ring','R'],
+    ['Groupement','tool fragment','U'],['Doublets','tool pairs','L Lewis'],['Charge','tool charge','Q'],['Flèche','tool arrow','F'],['Correspondance','tool map','J numéros']]],
+  ['structure','Modifier › Atome ou liaison',[
+    ['Élément et isotope','context Élément et isotope','deutérium carbone 13',atomFirst],
+    ['Masquer ou afficher un carbone','context (Masquer|Afficher) ce carbone','symbole C','Choisis d’abord un carbone lié.'],
+    ['Affichage automatique du carbone','context Affichage automatique','symbole C','Choisis d’abord un carbone dont l’affichage est forcé.'],
+    ['Ordre suivant','context Ordre suivant','simple double triple',bondFirst],
+    ['Retourner la liaison','context Retourner la liaison','inverser sens',bondFirst],
+    ['Apparence de liaison','context Apparence de liaison','épaisseur couleur',bondFirst],
+    ['Doublets non liants','context Doublets non liants','Lewis',atomFirst],
+    ['Charge formelle','context Charge formelle','ion',atomFirst]]],
+  ['draw','Insérer › Schéma',[
+    ['Nœud biologique','tool node','métabolite voie'],['Séparateur +','tool plus','signe'],['Flèche','tool arrow'],['Texte','tool text']]],
+  ['structure','Fichier › Exporter',[
+    ['CSV des propriétés','export csv','tableur masse formule'],['SMILES','export smi','texte'],['MOL V2000','export mol','molfile'],['MOL V3000','export v3000','molfile'],
+    ['SDF V2000','export sdf','collection'],['RXN V2000','export rxn','réaction'],['CDXML','export cdxml','ChemDraw'],['CML','export cml'],['XYZ','export xyz','coordonnées 3D']]],
+  ['export','Fichier › Formats',[
+    ['Projet .orbproj','export orbproj','toutes les pages Mimosa'],['Page .orbital','export orbital','page active Mimosa'],['SVG','export svg','image vectorielle'],
+    ['PNG','export png','image'],['PDF','export pdf','imprimer'],['Writer ODT','export odt','LibreOffice Word'],['Draw ODG','export odg','LibreOffice']]],
+  [all,'Bibliothèque › Accès communs',[
+    ...['Tout','Symboles','Modèles','Molécules','Réactions','Outils','Mes modèles','Tracés'].map(type=>['Bibliothèque : '+type,'library '+type,type]),
+    ['Bibliothèque : filtres Dessin, Calcul, TP','library Modèles','usage']]],
+  ['structure','Bibliothèque › Molécules',[
+    ['Rechercher une molécule par nom, formule, alias ou CAS','library Molécules','50 092 entrées'],
+    ['Collections de molécules : prépa, essentiels, ESOL, NCI et PubChem','run references','92 références catalogue']]],
+  ['structure','Bibliothèque › Réactions types',[
+    ['Poser une réaction sans le produit','library Réactions','exercice'],['Schéma général d’une réaction','library Réactions','version R']]],
+  ['structure','Bibliothèque › Abréviations',[
+    ['Placer un groupe replié','run groups','abréviation'],['Gérer les abréviations personnelles','run groups','groupes']]],
+  ['mounts','Bibliothèque › Accès rapides',[
+    ['Symboles favoris','library Symboles','étoile'],['Huit derniers symboles','library Symboles','récents']]],
+  ['drawing','Affichage › Préférences',[
+    ['Thème et papier','run settings','couleur fond sombre clair'],['Taille de texte et compacité','run settings','grand petit'],
+    ['Représentation, charges, doublets, stéréo','run settings','Lewis topologique'],['Grille et marges','run settings','page'],
+    ['Visibilité des panneaux','run settings','inspecteur']]],
+  [sheet,'Modifier › Barre de sélection',[
+    ['Couleur de la sélection','quick Couleur','peindre','Choisis d’abord un objet coloriable.'],
+    ['Inverser le sens de la sélection','quick Inverser','flèche retourner','Choisis d’abord une flèche ou une liaison orientée.'],
+    ['Grouper la sélection','quick Grouper','ensemble','Choisis d’abord plusieurs objets.'],
+    ['Aligner la sélection','quick Aligner','gauche droite haut bas','Choisis d’abord plusieurs objets.']]],
+  ['drawing','Édition › Sélection',[
+    ['Objets touchés par la sélection','rule touch','rectangle lasso'],['Objets entièrement inclus dans la sélection','rule inside','rectangle lasso']]],
+  [all,'Affichage › Vue et panneaux',[['Vue propre','click cleanView','présentation sans grille']]],
+  [all,'Aide › Touches',[
+    ['Changer les lettres des raccourcis','click help','clavier personnaliser'],['Réinitialiser les raccourcis','run resetKeys','clavier lettres origine']]],
+  [all,'Fichier › Récupération du projet',[
+    ['Travailler sur une copie','rescue rescueCopy','conflit onglet'],['Continuer ici','rescue rescueHere','conflit onglet'],
+    ['Télécharger les données illisibles','rescue rescueOriginal','réparer'],['Récupérer la copie précédente','rescue rescueOpen','sauvegarde'],
+    ['Réactiver la sauvegarde','rescue rescueResume','stockage']]],
+  ['course','Modifier › Éditeur de cours',[
+    ['Réglages et variables','click toggleModels','paramètres'],['Énoncé et corrigé','command sol','exercice réponse'],
+    ['Étiquettes et objets de construction','command ecarte','légendes']]]
+];
+const physics=['electric','optics','mechanics','thermal','fluids','waves','magnetism','measurements'];
+const places={
+  mounts:['chemistry',...physics],drawing:['structure','draw'],export:['structure'],
+  [sheet]:['draw','chemistry',...physics],[all]:['structure']
+};
+const accessRows=table.flatMap(([place,path,rows])=>rows.map(([name,target,words='',need=''])=>{
+  const at=target.indexOf(' ');
+  return {name,path,words,need,kind:target.slice(0,at),value:target.slice(at+1),places:places[place]??[place],common:[all,'export'].includes(place)};
+}));
+
+return {accessRows};
+})();
 modules.commandes = (() => {
 const {foldSymbol} = modules.symbolindex;
 const {commandEntry} = modules.registre;
 
 const vocabulary=[
-  ['Bilan de réaction',['Bilan stœchiométrique','Calculateur de réaction','Bilan et réactif limitant','Réaction'],'reaction'],
+  ['Bilan de réaction',['Bilan stœchiométrique','Calculateur de réaction','Bilan et réactif limitant'],'reaction'],
   ['Étape de mécanisme',['Mécanisme local','Calculer une étape de mécanisme','Produit de l’étape électronique']],
   ['Vue 3D',['Aperçu spatial','Aperçu spatial et VSEPR','Modèles VSEPR','Aperçu spatial et modèles VSEPR'],'spatial'],
   ['Ouvrir',['Ouvrir / Importer','Importer une structure','Ouvrir ou importer un document','Importer'],'open','folder','Ctrl+O'],
@@ -6634,6 +6754,14 @@ function near(a,b) {
   if(a.length!==b.length) return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
   return a.slice(i+1)===b.slice(i+1)||
     (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
+function withoutRepeats(rows) {
+  const seen=new Set();
+  return rows.filter(row=>{
+    if(['Symboles','Modèles'].includes(row.path)) return true;
+    const key=row.name+'|'+row.path;
+    return !seen.has(key)&&seen.add(key);
+  });
 }
 function searchCommands(records,query) {
   const text=foldSymbol(query),terms=text.split(' '),rank=[[],[],[],[],[]];
@@ -6719,7 +6847,7 @@ function renderMenus(root,expandedMenu,studioMenuGroups,showError) {
   root.replaceChildren(...studioMenuGroups().map(([label,entries])=>menuButton(label,entries,true)));
 }
 
-return {keyLabel, commandName, labelToolbar, commandRecord, menuRecords, searchCommands, renderMenus};
+return {keyLabel, commandName, labelToolbar, commandRecord, menuRecords, withoutRepeats, searchCommands, renderMenus};
 })();
 modules.clavier = (() => {
 const fields='input,textarea,select,[contenteditable]:not([contenteditable=false])';
@@ -7153,6 +7281,7 @@ function organizeMenus(source,simple,toggle,extras=[]) {
   for(const [target,section,entry] of extras) {
     const known=commandEntry(entry[0]);
     buckets.get(known?.menu??target).push([known?known.group:section,entry]);
+    if(known?.also) buckets.get(known.also[0]).push([known.also[1],entry]);
   }
   return titles.map(title=>{
     let entries=sections(buckets.get(title));
@@ -68059,6 +68188,7 @@ const transformations=lines.trim().split('\n').flatMap(line=>{
     return {family,name,from,to,tests:tests.split(' ').filter(Boolean),prefer,above,below:below??'',words:words??''};
   });
 });
+const transformationNames=[...new Map(transformations.map(rule=>[rule.family+'|'+rule.name,rule])).values()];
 const read=smiles=>{
   const d=fromSmiles(smiles);
   for(const a of d.atoms) a.h=null;
@@ -68184,7 +68314,7 @@ function nextStep(result,box) {
   return d;
 }
 
-return {transformations, transform, nextStep};
+return {transformations, transformationNames, transform, nextStep};
 })();
 modules.icons = (() => {
 // Fichier produit par scripts/icones.mjs depuis data/interface/ : ne pas modifier.
@@ -70115,13 +70245,13 @@ const {icon} = modules.icons;
 const calculations=electricGroups.filter(([name])=>['Analyse','Instruments','Électronique'].includes(name));
 const barGroups=[
   ['Sélection',[['','RectangleSelect LassoSelect Pan'],['Étendre','Connected Focus']]],
-  ['Insérer',[['Tracés','Ray Axis Beam Diffraction Junction MechanicalGuide'],['Annotations','Annotations Sense']]],
+  ['Insérer',[['Tracés','Ray Axis Beam Junction MechanicalGuide'],['Annotations','Annotations Sense']]],
   ['Modifier',[
     ['Objet','OpticDuplicate Rotate Angle Detach Contents ComponentSheet Wiring PendulumAngle OpticalProperties'],
     ['Aspect et liaisons','ScientificStyle ElectricStyle OpticalDrawing NumberNodes OpticConnection MechanicalConnection'],
     ['Organisation','Groups Layers Snap MechanicalGrid OpticGrid']
   ]],
-  ['Calculer',[['Résultats','SolveCircuit Readings OpticConstruction ForceBalance'],...calculations]],
+  ['Calculer',[['Résultats','SolveCircuit Readings OpticConstruction Diffraction ForceBalance'],...calculations]],
   ['Exporter',[['','Appearance Export Tikz']]]
 ];
 const direct={optics:['Ray']};
@@ -70323,7 +70453,7 @@ const libraryUses=['Dessin','Calcul','TP'];
 function mergeEntries(entries) {
   const cards=[],byName=new Map();
   for(const entry of entries) {
-    const name=fold(entry.name),key=(entry.type==='Réactions'?(entry.aside?'fiche|':'réaction|'):entry.type==='Outils'?'outil|':'')+(cousins.get(name)??name);
+    const name=fold(entry.name),key=(entry.type==='Réactions'?(entry.kind==='Transformation'?'transformation|':entry.aside?'fiche|':'réaction|'):entry.type==='Outils'?'outil|':'')+(cousins.get(name)??name);
     const same=(byName.get(key)??[]).find(card=>!card.variants.some(v=>v.kind===entry.kind)&&card.type!=='Symboles'&&entry.type!=='Symboles');
     if(same) {
       same.variants.push(entry);same.search+=' '+fold(entry.name+' '+(entry.words??''));
@@ -70528,11 +70658,11 @@ function createLibrary({root,subjects,entries,commands,shortcuts,levels=[],nativ
       }
     }
     count.textContent=(other??'')+found.length.toLocaleString('fr-FR')+(found.length>1?' résultats':' résultat')+where;
-    if(!where&&!other&&subject&&!bank&&!chapter&&search.value.trim()) {
-      const more=findCards(cards,{...ask,subject:''}).length-found.length;
+    if(!where&&!other&&!chapter&&!level&&!use&&(subject||type!=='Tout')&&search.value.trim()) {
+      const more=findCards(cards,{...ask,type:'Tout',subject:''}).length-found.length;
       if(more>0) {
-        const all=el('button','Voir aussi '+more.toLocaleString('fr-FR')+(more>1?' résultats':' résultat')+' dans les autres matières');
-        all.type='button';all.className='library-others';all.onclick=()=>{subject='';limit=60;render();};extra.append(all);
+        const all=el('button','Voir aussi '+more.toLocaleString('fr-FR')+(more>1?' résultats':' résultat')+(type==='Tout'?' dans les autres matières':' dans toute la bibliothèque'));
+        all.type='button';all.className='library-others';all.onclick=()=>{subject='';type='Tout';limit=60;render();};extra.append(all);
       }
     }
     let title='';
@@ -70599,7 +70729,7 @@ const elsewhere={
   'Édition':/^(Annuler|Rétablir|Dupliquer|Supprimer|Sélection par rectangle|Sélection au lasso|Sélection polygonale|Sélection \/ déplacement|Gomme|Sélectionner un élément|Rechercher une commande|Modifier…)/,
   Affichage:/^(Menus (courts|complets)|Voir tous|Inspecteur|Panneau des|Zoom (avant|arrière)|Avant$|Arrière$|100 %|(✓ )?(Objets et modèles|Réglages)$)/,
   'Insérer':/^(Dessin normal|Dessin continu|Chaîne carbonée|Déplacement du plan|Doublets$|Charges formelles|Flèche de réaction|Séparateur|Correspondance atomique|Texte libre|Relier les éléments|Légende fléchée|Bibliothèque de|Rechercher|Enregistrer la sélection|Insérer (le modèle|une forme)|Ouvrir (cette discipline|le schéma choisi)|Cycles$|Groupements|Stéréochimie$|Réactions et voies)/,
-  Calculer:/^(Banque de réactions|Exemples organiques|Autres accès|Paramétrer une étude|Résultats et hypothèses|Exporter les données)/,
+  Calculer:/^(Autres accès)/,
   Aide:/^Rechercher une commande/
 };
 function placeEntries(title,entries) {
@@ -74149,12 +74279,588 @@ const schemasModels=[["Image par une lentille convergente","Optique"],
   ["Atmosphère isotherme et facteur de Boltzmann","Thermodynamique"],
   ["Système à deux niveaux : populations et énergie","Thermodynamique"],
   ["Capacité thermique selon la température","Thermodynamique"]];
+const schemasObjects=[["Lentille mince","Optique","convergente divergente optique Optique"],
+  ["Objet AB et image","Optique","image construction rayons Optique"],
+  ["Rayon lumineux","Optique","laser faisceau refraction reflexion Optique"],
+  ["Axe optique","Optique","Optique"],
+  ["Miroir plan","Optique","Optique"],
+  ["Miroir sphérique","Optique","concave convexe Optique"],
+  ["Objet à l’infini","Optique","faisceau parallele incline angle Optique"],
+  ["Dioptre plan","Optique","refraction snell descartes surface Optique"],
+  ["Prisme","Optique","verre dispersion Optique"],
+  ["Lame de verre","Optique","faces paralleles fibre Optique"],
+  ["Écran","Optique","Optique"],
+  ["Œil","Optique","Optique"],
+  ["Résistance","Électricité et électronique","resistor conducteur ohmique dipole Circuits"],
+  ["Condensateur","Électricité et électronique","capacite Circuits"],
+  ["Bobine","Électricité et électronique","inductance self Circuits"],
+  ["Source de tension","Électricité et électronique","generateur gbf fem Circuits"],
+  ["Source de courant","Électricité et électronique","generateur Circuits"],
+  ["Pile","Électricité et électronique","batterie generateur Circuits"],
+  ["Interrupteur","Électricité et électronique","Circuits"],
+  ["Diode","Électricité et électronique","electronique Circuits"],
+  ["Lampe","Électricité et électronique","Circuits"],
+  ["Voltmètre","Électricité et électronique","mesure Circuits"],
+  ["Ampèremètre","Électricité et électronique","mesure Circuits"],
+  ["Impédance ou dipôle","Électricité et électronique","boite quelconque Circuits"],
+  ["Fil","Électricité et électronique","conducteur connexion Circuits"],
+  ["Flèche de tension","Électricité et électronique","Circuits"],
+  ["Masse électrique","Électricité et électronique","terre reference Circuits"],
+  ["ALI","Électricité et électronique","amplificateur operationnel aop electronique Circuits"],
+  ["Transformateur","Électricité et électronique","bobines couplees mutuelle rapport homologues Circuits"],
+  ["Interrupteur commandé","Électricité et électronique","transistor hacheur onduleur commutation Circuits"],
+  ["Machine à courant continu","Électricité et électronique","moteur mcc electrique Circuits"],
+  ["Résistance variable","Électricité et électronique","rheostat potentiometre Circuits"],
+  ["Sommateur","Électricité et électronique","comparateur boucle retroaction asservissement schema bloc Circuits"],
+  ["Multiplieur","Électricité et électronique","modulation detection synchrone produit Circuits"],
+  ["Amplificateur (bloc)","Électricité et électronique","gain schema bloc triangle Circuits"],
+  ["Liaison fléchée coudée","Électricité et électronique","signal schema bloc fleche Circuits"],
+  ["Borne","Électricité et électronique","noeud point de connexion Circuits"],
+  ["Bloc fonctionnel","Électricité et électronique","filtre schema bloc quadripole Circuits"],
+  ["Vecteur force","Mécanique","fleche force vitesse acceleration poids reaction normale frottement tension archimede Mécanique"],
+  ["Solide","Mécanique","masse bloc mobile caisse frottement coulomb Mécanique"],
+  ["Point matériel","Mécanique","masse particule boule Mécanique"],
+  ["Ressort","Mécanique","Mécanique"],
+  ["Amortisseur","Mécanique","Mécanique"],
+  ["Fil tendu ou tige","Mécanique","pendule corde barre Mécanique"],
+  ["Poulie","Mécanique","treuil tambour Mécanique"],
+  ["Sol, mur ou plafond","Mécanique","support bati plafond support table Mécanique"],
+  ["Plan incliné","Mécanique","pente Mécanique"],
+  ["Repère","Mécanique","base axes polaire frenet Mécanique"],
+  ["Liaison pivot","Mécanique","articulation Mécanique"],
+  ["Angle","Mécanique","arc theta Mécanique"],
+  ["Cote","Mécanique","distance longueur Mécanique"],
+  ["Trajectoire et vecteurs","Mécanique","mouvement vitesse acceleration frenet polaire circulaire parabole projectile cercle Mouvement et orbites"],
+  ["Orbite (loi de Kepler)","Mécanique","satellite planete ellipse hyperbole parabole foyer aires force centrale gravitation Mouvement et orbites"],
+  ["Énergie potentielle","Mécanique","puits barriere effective equilibre stable instable etat lie diffusion Mouvement et orbites"],
+  ["Coordonnées cylindriques ou sphériques","Mécanique","repere espace base locale 3d Mouvement et orbites"],
+  ["Référentiel tournant","Mécanique","rotation inertie centrifuge coriolis manege omega entrainement Mouvement et orbites"],
+  ["Solide quelconque","Mécanique","pendule pesant centre gravite inertie Solides et moments"],
+  ["Barre rigide","Mécanique","levier poutre tige echelle Solides et moments"],
+  ["Appui ponctuel","Mécanique","pivot triangle levier couteau Solides et moments"],
+  ["Fil passant sur une poulie","Mécanique","atwood corde enroule inextensible Solides et moments"],
+  ["Moment des forces en un point","Mécanique","bras de levier couple axe rotation equilibre Solides et moments"],
+  ["Source ou système","Thermodynamique","thermostat reservoir Thermodynamique"],
+  ["Machine cyclique","Thermodynamique","moteur pompe chaleur ditherme fluide thermique frigorifique refrigerateur Thermodynamique"],
+  ["Enceinte à piston","Thermodynamique","cylindre gaz Thermodynamique"],
+  ["Turbine","Thermodynamique","detente Thermodynamique"],
+  ["Compresseur","Thermodynamique","pompe Thermodynamique"],
+  ["Détendeur","Thermodynamique","vanne laval Thermodynamique"],
+  ["Échangeur","Thermodynamique","condenseur evaporateur Thermodynamique"],
+  ["Cycle en diagramme (P,v)","Thermodynamique","carnot clapeyron stirling otto diesel brayton Thermodynamique"],
+  ["Pompe","Thermodynamique","circulateur Thermodynamique"],
+  ["Chaudière","Thermodynamique","combustion foyer generateur vapeur Thermodynamique"],
+  ["Tuyère","Thermodynamique","acceleration jet Thermodynamique"],
+  ["Mélangeur ou séparateur","Thermodynamique","ballon te jonction Thermodynamique"],
+  ["Calorimètre","Thermodynamique","vase dewar agitateur thermometre Thermodynamique"],
+  ["Diagramme d’un corps pur","Thermodynamique","clapeyron andrews saturation entropique mollier frigoriste point critique triple isotherme rankine vapeur changement etat cloche Diagrammes thermodynamiques"],
+  ["Paroi et profil de température","Thermodynamique","conduction resistance thermique isolation multicouche double vitrage fourier newton convection Transferts thermiques"],
+  ["Effet de serre à une couche","Thermodynamique","rayonnement stefan terre atmosphere albedo corps noir Transferts thermiques"],
+  ["Fentes : Young, diffraction, N ondes","Optique","trous interference franges fraunhofer interfrange difference de marche chemin optique Optique ondulatoire"],
+  ["Figure de franges","Optique","interference michelson egale inclinaison epaisseur contraste Optique ondulatoire"],
+  ["Interféromètre de Michelson","Optique","separatrice compensatrice coin d’air lame anneaux interferometre Optique ondulatoire"],
+  ["Lame d’air ou coin d’air équivalent","Optique","michelson replie difference de marche egale inclinaison epaisseur Optique ondulatoire"],
+  ["Réseau de diffraction","Optique","goniometre ordres dispersion spectre sodium traits Optique ondulatoire"],
+  ["Polariseurs et lames à retard","Optique","polarisation malus analyseur quart demi onde circulaire rectiligne elliptique Optique ondulatoire"],
+  ["Faisceau gaussien","Optique","laser waist rayleigh divergence Optique ondulatoire"],
+  ["Fronts d’onde","Ondes","surface onde source huygens plane spherique malus Ondes"],
+  ["Effet Doppler","Ondes","source mobile mach cone frequence radar Ondes"],
+  ["Onde stationnaire (corde ou tuyau)","Ondes","melde mode propre noeud ventre fuseau vibration sonore resonance harmonique instrument Ondes"],
+  ["Onde progressive","Ondes","propagation sinusoidale amortie evanescente paquet effet de peau celerite plasma absorption Ondes"],
+  ["Onde plane électromagnétique","Ondes","champ electrique magnetique polarisation circulaire triedre k propagation Ondes"],
+  ["Réflexion et transmission à une interface","Ondes","impedance acoustique coefficient interface dioptre onde Ondes"],
+  ["Câble coaxial et écho","Ondes","ligne impulsion reflexion impedance caracteristique charge Ondes"],
+  ["Puits de potentiel et états liés","Physique quantique","schrodinger fonction onde quantique confinement niveaux double harmonique fini infini densite probabilite Physique quantique"],
+  ["Marche ou barrière de potentiel","Physique quantique","effet tunnel transmission reflexion quantique schrodinger evanescente Physique quantique"],
+  ["Superposition de deux états","Physique quantique","battement oscillation densite probabilite puits infini temps Physique quantique"],
+  ["Niveaux d’énergie et transitions","Physique quantique","laser absorption emission population atome quantique boltzmann inversion Physique quantique"],
+  ["Récipient et surface libre","Fluides","statique liquide pression hydrostatique cuve reservoir Fluides"],
+  ["Paroi verticale sous pression","Fluides","barrage resultante force hydrostatique Fluides"],
+  ["Corps flottant ou immergé","Fluides","archimede poussee iceberg densite flottaison Fluides"],
+  ["Tube en U à deux liquides","Fluides","manometre huile eau equilibre manometre siphon Fluides"],
+  ["Conduite de section variable","Fluides","venturi bernoulli debit tube de courant ecoulement volume de controle convergent Fluides"],
+  ["Profil de vitesse","Fluides","viscosite cisaillement poiseuille couette couche limite ecoulement laminaire Fluides"],
+  ["Écoulement autour d’un cylindre","Fluides","lignes de courant obstacle sphere portance magnus circulation parfait Fluides"],
+  ["Vidange d’un réservoir","Fluides","torricelli jet formule trou portee Fluides"],
+  ["Courbe simple","Courbes, dessin et texte","graphe bode axes fonction resonance Courbes"],
+  ["Graphe complet","Courbes, dessin et texte","courbe fonction bode spectre chronogramme hysteresis phase points mesures regression parametree logarithmique Courbes"],
+  ["Paramètres partagés","Courbes, dessin et texte","variable curseur lien valeur curseur Courbes"],
+  ["Repère en perspective","Courbes, dessin et texte","axes 3d espace Perspective"],
+  ["Plan en perspective","Courbes, dessin et texte","surface symetrie 3d plan Perspective"],
+  ["Cylindre","Courbes, dessin et texte","3d fil conducteur tube gauss Perspective"],
+  ["Sphère","Courbes, dessin et texte","3d boule gauss Perspective"],
+  ["Cône","Courbes, dessin et texte","3d frottement angle Perspective"],
+  ["Chronogrammes","Électricité et électronique","signaux temporel oscilloscope voies Signaux et puissance"],
+  ["Hacheur série : chronogrammes","Électricité et électronique","rapport cyclique ondulation conduction continue buck Signaux et puissance"],
+  ["Onduleur : tension et spectre","Électricité et électronique","mli pwm modulation largeur impulsion harmonique fondamental pont Signaux et puissance"],
+  ["Diagramme de Fresnel (RLC série)","Électricité et électronique","vecteurs tournants dephasage impedance facteur puissance resonance Signaux et puissance"],
+  ["Machine synchrone bipolaire","Électricité et électronique","moteur alternateur champ tournant glissant stator rotor couple Signaux et puissance"],
+  ["Machine à courant continu (coupe)","Électricité et électronique","moteur rotor stator collecteur couple induit inducteur Signaux et puissance"],
+  ["Circuit magnétique avec entrefer","Électricité et électronique","electroaimant noyau tore ferromagnetique ampere reluctance bobine Signaux et puissance"],
+  ["Vecteur sortant","Électromagnétisme","champ magnetique Champs et charges"],
+  ["Vecteur entrant","Électromagnétisme","champ magnetique Champs et charges"],
+  ["Charge","Électromagnétisme","electrostatique source Champs et charges"],
+  ["Aimant droit","Électromagnétisme","Champs et charges"],
+  ["Solénoïde","Électromagnétisme","bobine spire Champs et charges"],
+  ["Fil infini vu en bout","Électromagnétisme","courant conducteur ampere magnetique Champs et charges"],
+  ["Plaque chargée","Électromagnétisme","plan armature condensateur electrostatique electrode Champs et charges"],
+  ["Spire vue en coupe","Électromagnétisme","boucle courant magnetique Champs et charges"],
+  ["Solénoïde vu en coupe","Électromagnétisme","bobine magnetique Champs et charges"],
+  ["Carte de champ","Électromagnétisme","lignes de champ equipotentielles electrique magnetique Champs et charges"],
+  ["Champ en un point","Électromagnétisme","vecteur champ local mesure Champs et charges"],
+  ["Plan de symétrie (vu par la tranche)","Électromagnétisme","antisymetrie invariance Champs et charges"],
+  ["Surface orientée","Électromagnétisme","contour ampere stokes flux normale main droite Champs et charges"],
+  ["Rails de Laplace","Électromagnétisme","induction tige lenz faraday force moteur Induction et particules"],
+  ["Cadre tournant dans B","Électromagnétisme","spire rotation flux alternateur moment magnetique couple induction Induction et particules"],
+  ["Particule chargée","Électromagnétisme","lorentz electron proton cyclotron deviation spectrometre trajectoire magnetique Induction et particules"],
+  ["Effet Hall","Électromagnétisme","conducteur porteurs tension hall semi conducteur Induction et particules"],
+  ["Trait ou flèche","Courbes, dessin et texte","ligne segment fleche pointilles Dessin libre"],
+  ["Texte","Courbes, dessin et texte","annotation mot Dessin libre"],
+  ["Courbe ou zone à points","Courbes, dessin et texte","polygone ligne lisse surface hachures zone coloree trajectoire Dessin libre"],
+  ["Accolade","Courbes, dessin et texte","longueur ensemble Dessin libre"],
+  ["Flèche tournante","Courbes, dessin et texte","rotation couple moment sens courbe maille sens de parcours Dessin libre"],
+  ["Loupe de détail","Courbes, dessin et texte","agrandir zone detail Dessin libre"],
+  ["Légende automatique","Courbes, dessin et texte","liste objets Dessin libre"],
+  ["Rectangle","Courbes, dessin et texte","carre Dessin libre"],
+  ["Ellipse ou cercle","Courbes, dessin et texte","rond Dessin libre"],
+  ["Main levée","Courbes, dessin et texte","dessin stylo courbe Dessin libre"],
+  ["Pendule de torsion","Mécanique","fil couple rappel oscillation torseur cavendish Solides et moments"],
+  ["Treuil à manivelle","Mécanique","tambour levage corde moment poulie couple Solides et moments"],
+  ["Gyroscope en précession","Mécanique","toupie moment cinetique rotation precession Solides et moments"],
+  ["Liaison normalisée","Mécanique","rotule pivot glissant glissiere helicoidale appui plan encastrement cinematique spherique torseur Solides et moments"],
+  ["Siphon","Fluides","vidange tuyau amorcage bernoulli pression cavitation Fluides"],
+  ["Coude et force sur une conduite","Fluides","quantite de mouvement euler bilan volume de controle tuyau Fluides"],
+  ["Aile et lignes de courant","Fluides","profil portance trainee incidence circulation joukowski kutta avion Fluides"],
+  ["Presse hydraulique","Fluides","pascal verin piston pression transmission force Fluides"],
+  ["Bobine torique","Électromagnétisme","solenoide torique ampere champ magnetique contour bobinage Champs et charges"],
+  ["Cyclotron","Électromagnétisme","accelerateur particules dees lorentz spirale lawrence Induction et particules"],
+  ["Courants de Foucault","Électromagnétisme","induction freinage plaque conducteur chauffage lenz boucles Induction et particules"],
+  ["Rayonnement d’un dipôle oscillant","Électromagnétisme","antenne rayonnement dipolaire hertz indicatrice onde spherique rayleigh diffusion Champs et charges"],
+  ["Onde à l’entrée d’un plasma","Ondes","ionosphere coupure dispersion evanescente pulsation plasma reflexion Ondes"],
+  ["Modes d’un guide d’onde","Ondes","guide onde plans conducteurs mode te coupure micro-ondes Ondes"],
+  ["Objet virtuel et lentille","Optique","image construction rayons convergents objet virtuel Optique"],
+  ["Cavité laser","Optique","laser resonateur miroirs modes longitudinaux stabilite milieu amplificateur pompage Optique ondulatoire"],
+  ["Spectre cannelé","Optique","lumiere blanche cannelures michelson coin air spectrometre blanc ordre superieur Optique ondulatoire"],
+  ["Potentiel par paliers","Physique quantique","marche double barriere puits effet tunnel resonant transmission schrodinger Physique quantique"],
+  ["Expérience de Stern et Gerlach","Physique quantique","spin moment magnetique gradient champ atomes argent quantification Physique quantique"],
+  ["Échantillonnage et repliement","Électricité et électronique","shannon nyquist spectre numerisation acquisition stroboscopie frequence apparente Signaux et puissance"],
+  ["Question numérotée","Courbes, dessin et texte","exercice enonce consigne reponse corrige numero devoir td Exercices"],
+  ["Batterie de piles","Électricité et électronique","battery pack Sources et actionneurs cellpack Électronique : sources et actionneurs"],
+  ["Générateur sinusoïdal","Électricité et électronique","sine voltage source Sources et actionneurs ac Électronique : sources et actionneurs"],
+  ["Alternateur","Électricité et électronique","alternator voltage source Sources et actionneurs generator Électronique : sources et actionneurs"],
+  ["Source de tension commandée","Électricité et électronique","controlled voltage Sources et actionneurs voltageControlled Électronique : sources et actionneurs"],
+  ["Générateur de fonctions","Électricité et électronique","waveform generator GBF Sources et actionneurs functionGenerator gbf Électronique : sources et actionneurs"],
+  ["GBF de paillasse","Électricité et électronique","function generator GBF Sources et actionneurs functionElectric gbf Électronique : sources et actionneurs"],
+  ["Générateur de Thévenin","Électricité et électronique","Thevenin voltage source Sources et actionneurs ecVTH Électronique : sources et actionneurs"],
+  ["Générateur de Norton","Électricité et électronique","Norton current source Sources et actionneurs ecINO Électronique : sources et actionneurs"],
+  ["Alternateur triphasé","Électricité et électronique","three phase generator Sources et actionneurs ecVAC3 Électronique : sources et actionneurs"],
+  ["Source de courant sinusoïdal","Électricité et électronique","AC current source Sources et actionneurs ecIAC Électronique : sources et actionneurs"],
+  ["Source de tension pilotée en tension","Électricité et électronique","voltage controlled voltage source Sources et actionneurs ecVCVS Électronique : sources et actionneurs"],
+  ["Source de courant pilotée en tension","Électricité et électronique","voltage controlled current source Sources et actionneurs ecVCCS Électronique : sources et actionneurs"],
+  ["Source de tension pilotée en courant","Électricité et électronique","current controlled voltage source Sources et actionneurs ecCCVS Électronique : sources et actionneurs"],
+  ["Source de courant pilotée en courant","Électricité et électronique","current controlled current source Sources et actionneurs ecCCCS Électronique : sources et actionneurs"],
+  ["Générateur d’impulsions","Électricité et électronique","pulse train Sources et actionneurs ecPUL Électronique : sources et actionneurs"],
+  ["Générateur triangulaire","Électricité et électronique","triangle wave Sources et actionneurs ecTRI Électronique : sources et actionneurs"],
+  ["Générateur en dents de scie","Électricité et électronique","sawtooth ramp Sources et actionneurs ecSAW Électronique : sources et actionneurs"],
+  ["Référence de tension de précision","Électricité et électronique","precision voltage reference Sources et actionneurs ecVREF Électronique : sources et actionneurs"],
+  ["Cellule photovoltaïque","Électricité et électronique","solar cell Sources et actionneurs ecPV Électronique : sources et actionneurs"],
+  ["Pile à combustible","Électricité et électronique","fuel cell Sources et actionneurs ecFC Électronique : sources et actionneurs"],
+  ["Générateur thermoélectrique","Électricité et électronique","Seebeck generator Sources et actionneurs ecTEG Électronique : sources et actionneurs"],
+  ["Hacheur abaisseur","Électricité et électronique","step down converter Sources et actionneurs ecBUCK serie buck Électronique : sources et actionneurs"],
+  ["Hacheur élévateur","Électricité et électronique","step up converter Sources et actionneurs ecBOOST parallele boost Électronique : sources et actionneurs"],
+  ["Hacheur inverseur","Électricité et électronique","inverting buck boost Sources et actionneurs ecBB Électronique : sources et actionneurs"],
+  ["Convertisseur à accumulation isolé","Électricité et électronique","flyback converter Sources et actionneurs ecFLY Électronique : sources et actionneurs"],
+  ["Convertisseur direct isolé","Électricité et électronique","forward converter Sources et actionneurs ecFWD Électronique : sources et actionneurs"],
+  ["Régulateur linéaire faible chute","Électricité et électronique","low dropout regulator Sources et actionneurs ecLDO Électronique : sources et actionneurs"],
+  ["Onduleur monophasé","Électricité et électronique","single phase inverter Sources et actionneurs ecINV Électronique : sources et actionneurs"],
+  ["Onduleur triphasé","Électricité et électronique","three phase inverter Sources et actionneurs ecINV3 Électronique : sources et actionneurs"],
+  ["Étiquette de réseau","Électricité et électronique","netLabel Électronique : connexions et repères"],
+  ["Borne d’alimentation","Électricité et électronique","rail Électronique : connexions et repères"],
+  ["Entrée électrique","Électricité et électronique","terminalIn Électronique : connexions et repères"],
+  ["Sortie électrique","Électricité et électronique","terminalOut Électronique : connexions et repères"],
+  ["Référence de tension","Électricité et électronique","refV Électronique : connexions et repères"],
+  ["Potentiomètre","Électricité et électronique","passifs potentiometer Résistances et protections pot Électronique : résistances et protections"],
+  ["Fusible","Électricité et électronique","passifs fuse Résistances et protections fuse Électronique : résistances et protections"],
+  ["Shunt de courant","Électricité et électronique","passifs current shunt Résistances et protections shunt Électronique : résistances et protections"],
+  ["Thermistance CTP","Électricité et électronique","positive temperature thermistor Résistances et protections ecPTC Électronique : résistances et protections"],
+  ["Varistance à oxyde métallique","Électricité et électronique","metal oxide varistor Résistances et protections ecMOV Électronique : résistances et protections"],
+  ["Fusible réarmable","Électricité et électronique","resettable fuse Résistances et protections ecPPTC Électronique : résistances et protections"],
+  ["Résistance à quatre fils","Électricité et électronique","Kelvin resistor Résistances et protections ecKEL Électronique : résistances et protections"],
+  ["Diviseur résistif fixe","Électricité et électronique","resistor divider Résistances et protections ecDVR Électronique : résistances et protections"],
+  ["Atténuateur en T","Électricité et électronique","T attenuator Résistances et protections ecATT Électronique : résistances et protections"],
+  ["Atténuateur en π","Électricité et électronique","pi pad Résistances et protections ecPAD Électronique : résistances et protections"],
+  ["Terminaison différentielle","Électricité et électronique","differential termination Résistances et protections ecTRM Électronique : résistances et protections"],
+  ["Résistance de freinage","Électricité et électronique","braking resistor Résistances et protections ecBAL Électronique : résistances et protections"],
+  ["Éclateur à gaz","Électricité et électronique","gas discharge tube Résistances et protections ecGDT Électronique : résistances et protections"],
+  ["Condensateur polarisé","Électricité et électronique","passifs polarized capacitor Capacités polarcap Électronique : capacités"],
+  ["Condensateur variable","Électricité et électronique","variable capacitor Capacités ecCVAR Électronique : capacités"],
+  ["Condensateur ajustable","Électricité et électronique","trimmer capacitor Capacités ecCTRM Électronique : capacités"],
+  ["Condensateur différentiel","Électricité et électronique","differential capacitor Capacités ecCDB Électronique : capacités"],
+  ["Condensateur de traversée","Électricité et électronique","feedthrough capacitor Capacités ecCFT Électronique : capacités"],
+  ["Supercondensateur","Électricité et électronique","electric double layer capacitor Capacités ecSCAP Électronique : capacités"],
+  ["Condensateur avec résistance série","Électricité et électronique","ESR capacitor Capacités ecCRC Électronique : capacités"],
+  ["Condensateur avec fuite","Électricité et électronique","leaky capacitor Capacités ecCLP Électronique : capacités"],
+  ["Résonateur piézocéramique","Électricité et électronique","ceramic resonator Capacités ecPIEZ Électronique : capacités"],
+  ["Condensateur triphasé en triangle","Électricité et électronique","delta capacitor bank Capacités ecC3 Électronique : capacités"],
+  ["Quartz","Électricité et électronique","quartz crystal resonator Bobines et transformateurs crystal Électronique : bobines et transformateurs"],
+  ["Bobine à noyau réglable","Électricité et électronique","variable inductor Bobines et transformateurs ecLVAR Électronique : bobines et transformateurs"],
+  ["Bobine à prise médiane","Électricité et électronique","center tapped inductor Bobines et transformateurs ecLCT Électronique : bobines et transformateurs"],
+  ["Inductance saturable","Électricité et électronique","saturable reactor Bobines et transformateurs ecLSAT Électronique : bobines et transformateurs"],
+  ["Bobine résistive","Électricité et électronique","lossy inductor Bobines et transformateurs ecLR Électronique : bobines et transformateurs"],
+  ["Self de mode commun","Électricité et électronique","common mode choke Bobines et transformateurs ecCMC Électronique : bobines et transformateurs"],
+  ["Inductances couplées","Électricité et électronique","coupled inductors Bobines et transformateurs ecCOUP mutuelle Électronique : bobines et transformateurs"],
+  ["Autotransformateur","Électricité et électronique","autotransformer Bobines et transformateurs ecAUTO Électronique : bobines et transformateurs"],
+  ["Transformateur à point milieu","Électricité et électronique","center tapped transformer Bobines et transformateurs ecTCT Électronique : bobines et transformateurs"],
+  ["Transformateur à deux secondaires","Électricité et électronique","dual secondary transformer Bobines et transformateurs ecT2S Électronique : bobines et transformateurs"],
+  ["Transformateur de courant","Électricité et électronique","current transformer Bobines et transformateurs ecCT Électronique : bobines et transformateurs"],
+  ["Transformateur étoile étoile","Électricité et électronique","wye wye transformer Bobines et transformateurs ecT3Y Électronique : bobines et transformateurs"],
+  ["Transformateur triangle étoile","Électricité et électronique","delta wye transformer Bobines et transformateurs ecT3D Électronique : bobines et transformateurs"],
+  ["Symétriseur","Électricité et électronique","balanced unbalanced transformer Bobines et transformateurs ecBALUN Électronique : bobines et transformateurs"],
+  ["Ohmmètre","Électricité et électronique","ohmmeter resistance Instruments ohmmeter Électronique : instruments"],
+  ["Oscilloscope","Électricité et électronique","oscilloscope scope Instruments meter Électronique : instruments"],
+  ["Sonde d’oscilloscope à deux bornes","Électricité et électronique","oscilloscope probe Instruments scopeProbe Électronique : instruments"],
+  ["Wattmètre","Électricité et électronique","wattmeter power Instruments wattmeter Électronique : instruments"],
+  ["Wattmètre à quatre bornes","Électricité et électronique","four terminal wattmeter Instruments ecW4 Électronique : instruments"],
+  ["Varmètre","Électricité et électronique","reactive power meter Instruments ecVAR Électronique : instruments"],
+  ["Phasemètre","Électricité et électronique","phase meter Instruments ecPF Électronique : instruments"],
+  ["Compteur d’énergie","Électricité et électronique","energy meter Instruments ecWH Électronique : instruments"],
+  ["Fréquencemètre","Électricité et électronique","frequency counter Instruments ecFREQ Électronique : instruments"],
+  ["Périodemètre","Électricité et électronique","period meter Instruments ecPER Électronique : instruments"],
+  ["Pont RLC","Électricité et électronique","impedance meter Instruments ecLCR Électronique : instruments"],
+  ["Pince ampèremétrique","Électricité et électronique","clamp meter Instruments ecCM Électronique : instruments"],
+  ["Voltmètre différentiel à garde","Électricité et électronique","guarded voltmeter Instruments ecDVM Électronique : instruments"],
+  ["Oscilloscope deux voies","Électricité et électronique","dual channel scope Instruments ecOSC2 Électronique : instruments"],
+  ["Analyseur de spectre","Électricité et électronique","spectrum analyzer Instruments ecSPEC Électronique : instruments"],
+  ["Analyseur de réseau vectoriel","Électricité et électronique","vector network analyzer Instruments ecVNA Électronique : instruments"],
+  ["Détection synchrone","Électricité et électronique","lock in amplifier Instruments ecLOCK Électronique : instruments"],
+  ["Micro-ohmmètre Kelvin","Électricité et électronique","four wire ohmmeter Instruments ecOHM4 Électronique : instruments"],
+  ["Charge électronique à courant constant","Électricité et électronique","electronic load Instruments ecEL Électronique : instruments"],
+  ["Moteur à excitation séparée","Électricité et électronique","separately excited DC motor Machines et actionneurs ecMDC Électronique : machines et actionneurs"],
+  ["Moteur série","Électricité et électronique","series wound motor Machines et actionneurs ecMS Électronique : machines et actionneurs"],
+  ["Moteur sans balais","Électricité et électronique","brushless DC motor Machines et actionneurs ecBLDC Électronique : machines et actionneurs"],
+  ["Machine synchrone à aimants","Électricité et électronique","permanent magnet synchronous motor Machines et actionneurs ecPMSM moteur alternateur Électronique : machines et actionneurs"],
+  ["Machine asynchrone triphasée","Électricité et électronique","induction motor Machines et actionneurs ecASM moteur Électronique : machines et actionneurs"],
+  ["Machine asynchrone à rotor bobiné","Électricité et électronique","wound rotor motor Machines et actionneurs ecROT Électronique : machines et actionneurs"],
+  ["Moteur pas à pas bipolaire","Électricité et électronique","bipolar stepper motor Machines et actionneurs ecSTEP Électronique : machines et actionneurs"],
+  ["Moteur pas à pas unipolaire","Électricité et électronique","unipolar stepper motor Machines et actionneurs ecUST Électronique : machines et actionneurs"],
+  ["Servomoteur à consigne impulsionnelle","Électricité et électronique","RC servo motor Machines et actionneurs ecSER Électronique : machines et actionneurs"],
+  ["Génératrice tachymétrique","Électricité et électronique","tachogenerator Machines et actionneurs ecTACH Électronique : machines et actionneurs"],
+  ["Électroaimant à plongeur","Électricité et électronique","linear solenoid actuator Machines et actionneurs ecSOL Électronique : machines et actionneurs"],
+  ["Actionneur à bobine mobile","Électricité et électronique","voice coil actuator Machines et actionneurs ecVC Électronique : machines et actionneurs"],
+  ["Module à effet Peltier","Électricité et électronique","thermoelectric cooler Machines et actionneurs ecTEC Électronique : machines et actionneurs"],
+  ["Avertisseur piézoélectrique","Électricité et électronique","piezo buzzer Machines et actionneurs ecBZ Électronique : machines et actionneurs"],
+  ["Inverseur électrique","Électricité et électronique","SPDT changeover switch Commutateurs switcher Électronique : commutateurs"],
+  ["Relais","Électricité et électronique","relay Commutateurs relay Électronique : commutateurs"],
+  ["Interrupteur analogique","Électricité et électronique","analog switch Commutateurs switchAnalog Électronique : commutateurs"],
+  ["Poussoir normalement ouvert","Électricité et électronique","momentary push button NO Commutateurs ecNO Électronique : commutateurs"],
+  ["Poussoir normalement fermé","Électricité et électronique","momentary push button NC Commutateurs ecNC Électronique : commutateurs"],
+  ["Interrupteur bipolaire","Électricité et électronique","double pole single throw Commutateurs ecDPST Électronique : commutateurs"],
+  ["Inverseur bipolaire","Électricité et électronique","double pole double throw Commutateurs ecDPDT Électronique : commutateurs"],
+  ["Contacteur tripolaire","Électricité et électronique","three pole contactor Commutateurs ec3P Électronique : commutateurs"],
+  ["Interrupteur à lames souples","Électricité et électronique","reed switch ILS Commutateurs ecREED Électronique : commutateurs"],
+  ["Thermostat bimétallique","Électricité et électronique","thermal switch Commutateurs ecTH Électronique : commutateurs"],
+  ["Relais statique","Électricité et électronique","solid state relay Commutateurs ecSSR Électronique : commutateurs"],
+  ["Relais à fermeture avec bobine","Électricité et électronique","normally open relay Commutateurs ecRNO Électronique : commutateurs"],
+  ["Relais à ouverture avec bobine","Électricité et électronique","normally closed relay Commutateurs ecRNC Électronique : commutateurs"],
+  ["Relais inverseur avec bobine","Électricité et électronique","changeover relay Commutateurs ecRCO Électronique : commutateurs"],
+  ["Disjoncteur magnétothermique","Électricité et électronique","circuit breaker Commutateurs ecCB Électronique : commutateurs"],
+  ["Interrupteur différentiel","Électricité et électronique","residual current device Commutateurs ecRCD Électronique : commutateurs"],
+  ["LED","Électricité et électronique","light emitting diode DEL Diodes et optoélectronique led del Électronique : diodes et optoélectronique"],
+  ["Diode Zener","Électricité et électronique","Zener breakdown Diodes et optoélectronique zener Électronique : diodes et optoélectronique"],
+  ["Photodiode","Électricité et électronique","photodiode Diodes et optoélectronique photo Électronique : diodes et optoélectronique"],
+  ["Diode Schottky","Électricité et électronique","Schottky barrier Diodes et optoélectronique schottky Électronique : diodes et optoélectronique"],
+  ["Diode transil unidirectionnelle","Électricité et électronique","transient suppressor Diodes et optoélectronique ecTVS Électronique : diodes et optoélectronique"],
+  ["Transil bidirectionnelle","Électricité et électronique","bidirectional TVS Diodes et optoélectronique ecBTVS Électronique : diodes et optoélectronique"],
+  ["Diode à capacité variable","Électricité et électronique","varactor varicap Diodes et optoélectronique ecVARI Électronique : diodes et optoélectronique"],
+  ["Diode tunnel","Électricité et électronique","Esaki tunnel diode Diodes et optoélectronique ecTUN Électronique : diodes et optoélectronique"],
+  ["Diode PIN radiofréquence","Électricité et électronique","RF PIN diode Diodes et optoélectronique ecPIN Électronique : diodes et optoélectronique"],
+  ["Diode laser","Électricité et électronique","laser diode Diodes et optoélectronique ecLAS Électronique : diodes et optoélectronique"],
+  ["Photodiode à avalanche","Électricité et électronique","avalanche photodiode Diodes et optoélectronique ecAPD Électronique : diodes et optoélectronique"],
+  ["DEL tricolore à cathode commune","Électricité et électronique","RGB common cathode LED Diodes et optoélectronique ecRGB Électronique : diodes et optoélectronique"],
+  ["DEL bicolore antiparallèle","Électricité et électronique","bicolor LED Diodes et optoélectronique ecBLED Électronique : diodes et optoélectronique"],
+  ["Pont de Graetz","Électricité et électronique","full bridge rectifier Diodes et optoélectronique ecBR redresseur diode Électronique : diodes et optoélectronique"],
+  ["Pont redresseur triphasé","Électricité et électronique","three phase rectifier Diodes et optoélectronique ecBR3 Électronique : diodes et optoélectronique"],
+  ["Optocoupleur à phototransistor","Électricité et électronique","optocoupler Diodes et optoélectronique ecOPTO Électronique : diodes et optoélectronique"],
+  ["Optotriac","Électricité et électronique","optotriac coupler Diodes et optoélectronique ecOTR Électronique : diodes et optoélectronique"],
+  ["ALI européen avec alimentation","Électricité et électronique","powered operational amplifier Amplificateurs et traitement opampPower Électronique : amplificateurs et traitement"],
+  ["Multiplieur analogique ×Y","Électricité et électronique","analog multiplier Amplificateurs et traitement multiplierXY Électronique : amplificateurs et traitement"],
+  ["Bloc de gain électrique","Électricité et électronique","linear gain Amplificateurs et traitement gainBlockElectric Électronique : amplificateurs et traitement"],
+  ["Intégrateur","Électricité et électronique","integrator Amplificateurs et traitement integrator Électronique : amplificateurs et traitement"],
+  ["Dérivateur","Électricité et électronique","differentiator Amplificateurs et traitement derivator Électronique : amplificateurs et traitement"],
+  ["Filtre","Électricité et électronique","filter transfer function Amplificateurs et traitement filter Électronique : amplificateurs et traitement"],
+  ["Amplificateur d’instrumentation","Électricité et électronique","instrumentation amplifier Amplificateurs et traitement ecINA Électronique : amplificateurs et traitement"],
+  ["Amplificateur transimpédance","Électricité et électronique","current to voltage amplifier Amplificateurs et traitement ecTIA Électronique : amplificateurs et traitement"],
+  ["Amplificateur de transconductance","Électricité et électronique","operational transconductance amplifier Amplificateurs et traitement ecOTA Électronique : amplificateurs et traitement"],
+  ["Amplificateur différentiel à sorties symétriques","Électricité et électronique","fully differential amplifier Amplificateurs et traitement ecFDA Électronique : amplificateurs et traitement"],
+  ["Amplificateur d’isolement","Électricité et électronique","isolation amplifier Amplificateurs et traitement ecISO Électronique : amplificateurs et traitement"],
+  ["Amplificateur à gain commandé","Électricité et électronique","variable gain amplifier Amplificateurs et traitement ecVGA Électronique : amplificateurs et traitement"],
+  ["Amplificateur de charge","Électricité et électronique","charge amplifier Amplificateurs et traitement ecCHG Électronique : amplificateurs et traitement"],
+  ["Amplificateur logarithmique","Électricité et électronique","log amplifier Amplificateurs et traitement ecLOG Électronique : amplificateurs et traitement"],
+  ["Amplificateur exponentiel","Électricité et électronique","antilog amplifier Amplificateurs et traitement ecEXP Électronique : amplificateurs et traitement"],
+  ["Comparateur simple","Électricité et électronique","voltage comparator Amplificateurs et traitement ecCMP aop Électronique : amplificateurs et traitement"],
+  ["Comparateur à fenêtre","Électricité et électronique","window comparator Amplificateurs et traitement ecWIN Électronique : amplificateurs et traitement"],
+  ["Comparateur à hystérésis","Électricité et électronique","Schmitt trigger Amplificateurs et traitement ecSCH Électronique : amplificateurs et traitement"],
+  ["Échantillonneur bloqueur","Électricité et électronique","sample and hold Amplificateurs et traitement ecSH Électronique : amplificateurs et traitement"],
+  ["Détecteur de crête","Électricité et électronique","peak detector Amplificateurs et traitement ecPEAK Électronique : amplificateurs et traitement"],
+  ["Redresseur de précision","Électricité et électronique","absolute value rectifier Amplificateurs et traitement ecABS Électronique : amplificateurs et traitement"],
+  ["Convertisseur efficace continu","Électricité et électronique","true RMS to DC Amplificateurs et traitement ecRMS Électronique : amplificateurs et traitement"],
+  ["Oscillateur commandé en tension","Électricité et électronique","voltage controlled oscillator Amplificateurs et traitement ecVCO Électronique : amplificateurs et traitement"],
+  ["Convertisseur fréquence tension","Électricité et électronique","frequency to voltage Amplificateurs et traitement ecFVC Électronique : amplificateurs et traitement"],
+  ["Boucle à verrouillage de phase","Électricité et électronique","phase locked loop Amplificateurs et traitement ecPLL Électronique : amplificateurs et traitement"],
+  ["Mélangeur de fréquence","Électricité et électronique","RF mixer Amplificateurs et traitement ecMIX Électronique : amplificateurs et traitement"],
+  ["Convertisseur numérique-analogique","Électricité et électronique","digital to analog DAC Conversion numérique dacBlock Électronique : conversion numérique"],
+  ["Convertisseur analogique-numérique","Électricité et électronique","analog to digital ADC Conversion numérique adcBlock Électronique : conversion numérique"],
+  ["CAN à approximations successives","Électricité et électronique","successive approximation ADC Conversion numérique ecSAR Électronique : conversion numérique"],
+  ["CAN parallèle","Électricité et électronique","flash ADC Conversion numérique ecFLASH Électronique : conversion numérique"],
+  ["CAN sigma delta","Électricité et électronique","delta sigma ADC Conversion numérique ecDS Électronique : conversion numérique"],
+  ["CNA en échelle R-2R","Électricité et électronique","ladder DAC Conversion numérique ecR2R Électronique : conversion numérique"],
+  ["Modulateur de largeur d’impulsion","Électricité et électronique","pulse width modulator Conversion numérique ecPWM Électronique : conversion numérique"],
+  ["Compteur d’impulsions","Électricité et électronique","pulse counter Logique séquentielle counterIEC Électronique : logique séquentielle"],
+  ["Verrou RS actif haut","Électricité et électronique","SR latch Logique séquentielle ecRS Électronique : logique séquentielle"],
+  ["Verrou D transparent","Électricité et électronique","D latch Logique séquentielle ecDL Électronique : logique séquentielle"],
+  ["Bascule D sur front montant","Électricité et électronique","D flip flop rising edge Logique séquentielle ecDFF Électronique : logique séquentielle"],
+  ["Bascule D sur front descendant","Électricité et électronique","D flip flop falling edge Logique séquentielle ecDFN Électronique : logique séquentielle"],
+  ["Bascule D à remise à zéro","Électricité et électronique","D flip flop reset Logique séquentielle ecDCLR Électronique : logique séquentielle"],
+  ["Bascule JK","Électricité et électronique","JK flip flop Logique séquentielle ecJK Électronique : logique séquentielle"],
+  ["Bascule T","Électricité et électronique","toggle flip flop Logique séquentielle ecTFF Électronique : logique séquentielle"],
+  ["Monostable","Électricité et électronique","one shot monostable Logique séquentielle ecONE Électronique : logique séquentielle"],
+  ["Multivibrateur astable","Électricité et électronique","astable oscillator Logique séquentielle ecAST Électronique : logique séquentielle"],
+  ["Registre série parallèle","Électricité et électronique","serial in parallel out Logique séquentielle ecSIPO Électronique : logique séquentielle"],
+  ["Registre parallèle série","Électricité et électronique","parallel in serial out Logique séquentielle ecPISO Électronique : logique séquentielle"],
+  ["Compteur en anneau à quatre étages","Électricité et électronique","ring counter Logique séquentielle ecRING Électronique : logique séquentielle"],
+  ["Compteur Johnson à quatre étages","Électricité et électronique","twisted ring counter Logique séquentielle ecJOHN Électronique : logique séquentielle"],
+  ["Compteur binaire 2 bits","Électricité et électronique","up counter 2 Logique séquentielle ecUp2 Électronique : logique séquentielle"],
+  ["Décompteur binaire 2 bits","Électricité et électronique","down counter 2 Logique séquentielle ecDown2 Électronique : logique séquentielle"],
+  ["Compteur binaire 3 bits","Électricité et électronique","up counter 3 Logique séquentielle ecUp3 Électronique : logique séquentielle"],
+  ["Décompteur binaire 3 bits","Électricité et électronique","down counter 3 Logique séquentielle ecDown3 Électronique : logique séquentielle"],
+  ["Compteur binaire 4 bits","Électricité et électronique","up counter 4 Logique séquentielle ecUp4 Électronique : logique séquentielle"],
+  ["Décompteur binaire 4 bits","Électricité et électronique","down counter 4 Logique séquentielle ecDown4 Électronique : logique séquentielle"],
+  ["Compteur binaire 8 bits","Électricité et électronique","up counter 8 Logique séquentielle ecUp8 Électronique : logique séquentielle"],
+  ["Décompteur binaire 8 bits","Électricité et électronique","down counter 8 Logique séquentielle ecDown8 Électronique : logique séquentielle"],
+  ["Thermistance CTN à deux bornes","Électricité et électronique","NTC thermistor CTN Capteurs ntcResistor Électronique : capteurs"],
+  ["Photorésistance","Électricité et électronique","LDR light dependent resistor Capteurs photoresistor Électronique : capteurs"],
+  ["Sonde résistive au platine","Électricité et électronique","platinum RTD Pt100 Capteurs ecRTD Électronique : capteurs"],
+  ["Thermocouple","Électricité et électronique","thermocouple junction Capteurs ecTC temperature Électronique : capteurs"],
+  ["Capteur de température intégré","Électricité et électronique","temperature sensor Capteurs ecTMP Électronique : capteurs"],
+  ["Jauge de déformation","Électricité et électronique","strain gauge Capteurs ecSTR contrainte Électronique : capteurs"],
+  ["Cellule de pesée en pont","Électricité et électronique","load cell Capteurs ecLOAD Électronique : capteurs"],
+  ["Capteur de pression différentielle","Électricité et électronique","differential pressure sensor Capteurs ecPRS Électronique : capteurs"],
+  ["Accéléromètre triaxial","Électricité et électronique","three axis accelerometer Capteurs ecACC Électronique : capteurs"],
+  ["Gyromètre","Électricité et électronique","angular rate gyro Capteurs ecGYR gyroscope Électronique : capteurs"],
+  ["Sonde Hall intégrée","Électricité et électronique","Hall effect sensor Capteurs ecHALL Électronique : capteurs"],
+  ["Magnétorésistance","Électricité et électronique","magnetoresistor Capteurs ecMR Électronique : capteurs"],
+  ["Bobine exploratrice","Électricité et électronique","search coil flux Capteurs ecFLUX Électronique : capteurs"],
+  ["Bobine de Rogowski","Électricité et électronique","Rogowski current coil Capteurs ecROG Électronique : capteurs"],
+  ["Capteur inductif différentiel","Électricité et électronique","linear variable differential transformer Capteurs ecLVDT Électronique : capteurs"],
+  ["Codeur incrémental en quadrature","Électricité et électronique","quadrature encoder Capteurs ecENC Électronique : capteurs"],
+  ["Capteur capacitif de distance","Électricité et électronique","capacitive displacement sensor Capteurs ecCAPS Électronique : capteurs"],
+  ["Hygromètre capacitif","Électricité et électronique","humidity sensor Capteurs ecHUM Électronique : capteurs"],
+  ["Électrode de pH","Électricité et électronique","pH electrode Capteurs ecPH Électronique : capteurs"],
+  ["Cellule conductimétrique","Électricité et électronique","conductivity cell Capteurs ecCOND Électronique : capteurs"],
+  ["Débitmètre à impulsions","Électricité et électronique","pulse flow sensor Capteurs ecFLOW Électronique : capteurs"],
+  ["Microphone électret","Électricité et électronique","electret microphone Capteurs ecMIC Électronique : capteurs"],
+  ["Récepteur infrarouge démodulé","Électricité et électronique","infrared receiver Capteurs ecIR Électronique : capteurs"],
+  ["Détecteur pyroélectrique","Électricité et électronique","passive infrared motion sensor Capteurs ecPIR Électronique : capteurs"],
+  ["Porte ET","Électricité et électronique","and gate Logique combinatoire and Électronique : logique combinatoire"],
+  ["Porte OU","Électricité et électronique","or gate Logique combinatoire or Électronique : logique combinatoire"],
+  ["Porte OU exclusif","Électricité et électronique","xor gate Logique combinatoire xor Électronique : logique combinatoire"],
+  ["Porte NON-ET","Électricité et électronique","nand gate Logique combinatoire nand Électronique : logique combinatoire"],
+  ["Porte NON-OU","Électricité et électronique","nor gate Logique combinatoire nor Électronique : logique combinatoire"],
+  ["Porte NON","Électricité et électronique","inverter NOT gate Logique combinatoire not Électronique : logique combinatoire"],
+  ["ET · 3 entrées","Électricité et électronique","and gate 3 input Logique combinatoire ecand3 Électronique : logique combinatoire"],
+  ["ET · 4 entrées","Électricité et électronique","and gate 4 input Logique combinatoire ecand4 Électronique : logique combinatoire"],
+  ["ET · 5 entrées","Électricité et électronique","and gate 5 input Logique combinatoire ecand5 Électronique : logique combinatoire"],
+  ["ET · 6 entrées","Électricité et électronique","and gate 6 input Logique combinatoire ecand6 Électronique : logique combinatoire"],
+  ["ET · 8 entrées","Électricité et électronique","and gate 8 input Logique combinatoire ecand8 Électronique : logique combinatoire"],
+  ["OU · 3 entrées","Électricité et électronique","or gate 3 input Logique combinatoire ecor3 Électronique : logique combinatoire"],
+  ["OU · 4 entrées","Électricité et électronique","or gate 4 input Logique combinatoire ecor4 Électronique : logique combinatoire"],
+  ["OU · 5 entrées","Électricité et électronique","or gate 5 input Logique combinatoire ecor5 Électronique : logique combinatoire"],
+  ["OU · 6 entrées","Électricité et électronique","or gate 6 input Logique combinatoire ecor6 Électronique : logique combinatoire"],
+  ["OU · 8 entrées","Électricité et électronique","or gate 8 input Logique combinatoire ecor8 Électronique : logique combinatoire"],
+  ["OU exclusif · 3 entrées","Électricité et électronique","xor gate 3 input Logique combinatoire ecxor3 Électronique : logique combinatoire"],
+  ["OU exclusif · 4 entrées","Électricité et électronique","xor gate 4 input Logique combinatoire ecxor4 Électronique : logique combinatoire"],
+  ["OU exclusif · 5 entrées","Électricité et électronique","xor gate 5 input Logique combinatoire ecxor5 Électronique : logique combinatoire"],
+  ["OU exclusif · 6 entrées","Électricité et électronique","xor gate 6 input Logique combinatoire ecxor6 Électronique : logique combinatoire"],
+  ["OU exclusif · 8 entrées","Électricité et électronique","xor gate 8 input Logique combinatoire ecxor8 Électronique : logique combinatoire"],
+  ["NON-ET · 3 entrées","Électricité et électronique","nand gate 3 input Logique combinatoire ecnand3 Électronique : logique combinatoire"],
+  ["NON-ET · 4 entrées","Électricité et électronique","nand gate 4 input Logique combinatoire ecnand4 Électronique : logique combinatoire"],
+  ["NON-ET · 5 entrées","Électricité et électronique","nand gate 5 input Logique combinatoire ecnand5 Électronique : logique combinatoire"],
+  ["NON-ET · 6 entrées","Électricité et électronique","nand gate 6 input Logique combinatoire ecnand6 Électronique : logique combinatoire"],
+  ["NON-ET · 8 entrées","Électricité et électronique","nand gate 8 input Logique combinatoire ecnand8 Électronique : logique combinatoire"],
+  ["NON-OU · 3 entrées","Électricité et électronique","nor gate 3 input Logique combinatoire ecnor3 Électronique : logique combinatoire"],
+  ["NON-OU · 4 entrées","Électricité et électronique","nor gate 4 input Logique combinatoire ecnor4 Électronique : logique combinatoire"],
+  ["NON-OU · 5 entrées","Électricité et électronique","nor gate 5 input Logique combinatoire ecnor5 Électronique : logique combinatoire"],
+  ["NON-OU · 6 entrées","Électricité et électronique","nor gate 6 input Logique combinatoire ecnor6 Électronique : logique combinatoire"],
+  ["NON-OU · 8 entrées","Électricité et électronique","nor gate 8 input Logique combinatoire ecnor8 Électronique : logique combinatoire"],
+  ["Parité paire · 2 entrées","Électricité et électronique","xnor gate 2 input Logique combinatoire ecxnor2 Électronique : logique combinatoire"],
+  ["Parité paire · 3 entrées","Électricité et électronique","xnor gate 3 input Logique combinatoire ecxnor3 Électronique : logique combinatoire"],
+  ["Parité paire · 4 entrées","Électricité et électronique","xnor gate 4 input Logique combinatoire ecxnor4 Électronique : logique combinatoire"],
+  ["Parité paire · 5 entrées","Électricité et électronique","xnor gate 5 input Logique combinatoire ecxnor5 Électronique : logique combinatoire"],
+  ["Parité paire · 6 entrées","Électricité et électronique","xnor gate 6 input Logique combinatoire ecxnor6 Électronique : logique combinatoire"],
+  ["Parité paire · 8 entrées","Électricité et électronique","xnor gate 8 input Logique combinatoire ecxnor8 Électronique : logique combinatoire"],
+  ["Tampon logique","Électricité et électronique","logic buffer Logique combinatoire ecBUF Électronique : logique combinatoire"],
+  ["Tampon trois états","Électricité et électronique","tri state buffer Logique combinatoire ecTRZ Électronique : logique combinatoire"],
+  ["Inverseur trois états","Électricité et électronique","tri state inverter Logique combinatoire ecINVZ Électronique : logique combinatoire"],
+  ["Inverseur à collecteur ouvert","Électricité et électronique","open collector inverter Logique combinatoire ecOC Électronique : logique combinatoire"],
+  ["Majorité à trois entrées","Électricité et électronique","majority gate Logique combinatoire ecMAJ Électronique : logique combinatoire"],
+  ["Demi-additionneur","Électricité et électronique","half adder Logique combinatoire ecHA Électronique : logique combinatoire"],
+  ["Additionneur complet","Électricité et électronique","full adder Logique combinatoire ecFA Électronique : logique combinatoire"],
+  ["Demi-soustracteur","Électricité et électronique","half subtractor Logique combinatoire ecHS Électronique : logique combinatoire"],
+  ["Soustracteur complet","Électricité et électronique","full subtractor Logique combinatoire ecFS Électronique : logique combinatoire"],
+  ["Comparateur logique un bit","Électricité et électronique","bit comparator Logique combinatoire ecCMP1 Électronique : logique combinatoire"],
+  ["Décodeur BCD vers sept segments","Électricité et électronique","seven segment decoder Logique combinatoire ecBCD Électronique : logique combinatoire"],
+  ["Convertisseur binaire vers Gray","Électricité et électronique","binary to Gray code Logique combinatoire ecGRAY Électronique : logique combinatoire"],
+  ["Convertisseur Gray vers binaire","Électricité et électronique","Gray to binary Logique combinatoire ecBIN Électronique : logique combinatoire"],
+  ["Multiplexeur 2 vers 1","Électricité et électronique","multiplexer mux 2 Logique combinatoire ecMux2 Électronique : logique combinatoire"],
+  ["Démultiplexeur 1 vers 2","Électricité et électronique","demultiplexer demux 2 Logique combinatoire ecDemux2 Électronique : logique combinatoire"],
+  ["Décodeur 1 vers 2","Électricité et électronique","binary decoder 2 Logique combinatoire ecDec2 Électronique : logique combinatoire"],
+  ["Encodeur prioritaire 2 vers 1","Électricité et électronique","priority encoder 2 Logique combinatoire ecEnc2 Électronique : logique combinatoire"],
+  ["Multiplexeur 4 vers 1","Électricité et électronique","multiplexer mux 4 Logique combinatoire ecMux4 Électronique : logique combinatoire"],
+  ["Démultiplexeur 1 vers 4","Électricité et électronique","demultiplexer demux 4 Logique combinatoire ecDemux4 Électronique : logique combinatoire"],
+  ["Décodeur 2 vers 4","Électricité et électronique","binary decoder 4 Logique combinatoire ecDec4 Électronique : logique combinatoire"],
+  ["Encodeur prioritaire 4 vers 2","Électricité et électronique","priority encoder 4 Logique combinatoire ecEnc4 Électronique : logique combinatoire"],
+  ["Multiplexeur 8 vers 1","Électricité et électronique","multiplexer mux 8 Logique combinatoire ecMux8 Électronique : logique combinatoire"],
+  ["Démultiplexeur 1 vers 8","Électricité et électronique","demultiplexer demux 8 Logique combinatoire ecDemux8 Électronique : logique combinatoire"],
+  ["Décodeur 3 vers 8","Électricité et électronique","binary decoder 8 Logique combinatoire ecDec8 Électronique : logique combinatoire"],
+  ["Encodeur prioritaire 8 vers 3","Électricité et électronique","priority encoder 8 Logique combinatoire ecEnc8 Électronique : logique combinatoire"],
+  ["Transistor NPN","Électricité et électronique","bipolar BJT Transistors et thyristors npn bipolaire Électronique : transistors et thyristors"],
+  ["Transistor PNP","Électricité et électronique","bipolar BJT Transistors et thyristors pnp Électronique : transistors et thyristors"],
+  ["JFET canal N","Électricité et électronique","N channel junction FET Transistors et thyristors ecNJF Électronique : transistors et thyristors"],
+  ["JFET canal P","Électricité et électronique","P channel junction FET Transistors et thyristors ecPJF Électronique : transistors et thyristors"],
+  ["MOS canal N à enrichissement","Électricité et électronique","N channel enhancement MOSFET Transistors et thyristors ecNMOS mosfet transistor Électronique : transistors et thyristors"],
+  ["MOS canal P à enrichissement","Électricité et électronique","P channel enhancement MOSFET Transistors et thyristors ecPMOS mosfet transistor Électronique : transistors et thyristors"],
+  ["MOS canal N à déplétion","Électricité et électronique","N depletion MOSFET Transistors et thyristors ecDMN Électronique : transistors et thyristors"],
+  ["MOS canal P à déplétion","Électricité et électronique","P depletion MOSFET Transistors et thyristors ecDMP Électronique : transistors et thyristors"],
+  ["NMOS à substrat accessible","Électricité et électronique","four terminal NMOS Transistors et thyristors ecN4 Électronique : transistors et thyristors"],
+  ["PMOS à substrat accessible","Électricité et électronique","four terminal PMOS Transistors et thyristors ecP4 Électronique : transistors et thyristors"],
+  ["Transistor bipolaire à grille isolée","Électricité et électronique","insulated gate bipolar Transistors et thyristors ecIGBT igbt Électronique : transistors et thyristors"],
+  ["Darlington NPN","Électricité et électronique","NPN Darlington pair Transistors et thyristors ecDARN Électronique : transistors et thyristors"],
+  ["Darlington PNP","Électricité et électronique","PNP Darlington pair Transistors et thyristors ecDARP Électronique : transistors et thyristors"],
+  ["Phototransistor","Électricité et électronique","phototransistor Transistors et thyristors ecPTR Électronique : transistors et thyristors"],
+  ["Thyristor","Électricité et électronique","silicon controlled rectifier Transistors et thyristors ecSCR Électronique : transistors et thyristors"],
+  ["Thyristor blocable","Électricité et électronique","gate turn off thyristor Transistors et thyristors ecGTO Électronique : transistors et thyristors"],
+  ["Triac","Électricité et électronique","bidirectional thyristor Transistors et thyristors ecTRIAC Électronique : transistors et thyristors"],
+  ["Diac","Électricité et électronique","bidirectional trigger diode Transistors et thyristors ecDIAC Électronique : transistors et thyristors"],
+  ["Transistor unijonction","Électricité et électronique","unijunction transistor Transistors et thyristors ecUJT Électronique : transistors et thyristors"],
+  ["Source ponctuelle","Optique","pointLight Appareils et composants optiques"],
+  ["Source étendue","Optique","extendedLight Appareils et composants optiques"],
+  ["Lampe spectrale","Optique","spectralLamp Appareils et composants optiques"],
+  ["Fibre optique","Optique","fiber Appareils et composants optiques"],
+  ["Laser","Optique","laser source faisceau Appareils et composants optiques"],
+  ["Lentille biconvexe","Optique","thickConverge Appareils et composants optiques"],
+  ["Lentille biconcave","Optique","thickDiverge Appareils et composants optiques"],
+  ["Lentille plan-convexe","Optique","planoConvex Appareils et composants optiques"],
+  ["Lentille plan-concave","Optique","planoConcave Appareils et composants optiques"],
+  ["Ménisque convergent","Optique","meniscusPlus Appareils et composants optiques"],
+  ["Ménisque divergent","Optique","meniscusMinus Appareils et composants optiques"],
+  ["Lentille cylindrique","Optique","cylinderLens Appareils et composants optiques"],
+  ["Objectif optique","Optique","objective Appareils et composants optiques"],
+  ["Miroir parabolique","Optique","parabolicMirror Appareils et composants optiques"],
+  ["Séparatrice","Optique","beam cube Appareils et composants optiques"],
+  ["Dioptre sphérique","Optique","sphereInterface Appareils et composants optiques"],
+  ["Fentes de Young","Optique","doubleSlit Appareils et composants optiques"],
+  ["Réseau (symbole)","Optique","grating Appareils et composants optiques"],
+  ["Interféromètre Mach–Zehnder","Optique","opticMachZehnder Appareils et composants optiques"],
+  ["Interféromètre de Fizeau","Optique","opticFizeau Appareils et composants optiques"],
+  ["Réseau blazé","Optique","opticReflectiveGrating Appareils et composants optiques"],
+  ["Obstacle opaque","Optique","opaque Appareils et composants optiques"],
+  ["Ouverture circulaire","Optique","apertureRound Appareils et composants optiques"],
+  ["Ouverture rectangulaire","Optique","apertureRect Appareils et composants optiques"],
+  ["Interféromètre","Optique","interferometer Appareils et composants optiques"],
+  ["Diaphragme iris","Optique","iris Appareils et composants optiques"],
+  ["Polariseur","Optique","polarizer Appareils et composants optiques"],
+  ["Filtre à densité neutre","Optique","opticNeutralDensity Appareils et composants optiques"],
+  ["Filtre optique","Optique","opticFilter Appareils et composants optiques"],
+  ["Lame retardatrice","Optique","wavePlate Appareils et composants optiques"],
+  ["Analyseur","Optique","analyzer Appareils et composants optiques"],
+  ["Prisme de Wollaston","Optique","jonesPrism Appareils et composants optiques"],
+  ["Table optique","Optique","benchOptic Appareils et composants optiques"],
+  ["Monture de miroir","Optique","opticMirrorMount Appareils et composants optiques"],
+  ["Goniomètre","Optique","opticGoniometer Appareils et composants optiques"],
+  ["Spectromètre compact","Optique","opticSpectrometer Appareils et composants optiques"],
+  ["Autocollimateur","Optique","opticAutocollimator viseur lunette Appareils et composants optiques"],
+  ["Profileur de faisceau","Optique","opticBeamProfile Appareils et composants optiques"],
+  ["Collimateur","Optique","collimator Appareils et composants optiques"],
+  ["Microscope","Optique","microscope Appareils et composants optiques"],
+  ["Lunette / télescope","Optique","telescope viseur galilee kepler Appareils et composants optiques"],
+  ["Caméra CCD","Optique","ccd Appareils et composants optiques"],
+  ["Photodiode (banc optique)","Optique","photodiode Appareils et composants optiques"],
+  ["Capteur optique","Optique","detectorLight Appareils et composants optiques"],
+  ["Puissancemètre optique","Optique","beamPower Appareils et composants optiques"],
+  ["Écran à franges","Optique","fringeScreen Appareils et composants optiques"],
+  ["Rail / banc horizontal","Mécanique","bench Mécanique"],
+  ["Levier","Mécanique","lever Mécanique"],
+  ["Pendule simple","Mécanique","pendulum pesant Mécanique"],
+  ["Engrenage","Mécanique","gear roue dentee Mécanique"],
+  ["Glissière","Mécanique","axis Mécanique"],
+  ["Plaque chauffante","Thermodynamique","heater Thermodynamique"],
+  ["Bain thermostaté","Thermodynamique","bath bain marie thermostat Thermodynamique"],
+  ["Résistance thermique","Thermodynamique","thermalres conduction Thermodynamique"],
+  ["Réfrigérant","Thermodynamique","condenser Thermodynamique"],
+  ["Dissipateur à ailettes","Thermodynamique","heatsink radiateur Thermodynamique"],
+  ["Capacité thermique","Thermodynamique","heatcapacity Thermodynamique"],
+  ["Bécher","Thermodynamique","beaker Thermodynamique"],
+  ["Erlenmeyer","Thermodynamique","flask Thermodynamique"],
+  ["Burette","Thermodynamique","burette Thermodynamique"],
+  ["Agitateur magnétique","Thermodynamique","stirrer Thermodynamique"],
+  ["Ballon à distiller","Thermodynamique","retort Thermodynamique"],
+  ["Thermomètre","Thermodynamique","thermometer Thermodynamique"],
+  ["Sonde Pt100","Thermodynamique","pt100 Thermodynamique"],
+  ["Flux thermique","Thermodynamique","heatFlow Thermodynamique"],
+  ["Raccord en T","Fluides","tee Fluides"],
+  ["Tuyau","Fluides","pipe siphon conduite tube coude Fluides"],
+  ["Vanne","Fluides","valve Fluides"],
+  ["Filtre / membrane","Fluides","filterfluid Fluides"],
+  ["Réservoir","Fluides","tank Fluides"],
+  ["Vases communicants","Fluides","reservoirPair Fluides"],
+  ["Manomètre","Fluides","manometer Fluides"],
+  ["Prise de pression","Fluides","pressureTap Fluides"],
+  ["Débitmètre à flotteur","Fluides","rotameter Fluides"],
+  ["Tube de Pitot","Fluides","pitot Fluides"],
+  ["Haut-parleur","Ondes","speaker Ondes"],
+  ["Microphone","Ondes","mic Ondes"],
+  ["Source acoustique","Ondes","soundsource Ondes"],
+  ["Récepteur acoustique","Ondes","soundreceiver Ondes"],
+  ["Émetteur ultrasonore","Ondes","ultrasource Ondes"],
+  ["Récepteur ultrasonore","Ondes","ultrareceiver Ondes"],
+  ["Vibreur","Ondes","buzzer Ondes"],
+  ["Excitateur de corde","Ondes","stringDriver Ondes"],
+  ["Diapason","Ondes","tuningfork Ondes"],
+  ["Tube de Kundt","Ondes","kundt Ondes"],
+  ["Résonateur acoustique","Ondes","resonator Ondes"],
+  ["Membrane vibrante","Ondes","drum Ondes"],
+  ["Guide d’onde","Ondes","waveguide Ondes"],
+  ["Armatures parallèles","Électromagnétisme","parallelplates condensateur plan electrode plaques Champs et charges"],
+  ["Antenne","Électromagnétisme","antenna Champs et charges"],
+  ["Bobines de Helmholtz","Électromagnétisme","helmholtz champ magnetique Champs et charges"],
+  ["Électroaimant","Électromagnétisme","electromag champ magnetique Champs et charges"],
+  ["Aimant avec axe de champ","Électromagnétisme","magnetField Champs et charges"],
+  ["Spire de mesure","Électromagnétisme","inductionRing Champs et charges"],
+  ["Cage de Faraday","Électromagnétisme","faraday Champs et charges"],
+  ["Plaque à effet Hall","Électromagnétisme","hallPlate Champs et charges"],
+  ["Fluxmètre","Électromagnétisme","fluxmeter Champs et charges"],
+  ["Détecteur de position","Mesures et capteurs","positionSensor Capteurs et mesures"],
+  ["Capteur de vitesse","Mesures et capteurs","speedSensor Capteurs et mesures"],
+  ["Codeur rotatif","Mesures et capteurs","encoder Capteurs et mesures"],
+  ["Dynamomètre","Mesures et capteurs","newtonmeter Capteurs et mesures"],
+  ["Capteur de force","Mesures et capteurs","weighing Capteurs et mesures"],
+  ["Accéléromètre","Mesures et capteurs","accelerometer Capteurs et mesures"],
+  ["Balance de mesure","Mesures et capteurs","balancePhysics Capteurs et mesures"],
+  ["Barrière photoélectrique","Mesures et capteurs","gatePhysics Capteurs et mesures"],
+  ["Moteur avec arbre","Mesures et capteurs","rotor Capteurs et mesures"],
+  ["Point de mesure","Mesures et capteurs","probe Capteurs et mesures"],
+  ["Chronomètre numérique","Mesures et capteurs","chronograph Capteurs et mesures"],
+  ["Interface d’acquisition","Mesures et capteurs","daq Capteurs et mesures"],
+  ["Multimètre numérique","Mesures et capteurs","multisensor voltmetre Capteurs et mesures"],
+  ["Oscilloscope à deux entrées","Mesures et capteurs","scopeSignal Capteurs et mesures"],
+  ["Bloc générique à quatre ports","Mesures et capteurs","custom Capteurs et mesures"],
+  ["Liaison entre appareils","Courbes, dessin et texte","tuyau cable signal faisceau Dessin libre"]];
 
-return {schemasModels};
+return {schemasModels, schemasObjects};
 })();
 modules.schemas = (() => {
 const {schemasPage} = modules.schemaspage;
-const {schemasModels} = modules.schemascatalog;
+const {schemasModels,schemasObjects} = modules.schemascatalog;
 
 const subjects={
   'Optique':'optics','Optique ondulatoire':'optics','Électricité':'electric','Signaux et puissance':'electric',
@@ -74170,6 +74876,7 @@ function subjectOf([name,category]) {
   if(name==='Portrait de phase') return 'mechanics';
   return subjects[category]??'electric';
 }
+const courseObjects=schemasObjects;
 function modelsFor(subject,search='') {
   const term=normalize(search.trim());
   return schemasModels.filter(model=>subjectOf(model)===subject&&(!term||normalize(model.join(' ')).includes(term)));
@@ -74264,6 +74971,7 @@ function initSchemas(api) {
     edition:()=>editor?.edition()??[],
     zoom:factor=>later(()=>editor.zoom(factor)),
     model:name=>later(()=>editor.modele(name)),
+    object:name=>later(()=>{const entry=editor.catalogue().find(o=>o.t&&o.nom===name);if(entry) editor.prend(entry);}),
     mount:data=>later(()=>editor.montage(data)),
     prepare:start,
     catalogue:()=>editor?.catalogue()??null,
@@ -74284,7 +74992,7 @@ function initSchemas(api) {
   };
 }
 
-return {modelsFor, initSchemas};
+return {courseObjects, modelsFor, initSchemas};
 })();
 modules.app = (() => {
 const {keepTabCopy} = modules.filet;
@@ -74296,7 +75004,7 @@ const {preferencesDialog} = modules.preferences;
 const {bankStatus,bank,findReactions,reactionDrawing} = modules.reactionbank;
 const {reactionTypes,reactionLevels,typeDrawing,generalPlan,speciesDrawing} = modules.reactiontypes;
 const {prepaSchemas} = modules.prepaschemas;
-const {transform,nextStep} = modules.transformations;
+const {transform,transformationNames,nextStep} = modules.transformations;
 const {criteria,examples,organicMatches,organicDrawing} = modules.organic;
 const {tipFields,readTips} = modules.scientifictext;
 const {defaultTips} = modules.mechanics;
@@ -74318,12 +75026,13 @@ const {images} = modules.images;
 const {sortStudies} = modules.etudes;
 const {pageKinds,mixesPage,movePage,createPageGestures,kindIcon} = modules.pages;
 const {mountSvgExport} = modules.mountview;
-const {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} = modules.commandes;
+const {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus,withoutRepeats} = modules.commandes;
 const {foldSymbol} = modules.symbolindex;
 const {barGroups} = modules.barre;
-const {createLibrary} = modules.bibliotheque;
+const {createLibrary,libraryTypes} = modules.bibliotheque;
 const {createScreen,commandTree} = modules.ecran;
-const {modelsFor,initSchemas} = modules.schemas;
+const {modelsFor,courseObjects,initSchemas} = modules.schemas;
+const {accessRows} = modules.acces;
 const {blankMount,mountBounds,mountSymbols} = modules.mounts;
 const {fuseAtoms,overlapPairs,reflectDrawing} = modules.editing;
 const {rectifyPlate,migrationFromPhoto,parseLanePlate,plateRows} = modules.chromatography;
@@ -77379,7 +78088,7 @@ function fillReactionResults(sides,coefficients) {
       quantities?.rows[i].moles,quantities?.rows[i].grams])]),'csv','text/csv;charset=utf-8');
   actions.append(solve,save);results.replaceChildren(view,detail,table,actions,result);
 }
-function labDialog() {
+function labDialog(wanted='') {
   const panel=$('labPanel'),form=$('labForm'),select=$('labTool'),fields=$('labFields');
   const result=$('labResult'),error=$('labError'),origin=document.activeElement;
   const close=()=>{
@@ -77387,6 +78096,7 @@ function labDialog() {
     document.body.classList.remove('lab-open');
     if(origin?.isConnected&&origin.getClientRects().length) origin.focus();
     else $('palette').focus();
+    if(panel.contains(document.activeElement)) document.activeElement.blur();
   };
   $('labClose').onclick=close;
   panel.onkeydown=e=>{
@@ -77428,6 +78138,7 @@ function labDialog() {
       } catch(err) {error.textContent=err.message;error.scrollIntoView({block:'nearest'});}
     };
   }
+  if(labTools[wanted]) {select.value=wanted;select.onchange();}
   select.focus();
 }
 function ionicStrengthDialog() {
@@ -78567,6 +79278,59 @@ function structureShortcuts() {
     ['Inverser la sélection','Édition',()=>selectAll(true)]
   ];
 }
+function openResources(ask) {
+  if(screen?.openLibrary(ask)) return;
+  if(mountMode) focusMountSearch(ask.type!=='Modèles');
+  else if(ask.type==='Molécules') referenceDialog(ask.query??'');
+  else {showTemplates();if(ask.query) {$('templateSearch').value=ask.query;$('templateSearch').oninput?.();}}
+}
+function objectChoice(name) {
+  const found=(mountMode?mountEditor.quickActions(objectPalette):drawingActions())?.actions.find(([label])=>label.startsWith(name));
+  if(!found) return false;
+  const [title,action]=found;
+  if(!Array.isArray(action)) {action();return true;}
+  modal(title,'<div class="command-list"></div>',null);
+  for(const [label,run] of action) {
+    const button=document.createElement('button');button.type='button';button.textContent=label;
+    button.onclick=()=>{$('dialog').close();run();};$('dialogBody').querySelector('.command-list').append(button);
+  }
+  return true;
+}
+function runAccess({kind,value,need,name}) {
+  const missing=()=>{throw Error(need||name+' n’est pas disponible ici.');};
+  if(kind==='click') {
+    const button=$(value);
+    if(button.hidden||button.disabled) missing();
+    button.click();
+  } else if(kind==='tool') setTool(value);
+  else if(kind==='bond') {setTool('bond');$('bondOrders').querySelector('[data-bond-order="'+value+'"]').click();}
+  else if(kind==='arrow') {arrow=value;setTool('arrow');}
+  else if(kind==='export') exportDialog(value);
+  else if(kind==='library') {
+    const type=libraryTypes.find(entry=>value===entry||value.startsWith(entry+' '))??'Tout';
+    openResources({type,subject:mountMode?mountEditor.scope():'',query:value.slice(type.length+1)});
+  } else if(kind==='rule') {$('selectionRule').value=value;setStatus(name);}
+  else if(kind==='command') schemas.command(value);
+  else if(kind==='rescue') $(value).click();
+  else if(kind==='run') ({settings,references:()=>referenceDialog(),groups:()=>referenceDialog('groups'),resetKeys})[value]();
+  else if(kind==='field') {
+    if(!mountEditor.selected()) missing();
+    if(screen?.active&&!screen.right||!screen?.active&&$('modelPanel').hidden) $(screen?.active?'panel':'toggleModels').click();
+    $('mountInspectTab').click();
+    requestAnimationFrame(()=>{const field=$(value);if(field.offsetParent) field.focus();else showError(Error(need));});
+  } else if(kind==='quick') {if(!objectChoice(value)) missing();}
+  else if(kind==='context') {
+    const entry=(mountMode?mountEditor.mountContext($('mountStage'),true):drawingContext(stage,true))?.entries.find(row=>row&&new RegExp('^'+value).test(row[0]));
+    if(!entry||entry[2]===false) missing();
+    entry[1]();
+  }
+}
+function resetKeys() {
+  modal('Réinitialiser les raccourcis','<p>Toutes les lettres modifiées reprennent leur valeur d’origine, dans tous les ateliers.</p>',()=>{
+    for(const scope of ['structure','draw','mount']) shortcuts.save(scope,{});
+    labelShortcuts();setStatus('Raccourcis d’origine rétablis');
+  },'Réinitialiser');
+}
 function commandPalette() {
   const commands=workspaceMode()==='structure'?structureShortcuts():
     menuRecords(studioMenuGroups(),'',commandPalette).map(row=>[row.label,row.path,row.action]);
@@ -78589,11 +79353,22 @@ function commandPalette() {
     const extras=id==='structure'?(id===current?commands:structureShortcuts()):[];
     for(const [name,path,action] of extras) add(id,commandRecord(name,labels[id],path,action));
   }
+  for(const id of Object.keys(labels)) add(id,commandRecord(labels[id],labels[id],'Ateliers › '+(id==='course'||physicsSections[id]?'Physique':'Chimie'),()=>{},'','ouvrir atelier'));
+  const reached=new Set();
+  for(const access of accessRows) {
+    if(access.kind==='click') reached.add(access.value);
+    const visible=()=>access.kind!=='rescue'||!$('storageWarning').hidden&&!$(access.value).hidden;
+    for(const id of access.common?[current]:access.places) add(id,commandRecord(access.name,labels[id],access.path,()=>runAccess(access),'',access.words,visible));
+  }
+  for(const [key,entry] of Object.entries(labTools)) add('structure',commandRecord(entry.title,labels.structure,'Calculer › Calculs de laboratoire',()=>labDialog(key),'','calcul labo TP'));
+  for(const rule of transformationNames) add('structure',commandRecord(rule.name,labels.structure,'Calculer › Transformations › '+rule.family,()=>transformDialog(rule.name),'',[rule.above,rule.below].join(' ')));
   for(const [menu,groups] of barGroups) for(const [group,ids] of groups) for(const key of ids.split(' ')) {
     if(key==='Appearance') continue;
     const button=$('mount'+key),path=group?menu+' › '+group:menu;
     const name=button.getAttribute('aria-label')||button.title||button.textContent;
-    if(name) add('electric',commandRecord(name,'Électricité',path,()=>button.click(),'',key,()=>true));
+    if(!name||reached.has('mount'+key)||/^(Optic(?!Duplicate)|Ray|Axis|Beam|Diffraction|Mechanical|Pendulum|Force|Tikz|Contents|Scientific)/.test(key)) continue;
+    const [short,...rest]=name.split(' : ');
+    add('electric',commandRecord(short,'Électricité',path,()=>button.click(),'',[key,...rest].join(' ')));
   }
   for(const {subject,name,text,kind,run} of mountEditor.catalogEntries()) {
     add(subject,commandRecord(name,labels[subject],kind,()=>{focusMountSearch(kind==='Symboles');run();},'',text));
@@ -78613,6 +79388,7 @@ function commandPalette() {
       row.action();
     } catch(error) {showError(error);}
   };
+  const searchLibrary=()=>{const query=input.value.trim();$('dialog').close();openResources({type:'Tout',subject:'',query});};
   let items=[];
   function render(start=0) {
     if(!start) list.replaceChildren();
@@ -78626,11 +79402,16 @@ function commandPalette() {
       const more=document.createElement('button');more.type='button';more.textContent='Afficher la suite';
       more.onclick=()=>{more.remove();render(start+60);};list.append(more);
     }
-    if(!items.length) list.textContent='Aucun résultat. Essaie un autre mot.';
+    if(!items.length) list.textContent='Aucune commande avec ces mots.';
+    if(input.value.trim()&&start+60>=items.length) {
+      const more=document.createElement('button'),where=document.createElement('small');more.type='button';more.id='commandLibrary';
+      more.textContent='Chercher « '+input.value.trim()+' » dans la bibliothèque';where.textContent='Molécules, réactions, fiches et abréviations';
+      more.append(where);more.onclick=searchLibrary;list.append(more);
+    }
   }
-  input.oninput=()=>{items=searchCommands(rows,input.value);render();};
+  input.oninput=()=>{items=withoutRepeats(searchCommands(rows,input.value));render();};
   input.onkeydown=e=>{
-    if(e.key==='Enter'&&items.length) {e.preventDefault();execute(items[0]);}
+    if(e.key==='Enter'&&(items.length||input.value.trim())) {e.preventDefault();if(items.length) execute(items[0]);else searchLibrary();}
     if(e.key==='Escape') {e.preventDefault();e.stopPropagation();$('dialog').close();}
   };
   input.focus();input.oninput();
@@ -79972,7 +80753,7 @@ function menusFor(mode,subject,course=false) {
         ['Sélectionner les produits',()=>selectReactionSide(1)],
         ['Flèche de réaction ou de mécanisme',use('arrow')],['Séparateur +',use('plus')],
         ['Correspondance atomique',use('map')],['Comparer réactifs et produits…',reactionChangesDialog],['Bilan et réactif limitant…',reactionDialog],['Équilibrage rédox justifié…',redoxDialog],['Rendement cumulé…',yieldDialog],
-        ['Transformer une molécule…',()=>transformDialog()],['Cartes de révision…',revisionDialog],['Prédire une réaction et son mécanisme…',predictionDialog],['Banque de réactions…',organicDialog],['Bibliothèque de réactions organiques…',legacyOrganicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
+        ['Transformer une molécule…',()=>transformDialog()],['Cartes de révision…',revisionDialog],['Exercice de nombres d’oxydation…',oxidationPractice],['Prédire une réaction et son mécanisme…',predictionDialog],['Banque de réactions…',organicDialog],['Bibliothèque de réactions organiques…',legacyOrganicDialog],['Mécanisme par étapes…',sequenceDialog],['Calculer une étape de mécanisme…',mechanismDialog]
       ]],
       ['Conformations',[
         ['Projection de Newman…',workbench.newman],['Conformères par rotation 3D…',workbench.conformers],['Chaises du cyclohexane…',workbench.chair],['Fischer et Haworth…',workbench.sugars],
@@ -80406,8 +81187,12 @@ function libraryEntries() {
   }
   if(course) for(const entry of course) rows.push({name:entry.nom,words:entry.mots,type:entry.t?'Symboles':'Modèles',kind:entry.t?'Objet de cours':'Schéma de cours',
     subject:courseDomains[entry.domaine],also:'course',run:take(entry.nom,entry),draw:sheetPicture(()=>schemas.thumbnail(entry)),fit:fitPicture});
-  else for(const subject of Object.keys(physicsSections)) for(const [name,category] of modelsFor(subject))
-    rows.push({name,words:category,type:'Modèles',kind:'Schéma de cours',subject,also:'course',run:take(name)});
+  else {
+    for(const subject of Object.keys(physicsSections)) for(const [name,category] of modelsFor(subject))
+      rows.push({name,words:category,type:'Modèles',kind:'Schéma de cours',subject,also:'course',run:take(name)});
+    for(const [name,domain,words] of courseObjects) rows.push({name,words,type:'Symboles',kind:'Objet de cours',subject:courseDomains[domain],also:'course',
+      run() {if(!schemas.active) {screen.hold=true;openSchemas();}schemas.object(name);setStatus(name+' · choisi dans Schémas de cours');}});
+  }
   for(const entry of allAbbreviations()) rows.push({name:entry.name+' · '+entry.key,words:entry.aliases+' '+entry.category+' groupement abréviation',type:'Molécules',kind:'Groupement',
     subject:'chemistry',draw:()=>moleculeThumb(previewAbbreviation(entry)),
     run() {if(mountMode||workMode!=='structure') {screen.hold=true;setWorkMode('structure');}pickFragment(entry.key);setStatus(entry.key+' · clique sur un atome ou sur la feuille');},
@@ -80435,6 +81220,9 @@ function libraryEntries() {
       }});
   }
   rows.push(...libraryTools());
+  for(const [key,entry] of Object.entries(labTools)) rows.push({name:entry.title,words:'calcul de laboratoire TP',caption:'Calculs de laboratoire',type:'Outils',kind:'Calcul',subject:'chemistry',run:inStructure(()=>labDialog(key))});
+  for(const rule of transformationNames) rows.push({aside:true,chapter:'Transformations · '+rule.family,name:rule.name,words:[rule.family,rule.above,rule.below,rule.words,'transformation'].join(' '),
+    caption:[rule.family,rule.above,rule.below].filter(Boolean).join(' · '),type:'Réactions',kind:'Transformation',subject:'chemistry',run:inStructure(()=>transformDialog(rule.name))});
   for(const entry of bank) rows.push({aside:true,chapter:entry.example?'Exemples commentés':'Fiches · '+entry.domain,name:entry.name,words:[entry.domain,entry.family,entry.mechanism,entry.equation,entry.conditions].filter(Boolean).join(' '),note:entry.conditions,
     type:'Réactions',kind:'Fiche',subject:'chemistry',draw:()=>moleculeThumb(reactionDrawing(entry)),
     run:inStructure(()=>entry.example?legacyOrganicDialog(entry.start+' '+entry.conditions):organicDialog(entry.name))});

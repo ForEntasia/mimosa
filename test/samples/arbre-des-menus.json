@@ -1,0 +1,1242 @@
+{
+ "structureMode": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter…",
+   "Exporter vers LibreOffice…",
+   "Équation pour Math / LaTeX…",
+   "Exporter une fiche d’analyse HTML",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Copier dans un format chimique…",
+   "Tout sélectionner",
+   "Dupliquer avec décalage",
+   "Supprimer la sélection"
+  ],
+  "Édition › Sélection": [
+   "Inverser la sélection",
+   "Sélection par rectangle",
+   "Sélection au lasso",
+   "Sélection polygonale",
+   "Sélection par sous-structure…",
+   "Sélectionner les objets similaires",
+   "Sélection chimique…",
+   "Désélectionner",
+   "Sélection / déplacement",
+   "Gomme"
+  ],
+  "Édition › Sélection de réaction": [
+   "Sélectionner l’étape",
+   "Sélectionner les réactifs",
+   "Sélectionner les produits"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Préférences…",
+   "Grille",
+   "Accrochage à la grille",
+   "Guide de mise en page",
+   "Inspecteur",
+   "Thème clair / sombre",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Représentation": [
+   "Topologique",
+   "Lewis",
+   "Développée",
+   "Semi-développée",
+   "Doublets automatiques"
+  ],
+  "Affichage › Zoom": [
+   "Avant",
+   "Arrière",
+   "100 %",
+   "Cadrer le dessin",
+   "Cadrer la sélection",
+   "Largeur de page"
+  ],
+  "Insérer › Tracés": [
+   "Dessin normal",
+   "Dessin continu",
+   "Chaîne carbonée",
+   "Interaction entre deux atomes…",
+   "Doublets",
+   "Charges formelles",
+   "Flèche de réaction ou de mécanisme",
+   "Séparateur +",
+   "Correspondance atomique",
+   "Structure depuis un SMILES…"
+  ],
+  "Affichage › Navigation": [
+   "Déplacement du plan"
+  ],
+  "Fichier › Chimie": [
+   "Notation SMILES…"
+  ],
+  "Insérer › Bibliothèque": [
+   "Recherche structurale du catalogue…",
+   "Importer une collection SDF…",
+   "Éditeur de peptide…",
+   "Motif polymère…",
+   "Catalogue de molécules…",
+   "Abréviations de groupes…",
+   "Bibliothèque de modèles",
+   "Rechercher / gérer…",
+   "Enregistrer la sélection…"
+  ],
+  "Insérer › Cycles": [
+   "Benzène",
+   "Cyclohexane",
+   "Cyclopentane",
+   "Pyridine",
+   "Naphtalène",
+   "Décaline",
+   "Spiro[4.5]décane",
+   "Norbornane"
+  ],
+  "Insérer › Groupements": [
+   "Méthyle · Me",
+   "Éthyle · Et",
+   "Hydroxyle · OH",
+   "Méthoxy · OMe",
+   "Amino · NH₂",
+   "Cyano · C≡N",
+   "Nitro · NO₂",
+   "Carboxyle · CO₂H",
+   "Isopropyle · i-Pr",
+   "tert-Butyle · t-Bu",
+   "Acétyle · COCH₃",
+   "Acétoxy · OAc",
+   "Benzoyle · COPh",
+   "Sulfonique · SO₃H",
+   "Phosphonique · PO₃H₂",
+   "MgBr",
+   "MgBr⁻"
+  ],
+  "Insérer › Stéréochimie": [
+   "(R)-butan-2-ol",
+   "(S)-butan-2-ol",
+   "(E)-but-2-ène",
+   "(Z)-but-2-ène",
+   "(2R,3R)-3-méthylpent-4-én-2-ol"
+  ],
+  "Insérer › Réactions et voies biologiques": [
+   "Réaction",
+   "Voie métabolique"
+  ],
+  "Insérer › Outils et modèles": [
+   "Tableau périodique…"
+  ],
+  "Modifier › Géométrie": [
+   "Fusionner deux atomes",
+   "Fusionner deux liaisons…",
+   "Fusion par superposition…",
+   "Réfléchir autour de l’axe sélectionné",
+   "Transformation numérique…",
+   "Rotation…",
+   "Orienter une liaison à l’horizontale",
+   "Orienter une liaison à la verticale",
+   "Harmoniser les longueurs",
+   "Nettoyage 2D avec contrôle stéréo"
+  ],
+  "Modifier › Rotation et symétrie": [
+   "Tourner de 30°",
+   "Retournement horizontal",
+   "Retournement vertical"
+  ],
+  "Modifier › Atomes et groupes": [
+   "Afficher les hydrogènes explicites",
+   "Replier les hydrogènes",
+   "Numéroter les atomes",
+   "Effacer la numérotation",
+   "Replier en abréviation…",
+   "Déplier les abréviations"
+  ],
+  "Modifier › Réactions": [
+   "Aligner les étapes sur les flèches",
+   "Rôle de la sélection…",
+   "Associer des coordonnées XYZ…"
+  ],
+  "Calculer › Études et résultats": [
+   "Atelier…"
+  ],
+  "Calculer › Structures": [
+   "Vérifier le dessin…",
+   "Formes mésomères…",
+   "Mésomérie simplifiée…",
+   "Tautomères carbonyle / énol…"
+  ],
+  "Calculer › Réactions": [
+   "Comparer réactifs et produits…",
+   "Bilan et réactif limitant…",
+   "Équilibrage rédox justifié…",
+   "Rendement cumulé…",
+   "Transformer une molécule…",
+   "Prédire une réaction et son mécanisme…",
+   "Banque de réactions…",
+   "Bibliothèque de réactions organiques…",
+   "Mécanisme par étapes…",
+   "Calculer une étape de mécanisme…"
+  ],
+  "Aide › Réviser": [
+   "Cartes de révision…"
+  ],
+  "Calculer › Conformations": [
+   "Projection de Newman…",
+   "Conformères par rotation 3D…",
+   "Chaises du cyclohexane…",
+   "Fischer et Haworth…",
+   "Distance, angle et dièdre 3D…",
+   "Comparer deux structures…",
+   "Orbitales frontières de Diels–Alder…",
+   "Orbitales atomiques et moléculaires…",
+   "Orbitales π · Hückel…"
+  ],
+  "Calculer › Analyses expérimentales": [
+   "Importer un spectre CSV ou JCAMP-DX…",
+   "Enveloppe isotopique…",
+   "RMN ¹³C et DEPT…",
+   "Cartes RMN 2D…",
+   "Analyses instrumentales…",
+   "Analyser un chromatogramme CSV…"
+  ],
+  "Calculer › Courbes et ajustements": [
+   "Ajustement cinétique…",
+   "Isothermes du gaz parfait…",
+   "Ajustement d’Arrhenius…",
+   "Ajustement de Van ’t Hoff…",
+   "Droite d’étalonnage…",
+   "Distribution acide–base…",
+   "Courbe de titrage…",
+   "Potentiel de Nernst…"
+  ],
+  "Calculer › Propriétés et mesures": [
+   "Propriétés et RMN",
+   "Descripteurs topologiques…",
+   "Nomenclature assistée…",
+   "Charges partielles et polarité…",
+   "Nombres d’oxydation…",
+   "Spectre IR…",
+   "Mesure dans le plan",
+   "Masses après coupure…",
+   "Calculs de laboratoire…",
+   "Force ionique…",
+   "Incertitudes de mesure…",
+   "Aperçu spatial et VSEPR…"
+  ],
+  "Calculer › Générer": [
+   "Descripteurs R/S et E/Z",
+   "Stéréodescripteurs justifiés…",
+   "Générer les stéréoisomères…"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet",
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…",
+   "Références et compatibilité…"
+  ]
+ },
+ "drawMode": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Tout sélectionner",
+   "Dupliquer avec décalage",
+   "Supprimer la sélection"
+  ],
+  "Édition › Sélection": [
+   "Sélection par rectangle",
+   "Sélection au lasso",
+   "Sélection polygonale"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Grille",
+   "Cadrer",
+   "Cadrer la sélection",
+   "Zoom avant",
+   "Zoom arrière",
+   "Inspecteur d’objets",
+   "Accrochage à la grille",
+   "Guide de mise en page",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Écran simplifié ou complet"
+  ],
+  "Insérer › Insérer une forme": [
+   "Ligne",
+   "Arc",
+   "Courbe libre",
+   "Polyligne",
+   "Flèche",
+   "Rectangle",
+   "Rectangle arrondi",
+   "Ellipse",
+   "Polygone",
+   "Crayon",
+   "Bloc de texte",
+   "Tableau",
+   "Crochets",
+   "Bulle",
+   "Image"
+  ],
+  "Insérer › Outils et modèles": [
+   "Texte libre"
+  ],
+  "Insérer › Bibliothèque": [
+   "Bibliothèque de dessins",
+   "Plaque de CCM paramétrable…",
+   "Gel d’électrophorèse…"
+  ],
+  "Modifier › Objet et sélection": [
+   "Pointes de flèche",
+   "Éditer les nœuds",
+   "Modifier le contenu",
+   "Style graphique…",
+   "Grouper",
+   "Dégrouper",
+   "Premier plan",
+   "Arrière-plan",
+   "Convertir en polyligne",
+   "Relier deux tracés"
+  ],
+  "Modifier › Aligner, répartir et ajuster": [
+   "Aligner à gauche",
+   "Centrer horizontalement",
+   "Aligner à droite",
+   "Aligner en haut",
+   "Centrer verticalement",
+   "Aligner en bas",
+   "Répartir horizontalement",
+   "Répartir verticalement",
+   "Ajuster à la largeur",
+   "Ajuster à la hauteur"
+  ],
+  "Modifier › Rotation et symétrie": [
+   "Rotation…",
+   "Rotation de 30°",
+   "Symétrie horizontale",
+   "Symétrie verticale"
+  ],
+  "Calculer › Études et résultats": [
+   "Mesurer sur une photo de CCM…",
+   "Mesurer sur une photo de gel…",
+   "Mesure dans le plan"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "chemMountMode": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter le montage en SVG",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer l’élément sélectionné"
+  ],
+  "Édition › Sélection": [
+   "Sélectionner le système relié",
+   "Sélectionner un élément",
+   "Sélection par rectangle",
+   "Sélection au lasso"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Cadrer la sélection",
+   "Grille",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Panneau des symboles",
+   "Panneau des modèles et propriétés",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Couleurs du schéma": [
+   "En couleurs",
+   "En noir et blanc"
+  ],
+  "Insérer › Outils et modèles": [
+   "Relier les éléments",
+   "Légende fléchée",
+   "Rechercher un symbole",
+   "Rechercher un montage",
+   "Insérer le modèle sélectionné"
+  ],
+  "Modifier › Objet et sélection": [
+   "Organiser la sélection…",
+   "Tourner l’élément de 30°",
+   "Rotation par angle…",
+   "Détacher la verrerie",
+   "Calques…"
+  ],
+  "Calculer › Études et résultats": [
+   "Inventaire du montage"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "mountElectrical": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter le montage en SVG",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer l’élément sélectionné"
+  ],
+  "Édition › Sélection": [
+   "Sélectionner le système relié",
+   "Sélectionner un élément",
+   "Sélection par rectangle",
+   "Sélection au lasso"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Cadrer la sélection",
+   "Afficher les réseaux",
+   "Grille",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Panneau des symboles",
+   "Panneau des modèles et propriétés",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Couleurs du schéma": [
+   "En couleurs",
+   "En noir et blanc"
+  ],
+  "Insérer › Outils et modèles": [
+   "Relier les éléments",
+   "Légende fléchée",
+   "Rechercher un symbole",
+   "Rechercher un montage",
+   "Insérer le modèle sélectionné",
+   "Insérer une jonction"
+  ],
+  "Insérer › Schémas de cours": [
+   "Ouvrir cette discipline",
+   "Ouvrir le schéma choisi",
+   "Reprendre ce montage"
+  ],
+  "Modifier › Objet et sélection": [
+   "Organiser la sélection…",
+   "Tourner l’élément de 30°",
+   "Rotation par angle…",
+   "Numéroter les nœuds",
+   "Calques…"
+  ],
+  "Calculer › Études et résultats": [
+   "Calculer U et I…",
+   "Modèles idéaux et réels…",
+   "Théorèmes de circuits…",
+   "Résolution pédagogique…",
+   "Équations différentielles…",
+   "Puissances et énergie…",
+   "Simulation temporelle…",
+   "Oscilloscope virtuel…",
+   "Inventaire du montage"
+  ],
+  "Insérer › Résultats": [
+   "Écrire U et I sur le schéma…"
+  ],
+  "Calculer › Fréquence et signaux": [
+   "Bode et échelon…",
+   "Stabilité…",
+   "Fourier et échantillonnage…",
+   "Générateur…"
+  ],
+  "Calculer › Électronique": [
+   "Étudier un ALI…",
+   "ALI du schéma…",
+   "Électronique non linéaire…",
+   "Électronique numérique…"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "mountOptics": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter le montage en SVG",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer l’élément sélectionné"
+  ],
+  "Édition › Sélection": [
+   "Sélectionner le système relié",
+   "Sélectionner un élément",
+   "Sélection par rectangle",
+   "Sélection au lasso"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Cadrer la sélection",
+   "Grilles et accrochage…",
+   "Grille",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Panneau des symboles",
+   "Panneau des modèles et propriétés",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Couleurs du schéma": [
+   "En couleurs",
+   "En noir et blanc"
+  ],
+  "Insérer › Outils et modèles": [
+   "Relier les éléments",
+   "Légende fléchée",
+   "Rechercher un symbole",
+   "Rechercher un montage",
+   "Insérer le modèle sélectionné",
+   "Tracer un axe optique",
+   "Tracer un rayon lumineux",
+   "Faisceau parallèle"
+  ],
+  "Insérer › Schémas de cours": [
+   "Ouvrir cette discipline",
+   "Ouvrir le schéma choisi",
+   "Reprendre ce montage"
+  ],
+  "Modifier › Objet et sélection": [
+   "Organiser la sélection…",
+   "Tourner l’élément de 30°",
+   "Rotation par angle…",
+   "Caractéristiques optiques…",
+   "Type de tracé et attaches…",
+   "Calques…"
+  ],
+  "Calculer › Études et résultats": [
+   "Diffraction…",
+   "Construire l’image",
+   "Paramétrer une étude…",
+   "Résultats et hypothèses…",
+   "Inventaire du montage"
+  ],
+  "Fichier › Étude optique": [
+   "Exporter les données (CSV)"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "mountMechanics": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter le montage en SVG",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…",
+   "Exporter en TikZ"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer l’élément sélectionné"
+  ],
+  "Édition › Sélection": [
+   "Sélectionner le système relié",
+   "Sélectionner un élément",
+   "Sélection par rectangle",
+   "Sélection au lasso"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Cadrer la sélection",
+   "Grille",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Panneau des symboles",
+   "Panneau des modèles et propriétés",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Couleurs du schéma": [
+   "En couleurs",
+   "En noir et blanc"
+  ],
+  "Insérer › Outils et modèles": [
+   "Relier les éléments",
+   "Légende fléchée",
+   "Rechercher un symbole",
+   "Rechercher un montage",
+   "Insérer le modèle sélectionné",
+   "Construction mécanique…"
+  ],
+  "Insérer › Schémas de cours": [
+   "Ouvrir cette discipline",
+   "Ouvrir le schéma choisi",
+   "Reprendre ce montage"
+  ],
+  "Modifier › Objet et sélection": [
+   "Organiser la sélection…",
+   "Tourner l’élément de 30°",
+   "Rotation par angle…",
+   "Calques…"
+  ],
+  "Calculer › Études et résultats": [
+   "Inventaire du montage",
+   "Bilan des forces…"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "mountThermal": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter le montage en SVG",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer l’élément sélectionné"
+  ],
+  "Édition › Sélection": [
+   "Sélectionner le système relié",
+   "Sélectionner un élément",
+   "Sélection par rectangle",
+   "Sélection au lasso"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Cadrer la sélection",
+   "Grille",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Panneau des symboles",
+   "Panneau des modèles et propriétés",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Couleurs du schéma": [
+   "En couleurs",
+   "En noir et blanc"
+  ],
+  "Insérer › Outils et modèles": [
+   "Relier les éléments",
+   "Légende fléchée",
+   "Rechercher un symbole",
+   "Rechercher un montage",
+   "Insérer le modèle sélectionné"
+  ],
+  "Insérer › Schémas de cours": [
+   "Ouvrir cette discipline",
+   "Ouvrir le schéma choisi",
+   "Reprendre ce montage"
+  ],
+  "Modifier › Objet et sélection": [
+   "Organiser la sélection…",
+   "Tourner l’élément de 30°",
+   "Rotation par angle…",
+   "Calques…"
+  ],
+  "Calculer › Études et résultats": [
+   "Inventaire du montage"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "mountFluids": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter le montage en SVG",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer l’élément sélectionné"
+  ],
+  "Édition › Sélection": [
+   "Sélectionner le système relié",
+   "Sélectionner un élément",
+   "Sélection par rectangle",
+   "Sélection au lasso"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Cadrer la sélection",
+   "Grille",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Panneau des symboles",
+   "Panneau des modèles et propriétés",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Couleurs du schéma": [
+   "En couleurs",
+   "En noir et blanc"
+  ],
+  "Insérer › Outils et modèles": [
+   "Relier les éléments",
+   "Légende fléchée",
+   "Rechercher un symbole",
+   "Rechercher un montage",
+   "Insérer le modèle sélectionné"
+  ],
+  "Insérer › Schémas de cours": [
+   "Ouvrir cette discipline",
+   "Ouvrir le schéma choisi",
+   "Reprendre ce montage"
+  ],
+  "Modifier › Objet et sélection": [
+   "Organiser la sélection…",
+   "Tourner l’élément de 30°",
+   "Rotation par angle…",
+   "Calques…"
+  ],
+  "Calculer › Études et résultats": [
+   "Inventaire du montage"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "mountWaves": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter le montage en SVG",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer l’élément sélectionné"
+  ],
+  "Édition › Sélection": [
+   "Sélectionner le système relié",
+   "Sélectionner un élément",
+   "Sélection par rectangle",
+   "Sélection au lasso"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Cadrer la sélection",
+   "Grille",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Panneau des symboles",
+   "Panneau des modèles et propriétés",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Couleurs du schéma": [
+   "En couleurs",
+   "En noir et blanc"
+  ],
+  "Insérer › Outils et modèles": [
+   "Relier les éléments",
+   "Légende fléchée",
+   "Rechercher un symbole",
+   "Rechercher un montage",
+   "Insérer le modèle sélectionné"
+  ],
+  "Insérer › Schémas de cours": [
+   "Ouvrir cette discipline",
+   "Ouvrir le schéma choisi",
+   "Reprendre ce montage"
+  ],
+  "Modifier › Objet et sélection": [
+   "Organiser la sélection…",
+   "Tourner l’élément de 30°",
+   "Rotation par angle…",
+   "Calques…"
+  ],
+  "Calculer › Études et résultats": [
+   "Inventaire du montage"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "mountMagnetism": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter le montage en SVG",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer l’élément sélectionné"
+  ],
+  "Édition › Sélection": [
+   "Sélectionner le système relié",
+   "Sélectionner un élément",
+   "Sélection par rectangle",
+   "Sélection au lasso"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Cadrer la sélection",
+   "Grille",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Panneau des symboles",
+   "Panneau des modèles et propriétés",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Couleurs du schéma": [
+   "En couleurs",
+   "En noir et blanc"
+  ],
+  "Insérer › Outils et modèles": [
+   "Relier les éléments",
+   "Légende fléchée",
+   "Rechercher un symbole",
+   "Rechercher un montage",
+   "Insérer le modèle sélectionné"
+  ],
+  "Insérer › Schémas de cours": [
+   "Ouvrir cette discipline",
+   "Ouvrir le schéma choisi",
+   "Reprendre ce montage"
+  ],
+  "Modifier › Objet et sélection": [
+   "Organiser la sélection…",
+   "Tourner l’élément de 30°",
+   "Rotation par angle…",
+   "Calques…"
+  ],
+  "Calculer › Études et résultats": [
+   "Inventaire du montage"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "mountMeasurements": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter le montage en SVG",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer l’élément sélectionné"
+  ],
+  "Édition › Sélection": [
+   "Sélectionner le système relié",
+   "Sélectionner un élément",
+   "Sélection par rectangle",
+   "Sélection au lasso"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Cadrer la sélection",
+   "Grille",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Panneau des symboles",
+   "Panneau des modèles et propriétés",
+   "Écran simplifié ou complet"
+  ],
+  "Affichage › Couleurs du schéma": [
+   "En couleurs",
+   "En noir et blanc"
+  ],
+  "Insérer › Outils et modèles": [
+   "Relier les éléments",
+   "Légende fléchée",
+   "Rechercher un symbole",
+   "Rechercher un montage",
+   "Insérer le modèle sélectionné"
+  ],
+  "Insérer › Schémas de cours": [
+   "Ouvrir cette discipline",
+   "Ouvrir le schéma choisi",
+   "Reprendre ce montage"
+  ],
+  "Modifier › Objet et sélection": [
+   "Organiser la sélection…",
+   "Tourner l’élément de 30°",
+   "Rotation par angle…",
+   "Calques…"
+  ],
+  "Calculer › Études et résultats": [
+   "Inventaire du montage"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ],
+  "Aide › Aide et recherche": [
+   "Outils et raccourcis…",
+   "Rechercher une commande…"
+  ]
+ },
+ "mountSchemas": {
+  "Fichier › Projet et fichiers": [
+   "Nouveau…",
+   "Ouvrir / Importer…",
+   "Enregistrer",
+   "Exporter la page…",
+   "Exporter vers LibreOffice…",
+   "Versions du projet…",
+   "Format de page…",
+   "Imprimer le projet…"
+  ],
+  "Fichier › Schémas de cours": [
+   "Enregistrer le schéma",
+   "Exporter le schéma…",
+   "Partager par un lien…",
+   "Intégrer dans une page web…"
+  ],
+  "Édition › Édition courante": [
+   "Annuler",
+   "Rétablir",
+   "Modifier…",
+   "Couper",
+   "Copier",
+   "Coller",
+   "Dupliquer",
+   "Tout sélectionner",
+   "Supprimer"
+  ],
+  "Aide › Aide et recherche": [
+   "Rechercher une commande…",
+   "Aide des schémas de cours…",
+   "Rechercher une commande…"
+  ],
+  "Affichage › Vue et panneaux": [
+   "Menus simples ou complets",
+   "Grille",
+   "Corrigé",
+   "Alertes de physique",
+   "Cadrer",
+   "Zoom avant",
+   "Zoom arrière",
+   "Objets et modèles",
+   "Réglages",
+   "Thème clair / sombre",
+   "Préférences…",
+   "Écran simplifié ou complet"
+  ],
+  "Insérer › Outils et modèles": [
+   "Mes schémas…",
+   "Nouveau schéma",
+   "Ouvrir un schéma…",
+   "Placer dans Dessin"
+  ],
+  "Modifier › Objet et sélection": [
+   "Pivoter de 90°",
+   "Mettre devant",
+   "Mettre derrière",
+   "Grouper",
+   "Dégrouper",
+   "Aligner verticalement",
+   "Aligner horizontalement",
+   "Écarter les étiquettes"
+  ],
+  "Calculer › Études et résultats": [
+   "Mesurer et calculer…"
+  ],
+  "Pages › Gestion des pages": [
+   "Nouvelle page",
+   "Dupliquer la page",
+   "Page précédente",
+   "Page suivante",
+   "Disposition, ordre et suppression…",
+   "Renommer la page",
+   "Corbeille…"
+  ],
+  "Pages › Aller à la page": [
+   "Liste des pages du projet"
+  ]
+ }
+}

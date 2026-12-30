@@ -23,7 +23,7 @@ from classic_optics import check_classic_optics
 from structure_screen import check_structure_screen
 from acceptance import check_acceptance
 from library import check_catalogue
-from layout import check_places, check_library
+from layout import check_places, check_access, check_library
 from prepa import check_prepa, check_phone, check_course_double
 from contrast import measure, verify_primary_buttons
 from support import check_files, isolated_context
@@ -213,6 +213,7 @@ with sync_playwright() as pw:
     check_page_tools(browser, Path(file).resolve().as_uri(), out)
     check_images(browser, Path(file).resolve().as_uri())
     check_places(browser, Path(file).resolve().as_uri())
+    check_access(browser, Path(file).resolve().as_uri())
     check_library(browser, Path(file).resolve().as_uri(), out)
     check_balance(browser, Path(file).resolve().as_uri(), out)
     check_studies(browser, Path(file).resolve().as_uri(), out)

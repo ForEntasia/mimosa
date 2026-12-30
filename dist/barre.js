@@ -5,13 +5,13 @@ import {icon} from './icons.js';
 const calculations=electricGroups.filter(([name])=>['Analyse','Instruments','Électronique'].includes(name));
 export const barGroups=[
   ['Sélection',[['','RectangleSelect LassoSelect Pan'],['Étendre','Connected Focus']]],
-  ['Insérer',[['Tracés','Ray Axis Beam Diffraction Junction MechanicalGuide'],['Annotations','Annotations Sense']]],
+  ['Insérer',[['Tracés','Ray Axis Beam Junction MechanicalGuide'],['Annotations','Annotations Sense']]],
   ['Modifier',[
     ['Objet','OpticDuplicate Rotate Angle Detach Contents ComponentSheet Wiring PendulumAngle OpticalProperties'],
     ['Aspect et liaisons','ScientificStyle ElectricStyle OpticalDrawing NumberNodes OpticConnection MechanicalConnection'],
     ['Organisation','Groups Layers Snap MechanicalGrid OpticGrid']
   ]],
-  ['Calculer',[['Résultats','SolveCircuit Readings OpticConstruction ForceBalance'],...calculations]],
+  ['Calculer',[['Résultats','SolveCircuit Readings OpticConstruction Diffraction ForceBalance'],...calculations]],
   ['Exporter',[['','Appearance Export Tikz']]]
 ];
 const direct={optics:['Ray']};

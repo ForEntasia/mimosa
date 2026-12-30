@@ -13,7 +13,7 @@ export const libraryUses=['Dessin','Calcul','TP'];
 export function mergeEntries(entries) {
   const cards=[],byName=new Map();
   for(const entry of entries) {
-    const name=fold(entry.name),key=(entry.type==='Réactions'?(entry.aside?'fiche|':'réaction|'):entry.type==='Outils'?'outil|':'')+(cousins.get(name)??name);
+    const name=fold(entry.name),key=(entry.type==='Réactions'?(entry.kind==='Transformation'?'transformation|':entry.aside?'fiche|':'réaction|'):entry.type==='Outils'?'outil|':'')+(cousins.get(name)??name);
     const same=(byName.get(key)??[]).find(card=>!card.variants.some(v=>v.kind===entry.kind)&&card.type!=='Symboles'&&entry.type!=='Symboles');
     if(same) {
       same.variants.push(entry);same.search+=' '+fold(entry.name+' '+(entry.words??''));
@@ -218,11 +218,11 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
       }
     }
     count.textContent=(other??'')+found.length.toLocaleString('fr-FR')+(found.length>1?' résultats':' résultat')+where;
-    if(!where&&!other&&subject&&!bank&&!chapter&&search.value.trim()) {
-      const more=findCards(cards,{...ask,subject:''}).length-found.length;
+    if(!where&&!other&&!chapter&&!level&&!use&&(subject||type!=='Tout')&&search.value.trim()) {
+      const more=findCards(cards,{...ask,type:'Tout',subject:''}).length-found.length;
       if(more>0) {
-        const all=el('button','Voir aussi '+more.toLocaleString('fr-FR')+(more>1?' résultats':' résultat')+' dans les autres matières');
-        all.type='button';all.className='library-others';all.onclick=()=>{subject='';limit=60;render();};extra.append(all);
+        const all=el('button','Voir aussi '+more.toLocaleString('fr-FR')+(more>1?' résultats':' résultat')+(type==='Tout'?' dans les autres matières':' dans toute la bibliothèque'));
+        all.type='button';all.className='library-others';all.onclick=()=>{subject='';type='Tout';limit=60;render();};extra.append(all);
       }
     }
     let title='';
