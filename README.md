@@ -1,5 +1,16 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.15 · L’image suit l’objet
+
+**[Mimosa v78.19.15 · autonome](mimosa-v78.19.15.html)** · [Rapport et utilisation](reports/U10/optique.md)
+
+- **Construire une image avec une lentille se fait dans une seule fenêtre** : focale, position, hauteur et nombre de rayons.
+- **Les rayons se tracent un par un**, avec une phrase pour chacun.
+- **L’image bouge pendant que l’objet glisse** le long de l’axe.
+- **Mimosa dit si l’image est réelle, droite, agrandie**, et montre F, F′ et le sens positif.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.15.html`.
+
 # Mimosa v78.19.14 · Des fiches de réactions originales
 
 **[Mimosa v78.19.14 · autonome](mimosa-v78.19.14.html)** · [Rapport et utilisation](reports/fiches-reactions.md)

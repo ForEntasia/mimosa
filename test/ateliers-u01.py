@@ -16,6 +16,7 @@ from cours_u08 import check_unknown_course
 from historique_u08 import check_history
 from pages_u08 import check_page_tools
 from images_u08 import check_images
+from optique_u10 import check_lens
 from bibliotheque_u09 import check_catalogue
 from ecran_u09 import check_places, check_library
 from prepa_u09 import check_prepa, check_phone, check_course_double
@@ -208,6 +209,7 @@ with sync_playwright() as pw:
     check_images(browser, Path(file).resolve().as_uri())
     check_places(browser, Path(file).resolve().as_uri())
     check_library(browser, Path(file).resolve().as_uri(), out)
+    check_lens(browser, Path(file).resolve().as_uri(), out)
     check_catalogue(browser, Path(file).resolve().as_uri(), out)
     check_prepa(browser, Path(file).resolve().as_uri(), out)
     check_phone(browser, Path(file).resolve().as_uri(), out)
