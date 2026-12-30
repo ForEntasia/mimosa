@@ -15,11 +15,11 @@
 
 ## Contrôles
 
-- `test/mecanismes-u09.test.js` : chaque étape est recalculée à partir de ses flèches courbes.
-- `test/prepa-u09.test.js` : frontières potentiel-pH, liquides, eutectique, Ellingham, cycles fermés, produits de 15 transformations, réactions à ne pas proposer, équilibre des R.
-- `test/prepa_u09.py` : parcours dans le navigateur, téléphone à 390 px, double-clic des schémas de cours, commandes d’au moins 32 px dans l’écran de départ.
+- `test/mechanism-library.test.js` : chaque étape est recalculée à partir de ses flèches courbes.
+- `test/course-diagrams.test.js` : frontières potentiel-pH, liquides, eutectique, Ellingham, cycles fermés, produits de 15 transformations, réactions à ne pas proposer, équilibre des R.
+- `test/browser/prepa.py` : parcours dans le navigateur, téléphone à 390 px, double-clic des schémas de cours, commandes d’au moins 32 px dans l’écran de départ.
 
-Résultats sous Chromium : 555 tests Node, `ateliers-u01.py` et `schemas78191.py`. Firefox et WebKit ne sont pas encore contrôlés.
+Résultats sous Chromium : 555 tests Node, `workspaces.py` et `course_editor.py`. Firefox et WebKit ne sont pas encore contrôlés.
 
 ## Limites
 

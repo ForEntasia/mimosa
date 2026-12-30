@@ -1717,7 +1717,7 @@ test('mount editing reconnects one endpoint, selects only the connected network 
   } finally {fs.rmSync(directory,{recursive:true,force:true});}
 });
 
-test('v46 · groupe électrique, aperçu sans écriture, Échap, Entrée puis une annulation',()=>{
+test('Groupe électrique, aperçu sans écriture, Échap, Entrée puis une annulation',()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-inspector-'));
   try {
     const file=path.join(dir,'app.html');
@@ -1784,7 +1784,7 @@ test('v46 · groupe électrique, aperçu sans écriture, Échap, Entrée puis un
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('v46 · couleur commune en structure, refus, perte de focus et cible périmée',()=>{
+test('Couleur commune en structure, refus, perte de focus et cible périmée',()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-inspector-'));
   try {
     const file=path.join(dir,'app.html');
@@ -1812,7 +1812,7 @@ test('v46 · couleur commune en structure, refus, perte de focus et cible périm
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('v46 · export .orbproj, changement de page pendant un aperçu et réimport complet',async()=>{
+test('Export .orbproj, changement de page pendant un aperçu et réimport complet',async()=>{
   const html=currentBuild();
   const ui=createHarness(html),id=name=>ui.ids.get(name);
   const text=fs.readFileSync(new URL('./documents/page-v45.orbital',import.meta.url),'utf8');
@@ -1871,7 +1871,7 @@ test('v46 · export .orbproj, changement de page pendant un aperçu et réimport
   assert.deepEqual(nodes.map(n=>n.paint.color),['#168b62','#168b62']);
 });
 
-test('v47 · palette bilingue, favoris, préférences et insertion par Entrée',()=>{
+test('Palette bilingue, favoris, préférences et insertion par Entrée',()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-symbols-'));
   try {
     const file=path.join(dir,'app.html');
@@ -1909,7 +1909,7 @@ test('v47 · palette bilingue, favoris, préférences et insertion par Entrée',
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('v47 · mêmes ports après clic, dépôt, clavier, annulation et réouverture',()=>{
+test('Mêmes ports après clic, dépôt, clavier, annulation et réouverture',()=>{
   const html=currentBuild();
   const anchors=[];
   for(const method of ['click','drop','keyboard']) {
@@ -1953,7 +1953,7 @@ test('v47 · mêmes ports après clic, dépôt, clavier, annulation et réouvert
   assert.deepEqual(anchors[1],anchors[2]);
 });
 
-test('v55 · triple bond, saturation and fusion on a common edge in the standalone editor',()=>{
+test('Triple bond, saturation and fusion on a common edge in the standalone editor',()=>{
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa55-'));
   try {
     const file=path.join(directory,'app.html');
@@ -1986,7 +1986,7 @@ test('v55 · triple bond, saturation and fusion on a common edge in the standalo
   } finally {fs.rmSync(directory,{recursive:true,force:true});}
 });
 
-test('v68.1 · banque hors ligne, recherche, aperçu, insertion et annulation',()=>{
+test('Banque hors ligne, recherche, aperçu, insertion et annulation',()=>{
   const html=currentBuild();
   const ui=createHarness(html),get=id=>ui.ids.get(id),initial=ui.save();
   for(const mode of ['text','structure']){
@@ -2018,7 +2018,7 @@ test('v68.1 · banque hors ligne, recherche, aperçu, insertion et annulation',(
   }
 });
 
-test('v69 · Rotation, miroir, annulation et réouverture du bicol autonome',()=>{
+test('Rotation, miroir, annulation et réouverture du bicol autonome',()=>{
   const html=currentBuild();
   const ui=createHarness(html),id=k=>ui.ids.get(k),canvas=id('mountStage');
   canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
@@ -2043,7 +2043,7 @@ test('v69 · Rotation, miroir, annulation et réouverture du bicol autonome',()=
   assert.deepEqual(lab(createHarness(html,ui.save())),after);
 });
 
-test('v70 · Choix des cols, aperçu sans écriture, annulation et réouverture',()=>{
+test('Choix des cols, aperçu sans écriture, annulation et réouverture',()=>{
   const html=currentBuild();
   const ui=createHarness(html),id=name=>ui.ids.get(name),canvas=id('mountStage');
   canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
@@ -2079,7 +2079,7 @@ test('v70 · Choix des cols, aperçu sans écriture, annulation et réouverture'
   assert.deepEqual(lab(createHarness(html,ui.save())),after);
 });
 
-test('v71 · contenu, verre et deux légendes après réouverture',()=>{
+test('contenu, verre et deux légendes après réouverture',()=>{
   const html=currentBuild();
   const ui=createHarness(html),id=k=>ui.ids.get(k),canvas=id('mountStage'),scene=id('mountScene');
   canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
@@ -2107,7 +2107,7 @@ test('v71 · contenu, verre et deux légendes après réouverture',()=>{
   assert.deepEqual(lab(createHarness(html,ui.save())),after);
 });
 
-test('v72 · aperçus hors ligne, insertion cumulative et historique',()=>{
+test('aperçus hors ligne, insertion cumulative et historique',()=>{
   const html=currentBuild();
   const ui=createHarness(html),id=k=>ui.ids.get(k),search=id('mountTemplateSearch');
   const lab=u=>u.save().items.find(i=>i.mount?.domain==='chemistry').mount;
@@ -2134,7 +2134,7 @@ test('v72 · aperçus hors ligne, insertion cumulative et historique',()=>{
   assert.deepEqual(lab(createHarness(html,ui.save())),previous);
 });
 
-test('v72.1 · clic droit sur un seul carbone, historique et recharge',()=>{
+test('clic droit sur un seul carbone, historique et recharge',()=>{
   const html=currentBuild();
   const ui=createHarness(html),stage=ui.ids.get('stage');
   const carbon=ui.save().atoms.find(a=>a.el==='C'&&!a.charge);
@@ -2157,7 +2157,7 @@ test('v72.1 · clic droit sur un seul carbone, historique et recharge',()=>{
   choose('Affichage automatique du carbone');
   assert.ok(ui.save().atoms.every(a=>a.showCarbon===undefined));
 });
-test('v72.1 · recherche MgBr- et pose repliée sans hydrogène ajouté',()=>{
+test('recherche MgBr- et pose repliée sans hydrogène ajouté',()=>{
   const html=currentBuild();
   const ui=createHarness(html),id=k=>ui.ids.get(k),stage=id('stage');
   for(const key of ['MgBr','MgBr⁻']) assert.ok(id('referenceTools').children.some(b=>b.textContent===key));
@@ -2172,7 +2172,7 @@ test('v72.1 · recherche MgBr- et pose repliée sans hydrogène ajouté',()=>{
   assert.equal(mg.charge,-1);assert.equal(mg.h,0);
 });
 
-test('v78.4 · fiche, filtre, insertion, annulation et réouverture autonome',()=>{
+test('fiche, filtre, insertion, annulation et réouverture autonome',()=>{
   const html=currentBuild();
   const storage=new Map(),ui=createHarness(html,undefined,storage),id=k=>ui.ids.get(k);
   const keys=()=>id('mountSymbols').querySelectorAll('[data-mount-choice]').map(x=>x.getAttribute('data-mount-choice'));
@@ -2200,7 +2200,7 @@ test('v78.4 · fiche, filtre, insertion, annulation et réouverture autonome',()
   id('mountOptics').click();assert.equal(filter.hidden,true);
 });
 
-test('v78.4 · reprise du RLC v78.3 avec bornes et connexions inchangées',()=>{
+test('reprise du RLC v78.3 avec bornes et connexions inchangées',()=>{
   const {storage,before}=olderProject('78.3');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
   assert.ok(before.nodes.some(n=>n.key==='inductor')&&before.links.length);
@@ -2212,7 +2212,7 @@ test('v78.4 · reprise du RLC v78.3 avec bornes et connexions inchangées',()=>{
   assert.deepEqual(model(ui),before);
 });
 
-test('v78.5 · simulation hors connexion, annulation et réouverture',()=>{
+test('simulation hors connexion, annulation et réouverture',()=>{
   const html=currentBuild();
   const storage=new Map(),ui=createHarness(html,undefined,storage),id=k=>ui.ids.get(k);
   const input=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount.nodes.find(n=>n.key==='voltmeter').realModel.inputR;
@@ -2234,14 +2234,14 @@ test('v78.5 · simulation hors connexion, annulation et réouverture',()=>{
   assert.equal(input(createHarness(html,undefined,storage)),20000);
 });
 
-test('v78.5 · reprise sans modification du RLC v78.4',()=>{
+test('reprise sans modification du RLC v78.4',()=>{
   const {storage,before}=olderProject('78.4');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
   assert.ok(before.links.length);
   assert.deepEqual(model(createHarness(currentBuild(),undefined,storage)),before);
 });
 
-test('v78.5 · catalogue filtré par modèle numérique',()=>{
+test('catalogue filtré par modèle numérique',()=>{
   const ui=createHarness(currentBuild());
   ui.ids.get('mountMode').click();ui.paint();
   const filter=ui.ids.get('componentFilter');filter.value='numeric';filter.onchange();
@@ -2249,7 +2249,7 @@ test('v78.5 · catalogue filtré par modèle numérique',()=>{
   for(const sheet of ui.ids.get('mountSymbols').querySelectorAll('[data-component-sheet]')) assert.match(sheet.textContent,/calcul/);
 });
 
-test('v78.6 · reprise v78.5, équivalents, charge et conservation du dessin',async()=>{
+test('reprise v78.5, équivalents, charge et conservation du dessin',async()=>{
   const {numberCircuit}=await import('../dist/electric.js');
   const {storage,before}=olderProject('78.5');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
@@ -2268,7 +2268,7 @@ test('v78.6 · reprise v78.5, équivalents, charge et conservation du dessin',as
   assert.deepEqual(model(ui),before);
 });
 
-test('v78.7 · reprise du diviseur v78.6, correction et téléchargement LaTeX',async()=>{
+test('reprise du diviseur v78.6, correction et téléchargement LaTeX',async()=>{
   const {storage,before}=olderProject('78.6');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
   const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
@@ -2286,7 +2286,7 @@ test('v78.7 · reprise du diviseur v78.6, correction et téléchargement LaTeX',
   fields.set('id','absent');solve.click();assert.equal(save.disabled,true);
 });
 
-test('v78.8 · réponse du RLC v78.7 hors connexion et conservation du schéma',()=>{
+test('réponse du RLC v78.7 hors connexion et conservation du schéma',()=>{
   const {storage,before}=olderProject('78.7');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
   const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
@@ -2302,7 +2302,7 @@ test('v78.8 · réponse du RLC v78.7 hors connexion et conservation du schéma',
   assert.deepEqual(model(ui),before);
 });
 
-test('v78.9 · reprise RLC v78.8, triangle et bilan temporel sans modifier le dessin',()=>{
+test('reprise RLC v78.8, triangle et bilan temporel sans modifier le dessin',()=>{
   const {storage,before}=olderProject('78.8');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
   const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
@@ -2317,7 +2317,7 @@ test('v78.9 · reprise RLC v78.8, triangle et bilan temporel sans modifier le de
   assert.deepEqual(model(ui),before);
 });
 
-test('v78.10 · reprise v78.9, lecture, pause, pas manuel et remise à zéro',()=>{
+test('reprise v78.9, lecture, pause, pas manuel et remise à zéro',()=>{
   const {storage,before}=olderProject('78.9');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
   const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
@@ -2334,7 +2334,7 @@ test('v78.10 · reprise v78.9, lecture, pause, pas manuel et remise à zéro',()
   assert.deepEqual(model(ui),before);
 });
 
-test('v78.11 · reprise v78.10, acquisition de démonstration et mesures du dessin',()=>{
+test('reprise v78.10, acquisition de démonstration et mesures du dessin',()=>{
   const {storage,before}=olderProject('78.10');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
   const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
@@ -2356,7 +2356,7 @@ test('v78.11 · reprise v78.10, acquisition de démonstration et mesures du dess
   assert.deepEqual(model(ui),before);
 });
 
-test('v78.19 · reprise, famille numérique et insertion hors connexion',()=>{
+test('reprise, famille numérique et insertion hors connexion',()=>{
   const {storage,before}=olderProject('78.18');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-7819-'));

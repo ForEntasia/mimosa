@@ -23,5 +23,5 @@ multi.pages.push(newPage(montage('electric')),newPage(draw));
 multi.active=multi.pages[1].id;
 const docs={molecule:aspirin(),reaction:reactionDrawing(bank.find(e=>e.start)),dessin:draw,montage:montage('chemistry'),circuit:montage('electric'),optique:montage('optics'),mecanique:montage('mechanics'),cours:course,multipage:multi};
 for(const [k,d] of Object.entries(docs)){
-  fs.writeFileSync('test/u01/'+k+(d.pages?'.orbproj':'.orbital'),JSON.stringify(d.pages?d:validateDoc(d),null,2)+'\n',{flag:'wx'});
+  fs.writeFileSync('test/samples/'+k+(d.pages?'.orbproj':'.orbital'),JSON.stringify(d.pages?d:validateDoc(d),null,2)+'\n',{flag:'wx'});
 }

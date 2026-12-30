@@ -29,7 +29,7 @@ Gravité : haute si un défaut peut passer inaperçu ou toucher l’utilisateur,
 | AUD-004 | racine | Deux paquets Python (`.whl`) ajoutés par erreur, pas de `.gitignore` | Moyenne | Retrait et `.gitignore` | Liste des fichiers suivis | Corrigé |
 | AUD-005 | racine, `specifications/` | Consignes de reprise, états et tâches mêlés à la documentation | Moyenne | Archives, puis `CONTRIBUTING.md` et feuille de route courte | Relecture | Corrigé |
 | AUD-006 | `test/*.py` | 43 essais liés à une ancienne version, jamais lancés | Moyenne | Archives | Aucun appel depuis les contrôles | Corrigé |
-| AUD-007 | contrôles | Aucune comparaison d’apparence ni mesure de vitesse | Haute | `test/visuel.py`, `test/performances.py` | 0 différence sur deux copies, différences vues sur deux versions | Corrigé |
+| AUD-007 | contrôles | Aucune comparaison d’apparence ni mesure de vitesse | Haute | `test/browser/visual.py`, `test/browser/performance.py` | 0 différence sur deux copies, différences vues sur deux versions | Corrigé |
 | AUD-008 | contrôles GitHub | Le fichier publié pouvait différer des sources | Haute | Comparaison à chaque contrôle | GitHub Actions | Corrigé |
 | AUD-009 | `dist/mounteditor.js` | `initMountEditor` compte 3 000 lignes et tient tout l’éditeur de montages | Moyenne | Extraire par thème : optique, électricité, mécanique, calques, gestes | Suite complète et comparaison visuelle | À faire |
 | AUD-010 | `dist/app.js` | 6 300 lignes, 73 imports : état, menus, fenêtres et outils ensemble | Moyenne | Sortir menus, fenêtres, exports et pages | Suite complète et comparaison visuelle | À faire |
@@ -42,13 +42,13 @@ Gravité : haute si un défaut peut passer inaperçu ou toucher l’utilisateur,
 | AUD-017 | `dist/`, `schemas/` | Deux éditeurs ont chacun leur sélection, leurs réglages et leur bibliothèque | Moyenne | Réunir après le découpage de l’éditeur de montages | Comparaison des 229 modèles | À étudier |
 | AUD-018 | fiches et formules | Bilans vérifiés par calcul, mais textes jamais relus par un enseignant | Haute | Relecture par matière | Liste signée | À faire |
 | AUD-019 | navigateurs | Ni vrai Safari ni vrai téléphone | Moyenne | Essai manuel | Compte rendu | À faire |
-| AUD-020 | démarrage | Un quart de seconde de plus depuis la v78.19.2 | Moyenne | Chercher la cause, alléger ce qui se prépare avant l’affichage | `test/performances.py` | À faire |
+| AUD-020 | démarrage | Un quart de seconde de plus depuis la v78.19.2 | Moyenne | Chercher la cause, alléger ce qui se prépare avant l’affichage | `test/browser/performance.py` | À faire |
 
 Aucune clé, aucun mot de passe et aucune adresse personnelle n’ont été trouvés dans les fichiers suivis.
 
 ## Vitesse de départ
 
-Médianes de cinq essais dans Chromium, sur la même machine. À comparer avec `python3 test/performances.py`.
+Médianes de cinq essais dans Chromium, sur la même machine. À comparer avec `python3 test/browser/performance.py`.
 
 | Mesure | v78.19.2 | v78.19.16 |
 | --- | ---: | ---: |

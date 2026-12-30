@@ -23,4 +23,4 @@ Base : `ia/u06/outils-bulles-raccourcis`. Avec l’outil Sélection, les mêmes 
 
 ## Contrôles
 
-`test/gestes_u07.py` parcourt les douze ateliers et échoue sur la version précédente. `test/menu-u07.test.js` vérifie l’ordre et la conservation des commandes. Contrôles locaux dans Chromium seulement.
+`test/browser/gestures.py` parcourt les douze ateliers et échoue sur la version précédente. `test/context-menu-order.test.js` vérifie l’ordre et la conservation des commandes. Contrôles locaux dans Chromium seulement.

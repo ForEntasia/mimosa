@@ -22,7 +22,7 @@ Choisir un objet avec l’outil Sélection affiche ses actions les plus courante
 
 ## Contrôles
 
-`test/barrette-u07.test.js` pour le placement et la conservation des couleurs, `test/barrette_u07.py` dans les deux écrans. `test/gestes_u07.py` part désormais d’un point libre pour un encadrement dans Schémas de cours, la barre étant au-dessus de l’objet choisi.
+`test/object-bar.test.js` pour le placement et la conservation des couleurs, `test/browser/object_bar.py` dans les deux écrans. `test/browser/gestures.py` part désormais d’un point libre pour un encadrement dans Schémas de cours, la barre étant au-dessus de l’objet choisi.
 
 ## Limites
 

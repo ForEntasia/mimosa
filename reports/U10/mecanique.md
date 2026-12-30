@@ -11,7 +11,7 @@
 
 ## Fichiers et contrôles
 
-`dist/bilan.js` porte les règles. Tests : `test/bilan-u10.test.js` (plan incliné dans deux repères, machine d’Atwood, pendule, traction) et `test/bilan_u10.py`.
+`dist/bilan.js` porte les règles. Tests : `test/force-balance.test.js` (plan incliné dans deux repères, machine d’Atwood, pendule, traction) et `test/browser/force_balance.py`.
 
 ## Limites
 

@@ -10,7 +10,7 @@
 
 ## Fichiers et contrôles
 
-`dist/historique.js` tient le journal et nomme les actions à partir des fiches de [M76](objets.md). `dist/annulation.js` affiche la liste. Les états restent rangés page par page : le format des fichiers ne change pas. Tests : `test/historique-u08.test.js`, `test/historique_u08.py`.
+`dist/historique.js` tient le journal et nomme les actions à partir des fiches de [M76](objets.md). `dist/annulation.js` affiche la liste. Les états restent rangés page par page : le format des fichiers ne change pas. Tests : `test/history.test.js`, `test/browser/history.py`.
 
 ## Limites
 

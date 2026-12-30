@@ -15,4 +15,4 @@
 - La recherche par numéro de page du livre a disparu.
 - Les fichiers autonomes jusqu’à la v78.19.13 et l’historique du dépôt gardent les anciens textes.
 
-Tests : `test/fiches.test.js`.
+Tests : `test/reference-sheets.test.js`.

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHarness as harness} from '../test/harness.js';
 import {physicsSections} from '../dist/mountlibrary.js';
-const source=fs.readFileSync(process.argv[2]||'mimosa-v78.19.17.html','utf8');
+const source=fs.readFileSync(process.argv[2]||`mimosa-v${JSON.parse(fs.readFileSync('package.json','utf8')).version}.html`,'utf8');
 const read=p=>fs.readFileSync(p,'utf8');
 const edition=[...read('schemas/src/code/40c-edition.js').split('function toutChoisir')[0].matchAll(/\['([^']+)', '([^']*)',/g)].map(([,nom,touche])=>({nom,touche}));
 assert.ok(edition.length>=14);
@@ -58,7 +58,7 @@ for(const [,attrs,body] of source.split('<body>')[1].split('<script>')[0].matchA
 }
 clavier(source,ateliers,add);
 dialogues(source,add);
-const base='test/u01/commandes.json';
+const base='test/samples/commandes.json';
 const key=r=>JSON.stringify(r);
 if(process.argv.includes('--initialiser')) fs.writeFileSync(base,JSON.stringify(rows,null,1)+'\n',{flag:'wx'});
 const counts=new Map();
@@ -72,6 +72,6 @@ for(const row of JSON.parse(read(base))){
   counts.set(key(row),counts.get(key(row))-1);
 }
 const csv=[['Atelier','Nom','Menu ou groupe','Bouton','Raccourci','Origine'],...rows].map(r=>r.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(';')).join('\n');
-fs.mkdirSync('reports/U01',{recursive:true});
-fs.writeFileSync('reports/U01/commandes.csv','\uFEFF'+csv+'\n');
+fs.mkdirSync('test/output',{recursive:true});
+fs.writeFileSync('test/output/commandes.csv','\uFEFF'+csv+'\n');
 console.log(rows.length,'entrées recensées');

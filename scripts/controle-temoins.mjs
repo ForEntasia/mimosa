@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHarness as harness} from '../test/harness.js';
 
-const html=fs.readFileSync(process.argv[2]||'mimosa-v78.19.17.html','utf8');
-const files=fs.readdirSync('test/u01').filter(n=>/\.orb(ital|proj)$/.test(n));
+const html=fs.readFileSync(process.argv[2]||`mimosa-v${JSON.parse(fs.readFileSync('package.json','utf8')).version}.html`,'utf8');
+const files=fs.readdirSync('test/samples').filter(n=>/\.orb(ital|proj)$/.test(n));
 assert.equal(files.length,10);
 async function reopen(name,raw) {
   const ui=harness(html);
@@ -16,7 +16,7 @@ async function reopen(name,raw) {
   return JSON.parse(raw).pages?saved:(assert.equal(saved.pages.length,1),saved.pages[0].document);
 }
 for(const name of files){
-  const raw=fs.readFileSync('test/u01/'+name,'utf8');
+  const raw=fs.readFileSync('test/samples/'+name,'utf8');
   // Référence indépendante du validateur de l'application afin de détecter toute perte au premier import.
   const expected=JSON.parse(raw);
   for(const doc of expected.pages?.map(p=>p.document)??[expected]){

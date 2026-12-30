@@ -35,6 +35,6 @@ Dans Structure et Dessin, F trace toujours une flèche. Donner cette lettre au c
 
 - `node --test test/*.test.js`
 - `scripts/inventaire.mjs` et `scripts/controle-temoins.mjs`
-- `test/ateliers-u01.py` avec `test/barre_u06.py`, et `test/schemas78191.py`, dans Chromium
+- `test/browser/workspaces.py` avec `test/browser/toolbar.py`, et `test/browser/course_editor.py`, dans Chromium
 
 Firefox et WebKit sont laissés au flux GitHub. Safari réel et un téléphone physique restent à essayer.

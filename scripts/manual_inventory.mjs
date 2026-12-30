@@ -1,13 +1,8 @@
 import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
+import {createHarness} from '../test/harness.js';
 import {abbreviationGroups} from '../dist/fragments.js';
 import {templates} from '../dist/templates.js';
 
-const source=readFileSync(new URL('../test/offline.test.js',import.meta.url),'utf8');
-const start=source.indexOf('class Element');
-const end=source.indexOf("\ntest(",start);
-if(start<0||end<0) throw Error('Banc de test de l’interface introuvable.');
-const createHarness=new Function('vm',source.slice(start,end)+'\nreturn createHarness;')(vm);
 const ui=createHarness(readFileSync(process.argv[2],'utf8'));
 const getMenu=(frame)=>{
   const trigger=frame.firstElementChild;
