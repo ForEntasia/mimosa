@@ -18,7 +18,7 @@ test('M13 et M14 · priorité au nom puis aux synonymes et aux fautes isolées',
   assert.equal(searchCommands(rows,'inexistant').length,0);
 });
 test('M12 · les deux collections restent intégrales',()=>{
-  assert.equal(bank.length,194);
+  assert.equal(bank.length,201);
   assert.deepEqual(organicMatches({}),examples);
   assert.ok(examples.length>0);
 });

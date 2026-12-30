@@ -8,7 +8,7 @@
 
 ## État constaté
 
-- [Inventaire](inventaire.txt) établi avant la saisie au commit 2d84803. Les nombres à gauche sont les pages imprimées communes aux clés à droite. Le PDF fourni du Formulaire PCSI-PC-PSI, 9ᵉ édition, compte 416 pages. Ajouter 12 au numéro imprimé pour retrouver la page PDF. Le livre et les extractions locales ne sont pas dans le dépôt. Redemander le PDF pour la relecture si nécessaire.
+- Inventaire, retiré en v78.19.14, établi avant la saisie au commit 2d84803. Les nombres à gauche sont les pages imprimées communes aux clés à droite. Le PDF fourni du Formulaire PCSI-PC-PSI, 9ᵉ édition, compte 416 pages. Ajouter 12 au numéro imprimé pour retrouver la page PDF. Le livre et les extractions locales ne sont pas dans le dépôt. Redemander le PDF pour la relecture si nécessaire.
 - [Données](../../dist/reactionbank.js) en cours. **141 des 182 clés du relevé ont une fiche**, dont 40 en organique. Ce comptage par identifiant ne valide ni le contenu ni l’exhaustivité du relevé. Les clés incluent des modèles, étapes, variantes et équilibres déduits.
 - Premier lot b80983c, modèles, complexes, solutions, électrochimie et annexe F. Vérifier notamment le cycle au rhodium p. 262, les 17 couples p. 386, les 25 demi-équations p. 387 et les 7 virages p. 388. La ligne Hg(I) de la p. 387 semble déséquilibrée. La fiche hg1 propose le dimère Hg₂²⁺ + 2 e⁻ ⇌ 2 Hg et signale la correction.
 - Le second lot comprend entre autres SN1, SN2, E2, organomagnésiens, alcools, sulfonates et acétals. Certaines pages tardives sont déjà couvertes, dont la p. 324. Les exemples SMILES sont des illustrations à contrôler.

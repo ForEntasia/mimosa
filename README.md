@@ -1,5 +1,15 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.14 · Des fiches de réactions originales
+
+**[Mimosa v78.19.14 · autonome](mimosa-v78.19.14.html)** · [Rapport et utilisation](reports/fiches-reactions.md)
+
+- **201 fiches de réactions réécrites pour Mimosa** : textes, exemples et classement. Plus aucune ne suit un livre.
+- **Des molécules réelles et des bilans vérifiés** : 142 équations sont contrôlées par calcul, atomes et charges.
+- **Le pKa ou le potentiel standard** sur chaque couple, et une mise en garde quand la réaction est dangereuse.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.14.html`.
+
 # Mimosa v78.19.13 · Une bibliothèque complète
 
 **[Mimosa v78.19.13 · autonome](mimosa-v78.19.13.html)** · [Rapport et utilisation](reports/U09/catalogue.md)

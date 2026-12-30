@@ -37,9 +37,9 @@ test('documented organic models are independent editable copies',()=>{
   }
 });
 test('context changes for a primary halide, unknown remains unknown',()=>{
-  const substrate=fromSmiles('BrCCC');
+  const substrate=fromSmiles('BrCCCC');
   assert.equal(organicMatches({medium:'Basique à chaud'},substrate)[0].selectivity,'E2');
   assert.equal(organicMatches({medium:'Aprotique polaire'},substrate)[0].selectivity,'SN2');
   assert.equal(organicMatches({level:'PC'},substrate).length,0);
-  assert.equal(organicMatches({},fromSmiles('CCCCBr')).length,0);
+  assert.equal(organicMatches({},fromSmiles('CCCBr')).length,0);
 });

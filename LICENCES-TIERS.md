@@ -15,11 +15,8 @@ Le code et les contenus propres à Mimosa sont sous [licence MIT](LICENSE). Les 
 
 Un symbole sous CC BY demande de citer son auteur, y compris dans une image exportée. « Source », sous chaque symbole, donne le crédit.
 
-## Points non tranchés
+## Fiches de réactions
 
-La licence MIT ne porte que sur ce que l’auteur de Mimosa peut accorder. Deux ensembles s’appuient sur des livres :
+Depuis la v78.19.14, les 189 fiches de `dist/reactionbank.js` et les 12 exemples de `dist/organic.js` sont rédigés pour Mimosa : textes, exemples, choix et classement. Les équations, les pKa et les potentiels standard sont des données scientifiques courantes.
 
-- `dist/reactionbank.js` : 182 fiches relevées d’après le *Formulaire PCSI-PC-PSI*, 9ᵉ édition, un ouvrage du commerce. Les équations sont des faits scientifiques et les textes sont courts. Le choix et l’ordre des fiches suivent toutefois le livre, et aucune autorisation de l’éditeur n’est enregistrée.
-- `dist/organic.js` : 12 exemples commentés avec renvoi à *Organic Chemistry* de J. McMurry, OpenStax, sous CC BY-NC-SA 4.0. Il reste à confirmer qu’aucun passage n’en est repris.
-
-Avant une réutilisation commerciale, retirer ces deux ensembles ou lever ces points. Les 174 réactions types de `dist/reactiontypes.js` ont été écrites à partir des programmes officiels et ne sont pas concernées.
+Les fichiers autonomes jusqu’à la v78.19.13 contiennent encore les fiches précédentes, relevées d’après le *Formulaire PCSI-PC-PSI*, et des exemples qui renvoyaient à *Organic Chemistry* de J. McMurry (OpenStax). La licence MIT ne porte pas sur ces textes. Pour réutiliser ou redistribuer Mimosa, partir de la v78.19.14 ou d’une version suivante.

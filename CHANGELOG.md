@@ -2,6 +2,14 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.14 · Des fiches de réactions originales
+
+Fichier autonome : [mimosa-v78.19.14.html](mimosa-v78.19.14.html). [Rapport](reports/fiches-reactions.md)
+
+- **201 fiches de réactions réécrites pour Mimosa** : textes, exemples et classement. Plus aucune ne suit un livre.
+- **Des molécules réelles et des bilans vérifiés** : 142 équations sont contrôlées par calcul, atomes et charges.
+- **Le pKa ou le potentiel standard** sur chaque couple, et une mise en garde quand la réaction est dangereuse.
+
 ## Mimosa v78.19.13 · Une bibliothèque complète
 
 Fichier autonome : [mimosa-v78.19.13.html](mimosa-v78.19.13.html). [Rapport](reports/U09/catalogue.md)
