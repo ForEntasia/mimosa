@@ -4,7 +4,10 @@
   let silence = false,
     hote = null,
     inconnus = [],
-    ajouts = {};
+    ajouts = {},
+    clef_page = null;
+  // Une page quittée garde son historique : Annuler y revient depuis une autre page.
+  const passe = new Map();
   const neuf = () => Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36),
     signale = () => !silence && hote?.change(),
     // une feuille ouverte par Mimosa entre dans « Mes schémas » dès qu'elle contient quelque chose
@@ -21,9 +24,33 @@
         signale();
         return r;
       };
-  commit = suit(commit);
+  // Mimosa tient un seul journal pour tous les ateliers : chaque action d'ici y entre, avec son nom.
+  const note = commit;
+  commit = (...a) => {
+    const avant = hist[hi],
+      r = note(...a);
+    if (!silence && hist[hi] !== avant) hote?.action(nomme(JSON.parse(avant), doc));
+    inscrit();
+    signale();
+    return r;
+  };
+  const nomme = (a, b) => {
+    const compte = l => l.reduce((m, o) => m.set(o.t, (m.get(o.t) || 0) + 1), new Map()),
+      p = compte(a),
+      q = compte(b),
+      ecart = [...new Set([...p.keys(), ...q.keys()])].map(t => [t, (q.get(t) || 0) - (p.get(t) || 0)]).filter(([, n]) => n),
+      plus = ecart.filter(([, n]) => n > 0),
+      moins = ecart.filter(([, n]) => n < 0),
+      dit = l => (l.length == 1 && Math.abs(l[0][1]) == 1 ? T[l[0][0]].n.toLowerCase() : l.reduce((s, [, n]) => s + Math.abs(n), 0) + ' objets');
+    return plus.length ? 'poser ' + dit(plus) : moins.length ? 'supprimer ' + dit(moins) : 'modifier le schéma';
+  };
   go = suit(go);
-  feuille = suit(feuille);
+  const ouvreFeuille = suit(feuille);
+  feuille = l => {
+    ouvreFeuille(l);
+    // Une autre feuille prise dans « Mes schémas » n'a plus le passé de celle-ci
+    if (!silence) hote?.oublie();
+  };
   renomme = suit(renomme);
   const change = setMode;
   setMode = m => {
@@ -64,6 +91,10 @@
       apresCopie = () => hote.copie();
       avantColler = () => hote.colle();
       collable = () => hote.collable();
+      $('#undo').onclick = EDIT[0][3] = () => hote.annuler(false);
+      $('#redo').onclick = EDIT[1][3] = () => hote.annuler(true);
+      EDIT[0][2] = () => hote.peut(false);
+      EDIT[1][2] = () => hote.peut(true);
       $('#ins').textContent = 'Placer dans Dessin';
       $('#ins').title = 'Poser une image de ce schéma sur la page Dessin de Mimosa';
       $('#ins').hidden = false;
@@ -74,7 +105,13 @@
       const j = getJSON();
       return { ...ajouts, id: ici, ...j, objets: [...j.objets, ...inconnus] };
     },
-    ouvre(p) {
+    // Un pas dans l'historique, à la demande du journal
+    pas(retablir) {
+      go(hi + (retablir ? 1 : -1));
+    },
+    ouvre(p, clef) {
+      if (clef_page) passe.set(clef_page, { hist, hi });
+      clef_page = clef;
       silence = true;
       // Ce qu'une version plus récente a ajouté reste dans le projet, même si cette page ne sait pas le dessiner.
       const connu = o => o && typeof o.t == 'string' && Object.hasOwn(T, o.t);
@@ -103,6 +140,10 @@
         if (p.titre) renomme(String(p.titre));
         sauve(dump());
       } finally {
+        const v = passe.get(clef);
+        if (v && v.hist[v.hi] === dump()) ({ hist, hi } = v);
+        else if (v) hote?.oublie();
+        render();
         silence = false;
       }
     },
@@ -245,6 +286,12 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         return hote.zone(e.shiftKey);
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && hote && !document.querySelector('dialog[open]')) {
+        if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return hote.annuler(e.shiftKey || /y/i.test(e.key));
       }
       if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
       const f = { s: 'enregistrer', o: 'importer', k: 'commandes' }[e.key.toLowerCase()];

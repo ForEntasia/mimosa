@@ -20,6 +20,8 @@ import {createObjectBar,freeArea} from './barrette.js';
 import {alignMove} from './alignement.js';
 import {createMessages,errorText,messageKind} from './messages.js';
 import {createZones} from './parcours.js';
+import {createJournal,describeChange} from './historique.js';
+import {createUndoList} from './annulation.js';
 import {mountSvgExport} from './mountview.js';
 import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
 import {foldSymbol} from './symbolindex.js';
@@ -743,8 +745,8 @@ const drawingInspector=inspectorPanel($('drawingGroupInspector'),{
 });
 function renderDetails() {
   drawingInspector.refresh();
-  $('undo').disabled=schemas?.active?!schemas.state.annuler:!history.length;
-  $('redo').disabled=schemas?.active?!schemas.state.retablir:!future.length;
+  $('undo').disabled=!journal.next(false);
+  $('redo').disabled=!journal.next(true);
   if(schemas?.active) {$('counts').textContent=schemas.state.objets+' objet(s)';return;}
   if(mountMode) {
     const {nodes,links}=currentMount()?.mount??blankMount(mountDomain);
@@ -1120,8 +1122,14 @@ function changed() {
 function pushHistory(before) {
   history.push(before);
   const max=doc.atoms.length+doc.bonds.length>12000?10:50;
-  if(history.length>max) history.splice(0,history.length-max);
+  while(history.length>max) {history.shift();journal.trim(project.active,'doc');}
+  journal.add({page:project.active,kind:'doc',mode:workspaceMode(),subject:mountEditor?.scope()});
+  dropFuture();
+}
+// Une nouvelle action efface tout ce qui restait à rétablir, sur toutes les pages.
+function dropFuture() {
   future=[];
+  for(const session of pageSessions.values()) session.future=[];
 }
 function commit(operation) {
   const before=structuredClone(doc);
@@ -1132,12 +1140,38 @@ function commit(operation) {
 function replace(next) {
   commit(()=>{doc=next;selection=new Set();}); fit();
 }
+const journal=createJournal();
+const changeNames={symbolName:key=>mountSymbols.get(key)?.name??key,shapeName:key=>({contact:'interaction',laneplate:'plaque'})[key]??shapeNames[key]};
+// Nom d’une action, calculé seulement quand on le demande.
+function actionLabel(entry,redo=false) {
+  if(entry.label) return entry.label;
+  const page=project.pages.find(p=>p.id===entry.page),active=entry.page===project.active,session=pageSessions.get(entry.page);
+  const past=active?history:session?.history??[],next=active?future:session?.future??[],now=active?doc:page?.document;
+  const rank=journal.rank(entry,redo),stack=redo?next:past;
+  const near=rank?stack[stack.length-rank]:now,far=stack[stack.length-1-rank];
+  if(!near||!far) return 'modifier la feuille';
+  try {return redo?describeChange(near,far,changeNames):describeChange(far,near,changeNames);} catch {return 'modifier la feuille';}
+}
+const actionPlace=entry=>entry.page===project.active?'':' · '+(project.pages.find(p=>p.id===entry.page)?.document.title??'');
 function undo(redo=false) {
-  if(schemas?.active) {schemas.command(redo?'redo':'undo');return;}
-  const src=redo?future:history,dst=redo?history:future;
-  if(!src.length) return;
-  dst.push(doc); doc=src.pop(); selection=new Set(); changed();
-  setStatus(redo?'Action rétablie':'Action annulée');
+  schemas?.flush();
+  const entry=journal.next(redo);
+  if(!entry) {setStatus(redo?'Rien à rétablir. Fais d’abord une annulation.':'Rien à annuler : la feuille est dans son état de départ.','hint');return;}
+  const label=actionLabel(entry,redo),place=actionPlace(entry);
+  // Montrer d’abord l’endroit concerné, puis agir.
+  if(entry.page!==project.active) changePage(entry.page);
+  if(entry.kind==='schema') {
+    if(!schemas.active) openSchemas();
+    journal.move(redo);schemas.step(redo);
+  } else {
+    const now=schemas?.active?'schemas':workspaceMode();
+    if(entry.mode&&(entry.mode!==now||entry.mode==='mounts'&&entry.subject!==mountEditor.scope())) returnToWorkshop(entry);
+    const src=redo?future:history,dst=redo?history:future;
+    if(!src.length) {journal.forget(entry.page,'doc');changed();return;}
+    journal.move(redo);dst.push(doc);doc=src.pop();selection=new Set();changed();
+  }
+  setStatus((redo?'Rétabli : ':'Annulé : ')+label+place);
+  schedule(false,true);
 }
 function select(ids) {
   drawingInspector.clear();
@@ -1637,8 +1671,8 @@ function documentContext(paste,canPaste) {
     title:'Document',
     valid:()=>page===activePage()&&mode===workspaceMode()&&snapshot===doc&&!$('dialog').open,
     entries:[
-      ['Annuler',click('undo'),!!history.length,'Ctrl+Z'],
-      ['Rétablir',click('redo'),!!future.length,'Ctrl+Maj+Z'],null,
+      ['Annuler',click('undo'),!!journal.next(false),'Ctrl+Z'],
+      ['Rétablir',click('redo'),!!journal.next(true),'Ctrl+Maj+Z'],null,
       ['Coller',paste,canPaste,'Ctrl+V'],
       ['Tout sélectionner',()=>mountMode?mountEditor.selectAll():selectAll(),true,'Ctrl+A'],
       ['Cadrer le document',click('fit')],null,
@@ -2507,6 +2541,9 @@ function readSessions() {
       try {history=loadUndo(sessionStorage,storageKey+'-undo-'+page.id,page.document);} catch {}
       pageSessions.set(page.id,{mode,subject,view:validView?view:null,bounds,mountViews,activeMountIds:new Map(ids),history});
     }
+    // L’ordre exact entre les pages n’est pas gardé au rechargement : la page active passe en dernier.
+    const order=[...project.pages.filter(p=>p.id!==project.active),activePage()];
+    journal.clear(order.flatMap(page=>(pageSessions.get(page.id)?.history??[]).map(()=>({page:page.id,kind:'doc'}))));
   } catch {}
 }
 function returnToWorkshop(session) {
@@ -2642,7 +2679,7 @@ function importProject(incoming,append) {
     if(project.pages.length+incoming.pages.length>40) throw Error('L’ajout dépasserait la limite de 40 pages.');
     for(const page of incoming.pages) appendPage(page.document,page);
   } else {
-    previousProject=project;project=incoming;pageSessions.clear();changePage(project.active,true);
+    previousProject=project;project=incoming;pageSessions.clear();journal.clear();changePage(project.active,true);
   }
   setStatus('Projet importé');
 }
@@ -2753,7 +2790,7 @@ function pageDialog() {
       schemas?.flush();
       current.document=doc;
       trashPage(project);
-      pageSessions.delete(current.id);
+      pageSessions.delete(current.id);journal.forget(current.id);
       changePage(project.active,true);
       setStatus('Page supprimée — ');
       const undo=document.createElement('button');
@@ -2764,7 +2801,7 @@ function pageDialog() {
     },'Supprimer');
   if(!project.trash?.length) {const empty=document.createElement('p');empty.className='page-trash';empty.textContent='La corbeille est vide.';$('dialogBody').append(empty);}
   if($('previousProject')) $('previousProject').onclick=()=>{
-    const old=previousProject;previousProject=project;project=old;pageSessions.clear();changePage(project.active,true);$('dialog').close();
+    const old=previousProject;previousProject=project;project=old;pageSessions.clear();journal.clear();changePage(project.active,true);$('dialog').close();
   };
 }
 function editCurve(target) {
@@ -5713,6 +5750,11 @@ schemas=initSchemas({
     screen.openLibrary({type:'Modèles',subject:'course'});return true;
   },
   copied:()=>shareCopy({kind:'course',from:'Schémas de cours'}),pasteForeign:()=>pasteForeign({kind:'course'}),foreignCopy:()=>foreignCopy({kind:'course'}),
+  action(page,label) {
+    if(!page) return;
+    journal.add({page:page.id,kind:'schema',label});dropFuture();
+  },
+  forget:page=>{if(page) journal.forget(page.id,'schema');},undo:redo=>undo(redo),can:redo=>journal.next(redo),
   zone:changeZone,selectionRule:()=>$('selectionRule').value,
   appearance() {
     const style=getComputedStyle(document.documentElement);
@@ -6104,6 +6146,12 @@ function setupPhoneLibrary() {
 }
 setupScreen();
 setupPhoneLibrary();
+if(window.matchMedia) createUndoList({
+  pairs:[[$('undo'),false],[$('redo'),true],[screen?.undoButtons?.[0],false],[screen?.undoButtons?.[1],true]],
+  name(redo) {const entry=journal.next(redo);return entry?actionLabel(entry,redo)+actionPlace(entry):'';},
+  rows:redo=>journal.list(redo).slice(0,15).map(entry=>actionLabel(entry,redo)+actionPlace(entry)),
+  run(redo,count) {for(let i=0;i<count&&journal.next(redo);i++) undo(redo);}
+});
 // Centrer avant le premier affichage : un clic immédiat vise le dessin à sa place définitive.
 resizeDrawing();
 if(frame) render();
