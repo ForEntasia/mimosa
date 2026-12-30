@@ -60,26 +60,29 @@ export function restorePage(project,id) {
 }
 
 // Une seule copie précédente, indépendante des versions nommées par l’utilisateur.
-export function projectStorage(storage,key) {
+const plain={pack:value=>JSON.stringify(value),unpack:text=>JSON.parse(text),repack:text=>text};
+export function projectStorage(storage,key,{pack,unpack,repack}=plain) {
   const backup=key+'-backup';
   let raw=storage.getItem(key),project=null,blocked=false;
   if(raw!==null) {
-    try { project=validateProject(JSON.parse(raw)); }
+    try { project=validateProject(unpack(raw)); }
     catch { blocked=true; }
   }
   // Le même projet relu peut ranger ses champs autrement : ce n’est pas un changement.
-  let clean=project&&JSON.stringify(project);
+  let clean=project&&pack(project);
   return {
     project,
     get blocked() { return blocked; },
     get original() { return raw; },
     hasBackup() { return storage.getItem(backup)!==null; },
-    recover() { return validateProject(JSON.parse(storage.getItem(backup))); },
+    recover() { return validateProject(unpack(storage.getItem(backup))); },
     get conflict() { return storage.getItem(key)!==raw; },
     save(current,replaceDamaged=false,requireBackup=false) {
       if(blocked&&!replaceDamaged) throw Error('Sauvegarde illisible conservée.');
       if(storage.getItem(key)!==raw) throw Error('Projet modifié dans une autre fenêtre.');
-      const next=JSON.stringify(current);
+      const next=pack(current);
+      // Ranger les images ailleurs n’est pas un changement du projet.
+      if(clean) clean=repack(clean);
       if(next===raw||next===clean&&!requireBackup) return;
       // Écrire en priorité le projet courant. Un quota serré peut empêcher
       // la copie secondaire sans invalider la sauvegarde principale.
@@ -98,17 +101,17 @@ export function projectStorage(storage,key) {
 }
 
 // L’historique reste dans l’onglet et ne voyage pas avec le fichier partagé.
-export function saveUndo(storage,key,document,history) {
+export function saveUndo(storage,key,document,history,{pack}=plain) {
   storage.removeItem(key);
   const recent=history.slice(-20);
   while(recent.length) {
-    try {storage.setItem(key,JSON.stringify({document,history:recent}));return;}
+    try {storage.setItem(key,pack({document,history:recent}));return;}
     catch {recent.shift();}
   }
 }
-export function loadUndo(storage,key,document) {
+export function loadUndo(storage,key,document,{unpack}=plain) {
   try {
-    const saved=JSON.parse(storage.getItem(key));
+    const saved=unpack(storage.getItem(key));
     if(saved&&Array.isArray(saved.history)&&JSON.stringify(validateDoc(saved.document))===JSON.stringify(validateDoc(document)))
       return saved.history.slice(-20).map(state=>validateDoc(state));
   } catch {}

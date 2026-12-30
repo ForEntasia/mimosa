@@ -2,6 +2,15 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.12 · Plus de place pour les images
+
+Fichier autonome : [mimosa-v78.19.12.html](mimosa-v78.19.12.html). [Rapport](reports/U08/images.md)
+
+- **Dix photos ne bloquent plus la sauvegarde.** Les images lourdes vont dans une réserve plus grande du navigateur, après une relecture exacte.
+- **L’ancien travail est copié d’abord** et se télécharge depuis « Versions du projet », où s’affiche aussi la place utilisée.
+- **Un fichier enregistré contient toujours toutes ses images.**
+- L’étape U08 est terminée : un seul projet, un seul historique, un seul type de fichier. Les dix projets témoins sont identiques après enregistrement.
+
 ## Mimosa v78.19.11 · Des pages claires
 
 Fichier autonome : [mimosa-v78.19.11.html](mimosa-v78.19.11.html). [Rapport](reports/U08/pages.md)

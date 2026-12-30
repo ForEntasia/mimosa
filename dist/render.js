@@ -1,3 +1,4 @@
+import {missingImage} from './images.js';
 import {chemicalView} from './representation.js';
 import {tipFrames} from './mechanics.js';
 import {scientificText} from './scientifictext.js';
@@ -358,6 +359,9 @@ function drawGraphic(i,ink,options) {
   } else if(i.points?.length) {
     outline=svg(i.style==='polygon'?'polygon':'polyline',{points:i.points.map(p=>p.join(',')).join(' '),...attrs,
       fill:i.style==='polygon'?fill:'none'});
+  } else if(i.style==='image'&&missingImage(i.image)) {
+    g.append(svg('rect',{x,y,width:w,height:h,fill:'none',stroke:'currentColor','stroke-dasharray':'6 5','pointer-events':'all'}),
+      svg('text',{x:x+w/2,y:y+h/2,'text-anchor':'middle',fill:'currentColor','font-size':14},'Image introuvable'));
   } else if(i.style==='image') {
     g.append(svg('image',{x,y,width:w,height:h,href:i.image,preserveAspectRatio:'xMidYMid meet'}));
   } else {

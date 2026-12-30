@@ -15,6 +15,7 @@ from messages_u07 import check_messages
 from cours_u08 import check_unknown_course
 from historique_u08 import check_history
 from pages_u08 import check_page_tools
+from images_u08 import check_images
 from ecran_u09 import check_places, check_library
 from prepa_u09 import check_prepa, check_phone, check_course_double
 from contraste_u01 import measure, verify_primary_buttons
@@ -203,6 +204,7 @@ with sync_playwright() as pw:
     check_unknown_course(browser, Path(file).resolve().as_uri())
     check_history(browser, Path(file).resolve().as_uri())
     check_page_tools(browser, Path(file).resolve().as_uri(), out)
+    check_images(browser, Path(file).resolve().as_uri())
     check_places(browser, Path(file).resolve().as_uri())
     check_library(browser, Path(file).resolve().as_uri(), out)
     check_prepa(browser, Path(file).resolve().as_uri(), out)

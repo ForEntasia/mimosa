@@ -1,5 +1,16 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.12 · Plus de place pour les images
+
+**[Mimosa v78.19.12 · autonome](mimosa-v78.19.12.html)** · [Rapport et utilisation](reports/U08/images.md)
+
+- **Dix photos ne bloquent plus la sauvegarde.** Les images lourdes vont dans une réserve plus grande du navigateur, après une relecture exacte.
+- **L’ancien travail est copié d’abord** et se télécharge depuis « Versions du projet », où s’affiche aussi la place utilisée.
+- **Un fichier enregistré contient toujours toutes ses images.**
+- L’étape U08 est terminée : un seul projet, un seul historique, un seul type de fichier. Les dix projets témoins sont identiques après enregistrement.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.12.html`.
+
 # Mimosa v78.19.11 · Des pages claires
 
 **[Mimosa v78.19.11 · autonome](mimosa-v78.19.11.html)** · [Rapport et utilisation](reports/U08/pages.md)
