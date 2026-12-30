@@ -4,6 +4,7 @@
   let silence = false,
     hote = null,
     inconnus = [],
+    perdues = {},
     ajouts = {},
     clef_page = null;
   // Une page quittée garde son historique : Annuler y revient depuis une autre page.
@@ -103,7 +104,8 @@
     // La feuille telle que Mimosa la garde dans son projet
     etat() {
       const j = getJSON();
-      return { ...ajouts, id: ici, ...j, objets: [...j.objets, ...inconnus] };
+      const garde = { ...perdues, ...j.images };
+      return { ...ajouts, id: ici, ...j, ...(Object.keys(garde).length ? { images: garde } : {}), objets: [...j.objets, ...inconnus] };
     },
     // Un pas dans l'historique, à la demande du journal
     pas(retablir) {
@@ -117,6 +119,8 @@
       const connu = o => o && typeof o.t == 'string' && Object.hasOwn(T, o.t);
       inconnus = (Array.isArray(p?.objets) ? p.objets : []).filter(o => !connu(o));
       ajouts = Object.fromEntries(Object.entries(p ?? {}).filter(([k]) => !['id', 'objets', 'titre', 'images', ...Object.keys(getJSON())].includes(k)));
+      // Une image que la réserve n'a pas rendue garde sa référence.
+      perdues = Object.fromEntries(Object.entries(p?.images ?? {}).filter(([, v]) => /^mimosa-image:[a-z0-9]{8,40}$/.test(v)));
       if (inconnus.length) say(`${inconnus.length} objet(s) d’une autre version de Mimosa ne s’affichent pas ici. Ils restent dans le projet.`, 8000);
       try {
         if (!p?.objets) {

@@ -1,3 +1,4 @@
+import {missingImage} from './images.js';
 import {unknownFields} from './objets.js';
 import {validTips} from './mechanics.js';
 import {validateMount} from './mounts.js';
@@ -216,7 +217,7 @@ export function validateDoc(input) {
       if(['textbox','callout'].includes(i.style)) assert(typeof i.text==='string'&&i.text.length<=2400);
       if(i.style==='table') assert(Array.isArray(i.rows)&&i.rows.length>0&&i.rows.length<=20&&
         i.rows.every(r=>Array.isArray(r)&&r.length===i.rows[0].length&&r.length>0&&r.length<=12&&r.every(v=>typeof v==='string'&&v.length<=120)));
-      if(i.style==='image') assert(safeImage(i.image));
+      if(i.style==='image') assert(safeImage(i.image)||missingImage(i.image));
       if(i.tips!=null) assert(arrowableShapes.includes(i.style)&&validTips(i.tips));
       if(i.pathArrow!=null) assert(arrowableShapes.includes(i.style)&&Object.hasOwn(graphicArrowKinds,i.pathArrow));
     }

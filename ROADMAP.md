@@ -495,7 +495,7 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - [x] [U05 · Un seul écran](#u5) — M18, M20, M21, M17, M22
 - [x] [U06 · Les mêmes menus et une seule recherche](#u6) — M10, M13, M14, M59, M60, M63, M24
 - [ ] [U07 · Les mêmes gestes](#u7) — M74, M79, M19, M26 à M28, M30, M31, M29, M48
-- [ ] [U08 · Un seul projet et un seul historique](#u8) — M76, M16, M75, M32, M54, M57, M58
+- [x] [U08 · Un seul projet et un seul historique](#u8) — M76, M16, M75, M32, M54, M57, M58
 - [ ] [U09 · Une seule bibliothèque](#u9) — M77, M25
 - [ ] [U10 · Brancher les ateliers, un par un](#u10) — M37, M36, M38, M39, M40, M35, M34, M33, M41, M78
 - [ ] [U11 · Enregistrer, exporter et imprimer pareil partout](#u11) — M53, M55, M56, M52
@@ -503,7 +503,7 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - [ ] [U13 · Ajouter les outils pour la classe](#u13) — M42 à M46, M47
 - [ ] [U14 · Nettoyer et publier](#u14) — M65, M67
 
-**Avancement au 30 décembre 2026** · 44 modifications terminées sur 80 : M1 à M14, M16 à M24, M26 à M32, M48 à M50, M54, M58 à M60, M63, M66, M69, M74 à M76, M79. Six sont commencées : M64, M65, M71, M72, M73, M80.
+**Avancement au 30 décembre 2026** · 45 modifications terminées sur 80 : M1 à M14, M16 à M24, M26 à M32, M48 à M50, M54, M57 à M60, M63, M66, M69, M74 à M76, M79. Six sont commencées : M64, M65, M71, M72, M73, M80.
 
 - U01 est terminée : [licence MIT](LICENSE) choisie par l’auteur, [ressources intégrées](LICENCES-TIERS.md) recensées. Deux ensembles de fiches restent à éclaircir.
 - U03 attend la fin de M64 et de M80.

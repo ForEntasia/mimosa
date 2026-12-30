@@ -22,6 +22,7 @@ import {createMessages,errorText,messageKind} from './messages.js';
 import {createZones} from './parcours.js';
 import {createJournal,describeChange} from './historique.js';
 import {createUndoList} from './annulation.js';
+import {images} from './images.js';
 import {pageKinds,mixesPage,movePage,createPageGestures,kindIcon} from './pages.js';
 import {mountSvgExport} from './mountview.js';
 import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
@@ -108,7 +109,10 @@ function storageWarning(message) {
 try { preferences={...defaults,...JSON.parse(localStorage.getItem(preferencesKey)??'{}')}; }
 catch {}
 try {
-  localProject=projectStorage(localStorage,storageKey);
+  // Copier l’ancien travail avant de ranger sa première image.
+  const former=localStorage.getItem(storageKey);
+  if(former?.includes('"data:image/')) images.keepOld(storageKey,former);
+  localProject=projectStorage(localStorage,storageKey,images);
   project=localProject.project;
   if(localProject.blocked) storageWarning('Sauvegarde illisible conservée.');
   else if(!project) {
@@ -118,7 +122,7 @@ try {
 } catch { storageWarning('Lecture locale impossible.'); }
 try {
   const local=localStorage.getItem(catalogKey);
-  if(local) catalog=validateCatalog(JSON.parse(local));
+  if(local) catalog=validateCatalog(images.unpack(local));
 } catch {}
 project??=newProject(doc);
 doc=project.pages.find(page=>page.id===project.active).document;
@@ -1127,12 +1131,19 @@ function autosave(replaceDamaged=false) {
     localProject.save(project,replaceDamaged===true);
     $('saved').innerHTML=storageKey===projectKey?'<i></i> Sauvegarde locale':'<i></i> Copie locale';
     $('storageWarning').hidden=true;
+    if(images.busy) imagesToSave=true;
     return true;
   } catch(error) {
+    // Les images partent dans la grande réserve : l’enregistrement reprend dès qu’elles y sont.
+    if(images.busy) {imagesToSave=true;$('saved').innerHTML='<i></i> Rangement des images…';return false;}
     storageWarning(error.name==='QuotaExceededError'?'Espace local insuffisant.':error.message);
     return false;
   }
 }
+let imagesToSave=false;
+images.onReady(()=>{if(imagesToSave) {imagesToSave=false;clearTimeout(saveTimer);saveTimer=setTimeout(autosave,60);}});
+// Rafraîchit la date d’usage des images et retire celles que plus rien n’emploie depuis un mois.
+if(typeof indexedDB!=='undefined') setTimeout(()=>images.tidy().catch(()=>{}),20000);
 function changed() {
   drawingInspector.clear();
   const valid=new Set([...doc.atoms,...doc.bonds,...doc.items].map(x=>x.id));
@@ -2552,7 +2563,7 @@ function saveSessions() {
     if(!state) continue;
     const {mode,subject,view,bounds,activeMountIds,mountViews,history}=state;
     sessions.push({id:page.id,mode,subject,view,bounds,ids:[...activeMountIds],views:[...mountViews]});
-    try {saveUndo(sessionStorage,storageKey+'-undo-'+page.id,page.document,history);} catch {}
+    try {saveUndo(sessionStorage,storageKey+'-undo-'+page.id,page.document,history,images);} catch {}
   }
   try {localStorage.setItem(storageKey+'-views',JSON.stringify(sessions));} catch {}
 }
@@ -2567,7 +2578,7 @@ function readSessions() {
       const validView=view&&bounds&&[view.x,view.y,view.k,bounds.w,bounds.h].every(Number.isFinite)&&view.k>=.08&&view.k<=8;
       const mountViews=new Map(views.filter(([,v])=>v&&[v.x,v.y,v.w,v.h].every(Number.isFinite)&&v.w>0&&v.h>0));
       let history=[];
-      try {history=loadUndo(sessionStorage,storageKey+'-undo-'+page.id,page.document);} catch {}
+      try {history=loadUndo(sessionStorage,storageKey+'-undo-'+page.id,page.document,images);} catch {}
       pageSessions.set(page.id,{mode,subject,view:validView?view:null,bounds,mountViews,activeMountIds:new Map(ids),history});
     }
     // L’ordre exact entre les pages n’est pas gardé au rechargement : la page active passe en dernier.
@@ -2706,7 +2717,7 @@ const snapshotKey='mimosa-snapshots-v1';
 function snapshotsDialog() {
   let records=[];
   try {
-    records=JSON.parse(localStorage.getItem(snapshotKey)??'[]');
+    records=images.unpack(localStorage.getItem(snapshotKey)??'[]');
     if(!Array.isArray(records)) records=[];
   } catch {}
   modal('Versions du projet','<label>Nom du point de restauration<input name="name" maxlength="64" required></label>',data=>{
@@ -2715,7 +2726,7 @@ function snapshotsDialog() {
     const name=data.get('name').trim();
     if(!name) throw Error('Saisis un nom.');
     const next=[{name,when:new Date().toISOString(),project:checked},...records].slice(0,6);
-    try {localStorage.setItem(snapshotKey,JSON.stringify(next));}
+    try {localStorage.setItem(snapshotKey,images.pack(next));}
     catch {throw Error('Espace local insuffisant. Enregistre le projet au format Mimosa.');}
     setStatus('Version enregistrée');snapshotsDialog();return false;
   },'Enregistrer la version');
@@ -2729,7 +2740,22 @@ function snapshotsDialog() {
     },'Ouvrir');
     list.append(b);
   }
-  $('dialogBody').append(list);
+  $('dialogBody').append(list,storageNote());
+}
+// Place utilisée et ancien travail gardé avant le rangement des images.
+function storageNote() {
+  const box=document.createElement('div'),text=document.createElement('p');box.id='storageUse';text.className='muted';
+  const {local,images:count,size,missing}=images.usage(),mo=n=>(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo';
+  text.textContent='Place utilisée : '+mo(local)+' sur environ 5 Mo'+(count?', et '+count+(count>1?' images rangées à part':' image rangée à part')+' ('+mo(size)+')':'')+'.'+
+    (missing?' '+missing+(missing>1?' images introuvables':' image introuvable')+' dans ce navigateur.':'');
+  box.append(text);
+  images.old(storageKey).then(copy=>{
+    if(typeof copy?.text!=='string') return;
+    const button=document.createElement('button');button.type='button';
+    button.textContent='Télécharger l’ancien travail · '+new Date(copy.when).toLocaleDateString('fr-FR');
+    button.onclick=()=>download(copy.text,'orbproj','application/json',projectName()+' ancien');box.append(button);
+  });
+  return box;
 }
 
 function checkDrawingDialog() {
@@ -2782,7 +2808,7 @@ $('rescueCopy').onclick=()=>{
   const key=projectKey+'-copy-'+uid();
   try {
     schemas?.flush();activePage().document=doc;
-    const copy=projectStorage(localStorage,key);
+    const copy=projectStorage(localStorage,key,images);
     copy.save(project);
     sessionStorage.setItem('mimosa-copy',key);
     storageKey=key;localProject=copy;
@@ -2792,7 +2818,7 @@ $('rescueCopy').onclick=()=>{
 };
 $('rescueHere').onclick=()=>{
   try {
-    const latest=projectStorage(localStorage,storageKey);
+    const latest=projectStorage(localStorage,storageKey,images);
     modal('Continuer ici','<p>Cette fenêtre remplacera la sauvegarde de l’autre fenêtre. Une copie de secours sera conservée. L’autre fenêtre ne pourra plus écraser tes changements.</p>',()=>{
       schemas?.flush();activePage().document=doc;
       try {latest.save(project,false,true);}
@@ -3436,7 +3462,7 @@ function spatialDialog() {
   redraw();
 }
 function writeCatalog(next) {
-  try { localStorage.setItem(catalogKey,JSON.stringify({format:'orbital-library',version:1,entries:next})); }
+  try { localStorage.setItem(catalogKey,images.pack({format:'orbital-library',version:1,entries:next})); }
   catch { throw Error('Sauvegarde locale de la bibliothèque indisponible.'); }
   catalog=next;renderCards();
 }
