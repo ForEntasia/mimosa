@@ -1,3 +1,4 @@
+import {validateDoc} from '../dist/model.js';
 import {mountPort} from '../dist/mounts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -5,115 +6,25 @@ import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import vm from 'node:vm';
+import {Element,createHarness} from './harness.js';
 import {fileURLToPath} from 'node:url';
 
-class Element {
-  constructor(tag='div',attributes={}) {
-    this.tag=tag;
-    this.attributes=attributes;
-    this.children=[];
-    this.dataset={};
-    this.style={};
-    this.classList={toggle(){},add(){},remove(){}};
-    this.events={};
-    this.clientWidth=860;
-    this.clientHeight=650;
-    this.textContent='';
-    this.value='';
-    this.firstChild=null;
-    this.parent=null;
-    this.open=false;
-  }
-  setAttribute(key,value) {
-    this.attributes[key]=String(value);
-    if(key.startsWith('data-')) this.dataset[key.slice(5)]=String(value);
-  }
-  get parentElement() { return this.parent; }
-  get firstElementChild() { return this.children[0]; }
-  get lastElementChild() { return this.children.at(-1); }
-  getAttribute(key) { return this.attributes[key]??null; }
-  append(...children) { for(const child of children) { this.children.push(child);child.parent=this; } }
-  prepend(...children) { this.children.unshift(...children);for(const child of children) child.parent=this; }
-  insertBefore(child) { this.prepend(child); }
-  replaceChildren(...children) { this.children=[];this.append(...children); }
-  cloneNode() { return new Element(this.tag,{...this.attributes}); }
-  insertAdjacentHTML() {}
-  addEventListener(name,fn) { this.events[name]=fn; }
-  getBoundingClientRect() { return {left:0,top:0}; }
-  remove() { if(this.parent) this.parent.children=this.parent.children.filter(c=>c!==this); }
-  focus() {}
-  showModal() { this.open=true; }
-  close() { this.open=false; }
-  click() { this.onclick?.(); }
-  setPointerCapture() {}
-  matches(selector) { return selector.startsWith('[')?Object.hasOwn(this.attributes,selector.slice(1,-1)):this.tag===selector; }
-  closest(selector) { return this.matches(selector)?this:(this.parent?.closest(selector)??null); }
-  querySelector(selector) { return this.querySelectorAll(selector)[0]??null; }
-  querySelectorAll(selector) {
-    return this.children.flatMap(child=>[...(child.matches(selector)?[child]:[]),...child.querySelectorAll(selector)]);
-  }
+// La version courante, assemblée une seule fois pour tous les tests qui l’ouvrent telle quelle.
+let build=null;
+function currentBuild() {
+  if(build) return build;
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-build-')),file=path.join(folder,'app.html');
+  try {
+    const result=spawnSync('python3',[fileURLToPath(new URL('../scripts/offline.py',import.meta.url)),file]);
+    assert.equal(result.status,0,result.stderr.toString());
+    return build=fs.readFileSync(file,'utf8');
+  } finally {fs.rmSync(folder,{recursive:true,force:true});}
 }
-function createHarness(html,initialDocument,sharedStorage) {
-  const special=[...html.matchAll(/<([\w-]+)([^<>]*?)>/g)].map(([,tag,text])=>{
-    const el=new Element(tag);
-    for(const [,key,value] of text.matchAll(/([\w-]+)="([^"]*)"/g)) el.setAttribute(key,value);
-    return el;
-  });
-  const ids=new Map(special.filter(x=>x.attributes.id).map(x=>[x.attributes.id,x]));
-  for(const el of special.filter(el=>el.attributes['data-bond-order'])) ids.get('bondOrders').append(el);
-  const values=sharedStorage??new Map([['orbital-preferences-v1',JSON.stringify({representation:'lewis'})]]),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
-  if(initialDocument) values.set('mimosa-document-v1',JSON.stringify(initialDocument));
-  const document={
-    documentElement:new Element('html'),body:new Element('body'),events:{},
-    getElementById:id=>ids.get(id),querySelectorAll:s=>special.filter(el=>el.matches(s)),
-    createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),
-    createDocumentFragment:()=>new Element(),createTextNode:text=>Object.assign(new Element('#text'),{textContent:text}),
-    addEventListener(name,handler){this.events[name]=handler;}
-  };
-  const handlers={},frames=[];
-  let hit=ids.get('stage'),hits=null;
-  document.elementFromPoint=()=>hit;
-  document.elementsFromPoint=()=>hits??[hit];
-  let downloaded;
-  const URL={createObjectURL(blob){downloaded=blob;return 'blob:test';},revokeObjectURL(){}};
-  const context={Option:class extends Element {constructor(label,value){super("option");this.textContent=label;this.value=value??label;}},document,TextEncoder,Blob,URL,atob,FileReader:class {
-      readAsDataURL(file){this.result=file.sample;this.onload();}
-    },Image:class {
-      async decode(){this.naturalWidth=400;this.naturalHeight=300;}
-    },FormData:class {constructor(form){return form.testValues;}},innerWidth:1280,innerHeight:800,localStorage:storage,window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
-    ResizeObserver:class {observe(){}},structuredClone,clearTimeout(){},setTimeout(){},
-    requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
-  vm.runInNewContext(html.match(/<script>([\s\S]+)<\/script>/)[1],context);
-  function paint() { while(frames.length) frames.shift()(); }
-  function pointer(name,target,x,y,shift=false,alt=false) {
-    hit=target;
-    ids.get('stage').events[name]({target,clientX:x,clientY:y,pointerId:1,button:0,altKey:alt,shiftKey:shift});
-    paint();
-  }
-  function key(key,ctrlKey=false) {
-    document.events.keydown({target:ids.get('stage'),key,ctrlKey,preventDefault(){}});
-    paint();
-  }
-  function saveProject() { handlers.pagehide();return JSON.parse(storage.getItem('mimosa-project-v3')); }
-  function submit(fields) {
-    const form=ids.get('dialogForm');form.testValues=new Map(Object.entries(fields));
-    form.onsubmit({submitter:{value:'ok'},currentTarget:form,preventDefault(){}});
-    paint();
-  }
-  function menu(...labels) {
-    let area=ids.get('menus');
-    for(const label of labels) {
-      const row=area.children.find(element=>element.firstElementChild?.textContent===label);
-      assert.ok(row,`Entrée de menu manquante : ${label}`);
-      row.firstElementChild.click();area=row.lastElementChild;
-    }
-    paint();
-  }
-  function save() { const project=saveProject();return project.pages.find(page=>page.id===project.active).document; }
-  function findAtom(id) { return ids.get('scene').querySelectorAll('[data-id]').find(el=>el.dataset.id===id); }
-  paint();
-  return {body:document.body,ids,pointer,key,save,saveProject,frame:ms=>frames.shift()?.(ms),download:()=>downloaded,findAtom,paint,submit,menu,setHits:items=>{hits=items;}};
+// Un projet enregistré par une ancienne version, avec son circuit : la version courante doit le rouvrir sans le changer.
+function olderProject(version) {
+  const text=fs.readFileSync(new URL('./documents/projet-v'+version+'.orbproj',import.meta.url),'utf8'),project=JSON.parse(text);
+  const before=project.pages[0].document.items.find(item=>item.mount?.subject==='electric').mount;
+  return {storage:new Map([['mimosa-project-v3',JSON.stringify(project)]]),before};
 }
 
 test('standalone page boots without an imported script and edits the document',()=>{
@@ -1902,17 +1813,13 @@ test('v46 · couleur commune en structure, refus, perte de focus et cible périm
 });
 
 test('v46 · export .orbproj, changement de page pendant un aperçu et réimport complet',async()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v46.html',import.meta.url),'utf8');
-  // Le premier chargement ajoute aux atomes les valeurs facultatives par défaut.
-  const legacy=fs.readFileSync(new URL('../mimosa-v45.html',import.meta.url),'utf8');
-  const previous=createHarness(legacy,createHarness(legacy).save());
-  previous.ids.get('save').click();
+  const html=currentBuild();
   const ui=createHarness(html),id=name=>ui.ids.get(name);
-  const oldFile=previous.download();
-  await id('fileInput').onchange({target:{files:[{name:'v45.orbital',size:oldFile.size,text:()=>oldFile.text()}]}});
+  const text=fs.readFileSync(new URL('./documents/page-v45.orbital',import.meta.url),'utf8');
+  await id('fileInput').onchange({target:{files:[{name:'v45.orbital',size:text.length,text:async()=>text}]}});
   ui.paint();
   const first=ui.save();
-  assert.deepEqual(first,previous.save());
+  assert.deepEqual(first,validateDoc(JSON.parse(text)));
   id('addPage').click();ui.paint();
   id('mountMode').click();
   const canvas=id('mountStage');
@@ -2003,7 +1910,7 @@ test('v47 · palette bilingue, favoris, préférences et insertion par Entrée',
 });
 
 test('v47 · mêmes ports après clic, dépôt, clavier, annulation et réouverture',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v47.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const anchors=[];
   for(const method of ['click','drop','keyboard']) {
     const store=new Map(),ui=createHarness(html,undefined,store),id=name=>ui.ids.get(name);
@@ -2080,7 +1987,7 @@ test('v55 · triple bond, saturation and fusion on a common edge in the standalo
 });
 
 test('v68.1 · banque hors ligne, recherche, aperçu, insertion et annulation',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v68.1.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const ui=createHarness(html),get=id=>ui.ids.get(id),initial=ui.save();
   for(const mode of ['text','structure']){
     for(const id of ['org-domain','org-family','org-mechanism','orgCollection','orgSearch','orgCount','orgExact','orgList','orgMode','orgModeLabel','orgDetails']){
@@ -2089,12 +1996,12 @@ test('v68.1 · banque hors ligne, recherche, aperçu, insertion et annulation',(
       el.selectedIndex=0;
       ui.ids.set(id,el);
     }
-    ui.menu('Outils','Réactions','Banque de réactions…');
-    assert.equal(get('orgList').children.length,194);
+    ui.menu('Calculer','Réactions','Banque de réactions…');
+    assert.equal(get('orgList').children.length,201);
     get('orgSearch').value='introuvable';
     get('orgSearch').oninput();
     assert.equal(get('confirm').hidden,true);
-    get('orgSearch').value='Lindlar 303';
+    get('orgSearch').value='Lindlar';
     get('orgSearch').oninput();
     assert.equal(get('orgList').children.length,1);
     get('orgMode').value=mode;
@@ -2102,8 +2009,8 @@ test('v68.1 · banque hors ligne, recherche, aperçu, insertion et annulation',(
     assert.equal(get('orgDetails').querySelectorAll('svg').length,mode==='text'?0:1);
     ui.submit({});
     const after=ui.save();
-    if(mode==='text') assert.match(after.items.at(-1).text,/≡/);
-    else assert.equal(after.atoms.length,initial.atoms.length+8);
+    if(mode==='text') assert.match(after.items.at(-1).text,/C₆H₁₀ \+ H₂/);
+    else assert.equal(after.atoms.length,initial.atoms.length+12);
     const content=d=>({atoms:d.atoms.map(a=>[a.id,a.el,a.x,a.y,a.charge]),bonds:d.bonds.map(b=>[b.a,b.b,b.order]),items:d.items.map(i=>[i.type,i.text,i.x,i.y])});
     assert.deepEqual(content(createHarness(html,after).save()),content(after));
     get('undo').click();
@@ -2112,7 +2019,7 @@ test('v68.1 · banque hors ligne, recherche, aperçu, insertion et annulation',(
 });
 
 test('v69 · Rotation, miroir, annulation et réouverture du bicol autonome',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v69.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const ui=createHarness(html),id=k=>ui.ids.get(k),canvas=id('mountStage');
   canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
   id('chemMountMode').click();
@@ -2137,7 +2044,7 @@ test('v69 · Rotation, miroir, annulation et réouverture du bicol autonome',()=
 });
 
 test('v70 · Choix des cols, aperçu sans écriture, annulation et réouverture',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v70.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const ui=createHarness(html),id=name=>ui.ids.get(name),canvas=id('mountStage');
   canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
   const down=(target,x,y)=>canvas.onpointerdown({target,clientX:x,clientY:y,button:0,pointerId:1,altKey:true});
@@ -2173,7 +2080,7 @@ test('v70 · Choix des cols, aperçu sans écriture, annulation et réouverture'
 });
 
 test('v71 · contenu, verre et deux légendes après réouverture',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v71.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const ui=createHarness(html),id=k=>ui.ids.get(k),canvas=id('mountStage'),scene=id('mountScene');
   canvas.getBoundingClientRect=()=>({left:0,top:0,width:960,height:600});
   const down=target=>canvas.onpointerdown({target,clientX:480,clientY:300,button:0,pointerId:1,preventDefault(){}});
@@ -2182,7 +2089,8 @@ test('v71 · contenu, verre et deux légendes après réouverture',()=>{
   id('mountSymbols').querySelectorAll('[data-mount-choice]').find(b=>b.getAttribute('data-mount-choice')==='chemErlen').click();
   down(canvas);ui.paint();
   const inside=()=>scene.querySelector('[data-mount-contents]');
-  down(inside());
+  down(inside());canvas.onpointerup?.({pointerId:1,preventDefault(){}});
+  id('mountContents').click();
   ui.submit({level:'50',upper:'35',deposit:'10',gravity:'on',phase0:'#745544',phase1:'#1166ee',phase2:'#ffff55'});
   assert.equal(lab(ui).nodes[0].contents.level,50);
   id('mountRotate').click();ui.paint();
@@ -2200,7 +2108,7 @@ test('v71 · contenu, verre et deux légendes après réouverture',()=>{
 });
 
 test('v72 · aperçus hors ligne, insertion cumulative et historique',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v72.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const ui=createHarness(html),id=k=>ui.ids.get(k),search=id('mountTemplateSearch');
   const lab=u=>u.save().items.find(i=>i.mount?.domain==='chemistry').mount;
   id('chemMountMode').click();
@@ -2227,7 +2135,7 @@ test('v72 · aperçus hors ligne, insertion cumulative et historique',()=>{
 });
 
 test('v72.1 · clic droit sur un seul carbone, historique et recharge',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v72.1.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const ui=createHarness(html),stage=ui.ids.get('stage');
   const carbon=ui.save().atoms.find(a=>a.el==='C'&&!a.charge);
   const symbol=()=>ui.findAtom(carbon.id).querySelectorAll('text').some(t=>t.textContent==='C');
@@ -2250,7 +2158,7 @@ test('v72.1 · clic droit sur un seul carbone, historique et recharge',()=>{
   assert.ok(ui.save().atoms.every(a=>a.showCarbon===undefined));
 });
 test('v72.1 · recherche MgBr- et pose repliée sans hydrogène ajouté',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v72.1.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const ui=createHarness(html),id=k=>ui.ids.get(k),stage=id('stage');
   for(const key of ['MgBr','MgBr⁻']) assert.ok(id('referenceTools').children.some(b=>b.textContent===key));
   id('groupCatalog').click();
@@ -2265,7 +2173,7 @@ test('v72.1 · recherche MgBr- et pose repliée sans hydrogène ajouté',()=>{
 });
 
 test('v78.4 · fiche, filtre, insertion, annulation et réouverture autonome',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v78.4.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const storage=new Map(),ui=createHarness(html,undefined,storage),id=k=>ui.ids.get(k);
   const keys=()=>id('mountSymbols').querySelectorAll('[data-mount-choice]').map(x=>x.getAttribute('data-mount-choice'));
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric')?.mount.nodes??[];
@@ -2293,16 +2201,10 @@ test('v78.4 · fiche, filtre, insertion, annulation et réouverture autonome',()
 });
 
 test('v78.4 · reprise du RLC v78.3 avec bornes et connexions inchangées',()=>{
-  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
-  const storage=new Map(),old=createHarness(read('78.3'),undefined,storage);
+  const {storage,before}=olderProject('78.3');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
-  old.ids.get('mountMode').click();
-  const search=old.ids.get('mountTemplateSearch');
-  search.value='Circuit RLC série';search.oninput();
-  old.ids.get('mountUseTemplate').click();old.paint();
-  const before=model(old);
   assert.ok(before.nodes.some(n=>n.key==='inductor')&&before.links.length);
-  const ui=createHarness(read('78.4'),undefined,storage);
+  const ui=createHarness(currentBuild(),undefined,storage);
   assert.deepEqual(model(ui),before);
   ui.ids.get('mountMode').click();ui.paint();
   const filter=ui.ids.get('componentFilter');filter.value='solved';filter.onchange();
@@ -2311,7 +2213,7 @@ test('v78.4 · reprise du RLC v78.3 avec bornes et connexions inchangées',()=>{
 });
 
 test('v78.5 · simulation hors connexion, annulation et réouverture',()=>{
-  const html=fs.readFileSync(new URL('../mimosa-v78.5.html',import.meta.url),'utf8');
+  const html=currentBuild();
   const storage=new Map(),ui=createHarness(html,undefined,storage),id=k=>ui.ids.get(k);
   const input=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount.nodes.find(n=>n.key==='voltmeter').realModel.inputR;
   id('mountMode').click();ui.paint();
@@ -2333,18 +2235,14 @@ test('v78.5 · simulation hors connexion, annulation et réouverture',()=>{
 });
 
 test('v78.5 · reprise sans modification du RLC v78.4',()=>{
-  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
-  const storage=new Map(),old=createHarness(read('78.4'),undefined,storage);
+  const {storage,before}=olderProject('78.4');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
-  old.ids.get('mountMode').click();
-  const search=old.ids.get('mountTemplateSearch');search.value='Circuit RLC série';search.oninput();
-  old.ids.get('mountUseTemplate').click();old.paint();
-  const before=model(old);assert.ok(before.links.length);
-  assert.deepEqual(model(createHarness(read('78.5'),undefined,storage)),before);
+  assert.ok(before.links.length);
+  assert.deepEqual(model(createHarness(currentBuild(),undefined,storage)),before);
 });
 
 test('v78.5 · catalogue filtré par modèle numérique',()=>{
-  const ui=createHarness(fs.readFileSync(new URL('../mimosa-v78.5.html',import.meta.url),'utf8'));
+  const ui=createHarness(currentBuild());
   ui.ids.get('mountMode').click();ui.paint();
   const filter=ui.ids.get('componentFilter');filter.value='numeric';filter.onchange();
   assert.equal(ui.ids.get('mountSymbols').querySelectorAll('[data-component-sheet]').length,27);
@@ -2353,13 +2251,9 @@ test('v78.5 · catalogue filtré par modèle numérique',()=>{
 
 test('v78.6 · reprise v78.5, équivalents, charge et conservation du dessin',async()=>{
   const {numberCircuit}=await import('../dist/electric.js');
-  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
-  const storage=new Map(),old=createHarness(read('78.5'),undefined,storage);
+  const {storage,before}=olderProject('78.5');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
-  old.ids.get('mountMode').click();
-  const search=old.ids.get('mountTemplateSearch');search.value='Charge du voltmètre';search.oninput();
-  old.ids.get('mountUseTemplate').click();old.paint();
-  const before=model(old),ui=createHarness(read('78.6'),undefined,storage),id=k=>ui.ids.get(k);
+  const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
   assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
   const {byPin}=numberCircuit(before),meter=before.nodes.find(n=>n.key==='voltmeter');
   const fields=new Map([['a',byPin.get(meter.id+':0').number],['b','0'],['ohms','5000']]);
@@ -2375,13 +2269,9 @@ test('v78.6 · reprise v78.5, équivalents, charge et conservation du dessin',as
 });
 
 test('v78.7 · reprise du diviseur v78.6, correction et téléchargement LaTeX',async()=>{
-  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
-  const storage=new Map(),old=createHarness(read('78.6'),undefined,storage);
+  const {storage,before}=olderProject('78.6');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
-  old.ids.get('mountMode').click();
-  const search=old.ids.get('mountTemplateSearch');search.value='Charge du voltmètre';search.oninput();
-  old.ids.get('mountUseTemplate').click();old.paint();
-  const before=model(old),ui=createHarness(read('78.7'),undefined,storage),id=k=>ui.ids.get(k);
+  const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
   assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
   const load=before.nodes.filter(n=>n.key==='resistor').at(-1);
   const fields=new Map([['id',load.id],['method','nodal'],['quantity','all'],['level','detailed']]);
@@ -2397,13 +2287,9 @@ test('v78.7 · reprise du diviseur v78.6, correction et téléchargement LaTeX',
 });
 
 test('v78.8 · réponse du RLC v78.7 hors connexion et conservation du schéma',()=>{
-  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
-  const storage=new Map(),old=createHarness(read('78.7'),undefined,storage);
+  const {storage,before}=olderProject('78.7');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
-  old.ids.get('mountMode').click();
-  const search=old.ids.get('mountTemplateSearch');search.value='Échelon appliqué au RLC série';search.oninput();
-  old.ids.get('mountUseTemplate').click();old.paint();
-  const before=model(old),ui=createHarness(read('78.8'),undefined,storage),id=k=>ui.ids.get(k);
+  const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
   assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
   const fields=new Map(Object.entries({R:'10',L:'0.01',C:'0.0001',E:'5',u0:'0',i0:'0',output:'uC',time:'0.001',compare:'on'}));
   id('dialogForm').testValues=fields;id('mountTransient').click();
@@ -2417,13 +2303,9 @@ test('v78.8 · réponse du RLC v78.7 hors connexion et conservation du schéma',
 });
 
 test('v78.9 · reprise RLC v78.8, triangle et bilan temporel sans modifier le dessin',()=>{
-  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
-  const storage=new Map(),old=createHarness(read('78.8'),undefined,storage);
+  const {storage,before}=olderProject('78.8');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
-  old.ids.get('mountMode').click();
-  const search=old.ids.get('mountTemplateSearch');search.value='Circuit RLC série';search.oninput();
-  old.ids.get('mountUseTemplate').click();old.paint();
-  const before=model(old),ui=createHarness(read('78.9'),undefined,storage),id=k=>ui.ids.get(k);
+  const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
   assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
   const fields=new Map(Object.entries({mode:'ac',v0:'10',v1:'3',v2:'.005',v3:'.001',time:'.001',hz:String(1000/(2*Math.PI)),u0:'0',i0:'0'}));
   id('dialogForm').testValues=fields;id('mountEnergy').click();
@@ -2436,13 +2318,9 @@ test('v78.9 · reprise RLC v78.8, triangle et bilan temporel sans modifier le de
 });
 
 test('v78.10 · reprise v78.9, lecture, pause, pas manuel et remise à zéro',()=>{
-  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
-  const storage=new Map(),old=createHarness(read('78.9'),undefined,storage);
+  const {storage,before}=olderProject('78.9');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
-  old.ids.get('mountMode').click();
-  const search=old.ids.get('mountTemplateSearch');search.value='Circuit RLC série';search.oninput();
-  old.ids.get('mountUseTemplate').click();old.paint();
-  const before=model(old),ui=createHarness(read('78.10'),undefined,storage),id=k=>ui.ids.get(k);
+  const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
   assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
   const fields=new Map(Object.entries({step:'.00001',rate:'1',v0:'5',v1:'10',v2:'.01',v3:'.0001',s0:'0',s1:'2',probe:'1'}));
   id('dialogForm').testValues=fields;id('mountSimulation').click();
@@ -2457,13 +2335,9 @@ test('v78.10 · reprise v78.9, lecture, pause, pas manuel et remise à zéro',()
 });
 
 test('v78.11 · reprise v78.10, acquisition de démonstration et mesures du dessin',()=>{
-  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
-  const storage=new Map(),old=createHarness(read('78.10'),undefined,storage);
+  const {storage,before}=olderProject('78.10');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
-  old.ids.get('mountMode').click();
-  const search=old.ids.get('mountTemplateSearch');search.value='Trois cellules RC en cascade';search.oninput();
-  old.ids.get('mountUseTemplate').click();old.paint();
-  const before=model(old),ui=createHarness(read('78.11'),undefined,storage),id=k=>ui.ids.get(k);
+  const ui=createHarness(currentBuild(),undefined,storage),id=k=>ui.ids.get(k);
   assert.deepEqual(model(ui),before);id('mountMode').click();ui.paint();
   assert.equal(id('mountScope').tag,'nav');
   const fields=new Map(Object.entries({mode:'demo',channels:'2',ms:'.5',hz:'1000',edge:'auto',trigger:'0',threshold:'0',view:'time',a:'200',b:'450',
@@ -2483,11 +2357,8 @@ test('v78.11 · reprise v78.10, acquisition de démonstration et mesures du dess
 });
 
 test('v78.19 · reprise, famille numérique et insertion hors connexion',()=>{
-  const read=v=>fs.readFileSync(new URL('../mimosa-v'+v+'.html',import.meta.url),'utf8');
-  const storage=new Map(),old=createHarness(read('78.18'),undefined,storage);
+  const {storage,before}=olderProject('78.18');
   const model=u=>u.save().items.find(i=>i.mount?.subject==='electric').mount;
-  old.ids.get('mountMode').click();
-  old.ids.get('mountUseTemplate').click();old.paint();
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mimosa-7819-'));
   let html;
   try {
@@ -2496,7 +2367,7 @@ test('v78.19 · reprise, famille numérique et insertion hors connexion',()=>{
     assert.equal(build.status,0,build.stderr.toString());
     html=fs.readFileSync(target,'utf8');
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
-  const before=model(old),ui=createHarness(html,undefined,storage),id=k=>ui.ids.get(k);
+  const ui=createHarness(html,undefined,storage),id=k=>ui.ids.get(k);
   assert.deepEqual(model(ui),before);
   id('mountMode').click();ui.paint();
   const family=id('studyFamily');

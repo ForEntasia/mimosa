@@ -1,0 +1,572 @@
+{
+ "format": "orbital-project",
+ "version": 1,
+ "active": "my9wgbereenpx5v6cm",
+ "pages": [
+  {
+   "id": "my9wgbereenpx5v6cm",
+   "paper": "A4",
+   "orientation": "portrait",
+   "margin": 12,
+   "document": {
+    "version": 1,
+    "title": "Acide acétylsalicylique",
+    "atoms": [
+     {
+      "id": "my9wgbeq4toukmqhm87",
+      "x": 42,
+      "y": 20,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgbeq4d6the76s59",
+      "x": 21.000000000000004,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgbeqe2n3n4gr0qh",
+      "x": -20.99999999999999,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgbeqfsbvjwgu4uh",
+      "x": -42,
+      "y": 20.000000000000004,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgbeqo4w48fnaulo",
+      "x": -21.000000000000018,
+      "y": -16.373066958946417,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgbeqsru9jasf1tb",
+      "x": 21.000000000000004,
+      "y": -16.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgber1a2pvmpn87d",
+      "x": 84,
+      "y": 20,
+      "el": "C",
+      "charge": 0
+     },
+     {
+      "id": "my9wgbertckdws1aqlc",
+      "x": 105,
+      "y": -16.373066958946424,
+      "el": "O",
+      "charge": 0
+     },
+     {
+      "id": "my9wgberdpe6wbdk2vv",
+      "x": 105,
+      "y": 56.373066958946424,
+      "el": "O",
+      "charge": 0
+     },
+     {
+      "id": "my9wgberuyvun43fz8",
+      "x": 42.00000000000001,
+      "y": -52.74613391789285,
+      "el": "O",
+      "charge": 0
+     },
+     {
+      "id": "my9wgber8oauzyxl4ib",
+      "x": 21.000000000000018,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0
+     },
+     {
+      "id": "my9wgberkakk5lwafc",
+      "x": 42.00000000000002,
+      "y": -125.4922678357857,
+      "el": "O",
+      "charge": 0
+     },
+     {
+      "id": "my9wgberat7xk83npyd",
+      "x": -20.999999999999982,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0
+     }
+    ],
+    "bonds": [
+     {
+      "id": "my9wgbeqmtcjxxozjyq",
+      "a": "my9wgbeq4toukmqhm87",
+      "b": "my9wgbeq4d6the76s59",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgberh93qatf1q4o",
+      "a": "my9wgbeq4d6the76s59",
+      "b": "my9wgbeqe2n3n4gr0qh",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgbertft35q69nn",
+      "a": "my9wgbeqe2n3n4gr0qh",
+      "b": "my9wgbeqfsbvjwgu4uh",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgber46v32aocbno",
+      "a": "my9wgbeqfsbvjwgu4uh",
+      "b": "my9wgbeqo4w48fnaulo",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgber4pxls55ooyx",
+      "a": "my9wgbeqo4w48fnaulo",
+      "b": "my9wgbeqsru9jasf1tb",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgberjqbi152qe",
+      "a": "my9wgbeqsru9jasf1tb",
+      "b": "my9wgbeq4toukmqhm87",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgbern8qqbcrjwa",
+      "a": "my9wgbeq4toukmqhm87",
+      "b": "my9wgber1a2pvmpn87d",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgberri98tudz01m",
+      "a": "my9wgber1a2pvmpn87d",
+      "b": "my9wgbertckdws1aqlc",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgberccwtxjryhut",
+      "a": "my9wgber1a2pvmpn87d",
+      "b": "my9wgberdpe6wbdk2vv",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgbermdcgtaprmi",
+      "a": "my9wgbeqsru9jasf1tb",
+      "b": "my9wgberuyvun43fz8",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgberwd6nu5kzp7",
+      "a": "my9wgberuyvun43fz8",
+      "b": "my9wgber8oauzyxl4ib",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgberzy51dzu5xx8",
+      "a": "my9wgber8oauzyxl4ib",
+      "b": "my9wgberkakk5lwafc",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgberrh4gindarae",
+      "a": "my9wgber8oauzyxl4ib",
+      "b": "my9wgberat7xk83npyd",
+      "order": 1,
+      "stereo": ""
+     }
+    ],
+    "items": [
+     {
+      "id": "my9wgbi4bfgrwu3liw",
+      "type": "shape",
+      "x": -244,
+      "y": -72,
+      "style": "physics",
+      "x2": 587.8000000000001,
+      "y2": 258,
+      "mount": {
+       "nodes": [
+        {
+         "id": "my9wgbhw291x6fx4ctu",
+         "key": "dc",
+         "x": 84,
+         "y": 204,
+         "turn": 3,
+         "label": "E",
+         "value": "5 V"
+        },
+        {
+         "id": "my9wgbhw2jzhwje9feb",
+         "key": "resistor",
+         "x": 180,
+         "y": 96,
+         "turn": 0,
+         "label": "R₁",
+         "value": "1 kΩ"
+        },
+        {
+         "id": "my9wgbhwnw6qakv96nk",
+         "key": "resistor",
+         "x": 348,
+         "y": 96,
+         "turn": 0,
+         "label": "R₂",
+         "value": "1 kΩ"
+        },
+        {
+         "id": "my9wgbhwu4p2tfcgcf",
+         "key": "resistor",
+         "x": 516,
+         "y": 96,
+         "turn": 0,
+         "label": "R₃",
+         "value": "1 kΩ"
+        },
+        {
+         "id": "my9wgbhw2vornbpj1o2",
+         "key": "capacitor",
+         "x": 264,
+         "y": 204,
+         "turn": 1,
+         "label": "C₁",
+         "value": "1 µF"
+        },
+        {
+         "id": "my9wgbhw5y0h0dvc5cr",
+         "key": "capacitor",
+         "x": 432,
+         "y": 204,
+         "turn": 1,
+         "label": "C₂",
+         "value": "1 µF"
+        },
+        {
+         "id": "my9wgbhwh81re9swo27",
+         "key": "capacitor",
+         "x": 600,
+         "y": 204,
+         "turn": 1,
+         "label": "C₃",
+         "value": "1 µF"
+        },
+        {
+         "id": "my9wgbhwxk7m0xigelo",
+         "key": "open",
+         "x": 696,
+         "y": 96,
+         "turn": 0,
+         "label": "K"
+        },
+        {
+         "id": "my9wgbhwj93l58k49w",
+         "key": "resistor",
+         "x": 780,
+         "y": 204,
+         "turn": 1,
+         "label": "R₄",
+         "value": "1 kΩ"
+        },
+        {
+         "id": "my9wgbhwym5ogg9q1li",
+         "key": "earth",
+         "x": 432,
+         "y": 360,
+         "turn": 0,
+         "label": ""
+        },
+        {
+         "id": "my9wgbhw55irup2437t",
+         "key": "junction",
+         "x": 264,
+         "y": 96,
+         "turn": 0,
+         "label": ""
+        },
+        {
+         "id": "my9wgbhw2b67q7ln507",
+         "key": "junction",
+         "x": 432,
+         "y": 96,
+         "turn": 0,
+         "label": ""
+        },
+        {
+         "id": "my9wgbhwqcow1hn7min",
+         "key": "junction",
+         "x": 600,
+         "y": 96,
+         "turn": 0,
+         "label": ""
+        },
+        {
+         "id": "my9wgbhwq3m77tqdcmc",
+         "key": "junction",
+         "x": 264,
+         "y": 312,
+         "turn": 0,
+         "label": ""
+        },
+        {
+         "id": "my9wgbhwcfdmyu5db8u",
+         "key": "junction",
+         "x": 432,
+         "y": 312,
+         "turn": 0,
+         "label": ""
+        },
+        {
+         "id": "my9wgbhwmxqbnai9pm",
+         "key": "junction",
+         "x": 600,
+         "y": 312,
+         "turn": 0,
+         "label": ""
+        }
+       ],
+       "links": [
+        {
+         "id": "my9wgbhw7nvs8555d8y",
+         "a": {
+          "id": "my9wgbhw291x6fx4ctu",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wgbhw2jzhwje9feb",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwz4xqvob019r",
+         "a": {
+          "id": "my9wgbhw2jzhwje9feb",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wgbhw55irup2437t",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwb8whcv8e0xa",
+         "a": {
+          "id": "my9wgbhw55irup2437t",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhwnw6qakv96nk",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwdp1d97k7bn",
+         "a": {
+          "id": "my9wgbhw55irup2437t",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhw2vornbpj1o2",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwnipacu2f1gg",
+         "a": {
+          "id": "my9wgbhwnw6qakv96nk",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wgbhw2b67q7ln507",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwvz1kxxi45jg",
+         "a": {
+          "id": "my9wgbhw2b67q7ln507",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhwu4p2tfcgcf",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwgc6h73djefa",
+         "a": {
+          "id": "my9wgbhw2b67q7ln507",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhw5y0h0dvc5cr",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwk1hv1v1wmp9",
+         "a": {
+          "id": "my9wgbhwu4p2tfcgcf",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wgbhwqcow1hn7min",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwa4o7zpvx07p",
+         "a": {
+          "id": "my9wgbhwqcow1hn7min",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhwh81re9swo27",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwqv2op17but",
+         "a": {
+          "id": "my9wgbhwqcow1hn7min",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhwxk7m0xigelo",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwk5egu1hkj4l",
+         "a": {
+          "id": "my9wgbhwxk7m0xigelo",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wgbhwj93l58k49w",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhw5b8hcncnek5",
+         "a": {
+          "id": "my9wgbhwj93l58k49w",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wgbhwmxqbnai9pm",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwogn9gyx37eb",
+         "a": {
+          "id": "my9wgbhwh81re9swo27",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wgbhwmxqbnai9pm",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwb3yoe5p8rs",
+         "a": {
+          "id": "my9wgbhwmxqbnai9pm",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhwcfdmyu5db8u",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwfvrz3hjnjc6",
+         "a": {
+          "id": "my9wgbhw5y0h0dvc5cr",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wgbhwcfdmyu5db8u",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhweh99lts15ef",
+         "a": {
+          "id": "my9wgbhwcfdmyu5db8u",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhwym5ogg9q1li",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhwifyfu9pex5j",
+         "a": {
+          "id": "my9wgbhwcfdmyu5db8u",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhwq3m77tqdcmc",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhw5cahtt96fpb",
+         "a": {
+          "id": "my9wgbhw2vornbpj1o2",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wgbhwq3m77tqdcmc",
+          "port": 0
+         }
+        },
+        {
+         "id": "my9wgbhw81h221xngi4",
+         "a": {
+          "id": "my9wgbhwq3m77tqdcmc",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wgbhw291x6fx4ctu",
+          "port": 0
+         }
+        }
+       ],
+       "subject": "electric"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

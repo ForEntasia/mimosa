@@ -2,7 +2,7 @@ import {observer,collect} from './contextes.mjs';
 import {clavier,dialogues} from './acces.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {harness} from './harness.mjs';
+import {createHarness as harness} from '../test/harness.js';
 import {physicsSections} from '../dist/mountlibrary.js';
 const source=fs.readFileSync(process.argv[2]||'mimosa-v78.19.17.html','utf8');
 const read=p=>fs.readFileSync(p,'utf8');

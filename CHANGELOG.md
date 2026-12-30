@@ -11,9 +11,18 @@ Fichier autonome : [mimosa-v78.19.17.html](mimosa-v78.19.17.html). [Rapport](rep
 - **La loi et ses projections s’écrivent avec les noms du schéma.**
 - **Le dessin libre reste entier** : tout ce qui est ajouté se modifie et s’annule.
 
+## Dépôt · 30 décembre 2026
+
+Aucun changement dans l’application.
+
+- Les versions précédentes, les anciens rapports et les notes de travail sont dans la branche [archives](https://github.com/ForEntasia/mimosa/tree/archives).
+- 21 tests portent maintenant sur la version courante, avec des projets enregistrés par neuf versions antérieures.
+- Comparaison visuelle et mesures de vitesse ajoutées. GitHub vérifie que le fichier publié correspond aux sources.
+- Nouveau README, guide de contribution, décisions techniques et [audit](docs/audit.md).
+
 ## Mimosa v78.19.16 · Du schéma au résultat
 
-Fichier autonome : [mimosa-v78.19.16.html](mimosa-v78.19.16.html). [Rapport](reports/U10/electricite.md)
+Fichier autonome : [mimosa-v78.19.16.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.16.html). [Rapport](reports/U10/electricite.md)
 
 - **Les études d’électricité sont rangées par thème**, et celles qui conviennent au circuit viennent d’abord.
 - **Une étude grise dit ce qui manque.**
@@ -22,7 +31,7 @@ Fichier autonome : [mimosa-v78.19.16.html](mimosa-v78.19.16.html). [Rapport](rep
 
 ## Mimosa v78.19.15 · L’image suit l’objet
 
-Fichier autonome : [mimosa-v78.19.15.html](mimosa-v78.19.15.html). [Rapport](reports/U10/optique.md)
+Fichier autonome : [mimosa-v78.19.15.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.15.html). [Rapport](reports/U10/optique.md)
 
 - **Construire une image avec une lentille se fait dans une seule fenêtre** : focale, position, hauteur et nombre de rayons.
 - **Les rayons se tracent un par un**, avec une phrase pour chacun.
@@ -31,7 +40,7 @@ Fichier autonome : [mimosa-v78.19.15.html](mimosa-v78.19.15.html). [Rapport](rep
 
 ## Mimosa v78.19.14 · Des fiches de réactions originales
 
-Fichier autonome : [mimosa-v78.19.14.html](mimosa-v78.19.14.html). [Rapport](reports/fiches-reactions.md)
+Fichier autonome : [mimosa-v78.19.14.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.14.html). [Rapport](reports/fiches-reactions.md)
 
 - **201 fiches de réactions réécrites pour Mimosa** : textes, exemples et classement. Plus aucune ne suit un livre.
 - **Des molécules réelles et des bilans vérifiés** : 142 équations sont contrôlées par calcul, atomes et charges.
@@ -39,7 +48,7 @@ Fichier autonome : [mimosa-v78.19.14.html](mimosa-v78.19.14.html). [Rapport](rep
 
 ## Mimosa v78.19.13 · Une bibliothèque complète
 
-Fichier autonome : [mimosa-v78.19.13.html](mimosa-v78.19.13.html). [Rapport](reports/U09/catalogue.md)
+Fichier autonome : [mimosa-v78.19.13.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.13.html). [Rapport](reports/U09/catalogue.md)
 
 - **Un aperçu en grand** à côté de la bibliothèque, à la souris ou au clavier. Un clic pose le modèle.
 - **Un filtre par usage** dans Modèles : Dessin, Calcul ou TP. « Calcul » n’est annoncé que si Mimosa sait vraiment calculer.
@@ -48,7 +57,7 @@ Fichier autonome : [mimosa-v78.19.13.html](mimosa-v78.19.13.html). [Rapport](rep
 
 ## Mimosa v78.19.12 · Plus de place pour les images
 
-Fichier autonome : [mimosa-v78.19.12.html](mimosa-v78.19.12.html). [Rapport](reports/U08/images.md)
+Fichier autonome : [mimosa-v78.19.12.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.12.html). [Rapport](reports/U08/images.md)
 
 - **Dix photos ne bloquent plus la sauvegarde.** Les images lourdes vont dans une réserve plus grande du navigateur, après une relecture exacte.
 - **L’ancien travail est copié d’abord** et se télécharge depuis « Versions du projet », où s’affiche aussi la place utilisée.
@@ -57,7 +66,7 @@ Fichier autonome : [mimosa-v78.19.12.html](mimosa-v78.19.12.html). [Rapport](rep
 
 ## Mimosa v78.19.11 · Des pages claires
 
-Fichier autonome : [mimosa-v78.19.11.html](mimosa-v78.19.11.html). [Rapport](reports/U08/pages.md)
+Fichier autonome : [mimosa-v78.19.11.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.11.html). [Rapport](reports/U08/pages.md)
 
 - **Chaque page dit ce qu’elle contient.** Un dessin sur l’onglet, une infobulle, et un signe quand la page mélange plusieurs sujets.
 - **Nouvelle page ou même page ?** Changer de type d’atelier sur une page remplie pose la question une fois, sans rien bloquer.
@@ -67,49 +76,49 @@ Fichier autonome : [mimosa-v78.19.11.html](mimosa-v78.19.11.html). [Rapport](rep
 
 ## Mimosa v78.19.10 · Un seul historique
 
-Fichier autonome : [mimosa-v78.19.10.html](mimosa-v78.19.10.html). [Rapport](reports/U08/historique.md)
+Fichier autonome : [mimosa-v78.19.10.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.10.html). [Rapport](reports/U08/historique.md)
 
 Annuler suit maintenant l’ordre réel des actions, entre les pages, les ateliers et Schémas de cours. Mimosa ouvre d’abord la page concernée. Au survol, le bouton dit ce qu’il va annuler, et un appui long montre la liste des dernières actions.
 
 ## Mimosa v78.19.9 · Tous les objets décrits pareil
 
-Fichier autonome : [mimosa-v78.19.9.html](mimosa-v78.19.9.html). [Rapport](reports/U08/objets.md)
+Fichier autonome : [mimosa-v78.19.9.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.9.html). [Rapport](reports/U08/objets.md)
 
 Mimosa décrit maintenant tous ses objets avec les mêmes informations de base, première étape vers un seul projet et un seul historique. Un fichier venu d’une version plus récente s’ouvre et s’enregistre sans perdre ce que Mimosa ne connaît pas encore. Rien ne change à l’écran.
 
 ## Mimosa v78.19.8 · Licence MIT et rotation en Structure
 
-Fichier autonome : [mimosa-v78.19.8.html](mimosa-v78.19.8.html). [Rapport](LICENCES-TIERS.md)
+Fichier autonome : [mimosa-v78.19.8.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.8.html). [Rapport](LICENCES-TIERS.md)
 
 Mimosa est sous licence MIT : chacun peut l’utiliser, le modifier et le partager en gardant la notice. Les ressources intégrées gardent leur licence. En Structure, R tourne la sélection quand plusieurs atomes sont choisis, et reste l’outil Cycle sinon.
 
 ## Mimosa v78.19.7 · Messages visibles et tout au clavier
 
-Fichier autonome : [mimosa-v78.19.7.html](mimosa-v78.19.7.html). [Rapport](reports/U07/messages-et-clavier.md)
+Fichier autonome : [mimosa-v78.19.7.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.7.html). [Rapport](reports/U07/messages-et-clavier.md)
 
 Un clic sans effet s’explique près de la feuille, et une erreur reste affichée jusqu’à sa fermeture. La feuille s’atteint en deux appuis, une liste de symboles ne compte que pour un seul Tab, les flèches passent d’une carte à l’autre et F6 change de zone. En Dessin, R tourne l’objet choisi.
 
 ## Mimosa v78.19.6 · Relier, copier et aligner
 
-Fichier autonome : [mimosa-v78.19.6.html](mimosa-v78.19.6.html). [Rapport](reports/U07/relier-copier-aligner.md)
+Fichier autonome : [mimosa-v78.19.6.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.6.html). [Rapport](reports/U07/relier-copier-aligner.md)
 
 Couper, copier, coller et dupliquer marchent pareil dans les douze ateliers, et la copie se pose sous la souris. Entre deux ateliers incompatibles, Mimosa propose une image. Un clic sur une borne ne crée plus de fil, et un court-circuit est signalé avant de relâcher. Des guides alignent les objets en Structure et en Dessin.
 
 ## Mimosa v78.19.5 · Poser facilement
 
-Fichier autonome : [mimosa-v78.19.5.html](mimosa-v78.19.5.html). [Rapport](reports/U07/poser.md)
+Fichier autonome : [mimosa-v78.19.5.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.5.html). [Rapport](reports/U07/poser.md)
 
 Maj garde le symbole en main : trois résistances se posent en trois clics. R le tourne avant de poser, Échap le range. Posé sur un fil, un dipôle se branche en série sans fenêtre. Favoris, récents et huit symboles courants s’affichent en premier. Le dépôt sur un fil par glisser ne s’annule plus.
 
 ## Mimosa v78.19.4 · Une petite barre près de l’objet
 
-Fichier autonome : [mimosa-v78.19.4.html](mimosa-v78.19.4.html). [Rapport](reports/U07/petite-barre.md)
+Fichier autonome : [mimosa-v78.19.4.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.4.html). [Rapport](reports/U07/petite-barre.md)
 
 Une petite barre suit l’objet choisi : Tourner, Dupliquer, Couleur, Supprimer. Plusieurs objets s’alignent et se groupent d’un clic, un vecteur ou une flèche change de style ou de sens. Elle ne couvre jamais l’objet. Tous les symboles de montage peuvent changer de couleur.
 
 ## Mimosa v78.19.3 · Contenu de prépa et clavier sûr
 
-Fichier autonome : [mimosa-v78.19.3.html](mimosa-v78.19.3.html). [Rapport](reports/U09/contenu-prepa.md)
+Fichier autonome : [mimosa-v78.19.3.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.3.html). [Rapport](reports/U09/contenu-prepa.md)
 
 84 schémas types de prépa, réactions enchaînées, version R et cartes de révision rejoignent la bibliothèque. Une touche ne lance plus jamais deux actions, et rien n’atteint la feuille derrière un menu ouvert. Sur téléphone, la feuille prend toute la largeur. Aucune commande retirée.
 
@@ -127,7 +136,7 @@ La bibliothèque contient 84 schémas types de prépa (mécanismes, profils, con
 
 ## Mimosa v78.19.2 · Écran simplifié et réactions types
 
-Fichier autonome : [mimosa-v78.19.2.html](mimosa-v78.19.2.html). Réunit les étapes U02 à U06, le début de U07 et de U09, décrites ci-dessous.
+Fichier autonome : [mimosa-v78.19.2.html](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.19.2.html). Réunit les étapes U02 à U06, le début de U07 et de U09, décrites ci-dessous.
 
 Chaque onglet garde une copie du travail en se rechargeant. Si le navigateur perd les données locales, Mimosa remet ce qui manque, sans remplacer une donnée présente.
 
@@ -159,19 +168,19 @@ Mêmes huit menus dans les douze ateliers, recherche commune, une seule ligne d�
 
 ## Mimosa v78.19.1 · Schémas de cours dans Physique
 
-[Rapport et utilisation](reports/v78.19.1/schemas-de-cours.md)
+[Rapport et utilisation](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.19.1/schemas-de-cours.md)
 
 « Schémas de physique » rejoint l’onglet Physique : éditeur complet, 229 schémas types répartis dans les huit bibliothèques, charte et menus de Mimosa, enregistrement dans le projet. Aucune commande retirée. Construire avec `node scripts/schemas.mjs` puis `python3 scripts/offline.py mimosa-v78.19.1.html`.
 
 ## Mimosa v78.19 · Électricité et prépa
 
-[Rapport et utilisation](reports/v78.19/M78.19-C.md) · [Inventaire](reports/v78.19/inventaire.csv)
+[Rapport et utilisation](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.19/M78.19-C.md) · [Inventaire](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.19/inventaire.csv)
 
 500 études électriques avec courbes et TP, cinq menus compacts, 92 fiches de chimie, espacement OH et suppression du plafond de 200 modèles. Construire le fichier autonome avec `python3 scripts/offline.py mimosa-v78.19.html`.
 
 ## mimosa v78.18 · Électronique numérique
 
-**[Mimosa v78.18 · autonome](mimosa-v78.18.html)** · [Mesures et contrôles](reports/v78.18/M78.18-C.md) · [PR nº 150](https://github.com/ForEntasia/mimosa/pull/150)
+**[Mimosa v78.18 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.18.html)** · [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.18/M78.18-C.md) · [PR nº 150](https://github.com/ForEntasia/mimosa/pull/150)
 
 Dans **Physique → Électricité → Électronique numérique**, tester une fonction booléenne, lire les portes du dessin ou afficher le chronogramme du compteur. Pour observer une remise à zéro au sixième front, saisir `00000100` dans le champ correspondant.
 
@@ -179,7 +188,7 @@ Les tables acceptent six entrées et les cartes de Karnaugh jusqu’à quatre. L
 
 ## mimosa v78.17 · Électronique non linéaire
 
-**[Mimosa v78.17 · autonome](mimosa-v78.17.html)** · [Mesures et contrôles](reports/v78.17/M78.17-C.md) · [PR nº 148](https://github.com/ForEntasia/mimosa/pull/148)
+**[Mimosa v78.17 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.17.html)** · [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.17/M78.17-C.md) · [PR nº 148](https://github.com/ForEntasia/mimosa/pull/148)
 
 Dans **Physique → Électricité**, insérer « Pont de Graetz à quatre diodes », puis ouvrir **Électronique non linéaire**. À +6 V comme à −6 V, la charge de 1 kΩ reçoit environ 4,58 V. Comparer les alternances et mesurer le gain autour du point de repos.
 
@@ -187,7 +196,7 @@ Le calcul utilise les connexions du schéma pour les diodes, Zener, NPN, MOS et 
 
 ## mimosa v78.16 · ALI intégrés au solveur
 
-**[Mimosa v78.16 · autonome](mimosa-v78.16.html)** · [Mesures et contrôles](reports/v78.16/M78.16-C.md) · [PR nº 146](https://github.com/ForEntasia/mimosa/pull/146)
+**[Mimosa v78.16 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.16.html)** · [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.16/M78.16-C.md) · [PR nº 146](https://github.com/ForEntasia/mimosa/pull/146)
 
 Dans **Physique → Électricité**, insérer « ALI · inverseur avec rails ±15 V », ouvrir **ALI du schéma** et passer l’entrée à 5 V pour observer la saturation. Le calcul utilise les connexions et les rails du dessin. Les essais ne modifient pas le projet.
 
@@ -195,7 +204,7 @@ Le solveur numérique compare les régimes de un à quatre ALI, signale les équ
 
 ## mimosa v78.15 · Représentations complexes et stabilité
 
-**[Mimosa v78.15 · autonome](mimosa-v78.15.html)** · [Mesures et contrôles](reports/v78.15/M78.15-C.md) · [PR nº 144](https://github.com/ForEntasia/mimosa/pull/144)
+**[Mimosa v78.15 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.15.html)** · [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.15/M78.15-C.md) · [PR nº 144](https://github.com/ForEntasia/mimosa/pull/144)
 
 Dans **Physique → Électricité → Plans complexes et stabilité**, comparer les trois gains 4, 8 et 12 sur le modèle à trois pôles. Pour étudier un dessin, tracer un transfert tension/tension dans Bode puis choisir **Stabilité de ce transfert**.
 
@@ -203,7 +212,7 @@ Les vues de Fresnel et Nyquist accompagnent la carte des pôles et zéros et le 
 
 ## mimosa v78.14 · Fourier et échantillonnage
 
-**[Mimosa v78.14 · autonome](mimosa-v78.14.html)** · [Mesures et contrôles](reports/v78.14/M78.14-C.md) · [PR nº 142](https://github.com/ForEntasia/mimosa/pull/142)
+**[Mimosa v78.14 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.14.html)** · [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.14/M78.14-C.md) · [PR nº 142](https://github.com/ForEntasia/mimosa/pull/142)
 
 Dans **Physique → Électricité → Fourier et échantillonnage**, faire varier le rang de la série du carré ou choisir **Repliement** pour observer un sinus de 7 kHz échantillonné à 8 kéch/s. Depuis le GBF, **Analyser V2 avec Fourier** reprend la capture calculée.
 
@@ -211,7 +220,7 @@ La FFT partagée avec le GBF fournit amplitude, phase et puissance. Quatre fenê
 
 ## mimosa v78.13 · Bode avancé
 
-**[Mimosa v78.13 · autonome](mimosa-v78.13.html)** · [Mesures et contrôles](reports/v78.13/M78.13-C.md) · [PR nº 140](https://github.com/ForEntasia/mimosa/pull/140)
+**[Mimosa v78.13 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.13.html)** · [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.13/M78.13-C.md) · [PR nº 140](https://github.com/ForEntasia/mimosa/pull/140)
 
 Dans **Physique → Électricité → Bode**, choisir **Mémoriser ce tracé**, modifier un composant puis cliquer sur **Tracer** pour comparer gain et phase. Les courbes s’exportent en SVG et les données en CSV.
 
@@ -219,7 +228,7 @@ La factorisation numérique donne les pôles, les zéros et la forme canonique. 
 
 ## mimosa v78.12 · GBF et instruments
 
-**[Mimosa v78.12 · autonome](mimosa-v78.12.html)** · [Mesures et contrôles](reports/v78.12/M78.12-C.md) · [PR nº 138](https://github.com/ForEntasia/mimosa/pull/138)
+**[Mimosa v78.12 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.12.html)** · [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.12/M78.12-C.md) · [PR nº 138](https://github.com/ForEntasia/mimosa/pull/138)
 
 Dans **Physique → Électricité → GBF et instruments**, comparer la tension à vide et sur 50 Ω, puis observer le spectre. Neuf signaux sont disponibles sur le banc. Pour mesurer un dipôle R, L ou C du dessin, choisir **Schéma · sinus** avec une seule source de tension et un décalage nul.
 
@@ -227,49 +236,49 @@ Le multimètre indique les valeurs moyennes et efficaces. Le wattmètre calcule 
 
 ## mimosa v78.11 · Oscilloscope virtuel
 
-**[Mimosa v78.11 · autonome](mimosa-v78.11.html)** · [Mesures et contrôles](reports/v78.11/M78.11-C.md) · [PR nº 136](https://github.com/ForEntasia/mimosa/pull/136)
+**[Mimosa v78.11 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.11.html)** · [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.11/M78.11-C.md) · [PR nº 136](https://github.com/ForEntasia/mimosa/pull/136)
 
-Dans **Physique → Électricité → Oscilloscope virtuel**, observer les trois signaux de démonstration puis choisir **XY** pour voir le [cercle de quadrature](reports/v78.11/quadrature.svg). Pour mesurer le dessin, choisir le régime établi ou le transitoire et régler les références des voies.
+Dans **Physique → Électricité → Oscilloscope virtuel**, observer les trois signaux de démonstration puis choisir **XY** pour voir le [cercle de quadrature](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.11/quadrature.svg). Pour mesurer le dessin, choisir le régime établi ou le transitoire et régler les références des voies.
 
 ## mimosa v78.10 · Simulation temporelle
 
-**[Mimosa v78.10 · autonome](mimosa-v78.10.html)** · [Calculs et contrôles](reports/v78.10/M78.10-C.md) · [PR nº 134](https://github.com/ForEntasia/mimosa/pull/134)
+**[Mimosa v78.10 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.10.html)** · [Calculs et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.10/M78.10-C.md) · [PR nº 134](https://github.com/ForEntasia/mimosa/pull/134)
 
-Dans **Physique → Électricité**, insérer **Trois cellules RC en cascade** et ouvrir **Simulation temporelle…**. Sélectionner C₃ et lancer la lecture. Fermer K pour observer la [décharge vers 1,25 V](reports/v78.10/commutation.svg).
+Dans **Physique → Électricité**, insérer **Trois cellules RC en cascade** et ouvrir **Simulation temporelle…**. Sélectionner C₃ et lancer la lecture. Fermer K pour observer la [décharge vers 1,25 V](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.10/commutation.svg).
 
 ## mimosa v78.9 · Puissances et énergie
 
-**[Mimosa v78.9 · autonome](mimosa-v78.9.html)** · [Calculs et contrôles](reports/v78.9/M78.9-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
+**[Mimosa v78.9 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.9.html)** · [Calculs et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.9/M78.9-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
 
 Dans **Physique → Électricité**, insérer **Circuit RLC série** et ouvrir **Puissances et énergie…**. Comparer les puissances active et réactive, puis choisir un échelon pour suivre les énergies fournies, dissipées et stockées.
 
 ## mimosa v78.8 · Équations différentielles
 
-**[Mimosa v78.8 · autonome](mimosa-v78.8.html)** · [Calculs et contrôles](reports/v78.8/M78.8-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
+**[Mimosa v78.8 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.8.html)** · [Calculs et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.8/M78.8-C.md) · [PR nº 131](https://github.com/ForEntasia/mimosa/pull/131)
 
-Dans **Physique → Électricité**, insérer **Échelon appliqué au RLC série** et ouvrir **Équations différentielles…**. Choisir la sortie et les conditions initiales, puis [comparer les trois régimes](reports/v78.8/rlc.svg).
+Dans **Physique → Électricité**, insérer **Échelon appliqué au RLC série** et ouvrir **Équations différentielles…**. Choisir la sortie et les conditions initiales, puis [comparer les trois régimes](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.8/rlc.svg).
 
 ## mimosa v78.7 · Résolution pédagogique
 
-**[Mimosa v78.7 · autonome](mimosa-v78.7.html)** · [Correction et contrôles](reports/v78.7/M78.7-C.md) · [PR nº 129](https://github.com/ForEntasia/mimosa/pull/129)
+**[Mimosa v78.7 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.7.html)** · [Correction et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.7/M78.7-C.md) · [PR nº 129](https://github.com/ForEntasia/mimosa/pull/129)
 
-Dans **Physique → Électricité**, insérer **Charge du voltmètre** et ouvrir **Résolution pédagogique…**. Choisir la résistance basse, une méthode et le niveau de détail. Vérifier les unités, puis exporter la [correction LaTeX](reports/v78.7/correction-diviseur.tex).
+Dans **Physique → Électricité**, insérer **Charge du voltmètre** et ouvrir **Résolution pédagogique…**. Choisir la résistance basse, une méthode et le niveau de détail. Vérifier les unités, puis exporter la [correction LaTeX](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.7/correction-diviseur.tex).
 
 ## mimosa v78.6 · Théorèmes de circuits
 
-**[Mimosa v78.6 · autonome](mimosa-v78.6.html)** · [Théorèmes et contrôles](reports/v78.6/M78.6-C.md) · [PR nº 127](https://github.com/ForEntasia/mimosa/pull/127)
+**[Mimosa v78.6 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.6.html)** · [Théorèmes et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.6/M78.6-C.md) · [PR nº 127](https://github.com/ForEntasia/mimosa/pull/127)
 
 Dans **Physique → Électricité**, insérer **Charge du voltmètre** et ouvrir **Théorèmes de circuits…**. Comparer les équivalents de Thévenin et Norton à la résolution directe. Avec la charge ajoutée de 5 kΩ, on obtient 5 V à vide et 0,5 mA en charge.
 
 ## mimosa v78.5 · Modèles idéaux et réels
 
-**[Mimosa v78.5 · autonome](mimosa-v78.5.html)** · [Mesures et contrôles](reports/v78.5/M78.5-C.md)
+**[Mimosa v78.5 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.5.html)** · [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.5/M78.5-C.md)
 
 Dans **Physique → Électricité**, insérer **Charge du voltmètre**, puis ouvrir **Modèles idéaux et réels…**. Comparer les 5 V idéaux aux 3,33 V lus avec une entrée de 10 kΩ. Le filtre **Calcul numérique** présente les 27 fiches utilisables.
 
 ## mimosa v78.4 · Catalogue des composants électriques
 
-**[Mimosa v78.4 · autonome](mimosa-v78.4.html)** · [Guide et contrôles](reports/v78.4/M78.4-C.md) · [Inventaire](reports/v78.4/inventaire.md) · [PR nº 125](https://github.com/ForEntasia/mimosa/pull/125)
+**[Mimosa v78.4 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.4.html)** · [Guide et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.4/M78.4-C.md) · [Inventaire](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.4/inventaire.md) · [PR nº 125](https://github.com/ForEntasia/mimosa/pull/125)
 
 Dans **Physique → Électricité**, consulter les 315 fiches de 14 familles. Le filtre distingue les 26 composants du catalogue pris en charge par le solveur symbolique des 289 composants illustratifs. Rechercher un nom français ou anglais, ouvrir la fiche et choisir **Insérer au centre**.
 
@@ -280,19 +289,19 @@ Dans **Physique → Électricité**, consulter les 315 fiches de 14 familles. Le
 
 ## mimosa v78.3 · Annotations scientifiques
 
-**[Mimosa v78.3 · autonome](mimosa-v78.3.html)** · [Guide et contrôles](reports/v78.3/M78.3-C.md) · [PR nº 123](https://github.com/ForEntasia/mimosa/pull/123)
+**[Mimosa v78.3 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.3.html)** · [Guide et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.3/M78.3-C.md) · [PR nº 123](https://github.com/ForEntasia/mimosa/pull/123)
 
 Dans **Physique → Électricité → Annotations…**, colorer les réseaux, afficher les potentiels, numéroter les mailles et annoter plusieurs fils. Sélectionner un dipôle puis **Flèches U et I…** pour choisir la convention. **Calculer U et I → Continu établi** fournit aussi la puissance reçue des dipôles pris en charge.
 
 ## mimosa v78.2 · Câblage intelligent
 
-**[Mimosa v78.2 · autonome](mimosa-v78.2.html)** · [Guide et contrôles](reports/v78.2/M78.2-C.md) · [PR nº 121](https://github.com/ForEntasia/mimosa/pull/121)
+**[Mimosa v78.2 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.2.html)** · [Guide et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.2/M78.2-C.md) · [PR nº 121](https://github.com/ForEntasia/mimosa/pull/121)
 
 Dans **Physique → Électricité → Câblage…**, déplacer une branche, remplacer un dipôle ou prévisualiser une conversion série ou parallèle. Déposer une résistance sur un fil puis confirmer pour l’insérer. **Réseaux** signale les dipôles dont les deux bornes sont reliées au même réseau.
 
 ## mimosa v78.1 · Styles électriques
 
-**[Mimosa v78.1 · autonome](mimosa-v78.1.html)** · [Guide et contrôles](reports/v78.1/M78.1-C.md) · [Plan des 20 versions électriques](ROADMAP.md#electricite-avancee)
+**[Mimosa v78.1 · autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.1.html)** · [Guide et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78.1/M78.1-C.md) · [Plan des 20 versions électriques](ROADMAP.md#electricite-avancee)
 
 Dans **Physique → Électricité**, sélectionner une résistance puis **Style électrique…** pour passer du rectangle au zigzag. L’aperçu permet aussi de régler l’épaisseur, l’échelle, la longueur entre les bornes axiales et la position de la légende. Les modifications restent propres au composant.
 
@@ -300,53 +309,53 @@ Dans **Physique → Électricité**, sélectionner une résistance puis **Style 
 
 Bode et échelon utilise les polynômes du solveur. Les valeurs sont locales au dialogue, initialisation nulle et autres sources annulées. Tracés sur 401 points. Phase principale, approximation asymptotique par termes dominants. Échelon limité aux fonctions propres jusqu’au second ordre sans pôle nul. Des singularités très étroites d’ordre supérieur peuvent échapper à la grille.
 
-[Autonome](mimosa-v78.html) · [Contrôles](reports/v78/M78-C.md)
+[Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v78.html) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v78/M78-C.md)
 
 ## mimosa v77 · Résolution symbolique
 
 Calculer U et I présente le système signé, le critère d’unicité et les expressions par composant. Une seconde élimination sur la matrice augmentée distingue contradiction générique et indétermination. Les paramètres de même famille et de même nom ont la même valeur. Au-delà des limites algébriques le résultat reste formel.
 
-[Autonome](mimosa-v77.html) · [Contrôles](reports/v77/M77-C.md)
+[Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v77.html) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v77/M77-C.md)
 
 ## mimosa v76 · Bibliothèque électrique de prépa
 
 Les 87 modèles se recherchent par difficulté indicative, fonction et bornes. Le montage inverseur historique reçoit ses bornes d’entrée et de sortie. Une copie reçoit une portée locale pour les masses, rails et étiquettes. Relier explicitement deux réseaux pour les réunir. Le contrôle automatique des ports libres ne garantit pas la justesse physique de chaque modèle.
 
-[Autonome](mimosa-v76.html) · [Contrôles](reports/v76/M76-C.md)
+[Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v76.html) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v76/M76-C.md)
 
 ## mimosa v75 · ALI et électronique analogique
 
 Étudier un ALI compare six configurations canoniques avec rails réglables. Les valeurs sont saisies séparément du schéma. Les symboles existants conservent leurs rôles par numéro de port. Le solveur général reste limité au régime linéaire. Vérifier le gain −2 et les seuils ±5 V avec les paramètres initiaux.
 
-[Autonome](mimosa-v75.html) · [Contrôles](reports/v75/M75-C.md)
+[Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v75.html) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v75/M75-C.md)
 
 ## mimosa v74 · Nœuds, tensions et courants
 
 Sélectionner un dipôle puis Flèches U et I. Les deux sens sont indépendants et utilisés dans les résultats. Numéroter les nœuds affiche un nom par dérivation à trois dipôles distincts. Clic droit sur une jonction pour décaler son nom. Test de régression dans test/electric74.test.js.
 
-[Autonome](mimosa-v74.html) · [Contrôles](reports/v74/M74-C.md)
+[Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v74.html) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v74/M74-C.md)
 
 ## mimosa v73 · Refonte du dessin électrique
 
 Les fils restent séparés au croisement. Choisir Jonction (J) puis cliquer au croisement pour relier les deux fils. Pour insérer une résistance, bobine, diode, capacité ou interrupteur, choisir le composant puis cliquer sur un segment assez long. Les bornes et les coudes extérieurs sont conservés. Les deux scénarios de test/electric73.test.js passent.
 
-[Autonome](mimosa-v73.html) · [Contrôles](reports/v73/M73-C.md)
+[Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v73.html) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v73/M73-C.md)
 
 ## mimosa v72.2 · Chimie
 
 Affichage collectif des carbones, conservation des fiches SDF, rôles et bilans des réactions, projections de cétohexoses, RMN, étalonnage et verrerie. Les captures Chrome et Firefox restent à contrôler.
 
-[Autonome](mimosa-v72.2.html) · [Guide, limites et tests des 50 points](reports/v72.2/recette.md)
+[Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v72.2.html) · [Guide, limites et tests des 50 points](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v72.2/recette.md)
 
 ## mimosa v72.1 · Affichage du carbone et groupes magnésiens
 
-[Autonome](mimosa-v72.1.html) · [Utilisation et tests](reports/v72.1/recette.md) · [Audit de la chimie](reports/v72.1/audit-chimie.md)
+[Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v72.1.html) · [Utilisation et tests](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v72.1/recette.md) · [Audit de la chimie](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v72.1/audit-chimie.md)
 
 Clic droit sur un carbone lié pour afficher ou masquer son symbole. MgBr et MgBr⁻ sont disponibles dans les groupements et les 124 abréviations. Les équations acceptent les charges en exposant. Le champ facultatif showCarbon ne change pas la formule. La pose libre de ces deux groupes ne crée aucun hydrogène. Les exports de formules normalisent les charges Unicode.
 
 ## mimosa v72 · Bibliothèque de TP
 
-**v72** · [Autonome](mimosa-v72.html) · [Guide](reports/v72/M72-B-codex.md) · [Recette](reports/v72/M72-C-codex.md)
+**v72** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v72.html) · [Guide](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v72/M72-B-codex.md) · [Recette](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v72/M72-C-codex.md)
 
 Dans les modèles de montages de chimie, chercher le nom d’une technique ou d’une pièce. Les 38 fiches affichent un aperçu, les pièces numérotées et leur rôle, les raccords par port, la circulation et une variante. Insérer le modèle ajoute les objets à droite du dessin existant.
 
@@ -354,7 +363,7 @@ Sur le Dean–Stark, le retour par trop-plein fait partie du récepteur gradué.
 
 ## mimosa v71 · Contenu des récipients
 
-**v71** · [Autonome](mimosa-v71.html) · [Guide](reports/v71/M71-B-codex.md) · [Recette](reports/v71/M71-C-codex.md)
+**v71** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v71.html) · [Guide](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v71/M71-B-codex.md) · [Recette](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v71/M71-C-codex.md)
 
 Dans Montages de chimie, choisir Sélection puis cliquer à l’intérieur d’un erlenmeyer, ou sélectionner le contour puis Contenu…. Régler la hauteur à 50 %, le précipité à 10 % et la phase supérieure à 35 %. Les 55 % restants de la hauteur remplie forment la phase inférieure. Les trois couleurs sont indépendantes. La gravité graphique maintient des interfaces horizontales quand le verre tourne. Sans cette option les couches suivent le verre.
 
@@ -370,7 +379,7 @@ Le décalage offset de chaque légende vaut zéro par défaut. Aucun calcul de v
 
 ## mimosa v70
 
-**v70** · [Autonome](mimosa-v70.html) · [Guide](reports/v70/M70-B-codex.md) · [Recette](reports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
+**v70** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v70.html) · [Guide](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v70/M70-B-codex.md) · [Recette](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v70/M70-C-codex.md) · [PR nº 113](https://github.com/ForEntasia/mimosa/pull/113)
 
 Dans les montages de chimie, activer **Relier**, puis cliquer sur le corps de deux pièces. Choisir les ports, observer le résultat en gris et confirmer. Pour libérer un seul col, sélectionner le ballon puis **Détacher** et choisir le raccord à retirer.
 
@@ -381,18 +390,18 @@ Dans les montages de chimie, activer **Relier**, puis cliquer sur le corps de de
 
 ## mimosa v69
 
-**v69 intégrée** · [Autonome](mimosa-v69.html) · [Inventaire](reports/v69/inventaire.md) · [Recette](reports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
+**v69 intégrée** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v69.html) · [Inventaire](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v69/inventaire.md) · [Recette](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v69/M69-C-codex.md) · [PR nº 111](https://github.com/ForEntasia/mimosa/pull/111)
 
 Dans les montages de chimie, choisir « Ballon bicol et deux embouts », sélectionner le ballon, le tourner de 30° puis utiliser Organiser → Inverser gauche ↔ droite. Les deux raccords restent solidaires. Style du symbole permet de régler les traits et, sur les tracés concernés, de masquer les reflets.
 
 - 107 fiches pour la verrerie et ses accessoires, dont 43 sections intérieures schématiques.
 - Rendu des colonnes Vigreux courte et chromatographique jusqu’aux extrémités de connexion.
 - Correction du rejet des symétries à la réouverture et conservation des identifiants de ports.
-- [Détails techniques et limites](reports/v69/M69-B-codex.md).
+- [Détails techniques et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v69/M69-B-codex.md).
 
 ## mimosa v68.1
 
-**v68.1 intégrée** · [Autonome](mimosa-v68.1.html) · [Audit](reports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
+**v68.1 intégrée** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v68.1.html) · [Audit](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v68.1/AUDIT.md) · [PR nº 109](https://github.com/ForEntasia/mimosa/pull/109)
 
 Dans Outils → Réactions → Banque de réactions ou avec Ctrl+K, chercher « Lindlar 303 » ou « saponification 317 ». Filtrer par domaine, famille, mécanisme ou substrat. Insérer une équation modifiable ou, si disponible, une illustration partielle.
 
@@ -400,7 +409,7 @@ La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zo
 
 ## mimosa v68
 
-**v68 intégrée** · [Autonome](mimosa-v68.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/b9fe8d1a20392ee405dfc545c0e3a2dad0cccca5.zip) · [Contrôles](reports/v68/M68-C-codex.md) · [PR nº 107](https://github.com/ForEntasia/mimosa/pull/107)
+**v68 intégrée** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v68.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/b9fe8d1a20392ee405dfc545c0e3a2dad0cccca5.zip) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v68/M68-C-codex.md) · [PR nº 107](https://github.com/ForEntasia/mimosa/pull/107)
 
 - 44 153 nouvelles fiches nommées issues de PubChem via ChEDL, pour 50 000 entrées au total. Filtre dédié, recherches CAS et CID, quelques alias français. Index textuel créé à la première recherche. Sources et licence intégrées à l’autonome.
 - Lois cinétiques des ordres 0, 1 et 2, choix manuel ou comparaison, unités et bornes réglables. Courbes continues, points exclus identifiables, résidus et exports numériques du modèle sélectionné.
@@ -409,7 +418,7 @@ La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zo
 
 ## mimosa v67
 
-**v67 intégrée** · [Autonome](mimosa-v67.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/666fc849a92648cdafb41a431cd359245ec48024.zip) · [Contrôles](reports/v67/M67-C-codex.md) · [PR nº 105](https://github.com/ForEntasia/mimosa/pull/105)
+**v67 intégrée** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v67.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/666fc849a92648cdafb41a431cd359245ec48024.zip) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v67/M67-C-codex.md) · [PR nº 105](https://github.com/ForEntasia/mimosa/pull/105)
 
 - Titrage de HCl par NaOH avec autoprotolyse de l’eau, dilution et bilans. Conservation du modèle des acides faibles et polyacides. Volumes et pH des équivalences dans le tableau.
 - Distribution sur un domaine de pH réglable. Les pourcentages sont désormais identiques à l’écran et dans les CSV.
@@ -418,7 +427,7 @@ La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zo
 
 ## mimosa v66
 
-**v66 intégrée** · [Autonome](mimosa-v66.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/34738b422e2e8739c24693dce283a1b9ea4b8542.zip) · [Contrôles](reports/v66/M66-C-codex.md) · [PR nº 103](https://github.com/ForEntasia/mimosa/pull/103)
+**v66 intégrée** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v66.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/34738b422e2e8739c24693dce283a1b9ea4b8542.zip) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v66/M66-C-codex.md) · [PR nº 103](https://github.com/ForEntasia/mimosa/pull/103)
 
 - Schémas 1s, 2p_z et 3d_xy avec phase, symétrie et plans nodaux. Taille réglable, affichage des nœuds, annulation et rétablissement dans la fenêtre.
 - Exploration des orbitales π du dessin ou des résultats de Hückel, choix du niveau et modification de α et β. La phase globale change les signes sans toucher aux poids.
@@ -427,7 +436,7 @@ La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zo
 
 ## mimosa v65
 
-**v65 intégrée** · [Autonome](mimosa-v65.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/5a36cce4205aa2f003442d5ce3aad149f9be857f.zip) · [Contrôles](reports/v65/M65-C-codex.md) · [PR nº 101](https://github.com/ForEntasia/mimosa/pull/101)
+**v65 intégrée** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v65.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/5a36cce4205aa2f003442d5ce3aad149f9be857f.zip) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v65/M65-C-codex.md) · [PR nº 101](https://github.com/ForEntasia/mimosa/pull/101)
 
 - Fiches JSON indépendantes du dessin pour les annotations de CCM, de chromatographie et de motifs isotopiques mesurés. Recalcul à la lecture, annulation et rétablissement dans la fenêtre.
 - Rf calculé à partir de trois positions. Un front confondu avec le dépôt bloque le calcul. Une tache hors trajet est signalée.
@@ -436,7 +445,7 @@ La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zo
 
 ## mimosa v64
 
-**v64 intégrée** · [Autonome](mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](reports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
+**v64 intégrée** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v64.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/36bdd5ddb99db1b24d1430d308ac620adcab0baa.zip) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v64/M64-C-codex.md) · [PR nº 99](https://github.com/ForEntasia/mimosa/pull/99)
 
 - L’import JCAMP-DX distingue une trace d’une liste de pics. Les CSV demandent un type explicite. Les unités absentes sont signalées et les axes incompatibles refusés.
 - L’inversion de l’axe conserve les positions exportées. Les CSV des mesures importées et des estimations IR ou RMN identifient la provenance.
@@ -446,7 +455,7 @@ La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zo
 
 ## mimosa v63
 
-**v63 intégrée** · [Autonome](mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](reports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
+**v63 intégrée** · [Autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v63.html) · [Sources ZIP](https://github.com/ForEntasia/mimosa/archive/8801cd4e3512dd52a747c85890a1df46ae37613a.zip) · [Contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v63/M63-C-codex.md) · [PR nº 97](https://github.com/ForEntasia/mimosa/pull/97)
 
 - Reprise de la v62.1, y compris les deux galeries de mésomérie.
 - Le détail du nombre d’oxydation indique combien d’électrons de chaque liaison reviennent à chaque atome. Les effectifs et moyennes incluent les H implicites.
@@ -456,111 +465,111 @@ La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zo
 
 ## mimosa v62.1
 
-- Mésomérie simplifiée, bascule vers toutes les formes et insertion de la sélection. [Rapport](reports/v62/M62-1-codex.md).
+- Mésomérie simplifiée, bascule vers toutes les formes et insertion de la sélection. [Rapport](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v62/M62-1-codex.md).
 
 ## mimosa v62
 
 - Mésomérie par lignes de quatre dès la forme 0, parcours électronique et flèches d’équivalence entre les lignes.
-- Douze exemples organiques filtrables et modifiables. [Contrôles et limites](reports/v62/M62-C-codex.md).
+- Douze exemples organiques filtrables et modifiables. [Contrôles et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v62/M62-C-codex.md).
 
 ## mimosa v61
 
 - Suite de 32 étapes par page au maximum, instantanés reliés par identifiants atomiques. Milieu et annotation séparés.
 - Bilan incluant les spectateurs, détection des ruptures de continuité et indication des étapes à réexaminer. Espacement des espèces et courbes courtes.
-- Champ natif optionnel mechanism. Les anciennes versions ignorent cet historique. [Contrôles et limites](reports/v61/M61-C-codex.md).
+- Champ natif optionnel mechanism. Les anciennes versions ignorent cet historique. [Contrôles et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v61/M61-C-codex.md).
 
 ## mimosa v60
 
 - Comparaison des formes mésomères par trajet orienté. Variation des charges et des ordres de liaison avec repères atomiques.
 - Contrôle du squelette et de la charge nette, dédoublonnage indépendant de l’ordre des tableaux, motifs d’arrêt explicites. Départ des flèches sur un doublet orienté vers la courbe.
-- [Contrôles et limites](reports/v60/M60-C-codex.md). Format natif inchangé.
+- [Contrôles et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v60/M60-C-codex.md). Format natif inchangé.
 
 ## mimosa v59
 
 - Axe et sens de visée modifiables, angle signé, préréglages anti, gauche et éclipsé. Fragment 3D synchronisé avec Newman.
 - Méthylcyclohexane et diméthylcyclohexanes. Inversion de chaise avec conservation des faces. Correction du rendu des conformères et du cadrage spatial.
-- [Contrôles et limites](reports/v59/M59-C-codex.md). Format natif inchangé.
+- [Contrôles et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v59/M59-C-codex.md). Format natif inchangé.
 
 ## mimosa v58
 
 - Chemins comparés sphère par sphère dans la justification CIP. Les égalités et branches bloquées restent sans attribution.
 - Rotation de la projection avec priorité 4 en arrière. Exports SVG alignés sur la vue. Identification des deux groupes prioritaires E/Z.
-- Comptage des combinaisons essayées et des doublons retirés par symétrie. [Contrôles et limites](reports/v58/M58-C-codex.md). Format natif inchangé.
+- Comptage des combinaisons essayées et des doublons retirés par symétrie. [Contrôles et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v58/M58-C-codex.md). Format natif inchangé.
 
 ## mimosa v57
 
 - Bilan de Lewis local avec état indéterminé pour les éléments hors modèle et les bilans ambigus. Les annotations manuelles restent disponibles.
 - Placement des traits en tenant compte des H de la vue développée et des angles déjà fixés. Réinitialisation des angles et du nombre de doublets.
-- [Contrôles et limites](reports/v57/M57-C-codex.md). Format natif inchangé.
+- [Contrôles et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v57/M57-C-codex.md). Format natif inchangé.
 
 ## mimosa v56
 
 - Mode développé dans les préférences, les commandes et le menu. Les traits vers les H calculés ne créent aucune cible sélectionnable. La vue déplie les groupes sans modifier le document.
 - Cadrage élargi pour la vue développée, export SVG et avertissements sur les formats qui peuvent perdre les informations visuelles.
-- [Contrôles Firefox et limites](reports/v56/M56-C-codex.md). Aucun changement de format natif.
+- [Contrôles Firefox et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v56/M56-C-codex.md). Aucun changement de format natif.
 
 ## mimosa v55
 
 - Le prolongement C sur C privilégie le zigzag à 120° et tient compte des croisements. Les triples liaisons entrantes ou sortantes et les doubles cumulées privilégient l’alignement. Un carbone saturé déclenche un message.
 - La fusion compare les deux faces d’une liaison et conserve le côté commun. Le calcul de valence tient compte du partage aromatique entre cycles.
 - Le nettoyage local limite les déplacements à la sélection en gardant les sommets cycliques fixes. Le contrôle stéréochimique porte sur la composante entière. Aucun changement de format.
-- [Angles](reports/v55/M55-A-codex.md) · [Édition](reports/v55/M55-B-codex.md) · [Recette](reports/v55/M55-C-codex.md)
+- [Angles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v55/M55-A-codex.md) · [Édition](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v55/M55-B-codex.md) · [Recette](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v55/M55-C-codex.md)
 
 ## mimosa v54
 
 - Les textes de feuille et de montage partagent les indices, les exposants et les lettres grecques Unicode. Une accolade non fermée reste littérale. Les fragments sont repris dans les exports SVG et OpenDocument.
 - Sur les tracés ouverts et les liaisons mécaniques, les pointes de début, milieu et fin se règlent séparément. Un tracé nul ne crée pas de pointe.
 - Les cotes mécaniques acceptent une courbure, un décalage signé, des rappels facultatifs et une mesure symbolique. L’inversion préserve la forme de la courbe. Conserver une copie pour les anciennes versions qui ignorent les nouvelles options.
-- [Texte](reports/v54/M54-A-codex.md) · [Pointes](reports/v54/M54-B-codex.md) · [Recette](reports/v54/M54-C-codex.md)
+- [Texte](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v54/M54-A-codex.md) · [Pointes](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v54/M54-B-codex.md) · [Recette](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v54/M54-C-codex.md)
 
 ## mimosa v53
 
 - Les deux poignées réaffectent une extrémité à la fois. Une cible absente ou incompatible et une modification du montage pendant le geste annulent la réaffectation. Les coudes manuels restent en place.
 - Les tuyaux acceptent une couleur et un diamètre de trait de 0,5 à 12 unités, conservés dans le fichier natif et visibles dans le SVG couleur.
 - Alt au relâchement dans le vide crée un point libre pour les fils et les tuyaux. Le réancrage retire le point devenu inutile. Les outils spécialisés de mécanique et d’optique restent disponibles.
-- [Contrat](reports/v53/M53-A-codex.md) · [Interface](reports/v53/M53-B-codex.md) · [Recette](reports/v53/M53-C-codex.md)
+- [Contrat](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v53/M53-A-codex.md) · [Interface](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v53/M53-B-codex.md) · [Recette](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v53/M53-C-codex.md)
 
 ## mimosa v52
 
 - Le placement individuel compare les ports compatibles avant arrondi à la grille. Les centres, pivots, coins, surfaces et intersections des axes de centres complètent les cibles. Les éléments masqués sont exclus.
 - La distance est mesurée en pixels CSS. À égalité, les identifiants stabilisent le choix. La cible précédente bénéficie de 3 pixels de préférence dans la limite choisie.
 - Le bouton Accrochage règle le rayon initial de 8 pixels. Alt suspend le placement assisté, y compris au relâchement. Les repères restent temporaires. Aucun changement de format natif.
-- [Calcul](reports/v52/M52-A-codex.md) · [Interface](reports/v52/M52-B-codex.md) · [Recette](reports/v52/M52-C-codex.md)
+- [Calcul](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v52/M52-A-codex.md) · [Interface](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v52/M52-B-codex.md) · [Recette](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v52/M52-C-codex.md)
 
 ## mimosa v51
 
 - Les montages prennent en charge les groupes imbriqués. Un parent masqué ou verrouillé protège ses membres. Les cycles sont refusés à l’import. Les coordonnées restent absolues pendant le dégroupage.
 - Le premier plan et l’arrière-plan suivent la famille graphique. L’alignement et la répartition respectent les groupes au niveau ouvert. Le dessin libre conserve ses groupes historiques.
 - Les ateliers physiques proposent une commande Calques. Une copie reçoit de nouveaux identifiants. Les raccords suivent la visibilité des éléments référencés. Le SVG omet les éléments masqués et le natif les conserve.
-- [Recette et limites](reports/v51/M51-C-codex.md) sur la [candidate autonome](mimosa-v51.html).
+- [Recette et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v51/M51-C-codex.md) sur la [candidate autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v51.html).
 
 ## mimosa v50
 
 - Rectangle et lasso partagent les modes « Objets touchés » et « Entièrement inclus ». Un segment qui traverse la zone peut être sélectionné même si ses extrémités sont dehors. Maj ajoute ou retire les objets visés.
 - En montage, le cadre commun affiche le pivot, une poignée de rotation par pas de 30° et quatre coins pour le redimensionnement proportionnel. Le raccourci R agit sur le groupe. Les références aux bornes restent attachées.
 - Les commandes de rotation et de miroir du dessin utilisent la moyenne des centres des objets et des positions atomiques. Le choix du pivot sur un atome reste disponible.
-- [Recette et limites](reports/v50/M50-C-codex.md) sur la [candidate autonome](mimosa-v50.html). Format des projets inchangé.
+- [Recette et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v50/M50-C-codex.md) sur la [candidate autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v50.html). Format des projets inchangé.
 
 ## mimosa v49
 
 - Pages propose de récupérer la copie précédente lorsqu’elle est disponible. L’ouverture vérifie le projet complet et permet de revenir au projet précédent pendant la session.
 - Une entrée locale illisible suspend les écritures, y compris à la fermeture. Le bandeau permet de télécharger le projet ou les données illisibles avant de confirmer leur remplacement. Les préférences sont lues séparément.
 - Un dépassement de quota ou une modification détectée dans une autre fenêtre déclenche une alerte avec téléchargement manuel. La copie de secours utilise l’espace restant après la sauvegarde principale.
-- Le format de projet reste inchangé. La [recette v49](reports/v49/M49-C-codex.md) couvre les historiques par page, la duplication de circuit et le refus d’un fichier invalide sur l’[autonome](mimosa-v49.html).
+- Le format de projet reste inchangé. La [recette v49](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v49/M49-C-codex.md) couvre les historiques par page, la duplication de circuit et le refus d’un fichier invalide sur l’[autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v49.html).
 
 ## mimosa v48
 
 - Structure, dessin et montage utilisent les mêmes unités de molette. Le zoom reste centré sur le pointeur dans les limites de chaque surface. Un pincement et sa molette simultanée comptent pour un seul geste.
 - Le bouton central déplace la vue en conservant la sélection. Les champs et dialogues gardent le défilement. En montage, F indique comment cadrer quand la sélection est vide.
 - Les vues sont mémorisées par page pendant la session et, en montage, par atelier et par montage. Le dessin masqué attend de redevenir visible pour se cadrer. Aucun changement de format de projet.
-- [Recette M48-C](reports/v48/M48-C-codex.md) sur la [candidate autonome](mimosa-v48.html). Firefox reste à vérifier sur cette candidate.
+- [Recette M48-C](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v48/M48-C-codex.md) sur la [candidate autonome](https://github.com/ForEntasia/mimosa/blob/archives/versions/mimosa-v48.html). Firefox reste à vérifier sur cette candidate.
 
 ## mimosa v47
 
 - Recherche par nom, clé, catégorie, source et alias français ou anglais dans les symboles de chimie et des huit ateliers physiques. Le filtre ignore les accents et la casse. Les mots-clés anglais sont complétés pour la verrerie, les circuits et la physique.
 - Vignettes avec provenance, favoris et huit derniers symboles utilisés par atelier. Les anciens favoris optiques et mécaniques restent lisibles. Les préférences sont séparées des fichiers de projet.
 - Navigation par flèches, placement au centre par Entrée et effacement par Échap. Le clic et le dépôt utilisent la même création de pièce. Les imports et études optiques gardent leur dialogue.
-- [Recette et limites](reports/v47/M47-C-codex.md). Les documents restent compatibles avec la v46.
+- [Recette et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v47/M47-C-codex.md). Les documents restent compatibles avec la v46.
 
 ## mimosa v46
 
@@ -568,14 +577,14 @@ La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zo
 - Inspecteur commun en structure, dessin et montage. Les propriétés dépendent des objets choisis et de leur calque. Les valeurs hétérogènes restent propres à chaque objet tant que le champ correspondant ne change pas.
 - Aperçu SVG temporaire, validation à Entrée ou à la sortie du champ et abandon par Échap. Une seule entrée d’historique pour le groupe. Une cible devenue invalide empêche la validation.
 - Contrôles de couleur, charge, taille de texte, échelle et libellés selon les capacités de la sélection. Les guides et les fils de montage conservent leurs outils spécialisés.
-- Même format de sauvegarde. Test de reprise d’un fichier v45 puis export et réimport d’un projet à deux pages. [Résultats et limites](reports/v46/M46-C-recette.md).
+- Même format de sauvegarde. Test de reprise d’un fichier v45 puis export et réimport d’un projet à deux pages. [Résultats et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v46/M46-C-recette.md).
 
 ## mimosa v45
 
 - Menus contextuels communs aux deux canevas. Clic secondaire, Maj+F10 et touche Menu. Le fond cible le document. Une cible hors du groupe propose ses propres commandes et la validation applique la sélection provisoire.
 - Atomes, liaisons et dessins proposent leurs commandes spécifiques. Les montages permettent notamment rotation, légende, cadrage et sélection du système relié. La suppression contrôle aussi les objets indirectement touchés sur les calques protégés.
 - Navigation par initiale, flèches, Début et Fin sur les actions disponibles. Les raccourcis affichés fonctionnent dans le menu. Échap rend le focus à la feuille.
-- Aucun changement de format. [Contrôles et limites](reports/v45/M45-C-recette.md).
+- Aucun changement de format. [Contrôles et limites](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v45/M45-C-recette.md).
 
 ## mimosa v44
 
@@ -583,7 +592,7 @@ La banque regroupe 182 fiches référencées et les 12 exemples OpenStax. Les zo
 - Les menus s’ouvrent dans les limites de la fenêtre. Les sous-menus se développent dans le menu défilant. La sortie du focus et Échap referment le menu. Les boutons de sélection partagent les mêmes repères graphiques.
 - En montage, deux commandes indépendantes replient les symboles et les modèles. La feuille récupère la colonne libérée. Les recherches réaffichent le champ voulu, y compris depuis l’onglet Calques. En mécanique, E ou un double clic sur une pièce ordinaire réaffiche sa légende.
 - Correction du dessin invisible à 600 × 768 en électricité et en optique. Les barres ont désormais un défilement interne quand la hauteur manque. Le panneau des modèles démarre replié jusqu’à 850 px et la bibliothèque jusqu’à 480 px en l’absence de préférences. Une commande hors champ peut nécessiter un défilement ou Tab.
-- Deux préférences de poste ajoutées, sans migration des documents ni changement des dessins scientifiques ou des crédits. Le thème sombre préserve les miniatures et feuilles de montage sur fond clair. [Mesures et contrôles](reports/v44/M44-C-codex.md).
+- Deux préférences de poste ajoutées, sans migration des documents ni changement des dessins scientifiques ou des crédits. Le thème sombre préserve les miniatures et feuilles de montage sur fond clair. [Mesures et contrôles](https://github.com/ForEntasia/mimosa/blob/archives/rapports/v44/M44-C-codex.md).
 
 ## mimosa v43
 
@@ -1362,7 +1371,7 @@ Amélioration des montages et des outils de tracé.
 
 <details><summary>Détails documentés à l’époque</summary>
 
-Voir [Numérotation, calcul symbolique et légendes](docs/Montages-Et-Traces-19.8.md).
+Voir [Numérotation, calcul symbolique et légendes](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Montages-Et-Traces-19.8.md).
 
 </details>
 
@@ -1441,7 +1450,7 @@ Atelier électrique, calcul de circuits et modèles électriques supplémentaire
 
 <details><summary>Détails documentés à l’époque</summary>
 
-La vue **Physique → Électricité** rassemble 87 montages modifiables. Les symboles européens sont disponibles à la pose et dans les modèles. Pour les fils, les jonctions, les noms de réseaux et l’édition des fiches de composants, voir [Guide de l’atelier électrique](docs/Atelier-Electrique-19.6.md).
+La vue **Physique → Électricité** rassemble 87 montages modifiables. Les symboles européens sont disponibles à la pose et dans les modèles. Pour les fils, les jonctions, les noms de réseaux et l’édition des fiches de composants, voir [Guide de l’atelier électrique](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Atelier-Electrique-19.6.md).
 
 </details>
 
@@ -1573,7 +1582,7 @@ Enrichissement et correction des montages de chimie.
 
 <details><summary>Détails documentés à l’époque</summary>
 
-La bibliothèque réunit 26 schémas de chimie modifiables. La refonte couvre les supports, les rodages, les circuits d’eau et de vide ainsi que les étapes de préparation et de mesure. Voir [Montages-Chimie-19.5.md](docs/Montages-Chimie-19.5.md).
+La bibliothèque réunit 26 schémas de chimie modifiables. La refonte couvre les supports, les rodages, les circuits d’eau et de vide ainsi que les étapes de préparation et de mesure. Voir [Montages-Chimie-19.5.md](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Montages-Chimie-19.5.md).
 
 </details>
 
@@ -1612,7 +1621,7 @@ Refonte du rendu des montages et styles de diagrammes.
 <details><summary>Détails documentés à l’époque</summary>
 
 Le rendu par défaut illustre la verrerie, la plupart des appareils de laboratoire et les composants usuels de physique en SVG natif. Dans la barre du montage, **Couleurs** et **Impression noir et blanc** s’appliquent à l’aperçu et à l’export SVG de l’atelier.
-[Notes de la refonte graphique](docs/Rendu-Montages-19.4.md)
+[Notes de la refonte graphique](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Rendu-Montages-19.4.md)
 
 </details>
 
@@ -1652,7 +1661,7 @@ Assemblages flexibles, nouveaux modèles et explications intégrées.
 <details><summary>Détails documentés à l’époque</summary>
 
 Les rodages et attaches mécaniques forment des assemblages solidaires. Le raccord de deux pièces les oriente face à face et les met en contact sans tracer de fil. Une pièce se détache depuis la barre d’outils et les fils, tuyaux et rayons restent des tracés entre leurs bornes. La liste des modèles est filtrable et chaque modèle a un aperçu et une fiche.
-[Catalogue des montages expliqués](docs/Catalogue-Montages-19.3.md)
+[Catalogue des montages expliqués](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Catalogue-Montages-19.3.md)
 
 </details>
 
@@ -1694,7 +1703,7 @@ Organisation des montages entre Chimie et Physique.
 <details><summary>Détails documentés à l’époque</summary>
 
 **Chimie** regroupe les sous-modes **Structure**, **Dessin** et **Montages de chimie**. Les deux ateliers de montages ont leur bibliothèque, leurs modèles et leur plan de travail. Ils restent enregistrés dans le fichier Mimosa. Les montages V19.1 sont reconnus dans l’onglet Physique.
-[Guide Chimie et Physique](docs/Chimie-Physique.md)
+[Guide Chimie et Physique](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Chimie-Physique.md)
 
 </details>
 
@@ -1734,7 +1743,7 @@ Premier atelier de montages avec symboles, connexions et modèles.
 <details><summary>Détails documentés à l’époque</summary>
 
 **Montages** ouvre la bibliothèque de physique. Sélectionne un symbole puis clique sur la grille, ou fais un glisser-déposer. Les bornes compatibles opposées s’aimantent à proximité et créent une liaison. Deux clics sur des bornes compatibles permettent de tracer une connexion plus longue. Le schéma reste éditable dans le document Mimosa.
-[Guide de l’atelier Montages](docs/Montages.md)
+[Guide de l’atelier Montages](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Montages.md)
 
 </details>
 
@@ -1809,7 +1818,7 @@ Plaques CCM et gels paramétrables, annotations et outils de traitement des rés
 - **Modèles** propose des plaques CCM et des gels d’électrophorèse paramétrables. Les lignes de départ, fronts et marques se déplacent directement sur le dessin. Le double-clic rouvre les paramètres de l’objet.
 - **Outils → Analyses expérimentales** analyse les chromatogrammes CSV et ajuste les données d’équilibre selon Van ’t Hoff.
 - L’inspecteur du gel inclut un étalonnage à partir d’une piste de marqueurs connus. La fiche de version décrit les limites des calculs et les tests.
-[Bilan de la V18](docs/Bilan-V18.md)
+[Bilan de la V18](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Bilan-V18.md)
 
 </details>
 
@@ -1856,7 +1865,7 @@ Lasso et filtres de sélection chimique, duplication et nouvelles opérations d�
 - **Outils → Conformations** donne accès au calcul de Hückel. **Outils → Calculer** ajoute les descripteurs topologiques et présente les calculateurs de solutions.
 - **Outils → Analyses expérimentales** inclut les ajustements d’étalonnage et d’Arrhenius.
 - Les nouveaux ODT et ODG incorporent une copie du fichier Mimosa réimportable depuis **Fichier → Ouvrir / Importer**.
-Le périmètre, les modes d’emploi et le résultat des vérifications figurent dans [le bilan de la V17](docs/Bilan-V17.md).
+Le périmètre, les modes d’emploi et le résultat des vérifications figurent dans [le bilan de la V17](https://github.com/ForEntasia/mimosa/blob/archives/documents/docs/Bilan-V17.md).
 
 </details>
 

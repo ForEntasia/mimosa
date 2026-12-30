@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {harness} from './harness.mjs';
+import {createHarness as harness} from '../test/harness.js';
 
 const html=fs.readFileSync(process.argv[2]||'mimosa-v78.19.17.html','utf8');
 const files=fs.readdirSync('test/u01').filter(n=>/\.orb(ital|proj)$/.test(n));

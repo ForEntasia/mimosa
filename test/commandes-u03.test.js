@@ -23,7 +23,7 @@ test('M12 · les deux collections restent intégrales',()=>{
   assert.ok(examples.length>0);
 });
 
-import {harness} from '../scripts/harness.mjs';
+import {createHarness as harness} from './harness.js';
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import {tmpdir} from 'node:os';

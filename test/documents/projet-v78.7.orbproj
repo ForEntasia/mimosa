@@ -1,0 +1,387 @@
+{
+ "format": "orbital-project",
+ "version": 1,
+ "active": "my9wgakse3drs065rgh",
+ "pages": [
+  {
+   "id": "my9wgakse3drs065rgh",
+   "paper": "A4",
+   "orientation": "portrait",
+   "margin": 12,
+   "document": {
+    "version": 1,
+    "title": "Acide acétylsalicylique",
+    "atoms": [
+     {
+      "id": "my9wgakszlpfpjp8g6",
+      "x": 42,
+      "y": 20,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgaksoxyw5kjugf",
+      "x": 21.000000000000004,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgaks49ws1falyyb",
+      "x": -20.99999999999999,
+      "y": 56.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgakskl1junt1e8",
+      "x": -42,
+      "y": 20.000000000000004,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgaksso2h9dmqlt",
+      "x": -21.000000000000018,
+      "y": -16.373066958946417,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgaksul2kkg2ywks",
+      "x": 21.000000000000004,
+      "y": -16.373066958946424,
+      "el": "C",
+      "charge": 0,
+      "aromatic": false
+     },
+     {
+      "id": "my9wgaksr27fagik36",
+      "x": 84,
+      "y": 20,
+      "el": "C",
+      "charge": 0
+     },
+     {
+      "id": "my9wgaksodlkj7166ua",
+      "x": 105,
+      "y": -16.373066958946424,
+      "el": "O",
+      "charge": 0
+     },
+     {
+      "id": "my9wgakszmyic0ga8v",
+      "x": 105,
+      "y": 56.373066958946424,
+      "el": "O",
+      "charge": 0
+     },
+     {
+      "id": "my9wgaksb0tmzsx34ji",
+      "x": 42.00000000000001,
+      "y": -52.74613391789285,
+      "el": "O",
+      "charge": 0
+     },
+     {
+      "id": "my9wgaks2gzqbz7711w",
+      "x": 21.000000000000018,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0
+     },
+     {
+      "id": "my9wgaksnk12le61qla",
+      "x": 42.00000000000002,
+      "y": -125.4922678357857,
+      "el": "O",
+      "charge": 0
+     },
+     {
+      "id": "my9wgaksbc2j74jatc5",
+      "x": -20.999999999999982,
+      "y": -89.11920087683927,
+      "el": "C",
+      "charge": 0
+     }
+    ],
+    "bonds": [
+     {
+      "id": "my9wgaks3jdj74mwr3g",
+      "a": "my9wgakszlpfpjp8g6",
+      "b": "my9wgaksoxyw5kjugf",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgaksxe1dosqy8zo",
+      "a": "my9wgaksoxyw5kjugf",
+      "b": "my9wgaks49ws1falyyb",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgaksolri0m5i91b",
+      "a": "my9wgaks49ws1falyyb",
+      "b": "my9wgakskl1junt1e8",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgaksdl7wc004cow",
+      "a": "my9wgakskl1junt1e8",
+      "b": "my9wgaksso2h9dmqlt",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgaks0gi4vtzre3ej",
+      "a": "my9wgaksso2h9dmqlt",
+      "b": "my9wgaksul2kkg2ywks",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgakskdafuzo1lu",
+      "a": "my9wgaksul2kkg2ywks",
+      "b": "my9wgakszlpfpjp8g6",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgaksyotrdi8iwj",
+      "a": "my9wgakszlpfpjp8g6",
+      "b": "my9wgaksr27fagik36",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgakso6kbbdlez4q",
+      "a": "my9wgaksr27fagik36",
+      "b": "my9wgaksodlkj7166ua",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgaks185s82vqmoo",
+      "a": "my9wgaksr27fagik36",
+      "b": "my9wgakszmyic0ga8v",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgaksdjj0nwnxsgj",
+      "a": "my9wgaksul2kkg2ywks",
+      "b": "my9wgaksb0tmzsx34ji",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgaksot6lxycfjjm",
+      "a": "my9wgaksb0tmzsx34ji",
+      "b": "my9wgaks2gzqbz7711w",
+      "order": 1,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgakshe8vabmu0wr",
+      "a": "my9wgaks2gzqbz7711w",
+      "b": "my9wgaksnk12le61qla",
+      "order": 2,
+      "stereo": ""
+     },
+     {
+      "id": "my9wgaksnn0qv3b14dk",
+      "a": "my9wgaks2gzqbz7711w",
+      "b": "my9wgaksbc2j74jatc5",
+      "order": 1,
+      "stereo": ""
+     }
+    ],
+    "items": [
+     {
+      "id": "my9wganxoje77sj1dk",
+      "type": "shape",
+      "x": -243.6,
+      "y": -49,
+      "style": "physics",
+      "x2": 288.6,
+      "y2": 292,
+      "mount": {
+       "nodes": [
+        {
+         "id": "my9wganveygreqjm2ar",
+         "key": "cellSupply",
+         "x": 96,
+         "y": 236,
+         "turn": 3,
+         "label": "E",
+         "labelSide": "gauche"
+        },
+        {
+         "id": "my9wganvulnhzd1beia",
+         "key": "open",
+         "x": 204,
+         "y": 130,
+         "turn": 0,
+         "label": "K",
+         "labelSide": "haut"
+        },
+        {
+         "id": "my9wganvt5hrddi79wr",
+         "key": "resistor",
+         "x": 320,
+         "y": 130,
+         "turn": 0,
+         "label": "R",
+         "labelSide": "haut"
+        },
+        {
+         "id": "my9wganv6menqcaj8g6",
+         "key": "inductor",
+         "x": 440,
+         "y": 130,
+         "turn": 0,
+         "label": "L",
+         "labelSide": "haut"
+        },
+        {
+         "id": "my9wganvxeh7wo6mq9q",
+         "key": "capacitor",
+         "x": 550,
+         "y": 236,
+         "turn": 1,
+         "label": "C",
+         "labelSide": "droite"
+        },
+        {
+         "id": "my9wganv75txv8njj9",
+         "key": "junction",
+         "x": 550,
+         "y": 340,
+         "turn": 0,
+         "label": ""
+        },
+        {
+         "id": "my9wganvp7wq014aez",
+         "key": "earth",
+         "x": 550,
+         "y": 394,
+         "turn": 0,
+         "label": ""
+        }
+       ],
+       "links": [
+        {
+         "id": "my9wganviwqtvcjmnm",
+         "a": {
+          "id": "my9wganveygreqjm2ar",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wganvulnhzd1beia",
+          "port": 0
+         },
+         "bends": [
+          [
+           96,
+           130
+          ]
+         ]
+        },
+        {
+         "id": "my9wganvo637k3hum1",
+         "a": {
+          "id": "my9wganvulnhzd1beia",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wganvt5hrddi79wr",
+          "port": 0
+         },
+         "bends": []
+        },
+        {
+         "id": "my9wganvbehiimc7n8o",
+         "a": {
+          "id": "my9wganvt5hrddi79wr",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wganv6menqcaj8g6",
+          "port": 0
+         },
+         "bends": []
+        },
+        {
+         "id": "my9wganw81mmwtmg2fe",
+         "a": {
+          "id": "my9wganv6menqcaj8g6",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wganvxeh7wo6mq9q",
+          "port": 0
+         },
+         "bends": [
+          [
+           550,
+           130
+          ]
+         ]
+        },
+        {
+         "id": "my9wganwfr4ieh1i6yd",
+         "a": {
+          "id": "my9wganvxeh7wo6mq9q",
+          "port": 1
+         },
+         "b": {
+          "id": "my9wganv75txv8njj9",
+          "port": 0
+         },
+         "bends": []
+        },
+        {
+         "id": "my9wganwswvnl42yz1",
+         "a": {
+          "id": "my9wganv75txv8njj9",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wganvp7wq014aez",
+          "port": 0
+         },
+         "bends": []
+        },
+        {
+         "id": "my9wganwusm7mv7aa3",
+         "a": {
+          "id": "my9wganv75txv8njj9",
+          "port": 0
+         },
+         "b": {
+          "id": "my9wganveygreqjm2ar",
+          "port": 0
+         },
+         "bends": [
+          [
+           96,
+           340
+          ]
+         ]
+        }
+       ],
+       "subject": "electric"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

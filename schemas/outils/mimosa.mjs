@@ -82,7 +82,7 @@ const r = await esbuild.build({
   ],
 });
 const mim = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'),
-  version = JSON.parse(fs.readFileSync(dist + '/../STATUS.json', 'utf8')).next || 'inconnue';
+  version = JSON.parse(fs.readFileSync(dist + '/../package.json', 'utf8')).version;
 const lic = [
   'data/scientific/LICENSE-SCHEMDRAW.txt',
   'data/scientific/LICENSE-DIAGRAMS.txt',
