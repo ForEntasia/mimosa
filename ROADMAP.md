@@ -14,7 +14,7 @@ Sans changer l’apparence ni les fonctions. Détail et avancement dans l’[aud
 ## Ensuite : terminer les ateliers
 
 - [x] Optique, électricité
-- [ ] Mécanique : bilan des forces et équations
+- [x] Mécanique : bilan des forces et équations
 - [ ] Thermodynamique et fluides : machine et cycle, sens de l’écoulement, contrôle des pompes
 - [ ] Ondes, électromagnétisme, mesures : un départ guidé par atelier
 - [ ] Montages de chimie : cinq départs, « Légender tout »

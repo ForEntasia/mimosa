@@ -30,6 +30,7 @@ import {exportMountTikz} from './tikz.js';
 import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {circuitReadings,readingSenses} from './etudes.js';
+import {isBody,bodySupport,proposeForces,forceBalance,drawBalance} from './bilan.js';
 import {describeImage,lensImage,diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
 import {diagnoseCircuit,supportsCircuitModel,solvableParts,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
@@ -1301,7 +1302,7 @@ export function initMountEditor(api) {
     }
 
 
-    byId('mountForce').hidden=!mechanicalMode();
+    byId('mountForce').hidden=byId('mountForceBalance').hidden=!mechanicalMode();
     byId('mountConnectLabel').textContent=({electric:'Relier · fil',fluids:'Relier · tuyau'})[scope()]??'Relier';
     byId('mountSpice').hidden=studyFamily.hidden=!electricMode();
     byId('mountAnnotations').hidden=byId('mountWiring').hidden=byId('mountJunction').hidden=check.hidden=!electricMode();
@@ -1628,6 +1629,45 @@ export function initMountEditor(api) {
       selection=guide.id;openInspector();commit({...d,guides});
     });
   }
+  // M38 : Système, Forces, Repère, Équations. La fenêtre écrit la loi pendant les choix.
+  function balanceDialog(id=selection) {
+    const d=current(),bodies=d.nodes.filter(isBody);
+    if(!bodies.length) throw Error('Pose d’abord un solide, un point matériel ou un pendule.');
+    const first=bodies.find(n=>n.id===id)??bodies[0];
+    modal('Bilan des forces','<h3>1 · Système</h3><label>Objet étudié<select name="body">'+bodies.map(n=>'<option value="'+safeText(n.id)+'" '+(n===first?'selected':'')+'>'+
+      safeText((n.label?n.label+' · ':'')+mountSymbols.get(n.key).name)+'</option>').join('')+'</select></label>'+
+      '<h3>2 · Forces</h3><div id="balanceForces"></div>'+
+      '<h3>3 · Repère et mouvement</h3><label id="balanceFrame">Axes<select name="frame"><option value="slope">Le long de la pente et suivant la normale</option><option value="flat">Horizontal et vertical</option></select></label>'+
+      '<label>Mouvement<select name="motion"><option value="moving">Le système accélère</option><option value="still">Immobile, ou vitesse constante en ligne droite</option></select></label>'+
+      '<label><input type="checkbox" name="axes"> Dessiner le repère</label>'+
+      '<h3>4 · Équations</h3><pre id="balanceText" class="symbolic-result" aria-live="polite"></pre><label><input type="checkbox" name="write"> Écrire les équations près de l’objet</label>',
+      fields=>{
+        const {body,forces,balance}=read();
+        const next=drawBalance(d,body,forces,newId,{axes:fields.get('axes')?balance.axes:null,text:fields.get('write')?balance.lines.slice(1).join('\n'):''});
+        if(next.links.length===d.links.length&&!fields.get('write')) {status('Les forces choisies sont déjà sur le schéma.');return;}
+        selection=body.id;commit(next);if(fields.get('axes')||fields.get('write')) fit();status('Forces dessinées · chaque flèche reste modifiable.');
+      },'Dessiner sur le schéma');
+    const form=byId('dialogForm').elements,box=byId('balanceForces');
+    if(!form?.body) return;
+    let forces=[];
+    const read=()=>{
+      const body=d.nodes.find(n=>n.id===form.body.value);
+      return {body,forces,balance:forceBalance(d,body,forces,{frame:form.frame.value,still:form.motion.value==='still'})};
+    };
+    const write=()=>{byId('balanceText').innerHTML=safeText(read().balance.lines.join('\n')).replace(/_\{(.+?)\}/g,'<sub>$1</sub>');};
+    const load=()=>{
+      const body=d.nodes.find(n=>n.id===form.body.value);
+      forces=proposeForces(d,body);byId('balanceFrame').hidden=!bodySupport(d,body)?.tilted;
+      box.replaceChildren(...forces.map(force=>{
+        const label=el('label',''),check=el('input','');check.type='checkbox';check.checked=force.on;
+        check.onchange=()=>{force.on=check.checked;write();};
+        label.append(check,' '+force.label.replace(/_\{(.+?)\}/g,'$1')+' · '+force.name+(force.link?' (déjà dessinée)':''));return label;
+      }));
+      write();
+    };
+    form.body.onchange=load;form.frame.onchange=form.motion.onchange=write;load();
+  }
+  byId('mountForceBalance').onclick=()=>safely(()=>balanceDialog());
   byId('mountMechanicalGuide').onclick=()=>safely(()=>{
     const d=current(),guide=d.guides?.find(g=>g.id===selection);
     if(guide) {editGuide(guide.type,guide);return;}
@@ -2724,6 +2764,7 @@ export function initMountEditor(api) {
         if(image) actions.push(['Rayon suivant',go(()=>nextRay(nodes[0].id)),{title:'Tracer les rayons un par un'}]);
         if(image||isLens(nodes[0])||nodes[0].key==='rayObject') actions.push(['Image…',go(()=>constructImage(image??undefined)),{title:'Construire et régler l’image'}]);
       }
+      if(ids.size===1&&mechanicalMode()&&isBody(nodes[0])) actions.push(['Forces…',go(()=>balanceDialog(nodes[0].id)),{title:'Bilan des forces et équations'}]);
       if(units) actions.push(['Tourner',go(()=>rotateStep()),{title:'Tourner de 30° ('+keyLabel('r')+')'}]);
       if(units>1) actions.push(['Aligner',[['À gauche','left'],['Au centre','centerX'],['À droite','right'],['En haut','top'],['Au milieu','centerY'],['En bas','bottom']].map(([name,key])=>[name,go(()=>quickAlign(key))])]);
       if(units>1&&!(d.groups??[]).some(g=>[...ids].every(id=>{const o=mountItems(d).find(item=>item.id===id);return o?.group===g.id;}))) actions.push(['Grouper',go(quickGroup)]);

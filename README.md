@@ -4,11 +4,13 @@
 
 Éditeur de schémas scientifiques pour la prépa PCSI et PC : molécules, mécanismes, montages de chimie, circuits, optique, mécanique, thermodynamique. Tout tient dans un fichier HTML qui fonctionne sans connexion et sans compte.
 
-**[Télécharger la v78.19.16](mimosa-v78.19.16.html)** : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur.
+**[Télécharger la v78.19.17](mimosa-v78.19.17.html)** : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur.
 
 ![Une image donnée par une lentille convergente, dans l’atelier d’optique](docs/images/optique.png)
 
 ## Pourquoi Mimosa
+
+Mimosa part de deux besoins. D’abord remplacer ChemSketch, le logiciel gratuit de dessin de molécules, qui [n’est plus proposé aux nouveaux utilisateurs](https://www.acdlabs.com/resources/free-chemistry-software-apps/). Ensuite pouvoir faire aussi les schémas de physique efficacement sur ordinateur.
 
 En prépa, un compte rendu ou une fiche mélange des objets que les logiciels séparent : une molécule avec ses doublets, un montage à reflux, un filtre RC, une lentille avec ses rayons. Mimosa les réunit sur la même page, avec les conventions du programme et une interface en français.
 
@@ -22,7 +24,7 @@ Il s’adresse aux élèves qui préparent un compte rendu, une fiche ou un TIPE
 | Montages de chimie | Assembler un chauffage à reflux, une distillation fractionnée, une filtration sur Büchner |
 | Électricité | Poser un circuit RLC ou un amplificateur inverseur, calculer U et I, tracer un diagramme de Bode |
 | Optique | Construire l’image donnée par une lentille et la voir bouger quand l’objet glisse, dessiner un interféromètre de Michelson |
-| Mécanique | Dessiner un pendule, un oscillateur amorti, un plan incliné |
+| Mécanique | Dessiner un pendule ou un plan incliné, faire le bilan des forces, écrire la loi et ses projections |
 | Thermodynamique, fluides, ondes, électromagnétisme, mesures | Machines, conduites, tube de Kundt, bobines de Helmholtz, chaînes d’acquisition |
 | Schémas de cours | Partir d’un schéma type du programme et le compléter |
 
