@@ -5,7 +5,8 @@ from playwright.sync_api import expect
 
 def isolated_context(browser, ecran=False, **options):
     ctx = browser.new_context(service_workers="block", **options)
-    if not ecran: ctx.add_init_script("try{if(!localStorage.getItem('mimosa-ecran'))localStorage.setItem('mimosa-ecran','complet')}catch{}")
+    key, value = ('mimosa-ecran-structure', 'simple') if ecran else ('mimosa-ecran', 'complet')
+    ctx.add_init_script(f"try{{if(!localStorage.getItem('{key}'))localStorage.setItem('{key}','{value}')}}catch{{}}")
     ctx.route(re.compile(r"^https?://", re.I), lambda route: route.abort())
     return ctx
 

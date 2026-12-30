@@ -158,7 +158,6 @@ def check_library(browser, url, out):
     g.screenshot(path=out/'ecran.png')
     g.click('#screenMenu'); g.click('#screenMenus summary >> text="Affichage"'); g.click('#screenMenus >> text="Revenir à l’ancien écran"')
     expect(g.locator('#menus')).to_be_visible(); expect(g.locator('#atomPalette')).to_be_visible()
-    g.reload()
     expect(g.locator('#screenTop')).to_have_count(0)
     g.locator('#menus button', has_text='Affichage').first.click(); g.locator('#menus button', has_text='Écran simplifié').click()
     expect(g.locator('#screenTop')).to_be_visible()

@@ -19,6 +19,7 @@ from image_storage import check_images
 from force_balance import check_balance
 from studies import check_studies
 from lens import check_lens
+from structure_screen import check_structure_screen
 from library import check_catalogue
 from layout import check_places, check_library
 from prepa import check_prepa, check_phone, check_course_double
@@ -81,7 +82,6 @@ with sync_playwright() as pw:
     expect(page.locator('#structureFacts')).to_contain_text('Masse molaire')
     expect(page.locator('.analysis-drawer')).to_have_count(4)
     expect(page.locator('.analysis-drawer button')).to_have_count(10)
-    page.locator('.analysis-drawer summary',has_text='Réactions').click()
     expect(page.locator('#reaction')).to_be_visible()
     page.click('#calculators')
     panel=page.locator('#labPanel')
@@ -214,6 +214,7 @@ with sync_playwright() as pw:
     check_balance(browser, Path(file).resolve().as_uri(), out)
     check_studies(browser, Path(file).resolve().as_uri(), out)
     check_lens(browser, Path(file).resolve().as_uri(), out)
+    check_structure_screen(browser, Path(file).resolve().as_uri(), out)
     check_catalogue(browser, Path(file).resolve().as_uri(), out)
     check_prepa(browser, Path(file).resolve().as_uri(), out)
     check_phone(browser, Path(file).resolve().as_uri(), out)

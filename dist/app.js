@@ -333,6 +333,7 @@ function refreshWorkspace() {
   const mode=workspaceMode(),structure=mode==='structure',draw=mode==='draw';
   const physics=mode==='mounts';
   if(!physics) chemistryModule=mode;
+  screen?.follow?.();
   const place=mode+(physics?mountEditor?.scope():'')+Boolean(schemas?.active);
   if(place!==messagePlace) {if(messagePlace) {messages.clear();askPage();}messagePlace=place;}
   $('chemistryModules').hidden=physics;
@@ -2074,7 +2075,8 @@ stage.addEventListener('dblclick',e=>{
   if(!['select','nodes'].includes(tool)) return;
   const t=mouseHit(e),value=itemByHit(t);
   if(!value) return;
-  if(e.shiftKey&&t.kind!=='item') {selectMolecule(value);return;}
+  const whole=workMode==='structure'?!e.shiftKey&&!value.abbreviation:e.shiftKey;
+  if(whole&&t.kind!=='item') {selectMolecule(value);return;}
   closePathArrows();
   objectEditor(value)?.();
 });
@@ -2410,12 +2412,12 @@ function shortcutsDialog(scope) {
   },'Enregistrer');
   $('resetShortcuts').onclick=()=>rows.forEach((row,i)=>{$('dialogForm').elements['key'+i].value=row.key.toUpperCase();});
 }
-const commonGestures='<div class="side-section"><h3>Les mêmes gestes partout</h3>'+[
+const commonGestures=scope=>'<div class="side-section"><h3>Les mêmes gestes partout</h3>'+[
   ['Choisir','Clic'],['Ajouter ou retirer','Maj + clic'],['Choisir plusieurs objets','Glisser dans le vide'],['Déplacer','Glisser un objet'],
-  ['Modifier','Double-clic'],['Molécule entière ou système relié','Maj + double-clic'],['Commandes de l’objet','Clic droit']
+  ...(scope==='structure'?[['Molécule entière','Double-clic'],['Modifier','Maj + double-clic']]:[['Modifier','Double-clic'],['Molécule entière ou système relié','Maj + double-clic']]),['Commandes de l’objet','Clic droit']
 ].map(([name,key])=>`<div class="metric"><span>${name}</span><b>${key}</b></div>`).join('')+'<p class="muted">Avec l’outil Sélection.</p></div>';
 function showHelp(title,text,scope,fixed=[]) {
-  modal(title,text+commonGestures+shortcutRows(scope,[...fixed,...commonKeys]),null);
+  modal(title,text+commonGestures(scope)+shortcutRows(scope,[...fixed,...commonKeys]),null);
   const edit=$('dialogBody').querySelector('#editShortcuts');
   if(edit) edit.onclick=()=>shortcutsDialog(scope);
 }
@@ -2439,7 +2441,7 @@ function workspaceHelp() {
       [['Déplacer la sélection','Flèches']]);
     return;
   }
-  showHelp('Outils et raccourcis','<p class="muted">Glisse pour poser une liaison ou une flèche. Avec l’outil Sélection, double-clique sur un atome, une liaison ou une étiquette pour les modifier.</p>','structure',
+  showHelp('Outils et raccourcis','<p class="muted">Glisse pour poser une liaison ou une flèche. Avec l’outil Sélection, double-clique sur un atome pour choisir toute la molécule, et Maj + double-clique pour modifier l’atome ou la liaison.</p>','structure',
     [['Longueur et angle libres','Alt + glisser'],['Déplacer le plan temporairement','Espace + glisser'],['Charge sur un atome sélectionné','+ / −'],['Tourner plusieurs atomes sélectionnés de 30°',shortcuts.label('structure','r')]]);
 }
 $('help').onclick=()=>workspaceHelp();

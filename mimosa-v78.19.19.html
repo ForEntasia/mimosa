@@ -1,10 +1,10 @@
 <!doctype html>
-<!-- Version actuelle : 78.19.18 -->
+<!-- Version actuelle : 78.19.19 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v78.19.18</title>
+<title>mimosa v78.19.19</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A">
 <style>
 :root {
@@ -1418,7 +1418,7 @@ button { min-width:24px; min-height:24px }
 </div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A" width="27" height="27" alt=""><div>mimosa v78.19.18</div></div>
+    <div class="brand"><img class="mark" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A" width="27" height="27" alt=""><div>mimosa v78.19.19</div></div>
     <div class="doc"><input id="title" aria-label="Nom de la page" maxlength="96" spellcheck="false"><span id="saved"><i></i> Sauvegarde locale</span></div>
     <button id="cleanView" type="button" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
     <button id="theme" class="icon" data-icon="sun" aria-label="Changer le thème" title="Changer le thème"></button>
@@ -1524,10 +1524,10 @@ button { min-width:24px; min-height:24px }
     <section class="group-inspector" id="drawingGroupInspector" aria-label="Propriétés de la sélection" hidden></section>
     <div class="inspector-body" id="analysis">
       <h2>Structure</h2><div id="structureFacts"></div><div id="summary"></div>
-      <details class="analysis-drawer"><summary>Forme et 3D</summary><div class="analysis-actions"><button id="spatial" title="Aperçu spatial et modèles VSEPR">3D</button><button id="workbench" type="button" title="Structure, spectres et calculs de l’atelier">Atelier</button></div></details>
-      <details class="analysis-drawer"><summary>Électrons</summary><div class="analysis-actions"><button id="polarity" type="button" title="Charges partielles, moment dipolaire et polarité">Polarité</button><button id="oxidation" type="button" title="Calculer les nombres d’oxydation de la molécule">Nombres d’oxydation</button><button id="allResonance" type="button">Mésomérie</button><button id="simpleResonance" type="button" title="Afficher les formes principales et les transitions nécessaires">Mésomérie simplifiée</button></div></details>
-      <details class="analysis-drawer"><summary>Réactions</summary><div class="analysis-actions"><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="calculators" title="Calculs de laboratoire">Calculs</button></div></details>
-      <details class="analysis-drawer"><summary>Spectres</summary><div class="analysis-actions"><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button></div></details>
+      <details class="analysis-drawer" open><summary>Forme et 3D</summary><div class="analysis-actions"><button id="spatial" title="Aperçu spatial et modèles VSEPR">3D</button><button id="workbench" type="button" title="Structure, spectres et calculs de l’atelier">Atelier</button></div></details>
+      <details class="analysis-drawer" open><summary>Électrons</summary><div class="analysis-actions"><button id="polarity" type="button" title="Charges partielles, moment dipolaire et polarité">Polarité</button><button id="oxidation" type="button" title="Calculer les nombres d’oxydation de la molécule">Nombres d’oxydation</button><button id="allResonance" type="button">Mésomérie</button><button id="simpleResonance" type="button" title="Afficher les formes principales et les transitions nécessaires">Mésomérie simplifiée</button></div></details>
+      <details class="analysis-drawer" open><summary>Réactions</summary><div class="analysis-actions"><button id="reaction" title="Bilan et réactif limitant">Réaction</button><button id="predict" type="button" title="Proposer des mécanismes selon les réactifs et le milieu">Prédire une réaction</button><button id="calculators" title="Calculs de laboratoire">Calculs</button></div></details>
+      <details class="analysis-drawer" open><summary>Spectres</summary><div class="analysis-actions"><button id="infrared" type="button" title="Spectre infrarouge indicatif">IR</button></div></details>
       <section class="side-section"><h3>Propriétés <span>ESTIMATIONS</span></h3><div id="properties"></div><details id="compositionDetails"><summary>Composition et fonctions</summary><div id="composition"></div></details></section>
       <section class="side-section"><h3>RMN <span>INDICATIVE</span></h3><div class="segmented" aria-label="Noyau RMN"><button data-nmr="H" title="¹H : spectre des protons" class="active">¹H</button><button data-nmr="C" title="¹³C : spectre des carbones">¹³C</button></div><div id="spectrum"></div></section>
       <section id="carbonBatch" class="side-section" hidden>
@@ -70282,7 +70282,7 @@ const {icon} = modules.icons;
 const {commandName,keyLabel} = modules.commandes;
 const {keyboard} = modules.clavier;
 
-const key='mimosa-ecran';
+const key='mimosa-ecran',structureKey='mimosa-ecran-structure';
 const elsewhere={
   Fichier:/^(Enregistrer$)/,
   'Édition':/^(Annuler|Rétablir|Dupliquer|Supprimer|Sélection par rectangle|Sélection au lasso|Sélection polygonale|Sélection \/ déplacement|Gomme|Sélectionner un élément|Rechercher une commande|Modifier…)/,
@@ -70317,8 +70317,12 @@ function createScreen(api) {
   const {byId:$}=api;
   const wide=window.matchMedia?.('(min-width:700px)');
   if(!wide||!document.createElement('div').showPopover) return {active:false,update(){},right:false,symbols:false};
-  let wanted=true;
-  try {wanted=localStorage.getItem(key)!=='complet';} catch {}
+  const wanted={others:true,structure:false};
+  try {
+    wanted.others=localStorage.getItem(key)!=='complet';
+    wanted.structure=localStorage.getItem(structureKey)==='simple';
+  } catch {}
+  const place=()=>api.workshop()[1]==='Structure'?'structure':'others';
   const make=(tag,id,label)=>{
     const node=document.createElement(tag);node.id=id;if(label) node.setAttribute('aria-label',label);return node;
   };
@@ -70399,9 +70403,11 @@ function createScreen(api) {
     },
     pin(on=!screen.pinned) {screen.pinned=on;refresh();},
     set(on) {
-      wanted=on;try {localStorage.setItem(key,on?'simple':'complet');} catch {}
+      const scope=place();
+      wanted[scope]=on;try {localStorage.setItem(scope==='structure'?structureKey:key,on?'simple':'complet');} catch {}
       apply();
     },
+    follow() {if(screen.start) apply();},
     update() {if(screen.active&&!pending) {pending=true;requestAnimationFrame(refresh);}}
   };
   let pending=false,lastRight='',lastPlace='';
@@ -70492,7 +70498,7 @@ function createScreen(api) {
     paint();
   }
   function apply() {
-    const on=wanted&&wide.matches;
+    const on=wanted[place()]&&wide.matches;
     if(on===screen.active) return;
     screen.active=on;document.body.classList.toggle('ecran',on);
     if(on) {
@@ -74288,6 +74294,7 @@ function refreshWorkspace() {
   const mode=workspaceMode(),structure=mode==='structure',draw=mode==='draw';
   const physics=mode==='mounts';
   if(!physics) chemistryModule=mode;
+  screen?.follow?.();
   const place=mode+(physics?mountEditor?.scope():'')+Boolean(schemas?.active);
   if(place!==messagePlace) {if(messagePlace) {messages.clear();askPage();}messagePlace=place;}
   $('chemistryModules').hidden=physics;
@@ -76029,7 +76036,8 @@ stage.addEventListener('dblclick',e=>{
   if(!['select','nodes'].includes(tool)) return;
   const t=mouseHit(e),value=itemByHit(t);
   if(!value) return;
-  if(e.shiftKey&&t.kind!=='item') {selectMolecule(value);return;}
+  const whole=workMode==='structure'?!e.shiftKey&&!value.abbreviation:e.shiftKey;
+  if(whole&&t.kind!=='item') {selectMolecule(value);return;}
   closePathArrows();
   objectEditor(value)?.();
 });
@@ -76365,12 +76373,12 @@ function shortcutsDialog(scope) {
   },'Enregistrer');
   $('resetShortcuts').onclick=()=>rows.forEach((row,i)=>{$('dialogForm').elements['key'+i].value=row.key.toUpperCase();});
 }
-const commonGestures='<div class="side-section"><h3>Les mêmes gestes partout</h3>'+[
+const commonGestures=scope=>'<div class="side-section"><h3>Les mêmes gestes partout</h3>'+[
   ['Choisir','Clic'],['Ajouter ou retirer','Maj + clic'],['Choisir plusieurs objets','Glisser dans le vide'],['Déplacer','Glisser un objet'],
-  ['Modifier','Double-clic'],['Molécule entière ou système relié','Maj + double-clic'],['Commandes de l’objet','Clic droit']
+  ...(scope==='structure'?[['Molécule entière','Double-clic'],['Modifier','Maj + double-clic']]:[['Modifier','Double-clic'],['Molécule entière ou système relié','Maj + double-clic']]),['Commandes de l’objet','Clic droit']
 ].map(([name,key])=>`<div class="metric"><span>${name}</span><b>${key}</b></div>`).join('')+'<p class="muted">Avec l’outil Sélection.</p></div>';
 function showHelp(title,text,scope,fixed=[]) {
-  modal(title,text+commonGestures+shortcutRows(scope,[...fixed,...commonKeys]),null);
+  modal(title,text+commonGestures(scope)+shortcutRows(scope,[...fixed,...commonKeys]),null);
   const edit=$('dialogBody').querySelector('#editShortcuts');
   if(edit) edit.onclick=()=>shortcutsDialog(scope);
 }
@@ -76394,7 +76402,7 @@ function workspaceHelp() {
       [['Déplacer la sélection','Flèches']]);
     return;
   }
-  showHelp('Outils et raccourcis','<p class="muted">Glisse pour poser une liaison ou une flèche. Avec l’outil Sélection, double-clique sur un atome, une liaison ou une étiquette pour les modifier.</p>','structure',
+  showHelp('Outils et raccourcis','<p class="muted">Glisse pour poser une liaison ou une flèche. Avec l’outil Sélection, double-clique sur un atome pour choisir toute la molécule, et Maj + double-clique pour modifier l’atome ou la liaison.</p>','structure',
     [['Longueur et angle libres','Alt + glisser'],['Déplacer le plan temporairement','Espace + glisser'],['Charge sur un atome sélectionné','+ / −'],['Tourner plusieurs atomes sélectionnés de 30°',shortcuts.label('structure','r')]]);
 }
 $('help').onclick=()=>workspaceHelp();
