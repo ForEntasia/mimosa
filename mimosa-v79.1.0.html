@@ -1,10 +1,10 @@
 <!doctype html>
-<!-- Version actuelle : 79.0.0 -->
+<!-- Version actuelle : 79.1.0 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mimosa, éditeur local de molécules, réactions et voies biologiques.">
-<title>mimosa v79.0.0</title>
+<title>mimosa v79.1.0</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A">
 <style>
 :root {
@@ -1433,7 +1433,7 @@ body[data-mount-mode=true] :is(#hint,.zoom),body:not([data-mount-mode=true]) :is
 </div>
 <header class="studio-header">
   <div class="studio-title">
-    <div class="brand"><img class="mark" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A" width="22" height="22" alt=""><div>mimosa v79.0.0</div></div>
+    <div class="brand"><img class="mark" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2214%22%20fill%3D%22%2316382e%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2399bf91%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%2053c10-9%2016-21%2025-41M29%2040%2020%2024m15%208%2015-6m-11-3-7-8%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%2376a982%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%2047c2-7%209-9%2017-11-3%207-9%2011-17%2011Z%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M27%2042c-4-1-8-4-12-11%207%200%2011%204%2012%2011Z%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23f3bd46%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2218%22%20cy%3D%2221%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2213%22%20r%3D%225.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2212%22%20r%3D%226.8%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2223%22%20r%3D%226.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2231%22%20r%3D%225.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%226.2%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23fff1a7%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%2219.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2211.5%22%20r%3D%221.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2241%22%20cy%3D%2210%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2221%22%20r%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2229.5%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2223%22%20r%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A" width="22" height="22" alt=""><div>mimosa v79.1.0</div></div>
     <div class="doc"><input id="title" aria-label="Nom de la page" maxlength="96" spellcheck="false"><span id="saved"><i></i> Conservé dans ce navigateur</span></div>
     <button id="palette" type="button" aria-label="Palette de commandes" data-icon="magnifier" title="Rechercher une commande (Ctrl+K)"><span>Rechercher une commande, un objet…</span><kbd>Ctrl+K</kbd></button>
     <button id="cleanView" type="button" data-icon="clean" aria-pressed="false" title="Masquer la grille, les bornes et les poignées d’édition">Vue propre</button>
@@ -1602,6 +1602,7 @@ body[data-mount-mode=true] :is(#hint,.zoom),body:not([data-mount-mode=true]) :is
         <button id="mountContents" hidden>Contenu…</button>
         <button id="mountScientificStyle" hidden>Style du symbole…</button>
         <button id="mountOpticalProperties" hidden>Caractéristiques optiques</button>
+        <button id="mountOpticalDrawing" hidden>Symboles classiques ou illustrés</button>
         <button id="mountCallout" aria-pressed="false" title="Ajouter une légende fléchée à un objet">Légende fléchée</button>
         <button id="mountNumberNodes" aria-pressed="false" hidden>Numéroter les nœuds</button>
         <button id="mountAmp" hidden>Étudier un ALI…</button>
@@ -1944,7 +1945,7 @@ const knownFields={
   bond:words('id a b order stereo ezUnspecified color appearance'),
   item:words('id type x y x2 y2 style text textBelow rotation curve curveScale startRef endRef color group points tips pathArrow rows image contactKind plate mount fill strokeSize dash textSize font align bold italic underline'),
   mount:words('domain subject nodes links groups layers guides netColors potentials loops numbered readings'),
-  node:words('id key x y turn label layer group angle pendulumAngle scale value note study vector provenance paint labelSide optics jointSize callouts portType contents hideHighlights flipX flipY electricStyle netScope realModel sense netOffset'),
+  node:words('id key x y turn label layer group angle pendulumAngle scale value note study vector provenance paint labelSide optics jointSize callouts portType contents hideHighlights drawing flipX flipY electricStyle netScope realModel sense netOffset'),
   link:words('id a b layer group mark hose ray opticStyle simulated rigid bends mechanical'),
   guide:words('id type refs layer group height topView angularMode t circle oriented label subtract'),
   shelf:words('id name parent hidden locked'),
@@ -2480,6 +2481,53 @@ function catalogProvenance(key) {
 }
 
 return {opticSources, lensVector, splitterVector, opticVectors, cleanOpticVector, cleanOpticProvenance, localOpticSvg, catalogOptic, catalogProvenance};
+})();
+modules.opticclassic = (() => {
+const M=(x,y)=>['M',x,y],L=(x,y)=>['L',x,y],Q=(x,y,a,b)=>['Q',x,y,a,b];
+const line=(...points)=>({type:'path',color:'outline',fill:null,commands:points.map(([x,y],i)=>i?L(x,y):M(x,y))});
+const curve=(...commands)=>({type:'path',color:'outline',fill:null,commands});
+const box=(x,y)=>line([-x,-y],[x,-y],[x,y],[-x,y],[-x,-y]);
+const oval={type:'ellipse',color:'outline',fill:null,x:0,y:0,rx:7,ry:25};
+const steps=[-24,-16,-8,0,8,16,24];
+const hatch=(face=()=>0,ys=steps)=>ys.map(y=>({type:'path',color:'detail',fill:null,commands:[M(face(y),y),L(face(y)+6,y-6)]}));
+const arrow=([x,y],[u,v])=>{
+  const n=Math.hypot(u-x,v-y),a=(u-x)/n,b=(v-y)/n;
+  const tip=(p,q,s)=>line([p-s*(5*a-3*b),q-s*(5*b+3*a)],[p,q],[p-s*(5*a+3*b),q-s*(5*b-3*a)]);
+  return [line([x,y],[u,v]),tip(u,v,1),tip(x,y,-1)];
+};
+const bow=side=>y=>side*(4-8*(y/28)**2)+(side>0?-4:4);
+const mirror=side=>[curve(M(bow(side)(-28),-28),Q(-bow(side)(28),0,bow(side)(28),28)),...hatch(bow(side))];
+const gauss=side=>[line([side*6,-28],[0,-23],[0,23],[side*6,28]),...hatch(undefined,[-16,-8,0,8,16,23])];
+
+const rows=[
+  ['classicConverge','converge','classic','Lentille convergente (symbole)',0,[line([0,-28],[0,28]),line([-5,-21],[0,-28],[5,-21]),line([-5,21],[0,28],[5,21])]],
+  ['classicDiverge','diverge','classic','Lentille divergente (symbole)',0,[line([0,-22],[0,22]),line([-5,-29],[0,-22],[5,-29]),line([-5,29],[0,22],[5,29])]],
+  ['classicMirror','mirror','classic','Miroir plan (symbole)',0,[line([0,-28],[0,28]),...hatch()]],
+  ['classicConcave','concave','classic','Miroir concave (symbole)',0,mirror(1)],
+  ['classicConvex','convexMirror','classic','Miroir convexe (symbole)',0,mirror(-1)],
+  ['gaussConcave','concave','gauss','Miroir concave (conditions de Gauss)',0,gauss(-1)],
+  ['gaussConvex','convexMirror','gauss','Miroir convexe (conditions de Gauss)',0,gauss(1)],
+  ['classicScreen','screen','classic','Écran (symbole)',2,[box(1.5,28)]],
+  ['classicIris','iris','classic','Diaphragme (symbole)',0,[line([0,-28],[0,-10]),line([-4,-10],[4,-10]),line([-4,10],[4,10]),line([0,10],[0,28])]],
+  ['classicSlit','slit','classic','Fente (symbole)',0,[line([0,-28],[0,-3]),line([0,3],[0,28])]],
+  ['classicDoubleSlit','doubleSlit','classic','Fentes de Young (symbole)',0,[line([0,-28],[0,-10]),line([0,-5],[0,5]),line([0,10],[0,28])]],
+  ['classicGrating','grating','classic','Réseau (symbole)',0,[-28,-20,-12,-4,4,12,20].map(y=>line([0,y+1.5],[0,y+6.5]))],
+  ['classicBeam','beam','classic','Lame séparatrice (symbole)',0,[line([-20,20],[20,-20])]],
+  ['classicPrism','prism','classic','Prisme (symbole)',10,[line([-22,17],[0,-22],[22,17],[-22,17])]],
+  ['classicPlate','plate','classic','Lame à faces parallèles (symbole)',9,[box(9,28)]],
+  ['classicPolarizer','polarizer','classic','Polariseur (symbole)',7,[oval,...arrow([0,15],[0,-15])]],
+  ['classicAnalyzer','analyzer','classic','Analyseur (symbole)',7,[oval,...arrow([-4,11],[4,-11])]],
+  ['classicWavePlate','wavePlate','classic','Lame à retard (symbole)',5,[box(5,28),line([-5,28],[5,-28])]],
+  ['classicLaser','laser','classic','Laser (symbole)',25,[line([-25,-10],[25,-10],[25,10],[-25,10],[-25,-10]),{type:'text',x:0,y:0,value:'LASER',size:10,color:'outline'}]]
+];
+const art=new Map(rows.map(([,base,drawing,,face,glyphs])=>[base+':'+drawing,{face,glyphs}]));
+
+const classicSymbols=rows.map(([key,base,drawing,name])=>({key,base,drawing,name}));
+const classicGroup=['Symboles classiques',rows.map(([key])=>key).join(' ')];
+const classicDrawing=node=>node.drawing?art.get(node.key+':'+node.drawing)??null:null;
+const drawingChoices=key=>['classic','gauss'].filter(drawing=>art.has(key+':'+drawing));
+
+return {classicSymbols, classicGroup, classicDrawing, drawingChoices};
 })();
 modules.optics = (() => {
 const c=299792458;
@@ -4511,6 +4559,7 @@ const {scientificRuns} = modules.scientifictext;
 const {scientificArt} = modules.scientificcatalog;
 const {validTips,guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} = modules.mechanics;
 const {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} = modules.optics;
+const {classicDrawing,classicSymbols,drawingChoices} = modules.opticclassic;
 const {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} = modules.opticassets;
 const mountGrid=12;
 
@@ -4694,6 +4743,10 @@ optical('ccd','Caméra CCD',[box(-18,-16,36,32),box(-9,-8,18,16),line(-3,-8,-3,8
 optical('photodiode','Photodiode',[line(-21,-10,-11,-2),line(-20,0,-11,7),polygon(-4,-10,-4,10,11,0),line(11,-12,11,12)],'PD');
 optical('opticStudy','Étude / graphique optique',[],'',[]);
 optical('opticImported','Symbole SVG importé',[box(-20,-20,40,40)],'',[[0,0,'optical'],[-24,0,'optical'],[24,0,'optical']]);
+const drawnNode=node=>{
+  const {base,drawing}=mountSymbols.get(node.key)??{};
+  return base?{...node,key:base,drawing}:node;
+};
 add('opticalRayPoint',3,'Point de rayon lumineux',[[0,0,'optical']],[]);
 add('opticalAxisPoint',3,'Extrémité de l’axe optique',[[0,0,'opticalAxis']],[]);
 const opticalProperties={
@@ -4785,6 +4838,7 @@ add('condenser',5,'Réfrigérant',[...vertical('tube'),[36,-12,'tube'],[36,12,'t
   [line(0,-36,0,36),box(-11,-22,22,44),line(11,-12,36,-12),line(11,12,36,12)]);
 add('retort',5,'Ballon à distiller',[[0,-36,'tube'],[36,-12,'tube']],[ellipse(0,5,21),line(-6,-15,-6,-30,6,-30,6,-15),line(0,-36,0,-30),line(6,-12,36,-12)]);
 add('probe',6,'Point de mesure',[],[ellipse(0,0,7),line(-11,0,11,0),line(0,-11,0,11)],'A');
+for(const {key,base,drawing,name} of classicSymbols) mountSymbols.set(key,{...mountSymbols.get(base),name,base,drawing});
 
 const opticConnectionStyles={
   ray:'Rayon lumineux',virtual:'Prolongement virtuel',segment:'Segment',arrow:'Flèche',doubleArrow:'Double flèche',
@@ -4883,8 +4937,9 @@ function validateMount(data) {
     return {...(item.layer?{layer:item.layer}:{}),...(item.group?{group:item.group}:{})};
   };
   const known=new Map(),edges=new Set();
-  const nodes=data.nodes.map(n=>{
-    assert(n&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.get(n.key)?.domain===domain&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
+  const nodes=data.nodes.map(raw=>{
+    const n=raw?drawnNode(raw):raw;
+    assert(n&&(n.drawing==null||drawingChoices(n.key).includes(n.drawing))&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.get(n.key)?.domain===domain&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
       (n.angle==null||Number.isFinite(n.angle)&&n.angle>=0&&n.angle<90)&&typeof n.label==='string'&&n.label.length<=100&&[n.value,n.note].every(value=>value==null||field(value))&&
       (n.labelSide==null||mountLabelSides.includes(n.labelSide))&&
       (isLooseEnd(n.key)?mountProfile(domain).kinds.includes(n.portType):n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
@@ -4910,7 +4965,7 @@ function validateMount(data) {
     assert(n.scale==null||Number.isFinite(n.scale)&&n.scale>=.25&&n.scale<=4);
     assert([n.flipX,n.flipY].every(value=>value==null||(domain==='physics'||glasswarePart||scientificArt.get(n.key)?.usage==='object')&&typeof value==='boolean'));
     assert(n.hideHighlights==null||glasswarePart&&typeof n.hideHighlights==='boolean');
-    const copy={...unknownFields(n,'node'),...layerFor(n),...(n.contents===undefined?{}:{contents:cleanContents(n.key,n.contents)}),...(n.hideHighlights?{hideHighlights:true}:{}),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
+    const copy={...unknownFields(n,'node'),...layerFor(n),...(n.contents===undefined?{}:{contents:cleanContents(n.key,n.contents)}),...(n.hideHighlights?{hideHighlights:true}:{}),...(n.drawing?{drawing:n.drawing}:{}),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.angle?{angle:n.angle}:{}),...(n.pendulumAngle!=null?{pendulumAngle:n.pendulumAngle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
@@ -5439,11 +5494,12 @@ function wireDetour(p,q,walls,blocked) {
   }
   return null;
 }
-function mountExtent(n) {
+function mountExtent(node) {
+  const n=drawnNode(node),classic=classicDrawing(n);
   const {glyph}=mountSymbols.get(n.key);
   if(['junction','corner'].includes(n.key)) return [4,4];
-  const art=catalogOptic(n.key);
-  const imported=scientificArt.get(n.key);
+  const art=classic?null:catalogOptic(n.key);
+  const imported=classic?null:scientificArt.get(n.key);
   const [width,height]=imported?.usage==='object'?imported.extent:[0,0];
   let w=n.key==='opticStudy'?180:Math.max(16,width,(art?.size[0]??0)/2);
   let h=n.key==='opticStudy'?118:Math.max(10,height,(art?.size[1]??0)/2);
@@ -6354,7 +6410,7 @@ for(const [key,card] of componentCards){
   spec.component={...card,kind:spec.ports[0][2]};
 }
 
-return {mountGrid, mountFamilies, mountSymbols, opticalProperties, opticalFields, formatOptical, updateOpticalProperty, opticConnectionStyles, mountKinds, chemistryFamilies, mountProfile, physicsMountSubjects, blankMount, mountLabelSides, gridCoordinate, mountLayers, mountLayerFor, mountLayerState, paintable, validateMount, rotateCoordinates, mountAngle, resistorShapes, isCircuitSymbol, hasAxialLeads, leadX, mountSize, mountOrientation, pendulumGlyph, mountLocal, mountPort, rigidMembers, moveMountNode, connectMount, mountConnectionOptions, chooseMountConnection, hoseKinds, isLooseEnd, mountLinkMode, rewireMount, releaseMountEnd, detachMountNode, mountConnectionTarget, smartMountSnap, snapMount, routeMount, mountExtent, mountResize, mountNotation, jointStatus, phaseAnchor, mountCallouts, mountGuideInputs, mountGuides, mountBounds, traceMountLink, mountMechanicalPaths, mountLinkPath, orthogonalWire, nearestWirePoint, wireAnchor, splitMark, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
+return {mountGrid, mountFamilies, mountSymbols, drawnNode, opticalProperties, opticalFields, formatOptical, updateOpticalProperty, opticConnectionStyles, mountKinds, chemistryFamilies, mountProfile, physicsMountSubjects, blankMount, mountLabelSides, gridCoordinate, mountLayers, mountLayerFor, mountLayerState, paintable, validateMount, rotateCoordinates, mountAngle, resistorShapes, isCircuitSymbol, hasAxialLeads, leadX, mountSize, mountOrientation, pendulumGlyph, mountLocal, mountPort, rigidMembers, moveMountNode, connectMount, mountConnectionOptions, chooseMountConnection, hoseKinds, isLooseEnd, mountLinkMode, rewireMount, releaseMountEnd, detachMountNode, mountConnectionTarget, smartMountSnap, snapMount, routeMount, mountExtent, mountResize, mountNotation, jointStatus, phaseAnchor, mountCallouts, mountGuideInputs, mountGuides, mountBounds, traceMountLink, mountMechanicalPaths, mountLinkPath, orthogonalWire, nearestWirePoint, wireAnchor, splitMark, splitElectricWire, mountLabelText, mountLabelPosition, mountLabels, mountTemplates, instantiateMount, chemistryTemplates};
 })();
 modules.symbolindex = (() => {
 const {mountSymbols} = modules.mounts;
@@ -6367,6 +6423,8 @@ function foldSymbol(value) {
 }
 
 const aliases={
+  classicConverge:'double flèche lentille mince convergente',classicDiverge:'double flèche inversée lentille mince divergente',
+  classicMirror:'miroir hachures',classicBeam:'lame semi réfléchissante beam splitter',classicIris:'iris stop diaphragm',
   chemBeaker:'beaker',beaker:'beaker',chemSamplePH:'titration beaker',
   chemTallBeaker:'tall beaker berzelius',chemCollectBeaker:'collection beaker',chemSampleBeaker:'sample beaker solution',
   chemMeasureFlask:'volumetric flask',chemWash:'wash bottle washing bottle flacon laveur',
@@ -6485,6 +6543,7 @@ const rows=[
   ['optics.diffraction','Diffraction','Insérer',null],
   ['optics.image','Construire l’image','Calculer',null],
   ['optics.properties','Caractéristiques optiques','Modifier',null],
+  ['optics.drawing','Symboles classiques ou illustrés','Modifier','Aspect et liaisons','double flèche normalisé'],
   ['optics.link','Type de tracé et attaches','Modifier',null],
   ['optics.grid','Grilles et accrochage','Affichage',null],
   ['optics.study','Paramétrer une étude','Calculer','Études d’optique'],
@@ -12383,6 +12442,7 @@ return {revisedCircuits, prepCircuits};
 modules.mountlibrary = (() => {
 const {opticalStudies,studyDefaults} = modules.optics;
 const {prepCircuits,revisedCircuits} = modules.circuits;
+const {classicGroup} = modules.opticclassic;
 const {mountProfile,mountSymbols,mountKinds} = modules.mounts;
 
 const input=(x=96,y=192,label='uₑ')=>['terminalIn',x,y,0,label];
@@ -13112,6 +13172,7 @@ const symbolGroups={
     ['Logique et conversion numérique','dacBlock adcBlock counterIEC and or xor nand nor not']
   ],
   optics:[
+    classicGroup,
     ['Sources, objets et propagation','laser pointLight extendedLight spectralLamp fiber rayObject'],
     ['Lentilles et objectifs','converge diverge objective thickConverge thickDiverge planoConvex planoConcave meniscusPlus meniscusMinus cylinderLens customLens'],
     ['Miroirs et séparatrices','mirror concave convexMirror parabolicMirror beam'],
@@ -13596,7 +13657,7 @@ function explainedMountTemplates(domain) {
 const starterSymbols={
   chemistry:['chemBeaker','chemErlen','chemRound','chemReflux','chemBurette','chemSep','chemHotplate','chemStand'],
   electric:['resistor','capacitor','inductor','dc','ac','earth','voltmeter','ammeter'],
-  optics:['converge','diverge','rayObject','screen','pointLight','laser','mirror','grating'],
+  optics:['classicConverge','classicDiverge','rayObject','classicScreen','pointLight','classicLaser','classicMirror','classicGrating'],
   mechanics:['mechanicalPoint','block','incline','spring','pulley','pendulum','pivot','mechanicalGround'],
   thermal:['thermoReservoir','wall','thermalres','heater','thermometer','exchanger','beaker','heatFlow'],
   fluids:['pipe','tank','valve','pump','manometer','utube','pitot','venturi'],
@@ -64974,12 +65035,13 @@ const {contentsBands} = modules.contents;
 const {glassware} = modules.glassware;
 const {scientificArt} = modules.scientificcatalog;
 const {defaultTips,tipFrames,atwoodPulley,mechanicalCaption} = modules.mechanics;
+const {classicDrawing} = modules.opticclassic;
 const {catalogOptic,catalogProvenance,opticSources,opticVectors} = modules.opticassets;
 const {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} = modules.optics;
 const {paintOpticLines,studySvg} = modules.opticsview;
 const {circuitLoops,numberCircuit,circuitPinKey} = modules.electric;
 const {mechanicalSchematic,schematicArt} = modules.mountart;
-const {wireAnchor,leadX,rigidMembers,hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} = modules.mounts;
+const {drawnNode,wireAnchor,leadX,rigidMembers,hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} = modules.mounts;
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -65004,7 +65066,8 @@ function mechanicalLabel(target,text,x,y,st,color,anchor='middle',heavy=false) {
     'font-size':12*st,'font-weight':heavy?600:400,'dominant-baseline':'central'},text));
 }
 
-function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false,mechanic=false}={}) {
+function mountSymbolSvg(input,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false,mechanic=false}={}) {
+  const node=drawnNode(input),classic=classicDrawing(node);
   const weight=node.electricStyle?.weight??node.paint?.weight??1;
   const size=mountSize(node),spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   if(spec.component&&!thumbnail) g.append(vector('desc',{},spec.name+' · '+spec.component.origin+' · '+spec.component.pins.map((label,i)=>'P'+(i+1)+' '+label).join(', ')));
@@ -65014,16 +65077,16 @@ function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interac
     return g;
   }
   if(node.paint) g.setAttribute('opacity',node.paint.opacity);
-  const profile=sphericalOpticProfile(node);
-  const art=node.vector||profile.length?null:catalogOptic(node.key);
+  const profile=node.drawing==='gauss'?[]:sphericalOpticProfile(node);
+  const art=classic||node.vector||profile.length?null:catalogOptic(node.key);
   const piece=glassware.get(node.key);
-  const imported=piece?(thumbnail?piece.thumbnail:node.contents?null:piece.object):scientificArt.get(node.key);
+  const imported=classic?null:piece?(thumbnail?piece.thumbnail:node.contents?null:piece.object):scientificArt.get(node.key);
   if(piece){
     g.setAttribute('data-glass-view',thumbnail?'thumbnail':'sheet');
     if(!imported) g.append(vector('desc',{},piece.name+' · '+piece.source));
   }
   const scientific=node.electricStyle?.shape!=='us'&&!profile.length&&!node.vector&&(thumbnail||imported?.usage==='object')?imported:null;
-  const source=scientific??(art?catalogProvenance(node.key):opticSources[node.key])??node.provenance;
+  const source=classic?null:scientific??(art?catalogProvenance(node.key):opticSources[node.key])??node.provenance;
   if(source) g.append(vector('desc',{},[source.title,source.author,source.license,source.licenseUrl,source.page,source.changes].filter(Boolean).join(' — ')));
   const xy=(x,y)=>{
     const [a,b]=mountLocal(node,leadX(node,x,y)*size,y*size);
@@ -65039,7 +65102,8 @@ function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interac
     ];
     g.append(vector('desc',{},'Carultch · Atwood.svg · Domaine public · https://commons.wikimedia.org/wiki/File:Atwood.svg · roue, axe et étrier normalisés.'));
   }
-  if(opticVectors[node.key]||node.vector) {
+  if(classic) declared=classic.glyphs;
+  else if(opticVectors[node.key]||node.vector) {
     const strokes=node.vector??opticVectors[node.key];
     declared=[...(node.key==='beam'?[{type:'polygon',points:[-20,-20,20,-20,20,20,-20,20]}]:[]),
       ...strokes.map(points=>({type:'line',points:points.flat()}))];
@@ -65521,10 +65585,10 @@ function paintMount(data,map={}) {
   const faces=new Set();
   for(const link of data.links) for(const end of [link.a,link.b]) {
     if(link.simulated) continue;
-    const n=known.get(end.id),point=mountPort(n,end.port),art=catalogOptic(n.key);
+    const n=known.get(end.id),point=mountPort(n,end.port),classic=classicDrawing(n),art=classic?null:catalogOptic(n.key);
     const [dx]=rotateCoordinates(point.dx,point.dy,-mountAngle(n));
     const opening=['slit','doubleSlit','apertureRect','apertureRound','iris'].includes(n.key);
-    const face=opening?0:art?(Math.abs(dx)>.5?art.size[0]:art.size[1])*.5*mountSize(n):opticalFace[n.key];
+    const face=classic?classic.face*mountSize(n):opening?0:art?(Math.abs(dx)>.5?art.size[0]:art.size[1])*.5*mountSize(n):opticalFace[n.key];
     const key=end.id+':'+end.port;
     if(face===undefined||point.kind!=='optical'||faces.has(key)||Math.hypot(point.x-n.x,point.y-n.y)<face+.5||end.port>=2&&mountSymbols.get(n.key).ports.length===7) continue;
     faces.add(key);
@@ -68470,6 +68534,7 @@ const texts={
   mountMechanicalGrid:'Choisir la grille et son pas',mountMechanicalGuide:'Ajouter un repère, une cote ou un angle',
   mountPendulumAngle:'Donner l’angle du pendule',mountOpticGrid:'Choisir la grille et l’accrochage',
   mountContents:'Remplir le récipient choisi',mountScientificStyle:'Changer la couleur et l’aspect du symbole choisi',
+  mountOpticalDrawing:'Passer la sélection, ou tout le montage, en symboles classiques ou en dessins illustrés',
   mountOpticalProperties:'Régler la focale, l’indice et la source',mountCallout:'Ajouter une légende fléchée à un objet',
   mountNumberNodes:'Afficher ou masquer les numéros des nœuds',mountAmp:'Calculer un montage à amplificateur',
   mountAmpNetwork:'Calculer les amplificateurs présents sur la feuille',mountNonlinear:'Diodes, transistors et points de fonctionnement',
@@ -70053,7 +70118,7 @@ const barGroups=[
   ['Insérer',[['Tracés','Ray Axis Beam Diffraction Junction MechanicalGuide'],['Annotations','Annotations Sense']]],
   ['Modifier',[
     ['Objet','OpticDuplicate Rotate Angle Detach Contents ComponentSheet Wiring PendulumAngle OpticalProperties'],
-    ['Aspect et liaisons','ScientificStyle ElectricStyle NumberNodes OpticConnection MechanicalConnection'],
+    ['Aspect et liaisons','ScientificStyle ElectricStyle OpticalDrawing NumberNodes OpticConnection MechanicalConnection'],
     ['Organisation','Groups Layers Snap MechanicalGrid OpticGrid']
   ]],
   ['Calculer',[['Résultats','SolveCircuit Readings OpticConstruction ForceBalance'],...calculations]],
@@ -70806,7 +70871,8 @@ const {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires
 const {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates,firstDrawers} = modules.mountlibrary;
 const {calibratedVolume} = modules.contents;
 const {icon} = modules.icons;
-const {jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,paintable,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} = modules.mounts;
+const {drawingChoices} = modules.opticclassic;
+const {drawnNode,jointStatus,isCircuitSymbol,hasAxialLeads,resistorShapes,mountConnectionOptions,rewireMount,releaseMountEnd,hoseKinds,isLooseEnd,paintable,mountLinkMode,blankMount,chooseMountConnection,connectMount,detachMountNode,gridCoordinate,instantiateMount,mountBounds,mountConnectionTarget,mountExtent,mountResize,mountKinds,opticConnectionStyles,mountLinkPath,mountLayerFor,mountLayers,mountLayerState,mountGuideInputs,traceMountLink,mountPort,mountAngle,mountOrientation,rotateCoordinates,mountProfile,mountSymbols,rigidMembers,moveMountNode,opticalFields,opticalProperties,updateOpticalProperty,orthogonalWire,routeMount,smartMountSnap,splitElectricWire,validateMount} = modules.mounts;
 const {fittingPreview,mountColors,mountSvgExport,mountSymbolSvg,paintMount} = modules.mountview;
 
 const freeEndpoints=new Set(['opticalRayPoint','opticalAxisPoint','mechanicalEnd']);
@@ -71082,7 +71148,8 @@ function initMountEditor(api) {
     byId('mountElectricStyle').title=isCircuitSymbol(selected?.key)?'Régler le symbole sélectionné':'Sélectionner un composant électrique';
     byId('mountContents').hidden=!glassware.get(selected?.key)?.interior;
     byId('mountScientificStyle').hidden=!glassware.has(selected?.key)&&scientificArt.get(selected?.key)?.usage!=='object';
-    byId('mountOpticalProperties').hidden=domain!=='physics'||!(opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
+    byId('mountOpticalDrawing').hidden=!opticalMode();
+    byId('mountOpticalProperties').hidden=domain!=='physics'||!(drawingChoices(selected?.key).length||opticalProperties[selected?.key]||catalogProvenance(selected?.key)||opticVectors[selected?.key]);
     const link=d.links.find(l=>l.id===selection);
     byId('mountHose').hidden=!link||!hoseKinds.has(mountPort(d.nodes.find(n=>n.id===link.a.id),link.a.port).kind);
     byId('mountMechanicalConnection').hidden=!(mechanicalMode()||link?.mechanical);
@@ -71532,7 +71599,7 @@ function initMountEditor(api) {
       const {data,ref}=insertDipole(d,wire,p,key,newId);
       return {node:data.nodes.find(n=>n.id===ref.id),wire};
     } catch {}
-    return mountPlan(d,{id:'ghost-preview',key,...p,turn:0,label:'',...mountOrientation(heldAngle)},!e.altKey);
+    return mountPlan(d,drawnNode({id:'ghost-preview',key,...p,turn:0,label:'',...mountOrientation(heldAngle)}),!e.altKey);
   }
   const modelFilter=byId('componentFilter');
   function componentSheet(key,reading=false){
@@ -71745,7 +71812,7 @@ function initMountEditor(api) {
     if(n) commit(moveMountNode(d,n.id,action(n)));
   }
   function makeNode(key,coords,d) {
-    return {id:newId(),key,...coords,turn:0,
+    return {...drawnNode({id:newId(),key,...coords,turn:0}),
       label:domain==='physics'?nextCircuitReference(key,d.nodes):mountSymbols.get(key).label};
   }
   function duplicate() {
@@ -72283,7 +72350,7 @@ function initMountEditor(api) {
         const read=(name,title)=>readNumber(fields.get(name),title),f=read('focal','la focale'),position=read('position','la position'),height=read('height','la hauteur');
         if(!f||!position||!height||[f,position,height].some(v=>!Number.isFinite(v)||Math.abs(v)>5000)) throw Error('Saisis une focale, une position et une hauteur non nulles, jusqu’à 5 000 mm.');
         const nodes=[...d.nodes],fresh=(key,at)=>{const n=makeNode(key,at,{...d,nodes});nodes.push(n);return n;};
-        const lens=chosen(fields.get('lens'))??fresh(f<0?'diverge':'converge',{x:Math.round(camera.x+camera.w/2),y:Math.round(camera.y+camera.h/2)});
+        const lens=chosen(fields.get('lens'))??fresh(f<0?'classicDiverge':'classicConverge',{x:Math.round(camera.x+camera.w/2),y:Math.round(camera.y+camera.h/2)});
         const object=chosen(fields.get('object'))??fresh('rayObject',{x:lens.x,y:lens.y});
         const [c,s]=lensAxis(lens),moved={...object,x:lens.x+position*c,y:lens.y+position*s,...updateOpticalProperty(object,'height',height)};
         const focused={...lens,...updateOpticalProperty(lens,'focal',f),...(lens.labelSide?{}:{labelSide:'haut'})};
@@ -72578,10 +72645,25 @@ function initMountEditor(api) {
       } catch(error) {status(error.message);}
     };
   }
+  const drawingNames={classic:'Symbole classique',gauss:'Symbole des conditions de Gauss'};
+  function switchDrawings() {
+    const d=current(),ids=selectedIds(),layer=mountLayerState(d);
+    const nodes=d.nodes.filter(n=>(!ids.size||ids.has(n.id))&&drawingChoices(n.key).length&&!layer(n).locked);
+    if(!nodes.length) throw Error(ids.size?'La sélection n’a pas de symbole classique.':'Aucun élément de ce montage n’a de symbole classique.');
+    const classic=nodes.some(n=>!n.drawing),changed=new Set(nodes.map(n=>n.id));
+    commit({...d,nodes:d.nodes.map(n=>{
+      if(!changed.has(n.id)) return n;
+      const {drawing,...rest}=n;
+      return classic?{...rest,drawing:drawing??'classic'}:rest;
+    })});
+    status((classic?'Symboles classiques':'Dessins illustrés')+' · '+nodes.length+' élément'+(nodes.length>1?'s':'')+'.');
+  }
+  byId('mountOpticalDrawing').onclick=()=>safely(switchDrawings);
   function editOptics() {
     const node=current().nodes.find(n=>n.id===selection);
     if(!node) return;
-    const fields=opticalProperties[node.key]??[],source=(node.vector?null:catalogProvenance(node.key))??opticSources[node.key]??node.provenance;
+    const drawings=drawingChoices(node.key);
+    const fields=opticalProperties[node.key]??[],source=node.drawing?null:(node.vector?null:catalogProvenance(node.key))??opticSources[node.key]??node.provenance;
     const raw=(entry,name)=>{
       const text=String(entry??'').trim();
       if(!text) return null;
@@ -72598,7 +72680,9 @@ function initMountEditor(api) {
       (source.licenseUrl?'<p><a href="'+safeText(source.licenseUrl)+'" target="_blank" rel="noopener noreferrer">Licence</a></p>':'')+
       '<label>Polylignes dans le repère local<textarea name="vector" rows="5">'+safeText(JSON.stringify(node.vector??opticVectors[node.key]??[]))+
       '</textarea></label></details>':'';
-    modal(mountSymbols.get(node.key).name,fields.map(field=>input(field,opticalFields[field][0])).join('')+
+    modal(mountSymbols.get(node.key).name,(drawings.length?'<label>Dessin<select name="drawing"><option value="">Illustré</option>'+
+      drawings.map(name=>'<option value="'+name+'"'+(node.drawing===name?' selected':'')+'>'+drawingNames[name]+'</option>').join('')+'</select></label>':'')+
+      fields.map(field=>input(field,opticalFields[field][0])).join('')+
       (focal?input('vergence','Vergence C (dioptries)'):'')+
       '<details><summary>Style graphique</summary><label>Couleur <input type="color" name="color" value="'+paint.color+'"></label>'+
       '<label>Échelle du symbole <input name="scale" type="number" step=".05" min=".25" max="4" value="'+paint.scale+'"></label>'+
@@ -72614,10 +72698,14 @@ function initMountEditor(api) {
           }
           next={...next,...updateOpticalProperty(next,field,value)};
         }
+        if(drawings.length) {
+          const {drawing,...rest}=next,wantedDrawing=String(data.get('drawing')??'');
+          next=wantedDrawing?{...rest,drawing:wantedDrawing}:rest;
+        }
         if(data.get('color')) next.paint={color:String(data.get('color')),
           opacity:readNumber(data.get('opacity'),'l’opacité'),scale:readNumber(data.get('scale'),'l’échelle'),
           weight:readNumber(data.get('weight'),'l’épaisseur')};
-        if((opticVectors[node.key]||node.vector)&&data.get('vector')&&data.get('vector')!=='[]') next.vector=cleanOpticVector(JSON.parse(data.get('vector')));
+        if(!next.drawing&&(opticVectors[node.key]||node.vector)&&data.get('vector')&&data.get('vector')!=='[]') next.vector=cleanOpticVector(JSON.parse(data.get('vector')));
         commit({...current(),nodes:current().nodes.map(n=>n.id===node.id?next:n)});
       },'Appliquer');
     const inputs=byId('dialogForm').elements;
@@ -73461,7 +73549,7 @@ function initMountEditor(api) {
     if(!node) return null;
     if(node.key==='pendulum') return ()=>safely(editPendulum);
     if(node.study) return ()=>safely(()=>editStudy(node));
-    if(opticalMode()&&(opticalProperties[node.key]||catalogProvenance(node.key)||opticVectors[node.key])) return ()=>safely(editOptics);
+    if(opticalMode()&&(drawingChoices(node.key).length||opticalProperties[node.key]||catalogProvenance(node.key)||opticVectors[node.key])) return ()=>safely(editOptics);
     return focusComponent;
   }
   function reverseLink() {
@@ -73755,6 +73843,8 @@ function initMountEditor(api) {
       if(opticalMode()&&mountPort(data.nodes.find(n=>n.id===single.a.id),single.a.port).kind==='optical')
         entries.push(['Modifier le tracé…',click('mountOpticConnection')]);
     } else if(single) entries.push(['Modifier la construction…',click('mountMechanicalGuide')]);
+    if(opticalMode()&&items.some(o=>drawingChoices(o.key).length))
+      entries.push([items.some(o=>drawingChoices(o.key).length&&!o.drawing)?'Symbole classique':'Dessin illustré',click('mountOpticalDrawing')]);
     if(single&&editTarget(single.id)) entries.unshift(['Modifier…',()=>editObject(single.id)]);
     const hasNodes=copyMountSelection(data,ids).nodes.length>0;
     const at=keyboard?null:contextPoint;
@@ -79727,7 +79817,7 @@ function localWorkspaceMenus(mode,open,use,transform,pref,pageList,subject,cours
     ['Afficher les réseaux',open('mountCircuitCheck')],['Calculer U et I…',open('mountSolveCircuit')],['Écrire U et I sur le schéma…',open('mountReadings')],['Modèles idéaux et réels…',open('mountMeasured')],['Théorèmes de circuits…',open('mountTheorems')],['Résolution pédagogique…',open('mountLesson')],['Équations différentielles…',open('mountTransient')],['Puissances et énergie…',open('mountEnergy')],['Simulation temporelle…',open('mountSimulation')],['Oscilloscope virtuel…',open('mountOscilloscope')]
   ]]:profile?.button==='mountOptics'?['Optique',[
     ['Tracer un axe optique',open('mountAxis')],['Tracer un rayon lumineux',open('mountRay')],
-    ['Faisceau parallèle',open('mountBeam')],['Diffraction…',open('mountDiffraction')],['Caractéristiques optiques…',open('mountOpticalProperties')],['Construire l’image',open('mountOpticConstruction')],
+    ['Faisceau parallèle',open('mountBeam')],['Diffraction…',open('mountDiffraction')],['Caractéristiques optiques…',open('mountOpticalProperties')],['Symboles classiques ou illustrés',open('mountOpticalDrawing')],['Construire l’image',open('mountOpticConstruction')],
     ['Type de tracé et attaches…',open('mountOpticConnection')],['Grilles et accrochage…',open('mountOpticGrid')],
     ['Paramétrer une étude…',open('opticsStudyAdd')],['Résultats et hypothèses…',open('opticsStudyResult')],['Exporter les données (CSV)',open('opticsStudyCsv')]
   ]]:null;

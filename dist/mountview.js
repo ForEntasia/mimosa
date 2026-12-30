@@ -4,12 +4,13 @@ import {contentsBands} from './contents.js';
 import {glassware} from './glassware.js';
 import {scientificArt} from './scientificcatalog.js';
 import {defaultTips,tipFrames,atwoodPulley,mechanicalCaption} from './mechanics.js';
+import {classicDrawing} from './opticclassic.js';
 import {catalogOptic,catalogProvenance,opticSources,opticVectors} from './opticassets.js';
 import {projectLensConstruction,resolveOpticalStudy,sphericalOpticProfile} from './optics.js';
 import {paintOpticLines,studySvg} from './opticsview.js';
 import {circuitLoops,numberCircuit,circuitPinKey} from './electric.js';
 import {mechanicalSchematic,schematicArt} from './mountart.js';
-import {wireAnchor,leadX,rigidMembers,hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
+import {drawnNode,wireAnchor,leadX,rigidMembers,hoseKinds,mountSymbols,mountPort,mountKinds,pendulumGlyph,mountMechanicalPaths,mountGuides,mountBounds,mountLayerState,mountLocal,mountLinkPath,mountAngle,mountExtent,mountSize,rotateCoordinates,mountLabels,mountLabelPosition,mountLabelText,mountCallouts,traceMountLink} from './mounts.js';
 
 const ns='http://www.w3.org/2000/svg';
 function vector(name,attrs={},value) {
@@ -34,7 +35,8 @@ function mechanicalLabel(target,text,x,y,st,color,anchor='middle',heavy=false) {
     'font-size':12*st,'font-weight':heavy?600:400,'dominant-baseline':'central'},text));
 }
 
-export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false,mechanic=false}={}) {
+export function mountSymbolSvg(input,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,interactive=false,labelPosition=null,mono=false,thumbnail=false,mechanic=false}={}) {
+  const node=drawnNode(input),classic=classicDrawing(node);
   const weight=node.electricStyle?.weight??node.paint?.weight??1;
   const size=mountSize(node),spec=mountSymbols.get(node.key),g=vector('g',interactive?{'data-mount-node':node.id}:{});
   if(spec.component&&!thumbnail) g.append(vector('desc',{},spec.name+' · '+spec.component.origin+' · '+spec.component.pins.map((label,i)=>'P'+(i+1)+' '+label).join(', ')));
@@ -44,16 +46,16 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     return g;
   }
   if(node.paint) g.setAttribute('opacity',node.paint.opacity);
-  const profile=sphericalOpticProfile(node);
-  const art=node.vector||profile.length?null:catalogOptic(node.key);
+  const profile=node.drawing==='gauss'?[]:sphericalOpticProfile(node);
+  const art=classic||node.vector||profile.length?null:catalogOptic(node.key);
   const piece=glassware.get(node.key);
-  const imported=piece?(thumbnail?piece.thumbnail:node.contents?null:piece.object):scientificArt.get(node.key);
+  const imported=classic?null:piece?(thumbnail?piece.thumbnail:node.contents?null:piece.object):scientificArt.get(node.key);
   if(piece){
     g.setAttribute('data-glass-view',thumbnail?'thumbnail':'sheet');
     if(!imported) g.append(vector('desc',{},piece.name+' · '+piece.source));
   }
   const scientific=node.electricStyle?.shape!=='us'&&!profile.length&&!node.vector&&(thumbnail||imported?.usage==='object')?imported:null;
-  const source=scientific??(art?catalogProvenance(node.key):opticSources[node.key])??node.provenance;
+  const source=classic?null:scientific??(art?catalogProvenance(node.key):opticSources[node.key])??node.provenance;
   if(source) g.append(vector('desc',{},[source.title,source.author,source.license,source.licenseUrl,source.page,source.changes].filter(Boolean).join(' — ')));
   const xy=(x,y)=>{
     const [a,b]=mountLocal(node,leadX(node,x,y)*size,y*size);
@@ -69,7 +71,8 @@ export function mountSymbolSvg(node,{stroke=null,st=1,p=(x,y)=>[x,y],label=true,
     ];
     g.append(vector('desc',{},'Carultch · Atwood.svg · Domaine public · https://commons.wikimedia.org/wiki/File:Atwood.svg · roue, axe et étrier normalisés.'));
   }
-  if(opticVectors[node.key]||node.vector) {
+  if(classic) declared=classic.glyphs;
+  else if(opticVectors[node.key]||node.vector) {
     const strokes=node.vector??opticVectors[node.key];
     declared=[...(node.key==='beam'?[{type:'polygon',points:[-20,-20,20,-20,20,20,-20,20]}]:[]),
       ...strokes.map(points=>({type:'line',points:points.flat()}))];
@@ -551,10 +554,10 @@ export function paintMount(data,map={}) {
   const faces=new Set();
   for(const link of data.links) for(const end of [link.a,link.b]) {
     if(link.simulated) continue;
-    const n=known.get(end.id),point=mountPort(n,end.port),art=catalogOptic(n.key);
+    const n=known.get(end.id),point=mountPort(n,end.port),classic=classicDrawing(n),art=classic?null:catalogOptic(n.key);
     const [dx]=rotateCoordinates(point.dx,point.dy,-mountAngle(n));
     const opening=['slit','doubleSlit','apertureRect','apertureRound','iris'].includes(n.key);
-    const face=opening?0:art?(Math.abs(dx)>.5?art.size[0]:art.size[1])*.5*mountSize(n):opticalFace[n.key];
+    const face=classic?classic.face*mountSize(n):opening?0:art?(Math.abs(dx)>.5?art.size[0]:art.size[1])*.5*mountSize(n):opticalFace[n.key];
     const key=end.id+':'+end.port;
     if(face===undefined||point.kind!=='optical'||faces.has(key)||Math.hypot(point.x-n.x,point.y-n.y)<face+.5||end.port>=2&&mountSymbols.get(n.key).ports.length===7) continue;
     faces.add(key);

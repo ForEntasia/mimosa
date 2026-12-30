@@ -5,7 +5,7 @@ const knownFields={
   bond:words('id a b order stereo ezUnspecified color appearance'),
   item:words('id type x y x2 y2 style text textBelow rotation curve curveScale startRef endRef color group points tips pathArrow rows image contactKind plate mount fill strokeSize dash textSize font align bold italic underline'),
   mount:words('domain subject nodes links groups layers guides netColors potentials loops numbered readings'),
-  node:words('id key x y turn label layer group angle pendulumAngle scale value note study vector provenance paint labelSide optics jointSize callouts portType contents hideHighlights flipX flipY electricStyle netScope realModel sense netOffset'),
+  node:words('id key x y turn label layer group angle pendulumAngle scale value note study vector provenance paint labelSide optics jointSize callouts portType contents hideHighlights drawing flipX flipY electricStyle netScope realModel sense netOffset'),
   link:words('id a b layer group mark hose ray opticStyle simulated rigid bends mechanical'),
   guide:words('id type refs layer group height topView angularMode t circle oriented label subtract'),
   shelf:words('id name parent hidden locked'),

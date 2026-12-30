@@ -6,6 +6,7 @@ import {scientificRuns} from './scientifictext.js';
 import {scientificArt} from './scientificcatalog.js';
 import {validTips,guideGeometry,guideTypes,isSpatialGuide,isMechanicalVector,isMechanicalTrajectory,mechanicalCaption,mechanicalStyles,mechanicalStroke,pulleyStroke} from './mechanics.js';
 import {normalizeStudy,projectLensConstruction,sphericalOpticProfile,traceOpticalRay} from './optics.js';
+import {classicDrawing,classicSymbols,drawingChoices} from './opticclassic.js';
 import {catalogOptic,cleanOpticVector,cleanOpticProvenance,opticVectors} from './opticassets.js';
 export const mountGrid=12;
 
@@ -189,6 +190,10 @@ optical('ccd','Caméra CCD',[box(-18,-16,36,32),box(-9,-8,18,16),line(-3,-8,-3,8
 optical('photodiode','Photodiode',[line(-21,-10,-11,-2),line(-20,0,-11,7),polygon(-4,-10,-4,10,11,0),line(11,-12,11,12)],'PD');
 optical('opticStudy','Étude / graphique optique',[],'',[]);
 optical('opticImported','Symbole SVG importé',[box(-20,-20,40,40)],'',[[0,0,'optical'],[-24,0,'optical'],[24,0,'optical']]);
+export const drawnNode=node=>{
+  const {base,drawing}=mountSymbols.get(node.key)??{};
+  return base?{...node,key:base,drawing}:node;
+};
 add('opticalRayPoint',3,'Point de rayon lumineux',[[0,0,'optical']],[]);
 add('opticalAxisPoint',3,'Extrémité de l’axe optique',[[0,0,'opticalAxis']],[]);
 export const opticalProperties={
@@ -280,6 +285,7 @@ add('condenser',5,'Réfrigérant',[...vertical('tube'),[36,-12,'tube'],[36,12,'t
   [line(0,-36,0,36),box(-11,-22,22,44),line(11,-12,36,-12),line(11,12,36,12)]);
 add('retort',5,'Ballon à distiller',[[0,-36,'tube'],[36,-12,'tube']],[ellipse(0,5,21),line(-6,-15,-6,-30,6,-30,6,-15),line(0,-36,0,-30),line(6,-12,36,-12)]);
 add('probe',6,'Point de mesure',[],[ellipse(0,0,7),line(-11,0,11,0),line(0,-11,0,11)],'A');
+for(const {key,base,drawing,name} of classicSymbols) mountSymbols.set(key,{...mountSymbols.get(base),name,base,drawing});
 
 export const opticConnectionStyles={
   ray:'Rayon lumineux',virtual:'Prolongement virtuel',segment:'Segment',arrow:'Flèche',doubleArrow:'Double flèche',
@@ -378,8 +384,9 @@ export function validateMount(data) {
     return {...(item.layer?{layer:item.layer}:{}),...(item.group?{group:item.group}:{})};
   };
   const known=new Map(),edges=new Set();
-  const nodes=data.nodes.map(n=>{
-    assert(n&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.get(n.key)?.domain===domain&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
+  const nodes=data.nodes.map(raw=>{
+    const n=raw?drawnNode(raw):raw;
+    assert(n&&(n.drawing==null||drawingChoices(n.key).includes(n.drawing))&&goodId(n.id)&&!known.has(n.id)&&mountSymbols.get(n.key)?.domain===domain&&bounded(n.x)&&bounded(n.y)&&[0,1,2,3].includes(n.turn)&&
       (n.angle==null||Number.isFinite(n.angle)&&n.angle>=0&&n.angle<90)&&typeof n.label==='string'&&n.label.length<=100&&[n.value,n.note].every(value=>value==null||field(value))&&
       (n.labelSide==null||mountLabelSides.includes(n.labelSide))&&
       (isLooseEnd(n.key)?mountProfile(domain).kinds.includes(n.portType):n.portType==null||['custom','chemCustom'].includes(n.key)&&mountProfile(domain).kinds.includes(n.portType)));
@@ -405,7 +412,7 @@ export function validateMount(data) {
     assert(n.scale==null||Number.isFinite(n.scale)&&n.scale>=.25&&n.scale<=4);
     assert([n.flipX,n.flipY].every(value=>value==null||(domain==='physics'||glasswarePart||scientificArt.get(n.key)?.usage==='object')&&typeof value==='boolean'));
     assert(n.hideHighlights==null||glasswarePart&&typeof n.hideHighlights==='boolean');
-    const copy={...unknownFields(n,'node'),...layerFor(n),...(n.contents===undefined?{}:{contents:cleanContents(n.key,n.contents)}),...(n.hideHighlights?{hideHighlights:true}:{}),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
+    const copy={...unknownFields(n,'node'),...layerFor(n),...(n.contents===undefined?{}:{contents:cleanContents(n.key,n.contents)}),...(n.hideHighlights?{hideHighlights:true}:{}),...(n.drawing?{drawing:n.drawing}:{}),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.angle?{angle:n.angle}:{}),...(n.pendulumAngle!=null?{pendulumAngle:n.pendulumAngle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
@@ -934,11 +941,12 @@ function wireDetour(p,q,walls,blocked) {
   }
   return null;
 }
-export function mountExtent(n) {
+export function mountExtent(node) {
+  const n=drawnNode(node),classic=classicDrawing(n);
   const {glyph}=mountSymbols.get(n.key);
   if(['junction','corner'].includes(n.key)) return [4,4];
-  const art=catalogOptic(n.key);
-  const imported=scientificArt.get(n.key);
+  const art=classic?null:catalogOptic(n.key);
+  const imported=classic?null:scientificArt.get(n.key);
   const [width,height]=imported?.usage==='object'?imported.extent:[0,0];
   let w=n.key==='opticStudy'?180:Math.max(16,width,(art?.size[0]??0)/2);
   let h=n.key==='opticStudy'?118:Math.max(10,height,(art?.size[1]??0)/2);

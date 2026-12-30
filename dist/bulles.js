@@ -23,6 +23,7 @@ const texts={
   mountMechanicalGrid:'Choisir la grille et son pas',mountMechanicalGuide:'Ajouter un repère, une cote ou un angle',
   mountPendulumAngle:'Donner l’angle du pendule',mountOpticGrid:'Choisir la grille et l’accrochage',
   mountContents:'Remplir le récipient choisi',mountScientificStyle:'Changer la couleur et l’aspect du symbole choisi',
+  mountOpticalDrawing:'Passer la sélection, ou tout le montage, en symboles classiques ou en dessins illustrés',
   mountOpticalProperties:'Régler la focale, l’indice et la source',mountCallout:'Ajouter une légende fléchée à un objet',
   mountNumberNodes:'Afficher ou masquer les numéros des nœuds',mountAmp:'Calculer un montage à amplificateur',
   mountAmpNetwork:'Calculer les amplificateurs présents sur la feuille',mountNonlinear:'Diodes, transistors et points de fonctionnement',

@@ -1,5 +1,6 @@
 import {opticalStudies,studyDefaults} from './optics.js';
 import {prepCircuits,revisedCircuits} from './circuits.js';
+import {classicGroup} from './opticclassic.js';
 import {mountProfile,mountSymbols,mountKinds} from './mounts.js';
 
 const input=(x=96,y=192,label='uₑ')=>['terminalIn',x,y,0,label];
@@ -729,6 +730,7 @@ const symbolGroups={
     ['Logique et conversion numérique','dacBlock adcBlock counterIEC and or xor nand nor not']
   ],
   optics:[
+    classicGroup,
     ['Sources, objets et propagation','laser pointLight extendedLight spectralLamp fiber rayObject'],
     ['Lentilles et objectifs','converge diverge objective thickConverge thickDiverge planoConvex planoConcave meniscusPlus meniscusMinus cylinderLens customLens'],
     ['Miroirs et séparatrices','mirror concave convexMirror parabolicMirror beam'],
@@ -1213,7 +1215,7 @@ export function explainedMountTemplates(domain) {
 export const starterSymbols={
   chemistry:['chemBeaker','chemErlen','chemRound','chemReflux','chemBurette','chemSep','chemHotplate','chemStand'],
   electric:['resistor','capacitor','inductor','dc','ac','earth','voltmeter','ammeter'],
-  optics:['converge','diverge','rayObject','screen','pointLight','laser','mirror','grating'],
+  optics:['classicConverge','classicDiverge','rayObject','classicScreen','pointLight','classicLaser','classicMirror','classicGrating'],
   mechanics:['mechanicalPoint','block','incline','spring','pulley','pendulum','pivot','mechanicalGround'],
   thermal:['thermoReservoir','wall','thermalres','heater','thermometer','exchanger','beaker','heatFlow'],
   fluids:['pipe','tank','valve','pump','manometer','utube','pitot','venturi'],

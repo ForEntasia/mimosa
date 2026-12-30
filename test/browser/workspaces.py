@@ -19,6 +19,7 @@ from image_storage import check_images
 from force_balance import check_balance
 from studies import check_studies
 from lens import check_lens
+from classic_optics import check_classic_optics
 from structure_screen import check_structure_screen
 from acceptance import check_acceptance
 from library import check_catalogue
@@ -204,6 +205,7 @@ with sync_playwright() as pw:
     check_keyboard(browser, Path(file).resolve().as_uri())
     check_object_bar(browser, Path(file).resolve().as_uri())
     check_place(browser, Path(file).resolve().as_uri())
+    check_classic_optics(browser, Path(file).resolve().as_uri())
     check_copy(browser, Path(file).resolve().as_uri())
     check_messages(browser, Path(file).resolve().as_uri())
     check_unknown_course(browser, Path(file).resolve().as_uri())
