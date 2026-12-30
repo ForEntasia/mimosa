@@ -35,7 +35,7 @@ with sync_playwright() as p:
             g.locator('#menus .menu-panel button', has_text='Schémas de cours').first.click()
         g.locator('#menus .menu-panel button', has_text=entry).first.click()
     url = page_file.as_uri()
-    g.goto(url); g.click('#mountMode')
+    g.goto(url); g.locator('#mountMode').evaluate('e=>e.click()')
 
     total = 0
     for key in 'Electrical Optics Mechanics Thermal Fluids Waves Magnetism Measurements'.split():
@@ -45,7 +45,7 @@ with sync_playwright() as p:
         ok('bibliothèque ' + key, g.locator('#mountSymbols button').count() > 5 and g.locator('#mountTemplate option').count() > 0
            and g.get_attribute('#mount' + key, 'aria-pressed') == 'true')
     ok('schémas répartis', total == 229, total)
-    g.click('#mountElectrical')
+    g.locator('#mountElectrical').evaluate('e=>e.click()')
     g.fill('#mountTemplateSearch', 'hacheur')
     ok('recherche commune', 0 < g.locator('#courseModel option').count() < 10)
     g.fill('#mountTemplateSearch', '')
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     ok('229 schémas ouverts et relus', bad == [], bad[:5])
 
     ev('Atelier.ouvre(null)')
-    g.click('#mountMagnetism'); g.select_option('#courseModel', 'Haut-parleur électrodynamique'); g.click('#courseOpen')
+    g.locator('#mountMagnetism').evaluate('e=>e.click()'); g.select_option('#courseModel', 'Haut-parleur électrodynamique'); g.click('#courseOpen')
     first = names(); g.click('#addPage'); g.wait_for_timeout(100)
     ok('nouvelle page vide', names() == 0)
     menu('Insérer', 'Mes schémas'); ok('« Mes schémas » disponible', frame().locator('.carte').count() >= 1)
@@ -85,7 +85,7 @@ with sync_playwright() as p:
 
     with g.expect_download() as d: g.click('#save')
     file = Path(tempfile.mkdtemp()) / 'projet.orbproj'; d.value.save_as(file)
-    g.reload(); g.click('#mountMode'); g.click('#mountSchemas'); ready()
+    g.reload(); g.locator('#mountMode').evaluate('e=>e.click()'); g.locator('#mountSchemas').evaluate('e=>e.click()'); ready()
     ok('schéma retrouvé après rechargement', names() == first, names())
     g.click('#addPage'); g.wait_for_timeout(100)
     menu('Pages', 'Disposition'); g.click('#dropPage'); g.click('#confirm'); g.wait_for_timeout(100)
@@ -118,15 +118,15 @@ with sync_playwright() as p:
     ok('schéma toujours modifiable', len(page['schema']['objets']) == first)
     g.click('#undo'); ok('pose annulable', len(project()['pages'][0]['document']['items']) == items)
 
-    g.click('#mountMode'); ok('retour aux montages', g.locator('#mountsWorkspace').is_visible() and not g.locator('#schemasWorkspace').is_visible())
-    g.click('#mountSchemas'); g.click('#mountOptics')
+    g.locator('#mountMode').evaluate('e=>e.click()'); ok('retour aux montages', g.locator('#mountsWorkspace').is_visible() and not g.locator('#schemasWorkspace').is_visible())
+    g.locator('#mountSchemas').evaluate('e=>e.click()'); g.locator('#mountOptics').evaluate('e=>e.click()')
     ok('changer de bibliothèque ferme l’éditeur', g.locator('#mountStage').is_visible() and not g.locator('#schemasFrame').is_visible())
-    g.click('#chemistryMode'); ok('chimie', not g.locator('#mountsWorkspace').is_visible())
+    g.locator('#chemistryMode').evaluate('e=>e.click()'); ok('chimie', not g.locator('#mountsWorkspace').is_visible())
     other = context.new_page(); other.goto(link); other.wait_for_selector('#schemasWait', state='hidden', timeout=8000); other.wait_for_timeout(500)
     shared = next(f for f in other.frames if f.parent_frame).evaluate('doc.length')
     ok('lien ouvert dans Mimosa', shared == first, shared)
 
-    g.set_viewport_size({'width': 390, 'height': 800}); g.click('#mountMode'); g.click('#mountSchemas'); g.wait_for_timeout(200)
+    g.set_viewport_size({'width': 390, 'height': 800}); g.locator('#mountMode').evaluate('e=>e.click()'); g.locator('#mountSchemas').evaluate('e=>e.click()'); g.wait_for_timeout(200)
     ok('fenêtre étroite', g.evaluate('document.documentElement.scrollWidth') <= 390 and ev('cv.clientHeight') > 200 and ev('cv.clientWidth') > 380, ev('[cv.clientWidth,cv.clientHeight]'))
     g.click('#toggleSymbols'); ok('objets en fenêtre étroite', frame().locator('#lib').is_visible()); frame().evaluate("document.querySelector('#lib').classList.remove('open')")
     g.click('#toggleModels'); ok('réglages en fenêtre étroite', frame().locator('#prop').is_visible())

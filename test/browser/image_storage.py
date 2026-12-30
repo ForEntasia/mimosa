@@ -21,7 +21,7 @@ def check_images(browser, url):
     expect(g.locator('#statusText')).to_have_text('Projet importé', timeout=30000); expect(g.locator('#scene image')).to_have_count(10)
     kept = g.evaluate("async()=>{try{return await new Promise((ok,ko)=>{const r=indexedDB.open('controle');r.onsuccess=()=>ok(true);r.onerror=()=>ko()})}catch{return false}}")
     if not kept: ctx.close(); print('M57 · pas de grande réserve dans ce navigateur, images gardées dans le fichier', flush=True); return
-    g.wait_for_function("()=>document.querySelector('#saved').textContent.includes('Sauvegarde locale')&&document.querySelector('#storageWarning').hidden&&Object.values(localStorage).some(v=>v.includes('mimosa-image:'))", timeout=60000)
+    g.wait_for_function("()=>document.querySelector('#saved').textContent.includes('Conservé dans ce navigateur')&&document.querySelector('#storageWarning').hidden&&Object.values(localStorage).some(v=>v.includes('mimosa-image:'))", timeout=60000)
     text = raw(); assert 'data:image/png' not in text and len(text) < 20000, len(text)
     g.reload(); expect(g.locator('#scene image')).to_have_count(10, timeout=30000)
     assert sorted(g.locator('#scene image').evaluate_all("l=>l.map(e=>e.getAttribute('href'))")) == sorted(photos)

@@ -38,7 +38,7 @@ def check_object_bar(browser, url, out=None):
         g.keyboard.press('Escape'); expect(g.locator('.object-choices')).to_be_hidden(); expect(bar).to_be_visible()
         g.keyboard.press('Escape'); expect(bar).to_be_hidden()
         go('mountMode'); go('mountElectrical')
-        if ecran: g.click('[data-id=insert]')
+        if ecran: g.click('#libraryToggle')
         stage = g.locator('#mountStage')
         for x in (300, 460):
             g.locator('[data-mount-choice="resistor"]').first.evaluate('e=>e.click()'); stage.click(position={'x':x,'y':260 if x == 300 else 330})

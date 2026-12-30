@@ -25,7 +25,7 @@ def measure(browser, file):
     page, result = context.new_page(), {}
     start = time.perf_counter()
     page.goto(Path(file).resolve().as_uri())
-    page.wait_for_selector('#screenTop')
+    page.wait_for_selector('#screenRail')
     result['Démarrage (ms)'] = (time.perf_counter() - start) * 1000
     for count in (300, 1200):
         start = time.perf_counter()

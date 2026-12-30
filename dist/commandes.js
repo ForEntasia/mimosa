@@ -73,6 +73,15 @@ export function searchCommands(records,query) {
   return rank.slice(0,4).some(group=>group.length)?rank.slice(0,4).flat():rank[4];
 }
 
+function menuFilter(label,rows) {
+  const box=document.createElement('div'),field=document.createElement('input');
+  box.className='menu-filter';field.type='search';field.placeholder='Filtrer';field.setAttribute('aria-label','Filtrer '+label);
+  field.oninput=()=>{
+    const text=foldSymbol(field.value);
+    for(const row of rows) row.hidden=!foldSymbol(row.textContent).includes(text);
+  };
+  box.append(field);return box;
+}
 export function renderMenus(root,expandedMenu,studioMenuGroups,showError) {
   const close=()=>expandedMenu(root)?.click();
   function menuButton(label,action,top=false,shortcut='') {
@@ -101,10 +110,12 @@ export function renderMenus(root,expandedMenu,studioMenuGroups,showError) {
       panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
       if(open) {
         const entries=top?studioMenuGroups().find(([name])=>name===label)?.[1]??[]:action;
-        panel.replaceChildren(...entries.map(entry=>{
+        const rows=entries.map(entry=>{
           if(entry) return menuButton(entry[0],entry[1],false,entry[2]);
           return document.createElement('hr');
-        }));
+        });
+        panel.replaceChildren(...rows);
+        if(!top&&rows.length>12) panel.prepend(menuFilter(label,rows));
         if(top) {
           const rect=button.getBoundingClientRect();
           panel.style.top=rect.bottom+'px';

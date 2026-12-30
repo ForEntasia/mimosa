@@ -1,4 +1,3 @@
-import {keyboard} from './clavier.js';
 const titles=['Fichier','Édition','Affichage','Insérer','Modifier','Calculer','Pages','Aide'];
 
 function destination(root,group,name) {
@@ -57,15 +56,7 @@ function sections(rows) {
     }
     groups.get(group).push(entry);
   }
-  const split=result.flatMap(entry=>{
-    const [label,items]=entry;
-    if(!Array.isArray(items)||items.length<=12) return [entry];
-    const blocks=[];
-    for(let i=0;i<items.length;i+=12)
-      blocks.push([label+' · '+(i+1)+'–'+Math.min(i+12,items.length),items.slice(i,i+12)]);
-    return blocks;
-  });
-  return split;
+  return result;
 }
 
 export function organizeMenus(source,simple,toggle,extras=[]) {
@@ -90,71 +81,12 @@ export function organizeMenus(source,simple,toggle,extras=[]) {
       const links=entries.filter(([,action])=>Array.isArray(action));
       entries=[['Gérer les pages',entries.filter(([,action])=>!Array.isArray(action))],...links];
     }
-    if(title==='Affichage') entries.unshift([simple?'Mode complet':'Mode simple',toggle]);
+    if(title==='Affichage') entries.unshift([simple?'Menus complets':'Menus courts',toggle]);
     if(simple) {
-      const quick=entries.filter(([name])=>/^(Mode complet|Préférences|Ouvrir|Enregistrer$|Imprimer|Calculer U|Simulation|Annuler|Rétablir|Sélection|Rechercher|Nouvelle page|Disposition|Zoom|Grille|Schémas de cours|Propriétés et mesures|Réactions)/.test(name));
+      const quick=entries.filter(([name])=>/^(Menus complets|Préférences|Ouvrir|Enregistrer$|Imprimer|Calculer U|Simulation|Annuler|Rétablir|Sélection|Rechercher|Nouvelle page|Disposition|Zoom|Grille|Schémas de cours|Propriétés et mesures|Réactions)/.test(name));
       entries=[...new Set([...quick,...entries])].slice(0,6);
       entries.push(['Voir tous les outils',toggle]);
     }
     return [title,entries];
   });
-}
-
-export function disciplinePicker(nav) {
-  if(!window.matchMedia) return ()=>{};
-  const buttons=Array.from(nav.children),ids=buttons.map(b=>b.id);
-
-  const key='mimosa-disciplines-v1';
-  let recent=[],pinned=[];
-  try {
-    const saved=JSON.parse(localStorage.getItem(key));
-    recent=saved.recent.filter(id=>ids.includes(id));
-    pinned=saved.pinned.filter(id=>ids.includes(id)).slice(0,3);
-  } catch {}
-  const more=document.createElement('button'),panel=document.createElement('div');
-  more.type='button';more.textContent='Autres';more.setAttribute('aria-controls','disciplineList');
-  panel.id='disciplineList';panel.hidden=true;
-  nav.append(more);document.body.append(panel);
-  function close() {panel.hidden=true;more.setAttribute('aria-expanded','false');}
-  function update() {
-    const active=buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.id;
-    if(active) recent=[active,...recent.filter(id=>id!==active)].slice(0,9);
-    const visible=[...new Set([...pinned,...recent,...ids])].slice(0,4);
-    for(const button of buttons) {
-      button.classList.toggle('secondary-discipline',!visible.includes(button.id));
-      button.classList.toggle('pinned',pinned.includes(button.id));
-    }
-    more.className='other-disciplines';more.title='Autres : les autres disciplines et leurs favoris';
-    try {localStorage.setItem(key,JSON.stringify({recent,pinned}));} catch {}
-  }
-  function show() {
-    const rect=more.getBoundingClientRect();
-    panel.style.top=rect.bottom+'px';
-    panel.style.left=Math.max(6,Math.min(innerWidth-326,rect.right-320))+'px';
-    panel.replaceChildren();
-    for(const button of buttons) {
-      const go=document.createElement('button'),star=document.createElement('button');
-      go.type=star.type='button';go.textContent=button.textContent;
-      go.setAttribute('aria-pressed',button.getAttribute('aria-pressed'));
-      go.onclick=()=>{close();button.click();button.focus();};
-      const marked=pinned.includes(button.id);
-      star.textContent=marked?'★':'☆';star.setAttribute('aria-pressed',String(marked));
-      star.setAttribute('aria-label',(marked?'Désépingler ':'Épingler ')+button.textContent);
-      star.onclick=()=>{
-        pinned=marked?pinned.filter(id=>id!==button.id):[button.id,...pinned].slice(0,3);
-        update();show();panel.children[buttons.indexOf(button)*2+1].focus();
-      };
-      panel.append(go,star);
-    }
-    const note=document.createElement('small');
-    note.textContent='Garde jusqu’à trois favoris et une place pour la discipline active.';
-    panel.append(note);panel.hidden=false;more.setAttribute('aria-expanded','true');
-  }
-  more.onclick=()=>{if(panel.hidden){show();panel.firstElementChild.focus();}else close();};
-  keyboard.window({project:true,open:()=>panel.hidden===false,close() {close();more.focus();}});
-  document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&e.target!==more) close();});
-  document.addEventListener('focusin',e=>{if(!panel.contains(e.target)&&e.target!==more) close();});
-  window.addEventListener('resize',()=>{close();update();});
-  update();
-  return update;
 }

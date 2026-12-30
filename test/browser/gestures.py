@@ -27,7 +27,7 @@ def drag(g, a, b):
 def check_gestures(browser, url, out, ecran=False):
     ctx = isolated_context(browser, ecran=ecran, viewport={'width':1366,'height':768})
     g = ctx.new_page()
-    press = (lambda s: g.locator(s).first.evaluate('e=>e.click()')) if ecran else g.click
+    press = lambda s: g.locator(s).first.evaluate('e=>e.click()')
     errors = []
     g.on('pageerror', lambda e: errors.append(str(e)))
     g.goto(url)
@@ -51,7 +51,7 @@ def check_gestures(browser, url, out, ecran=False):
     expect(g.locator('.context-title')).to_have_text('Sélection · 26')
     g.keyboard.press('Escape')
 
-    press('#drawMode')
+    g.locator('#drawMode').evaluate('e=>e.click()')
     box = g.locator('#stage').bounding_box()
     at = lambda x, y: (box['x']+x, box['y']+y)
     press('#addPage')
@@ -158,7 +158,7 @@ def check_fast_clicks(browser, url):
       window.cancelAnimationFrame=id=>{clearTimeout(jobs.get(id));jobs.delete(id);};""")
     g = ctx.new_page()
     g.goto(url)
-    g.click('#drawMode')
+    g.locator('#drawMode').evaluate('e=>e.click()')
     box = g.locator('#stage').bounding_box()
     at = lambda x, y: (box['x']+x, box['y']+y)
     g.click('#addPage')

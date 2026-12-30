@@ -1,5 +1,6 @@
 import {electricGroups} from './studies.js';
 import {keyboard} from './clavier.js';
+import {icon} from './icons.js';
 
 const calculations=electricGroups.filter(([name])=>['Analyse','Instruments','Électronique'].includes(name));
 export const barGroups=[
@@ -23,7 +24,7 @@ export function mountToolbar(byId) {
   const menus=barGroups.map(([name,groups],index)=>{
     const toggle=document.createElement('button'),menu=document.createElement('div');
     toggle.type='button';toggle.id='mountMenu'+name.normalize('NFD').replace(/[^A-Za-z]/g,'');
-    toggle.className='bar-menu';toggle.textContent=(index?name:'')+' ▾';
+    toggle.className='bar-menu';toggle.textContent=index?name:'';toggle.insertAdjacentHTML('beforeend',icon('chevron'));
     toggle.setAttribute('aria-label',index?name:'Autres sélections');
     menu.id='mountBarMenu'+index;menu.className='electric-menu';menu.popover='auto';
     toggle.popoverTargetElement=menu;

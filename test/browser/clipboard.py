@@ -42,7 +42,7 @@ def check_copy(browser, url, out=None):
     g.keyboard.press('Control+z')
     g.keyboard.press('Control+a'); g.keyboard.press('Control+d'); assert len(doc()['items']) == 4
     g.keyboard.press('Control+z')
-    go('mountMode'); go('mountElectrical'); g.click('[data-id=insert]'); stage = g.locator('#mountStage')
+    go('mountMode'); go('mountElectrical'); g.click('#libraryToggle'); stage = g.locator('#mountStage')
     pick = lambda key: g.locator(f'#mountSymbols details[open] [data-mount-choice="{key}"]').first.click()
     pick('resistor'); g.keyboard.down('Shift'); stage.click(position={'x':150,'y':150}); stage.click(position={'x':420,'y':150}); g.keyboard.up('Shift'); g.keyboard.press('Escape')
     first = lambda i: g.locator('#mountScene [data-mount-port]').evaluate_all("(l,[id,i])=>{const r=l.find(p=>p.getAttribute('data-mount-node')===id&&p.getAttribute('data-mount-port')===String(i)).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}", i)

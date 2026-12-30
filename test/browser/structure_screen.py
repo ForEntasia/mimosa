@@ -20,25 +20,24 @@ def check_structure_screen(browser, url, out=None):
 
     full()
     for _ in range(2):
-        g.click('#drawMode'); assert simple()
+        g.locator('#drawMode').evaluate('e=>e.click()'); assert simple()
         for name in ('Dessin', 'Électricité', 'Optique', 'Schémas de cours'):
-            g.click('#screenAtelier'); g.locator('#screenAteliers button', has_text=name).first.click(); assert simple(), name
-            expect(g.locator('#screenAtelier')).to_contain_text(name)
-        g.locator('#screenRail [data-id=insert]').click(); expect(g.locator('#screenLibrary')).to_be_visible()
-        g.click('#screenAtelier'); g.locator('#screenAteliers button', has_text='Structure').click(); full()
-        expect(g.locator('#screenSide')).to_have_count(0)
+            g.click('#atelierPick'); g.locator('#ateliers button', has_text=name).first.click(); assert simple(), name
+            expect(g.locator('#atelierPick')).to_contain_text(name)
+        g.locator('#libraryToggle').click(); expect(g.locator('#screenLibrary')).to_be_visible()
+        g.click('#atelierPick'); g.locator('#ateliers button', has_text='Structure').click(); full()
+        expect(g.locator('#screenSide')).to_be_hidden()
 
     spot = g.evaluate("()=>{const r=document.querySelector('#scene [data-kind=atom]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
     g.keyboard.press('v'); g.mouse.dblclick(*spot); g.mouse.click(*spot, button='right')
     expect(g.locator('.context-title')).to_have_text('Sélection · 26'); g.keyboard.press('Escape')
 
-    menu = lambda text: (g.locator('#menus button', has_text='Affichage').first.click(), g.locator('#menus button', has_text=text).first.click())
+    menu = lambda text: (g.locator('#menus button', has_text='Affichage').first.click(), g.locator('#menus button', has_text='Écran de Structure').first.click(), g.locator('#menus button', has_text=text).first.click())
     menu('Écran simplifié'); assert simple()
     g.reload(); assert simple()
-    g.click('#screenMenu'); g.locator('#screenMenus summary', has_text='Affichage').click()
-    g.locator('#screenMenus button', has_text='Revenir à l’ancien écran').click(); full()
+    menu('Écran complet'); full()
     g.reload(); full()
-    g.click('#drawMode'); assert simple()
+    g.locator('#drawMode').evaluate('e=>e.click()'); assert simple()
     assert not errors, errors
     ctx.close()
     print('Structure OK · écran complet, écran simplifié ailleurs')

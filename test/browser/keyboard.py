@@ -28,7 +28,7 @@ def check_keyboard(browser, url, soft=None):
     if atoms(g) == 0: g.keyboard.press('Control+z')
     assert atoms(g) == before
 
-    g.click('#mountMode'); g.click('#mountElectrical')
+    g.locator('#mountMode').evaluate('e=>e.click()'); g.locator('#mountElectrical').evaluate('e=>e.click()')
     nodes = g.locator('#mountScene g[data-mount-node]')
     g.locator('[data-mount-choice="resistor"]:visible').first.click(); g.locator('#mountStage').click(position={'x':300,'y':250})
     count = nodes.count(); assert count
@@ -46,13 +46,13 @@ def check_keyboard(browser, url, soft=None):
     ctx.close()
 
     ctx, g = start(True)
-    g.click('#stage', position={'x':300,'y':600}); g.keyboard.press('Control+a')
+    g.click('#stage', position={'x':300,'y':480}); g.keyboard.press('Control+a')
     before = atoms(g)
-    g.click('#screenMenu'); g.keyboard.press('Delete')
+    g.locator('#menus button', has_text='Édition').first.click(); g.keyboard.press('Delete')
     verify(atoms(g) == before, 'Écran simplifié : Suppr derrière le menu efface le dessin')
     if atoms(g) != before: g.keyboard.press('Control+z')
-    g.keyboard.press('Escape'); expect(g.locator('#screenMenus')).to_be_hidden()
-    g.click('[data-id=insert]'); g.fill('#librarySearch', 'c')
+    g.keyboard.press('Escape'); expect(g.locator('#menus .menu-panel:visible')).to_have_count(0)
+    g.click('#libraryToggle'); g.fill('#librarySearch', 'c')
     g.keyboard.press('Backspace'); verify(atoms(g) == before, 'Écrire dans un champ ne touche pas la feuille')
     g.keyboard.press('Escape'); expect(g.locator('#screenSide')).to_be_hidden()
     g.keyboard.press('Control+Alt+k')

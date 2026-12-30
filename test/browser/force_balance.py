@@ -8,7 +8,7 @@ def check_balance(browser, url, out=None):
     g.on('pageerror', lambda e: errors.append(str(e))); g.goto(url)
     for i in ('mountMode','mountMechanics'): g.locator('#'+i).evaluate('e=>e.click()')
     g.locator('#mountForceBalance').evaluate('e=>e.click()'); expect(g.locator('#dialog')).to_be_hidden(); expect(g.locator('#statusText')).to_contain_text('Pose d’abord un solide')
-    g.click('[data-id=insert]'); g.fill('#librarySearch', 'bloc sur pente'); g.click('.library-types >> text="Modèles"'); g.locator('.library-card button').first.click()
+    g.click('#libraryToggle'); g.fill('#librarySearch', 'bloc sur pente'); g.click('.library-types >> text="Modèles"'); g.locator('.library-card button').first.click()
     if g.locator('.library-choice button').count(): g.locator('.library-choice button').first.click()
     if g.locator('#mountUseTemplate').is_visible(): g.click('#mountUseTemplate')
     g.click('[data-id=calculs]'); g.locator('#screenCalculs .command-tree button', has_text='Bilan des forces').click()

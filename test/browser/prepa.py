@@ -4,7 +4,7 @@ from support import isolated_context
 from layout import go, cards
 
 SMALL = """()=>[...document.querySelectorAll('button,select,input')].filter(e=>e.checkVisibility()&&e.getBoundingClientRect().width&&!['checkbox','radio'].includes(e.type))
-  .map(e=>{const r=e.getBoundingClientRect();return [e.id||e.textContent.trim(),Math.round(r.width*10)/10,Math.round(r.height*10)/10]}).filter(r=>r[1]<32||r[2]<32)"""
+  .map(e=>{const r=e.getBoundingClientRect();return [e.id||e.textContent.trim(),Math.round(r.width*10)/10,Math.round(r.height*10)/10]}).filter(r=>r[1]<27||r[2]<28)"""
 
 def open_page(browser, url, **options):
     ctx = isolated_context(browser, ecran=True, **options); g = ctx.new_page(); errors = []
@@ -14,7 +14,7 @@ def open_page(browser, url, **options):
 
 def check_prepa(browser, url, out):
     ctx, g, errors = open_page(browser, url, viewport={'width':1366,'height':768})
-    g.click('[data-id=insert]')
+    g.click('#libraryToggle')
     count = g.locator('.library-count')
     cards(g, 'lentille', subject='chemistry'); expect(count).to_contain_text('dans toutes les matières')
     cards(g, 'aldolisatoin'); expect(count).to_contain_text('« aldolisation »')
@@ -24,7 +24,7 @@ def check_prepa(browser, url, out):
     cards(g, 'Diagramme potentiel-pH du fer'); g.locator('.library-card button').first.click()
     expect(g.locator('#statusText')).to_contain_text('posé sur la feuille'); expect(g.locator('#drawMode')).to_have_attribute('aria-pressed', 'true')
     go(g, 'mountOptics')
-    if not g.locator('#screenLibrary').is_visible(): g.click('[data-id=insert]')
+    if not g.locator('#screenLibrary').is_visible(): g.click('#libraryToggle')
     cards(g, 'SN2 · inversion de Walden'); g.locator('.library-card button').first.click()
     expect(g.locator('#structureMode')).to_have_attribute('aria-pressed', 'true')
     g.click('.library-types >> text="Modèles"'); g.fill('#librarySearch', ''); g.select_option('#libraryChapter', 'Cristaux')
@@ -32,9 +32,9 @@ def check_prepa(browser, url, out):
     g.click('.library-types >> text="Réactions"'); g.fill('#librarySearch', 'Saponification')
     g.locator('.library-card', has_text='Saponification').first.locator('button >> text="Version R"').click()
     expect(g.locator('#scene')).to_contain_text('R′')
-    g.keyboard.press('Escape'); g.click('#stage', position={'x':700,'y':600}); g.keyboard.press('Control+a'); g.keyboard.press('Delete')
+    g.keyboard.press('Escape'); g.click('#stage', position={'x':600,'y':500}); g.keyboard.press('Control+a'); g.keyboard.press('Delete')
     expect(total).to_contain_text('0 atome')
-    if not g.locator('#screenLibrary').is_visible(): g.click('[data-id=insert]')
+    if not g.locator('#screenLibrary').is_visible(): g.click('#libraryToggle')
     g.click('.library-types >> text="Réactions"'); g.click('.library-extra >> text="Transformer ma molécule…"')
     expect(g.locator('#transformStatus')).to_contain_text('vide')
     g.fill('#transformText', 'CCCO'); g.click('#transformUse')

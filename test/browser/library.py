@@ -9,7 +9,7 @@ def check_catalogue(browser, url, out=None):
     errors = []; ctx = isolated_context(browser, ecran=True, viewport={'width':1366,'height':768}); g = ctx.new_page()
     g.on('pageerror', lambda e: errors.append(str(e))); g.goto(url)
     number = lambda: int(''.join(c for c in g.inner_text('.library-count').split('résultat')[0] if c.isdigit()))
-    g.click('[data-id=insert]'); g.wait_for_function("()=>document.querySelector('#schemasFrame')?.contentWindow?.Atelier"); g.wait_for_timeout(800)
+    g.click('#libraryToggle'); g.wait_for_function("()=>document.querySelector('#schemasFrame')?.contentWindow?.Atelier"); g.wait_for_timeout(800)
     before = json.loads(Path(__file__).parents[1].joinpath('samples').joinpath('comptes-bibliotheque.json').read_text())
     for key, count in before.items():
         name, subject = key.split('|'); g.click(f'.library-types >> text="{name}"')
@@ -27,7 +27,7 @@ def check_catalogue(browser, url, out=None):
     frame = next(f for f in g.frames if f.parent_frame)
     frame.evaluate("()=>{const [n]=Object.keys(MD);localStorage.setItem(CLE+'-doc-essai9',emballe(JSON.stringify(MD[n]().map(({id,...o})=>o))));lireListe();noms.push({id:'essai9',nom:'Montage du mardi',maj:Date.now()});ecrireListe()}")
     size = frame.evaluate("()=>JSON.parse(localStorage.getItem(CLE+'-doc-essai9')).objets.length")
-    g.click('[data-id=insert]'); g.click('.library-types >> text="Mes modèles"'); mine = g.locator('.library-card', has_text='Montage du mardi')
+    g.click('#libraryToggle'); g.click('.library-types >> text="Mes modèles"'); mine = g.locator('.library-card', has_text='Montage du mardi')
     expect(mine).to_contain_text('Mon schéma de cours'); mine.locator('button').first.click()
     expect(g.locator('#pageTabs button')).to_have_count(2); expect(g.locator('#pageTabs button').last).to_contain_text('Montage du mardi')
     frame.wait_for_function('n=>doc.length===n', arg=size); g.wait_for_timeout(500)
