@@ -30,7 +30,7 @@ import {exportMountTikz} from './tikz.js';
 import {defaultTips,guideTypes,isSpatialGuide,isMechanicalTrajectory,isMechanicalVector,mechanicalStroke,mechanicalStyles,nearestTrajectoryParameter} from './mechanics.js';
 import {catalogProvenance,opticSources,opticVectors,cleanOpticVector,cleanOpticProvenance,localOpticSvg} from './opticassets.js';
 import {diffractionParts,parallelOpticalBeam,evaluateStudy,opticalFormulaCodes,opticalStudies,opticalStudyCsv,projectLensConstruction,resolveOpticalStudy,studyDefaults} from './optics.js';
-import {diagnoseCircuit,supportsCircuitModel,solveCircuit,circuitSolutionText} from './circuitsolve.js';
+import {diagnoseCircuit,supportsCircuitModel,solvableParts,solveCircuit,circuitSolutionText} from './circuitsolve.js';
 import {circuitLoops,shortedParts,wireBranch,replaceDipole,convertPair,cleanWires,insertable,insertDipole,joinCrossing,renewCircuitReferences,circuitReport,nextCircuitReference,numberCircuit} from './electric.js';
 import {physicsSections,physicsSectionFor,physicsSymbolGroups,explainedMountTemplates,firstDrawers} from './mountlibrary.js';
 import {calibratedVolume} from './contents.js';
@@ -1232,6 +1232,15 @@ export function initMountEditor(api) {
       name,[...mountSymbols].filter(([key,spec])=>!isLooseEnd(key)&&spec.domain==='chemistry'&&spec.family===index).map(([key])=>key)
     ]).filter(([,keys])=>keys.length);
   }
+  // « Calcul » n’est annoncé que si le circuit de départ se résout vraiment : un comparateur, par exemple, n’est pas linéaire.
+  const solved=new Map();
+  function solves(t) {
+    if(!solved.has(t)) solved.set(t,solvableParts(t.nodes.map(n=>n[0]))&&(()=>{
+      let n=0;
+      try {return Boolean(solveCircuit(instantiateMount(t,()=>String(++n),'physics'),{regime:'laplace'}));} catch {return false;}
+    })());
+    return solved.get(t);
+  }
   function catalogEntries() {
     const rows=[];
     for(const subject of ['chemistry',...Object.keys(physicsSections)]) {
@@ -1248,6 +1257,8 @@ export function initMountEditor(api) {
     for(const [area,list] of Object.entries(templateLists)) list.forEach((t,i)=>{
       const subject=area==='chemistry'?'chemistry':t.code?'electric':physicsSectionFor(t);
       rows.push({subject,name:t.name,text:[t.code,t.category,t.purpose].join(' '),kind:'Modèles',code:t.code,
+        // Une étude contient une courbe calculée et une comparaison avec des mesures.
+        uses:t.code?['Dessin','Calcul','TP']:[...(area==='chemistry'?['Dessin','TP']:['Dessin']),...(t.electrical&&solves(t)?['Calcul']:[])],
         draw:()=>{let n=0;return mountSvgExport(instantiateMount(t,()=>String(++n),area),{});},run(){
         studyFamily.value='all';templateSearch.value=t.code||t.name;
         buildTemplateList();template.value=String(i);showTemplate();template.focus();

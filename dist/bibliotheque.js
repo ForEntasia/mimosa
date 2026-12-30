@@ -12,6 +12,8 @@ const cousins=new Map([
 ]);
 export const libraryTypes=['Tout','Symboles','Modèles','Molécules','Réactions','Outils','Mes modèles','Tracés'];
 
+// À quoi sert un modèle : le dessiner, le calculer, ou le faire en TP.
+export const libraryUses=['Dessin','Calcul','TP'];
 export function mergeEntries(entries) {
   const cards=[],byName=new Map();
   for(const entry of entries) {
@@ -20,10 +22,10 @@ export function mergeEntries(entries) {
     const same=(byName.get(key)??[]).find(card=>!card.variants.some(v=>v.kind===entry.kind)&&card.type!=='Symboles'&&entry.type!=='Symboles');
     if(same) {
       same.variants.push(entry);same.search+=' '+fold(entry.name+' '+(entry.words??''));
-      same.types.add(entry.type);for(const id of [entry.subject,entry.also]) if(id) same.subjects.add(id);
+      same.types.add(entry.type);for(const use of entry.uses??['Dessin']) same.uses.add(use);for(const id of [entry.subject,entry.also]) if(id) same.subjects.add(id);
       continue;
     }
-    const card={name:entry.name,type:entry.type,types:new Set([entry.type]),subjects:new Set([entry.subject,entry.also].filter(Boolean)),
+    const card={name:entry.name,type:entry.type,types:new Set([entry.type]),uses:new Set(entry.uses??['Dessin']),subjects:new Set([entry.subject,entry.also].filter(Boolean)),
       label:name,search:fold(entry.name+' '+(entry.words??'')),variants:[entry]};
     cards.push(card);
     if(!byName.has(key)) byName.set(key,[]);
@@ -63,10 +65,10 @@ export function correctQuery(cards,query) {
   }).join(' ');
   return words===fold(query)?'':words;
 }
-export function findCards(cards,{query='',type='Tout',subject='',chapter='',level=''}={}) {
+export function findCards(cards,{query='',type='Tout',subject='',chapter='',level='',use=''}={}) {
   const words=fold(query).split(' ').filter(Boolean),text=words.join(' ');
   // Les anciennes fiches et les outils ne paraissent que si on les demande, par une recherche ou par leur collection.
-  const found=cards.filter(card=>(!level||card.variants[0].level===level)&&(chapter?card.variants[0].chapter===chapter:!card.variants[0].aside||text)&&
+  const found=cards.filter(card=>(!use||card.uses.has(use))&&(!level||card.variants[0].level===level)&&(chapter?card.variants[0].chapter===chapter:!card.variants[0].aside||text)&&
     (type==='Tout'?card.type!=='Outils'||text:card.types.has(type))&&(!subject||card.subjects.has(subject))&&words.every(w=>card.search.includes(w)));
   if(!text) return found;
   // Mot entier, puis début de mot, puis milieu de mot : « ALI » ne doit pas ramener « alimentation ».
@@ -84,7 +86,7 @@ export function findCards(cards,{query='',type='Tout',subject='',chapter='',leve
 
 export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[],native,status,close,placed=()=>{}}) {
   const el=(tag,text='')=>{const node=document.createElement(tag);node.textContent=text;return node;};
-  let type='Tout',subject='',chapter='',level='',cards=null,limit=60,open=null,symbols=false;
+  let type='Tout',subject='',chapter='',level='',use='',cards=null,limit=60,open=null,symbols=false;
   const head=el('div');head.className='library-head';
   const title=el('h2','Bibliothèque'),shut=el('button','Fermer');shut.type='button';shut.id='libraryClose';shut.onclick=close;
   head.append(title,shut);
@@ -93,9 +95,10 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
   const tabs=el('div');tabs.className='library-types';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Type');
   const pick=el('select');pick.id='librarySubject';pick.setAttribute('aria-label','Matière');
   pick.append(new Option('Toutes les matières',''),...Object.entries(subjects).map(([id,name])=>new Option(name,id)));
-  const filters=el('div'),part=el('select'),year=el('select');filters.className='library-filters';filters.hidden=true;
+  const filters=el('div'),part=el('select'),year=el('select'),useful=el('select');filters.className='library-filters';filters.hidden=true;
   part.id='libraryChapter';part.setAttribute('aria-label','Chapitre');year.id='libraryLevel';year.setAttribute('aria-label','Niveau');
-  year.append(new Option('Tous niveaux',''),...levels.map(name=>new Option(name)));filters.append(part,year);
+  year.append(new Option('Tous niveaux',''),...levels.map(name=>new Option(name)));useful.id='libraryUse';useful.setAttribute('aria-label','Usage');useful.append(new Option('Tous usages',''),...libraryUses.map(name=>new Option(name)));
+  filters.append(part,year,useful);
   const count=el('p');count.className='library-count';count.setAttribute('role','status');
   const list=el('div');list.className='library-list';list.id='libraryList';
   const extra=el('div');extra.className='library-extra';
@@ -115,7 +118,32 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     } catch {}
     slot.textContent=slot.dataset.letter;
   }
+  // Aperçu en grand à côté de la bibliothèque, au survol ou au clavier. Un clic pose le modèle.
+  const preview=el('div');preview.id='libraryPreview';preview.hidden=true;preview.setAttribute('aria-hidden','true');
+  let previewTimer=0;
+  function unlook() {clearTimeout(previewTimer);preview.hidden=true;}
+  function look(main,card,entry,note) {
+    const show=()=>{
+      clearTimeout(previewTimer);
+      previewTimer=setTimeout(()=>{
+        if(!entry.draw||!main.isConnected||root.hidden||innerWidth<700) return;
+        const slot=el('span'),name=el('b',card.name),text=el('small',note),uses=el('small',[...card.uses].join(' · '));
+        slot.className='library-image';slot.dataset.letter='';slot.draw=entry.draw;slot.fit=entry.fit;
+        preview.replaceChildren(slot,name,text,...(card.type==='Modèles'?[uses]:[]));
+        if(!preview.isConnected) document.body.append(preview);
+        preview.hidden=false;draw(slot);
+        const side=root.getBoundingClientRect(),box=main.getBoundingClientRect(),right=side.right+8,wide=preview.offsetWidth;
+        preview.style.left=Math.round(right+wide<=innerWidth-6?right:Math.max(6,side.left-wide-8))+'px';
+        preview.style.top=Math.round(Math.max(6,Math.min(box.top,innerHeight-preview.offsetHeight-6)))+'px';
+      },380);
+    };
+    main.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse') show();});
+    main.addEventListener('pointerleave',unlook);main.addEventListener('blur',unlook);
+    main.addEventListener('focus',()=>{if(main.matches?.(':focus-visible')) show();});
+  }
+  list.addEventListener('scroll',unlook);
   function run(entry) {
+    unlook();
     try {entry.run();placed();} catch(error) {status(error.message);}
   }
   function cardNode(card) {
@@ -129,8 +157,7 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     const where=subjects[card.variants[0].subject]??'';
     const note=el('small',card.variants[0].caption??kinds.join(' ou ')+(where?' · '+where:'')+(card.variants[0].note?' · '+card.variants[0].note:''));
     main.append(slot,name,note);
-    main.title=card.name;
-    node.append(main);
+    node.append(main);look(main,card,pictured,note.textContent);
     if(card.variants.length===1) main.onclick=()=>run(card.variants[0]);
     else {
       main.setAttribute('aria-expanded',String(open===card));
@@ -160,19 +187,20 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
   list.addEventListener('toggle',()=>stopOnce(),true);
   function render() {draw0();if(!symbols) stopOnce();}
   function draw0() {
+    unlook();
     for(const button of tabs.children) button.setAttribute('aria-pressed',String(button.textContent===type));
     symbols=type==='Symboles'&&native.available(subject);
     native.panel.hidden=!symbols;native.detail.hidden=true;pick.value=subject;
     list.hidden=symbols;count.hidden=symbols;
     extra.replaceChildren();
     if(symbols||type==='Tracés') filters.hidden=true;
-    year.hidden=type!=='Réactions';
+    year.hidden=type!=='Réactions';useful.hidden=type!=='Modèles';
     if(symbols) {pick.hidden=false;native.search(search.value);return;}
     if(type==='Tracés') {
       list.replaceChildren(commands(search.value));count.textContent='';
       pick.hidden=true;return;
     }
-    pick.hidden=type==='Réactions';filters.hidden=!['Réactions','Modèles'].includes(type);filters.classList.toggle('one',type==='Modèles');
+    pick.hidden=type==='Réactions';filters.hidden=!['Réactions','Modèles'].includes(type);
     extra.append(...shortcuts(type));
     cards??=mergeEntries(entries());
     const bank=type==='Réactions';
@@ -180,13 +208,13 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
       const names=[...new Set(cards.filter(c=>c.type===type).map(c=>c.variants[0].chapter).filter(Boolean))],all=bank?'Toutes les réactions types':'Tous les modèles, ou un chapitre de prépa';
       if(!names.includes(chapter)) chapter='';
       if(part.dataset.names!==type+names.length) {part.dataset.names=type+names.length;part.replaceChildren(new Option(all,''),...names.map(n=>new Option(n)));}
-      part.value=chapter;year.value=level;
+      part.value=chapter;year.value=level;useful.value=use;
     } else chapter='';
-    const ask={query:search.value,type,subject:bank||chapter?'':subject,chapter,level:bank?level:''};
+    const ask={query:search.value,type,subject:bank||chapter?'':subject,chapter,level:bank?level:'',use:type==='Modèles'?use:''};
     let found=findCards(cards,ask),where='',other=null;
     // Rien ici : élargir plutôt que d’afficher une liste vide, en le disant.
     if(!found.length&&search.value.trim()) {
-      const wider=[[{subject:''},' dans toutes les matières'],[{subject:'',chapter:'',level:''},' dans tous les chapitres'],[{type:'Tout',subject:'',chapter:'',level:''},' dans toute la bibliothèque']];
+      const wider=[[{subject:''},' dans toutes les matières'],[{subject:'',chapter:'',level:'',use:''},' dans tous les chapitres'],[{type:'Tout',subject:'',chapter:'',level:'',use:''},' dans toute la bibliothèque']];
       const fixed=correctQuery(cards,search.value);
       for(const [query,label] of [[search.value,''],...(fixed?[[fixed,'« '+fixed+' » : ']]:[])]) {
         for(const [change,name] of [[{},''],...wider]) {
@@ -223,6 +251,8 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
     const button=el('button',name);button.type='button';
     button.onclick=()=>{
       type=name;limit=60;open=null;list.scrollTop=0;
+      // Les schémas enregistrés dans l’éditeur de cours ont pu changer.
+      if(name==='Mes modèles') cards=null;
       // Rien de ce type dans la matière affichée, par exemple les réactions depuis l’optique : montrer toutes les matières.
       if(subject&&name!=='Tracés'&&!native.available(subject)||['Molécules','Réactions','Outils','Mes modèles'].includes(name)) {
         cards??=mergeEntries(entries());
@@ -231,7 +261,7 @@ export function createLibrary({root,subjects,entries,commands,shortcuts,levels=[
       render();
     };tabs.append(button);
   }
-  part.onchange=year.onchange=()=>{chapter=part.value;level=year.value;limit=60;open=null;list.scrollTop=0;render();};
+  part.onchange=year.onchange=useful.onchange=()=>{chapter=part.value;level=year.value;use=useful.value;limit=60;open=null;list.scrollTop=0;render();};
   search.oninput=()=>{limit=60;open=null;list.scrollTop=0;render();};
   pick.onchange=()=>{subject=pick.value;limit=60;list.scrollTop=0;native.subject(subject);render();};
   search.onkeydown=e=>{

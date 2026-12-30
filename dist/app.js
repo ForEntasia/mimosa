@@ -2703,13 +2703,14 @@ function changePage(id,force=false) {
   resizeDrawing();
   setStatus('Page '+doc.title);
 }
-function appendPage(next=blank('Page '+(project.pages.length+1)),source=null) {
+function appendPage(next=blank('Page '+(project.pages.length+1)),source=null,schema=null) {
   if(project.pages.length>=40) throw Error('Le projet contient déjà 40 pages.');
   const page=newPage(next);
   schemas?.flush();
   if(source) Object.assign(page,{paper:source.paper,orientation:source.orientation,margin:source.margin});
   // La copie d’un schéma de cours reçoit sa propre identité.
   if(source?.schema) page.schema={...structuredClone(source.schema),id:undefined};
+  if(schema) page.schema=schema;
   project.pages.push(page);changePage(page.id);
 }
 let previousProject=null;
@@ -6084,6 +6085,10 @@ function libraryTools() {
   }
   return rows;
 }
+const sheetPicture=make=>()=>{const box=document.createElement('template');box.innerHTML=make();return box.content.firstElementChild;};
+function fitPicture(image) {
+  const b=image.getBBox();if(b.width||b.height) image.setAttribute('viewBox',[b.x-4,b.y-4,b.width+8,b.height+8].join(' '));
+}
 function libraryEntries() {
   const rows=[],drawn=sample=>!sample.atoms.length&&!sample.items.some(i=>i.type==='node');
   const placeTemplate=(name,create,mode)=>()=>{
@@ -6098,9 +6103,9 @@ function libraryEntries() {
   for(const entry of catalog) rows.push({name:entry.name,words:entry.tags.join(' '),type:'Mes modèles',kind:'Mon modèle',subject:drawn(entry.document)?'draw':'chemistry',
     draw:()=>drawingThumb(entry.document),run:placeTemplate(entry.name,()=>entry.document,drawn(entry.document)?'draw':'structure'),
     actions:[{name:'Gérer…',run:()=>editCatalogModel(entry)}]});
-  for(const {subject,name,text,kind,code,draw,run} of mountEditor.catalogEntries()) {
+  for(const {subject,name,text,kind,code,uses,draw,run} of mountEditor.catalogEntries()) {
     const model=kind==='Modèles';
-    rows.push({name,words:text,type:kind,kind:!model?'Symbole':code?'Étude et TP':'Montage',subject,draw,run() {
+    rows.push({name,words:text,type:kind,kind:!model?'Symbole':code?'Étude et TP':'Montage',uses,subject,draw,run() {
       if(subject==='chemistry') {
         if(schemas.active||!mountMode||mountDomain!=='chemistry') {screen.hold=true;openMountMode('chemistry');}
       } else openPhysics(subject);
@@ -6114,12 +6119,22 @@ function libraryEntries() {
     if(entry) schemas.take(entry);else schemas.model(name);
     setStatus(name+' · choisi dans Schémas de cours');
   };
+  // « Mes schémas » de l’éditeur de cours : chacun devient une page du projet.
+  for(const sheet of schemas.sheets()) {
+    const here=()=>project.pages.find(page=>page.schema&&(page.schema.id??'')===sheet.id);
+    rows.push({name:sheet.name,words:'mes schémas de cours',type:'Mes modèles',kind:'Mon schéma de cours',note:here()?'déjà dans ce projet':'',subject:'course',draw:sheetPicture(()=>schemas.sheetPicture(sheet.id)),
+      fit:fitPicture,async run() {
+        const known=here();
+        if(known) {changePage(known.id);if(!schemas.active) {screen.hold=true;openSchemas();}setStatus(sheet.name+' · déjà dans ce projet');return;}
+        const schema=await schemas.sheet(sheet.id);
+        if(!schema) {setStatus('Ce schéma n’a pas pu être relu.');return;}
+        appendPage(blank(sheet.name),null,schema);
+        if(!schemas.active) {screen.hold=true;openSchemas();}
+        autosave();screen.library?.changed();setStatus(sheet.name+' · ajouté au projet');
+      }});
+  }
   if(course) for(const entry of course) rows.push({name:entry.nom,words:entry.mots,type:entry.t?'Symboles':'Modèles',kind:entry.t?'Objet de cours':'Schéma de cours',
-    subject:courseDomains[entry.domaine],also:'course',run:take(entry.nom,entry),draw() {
-      const box=document.createElement('template');box.innerHTML=schemas.thumbnail(entry);return box.content.firstElementChild;
-    },fit(image) {
-      const b=image.getBBox();if(b.width||b.height) image.setAttribute('viewBox',[b.x-4,b.y-4,b.width+8,b.height+8].join(' '));
-    }});
+    subject:courseDomains[entry.domaine],also:'course',run:take(entry.nom,entry),draw:sheetPicture(()=>schemas.thumbnail(entry)),fit:fitPicture});
   else for(const subject of Object.keys(physicsSections)) for(const [name,category] of modelsFor(subject))
     rows.push({name,words:category,type:'Modèles',kind:'Schéma de cours',subject,also:'course',run:take(name)});
   for(const entry of allAbbreviations()) rows.push({name:entry.name+' · '+entry.key,words:entry.aliases+' '+entry.category+' groupement abréviation',type:'Molécules',kind:'Groupement',

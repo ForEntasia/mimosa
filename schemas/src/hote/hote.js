@@ -255,6 +255,32 @@
         VARS = v;
       }
     },
+    // « Mes schémas », pour la bibliothèque de Mimosa. Une feuille vide ou illisible n'y paraît pas.
+    feuilles() {
+      lireListe();
+      return noms
+        .map(q => ({ id: q.id, name: titre(q), objets: this.lit(q.id) }))
+        .filter(q => q.objets.length)
+        .map(({ id, name }) => ({ id, name }));
+    },
+    lit(id) {
+      try {
+        return id == ici ? doc : convertir(deballe(localStorage.getItem(clef(id))));
+      } catch (_) {
+        return [];
+      }
+    },
+    apercuFeuille(id) {
+      return this.apercu(this.lit(id));
+    },
+    async feuille(id) {
+      const objets = structuredClone(this.lit(id)).map(({ id, ...o }) => o);
+      if (!objets.length) return null;
+      await chargeImages(objets);
+      const images = Object.fromEntries(objets.filter(o => o.t == 'image' && IMG.has(o.im)).map(o => [o.im, IMG.get(o.im).data])),
+        nom = noms.find(q => q.id == id)?.nom;
+      return { id, format: 'schemas-physique', version: FORMAT, application: APPLI, ...(nom ? { titre: nom } : {}), objets, ...(Object.keys(images).length ? { images } : {}) };
+    },
     vignette(o) {
       if (o.t) return thumb(o.t);
       const garde = doc,

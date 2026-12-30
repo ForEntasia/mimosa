@@ -2,6 +2,15 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.13 · Une bibliothèque complète
+
+Fichier autonome : [mimosa-v78.19.13.html](mimosa-v78.19.13.html). [Rapport](reports/U09/catalogue.md)
+
+- **Un aperçu en grand** à côté de la bibliothèque, à la souris ou au clavier. Un clic pose le modèle.
+- **Un filtre par usage** dans Modèles : Dessin, Calcul ou TP. « Calcul » n’est annoncé que si Mimosa sait vraiment calculer.
+- **« Mes schémas » entrent dans le projet** : chaque schéma gardé par l’éditeur de cours peut devenir une page.
+- **Aucun modèle ne manque** : le compte est vérifié matière par matière. L’étape U09 est terminée.
+
 ## Mimosa v78.19.12 · Plus de place pour les images
 
 Fichier autonome : [mimosa-v78.19.12.html](mimosa-v78.19.12.html). [Rapport](reports/U08/images.md)
