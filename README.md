@@ -4,7 +4,7 @@ Cette branche conserve les anciennes versions et les documents de travail de Mim
 
 | Dossier | Contenu |
 | --- | --- |
-| [versions](versions/) | Fichiers HTML autonomes, de la v40 à la v79.0.0 |
+| [versions](versions/) | Fichiers HTML autonomes, de la v40 à la v79.1.0 |
 | [sources](sources/) | Archives des sources des v44 et v78.19 |
 | [rapports](rapports/) | Rapports et captures de la v43 à la v78.19.1 |
 | [specifications](specifications/) | Fiches de préparation des versions |
@@ -26,6 +26,7 @@ Le code est sous [licence MIT](LICENSE). Les ressources tierces gardent la leur,
 
 ## Versions
 
+- [mimosa-v79.1.0.html](versions/mimosa-v79.1.0.html)
 - [mimosa-v79.0.0.html](versions/mimosa-v79.0.0.html)
 - [mimosa-v78.19.19.html](versions/mimosa-v78.19.19.html)
 - [mimosa-v78.19.18.html](versions/mimosa-v78.19.18.html)
