@@ -5,6 +5,6 @@
   "active": [],
   "roadmap": "ROADMAP.md",
   "tasks": "TASKS.json",
-  "lastReport": "reports/U08/images.md",
-  "resume": "v78.19.12 publiée dans main. Prochaine action : U09, une seule bibliothèque (M77 et M25). Restent aussi M64, M80, M51, la fin de M71 à M73, un vrai Safari et un vrai téléphone."
+  "lastReport": "reports/U09/catalogue.md",
+  "resume": "v78.19.13 publiée dans main. Prochaine action : U10, brancher les ateliers un par un, en commençant par l’optique (M37). Restent aussi M64, M80, M51, la fin de M71 à M73, un vrai Safari et un vrai téléphone."
 }

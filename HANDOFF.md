@@ -1,5 +1,16 @@
 # Passation · 30 décembre 2026
 
+## Mimosa v78.19.13 publiée
+
+**[Mimosa v78.19.13 · autonome](mimosa-v78.19.13.html)** · [Rapport et utilisation](reports/U09/catalogue.md)
+
+- **Un aperçu en grand** à côté de la bibliothèque, à la souris ou au clavier. Un clic pose le modèle.
+- **Un filtre par usage** dans Modèles : Dessin, Calcul ou TP. « Calcul » n’est annoncé que si Mimosa sait vraiment calculer.
+- **« Mes schémas » entrent dans le projet** : chaque schéma gardé par l’éditeur de cours peut devenir une page.
+- **Aucun modèle ne manque** : le compte est vérifié matière par matière. L’étape U09 est terminée.
+
+Prochaine action : U10, brancher les ateliers un par un, en commençant par l’optique (M37).
+
 ## Mimosa v78.19.12 publiée
 
 **[Mimosa v78.19.12 · autonome](mimosa-v78.19.12.html)** · [Rapport et utilisation](reports/U08/images.md)

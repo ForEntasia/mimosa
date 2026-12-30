@@ -1,5 +1,16 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.13 · Une bibliothèque complète
+
+**[Mimosa v78.19.13 · autonome](mimosa-v78.19.13.html)** · [Rapport et utilisation](reports/U09/catalogue.md)
+
+- **Un aperçu en grand** à côté de la bibliothèque, à la souris ou au clavier. Un clic pose le modèle.
+- **Un filtre par usage** dans Modèles : Dessin, Calcul ou TP. « Calcul » n’est annoncé que si Mimosa sait vraiment calculer.
+- **« Mes schémas » entrent dans le projet** : chaque schéma gardé par l’éditeur de cours peut devenir une page.
+- **Aucun modèle ne manque** : le compte est vérifié matière par matière. L’étape U09 est terminée.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.13.html`.
+
 # Mimosa v78.19.12 · Plus de place pour les images
 
 **[Mimosa v78.19.12 · autonome](mimosa-v78.19.12.html)** · [Rapport et utilisation](reports/U08/images.md)

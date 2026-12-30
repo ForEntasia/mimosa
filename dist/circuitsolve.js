@@ -14,6 +14,8 @@ const junctions=new Set(['junction','corner','node','earth','netLabel']);
 const allowed=new Set([...resistors,...capacitors,...windings,...amps,...voltageSources,...openCircuit,...idealWire,'current','switcher']);
 // Only solver stamps count as supported. A reference equation on a card is descriptive.
 export function supportsCircuitModel(key){return allowed.has(key);}
+// Un schéma se résout si chacun de ses composants a un modèle. Masses et jonctions n’en ont pas besoin.
+export function solvableParts(keys){return keys.some(k=>allowed.has(k))&&keys.every(k=>allowed.has(k)||junctions.has(k));}
 const sparse=(...pairs)=>{
   const result=new Map();
   for(const [index,coefficient] of pairs) if(index!==undefined) {

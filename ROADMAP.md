@@ -496,22 +496,22 @@ Les repères U01 à U14 désignent les étapes. M1 à M80 désignent les modific
 - [x] [U06 · Les mêmes menus et une seule recherche](#u6) — M10, M13, M14, M59, M60, M63, M24
 - [ ] [U07 · Les mêmes gestes](#u7) — M74, M79, M19, M26 à M28, M30, M31, M29, M48
 - [x] [U08 · Un seul projet et un seul historique](#u8) — M76, M16, M75, M32, M54, M57, M58
-- [ ] [U09 · Une seule bibliothèque](#u9) — M77, M25
+- [x] [U09 · Une seule bibliothèque](#u9) — M77, M25
 - [ ] [U10 · Brancher les ateliers, un par un](#u10) — M37, M36, M38, M39, M40, M35, M34, M33, M41, M78
 - [ ] [U11 · Enregistrer, exporter et imprimer pareil partout](#u11) — M53, M55, M56, M52
 - [ ] [U12 · Accueillir et aider](#u12) — M15, M61, M62, M68, M70
 - [ ] [U13 · Ajouter les outils pour la classe](#u13) — M42 à M46, M47
 - [ ] [U14 · Nettoyer et publier](#u14) — M65, M67
 
-**Avancement au 30 décembre 2026** · 45 modifications terminées sur 80 : M1 à M14, M16 à M24, M26 à M32, M48 à M50, M54, M57 à M60, M63, M66, M69, M74 à M76, M79. Six sont commencées : M64, M65, M71, M72, M73, M80.
+**Avancement au 30 décembre 2026** · 47 modifications terminées sur 80 : M1 à M14, M16 à M32, M48 à M50, M54, M57 à M60, M63, M66, M69, M74 à M77, M79. Six sont commencées : M64, M65, M71, M72, M73, M80.
 
 - U01 est terminée : [licence MIT](LICENSE) choisie par l’auteur, [ressources intégrées](LICENCES-TIERS.md) recensées. Deux ensembles de fiches restent à éclaircir.
 - U03 attend la fin de M64 et de M80.
 - U04 attend M51 et la fin de M71, M72 et M73.
 - U07 : ses dix modifications sont faites. Rapports : [M74](reports/U07/selection.md), [M79](reports/U07/clavier.md), [M19](reports/U07/petite-barre.md), [M26 et M27](reports/U07/poser.md), [M28, M30 et M31](reports/U07/relier-copier-aligner.md), [M29 et M48](reports/U07/messages-et-clavier.md). Avant de la cocher : essayer un vrai Safari et un téléphone.
-- U09 est commencée : bibliothèque unique et écran simplifié, [rapport](reports/U09/ecran-simplifie.md). L’ancien écran reste disponible.
+- U09 est terminée : bibliothèque unique et écran simplifié, [rapport](reports/U09/ecran-simplifie.md), puis [usages, aperçu et comptes](reports/U09/catalogue.md). L’ancien écran reste disponible.
 - Contenu de prépa : 84 schémas types, transformations, version R et cartes de révision, [rapport](reports/U09/contenu-prepa.md).
-- U08 est commencée avec [M76](reports/U08/objets.md), [M75 et M32](reports/U08/historique.md). La suite est M16, M54 et M58. U10 à U14 ne sont pas commencées, sauf une partie de M65.
+- U08 est terminée : [M76](reports/U08/objets.md), [M75 et M32](reports/U08/historique.md), [M16, M54 et M58](reports/U08/pages.md), [M57](reports/U08/images.md). U10 à U14 ne sont pas commencées, sauf une partie de M65.
 
 Preuves · [U02](reports/U02/), [U03](reports/U03/commandes.md), [U04](reports/U04/), [U06](reports/U06/outils-bulles-raccourcis.md), [U07](reports/U07/selection.md). Safari réel et un téléphone physique restent à essayer. Intégré dans main le 23 décembre 2026 par la [PR nº 154](https://github.com/ForEntasia/mimosa/pull/154) et publié en [v78.19.2](mimosa-v78.19.2.html).
 
