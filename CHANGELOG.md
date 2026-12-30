@@ -2,6 +2,12 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.9 · Tous les objets décrits pareil
+
+Fichier autonome : [mimosa-v78.19.9.html](mimosa-v78.19.9.html). [Rapport](reports/U08/objets.md)
+
+Mimosa décrit maintenant tous ses objets avec les mêmes informations de base, première étape vers un seul projet et un seul historique. Un fichier venu d’une version plus récente s’ouvre et s’enregistre sans perdre ce que Mimosa ne connaît pas encore. Rien ne change à l’écran.
+
 ## Mimosa v78.19.8 · Licence MIT et rotation en Structure
 
 Fichier autonome : [mimosa-v78.19.8.html](mimosa-v78.19.8.html). [Rapport](LICENCES-TIERS.md)

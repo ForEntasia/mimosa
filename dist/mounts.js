@@ -1,3 +1,4 @@
+import {unknownFields} from './objets.js';
 import {cleanRealModel} from './nonideal.js';
 import {componentCards} from './components.js';
 import {cleanContents,contentsBands,interiors} from './contents.js';
@@ -353,7 +354,7 @@ export function validateMount(data) {
     assert(layer&&goodId(layer.id)&&!customLayerIds.has(layer.id)&&field(layer.name)&&layer.name.trim()&&
       (layer.hidden==null||typeof layer.hidden==='boolean')&&(layer.locked==null||typeof layer.locked==='boolean'));
     customLayerIds.add(layer.id);layerIds.add(layer.id);
-    return {id:layer.id,name:layer.name,...(layer.hidden?{hidden:true}:{}),...(layer.locked?{locked:true}:{})};
+    return {...unknownFields(layer,'shelf'),id:layer.id,name:layer.name,...(layer.hidden?{hidden:true}:{}),...(layer.locked?{locked:true}:{})};
   });
   // Les groupes ne portent aucune transformation. Les positions restent absolues.
   assert(data.groups==null||Array.isArray(data.groups)&&data.groups.length<=400);
@@ -363,7 +364,7 @@ export function validateMount(data) {
       (g.parent==null||goodId(g.parent))&&(g.hidden==null||typeof g.hidden==='boolean')&&
       (g.locked==null||typeof g.locked==='boolean'));
     parents.set(g.id,g.parent);
-    return {id:g.id,name:g.name,...(g.parent?{parent:g.parent}:{}),
+    return {...unknownFields(g,'shelf'),id:g.id,name:g.name,...(g.parent?{parent:g.parent}:{}),
       ...(g.hidden?{hidden:true}:{}),...(g.locked?{locked:true}:{})};
   });
   for(const group of groups) {
@@ -406,7 +407,7 @@ export function validateMount(data) {
     assert(n.scale==null||Number.isFinite(n.scale)&&n.scale>=.25&&n.scale<=4);
     assert([n.flipX,n.flipY].every(value=>value==null||(domain==='physics'||glasswarePart||scientificArt.get(n.key)?.usage==='object')&&typeof value==='boolean'));
     assert(n.hideHighlights==null||glasswarePart&&typeof n.hideHighlights==='boolean');
-    const copy={...layerFor(n),...(n.contents===undefined?{}:{contents:cleanContents(n.key,n.contents)}),...(n.hideHighlights?{hideHighlights:true}:{}),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
+    const copy={...unknownFields(n,'node'),...layerFor(n),...(n.contents===undefined?{}:{contents:cleanContents(n.key,n.contents)}),...(n.hideHighlights?{hideHighlights:true}:{}),...(n.flipX?{flipX:true}:{}),...(n.flipY?{flipY:true}:{}),id:n.id,key:n.key,x:n.x,y:n.y,turn:n.turn,label:n.label,
       ...(n.angle?{angle:n.angle}:{}),...(n.pendulumAngle!=null?{pendulumAngle:n.pendulumAngle}:{}),...(n.scale&&n.scale!==1?{scale:n.scale}:{}),...(n.value?{value:n.value}:{}),...(n.note?{note:n.note}:{}),
       ...(study?{study}:{}),...(vector?{vector}:{}),...(provenance?{provenance}:{}),...(paint?{paint:{color:paint.color,opacity:paint.opacity,scale:paint.scale,weight:paint.weight}}:{}),
       ...(n.labelSide&&n.labelSide!=='auto'?{labelSide:n.labelSide}:{}),...(n.optics&&Object.keys(n.optics).length?{optics:{...n.optics}}:{}),
@@ -485,7 +486,7 @@ export function validateMount(data) {
       Number.isInteger(mark.position)&&mark.position>=5&&mark.position<=95&&
       typeof mark.text==='string'&&mark.text.length<=32);
     edges.add(key);
-    return {...layerFor(l),...(mark?{mark:{dir:mark.dir,position:mark.position,text:mark.text}}:{}),id:l.id,a,b,...(hose?{hose:{color:hose.color,diameter:hose.diameter}}:{}),...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
+    return {...unknownFields(l,'link'),...layerFor(l),...(mark?{mark:{dir:mark.dir,position:mark.position,text:mark.text}}:{}),id:l.id,a,b,...(hose?{hose:{color:hose.color,diameter:hose.diameter}}:{}),...(l.ray?{ray:true}:{}),...(l.opticStyle?{opticStyle:l.opticStyle}:{}),...(l.simulated?{simulated:true}:{}),...(l.rigid?{rigid:true}:{}),...(bends?{bends:bends.map(v=>[...v])}:{}),
       ...(mechanical?{mechanical:Object.fromEntries(['tips','offset','extensions','style','label','coils','amplitude','curve','pulley','clockwise','follow']
         .filter(key=>mechanical[key]!=null).map(key=>[key,key==='tips'?[...mechanical.tips]:mechanical[key]]))}:{})};
   });
@@ -503,7 +504,7 @@ export function validateMount(data) {
         return kind==='curve'?isMechanicalTrajectory(linkRefs.get(id)):isMechanicalVector(linkRefs.get(id));
       }));
       known.set(guide.id,null);
-      const copy={...layerFor(guide),id:guide.id,type:guide.type,refs:[...guide.refs]};
+      const copy={...unknownFields(guide,'guide'),...layerFor(guide),id:guide.id,type:guide.type,refs:[...guide.refs]};
       if(isSpatialGuide(guide.type)) {
         assert(Number.isFinite(guide.height)&&Math.abs(guide.height)<=5000&&(guide.topView==null||typeof guide.topView==='boolean'));
         assert(guide.angularMode==null||guide.type==='spherical'&&['colatitude','elevation'].includes(guide.angularMode));
@@ -528,7 +529,7 @@ export function validateMount(data) {
     });
   }
   for(const id of parents.keys()) assert(!known.has(id));
-  return {...blankMount(domain),nodes,links,...(groups.length?{groups}:{}),...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...Object.fromEntries(['netColors','potentials','loops'].filter(k=>domain==='physics'&&data[k]===true).map(k=>[k,true])),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
+  return {...unknownFields(data,'mount'),...blankMount(domain),nodes,links,...(groups.length?{groups}:{}),...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...Object.fromEntries(['netColors','potentials','loops'].filter(k=>domain==='physics'&&data[k]===true).map(k=>[k,true])),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
     ...(data.subject?{subject:data.subject}:{})};
 }
 export function quarter(x,y,turn) {

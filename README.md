@@ -1,5 +1,13 @@
 <img src="dist/mimosa.svg" alt="Brin de mimosa stylisé" width="72">
 
+# Mimosa v78.19.9 · Tous les objets décrits pareil
+
+**[Mimosa v78.19.9 · autonome](mimosa-v78.19.9.html)** · [Rapport et utilisation](reports/U08/objets.md)
+
+Mimosa décrit maintenant tous ses objets avec les mêmes informations de base, première étape vers un seul projet et un seul historique. Un fichier venu d’une version plus récente s’ouvre et s’enregistre sans perdre ce que Mimosa ne connaît pas encore. Rien ne change à l’écran.
+
+Pour l’utiliser : ouvrir le lien, choisir « Download raw file », puis ouvrir le fichier dans un navigateur. Construire avec `python3 scripts/offline.py mimosa-v78.19.9.html`.
+
 # Mimosa v78.19.8 · Licence MIT et rotation en Structure
 
 **[Mimosa v78.19.8 · autonome](mimosa-v78.19.8.html)** · [Rapport et utilisation](LICENCES-TIERS.md)
