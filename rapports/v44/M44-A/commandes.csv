@@ -1,0 +1,1400 @@
+Identifiant ou gestionnaire,Libellé,Raccourci,Emplacement,Accès proposé,Premier état observé,Ateliers
+studioMenuGroups → Fichier / Nouveau…,Nouveau…,,Fichier,menu Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Fichier / Ouvrir / Importer…,Ouvrir / Importer…,Ctrl+O,Fichier,menu Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Fichier / Enregistrer,Enregistrer,Ctrl+S,Fichier,menu Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Fichier / Exporter…,Exporter…,,Fichier,menu Fichier,fond,structureMode
+studioMenuGroups → Fichier / Exporter vers LibreOffice…,Exporter vers LibreOffice…,,Fichier,menu Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Fichier / Équation pour Math / LaTeX…,Équation pour Math / LaTeX…,,Fichier,menu Fichier,fond,structureMode
+studioMenuGroups → Fichier / Exporter une fiche d’analyse HTML,Exporter une fiche d’analyse HTML,,Fichier,menu Fichier,fond,structureMode
+studioMenuGroups → Fichier / Versions du projet…,Versions du projet…,,Fichier,menu Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Fichier / Format de page…,Format de page…,,Fichier,menu Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Fichier / Imprimer le projet…,Imprimer le projet…,,Fichier,menu Fichier,fond,structureMode
+studioMenuGroups → Édition / Annuler,Annuler,Ctrl+Z,Édition,menu Édition,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Rétablir,Rétablir,Ctrl+Maj+Z,Édition,menu Édition,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Couper,Couper,Ctrl+X,Édition,menu Édition,fond,structureMode
+studioMenuGroups → Édition / Copier,Copier,Ctrl+C,Édition,menu Édition,fond,structureMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Coller,Coller,Ctrl+V,Édition,menu Édition,fond,structureMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Copier dans un format chimique…,Copier dans un format chimique…,,Édition,menu Édition,fond,structureMode
+studioMenuGroups → Édition / Tout sélectionner,Tout sélectionner,Ctrl+A,Édition,menu Édition,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Inverser la sélection,Inverser la sélection,,Édition,menu Édition,fond,structureMode
+studioMenuGroups → Édition / Sélection par rectangle,Sélection par rectangle,,Édition,menu Édition,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Sélection au lasso,Sélection au lasso,,Édition,menu Édition,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Sélection polygonale,Sélection polygonale,,Édition,menu Édition,fond,structureMode drawMode
+studioMenuGroups → Édition / Sélection par sous-structure…,Sélection par sous-structure…,,Édition,menu Édition,fond,structureMode
+studioMenuGroups → Édition / Sélectionner les objets similaires,Sélectionner les objets similaires,,Édition,menu Édition,fond,structureMode
+studioMenuGroups → Édition / Sélection chimique…,Sélection chimique…,,Édition,menu Édition,fond,structureMode
+studioMenuGroups → Édition / Dupliquer avec décalage,Dupliquer avec décalage,,Édition,menu Édition,fond,structureMode drawMode
+studioMenuGroups → Édition / Désélectionner,Désélectionner,,Édition,menu Édition,fond,structureMode
+studioMenuGroups → Édition / Supprimer la sélection,Supprimer la sélection,Suppr,Édition,menu Édition,fond,structureMode drawMode
+studioMenuGroups → Pages / Nouvelle page,Nouvelle page,,Pages,menu Pages,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Pages / Dupliquer la page,Dupliquer la page,,Pages,menu Pages,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Pages / Page précédente,Page précédente,,Pages,menu Pages,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Pages / Page suivante,Page suivante,,Pages,menu Pages,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Pages / Aller à la page / 1. Acide acétylsalicylique,1. Acide acétylsalicylique,,Pages / Aller à la page,menu Pages,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+"studioMenuGroups → Pages / Disposition, ordre et suppression…","Disposition, ordre et suppression…",,Pages,menu Pages,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Outils / Atelier…,Atelier…,,Outils,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Modes de tracé / Dessin normal,Dessin normal,A,Outils / Modes de tracé,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Modes de tracé / Dessin continu,Dessin continu,,Outils / Modes de tracé,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Modes de tracé / Chaîne carbonée,Chaîne carbonée,G,Outils / Modes de tracé,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Modes de tracé / Sélection / déplacement,Sélection / déplacement,V,Outils / Modes de tracé,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Modes de tracé / Déplacement du plan,Déplacement du plan,H,Outils / Modes de tracé,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Modes de tracé / Gomme,Gomme,E,Outils / Modes de tracé,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Fusionner deux atomes,Fusionner deux atomes,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Fusionner deux liaisons…,Fusionner deux liaisons…,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Fusion par superposition…,Fusion par superposition…,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Réfléchir autour de l’axe sélectionné,Réfléchir autour de l’axe sélectionné,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Transformation numérique…,Transformation numérique…,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Rotation…,Rotation…,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Orienter une liaison à l’horizontale,Orienter une liaison à l’horizontale,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Orienter une liaison à la verticale,Orienter une liaison à la verticale,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Interaction entre deux atomes…,Interaction entre deux atomes…,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Harmoniser les longueurs,Harmoniser les longueurs,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Nettoyage 2D avec contrôle stéréo,Nettoyage 2D avec contrôle stéréo,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Vérifier le dessin…,Vérifier le dessin…,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Tourner de 30°,Tourner de 30°,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Retournement horizontal,Retournement horizontal,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Retournement vertical,Retournement vertical,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Afficher les hydrogènes explicites,Afficher les hydrogènes explicites,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Replier les hydrogènes,Replier les hydrogènes,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Numéroter les atomes,Numéroter les atomes,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Effacer la numérotation,Effacer la numérotation,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Doublets,Doublets,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Charges formelles,Charges formelles,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Replier en abréviation…,Replier en abréviation…,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Déplier les abréviations,Déplier les abréviations,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Formes mésomères…,Formes mésomères…,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Structures / Tautomères carbonyle / énol…,Tautomères carbonyle / énol…,,Outils / Structures,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Sélectionner l’étape,Sélectionner l’étape,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Sélectionner les réactifs,Sélectionner les réactifs,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Sélectionner les produits,Sélectionner les produits,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Flèche de réaction ou de mécanisme,Flèche de réaction ou de mécanisme,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Séparateur +,Séparateur +,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Correspondance atomique,Correspondance atomique,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Comparer réactifs et produits…,Comparer réactifs et produits…,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Bilan et réactif limitant…,Bilan et réactif limitant…,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Équilibrage rédox justifié…,Équilibrage rédox justifié…,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Rendement cumulé…,Rendement cumulé…,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Prédire une réaction et son mécanisme…,Prédire une réaction et son mécanisme…,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Réactions / Calculer une étape de mécanisme…,Calculer une étape de mécanisme…,,Outils / Réactions,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Conformations / Projection de Newman…,Projection de Newman…,,Outils / Conformations,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Conformations / Conformères par rotation 3D…,Conformères par rotation 3D…,,Outils / Conformations,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Conformations / Chaises du cyclohexane…,Chaises du cyclohexane…,,Outils / Conformations,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Conformations / Fischer et Haworth…,Fischer et Haworth…,,Outils / Conformations,menu Outils,fond,structureMode
+"studioMenuGroups → Outils / Conformations / Distance, angle et dièdre 3D…","Distance, angle et dièdre 3D…",,Outils / Conformations,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Conformations / Comparer deux structures…,Comparer deux structures…,,Outils / Conformations,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Conformations / Orbitales frontières de Diels–Alder…,Orbitales frontières de Diels–Alder…,,Outils / Conformations,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Conformations / Orbitales π · Hückel…,Orbitales π · Hückel…,,Outils / Conformations,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Importer un spectre CSV ou JCAMP-DX…,Importer un spectre CSV ou JCAMP-DX…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Enveloppe isotopique…,Enveloppe isotopique…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / RMN ¹³C et DEPT…,RMN ¹³C et DEPT…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Cartes RMN 2D…,Cartes RMN 2D…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Analyser un chromatogramme CSV…,Analyser un chromatogramme CSV…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Ajustement cinétique…,Ajustement cinétique…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Ajustement d’Arrhenius…,Ajustement d’Arrhenius…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Ajustement de Van ’t Hoff…,Ajustement de Van ’t Hoff…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Droite d’étalonnage…,Droite d’étalonnage…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Distribution acide–base…,Distribution acide–base…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Courbe de titrage…,Courbe de titrage…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Analyses expérimentales / Potentiel de Nernst…,Potentiel de Nernst…,,Outils / Analyses expérimentales,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Propriétés et RMN,Propriétés et RMN,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Descripteurs topologiques…,Descripteurs topologiques…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Nomenclature assistée…,Nomenclature assistée…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Charges partielles et polarité…,Charges partielles et polarité…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Nombres d’oxydation…,Nombres d’oxydation…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Spectre IR…,Spectre IR…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Mesure dans le plan,Mesure dans le plan,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Masses après coupure…,Masses après coupure…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Calculs de laboratoire…,Calculs de laboratoire…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Force ionique…,Force ionique…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Incertitudes de mesure…,Incertitudes de mesure…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Calculer / Aperçu spatial et VSEPR…,Aperçu spatial et VSEPR…,,Outils / Calculer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Générer / Notation SMILES…,Notation SMILES…,,Outils / Générer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Générer / Structure depuis un SMILES…,Structure depuis un SMILES…,,Outils / Générer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Générer / Descripteurs R/S et E/Z,Descripteurs R/S et E/Z,,Outils / Générer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Générer / Stéréodescripteurs justifiés…,Stéréodescripteurs justifiés…,,Outils / Générer,menu Outils,fond,structureMode
+studioMenuGroups → Outils / Générer / Générer les stéréoisomères…,Générer les stéréoisomères…,,Outils / Générer,menu Outils,fond,structureMode
+studioMenuGroups → Modèles / Recherche structurale du catalogue…,Recherche structurale du catalogue…,,Modèles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Importer une collection SDF…,Importer une collection SDF…,,Modèles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Éditeur de peptide…,Éditeur de peptide…,,Modèles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Motif polymère…,Motif polymère…,,Modèles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Catalogue de molécules…,Catalogue de molécules…,,Modèles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Abréviations de groupes…,Abréviations de groupes…,,Modèles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Bibliothèque de modèles,Bibliothèque de modèles,,Modèles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Rechercher / gérer…,Rechercher / gérer…,,Modèles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Enregistrer la sélection…,Enregistrer la sélection…,,Modèles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Cycles / Benzène,Benzène,,Modèles / Cycles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Cycles / Cyclohexane,Cyclohexane,,Modèles / Cycles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Cycles / Cyclopentane,Cyclopentane,,Modèles / Cycles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Cycles / Pyridine,Pyridine,,Modèles / Cycles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Cycles / Naphtalène,Naphtalène,,Modèles / Cycles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Cycles / Décaline,Décaline,,Modèles / Cycles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Cycles / Spiro[4.5]décane,Spiro[4.5]décane,,Modèles / Cycles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Cycles / Norbornane,Norbornane,,Modèles / Cycles,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Méthyle · Me,Méthyle · Me,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Éthyle · Et,Éthyle · Et,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Hydroxyle · OH,Hydroxyle · OH,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Méthoxy · OMe,Méthoxy · OMe,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Amino · NH₂,Amino · NH₂,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Cyano · C≡N,Cyano · C≡N,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Nitro · NO₂,Nitro · NO₂,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Carboxyle · CO₂H,Carboxyle · CO₂H,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Isopropyle · i-Pr,Isopropyle · i-Pr,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / tert-Butyle · t-Bu,tert-Butyle · t-Bu,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Acétyle · COCH₃,Acétyle · COCH₃,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Acétoxy · OAc,Acétoxy · OAc,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Benzoyle · COPh,Benzoyle · COPh,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Sulfonique · SO₃H,Sulfonique · SO₃H,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Groupements / Phosphonique · PO₃H₂,Phosphonique · PO₃H₂,,Modèles / Groupements,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Stéréochimie / (R)-butan-2-ol,(R)-butan-2-ol,,Modèles / Stéréochimie,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Stéréochimie / (S)-butan-2-ol,(S)-butan-2-ol,,Modèles / Stéréochimie,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Stéréochimie / (E)-but-2-ène,(E)-but-2-ène,,Modèles / Stéréochimie,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Stéréochimie / (Z)-but-2-ène,(Z)-but-2-ène,,Modèles / Stéréochimie,menu Modèles,fond,structureMode
+"studioMenuGroups → Modèles / Stéréochimie / (2R,3R)-3-méthylpent-4-én-2-ol","(2R,3R)-3-méthylpent-4-én-2-ol",,Modèles / Stéréochimie,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Réactions et voies biologiques / Réaction,Réaction,,Modèles / Réactions et voies biologiques,menu Modèles,fond,structureMode
+studioMenuGroups → Modèles / Réactions et voies biologiques / Voie métabolique,Voie métabolique,,Modèles / Réactions et voies biologiques,menu Modèles,fond,structureMode
+studioMenuGroups → Options / Préférences…,Préférences…,,Options,menu Options,fond,structureMode
+studioMenuGroups → Options / Grille,Grille,,Options,menu Options,fond,structureMode
+studioMenuGroups → Options / Accrochage à la grille,Accrochage à la grille,,Options,menu Options,fond,structureMode
+studioMenuGroups → Options / Guide de mise en page,Guide de mise en page,,Options,menu Options,fond,structureMode
+studioMenuGroups → Options / Inspecteur,Inspecteur,,Options,menu Options,fond,structureMode
+studioMenuGroups → Options / Représentation / Topologique,Topologique,,Options / Représentation,menu Options,fond,structureMode
+studioMenuGroups → Options / Représentation / Lewis,Lewis,,Options / Représentation,menu Options,fond,structureMode
+studioMenuGroups → Options / Représentation / Semi-développée,Semi-développée,,Options / Représentation,menu Options,fond,structureMode
+studioMenuGroups → Options / Représentation / Doublets automatiques,Doublets automatiques,,Options / Représentation,menu Options,fond,structureMode
+studioMenuGroups → Options / Zoom / Avant,Avant,,Options / Zoom,menu Options,fond,structureMode
+studioMenuGroups → Options / Zoom / Arrière,Arrière,,Options / Zoom,menu Options,fond,structureMode
+studioMenuGroups → Options / Zoom / 100 %,100 %,,Options / Zoom,menu Options,fond,structureMode
+studioMenuGroups → Options / Zoom / Cadrer le dessin,Cadrer le dessin,,Options / Zoom,menu Options,fond,structureMode
+studioMenuGroups → Options / Zoom / Cadrer la sélection,Cadrer la sélection,,Options / Zoom,menu Options,fond,structureMode
+studioMenuGroups → Options / Zoom / Largeur de page,Largeur de page,,Options / Zoom,menu Options,fond,structureMode
+studioMenuGroups → Options / Thème clair / sombre,Thème clair / sombre,,Options,menu Options,fond,structureMode
+studioMenuGroups → Options / Tableau périodique…,Tableau périodique…,,Options,menu Options,fond,structureMode
+studioMenuGroups → Documents / 1. Acide acétylsalicylique,1. Acide acétylsalicylique,,Documents,menu Documents,fond,structureMode
+studioMenuGroups → Extensions / Calculateur de réaction…,Calculateur de réaction…,,Extensions,menu Extensions,fond,structureMode
+studioMenuGroups → Extensions / Calculs de laboratoire…,Calculs de laboratoire…,,Extensions,menu Extensions,fond,structureMode
+studioMenuGroups → Extensions / Mécanisme local…,Mécanisme local…,,Extensions,menu Extensions,fond,structureMode
+studioMenuGroups → Extensions / Modèles VSEPR…,Modèles VSEPR…,,Extensions,menu Extensions,fond,structureMode
+studioMenuGroups → Aide / Outils et raccourcis…,Outils et raccourcis…,,Aide,menu Aide,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Aide / Rechercher une commande…,Rechercher une commande…,Ctrl+K,Aide,menu Aide,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Aide / Références et compatibilité…,Références et compatibilité…,,Aide,menu Aide,fond,structureMode
+#title,Nom du document,,studio-header,En-tête,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#cleanView,Vue propre,,studio-header,En-tête,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#theme,Changer le thème,,studio-header,En-tête,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#chemistryMode,Chimie,,workspaces,Domaine puis atelier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountMode,Physique,,workspaces,Domaine puis atelier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#structureMode,Structure,,chemistryModules,Domaine puis atelier,fond,structureMode drawMode chemMountMode
+#drawMode,Dessin,,chemistryModules,Domaine puis atelier,fond,structureMode drawMode chemMountMode
+#chemMountMode,Montages,,chemistryModules,Domaine puis atelier,fond,structureMode drawMode chemMountMode
+#new,Nouveau,,utility-bar,Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#open,Importer,Ctrl+O,utility-bar,Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#save,Enregistrer,Ctrl+S,utility-bar,Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#export,Exporter,,utility-bar,Fichier,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,liaison,structureMode
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,courbe,drawMode
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,Chauffage à reflux,chemMountMode
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,Diviseur de tension,mountElectrical
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,Banc avec lentille,mountOptics
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,Ressort et amortisseur en parallèle,mountMechanics
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,Chaîne thermique,mountThermal
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,Boucle hydraulique,mountFluids
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,Tube de Kundt,mountWaves
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,Champ magnétique d’un solénoïde,mountMagnetism
+#undo,Annuler,Ctrl+Z,utility-bar,En-tête,Chaîne de traitement,mountMeasurements
+#redo,Rétablir,Ctrl+Maj+Z / Ctrl+Y,utility-bar,En-tête,fond (inactif),structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#fit,Cadrer,,utility-bar,En-tête,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#commands,Transformer la structure,,utility-bar,En-tête,fond,structureMode
+#grid,Grille,,utility-bar,En-tête,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#panel,Inspecteur,,utility-bar,En-tête,fond,structureMode drawMode
+#settings,Préférences,,utility-bar,En-tête,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#palette,Palette de commandes,Ctrl+K,utility-bar,En-tête,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+data-tool=select,Sélectionner,V,tools,Rangée métier,fond,structureMode drawMode
+data-tool=box,Sélection par rectangle,,tools,Rangée métier,fond,structureMode drawMode
+data-tool=lasso,Sélection au lasso libre,,tools,Rangée métier,fond,structureMode drawMode
+data-tool=pan,Déplacer le plan,H,tools,Rangée métier,fond,structureMode drawMode
+data-tool=atom,Dessin normal · poser et prolonger,A,tools,Rangée métier,fond,structureMode
+data-tool=continuous,Dessin continu · relier à chaque clic,,tools,Rangée métier,fond,structureMode
+data-tool=bond,Tracer une liaison,B,tools,Rangée métier,fond,structureMode
+data-tool=chain,Tracer une chaîne carbonée,G,tools,Rangée métier,fond,structureMode
+data-tool=stereo,Liaison stéréochimique,W,tools,Rangée métier,fond,structureMode
+data-tool=ring,Insérer un cycle,R,tools,Rangée métier,fond,structureMode
+data-tool=fragment,Insérer un groupement,U,tools,Rangée métier,fond,structureMode
+data-tool=pairs,Doublets,L,tools,Rangée métier,fond,structureMode
+data-tool=charge,Charge formelle,Q,tools,Rangée métier,fond,structureMode
+data-tool=arrow,Tracer une flèche de réaction ou de mécanisme,F,tools,Rangée métier,fond,structureMode drawMode
+data-tool=text,Ajouter ou modifier du texte,T,tools,Rangée métier,fond,structureMode drawMode
+data-tool=plus,Ajouter un signe +,,tools,Rangée métier,fond,structureMode drawMode
+data-tool=measure,Mesurer le dessin 2D,M,tools,Rangée métier,fond,structureMode drawMode
+data-tool=map,Associer deux atomes,J,tools,Rangée métier,fond,structureMode
+data-tool=erase,Gommer,E,tools,Rangée métier,fond,structureMode drawMode
+data-bond-order=1,Simple,1,bondOrders,En-tête,fond,structureMode
+data-bond-order=2,Double,2,bondOrders,En-tête,fond,structureMode
+data-bond-order=3,Triple,3,bondOrders,En-tête,fond,structureMode
+data-bond-order=1.5,Aromatique,,bondOrders,En-tête,fond,structureMode
+#stereoOverlay,R/S · E/Z,,stereoTools,En-tête,fond,structureMode
+#stereoReport,Stéréodescripteurs justifiés,,stereoTools,En-tête,fond,structureMode
+#stereoVariants,Stéréoisomères,,stereoTools,En-tête,fond,structureMode
+#periodicButton,Tableau périodique,,atom-rail,Panneau repliable,fond,structureMode
+data-element=C,Carbone (C),,atomPalette,Panneau repliable,fond,structureMode
+data-element=H,Hydrogène (H),,atomPalette,Panneau repliable,fond,structureMode
+data-element=N,Azote (N),,atomPalette,Panneau repliable,fond,structureMode
+data-element=O,Oxygène (O),,atomPalette,Panneau repliable,fond,structureMode
+data-element=F,Fluor (F),,atomPalette,Panneau repliable,fond,structureMode
+data-element=Na,Sodium (Na),,atomPalette,Panneau repliable,fond,structureMode
+data-element=Si,Silicium (Si),,atomPalette,Panneau repliable,fond,structureMode
+data-element=P,Phosphore (P),,atomPalette,Panneau repliable,fond,structureMode
+data-element=S,Soufre (S),,atomPalette,Panneau repliable,fond,structureMode
+data-element=Cl,Chlore (Cl),,atomPalette,Panneau repliable,fond,structureMode
+data-element=K,Potassium (K),,atomPalette,Panneau repliable,fond,structureMode
+data-element=Br,Brome (Br),,atomPalette,Panneau repliable,fond,structureMode
+data-element=I,Iode (I),,atomPalette,Panneau repliable,fond,structureMode
+data-element=B,Bore (B),,atomPalette,Panneau repliable,fond,structureMode
+#structureText,Ajouter du texte (T),T,structureTextTools,Panneau repliable,fond,structureMode
+#structureAtomLabel,Remplacer le symbole affiché d’un atome,,structureTextTools,Panneau repliable,fond,structureMode
+#help,Aide et raccourcis,,atom-rail,Panneau repliable,fond,structureMode drawMode
+#minus,Zoom arrière,-,zoom,Conserver zoom,fond,structureMode drawMode
+#zoomLevel,Zoom (%),,zoom,Conserver zoom,fond,structureMode drawMode
+#plus,Zoom avant,+,zoom,Conserver zoom,fond,structureMode drawMode
+referenceTools → Bibliothèque de modèles,Bibliothèque de modèles,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Catalogue de molécules,Catalogue de molécules,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Abréviations de groupes,Abréviations de groupes,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Benzène,Benzène,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Cyclohexane,Cyclohexane,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Cyclopentane,Cyclopentane,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Méthyle · Me,Méthyle · Me,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Éthyle · Et,Éthyle · Et,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Isopropyle · i-Pr,Isopropyle · i-Pr,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → tert-Butyle · t-Bu,tert-Butyle · t-Bu,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Acétyle · COCH₃,Acétyle · COCH₃,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Carboxyle · CO₂H,Carboxyle · CO₂H,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Benzoyle · COPh,Benzoyle · COPh,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Nitro · NO₂,Nitro · NO₂,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Acétoxy · OAc,Acétoxy · OAc,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Sulfonique · SO₃H,Sulfonique · SO₃H,,referenceTools,Panneau repliable,fond,structureMode
+referenceTools → Phosphonique · PO₃H₂,Phosphonique · PO₃H₂,,referenceTools,Panneau repliable,fond,structureMode
+#analysisTab,Analyse,,tabs,Panneau repliable,fond,structureMode
+data-tab=templates,Modèles,,tabs,Panneau repliable,fond,structureMode drawMode
+#workbench,Atelier,,analysis,Panneau repliable,fond,structureMode
+#reaction,Réaction,,analysis,Panneau repliable,fond,structureMode
+#predict,Prédire une réaction,,analysis,Panneau repliable,fond,structureMode
+#spatial,3D,,analysis,Panneau repliable,fond,structureMode
+#calculators,Calculs,,analysis,Panneau repliable,fond,structureMode
+#polarity,Polarité,,analysis,Panneau repliable,fond,structureMode
+#oxidation,Nombres d’oxydation,,analysis,Panneau repliable,fond,structureMode
+#infrared,IR,,analysis,Panneau repliable,fond,structureMode
+#allResonance,Mésomérie,,analysis,Panneau repliable,fond,structureMode
+compositionDetails → Composition et fonctions,Composition et fonctions,,compositionDetails,Panneau repliable,fond,structureMode
+data-nmr=H,¹H,,analysis,Panneau repliable,fond,structureMode
+data-nmr=C,¹³C,,analysis,Panneau repliable,fond,structureMode
+objectColors → Couleur automatique,Couleur automatique,,objectColors,Conserver objectColors,fond,structureMode drawMode
+objectColors → Ardoise,Ardoise,,objectColors,Conserver objectColors,fond,structureMode drawMode
+objectColors → Rouge,Rouge,,objectColors,Conserver objectColors,fond,structureMode drawMode
+objectColors → Orange,Orange,,objectColors,Conserver objectColors,fond,structureMode drawMode
+objectColors → Vert,Vert,,objectColors,Conserver objectColors,fond,structureMode drawMode
+objectColors → Bleu,Bleu,,objectColors,Conserver objectColors,fond,structureMode drawMode
+objectColors → Violet,Violet,,objectColors,Conserver objectColors,fond,structureMode drawMode
+objectColors → Brun,Brun,,objectColors,Conserver objectColors,fond,structureMode drawMode
+objectColors → Gris,Gris,,objectColors,Conserver objectColors,fond,structureMode drawMode
+pageTabs → Acide acétylsalicylique,Acide acétylsalicylique,,pageTabs,Conserver pageTabs,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#addPage,Ajouter une page,,DIV,Conserver DIV,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#pageSettings,Pages,,DIV,Conserver DIV,fond,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+dialogForm → Fermer,Fermer,,dialogForm,Conserver dialogForm,palette Ctrl+K,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#commandSearch,Chercher une commande,,dialogBody,Conserver dialogBody,palette Ctrl+K,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Structure / Sélection polygonale,Sélection polygonale,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Sélection par sous-structure,Sélection par sous-structure,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Fusionner deux atomes,Fusionner deux atomes,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Fusion par superposition,Fusion par superposition,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Sélection au lasso,Sélection au lasso,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Sélection chimique,Sélection chimique,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Transformation numérique,Transformation numérique,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Édition / Dupliquer avec décalage,Dupliquer avec décalage,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,structureMode drawMode
+commandPalette → Structure / Interaction entre deux atomes,Interaction entre deux atomes,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Orbitales π · calcul de Hückel,Orbitales π · calcul de Hückel,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Descripteurs topologiques,Descripteurs topologiques,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Droite d’étalonnage,Droite d’étalonnage,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Ajustement d’Arrhenius,Ajustement d’Arrhenius,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Ajustement de Van ’t Hoff,Ajustement de Van ’t Hoff,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Analyser un chromatogramme CSV,Analyser un chromatogramme CSV,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Atelier,Atelier,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Exercice de nombres d’oxydation,Exercice de nombres d’oxydation,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Réaction / Rendement cumulé,Rendement cumulé,,Palette / Réaction,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Vérifier le dessin,Vérifier le dessin,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Nettoyer la géométrie 2D,Nettoyer la géométrie 2D,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Fichier / Versions du projet,Versions du projet,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Bibliothèque / Recherche structurale du catalogue,Recherche structurale du catalogue,,Palette / Bibliothèque,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Comparer deux structures,Comparer deux structures,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Bibliothèque / Importer une collection SDF,Importer une collection SDF,,Palette / Bibliothèque,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Réaction / Comparer réactifs et produits,Comparer réactifs et produits,,Palette / Réaction,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Conformères par rotation 3D,Conformères par rotation 3D,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Projection de Newman,Projection de Newman,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Chaises de cyclohexane,Chaises de cyclohexane,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Fischer et Haworth,Fischer et Haworth,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Nomenclature assistée,Nomenclature assistée,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Mesure 3D,Mesure 3D,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Orbitales de Diels–Alder,Orbitales de Diels–Alder,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Ajustement cinétique,Ajustement cinétique,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Distribution acide–base,Distribution acide–base,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Courbe de titrage,Courbe de titrage,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Potentiel de Nernst,Potentiel de Nernst,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Enveloppe isotopique,Enveloppe isotopique,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Importer un spectre expérimental,Importer un spectre expérimental,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Carte RMN 2D,Carte RMN 2D,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / RMN ¹³C et DEPT,RMN ¹³C et DEPT,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Éditeur de peptide,Éditeur de peptide,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Motif polymère,Motif polymère,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Replier en abréviation,Replier en abréviation,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Déplier les abréviations,Déplier les abréviations,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Fichier / Équation pour LibreOffice Math ou LaTeX,Équation pour LibreOffice Math ou LaTeX,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Fichier / Exporter une fiche d’analyse HTML,Exporter une fiche d’analyse HTML,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Fichier / Exporter vers LibreOffice,Exporter vers LibreOffice,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Réaction / Équilibrage rédox justifié,Équilibrage rédox justifié,,Palette / Réaction,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Réaction / Bilan stœchiométrique,Bilan stœchiométrique,,Palette / Réaction,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Aperçu spatial et VSEPR,Aperçu spatial et VSEPR,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Bibliothèque / Catalogue de molécules,Catalogue de molécules,,Palette / Bibliothèque,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Bibliothèque / Abréviations de groupes,Abréviations de groupes,,Palette / Bibliothèque,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Calculs de laboratoire,Calculs de laboratoire,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Masses après coupure,Masses après coupure,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Charges partielles et polarité,Charges partielles et polarité,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Nombres d’oxydation,Nombres d’oxydation,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Analyse / Spectre IR,Spectre IR,,Palette / Analyse,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Générer les stéréoisomères,Générer les stéréoisomères,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Formes mésomères,Formes mésomères,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Tautomères carbonyle et énol,Tautomères carbonyle et énol,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Réaction / Prédire une réaction et son mécanisme,Prédire une réaction et son mécanisme,,Palette / Réaction,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Réaction / Calculer une étape de mécanisme,Calculer une étape de mécanisme,,Palette / Réaction,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Propriétés et transformations,Propriétés et transformations,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Stéréodescripteurs justifiés,Stéréodescripteurs justifiés,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Structure / Afficher les descripteurs R/S et E/Z,Afficher les descripteurs R/S et E/Z,,Palette / Structure,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Affichage / Mode Lewis,Mode Lewis,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Affichage / Mode topologique,Mode topologique,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Affichage / Mode semi-développé,Mode semi-développé,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Fichier / Mise en page et impression,Mise en page et impression,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Fichier / Nouvelle page,Nouvelle page,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Fichier / Exporter la sélection ou la page,Exporter la sélection ou la page,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Fichier / Importer une structure,Importer une structure,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Affichage / Préférences de dessin,Préférences de dessin,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Bibliothèque / Rechercher dans les modèles,Rechercher dans les modèles,,Palette / Bibliothèque,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Bibliothèque / Enregistrer un modèle,Enregistrer un modèle,,Palette / Bibliothèque,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Édition / Copier sous un format chimique,Copier sous un format chimique,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,structureMode
+commandPalette → Édition / Inverser la sélection,Inverser la sélection,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,structureMode
+dialogForm → Annuler,Annuler,,dialogForm,Conserver dialogForm,palette Ctrl+K,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#format,Format,,dialogBody,Conserver dialogBody,export,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+name=transparent,transparent,,transparentOption,Conserver transparentOption,export,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#confirm,Exporter,,dialogForm,Conserver dialogForm,export,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#moleculeCatalog,Molécules (5 847),,chemicalLibraryLinks,Panneau repliable,modèles,structureMode
+#groupCatalog,Abréviations (122),,chemicalLibraryLinks,Panneau repliable,modèles,structureMode
+#catalogSave,Enregistrer la sélection,,chemicalLibraryActions,Panneau repliable,modèles,structureMode
+#catalogMore,Rechercher / gérer,,chemicalLibraryActions,Panneau repliable,modèles,structureMode
+#templateSearch,Rechercher un modèle,,templates,Panneau repliable,modèles,structureMode drawMode
+cards → Benzène,Benzène,,cards,Panneau repliable,modèles,structureMode
+cards → Cyclohexane,Cyclohexane,,cards,Panneau repliable,modèles,structureMode
+cards → Cyclopentane,Cyclopentane,,cards,Panneau repliable,modèles,structureMode
+cards → Pyridine,Pyridine,,cards,Panneau repliable,modèles,structureMode
+cards → Acide acétique,Acide acétique,,cards,Panneau repliable,modèles,structureMode
+cards → Éthanol,Éthanol,,cards,Panneau repliable,modèles,structureMode
+cards → Acétone,Acétone,,cards,Panneau repliable,modèles,structureMode
+cards → Glycine,Glycine,,cards,Panneau repliable,modèles,structureMode
+cards → Aspirine,Aspirine,,cards,Panneau repliable,modèles,structureMode
+cards → Eau,Eau,,cards,Panneau repliable,modèles,structureMode
+cards → Ammonium,Ammonium,,cards,Panneau repliable,modèles,structureMode
+cards → Acétate,Acétate,,cards,Panneau repliable,modèles,structureMode
+cards → Pyrrole,Pyrrole,,cards,Panneau repliable,modèles,structureMode
+cards → Furane,Furane,,cards,Panneau repliable,modèles,structureMode
+cards → Thiophène,Thiophène,,cards,Panneau repliable,modèles,structureMode
+cards → Oxirane,Oxirane,,cards,Panneau repliable,modèles,structureMode
+cards → Aniline,Aniline,,cards,Panneau repliable,modèles,structureMode
+cards → Phénol,Phénol,,cards,Panneau repliable,modèles,structureMode
+cards → Alanine,Alanine,,cards,Panneau repliable,modèles,structureMode
+cards → Cyclopentadiène,Cyclopentadiène,,cards,Panneau repliable,modèles,structureMode
+cards → Anhydride maléique,Anhydride maléique,,cards,Panneau repliable,modèles,structureMode
+cards → (R)-butan-2-ol,(R)-butan-2-ol,,cards,Panneau repliable,modèles,structureMode
+cards → (S)-butan-2-ol,(S)-butan-2-ol,,cards,Panneau repliable,modèles,structureMode
+cards → (E)-but-2-ène,(E)-but-2-ène,,cards,Panneau repliable,modèles,structureMode
+cards → (Z)-but-2-ène,(Z)-but-2-ène,,cards,Panneau repliable,modèles,structureMode
+"cards → (2R,3R)-3-méthylpent-4-én-2-ol","(2R,3R)-3-méthylpent-4-én-2-ol",,cards,Panneau repliable,modèles,structureMode
+cards → Naphtalène,Naphtalène,,cards,Panneau repliable,modèles,structureMode
+cards → Décaline,Décaline,,cards,Panneau repliable,modèles,structureMode
+cards → Spiro[4.5]décane,Spiro[4.5]décane,,cards,Panneau repliable,modèles,structureMode
+cards → Norbornane,Norbornane,,cards,Panneau repliable,modèles,structureMode
+cards → Réaction,Réaction,,cards,Panneau repliable,modèles,structureMode drawMode
+cards → Voie métabolique,Voie métabolique,,cards,Panneau repliable,modèles,structureMode drawMode
+options → Coin plein,Coin plein,,options,Conserver options,outil stereo,structureMode
+options → Coin hachuré,Coin hachuré,,options,Conserver options,outil stereo,structureMode
+options → Ondulée,Ondulée,,options,Conserver options,outil stereo,structureMode
+options → 3,3,,options,Conserver options,outil ring,structureMode
+options → 4,4,,options,Conserver options,outil ring,structureMode
+options → 5,5,,options,Conserver options,outil ring,structureMode
+options → 6,6,,options,Conserver options,outil ring,structureMode
+options → 7,7,,options,Conserver options,outil ring,structureMode
+options → 8,8,,options,Conserver options,outil ring,structureMode
+options → Aromatique,Aromatique,,options,Conserver options,outil ring,structureMode
+options → Méthyle · Me,Méthyle · Me,,options,Conserver options,outil fragment,structureMode
+options → Éthyle · Et,Éthyle · Et,,options,Conserver options,outil fragment,structureMode
+options → Hydroxyle · OH,Hydroxyle · OH,,options,Conserver options,outil fragment,structureMode
+options → Méthoxy · OMe,Méthoxy · OMe,,options,Conserver options,outil fragment,structureMode
+options → Amino · NH₂,Amino · NH₂,,options,Conserver options,outil fragment,structureMode
+options → Cyano · C≡N,Cyano · C≡N,,options,Conserver options,outil fragment,structureMode
+options → Nitro · NO₂,Nitro · NO₂,,options,Conserver options,outil fragment,structureMode
+options → Carboxyle · CO₂H,Carboxyle · CO₂H,,options,Conserver options,outil fragment,structureMode
+options → Isopropyle · i-Pr,Isopropyle · i-Pr,,options,Conserver options,outil fragment,structureMode
+options → tert-Butyle · t-Bu,tert-Butyle · t-Bu,,options,Conserver options,outil fragment,structureMode
+options → Acétyle · COCH₃,Acétyle · COCH₃,,options,Conserver options,outil fragment,structureMode
+options → Acétoxy · OAc,Acétoxy · OAc,,options,Conserver options,outil fragment,structureMode
+options → Benzoyle · COPh,Benzoyle · COPh,,options,Conserver options,outil fragment,structureMode
+options → Sulfonique · SO₃H,Sulfonique · SO₃H,,options,Conserver options,outil fragment,structureMode
+options → Phosphonique · PO₃H₂,Phosphonique · PO₃H₂,,options,Conserver options,outil fragment,structureMode
+options → Abréviations…,Abréviations…,,options,Conserver options,outil fragment,structureMode
+options → ⊕ Augmenter,⊕ Augmenter,,options,Conserver options,outil charge,structureMode
+options → ⊖ Diminuer,⊖ Diminuer,,options,Conserver options,outil charge,structureMode
+options → Neutre,Neutre,,options,Conserver options,outil charge,structureMode
+options → O liés : désactivé,O liés : désactivé,,options,Conserver options,outil charge,structureMode
+options → Directe,Directe,,options,Conserver options,outil arrow,structureMode drawMode
+options → Équilibre,Équilibre,,options,Conserver options,outil arrow,structureMode drawMode
+options → Inverse,Inverse,,options,Conserver options,outil arrow,structureMode drawMode
+options → Rétrosynthèse,Rétrosynthèse,,options,Conserver options,outil arrow,structureMode drawMode
+options → Courbe,Courbe,,options,Conserver options,outil arrow,structureMode drawMode
+options → Demi-flèche,Demi-flèche,,options,Conserver options,outil arrow,structureMode drawMode
+options → Mésomérie ↔,Mésomérie ↔,,options,Conserver options,outil arrow,structureMode drawMode
+options → Distance,Distance,,options,Conserver options,outil measure,structureMode drawMode
+options → Angle,Angle,,options,Conserver options,outil measure,structureMode drawMode
+selection → Retourner la liaison,Retourner la liaison,,selection,Panneau repliable,liaison,structureMode
+selection → Ordre suivant,Ordre suivant,,selection,Panneau repliable,liaison,structureMode
+selection → Apparence de liaison,Apparence de liaison,,selection,Panneau repliable,liaison,structureMode
+selection → Supprimer,Supprimer,,selection,Panneau repliable,liaison,structureMode
+selection → Marquer E/Z indéterminé,Marquer E/Z indéterminé,,selection,Panneau repliable,double liaison,structureMode
+selection → Lire E/Z d’après le dessin,Lire E/Z d’après le dessin,,selection,Panneau repliable,E/Z indéterminé,structureMode
+#selectedEl,C · Carbone,,selection,Panneau repliable,atome,structureMode
+#selectedCharge,Charge formelle,,selection,Panneau repliable,atome,structureMode
+#selectedIsotope,Isotope (nombre de masse),,selection,Panneau repliable,atome,structureMode
+#selectedH,Hydrogènes associés,,selection,Panneau repliable,atome,structureMode
+#selectedPairs,Doublets non liants,,selection,Panneau repliable,atome,structureMode
+#resetPairs,Rétablir le calcul des doublets,,selection,Panneau repliable,atome,structureMode
+#selectedRadical,Électrons célibataires,,selection,Panneau repliable,atome,structureMode
+#selectedMap,Numéro de correspondance,,selection,Panneau repliable,atome,structureMode
+selection → Modifier le symbole affiché,Modifier le symbole affiché,,selection,Panneau repliable,atome,structureMode
+studioMenuGroups → Fichier / Exporter la page…,Exporter la page…,,Fichier,menu Fichier,fond,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Couper,Couper,,Édition,menu Édition,fond,drawMode
+studioMenuGroups → Édition / Copier,Copier,,Édition,menu Édition,fond,drawMode
+studioMenuGroups → Édition / Coller,Coller,,Édition,menu Édition,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Ligne,Ligne,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Arc,Arc,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Courbe libre,Courbe libre,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Polyligne,Polyligne,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Flèche,Flèche,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Rectangle,Rectangle,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Rectangle arrondi,Rectangle arrondi,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Ellipse,Ellipse,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Polygone,Polygone,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Crayon,Crayon,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Bloc de texte,Bloc de texte,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Tableau,Tableau,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Crochets,Crochets,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Bulle,Bulle,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Insérer une forme / Image,Image,,Objets / Insérer une forme,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Texte libre,Texte libre,T,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Pointes de flèche,Pointes de flèche,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Éditer les nœuds,Éditer les nœuds,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Modifier le contenu,Modifier le contenu,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Style graphique…,Style graphique…,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Grouper,Grouper,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Dégrouper,Dégrouper,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Premier plan,Premier plan,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Arrière-plan,Arrière-plan,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Convertir en polyligne,Convertir en polyligne,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Relier deux tracés,Relier deux tracés,,Objets,menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Aligner à gauche",Aligner à gauche,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Centrer horizontalement",Centrer horizontalement,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Aligner à droite",Aligner à droite,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Aligner en haut",Aligner en haut,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Centrer verticalement",Centrer verticalement,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Aligner en bas",Aligner en bas,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Répartir horizontalement",Répartir horizontalement,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Répartir verticalement",Répartir verticalement,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Ajuster à la largeur",Ajuster à la largeur,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+"studioMenuGroups → Objets / Aligner, répartir et ajuster / Ajuster à la hauteur",Ajuster à la hauteur,,"Objets / Aligner, répartir et ajuster",menu Objets,fond,drawMode
+studioMenuGroups → Objets / Rotation…,Rotation…,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Rotation de 30°,Rotation de 30°,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Symétrie horizontale,Symétrie horizontale,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Objets / Symétrie verticale,Symétrie verticale,,Objets,menu Objets,fond,drawMode
+studioMenuGroups → Modèles / Bibliothèque de dessins,Bibliothèque de dessins,,Modèles,menu Modèles,fond,drawMode
+studioMenuGroups → Modèles / Plaque de CCM paramétrable…,Plaque de CCM paramétrable…,,Modèles,menu Modèles,fond,drawMode
+studioMenuGroups → Modèles / Gel d’électrophorèse…,Gel d’électrophorèse…,,Modèles,menu Modèles,fond,drawMode
+studioMenuGroups → Modèles / Mesurer sur une photo de CCM…,Mesurer sur une photo de CCM…,,Modèles,menu Modèles,fond,drawMode
+studioMenuGroups → Modèles / Mesurer sur une photo de gel…,Mesurer sur une photo de gel…,,Modèles,menu Modèles,fond,drawMode
+studioMenuGroups → Affichage / Grille,Grille,,Affichage,menu Affichage,fond,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Affichage / Cadrer,Cadrer,,Affichage,menu Affichage,fond,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Affichage / Cadrer la sélection,Cadrer la sélection,,Affichage,menu Affichage,fond,drawMode
+studioMenuGroups → Affichage / Zoom avant,Zoom avant,,Affichage,menu Affichage,fond,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Affichage / Zoom arrière,Zoom arrière,,Affichage,menu Affichage,fond,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Affichage / Inspecteur d’objets,Inspecteur d’objets,,Affichage,menu Affichage,fond,drawMode
+studioMenuGroups → Affichage / Accrochage à la grille,Accrochage à la grille,,Affichage,menu Affichage,fond,drawMode
+studioMenuGroups → Affichage / Guide de mise en page,Guide de mise en page,,Affichage,menu Affichage,fond,drawMode
+studioMenuGroups → Affichage / Thème clair / sombre,Thème clair / sombre,,Affichage,menu Affichage,fond,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Affichage / Préférences…,Préférences…,,Affichage,menu Affichage,fond,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+data-tool=node,Ajouter un nœud biologique,P,tools,Rangée métier,fond,drawMode
+data-tool=shape,Tracer un objet graphique,D,tools,Rangée métier,fond,drawMode
+objectTools → Nœuds,Nœuds,,objectTools,En-tête,fond,drawMode
+objectTools → Texte,Texte,,objectTools,En-tête,fond,drawMode
+objectTools → Style,Style,,objectTools,En-tête,fond,drawMode
+objectTools → Grouper,Grouper,,objectTools,En-tête,fond,drawMode
+objectTools → Dégrouper,Dégrouper,,objectTools,En-tête,fond,drawMode
+objectTools → Avant,Avant,,objectTools,En-tête,fond,drawMode
+objectTools → Arrière,Arrière,,objectTools,En-tête,fond,drawMode
+objectTools → Aligner et répartir,Aligner et répartir,,objectTools,En-tête,fond,drawMode
+data-draw-shape=line,Ligne,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=arc,Arc,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=curve,Courbe libre,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=polyline,Polyligne,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=arrowLine,Flèche,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=rectangle,Rectangle,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=rounded,Rectangle arrondi,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=ellipse,Ellipse,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=polygon,Polygone,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=pencil,Crayon,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=textbox,Bloc de texte,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=table,Tableau,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=bracket,Crochets,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=callout,Bulle,,drawRail,Panneau repliable,fond,drawMode
+data-draw-shape=image,Image,,drawRail,Panneau repliable,fond,drawMode
+drawRail → Modèles de schémas,Modèles de schémas,,drawRail,Panneau repliable,fond,drawMode
+#drawInspectorTab,Objets,,tabs,Panneau repliable,fond,drawMode
+commandPalette → Fichier / Nouveau…,Nouveau…,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Fichier / Ouvrir / Importer…,Ouvrir / Importer…,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Fichier / Enregistrer,Enregistrer,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Fichier / Exporter la page…,Exporter la page…,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Fichier / Exporter vers LibreOffice…,Exporter vers LibreOffice…,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Fichier / Versions du projet…,Versions du projet…,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Fichier / Format de page…,Format de page…,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Annuler,Annuler,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Rétablir,Rétablir,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Couper,Couper,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Édition / Copier,Copier,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Coller,Coller,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Tout sélectionner,Tout sélectionner,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Sélection par rectangle,Sélection par rectangle,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Sélection au lasso,Sélection au lasso,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Sélection polygonale,Sélection polygonale,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Édition / Supprimer la sélection,Supprimer la sélection,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Pages / Nouvelle page,Nouvelle page,,Palette / Pages,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Pages / Dupliquer la page,Dupliquer la page,,Palette / Pages,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Pages / Page précédente,Page précédente,,Palette / Pages,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Pages / Page suivante,Page suivante,,Palette / Pages,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Pages › Aller à la page / 1. Acide acétylsalicylique,1. Acide acétylsalicylique,,Palette / Pages › Aller à la page,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+"commandPalette → Pages / Disposition, ordre et suppression…","Disposition, ordre et suppression…",,Palette / Pages,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Objets › Insérer une forme / Ligne,Ligne,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Arc,Arc,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Courbe libre,Courbe libre,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Polyligne,Polyligne,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Flèche,Flèche,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Rectangle,Rectangle,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Rectangle arrondi,Rectangle arrondi,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Ellipse,Ellipse,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Polygone,Polygone,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Crayon,Crayon,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Bloc de texte,Bloc de texte,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Tableau,Tableau,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Crochets,Crochets,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Bulle,Bulle,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets › Insérer une forme / Image,Image,,Palette / Objets › Insérer une forme,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Texte libre,Texte libre,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Pointes de flèche,Pointes de flèche,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Éditer les nœuds,Éditer les nœuds,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Modifier le contenu,Modifier le contenu,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Style graphique…,Style graphique…,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Grouper,Grouper,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Dégrouper,Dégrouper,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Premier plan,Premier plan,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Arrière-plan,Arrière-plan,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Convertir en polyligne,Convertir en polyligne,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Relier deux tracés,Relier deux tracés,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Aligner à gauche",Aligner à gauche,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Centrer horizontalement",Centrer horizontalement,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Aligner à droite",Aligner à droite,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Aligner en haut",Aligner en haut,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Centrer verticalement",Centrer verticalement,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Aligner en bas",Aligner en bas,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Répartir horizontalement",Répartir horizontalement,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Répartir verticalement",Répartir verticalement,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Ajuster à la largeur",Ajuster à la largeur,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+"commandPalette → Objets › Aligner, répartir et ajuster / Ajuster à la hauteur",Ajuster à la hauteur,,"Palette / Objets › Aligner, répartir et ajuster",Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Rotation…,Rotation…,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Rotation de 30°,Rotation de 30°,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Symétrie horizontale,Symétrie horizontale,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Objets / Symétrie verticale,Symétrie verticale,,Palette / Objets,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Modèles / Bibliothèque de dessins,Bibliothèque de dessins,,Palette / Modèles,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Modèles / Plaque de CCM paramétrable…,Plaque de CCM paramétrable…,,Palette / Modèles,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Modèles / Gel d’électrophorèse…,Gel d’électrophorèse…,,Palette / Modèles,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Modèles / Mesurer sur une photo de CCM…,Mesurer sur une photo de CCM…,,Palette / Modèles,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Modèles / Mesurer sur une photo de gel…,Mesurer sur une photo de gel…,,Palette / Modèles,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Affichage / Grille,Grille,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Affichage / Cadrer,Cadrer,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Affichage / Cadrer la sélection,Cadrer la sélection,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Affichage / Zoom avant,Zoom avant,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Affichage / Zoom arrière,Zoom arrière,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Affichage / Inspecteur d’objets,Inspecteur d’objets,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Affichage / Accrochage à la grille,Accrochage à la grille,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Affichage / Guide de mise en page,Guide de mise en page,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode
+commandPalette → Affichage / Thème clair / sombre,Thème clair / sombre,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Affichage / Préférences…,Préférences…,,Palette / Affichage,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Aide / Outils et raccourcis…,Outils et raccourcis…,,Palette / Aide,Palette Ctrl+K,palette Ctrl+K,drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+cards → Plaque de CCM,Plaque de CCM,,cards,Panneau repliable,modèles,drawMode
+cards → Montage à reflux,Montage à reflux,,cards,Panneau repliable,modèles,drawMode
+data-path-arrow=none,—Trait seul,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=forward,→Pointe ouverte,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=filled,➤Pointe pleine,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=reverse,←Pointe inversée,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=double,⟷Deux pointes ouvertes,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=doubleFilled,⟺Deux pointes pleines,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=fishhook,⇀Demi-flèche,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=fishhookOther,⇁Demi-flèche opposée,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=equilibrium,⇌Équilibre,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=retro,⇒Rétrosynthèse,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=resonance,↔Mésomérie ↔,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=bar,⊣Butée,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=diamond,◆Losange,,pathArrows,Conserver pathArrows,courbe,drawMode
+data-path-arrow=circle,●Rond terminal,,pathArrows,Conserver pathArrows,courbe,drawMode
+drawInspectorContent → Style graphique,Style graphique,,drawInspectorContent,Panneau repliable,courbe,drawMode
+drawInspectorContent → Rotation…,Rotation…,,drawInspectorContent,Panneau repliable,courbe,drawMode
+drawInspectorContent → Pointes de flèche,Pointes de flèche,,drawInspectorContent,Panneau repliable,courbe,drawMode
+name=text,Texte,,dialogBody,Conserver dialogBody,édition texte,drawMode
+name=text,Texte,,dialogBody,Conserver dialogBody,annotation,mountThermal mountMeasurements
+name=font,Police,,dialogBody,Conserver dialogBody,édition texte,drawMode
+name=size,Taille,,dialogBody,Conserver dialogBody,édition texte,drawMode
+name=bold,bold,,dialogBody,Conserver dialogBody,édition texte,drawMode
+name=italic,italic,,dialogBody,Conserver dialogBody,édition texte,drawMode
+name=underline,underline,,dialogBody,Conserver dialogBody,édition texte,drawMode
+#confirm,Insérer,,dialogForm,Conserver dialogForm,édition texte,drawMode
+studioMenuGroups → Fichier / Exporter le montage en SVG,Exporter le montage en SVG,,Fichier,menu Fichier,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Dupliquer,Dupliquer,Ctrl+D,Édition,menu Édition,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Organiser la sélection…,Organiser la sélection…,,Édition,menu Édition,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Sélectionner le système relié,Sélectionner le système relié,,Édition,menu Édition,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Cadrer la sélection,Cadrer la sélection,F,Édition,menu Édition,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Sélectionner un élément,Sélectionner un élément,,Édition,menu Édition,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Tourner l’élément de 30°,Tourner l’élément de 30°,R,Édition,menu Édition,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Rotation par angle…,Rotation par angle…,,Édition,menu Édition,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Édition / Supprimer l’élément sélectionné,Supprimer l’élément sélectionné,Suppr,Édition,menu Édition,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Montage / Relier les éléments,Relier les éléments,W,Montage,menu Montage,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Montage / Légende fléchée,Légende fléchée,,Montage,menu Montage,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Montage / Détacher la verrerie,Détacher la verrerie,,Montage,menu Montage,fond,chemMountMode
+studioMenuGroups → Montage / Rechercher un symbole,Rechercher un symbole,,Montage,menu Montage,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Montage / Rechercher un montage,Rechercher un montage,,Montage,menu Montage,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Montage / Insérer le modèle sélectionné,Insérer le modèle sélectionné,,Montage,menu Montage,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountSearch,Rechercher un symbole,,mount-sidebar,Panneau repliable,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountFamily,Catégorie de symboles,,mount-sidebar,Panneau repliable,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+data-mount-choice=chemBeaker,Bécher,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTallBeaker,Bécher haut,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemErlen,Erlenmeyer,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRound,Ballon monocol,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFlat,Ballon à fond plat,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTwoNeck,Ballon bicol,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemThreeNeck,Ballon tricol,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMeasureFlask,Fiole jaugée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemReagent,Flacon à réactif,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemAmber,Flacon ambré,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDropper,Flacon compte-gouttes,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemWash,Pissette,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCylinder,Éprouvette graduée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTube,Tube à essai,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTubeRack,Portoir à tubes,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVial,Pilulier / vial,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHeadspace,Vial headspace,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCuvette,Cuve spectrophotométrique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemQuartz,Cuve quartz UV,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMicrotube,Microtube conique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCentrifugeTube,Tube de centrifugation,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPlate,Microplaque,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPetri,Boîte de Petri,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemWatch,Verre de montre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCrucible,Creuset,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCapsule,Capsule d’évaporation,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCrystal,Cristallisoir,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDesiccator,Dessiccateur,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSyringe,Seringue,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPasteur,Pipette Pasteur,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVolPipette,Pipette jaugée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGraduatedPipette,Pipette graduée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMicropipette,Micropipette,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBurette,Burette graduée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGlassRod,Baguette en verre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemWoulff,Flacon de garde,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSeptum,Flacon à septum,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemStopper,Bouchon rodé,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSeptumJoint,Septum sur rodage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemLongBurette,Burette graduée de titrage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSeparatedTube,Tube avec culot et surnageant,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemIceBath,Bain de glace,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCrystallizingFlask,Erlenmeyer avec cristaux,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSampleFlask,Erlenmeyer avec prise d’essai,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSampleBeaker,Bécher avec solution,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSamplePH,Bécher de titrage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCollectBeaker,Bécher de collecte,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFilledRound,Ballon de chauffage avec solution,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTubeRackCollection,Trois tubes de fraction,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHplcBottle,Flacon réservoir HPLC,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemWasteBottle,Flacon de déchets liquides,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFunnel,Entonnoir,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPaper,Filtre papier,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBuchner,Entonnoir de Büchner,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHirsch,Entonnoir de Hirsch,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemKitasato,Fiole à vide,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSep,Ampoule à décanter,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemAddition,Ampoule d’addition,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCondenser,Réfrigérant droit (Liebig),,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemReflux,Réfrigérant à boules (Allihn),,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCoil,Réfrigérant à serpentin,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVigreux,Colonne Vigreux,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemStillhead,Tête de distillation,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVaporCond,Réfrigérant de distillation,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVaporElbow,Allonge à distiller,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSoxhlet,Extracteur Soxhlet,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDean,Récepteur Dean–Stark,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemColumn,Colonne de chromatographie,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTlcTank,Cuve de développement CCM,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSchlenk,Tube de Schlenk,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVacAdapter,Adaptateur à vide,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDryTube,Tube de garde,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGasWash,Flacon laveur de gaz,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVacuum,Trompe à eau,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVent,Soupape / évent,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTap,Robinet de verrerie,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemElbow,Raccord coudé,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemJoint,Raccord rodé droit,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemReducer,Réducteur de rodage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHose,Tuyau souple,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCoolLoop,Boucle de refroidissement,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGasLine,Ligne de gaz,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemJointTube,Tube de transfert,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVacLine,Ligne de vide,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemWaterTap,Arrivée d’eau,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDrain,Évacuation d’eau,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSolventOut,Sortie liquide,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemJointT,Raccord de verrerie en T,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemProbeAdapter,Adaptateur de sonde sur rodage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemJointNeck,Allonge de rodage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemUpElbow,Coude de verrerie vers le haut,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGravityFunnel,Entonnoir avec papier plissé,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVacGuard,Flacon tampon du circuit de vide,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTlcDevelopment,Cuve CCM avec plaque,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSoxhletFull,Soxhlet avec cartouche,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRefluxLeft,"Réfrigérant à boules, raccords à gauche",,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemColdFeedLeft,Alimentation en eau vers la droite,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemColdDrainLeft,Évacuation de l’eau vers la gauche,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemColdFeed,Arrivée d’eau de refroidissement,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemColdDrain,Sortie d’eau de refroidissement,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSlopedHead,Tête de distillation inclinée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSlopedCondenser,Liebig incliné à rodages,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemReceivingBend,Allonge de recette ouverte,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemLongVigreux,Vigreux avec pointes,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHeavyKitasato,Fiole à vide à paroi épaisse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSepPhases,Ampoule avec deux phases,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPackedColumn,Colonne remplie de silice,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemStand,Support universel,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemClamp,Pince et noix,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRing,Anneau de support,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemLabJack,Support élévateur,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTripod,Trépied et grille,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSpatula,Spatule de pesée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMortar,Mortier et pilon,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemStirBar,Barreau aimanté,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHotplate,Plaque chauffante,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemStirrer,Agitateur magnétique chauffant,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMantle,Chauffe-ballon,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemWaterbath,Bain-marie thermostaté,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemIcebath,Bain de glace,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemOilbath,Bain d’huile,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHeatBlock,Bloc chauffant,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemReactor,Réacteur avec agitation,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemUltrasound,Cuve à ultrasons,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVortex,Mélangeur vortex,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemOrbitalShaker,Agitateur orbital,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemOverhead,Agitateur mécanique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCentrifuge,Centrifugeuse de paillasse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRapidCentrifuge,Microcentrifugeuse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemUltracentrifuge,Ultracentrifugeuse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRotavap,Évaporateur rotatif,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemLyophilizer,Lyophilisateur,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemOven,Étuve ventilée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVacOven,Étuve sous vide,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMuffle,Four à moufle,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFurnace,Four tubulaire,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFreeze,Congélateur,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemIncubator,Incubateur,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMicrowave,Réacteur micro-ondes,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemAutoclave,Autoclave,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPistonPump,Pompe à piston,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPeristaltic,Pompe péristaltique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemVacPump,Pompe à vide,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCirculator,Cryostat / circulateur,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemWater,Purificateur d’eau,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSonicProbe,Sonde à ultrasons,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMill,Broyeur de laboratoire,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSieve,Tamiseuse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBenchStand,Potence de paillasse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTallStand,Potence haute,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemShortStand,Potence basse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBenchClamp,Pince de fixation horizontale,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFunnelRing,Anneau de potence,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFlatStirrer,Agitateur de paillasse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBalance,Balance de précision,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemAnalyticBalance,Balance analytique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPhMeter,pH-mètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCondMeter,Conductimètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemThermMeter,Thermomètre électronique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTurbid,Turbidimètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRefract,Réfractomètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPolarim,Polarimètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDensity,Densimètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemViscosity,Viscosimètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemOxygen,Oxygénomètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPressure,Capteur de pression,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemLogger,Acquisition de données,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBuretteAuto,Burette automatique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTitrator,Titrateur automatique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemKarl,Titreur Karl Fischer,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemStat,Potentiostat / galvanostat,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPower,Alimentation continue,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemElectropheresis,Alimentation d’électrophorèse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemElectroCell,Cellule électrochimique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemProbePH,Électrode combinée de pH,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemProbeCond,Cellule conductimétrique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemProbeTemp,Sonde de température,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemWorkElectrode,Électrode de travail,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRefElectrode,Électrode de référence,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCounterElectrode,Contre-électrode,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSaltBridge,Pont salin,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGelTank,Cuve d’électrophorèse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMp,Banc de point de fusion,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFlame,Photomètre de flamme,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCalorimeter,Calorimètre à enceinte isolée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBlankCuvette,Cuve spectrophotométrique avec blanc,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemAnalyteCuvette,Cuve spectrophotométrique avec échantillon,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDippedPH,Électrode pH immergée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDippedCond,Sonde conductimétrique immergée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemInsetThermometer,Thermomètre de tête plongeant,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemClearCell,Cellule transparente à trois électrodes,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemClearGelTank,Cuve avec gel et électrodes,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemUvVis,Spectrophotomètre UV-visible,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemUvDiode,UV-visible à barrette de diodes,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFTIR,Spectromètre infrarouge FTIR,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemATR,Module ATR,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRaman,Spectromètre Raman,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFluorescence,Spectrofluorimètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemNmr,Spectromètre RMN,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBenchtopNmr,RMN de paillasse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMs,Spectromètre de masse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemESI,Source ESI,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTof,Analyseur TOF,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemQq,Triple quadripôle,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHplc,Système HPLC,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemUhplc,Système UHPLC,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemAutoSampler,Passeur d’échantillons,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDAD,Détecteur HPLC UV-DAD,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRID,Détecteur réfractométrique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGC,Chromatographe en phase gazeuse,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFID,Détecteur FID,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTCD,Détecteur TCD,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemIC,Chromatographe ionique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSEC,Chromatographie d’exclusion (SEC),,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTlcScanner,Densitomètre CCM,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemICPMS,Spectromètre ICP-MS,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemICPOES,Spectromètre ICP-OES,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemAAS,Absorption atomique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemXrd,Diffractomètre à rayons X,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemXrf,Fluorescence X,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemXps,Spectromètre XPS,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSem,Microscope électronique MEB,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTem,Microscope électronique MET,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMicroscope,Microscope optique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDsc,Calorimètre DSC,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTga,Analyse thermogravimétrique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemItc,Calorimètre de titrage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBomb,Calorimètre à bombe,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemChns,Analyseur élémentaire CHNS,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemToc,Analyseur de carbone organique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDls,Analyseur DLS,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemZeta,Analyseur de potentiel zêta,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRheo,Rhéomètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGoniometer,Goniomètre d’angle de contact,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSurface,Analyseur de surface BET,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGelDoc,Imageur de gel,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemPlateReader,Lecteur de microplaques,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFlowCyt,Cytomètre en flux,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemQpcr,Thermocycleur,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemOsmometer,Osmomètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCoulometer,Coulomètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemInjector,Injecteur à boucle,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHplcColumn,Colonne HPLC analytique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDADLiquid,Détecteur UV avec sortie liquide,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemHood,Sorbonne ventilée,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGlovebox,Boîte à gants,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemLaminar,Poste à flux laminaire,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSafetyCab,Armoire de sécurité,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGasBottle,Bouteille de gaz,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemRegulator,Détendeur à gaz,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGasFlow,Débitmètre de gaz,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemWaste,Bidon de collecte,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSharps,Collecteur de piquants,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemEyewash,Lave-yeux,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemShower,Douche de sécurité,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemExtinguisher,Extincteur,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMask,Protection respiratoire,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGoggles,Lunettes de protection,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemGloves,Gants de protection,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemTimer,Chronomètre,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemUvCabinet,Chambre UV,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBurner,Bec de chauffage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemFridge,Réfrigérateur de laboratoire,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemAirPump,Compresseur / air sec,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemSolventRack,Range-flacons,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemCustom,Bloc de laboratoire générique,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemNote,Texte / légende,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemArrow,Flèche de transfert,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemAxes,Repère de mesure,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemMark,Point d’échantillonnage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemBorder,Zone du montage,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemNozzle,Sens d’écoulement,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemDrops,Gouttes libres,,mountSymbols,Panneau repliable,fond,chemMountMode
+data-mount-choice=chemStepArrow,Flèche d’étape,,mountSymbols,Panneau repliable,fond,chemMountMode
+#mountSelect,Sélection,,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountRectangleSelect,Rectangle,,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountLassoSelect,Lasso,,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountConnect,Relier,W,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountOpticDuplicate,Dupliquer,D / Ctrl+D,mountsWorkspace,Conserver mountsWorkspace,raccord,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountConnected,Système relié,Maj+double clic,mountsWorkspace,Conserver mountsWorkspace,raccord,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountFocus,Cadrer la sélection,F,mountsWorkspace,Conserver mountsWorkspace,raccord,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountCallout,Légende fléchée,,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountRotate,Tourner 30°,R,mountsWorkspace,Conserver mountsWorkspace,pièce,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountAngle,Angle…,,mountsWorkspace,Conserver mountsWorkspace,pièce,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountDetach,Détacher,,mountsWorkspace,Conserver mountsWorkspace,pièce,chemMountMode
+#mountDetach,Détacher,,mountsWorkspace,Conserver mountsWorkspace,fond (inactif),mountOptics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountDelete,Supprimer,Suppr,mountsWorkspace,Conserver mountsWorkspace,raccord,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountMinus,Zoom arrière,,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountZoom,Zoom (%),,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountPlus,Zoom avant,,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountFit,Cadrer le document,,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountAppearance,Style du schéma,,mountsWorkspace,Conserver mountsWorkspace,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountExport,SVG,,mountsWorkspace,Conserver mountsWorkspace,Chauffage à reflux,chemMountMode
+#mountExport,SVG,,mountsWorkspace,Conserver mountsWorkspace,Diviseur de tension,mountElectrical
+#mountExport,SVG,,mountsWorkspace,Conserver mountsWorkspace,Banc avec lentille,mountOptics
+#mountExport,SVG,,mountsWorkspace,Conserver mountsWorkspace,Ressort et amortisseur en parallèle,mountMechanics
+#mountExport,SVG,,mountsWorkspace,Conserver mountsWorkspace,Chaîne thermique,mountThermal
+#mountExport,SVG,,mountsWorkspace,Conserver mountsWorkspace,Boucle hydraulique,mountFluids
+#mountExport,SVG,,mountsWorkspace,Conserver mountsWorkspace,Tube de Kundt,mountWaves
+#mountExport,SVG,,mountsWorkspace,Conserver mountsWorkspace,Champ magnétique d’un solénoïde,mountMagnetism
+#mountExport,SVG,,mountsWorkspace,Conserver mountsWorkspace,Chaîne de traitement,mountMeasurements
+#mountLabel,Étiquette,E,mountProperties,Conserver mountProperties,pièce,chemMountMode
+#mountTemplateSearch,Filtrer les montages,,mountModelsPane,Panneau repliable,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountTemplate,Choisir un montage prêt à poser,,mountModelsPane,Panneau repliable,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountUseTemplate,Insérer le modèle,,mountModelsPane,Panneau repliable,fond,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Fichier / Exporter le montage en SVG,Exporter le montage en SVG,,Palette / Fichier,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Dupliquer,Dupliquer,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Organiser la sélection…,Organiser la sélection…,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Sélectionner le système relié,Sélectionner le système relié,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Cadrer la sélection,Cadrer la sélection,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Sélectionner un élément,Sélectionner un élément,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Tourner l’élément de 30°,Tourner l’élément de 30°,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Rotation par angle…,Rotation par angle…,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Édition / Supprimer l’élément sélectionné,Supprimer l’élément sélectionné,,Palette / Édition,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Montage / Relier les éléments,Relier les éléments,,Palette / Montage,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Montage / Légende fléchée,Légende fléchée,,Palette / Montage,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Montage / Détacher la verrerie,Détacher la verrerie,,Palette / Montage,Palette Ctrl+K,palette Ctrl+K,chemMountMode
+commandPalette → Montage / Rechercher un symbole,Rechercher un symbole,,Palette / Montage,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Montage / Rechercher un montage,Rechercher un montage,,Palette / Montage,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Montage / Insérer le modèle sélectionné,Insérer le modèle sélectionné,,Palette / Montage,Palette Ctrl+K,palette Ctrl+K,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+studioMenuGroups → Électricité / Insérer une jonction,Insérer une jonction,J,Électricité,menu Électricité,fond,mountElectrical
+studioMenuGroups → Électricité / Numéroter les nœuds,Numéroter les nœuds,,Électricité,menu Électricité,fond,mountElectrical
+studioMenuGroups → Électricité / Afficher les réseaux,Afficher les réseaux,,Électricité,menu Électricité,fond,mountElectrical
+studioMenuGroups → Électricité / Calculer U et I…,Calculer U et I…,,Électricité,menu Électricité,fond,mountElectrical
+#mountElectrical,Électricité,,mountScope,Domaine puis atelier,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountOptics,Optique,,mountScope,Domaine puis atelier,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountMechanics,Mécanique,,mountScope,Domaine puis atelier,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountThermal,Thermodynamique,,mountScope,Domaine puis atelier,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountFluids,Fluides,,mountScope,Domaine puis atelier,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountWaves,Ondes et acoustique,,mountScope,Domaine puis atelier,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountMagnetism,Électromagnétisme,,mountScope,Domaine puis atelier,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountMeasurements,Capteurs et mesures,,mountScope,Domaine puis atelier,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+data-mount-choice=resistor,Résistance,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=variable,Résistance variable,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=pot,Potentiomètre,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=capacitor,Condensateur,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=polarcap,Condensateur polarisé,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=inductor,Bobine,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=fuse,Fusible,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=shunt,Shunt de courant,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=ntcResistor,Thermistance CTN à deux bornes,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=photoresistor,Photorésistance,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=crystal,Quartz,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=battery,Pile,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=cellpack,Batterie de piles,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=dc,Source continue,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=ac,Générateur sinusoïdal,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=current,Source de courant,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=motor,Moteur,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=generator,Alternateur,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=bulb,Lampe,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=cellSupply,"Pile, borne positive à droite",,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=switcher,Inverseur électrique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=functionGenerator,Générateur de fonctions,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=functionElectric,GBF de paillasse,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=open,Interrupteur ouvert,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=closed,Interrupteur fermé,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=earth,Masse électrique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=node,Jonction électrique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=bus,Nœud de signal,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=junction,Jonction électrique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=corner,Coude de fil,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=netLabel,Étiquette de réseau,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=rail,Borne d’alimentation,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=currentArrow,Flèche de courant,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=voltageArrow,Flèche de tension,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=terminalIn,Entrée électrique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=terminalOut,Sortie électrique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=refV,Référence de tension,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=ammeter,Ampèremètre,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=voltmeter,Voltmètre,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=ohmmeter,Ohmmètre,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=meter,Oscilloscope,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=scopeProbe,Sonde d’oscilloscope à deux bornes,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=wattmeter,Wattmètre,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=diode,Diode,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=led,LED,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=zener,Diode Zener,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=photo,Photodiode,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=schottky,Diode Schottky,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=npn,Transistor NPN,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=pnp,Transistor PNP,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=mos,MOSFET,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=transformer,Transformateur,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=relay,Relais,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=switchAnalog,Interrupteur analogique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=opamp,ALI européen (DIN / EN),,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=opampPower,ALI européen avec alimentation,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=opampEuropeanPlus,"ALI européen, entrée + en haut",,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=opampTriangle,ALI triangulaire,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=multiplierXY,Multiplieur analogique ×Y,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=gainBlockElectric,Bloc de gain électrique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=voltageControlled,Source de tension commandée,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=integrator,Intégrateur,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=derivator,Dérivateur,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=gain,Amplification,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=filter,Filtre,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=transfer,Bloc de transfert,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=sum,Somme,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=dacBlock,Convertisseur numérique-analogique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=adcBlock,Convertisseur analogique-numérique,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=counterIEC,Compteur d’impulsions,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=and,Porte ET,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=or,Porte OU,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=xor,Porte OU exclusif,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=nand,Porte NON-ET,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=nor,Porte NON-OU,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=not,Porte NON,,mountSymbols,Panneau repliable,fond,mountElectrical
+data-mount-choice=arrow,Flèche,,mountSymbols,Panneau repliable,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+data-mount-choice=axes,"Repère x, y",,mountSymbols,Panneau repliable,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+data-mount-choice=annotation,Texte,,mountSymbols,Panneau repliable,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+data-mount-choice=custom,Bloc générique à quatre ports,,mountSymbols,Panneau repliable,fond,mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountJunction,Jonction,J,mountsWorkspace,Conserver mountsWorkspace,fond,mountElectrical
+#mountNumberNodes,Numéroter les nœuds,,mountsWorkspace,Conserver mountsWorkspace,Diviseur de tension,mountElectrical
+#mountSolveCircuit,Calculer U et I,,mountsWorkspace,Conserver mountsWorkspace,Diviseur de tension,mountElectrical
+#mountCircuitCheck,Réseaux,,mountsWorkspace,Conserver mountsWorkspace,fond,mountElectrical
+#mountLabel,Nom,E,mountProperties,Conserver mountProperties,pièce,mountElectrical mountOptics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountValue,Valeur,,mountValueRow,Conserver mountValueRow,pièce,mountElectrical mountOptics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountLabelSide,Légende,,mountPositionRow,Conserver mountPositionRow,pièce,mountElectrical mountOptics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountNote,Note,,mountNoteRow,Conserver mountNoteRow,pièce,mountElectrical mountOptics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+commandPalette → Électricité / Insérer une jonction,Insérer une jonction,,Palette / Électricité,Palette Ctrl+K,palette Ctrl+K,mountElectrical
+commandPalette → Électricité / Numéroter les nœuds,Numéroter les nœuds,,Palette / Électricité,Palette Ctrl+K,palette Ctrl+K,mountElectrical
+commandPalette → Électricité / Afficher les réseaux,Afficher les réseaux,,Palette / Électricité,Palette Ctrl+K,palette Ctrl+K,mountElectrical
+commandPalette → Électricité / Calculer U et I…,Calculer U et I…,,Palette / Électricité,Palette Ctrl+K,palette Ctrl+K,mountElectrical
+#mountScientificStyle,Style du symbole…,,mountsWorkspace,Conserver mountsWorkspace,pièce,mountElectrical mountMagnetism
+studioMenuGroups → Optique / Tracer un axe optique,Tracer un axe optique,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Tracer un rayon lumineux,Tracer un rayon lumineux,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Faisceau parallèle,Faisceau parallèle,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Diffraction…,Diffraction…,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Caractéristiques optiques…,Caractéristiques optiques…,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Construire l’image,Construire l’image,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Type de tracé et attaches…,Type de tracé et attaches…,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Grilles et accrochage…,Grilles et accrochage…,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Paramétrer une étude…,Paramétrer une étude…,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Résultats et hypothèses…,Résultats et hypothèses…,,Optique,menu Optique,fond,mountOptics
+studioMenuGroups → Optique / Exporter les données (CSV),Exporter les données (CSV),,Optique,menu Optique,fond,mountOptics
+"mountSymbols → Sources, objets et propagation","Sources, objets et propagation",,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=pointLight,Source ponctuelle,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=extendedLight,Source étendue,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=spectralLamp,Lampe spectrale,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=fiber,Fibre optique,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=laser,Laser,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=rayObject,Objet optique fléché,,mountSymbols,Panneau repliable,fond,mountOptics
+mountSymbols → Lentilles et objectifs,Lentilles et objectifs,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=converge,Lentille convergente,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=diverge,Lentille divergente,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=thickConverge,Lentille biconvexe,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=thickDiverge,Lentille biconcave,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=planoConvex,Lentille plan-convexe,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=planoConcave,Lentille plan-concave,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=meniscusPlus,Ménisque convergent,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=meniscusMinus,Ménisque divergent,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=cylinderLens,Lentille cylindrique,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=customLens,Lentille personnalisable,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=objective,Objectif optique,,mountSymbols,Panneau repliable,fond,mountOptics
+mountSymbols → Miroirs et séparatrices,Miroirs et séparatrices,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=mirror,Miroir plan,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=concave,Miroir concave,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=convexMirror,Miroir convexe,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=parabolicMirror,Miroir parabolique,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=beam,Séparatrice,,mountSymbols,Panneau repliable,fond,mountOptics
+mountSymbols → Réfraction et milieux,Réfraction et milieux,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=prism,Prisme,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=planeInterface,Dioptre plan,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=sphereInterface,Dioptre sphérique,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=plate,Lame à faces parallèles,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=medium,Milieu transparent,,mountSymbols,Panneau repliable,fond,mountOptics
+mountSymbols → Interférences et diffraction,Interférences et diffraction,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=slit,Fente,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=doubleSlit,Fentes de Young,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=grating,Réseau de diffraction,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticMachZehnder,Interféromètre Mach–Zehnder,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticFizeau,Interféromètre de Fizeau,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticReflectiveGrating,Réseau blazé,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opaque,Obstacle opaque,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=apertureRound,Ouverture circulaire,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=apertureRect,Ouverture rectangulaire,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=interferometer,Interféromètre,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=iris,Diaphragme iris,,mountSymbols,Panneau repliable,fond,mountOptics
+mountSymbols → Polarisation,Polarisation,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=polarizer,Polariseur,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticNeutralDensity,Filtre à densité neutre,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticFilter,Filtre optique,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=wavePlate,Lame retardatrice,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=analyzer,Analyseur,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=jonesPrism,Prisme de Wollaston,,mountSymbols,Panneau repliable,fond,mountOptics
+"mountSymbols → Instruments, écrans et détection","Instruments, écrans et détection",,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=screen,Écran,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=benchOptic,Table optique,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticMirrorMount,Monture de miroir,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticGoniometer,Goniomètre,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticSpectrometer,Spectromètre compact,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticAutocollimator,Autocollimateur,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticBeamProfile,Profileur de faisceau,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=collimator,Collimateur,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=microscope,Microscope,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=telescope,Lunette / télescope,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=ccd,Caméra CCD,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=photodiode,Photodiode,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=detectorLight,Capteur optique,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=beamPower,Puissancemètre optique,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=fringeScreen,Écran à franges,,mountSymbols,Panneau repliable,fond,mountOptics
+mountSymbols → Études et graphiques,Études et graphiques,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticStudy,Étude / graphique optique,,mountSymbols,Panneau repliable,fond,mountOptics
+mountSymbols → Bibliothèque personnelle,Bibliothèque personnelle,,mountSymbols,Panneau repliable,fond,mountOptics
+data-mount-choice=opticImported,Symbole SVG importé,,mountSymbols,Panneau repliable,fond,mountOptics
+mountSymbols → Annotations et conventions,Annotations et conventions,,mountSymbols,Panneau repliable,fond,mountOptics
+#mountAxis,Axe optique,,mountsWorkspace,Conserver mountsWorkspace,fond,mountOptics
+#mountBeam,Faisceau parallèle,,mountsWorkspace,Conserver mountsWorkspace,fond,mountOptics
+#mountRay,Rayon lumineux,,mountsWorkspace,Conserver mountsWorkspace,fond,mountOptics
+#mountDiffraction,Diffraction…,,mountsWorkspace,Conserver mountsWorkspace,fond,mountOptics
+#mountOpticConstruction,Construire l’image,,mountsWorkspace,Conserver mountsWorkspace,fond,mountOptics
+#mountOpticConnection,Tracé…,,mountsWorkspace,Conserver mountsWorkspace,raccord,mountOptics
+#mountOpticGrid,Grille optique…,,mountsWorkspace,Conserver mountsWorkspace,fond,mountOptics
+#opticsStudyType,Choisir le type d’étude,,opticalTools,Panneau repliable,fond,mountOptics
+#opticsStudyAdd,Paramétrer,,opticalTools,Panneau repliable,fond,mountOptics
+#opticsStudyEdit,Modifier,,opticalTools,Panneau repliable,diffraction,mountOptics
+#opticsStudyCsv,CSV,,opticalTools,Panneau repliable,diffraction,mountOptics
+#opticsStudyResult,Résultats,,opticalTools,Panneau repliable,diffraction,mountOptics
+commandPalette → Optique / Tracer un axe optique,Tracer un axe optique,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Tracer un rayon lumineux,Tracer un rayon lumineux,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Faisceau parallèle,Faisceau parallèle,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Diffraction…,Diffraction…,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Caractéristiques optiques…,Caractéristiques optiques…,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Construire l’image,Construire l’image,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Type de tracé et attaches…,Type de tracé et attaches…,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Grilles et accrochage…,Grilles et accrochage…,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Paramétrer une étude…,Paramétrer une étude…,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Résultats et hypothèses…,Résultats et hypothèses…,,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+commandPalette → Optique / Exporter les données (CSV),Exporter les données (CSV),,Palette / Optique,Palette Ctrl+K,palette Ctrl+K,mountOptics
+#mountOpticalProperties,Caractéristiques optiques,,mountsWorkspace,Conserver mountsWorkspace,pièce,mountOptics
+data-mount-choice=mechanicalPoint,Point matériel,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=mechanicalPoint,Favori · Point matériel,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=fulcrum,Raccord mécanique,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=fulcrum,Favori · Raccord mécanique,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=block,Solide / masse,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=block,Favori · Solide / masse,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=mechanicalGround,Surface fixe,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=mechanicalGround,Favori · Surface fixe,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=incline,Plan incliné,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=incline,Favori · Plan incliné,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=bench,Rail / banc horizontal,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=bench,Favori · Rail / banc horizontal,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=projectile,Trajectoire parabolique,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=projectile,Favori · Trajectoire parabolique,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=spring,Ressort,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=spring,Favori · Ressort,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=damper,Amortisseur,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=damper,Favori · Amortisseur,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=rod,Tige rigide,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=rod,Favori · Tige rigide,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=rope,Corde,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=rope,Favori · Corde,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=lever,Levier,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=lever,Favori · Levier,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=pivot,Pivot / palier,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=pivot,Favori · Pivot / palier,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=pulley,Poulie,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=pulley,Favori · Poulie,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=pendulum,Pendule simple,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=pendulum,Favori · Pendule simple,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=gear,Engrenage,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=gear,Favori · Engrenage,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=mechanicalEnd,Extrémité libre,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=mechanicalEnd,Favori · Extrémité libre,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=axis,Glissière,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=axis,Favori · Glissière,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=force,Vecteur force,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=force,Favori · Vecteur force,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=velocity,Vecteur vitesse,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=velocity,Favori · Vecteur vitesse,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-choice=weight,Poids,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=weight,Favori · Poids,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=arrow,Favori · Flèche,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=axes,"Favori · Repère x, y",,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=annotation,Favori · Texte,,mountSymbols,Panneau repliable,fond,mountMechanics
+data-mount-favorite=custom,Favori · Bloc générique à quatre ports,,mountSymbols,Panneau repliable,fond,mountMechanics
+#mountQuickLink,Type de liaison à tracer,,mountsWorkspace,Conserver mountsWorkspace,fond,mountMechanics
+#mountMechanicalGrid,Grille mécanique…,,mountsWorkspace,Conserver mountsWorkspace,fond,mountMechanics
+#mountMechanicalGuide,Construction…,,mountsWorkspace,Conserver mountsWorkspace,fond,mountMechanics
+#mountTikz,TikZ,,mountsWorkspace,Conserver mountsWorkspace,Ressort et amortisseur en parallèle,mountMechanics
+#mountInspectTab,Sélection,,mountMechanicsTabs,Panneau repliable,fond,mountMechanics
+#mountModelsTab,Modèles,,mountMechanicsTabs,Panneau repliable,fond,mountMechanics
+#mountLayersTab,Calques,,mountMechanicsTabs,Panneau repliable,fond,mountMechanics
+#mountCopySelection,Copier,Ctrl+C,mountSelectionTools,Panneau repliable,raccord,mountMechanics
+#mountPasteSelection,Coller,Ctrl+V,mountSelectionTools,Panneau repliable,après copie,mountMechanics
+#mountArrangeSelection,Organiser…,,mountSelectionTools,Panneau repliable,pièce,mountMechanics
+#mountMechanicalConnection,Liaison mécanique…,,mountsWorkspace,Conserver mountsWorkspace,raccord,mountMechanics
+#mountInspectLinkLabel,Légende,,mountInspectLink,Panneau repliable,raccord,mountMechanics
+#mountSelectionLayer,Calque de la sélection,,mountSelectionLayerRow,Panneau repliable,raccord,mountMechanics
+mountInspectActions → Paramètres…,Paramètres…,,mountInspectActions,Panneau repliable,raccord,mountMechanics
+mountInspectActions → Dupliquer,Dupliquer,,mountInspectActions,Panneau repliable,raccord,mountMechanics
+mountInspectActions → Supprimer,Supprimer,,mountInspectActions,Panneau repliable,raccord,mountMechanics
+#mountInspectX,X,,mountInspectCoordinates,Panneau repliable,pièce,mountMechanics
+#mountInspectY,Y,,mountInspectCoordinates,Panneau repliable,pièce,mountMechanics
+#mountInspectAngle,Angle (°),,mountInspectCoordinates,Panneau repliable,pièce,mountMechanics
+#mountInspectScale,Échelle,,mountInspectCoordinates,Panneau repliable,pièce,mountMechanics
+#mountLabel,Nom,E,mountProperties,Panneau repliable,pièce,mountMechanics
+#mountValue,Valeur,,mountValueRow,Panneau repliable,pièce,mountMechanics
+#mountLabelSide,Légende,,mountPositionRow,Panneau repliable,pièce,mountMechanics
+#mountNote,Note,,mountNoteRow,Panneau repliable,pièce,mountMechanics
+#mountNewLayer,Nouveau calque,,mountLayersPane,Panneau repliable,calques,mountMechanics
+mountLayerList → Masquer,Masquer,,mountLayerList,Panneau repliable,calques,mountMechanics
+mountLayerList → Figer,Figer,,mountLayerList,Panneau repliable,calques,mountMechanics
+mountLayerList → Nom,Nom,,mountLayerList,Panneau repliable,calques,mountMechanics
+data-mount-choice=heater,Plaque chauffante,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=bath,Bain thermostaté,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=thermalres,Résistance thermique,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=wall,Paroi,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=exchanger,Échangeur,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=condenser,Réfrigérant,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=heatsink,Dissipateur à ailettes,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=thermalJunction,Nœud thermique,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=heatcapacity,Capacité thermique,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=beaker,Bécher,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=flask,Erlenmeyer,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=burette,Burette,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=stirrer,Agitateur magnétique,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=retort,Ballon à distiller,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=thermoReservoir,Réservoir de thermostat,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=thermometer,Thermomètre,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=thermocouple,Thermocouple,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=pt100,Sonde Pt100,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=thermistor,Thermistance CTN,,mountSymbols,Panneau repliable,fond,mountThermal
+data-mount-choice=heatFlow,Flux thermique,,mountSymbols,Panneau repliable,fond,mountThermal
+name=side,Côté,,dialogBody,Conserver dialogBody,annotation,mountThermal mountMeasurements
+#confirm,Appliquer,,dialogForm,Conserver dialogForm,annotation,mountThermal mountMeasurements
+data-mount-choice=tee,Raccord en T,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=pipe,Conduite,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=valve,Vanne,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=pump,Pompe,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=turbine,Turbine,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=filterfluid,Filtre / membrane,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=nozzle,Tuyère,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=piston,Piston,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=tank,Réservoir,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=reservoirPair,Vases communicants,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=fluidT,Jonction hydraulique,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=manometer,Manomètre,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=utube,Tube en U,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=pressureTap,Prise de pression,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=venturi,Venturi,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=rotameter,Débitmètre à flotteur,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=pitot,Tube de Pitot,,mountSymbols,Panneau repliable,fond,mountFluids
+data-mount-choice=speaker,Haut-parleur,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=mic,Microphone,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=soundsource,Source acoustique,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=soundreceiver,Récepteur acoustique,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=ultrasource,Émetteur ultrasonore,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=ultrareceiver,Récepteur ultrasonore,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=buzzer,Vibreur,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=stringDriver,Excitateur de corde,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=tuningfork,Diapason,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=wave,Onde sinusoïdale,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=standing,Nœuds et ventres d’une onde,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=kundt,Tube de Kundt,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=resonator,Résonateur acoustique,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=drum,Membrane vibrante,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=waveguide,Guide d’onde,,mountSymbols,Panneau repliable,fond,mountWaves
+data-mount-choice=charge,Charge ponctuelle,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=parallelplates,Armatures parallèles,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=field,Champ uniforme,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=magnet,Aimant N–S,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=antenna,Antenne,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=solenoid,Solénoïde,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=helmholtz,Bobines de Helmholtz,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=electromag,Électroaimant,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=magnetField,Aimant avec axe de champ,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=inductionRing,Spire de mesure,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=faraday,Cage de Faraday,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=hallPlate,Plaque à effet Hall,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=hall,Sonde à effet Hall,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=fluxmeter,Fluxmètre,,mountSymbols,Panneau repliable,fond,mountMagnetism
+data-mount-choice=positionSensor,Détecteur de position,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=speedSensor,Capteur de vitesse,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=encoder,Codeur rotatif,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=newtonmeter,Dynamomètre,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=weighing,Capteur de force,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=accelerometer,Accéléromètre,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=balancePhysics,Balance de mesure,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=gatePhysics,Barrière photoélectrique,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=rotor,Moteur avec arbre,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=strain,Jauge de déformation,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=probe,Point de mesure,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=chronograph,Chronomètre numérique,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=frequency,Fréquencemètre,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=daq,Interface d’acquisition,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=multisensor,Multimètre numérique,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=scopeSignal,Oscilloscope à deux entrées,,mountSymbols,Panneau repliable,fond,mountMeasurements
+data-mount-choice=counter,Compteur d’impulsions,,mountSymbols,Panneau repliable,fond,mountMeasurements
+#mountPortType,Type de borne du bloc,,mountPortTypeRow,Conserver mountPortTypeRow,pièce (inactif),mountMeasurements
+#mountDrawing,Montage de la page,,Montages,Conserver Montages,Source · plusieurs montages du même atelier,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountPendulumAngle,Angle du pendule…,,Montages,Conserver Montages,Source · pendule sélectionné,mountMechanics
+#drawImageInput,Importer une image,,Dessin,Conserver Dessin,Source · outil image,drawMode
+#fileInput,Choisir un fichier,,Fichier,Conserver Fichier,Source · dialogue d’import,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+#mountPortType,Type de borne du bloc,,Propriétés,Conserver Propriétés,Source · bloc personnalisé sans liaison,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+graphicItemCommands → Modifier le texte,Modifier le texte,,Inspecteur,Conserver Inspecteur,Source · texte ou nœud,structureMode drawMode
+graphicItemCommands → Modifier la plaque CCM,Modifier la plaque CCM,,Inspecteur,Conserver Inspecteur,Source · plaque CCM,structureMode drawMode
+graphicItemCommands → Modifier le gel,Modifier le gel,,Inspecteur,Conserver Inspecteur,Source · gel,structureMode drawMode
+graphicItemCommands → Exporter les positions en CSV,Exporter les positions en CSV,,Inspecteur,Conserver Inspecteur,Source · gel ou plaque,structureMode drawMode
+graphicItemCommands → Étalonner le gel,Étalonner le gel,,Inspecteur,Conserver Inspecteur,Source · gel,structureMode drawMode
+graphicItemCommands → Modifier le contenu,Modifier le contenu,,Inspecteur,Conserver Inspecteur,"Source · encadré, bulle ou tableau",structureMode drawMode
+graphicItemCommands → Ouvrir le montage,Ouvrir le montage,,Inspecteur,Conserver Inspecteur,Source · montage,structureMode drawMode
+graphicItemCommands → Style graphique,Style graphique,,Inspecteur,Conserver Inspecteur,Source · forme hors montage et plaque,structureMode drawMode
+graphicItemCommands → Courbure et attaches,Courbure et attaches,,Inspecteur,Conserver Inspecteur,Source · flèche courbe ou demi-flèche,structureMode drawMode
+graphicItemCommands → Conditions de réaction,Conditions de réaction,,Inspecteur,Conserver Inspecteur,Source · flèche,structureMode drawMode
+graphicItemCommands → Inverser le sens,Inverser le sens,,Inspecteur,Conserver Inspecteur,Source · flèche,structureMode drawMode
+graphicItemCommands → Style suivant,Style suivant,,Inspecteur,Conserver Inspecteur,Source · flèche,structureMode drawMode
+keydown → Annuler le geste,Annuler le geste,Échap,Canevas,Conserver Canevas,Source · geste en cours,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+keydown → Déplacer la sélection,Déplacer la sélection,Flèches,Canevas,Conserver Canevas,Source · sélection et focus SVG,structureMode drawMode chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+keydown → Contraindre le mouvement,Contraindre le mouvement,Maj,Canevas,Conserver Canevas,Source · déplacement de montage,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+keydown → Suspendre l’accrochage,Suspendre l’accrochage,Alt,Canevas,Conserver Canevas,Source · déplacement de montage,chemMountMode mountElectrical mountOptics mountMechanics mountThermal mountFluids mountWaves mountMagnetism mountMeasurements
+keydown → Déplacer le plan,Déplacer le plan,Espace,Canevas,Conserver Canevas,Source · hors bouton,structureMode drawMode
+keydown → Terminer le contour,Terminer le contour,Entrée / Maj+Entrée,Canevas,Conserver Canevas,Source · contour en cours,structureMode drawMode
+keydown → Terminer le tracé,Terminer le tracé,Entrée,Canevas,Conserver Canevas,Source · tracé en cours,structureMode drawMode
+keydown → Choisir ou substituer un élément,Choisir ou substituer un élément,C N O S I,Canevas,Conserver Canevas,Source · atome unique pour substituer,structureMode
+keydown → Ordre de liaison,Ordre de liaison,1 2 3,Canevas,Conserver Canevas,Source · structure,structureMode
+keydown → Changer la charge,Changer la charge,+ / -,Canevas,Conserver Canevas,Source · atome unique,structureMode

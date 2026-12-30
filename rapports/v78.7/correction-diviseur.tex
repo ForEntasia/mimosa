@@ -1,0 +1,40 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\begin{document}
+\section*{Correction de circuit}
+R2 $\cdot$ Thévenin $\cdot$ Détaillé\par
+Grandeurs demandées $\cdot$ U (V), I (A), P (W)\par
+Continu établi à 20 $^{\circ}$C, référence 0 à 0 V. Corrections continues du dessin, aux valeurs nominales.\par
+U = V(P1) $-$ V(P2), I de P1 vers P2. P est la puissance reçue.\par
+E = 10 V $\cdot$ R1 = 10000 $\Omega$ $\cdot$ R2 = 10000 $\Omega$\par
+V $\cdot$ Résistance d'entrée ($\Omega$) = 10000\par
+\subsection*{Équivalent vu par la charge}
+Retirer R2 et calculer la tension à vide. E = 5 V.\par
+Annuler les sources indépendantes en conservant les sources commandées et les impédances internes. Injecter 1 A de 0 vers N2.\par
+Rth = Uessai / Iessai = 5000 V / 1 A = 5000 $\Omega$.\par
+\subsection*{Superposition à vide}
+E seule $\cdot$ 5 V\par
+Somme des contributions = 5 V.\par
+\subsection*{Loi des mailles et loi d'Ohm}
+E $-$ Rth $\times$ I$_{1}$$_{2}$ $-$ U$_{1}$$_{2}$ = 0 et U$_{1}$$_{2}$ = R $\times$ I$_{1}$$_{2}$.\par
+E = (Rth + R) $\times$ I$_{1}$$_{2}$.\par
+I$_{1}$$_{2}$ = 5 / (5000 + 10000) = 0,00033333333 A.\par
+U$_{1}$$_{2}$ = 10000 $\times$ 0,00033333333 = 3,3333333 V.\par
+\subsection*{Vérification directe}
+Avec la charge reconnectée, le système nodal donne 0,00033333333 A.\par
+Écart absolu = 0 A.\par
+\subsection*{Signes et dimensions}
+V / $\Omega$ = A et $\Omega$ $\times$ A = V.\par
+Selon les flèches du dessin, U = 3,3333333 V et I = 0,00033333333 A.\par
+P = U $\times$ I = (3,3333333) $\times$ (0,00033333333) = 0,0011111111 W. V $\times$ A = W.\par
+\subsection*{Résultat}
+\[\boxed{U = 3{,}3333333\,\mathrm{V}}\]
+\[\boxed{I = 0{,}00033333333\,\mathrm{A}}\]
+\[\boxed{P = 0{,}0011111111\,\mathrm{W}}\]
+Hors transitoires et saturation. Les calculs précèdent l'arrondi à huit chiffres significatifs.\par
+En continu idéal, un condensateur est ouvert et une bobine est en court-circuit. Les tolérances ne sont pas balayées. Un réseau flottant ou des sources incompatibles empêchent la résolution.\par
+\end{document}
