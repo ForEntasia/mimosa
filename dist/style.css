@@ -1382,3 +1382,26 @@ button { min-width:24px; min-height:24px }
 #undoList b { display:block; padding:4px 9px 6px; font-size:.85rem }
 #undoList button { display:block; width:100%; min-height:32px; padding:5px 9px; text-align:left; white-space:normal; border-color:transparent; background:none }
 #undoList button.within { background:var(--active) }
+
+/* Pages : étiquettes, gestes et vignettes */
+.page-kind { display:inline-flex; align-items:center; flex:none; margin-right:5px; opacity:.8 }
+.page-kind:empty { display:none }
+.page-kind .ico { width:15px; height:15px }
+.page-kind b { font-size:.75rem; margin-left:1px }
+#pageTabs button { display:flex; align-items:center }
+.page-target { outline:2px dashed var(--accent); outline-offset:-2px }
+#pageMenu { width:210px; z-index:40 }
+#pageMenu[hidden] { display:none }
+#pageMenu button { display:block; width:100%; min-height:32px; padding:5px 9px; text-align:left; border-color:transparent; background:none }
+#pageMenu button:enabled:is(:hover,:focus-visible) { background:var(--active) }
+#pageCards { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; margin-bottom:14px; max-height:46dvh; overflow:auto; padding:2px }
+#pageCards button { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:2px; height:auto; padding:6px; text-align:left; white-space:normal }
+#pageCards button[aria-pressed=true] { border-color:var(--accent); background:var(--active) }
+.page-picture { display:flex; align-items:center; justify-content:center; height:84px; background:#fff; color:#1c302a; border-radius:6px; overflow:hidden }
+.page-picture svg:not(.ico) { width:100%; height:100% }
+#pageCards b { font-size:.82rem; overflow-wrap:anywhere }
+#pageCards small { color:var(--muted); font-size:.78rem }
+
+#pageAsk { position:fixed; z-index:6; transform:translateX(-50%); width:max-content; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:7px 9px 7px 14px; background:var(--panel); border:1px solid var(--accent); border-radius:10px; box-shadow:0 4px 18px #0003; font-size:.88rem }
+#pageAsk button { border:1px solid var(--accent); min-height:32px; padding:4px 11px; font-size:.85rem }
+@media print { #pageAsk { display:none } }

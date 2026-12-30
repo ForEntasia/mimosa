@@ -2,6 +2,16 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.11 · Des pages claires
+
+Fichier autonome : [mimosa-v78.19.11.html](mimosa-v78.19.11.html). [Rapport](reports/U08/pages.md)
+
+- **Chaque page dit ce qu’elle contient.** Un dessin sur l’onglet, une infobulle, et un signe quand la page mélange plusieurs sujets.
+- **Nouvelle page ou même page ?** Changer de type d’atelier sur une page remplie pose la question une fois, sans rien bloquer.
+- **Des vignettes dans la fenêtre Pages.** Glisser pour ranger, double-clic pour renommer, clic droit pour dupliquer ou supprimer, aussi sur les onglets.
+- **Un seul type de fichier.** Enregistrer donne toujours un projet `.orbproj`. Les anciens `.orbital` s’ouvrent toujours.
+- **Le projet a son propre nom,** qui devient celui du fichier.
+
 ## Mimosa v78.19.10 · Un seul historique
 
 Fichier autonome : [mimosa-v78.19.10.html](mimosa-v78.19.10.html). [Rapport](reports/U08/historique.md)

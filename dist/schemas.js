@@ -120,6 +120,7 @@ export function initSchemas(api) {
     image:()=>editor?editor.image():Promise.reject(Error('L’éditeur se charge encore.')),
     copyImage:()=>editor.imageCopie(),
     thumbnail:entry=>editor.vignette(entry),
+    preview:objects=>editor?.apercu(objects)??null,
     take:entry=>later(()=>editor.prend(entry)),
     tool:()=>editor?.outil()??'',
     selected:()=>editor?.choisit()??0,

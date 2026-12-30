@@ -238,6 +238,19 @@
       cv.focus({ preventScroll: true });
       return c;
     },
+    // Petite image d'une feuille gardée dans le projet
+    apercu(objets) {
+      const garde = doc,
+        v = VARS;
+      try {
+        doc = sane(objets).slice(0, 400);
+        applyVars();
+        return '<svg aria-hidden="true">' + doc.map(q => svgOf(q)).join('') + '</svg>';
+      } finally {
+        doc = garde;
+        VARS = v;
+      }
+    },
     vignette(o) {
       if (o.t) return thumb(o.t);
       const garde = doc,

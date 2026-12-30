@@ -29,7 +29,7 @@ export function validateProject(input) {
     return {...page,document:validateDoc(page.document)};
   }
   const pages=input.pages.map(checkPage);
-  const project={...unknownFields(input,'project'),format:input.format,version:1,pages,active:ids.has(input.active)?input.active:pages[0].id};
+  const project={...unknownFields(input,'project'),format:input.format,version:1,...(typeof input.name==='string'&&input.name.trim()?{name:input.name.trim().slice(0,96)}:{}),pages,active:ids.has(input.active)?input.active:pages[0].id};
   if(input.trash!==undefined) {
     if(!Array.isArray(input.trash)||input.trash.length>10) throw Error('Corbeille de projet invalide.');
     if(input.trash.length) project.trash=input.trash.map(entry=>{

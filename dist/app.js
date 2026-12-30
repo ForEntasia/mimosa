@@ -22,6 +22,7 @@ import {createMessages,errorText,messageKind} from './messages.js';
 import {createZones} from './parcours.js';
 import {createJournal,describeChange} from './historique.js';
 import {createUndoList} from './annulation.js';
+import {pageKinds,mixesPage,movePage,createPageGestures,kindIcon} from './pages.js';
 import {mountSvgExport} from './mountview.js';
 import {keyLabel,commandName,labelToolbar,commandRecord,menuRecords,searchCommands,renderMenus} from './commandes.js';
 import {foldSymbol} from './symbolindex.js';
@@ -303,13 +304,40 @@ async function placeSchema() {
   } catch(error) {showError(error);}
 }
 let messagePlace='';
+// Changer d’atelier sur une page déjà remplie : proposer une page à part, sans bloquer.
+const mixedPages=new Set();
+const targetKind=()=>schemas?.active?'course':mountMode?(mountDomain==='chemistry'?'chemistryMounts':mountEditor.scope()):workMode;
+function untouchedSample() {
+  const sample=aspirin();
+  return doc.title===sample.title&&!doc.items.length&&doc.atoms.length===sample.atoms.length&&doc.atoms.every((a,i)=>a.el===sample.atoms[i].el&&a.x===sample.atoms[i].x&&a.y===sample.atoms[i].y);
+}
+function closeAsk() {$('pageAsk')?.remove?.();}
+function askPage() {
+  closeAsk();
+  const page=activePage(),kinds=kindsOf(page),target=targetKind(),key=page.id+target;
+  if(!window.matchMedia||!mixesPage(kinds,target)||mixedPages.has(key)||untouchedSample()||project.pages.length>=40) return;
+  const box=document.createElement('div'),text=document.createElement('span'),fresh=document.createElement('button'),stay=document.createElement('button');
+  box.id='pageAsk';box.setAttribute('role','group');box.setAttribute('aria-label','Page à utiliser');
+  text.setAttribute('role','status');text.textContent='« '+doc.title+' » contient déjà : '+kinds.map(k=>k.name).join(', ')+'.';
+  fresh.type=stay.type='button';fresh.textContent='Nouvelle page';stay.textContent='Sur cette page';
+  const back={mode:schemas?.active?'schemas':workspaceMode(),subject:mountEditor?.scope()};
+  fresh.onclick=()=>{closeAsk();appendPage();returnToWorkshop(back);closeAsk();sheetNow().focus?.({preventScroll:true});};
+  stay.onclick=()=>{mixedPages.add(key);closeAsk();sheetNow().focus?.({preventScroll:true});};
+  box.append(text,fresh,stay);document.body.append(box);
+  requestAnimationFrame(()=>{
+    const sheet=(schemas?.active?$('schemasWorkspace'):sheetNow()).getBoundingClientRect();
+    box.style.left=Math.round(sheet.left+sheet.width/2)+'px';box.style.top=Math.round(sheet.bottom-160)+'px';box.style.maxWidth=Math.max(200,Math.min(620,sheet.width-24))+'px';
+  });
+}
+// Agir sur la page vaut réponse : elle reste mélangée.
+function answerAsk() {if($('pageAsk')) {mixedPages.add(project.active+targetKind());closeAsk();}}
 function refreshWorkspace() {
   const mode=workspaceMode(),structure=mode==='structure',draw=mode==='draw';
   const physics=mode==='mounts';
   if(!physics) chemistryModule=mode;
   // Les messages appartiennent à l’atelier quitté.
   const place=mode+(physics?mountEditor?.scope():'')+Boolean(schemas?.active);
-  if(place!==messagePlace) {if(messagePlace) messages.clear();messagePlace=place;}
+  if(place!==messagePlace) {if(messagePlace) {messages.clear();askPage();}messagePlace=place;}
   $('chemistryModules').hidden=physics;
   $('mountScope').hidden=!physics;
   $('chemistryMode').setAttribute('aria-pressed',String(!physics));
@@ -1123,6 +1151,7 @@ function pushHistory(before) {
   history.push(before);
   const max=doc.atoms.length+doc.bonds.length>12000?10:50;
   while(history.length>max) {history.shift();journal.trim(project.active,'doc');}
+  answerAsk();
   journal.add({page:project.active,kind:'doc',mode:workspaceMode(),subject:mountEditor?.scope()});
   dropFuture();
 }
@@ -2062,21 +2091,21 @@ bindCanvasZoom(stage,{
   zoom:(factor,event)=>{if(!drag) zoom(factor,Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)?stagePoint(event):undefined);},
   pan:delta=>{if(!drag&&delta) {view.x-=delta;schedule();}}
 });
-function filename(ext) {
-  return (doc.title.trim().replace(/[^\p{L}\p{N}._-]+/gu,'-').replace(/^[.-]+|[.-]+$/g,'')||'orbital')+'.'+ext;
+const projectName=()=>project.name??project.pages[0].document.title;
+function filename(ext,name=doc.title) {
+  return (name.trim().replace(/[^\p{L}\p{N}._-]+/gu,'-').replace(/^[.-]+|[.-]+$/g,'')||'orbital')+'.'+ext;
 }
-function download(data,ext,mime) {
+function download(data,ext,mime,name) {
   const blob=data instanceof Blob?data:new Blob([data],{type:mime});
   const url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;link.download=filename(ext);link.click();
+  link.href=url;link.download=filename(ext,name);link.click();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function saveFile() {
   autosave();
-  // Le format d’une page seule ne contient pas les schémas de cours.
-  const many=project.pages.length>1||Boolean(activePage().schema||project.trash?.length);
-  download(JSON.stringify(many?project:doc,null,2),many?'orbproj':'orbital','application/json');
-  setStatus(project.trash?.length?'Projet téléchargé avec sa corbeille':many?(project.pages.length>1?'Projet multipage téléchargé':'Projet téléchargé avec son schéma de cours'):'Document Mimosa téléchargé');
+  // Toujours le projet entier. Une page seule (.orbital) se trouve dans Exporter.
+  download(JSON.stringify(project,null,2),'orbproj','application/json',projectName());
+  setStatus(project.trash?.length?'Projet téléchargé avec sa corbeille':'Projet téléchargé · '+project.pages.length+(project.pages.length>1?' pages':' page'));
 }
 function openDialog() {
   if(workspaceMode()!=='structure') {
@@ -2180,7 +2209,7 @@ function exportDialog(initial='svg') {
     if(fmt==='orbproj') {
       schemas?.flush();
       activePage().document=doc;
-      download(JSON.stringify(project,null,2),fmt,'application/json');
+      download(JSON.stringify(project,null,2),fmt,'application/json',projectName());
     } else if(fmt==='orbital') download(JSON.stringify(source,null,2),fmt,'application/json');
     else if(['odg','odt'].includes(fmt)) download(exportOpenDocument(source,fmt,paintOpts()),fmt);
     else if(encoder) download(encoder(source),fmt==='v3000'?'mol':fmt,fmt==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8');
@@ -2499,7 +2528,7 @@ function drawingKey(e) {
 const sheetNow=()=>schemas?.active?$('schemasFrame')??$('schemasWorkspace'):mountMode?$('mountStage'):stage;
 const moveZone=createZones(()=>[
   ['Barre du haut',screen?.active?$('screenTop'):document.querySelector('.studio-header')],['Outils',screen?.active?$('screenRail'):mountMode?$('mountToolsBar'):$('tools')],
-  ['Bibliothèque',screen?.active?$('screenSide'):$('symbolPanel')],['Feuille',sheetNow()],['Message',$('sheetMessage')],['Actions sur la sélection',$('objectBar')],
+  ['Bibliothèque',screen?.active?$('screenSide'):$('symbolPanel')],['Feuille',sheetNow()],['Message',$('sheetMessage')],['Question',$('pageAsk')],['Actions sur la sélection',$('objectBar')],
   ['Réglages',mountMode?$('modelPanel'):$('inspector')],['Pages',document.querySelector('.page-line')]
 ].filter(([,node])=>node));
 const changeZone=back=>{const name=moveZone(back);if(name) $('statusText').textContent='Zone : '+name;};
@@ -2561,14 +2590,72 @@ window.addEventListener('pagehide',()=>{
   // Ce navigateur peut perdre les dernières données au rechargement.
   try {keepTabCopy(localStorage,sessionStorage);} catch {}
 });
+const kindsOf=page=>pageKinds(page===activePage()?{...page,document:doc}:page,Object.fromEntries(Object.entries(physicsSections).map(([id,p])=>[id,p.name])));
+const pageTip=(page,kinds)=>page.document.title+' · '+(kinds.length?(kinds.length>1?'Page mélangée : ':'')+kinds.map(k=>k.name).join(', '):'Page vide')+' · Double-clic pour renommer';
+function renamePage(page) {
+  modal('Renommer la page','<label>Nom de la page<input name="title" maxlength="96" required></label>',data=>{
+    const title=data.get('title').trim();
+    if(!title) throw Error('Saisis un nom.');
+    if(page.id!==project.active) changePage(page.id);
+    if(doc.title!==title) commit(()=>{doc.title=title;});
+    setStatus('Page renommée · '+title);
+  },'Renommer');
+  const field=$('dialogForm').elements.title;field.value=page.document.title;field.select();
+}
+function duplicatePage(page) {
+  if(project.pages.length>=40) {setStatus('Limite de 40 pages atteinte');return;}
+  schemas?.flush();
+  appendPage({...structuredClone(page===activePage()?doc:page.document),title:(page.document.title+' · copie').slice(0,96)},page);
+}
+function reorderPages(from,to) {
+  if(!movePage(project.pages,from,to)) return;
+  renderPageTabs();autosave();setStatus('Page déplacée en position '+(to+1));
+  if($('dialog').open&&$('pageCards')) pageDialog();
+}
+const bindPage=createPageGestures({pages:()=>project.pages,rename:renamePage,duplicate:page=>{duplicatePage(page);$('dialog').close();},
+  remove(page) {if(page.id!==project.active) changePage(page.id);removePage();},reorder:reorderPages});
+// Vignettes de toutes les pages, en tête de la fenêtre Pages.
+function pageCards() {
+  const grid=document.createElement('div');grid.id='pageCards';
+  for(const page of project.pages) {
+    const card=document.createElement('button'),picture=document.createElement('span'),name=document.createElement('b'),note=document.createElement('small');
+    const kinds=kindsOf(page),source=page===activePage()?doc:page.document;
+    card.type='button';picture.className='page-picture';name.textContent=page.document.title;note.textContent=kinds.map(k=>k.name).join(', ')||'Page vide';
+    card.title=pageTip(page,kinds);card.setAttribute('aria-pressed',String(page.id===project.active));
+    try {
+      let image=null;
+      if(source.atoms.length+source.items.length&&source.atoms.length+source.items.length<2000) image=drawingThumb(source);
+      else if(page.schema?.objets?.length) {
+        const text=schemas?.preview(page.schema.objets);
+        if(text) {const box=document.createElement('template');box.innerHTML=text;image=box.content.firstElementChild;}
+      }
+      if(image) {
+        for(const node of image.querySelectorAll?.('[id]')??[]) node.removeAttribute('id');
+        image.setAttribute('aria-hidden','true');picture.append(image);
+      } else picture.append(kindIcon(kinds));
+    } catch {picture.append(kindIcon(kinds));}
+    card.append(picture,name,note);
+    // Le premier clic d’un double-clic ne doit pas refaire la fenêtre : attendre un peu.
+    let timer=0;
+    card.onclick=e=>{clearTimeout(timer);if(e.detail>1) return;timer=setTimeout(()=>{if(page.id!==project.active) {changePage(page.id);if($('pageCards')) pageDialog();}},e.detail?260:0);};
+    card.addEventListener('dblclick',()=>clearTimeout(timer));
+    bindPage(card,page);grid.append(card);
+  }
+  $('dialogBody').prepend(grid);
+  for(const image of grid.querySelectorAll?.('.page-picture svg:not([viewBox])')??[]) {
+    const b=image.getBBox?.();if(b&&(b.width||b.height)) image.setAttribute('viewBox',[b.x-6,b.y-6,b.width+12,b.height+12].join(' '));
+  }
+}
 function renderPageTabs() {
   const tabs=$('pageTabs');
   const buttons=project.pages.map(page=>{
     const button=document.createElement('button'),label=document.createElement('span');
     const active=page.id===project.active;
-    label.textContent=page.document.title;button.append(label);
-    button.title=page.document.title;button.classList.toggle('active',active);
+    const kinds=kindsOf(page);
+    label.textContent=page.document.title;button.append(kindIcon(kinds),label);
+    button.title=pageTip(page,kinds);button.classList.toggle('active',active);
     button.setAttribute('aria-pressed',String(active));button.onclick=()=>changePage(page.id);
+    bindPage(button,page);
     return button;
   });
   tabs.replaceChildren(...buttons);
@@ -2583,7 +2670,7 @@ function renderPageGuide() {
     svg('rect',{x:-w/2+m,y:-h/2+m,width:w-2*m,height:h-2*m,fill:'none',stroke:color,'stroke-dasharray':'5 5'}));
 }
 function changePage(id,force=false) {
-  schemas?.flush();
+  schemas?.flush();closeAsk();
   if(id===project.active&&!force) return;
   if(!force) {
     activePage().document=doc;
@@ -2727,7 +2814,8 @@ function recoverPage(id) {
 }
 function pageDialog() {
   const current=activePage(),number=project.pages.indexOf(current)+1;
-  modal('Pages du projet',`<label>Format<select name="paper"><option>A4</option><option>A3</option><option>Letter</option></select></label>
+  modal('Pages du projet',`<label>Nom du projet et du fichier<input name="projectName" maxlength="96"></label>
+    <label>Format<select name="paper"><option>A4</option><option>A3</option><option>Letter</option></select></label>
     <label>Orientation<select name="orientation"><option value="portrait">Portrait</option><option value="landscape">Paysage</option></select></label>
     <label>Marge (mm)<input type="number" min="0" max="45" step="1" name="margin" required></label>
     <label class="toggle"><input type="checkbox" name="guide"> Afficher la page et ses marges</label>
@@ -2736,10 +2824,13 @@ function pageDialog() {
     <button type="button" id="pageLater" ${number===project.pages.length?'disabled':''}>Déplacer à droite</button>
     <button type="button" id="dropPage" ${project.pages.length<2?'disabled':''}>Supprimer</button>
     ${previousProject?'<button type="button" id="previousProject">Revenir au projet précédent</button>':''}</div>`,data=>{
+    const name=String(data.get('projectName')??'').trim();
+    if(name) project.name=name;else delete project.name;
     current.paper=data.get('paper');current.orientation=data.get('orientation');current.margin=Number(data.get('margin'));
     preferences.pageGuide=data.has('guide');applyPreferences();autosave();
   },'Appliquer');
   const form=$('dialogForm').elements;
+  if(form.projectName) {form.projectName.value=project.name??'';form.projectName.placeholder=projectName();}
   form.paper.value=current.paper;form.orientation.value=current.orientation;form.margin.value=current.margin;form.guide.checked=preferences.pageGuide;
   try {
     if(localProject?.hasBackup()) {
@@ -2750,13 +2841,10 @@ function pageDialog() {
       $('dialogBody').append(restore);
     }
   } catch {}
-  $('duplicatePage').onclick=()=>{
-    if(project.pages.length>=40) {setStatus('Limite de 40 pages atteinte');return;}
-    appendPage({...structuredClone(doc),title:(doc.title+' · copie').slice(0,96)},current);$('dialog').close();
-  };
+  $('duplicatePage').onclick=()=>{duplicatePage(current);if(project.active!==current.id) $('dialog').close();};
   const reorder=delta=>{
-    const pages=project.pages,index=pages.indexOf(current),dest=index+delta;
-    [pages[index],pages[dest]]=[pages[dest],pages[index]];renderPageTabs();autosave();pageDialog();
+    const index=project.pages.indexOf(current);
+    if(movePage(project.pages,index,index+delta)) {renderPageTabs();autosave();pageDialog();}
   };
   $('pageEarlier').onclick=()=>reorder(-1);$('pageLater').onclick=()=>reorder(1);
   if(project.trash?.length) {
@@ -2784,7 +2872,16 @@ function pageDialog() {
     }
     $('dialogBody').append(section);
   }
-  $('dropPage').onclick=()=>modal('Supprimer cette page',
+  pageCards();
+  $('dropPage').onclick=removePage;
+  if(!project.trash?.length) {const empty=document.createElement('p');empty.className='page-trash';empty.textContent='La corbeille est vide.';$('dialogBody').append(empty);}
+  if($('previousProject')) $('previousProject').onclick=()=>{
+    const old=previousProject;previousProject=project;project=old;pageSessions.clear();journal.clear();changePage(project.active,true);$('dialog').close();
+  };
+}
+function removePage() {
+  const current=activePage();
+  modal('Supprimer cette page',
     '<p>La corbeille garde les 10 dernières pages supprimées sans leur historique. Elle est incluse dans le fichier projet (.orbproj).</p>'+
     (project.trash?.length===10?'<p>La page la plus ancienne de la corbeille sera définitivement effacée.</p>':''),()=>{
       schemas?.flush();
@@ -2799,10 +2896,6 @@ function pageDialog() {
       undo.onclick=()=>recoverPage(current.id);
       $('statusText').append(undo);
     },'Supprimer');
-  if(!project.trash?.length) {const empty=document.createElement('p');empty.className='page-trash';empty.textContent='La corbeille est vide.';$('dialogBody').append(empty);}
-  if($('previousProject')) $('previousProject').onclick=()=>{
-    const old=previousProject;previousProject=project;project=old;pageSessions.clear();journal.clear();changePage(project.active,true);$('dialog').close();
-  };
 }
 function editCurve(target) {
   modal('Courbure et attaches',`<label>Courbure signée<input type="number" step=".05" min="-2" max="2" name="curve" required></label>
@@ -4371,7 +4464,7 @@ function drawingActions() {
 }
 const objectBar=createObjectBar({
   run(action) {try {action();}catch(error) {showError(error);}},
-  panels:()=>['inspector','modelPanel','screenSide','screenStrip','pathArrows','labPanel','mountHint','sheetMessage'].map($).concat([...document.querySelectorAll('.mount-zoom,.canvas-badge')]).filter(Boolean),
+  panels:()=>['inspector','modelPanel','screenSide','screenStrip','pathArrows','labPanel','mountHint','sheetMessage','pageAsk'].map($).concat([...document.querySelectorAll('.mount-zoom,.canvas-badge')]).filter(Boolean),
   read() {
     if(schemas?.active||!mountEditor) return null;
     const found=mountMode?mountEditor.quickActions(objectPalette):drawingActions();
@@ -5752,7 +5845,7 @@ schemas=initSchemas({
   copied:()=>shareCopy({kind:'course',from:'Schémas de cours'}),pasteForeign:()=>pasteForeign({kind:'course'}),foreignCopy:()=>foreignCopy({kind:'course'}),
   action(page,label) {
     if(!page) return;
-    journal.add({page:page.id,kind:'schema',label});dropFuture();
+    answerAsk();journal.add({page:page.id,kind:'schema',label});dropFuture();
   },
   forget:page=>{if(page) journal.forget(page.id,'schema');},undo:redo=>undo(redo),can:redo=>journal.next(redo),
   zone:changeZone,selectionRule:()=>$('selectionRule').value,
