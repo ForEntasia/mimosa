@@ -72,15 +72,19 @@ def check_access(browser, url):
     errors = []
     g.on('pageerror', lambda e: errors.append(str(e)))
     g.goto(url)
-    def run(query, name=None):
-        if g.locator('#dialog').is_visible(): g.keyboard.press('Escape')
+    def palette(query):
+        g.wait_for_timeout(150)
+        if g.locator('#dialog').is_visible():
+            g.keyboard.press('Escape'); expect(g.locator('#dialog')).to_be_hidden(); g.wait_for_timeout(150)
         g.keyboard.press('Control+k'); g.fill('#commandSearch', query)
+    def run(query, name=None):
+        palette(query)
         first = g.locator('#commandList button').first; assert (name or query) in first.inner_text(), (query, first.inner_text())
         first.click()
     title, state = g.locator('#dialogTitle'), g.locator('#statusText')
     go(g, 'structureMode')
     run('MOL V3000'); assert g.input_value('#format') == 'v3000'
-    g.keyboard.press('Escape'); g.keyboard.press('Control+k'); g.fill('#commandSearch', 'Remonter dans le groupe')
+    palette('Remonter dans le groupe')
     assert g.locator('#commandList button').count() == 2, g.locator('#commandList').inner_text()
     run('Rapport frontal en CCM'); assert g.input_value('#labTool') == 'tlc'; g.click('#labClose')
     run('Ouverture de l’oxirane'); expect(title).to_have_text('Transformer une molécule'); assert g.input_value('#transformSearch') == 'Ouverture de l’oxirane'
@@ -92,7 +96,7 @@ def check_access(browser, url):
     run('Accrochage'); expect(title).to_have_text('Accrochage des objets')
     run('Réinitialiser les raccourcis'); g.click('#confirm'); expect(state).to_have_text('Raccourcis d’origine rétablis')
     run('Thermodynamique'); expect(g.locator('#atelierPick')).to_contain_text('Thermodynamique')
-    g.keyboard.press('Control+k'); g.fill('#commandSearch', 'APTS'); g.click('#commandLibrary')
+    palette('APTS'); g.click('#commandLibrary')
     assert g.input_value('#librarySearch') == 'APTS' and g.locator('.library-card').count() > 0
     go(g, 'structureMode'); cards(g, 'Sodium', 'Molécules'); g.click('.library-others')
     assert 'Sodium' in g.locator('.library-card b').all_inner_texts()
