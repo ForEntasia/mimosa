@@ -530,6 +530,7 @@ export function validateMount(data) {
   }
   for(const id of parents.keys()) assert(!known.has(id));
   return {...unknownFields(data,'mount'),...blankMount(domain),nodes,links,...(groups.length?{groups}:{}),...(layers.length?{layers}:{}),...(guides.length?{guides}:{}),...Object.fromEntries(['netColors','potentials','loops'].filter(k=>domain==='physics'&&data[k]===true).map(k=>[k,true])),...(domain==='physics'&&data.numbered===true?{numbered:true}:{}),
+    ...(domain==='physics'&&data.readings&&Number.isFinite(data.readings.hz)&&data.readings.hz>=0&&data.readings.hz<=1e10?{readings:{hz:data.readings.hz}}:{}),
     ...(data.subject?{subject:data.subject}:{})};
 }
 export function quarter(x,y,turn) {
@@ -1059,7 +1060,7 @@ export function mountBounds(data,{visible=false}={}) {
   const nodes=data.nodes.filter(shown),labels=mountLabels({...data,nodes});
   for(const n of nodes) {
     const [w,h]=mountExtent(n),label=mountLabelText(n).length*3.8;
-    if(n.sense) {include(n.x-72,n.y-72);include(n.x+72,n.y+72);}
+    if(n.sense) {const side=data.readings?130+mountLabelText(n).length*3:72;include(n.x-side,n.y-72);include(n.x+side,n.y+72);}
     if(n.netOffset&&data.numbered) {
       const [dx,dy]=n.netOffset;
       include(n.x+dx-40,n.y+dy-22);include(n.x+dx+40,n.y+dy+22);

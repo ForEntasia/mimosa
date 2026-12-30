@@ -136,3 +136,5 @@ Les v41 à v43 ont été transférées ensemble. Les liens donnent les autonomes
 [Version v78.19.14 · des fiches de réactions originales](reports/fiches-reactions.md)
 
 [Version v78.19.15 · l’image suit l’objet](reports/U10/optique.md)
+
+[Version v78.19.16 · du schéma au résultat](reports/U10/electricite.md)

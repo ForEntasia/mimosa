@@ -2,6 +2,15 @@
 
 Les versions sont numérotées à partir des instantanés conservés. Les inventaires comparent les sources historiques, avant renommage des fichiers et génération du journal.
 
+## Mimosa v78.19.16 · Du schéma au résultat
+
+Fichier autonome : [mimosa-v78.19.16.html](mimosa-v78.19.16.html). [Rapport](reports/U10/electricite.md)
+
+- **Les études d’électricité sont rangées par thème**, et celles qui conviennent au circuit viennent d’abord.
+- **Une étude grise dit ce qui manque.**
+- **U et I s’écrivent sur le schéma** et suivent le circuit quand une valeur change.
+- **La convention se choisit** : générateur ou récepteur.
+
 ## Mimosa v78.19.15 · L’image suit l’objet
 
 Fichier autonome : [mimosa-v78.19.15.html](mimosa-v78.19.15.html). [Rapport](reports/U10/optique.md)
